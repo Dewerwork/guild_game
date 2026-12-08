@@ -1,0 +1,70 @@
+extends GutTest
+## The blank records in docs/content/ match what the game checks: each
+## template's JSON parses, has every field its kind needs and no field the
+## kind does not know, so the pages cannot drift from the validators.
+
+const DIR := "res://docs/content"
+## Template -> [the fields it must have, the others it may have]. An empty
+## second list means any others are allowed (the large sheets).
+var _kinds := {
+	"quest": [Quest.FIELDS, Quest.OTHER_FIELDS],
+	"place": [Places.FIELDS, Places.OPTIONAL],
+	"townsperson": [Townsfolk.FIELDS, Townsfolk.OPTIONAL],
+	"event": [["id", "parts"] as Array[String], EventLog.RECORD_KEYS],
+	"staff": [Staff.FIELDS, [] as Array[String]],
+	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",
+		"goodbyes", "facts", "people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament", "voice",
+		"sign_up", "reactions", "chemistry"] as Array[String], [] as Array[String]],
+}
+
+
+func _template(kind: String) -> Dictionary:
+	var text := FileAccess.get_file_as_string(DIR.path_join("%s.md" % kind))
+	var start := text.find("```json")
+	var end := text.find("```", start + 7)
+	assert_true(start >= 0 and end > start, "%s.md has a json block" % kind)
+	var parsed: Variant = JSON.parse_string(text.substr(start + 7, end - start - 7))
+	assert_true(parsed is Dictionary, "%s.md's blank record is valid JSON" % kind)
+	return parsed if parsed is Dictionary else {}
+
+
+func test_each_blank_record_has_its_kinds_fields() -> void:
+	for kind: String in _kinds:
+		var blank := _template(kind)
+		var needed: Array = _kinds[kind][0]
+		var others: Array = _kinds[kind][1]
+		for field: Variant in needed:
+			assert_true(blank.has(field), "%s.md has %s" % [kind, field])
+		if not others.is_empty():
+			for field: Variant in blank:
+				assert_true(needed.has(field) or others.has(field), "%s.md's %s is a field the game knows" % [kind, field])
+
+
+func test_the_how_to_and_the_threat_page_are_there() -> void:
+	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("README.md")), "One record per file, named by its id")
+	assert_false(_template("threat").is_empty())
+	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("threat.md")), "not loaded yet")
+
+
+func test_a_blank_quest_and_place_filled_in_pass_the_checks() -> void:
+	var quest := _template("quest")
+	quest.merge({"title": "A test", "client": {"name": "A client", "about": "from the mill"}, "client_text": "Help."}, true)
+	var place := _template("place")
+	place.merge({"id": "docks", "name": "The docks", "about": "By the river."}, true)
+	var town := {"id": "town", "name": "Town", "kind": "town", "in": "", "home": true, "meets": 3, "about": "The town."}
+	var data := preload("res://tests/helpers.gd").custom_data([quest], [], {}, {"places": [town, place]})
+	assert_eq(Quest.validate(data), [] as Array[String])
+	assert_eq(Places.validate(data), [] as Array[String])
+
+
+func test_a_blank_household_filled_in_passes_the_checks() -> void:
+	var household := _template("household")
+	assert_eq(household.keys(), ["id", "anchor_age", "members"], "household.md's blank is a household")
+	var member: Dictionary = household["members"][0]
+	member.merge({"as": "spouse", "work": ["keeps house"]}, true)
+	var data := preload("res://tests/helpers.gd").content_data()
+	data.town_households = data.town_households.duplicate(true)
+	var households: Array = data.town_households["households"]
+	household["id"] = households[0]["id"]
+	households[0] = household
+	assert_eq(TownMaker.validate(data), [] as Array[String])

@@ -1,0 +1,8 @@
+{
+  "id": "fb_wants_exam",
+  "kind": "hall",
+  "brings": "request",
+  "request": "work",
+  "exam": "next_for_rank",
+  "who": "ambitious_at_home"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "q040",
+  "title": "The Necromancer's Tower",
+  "client": "ysolde_barr",
+  "client_text": "A necromancer has taken the old signal tower, and the dead from three villages have gone missing. Burn him out. The crows around that tower are bigger than they ought to be.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["undead", "arcane"],
+  "hidden_hazards": ["flying"],
+  "party_size": 3,
+  "distance_days": 3,
+  "road": "barrow_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 3,
+  "reward": 820,
+  "deadline_days": 15,
+  "rumours": {"flying": "Something roosts on that tower at dusk. It isn't a crow, whatever the drovers say."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

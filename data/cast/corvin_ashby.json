@@ -1,0 +1,541 @@
+{
+  "id": "corvin_ashby",
+  "name": "Corvin Ashby",
+  "people": "Human",
+  "age": 27,
+  "gender": "man",
+  "drawn_to": ["women"],
+  "drawn_to_person": {"tamsin_ferrow": 35},
+  "trust_in": {"isaura_vell": 5},
+  "respect_for": {"isaura_vell": 10},
+  "class_claimed": "Bard",
+  "class_best": "Bard",
+  "claimed_rank": "D",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 40,
+  "morale": 75,
+  "years_adventuring": 2,
+  "explains": true,
+  "last_words": ["Don't let anyone else write the song. They'll get the tune wrong."],
+  "arrives_day": 3,
+  "about": {
+    "tagline": "A charming bard with a debt on his heels, who talks his way onto the roster and slowly finds someone he would rather impress than fool.",
+    "description": "Slim and dark-haired, in a good coat mended carefully in the places nobody looks. He carries a lute with a cracked back and smiles before he speaks. He remembers everyone's name. He always stands angled toward the door.",
+    "history": "The son of a tavern singer on the Saltmarch waterfront. He has sung for his supper from the coast to the hills, and done a little guild work at Saltmarch: carrying messages, and talking farmers out of feuds. Three years ago he borrowed from a Saltmarch moneylender, Mother Grell, and the debt has grown ever since.",
+    "motivation": "He owes Mother Grell 800 copper. Half of everything he earns goes to her. The other half goes on looking like a man who owes nobody anything.",
+    "personality": "Charming, quick, vain, and kinder than he lets anyone see. He talks easily and well, exaggerates by habit, and flatters without thinking. He is a coward in a stand-up fight and a hero in a negotiation."
+  },
+  "temperament": {"courage": 35, "honesty": 30, "ambition": 75, "discipline": 30, "empathy": 55, "sociability": 95},
+  "skills": {"negotiation": 2, "arcane": 1},
+  "talents": ["silver_tongue", "a_tune_for_the_road"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 25},
+    "dexterity": {"score": 13, "growth": 45},
+    "constitution": {"score": 10, "growth": 30},
+    "intelligence": {"score": 13, "growth": 40},
+    "wisdom": {"score": 10, "growth": 35},
+    "charisma": {"score": 17, "growth": 60}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 1, "locks_and_devices": 1, "survival": 0, "medicine": 0,
+    "perception": 2, "persuasion": 3, "stealth": 2, "lore": 2, "deception": 3
+  },
+  "milestones": {
+    "D": "Negotiation rises to 3. His claims at the desk begin to match the truth.",
+    "C": "Heavy combat rises to 1, and he stops dreading a stand-up fight. Other bards start writing songs about him."
+  },
+  "milestone_effects": {"D": {"skills": {"negotiation": 3}, "temperament": {"honesty": 55}}, "C": {"skills": {"heavy_combat": 1}, "dreads_remove": ["heavy_combat"]}},
+  "inventory": [
+    {"item": "Cracked lute", "type": "Instrument", "effect": "None", "value": 20},
+    {"item": "Good coat, carefully mended", "type": "Clothing", "effect": "None", "value": 25},
+    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3, "fix": {"called": "rapier", "how": "lessons taken", "cost": 20, "willing": {"loyalty_at_least": 50}, "accept": ["Lessons? Well. If the guild is paying, I suppose I could stand to look less decorative."], "refuse": ["Lessons? I'm a natural. Ask anyone."]}},
+    {"item": "Deck of marked cards", "type": "Tool", "effect": "None", "value": 3},
+    {"item": "Mother Grell's last letter", "type": "Keepsake", "effect": "He keeps it folded small and never rereads it", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 4}
+  ],
+  "greetings": [
+    "Clerk! The board looks thin, and you look tired. Let me cheer you both up.",
+    "Corvin Ashby, at your service, and in excellent voice today.",
+    "Morning. Anything with a bit of glory to it?"
+  ],
+  "goodbyes": [
+    "I'll be at the Lantern, if anyone wants a tune.",
+    "Don't give the good ones away without me.",
+    "Off to compose something. About myself, mostly."
+  ],
+  "facts": [
+    {"id": "corvin.goat_war", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "talked two villages out of a quarrel over a goat, and calls it a border war", "tell": ["I talked two baronies out of a border war once. Well, two villages. Over a goat. But it was a very important goat."]},
+    {"id": "corvin.gloamwood", "kind": "formative", "privacy": "open", "feeling": 40, "people": [], "places": ["Gloamwood"], "brief": "led a party out of the Gloamwood when the guide lost his nerve, perhaps by following the river", "tell": ["When the guide lost his nerve in the Gloamwood, I led the whole party out. I may have had a map. I may also have been following the river."]},
+    {"id": "corvin.sleeping_troll", "kind": "formative", "privacy": "open", "feeling": 25, "people": [], "places": [], "brief": "sang a drunk troll to sleep, and was drunk himself", "tell": ["I once sang a troll to sleep. It had been drinking. So had I. Neither of us remembers much, but I'm still here."]},
+    {"id": "corvin.gull_and_anchor", "kind": "origin", "privacy": "open", "people": ["Lys Ashby"], "places": ["Saltmarch", "the Gull and Anchor"], "brief": "grew up on the Saltmarch waterfront, passing the hat for his mother at the Gull and Anchor from the age of five", "tell": ["I grew up passing the hat at the Gull and Anchor. My mother sang, and I smiled at people until they paid. I could read a face before I could read a note."]},
+    {"id": "corvin.hedge_wizard", "kind": "trade", "privacy": "open", "people": [], "places": ["the Gull and Anchor"], "brief": "learned a few cantrips at fourteen from a hedge-wizard who paid his bar tab in lessons", "tell": ["A hedge-wizard drank at the Gull and paid his tab by teaching me. I was fourteen. I got three cantrips out of him, and he got a great deal of ale out of us."]},
+    {"id": "corvin.lys", "kind": "family", "privacy": "guarded", "people": ["Lys Ashby"], "places": ["the Gull and Anchor"], "brief": "writes to his mother Lys, who still sings at the Gull and Anchor, that he is doing very well", "tell": ["My mother still sings at the Gull. I write and tell her I'm doing very well. She believes me, and I'd like to keep it that way."]},
+    {"id": "corvin.mother_grell", "kind": "debt", "privacy": "guarded", "people": ["Mother Grell"], "places": ["Saltmarch"], "brief": "lost a card game at twenty-four and has owed the Saltmarch moneylender Mother Grell ever since; it has passed 800 copper", "tell": ["I lost a card game to a man who didn't like being owed. Mother Grell paid him off, very kindly. I've been paying for her kindness ever since, and it keeps growing."]},
+    {"id": "corvin.lute", "kind": "habit", "privacy": "guarded", "people": [], "places": [], "brief": "tunes his lute whenever he is nervous, which is often", "tell": ["I tune the lute when I'm thinking. All right, when I'm nervous. It's the best-tuned lute in Thornwick."]},
+    {"id": "corvin.hero_song", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "wants to be the hero of a song, not the one singing it", "tell": ["I've sung about a hundred heroes. Just once I'd like to hear a song about me, sung by somebody else."]}
+  ],
+  "lines": [
+    {"id": "corvin.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["\"{quest}\"! Have you heard the version I'm telling at the Lantern? It's better than what happened, and what happened was good.", "\"{quest}\" went beautifully, clerk. Two verses already, and I'm only in one of them."]},
+    {"id": "corvin.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["\"{quest}\". I've been working on how to tell it. There isn't a good way yet.", "About \"{quest}\". Don't believe the version going round the hall. Not even mine."]},
+    {"id": "corvin.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" came out about even. I'm still deciding which half goes in the song."]},
+    {"id": "corvin.opener.quest.fight", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}, {"tag": "heavy_combat"}], "text": ["\"{quest}\". Swords, clerk. Nothing but swords. I feel a cold coming on just thinking about it."]},
+    {"id": "corvin.opener.found_dread", "kind": "opener", "when": [{"event_type": "found_dread"}, {"role": "faced"}], "text": ["\"{quest}\" turned into a stand-up fight nobody had mentioned. I came down with a chill at that exact moment. Dreadful timing."], "aside": "(He coughs, a little late.)"},
+    {"id": "corvin.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["I came back {condition}. Be honest, clerk. From across a room, in a kind light, does it show?"]},
+    {"id": "corvin.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt on \"{quest}\". I was nowhere near. I'm never near. I'd like that to change."]},
+    {"id": "corvin.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I keep starting a song for {person}, and stopping. It isn't good enough yet. It has to be good enough."]},
+    {"id": "corvin.opener.filed.good", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": 20}], "text": ["I've read what you put on my file. Three times. I may have it framed."]},
+    {"id": "corvin.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["I read my file. It's a very sober document. I'd have written me a shade warmer."]},
+    {"id": "corvin.opener.grew", "kind": "opener", "when": [{"event_type": "rose_a_rank"}, {"role": "grew"}], "text": ["Something's different, clerk. I walked into the Lantern last night and didn't look for the door first."]},
+    {"id": "corvin.opener.refused", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_most": -20}], "text": ["You turned me down the other day, and no reason given. I've made up three for you. None of them flatter you."]},
+    {"id": "corvin.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Splendid, and I say that as someone who was there for all the best parts.", "Half of it was my idea, and the other half I'd have thought of eventually."]},
+    {"id": "corvin.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["It went badly. I sang the whole road home, so at least nobody wept. Much.", "Don't tell the Lantern. I've told them it was a draw."]},
+    {"id": "corvin.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["All right. When it went wrong, I was at the back. Somebody has to mind the back. I'd thank you not to sing it."]},
+    {"id": "corvin.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["It cost more than it should have. The client paid every copper, mind. I had a quiet word."]},
+    {"id": "corvin.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["\"{quest}\"? That was {days_ago}. I've told it so many ways since, I'm no longer sure which one happened.", "Ah, \"{quest}\". In the current version, I'm magnificent. I can't vouch for the earlier ones.", "That's an old one. I've retired it from my set, I'm afraid."]},
+    {"id": "corvin.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}, on paper. Off paper, it's a much better story."]},
+    {"id": "corvin.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip ran a rank short of the truth, clerk. I'd know that look anywhere. I've worn it."]},
+    {"id": "corvin.quest.talk", "kind": "answer", "topic": "quest", "when": [{"tag": "negotiation"}, {"valence_at_least": 0}], "text": ["There was a headman who wanted his say. I let him have it, admired it, and then had mine. Not a sword drawn."]},
+    {"id": "corvin.quest.fight", "kind": "answer", "topic": "quest", "when": [{"tag": "heavy_combat"}, {"valence_at_most": -20}], "text": ["Swords, the whole way through. I had a terrible cold, so I kept to the back. It's going round, you know."], "aside": "(He sniffs, unconvincingly.)"},
+    {"id": "corvin.incident.hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["A scratch. A long one. If anyone asks you, it was a duel."]},
+    {"id": "corvin.incident.found_dread", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "found_dread"}, {"role": "faced"}], "text": ["Nobody said it would come down to swords. I held the horses. Somebody had to hold the horses."]},
+    {"id": "corvin.incident.spared", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "spared"}], "text": ["{person} stepped in front of a blow meant for me. I've no idea how you thank someone for that. I've started a verse."]},
+    {"id": "corvin.person.tamsin", "kind": "answer", "topic": "person", "when": [{"person": "tamsin_ferrow"}, {"feeling_at_least": 2}], "text": ["Tamsin? She's better than the work you give her. Not that I've noticed particularly. Everyone's noticed."]},
+    {"id": "corvin.person.ivo", "kind": "answer", "topic": "person", "when": [{"person": "ivo_kesh"}, {"feeling_at_least": 2}], "text": ["Ivo and I are the loudest table in the hall. He's the louder. I'm the better."]},
+    {"id": "corvin.person.isaura", "kind": "answer", "topic": "person", "when": [{"person": "isaura_vell"}, {"feeling_at_least": 2}], "text": ["Isaura? I asked her one question about fire and she talked for an hour. I'd have listened for two. Don't tell her."]},
+    {"id": "corvin.person.bram", "kind": "answer", "topic": "person", "when": [{"person": "bram_oxley"}, {"feeling_at_least": 1}], "text": ["Bram laughs at all my stories. Even the true ones. Especially those, oddly."]},
+    {"id": "corvin.person.dunmore", "kind": "answer", "topic": "person", "when": [{"person": "dunmore_pike"}, {"feeling_at_most": -1}], "text": ["Dunmore has no time for me. He's told me so, twice. I offered to sing it back to him and save him the trouble."]},
+    {"id": "corvin.person.hal", "kind": "answer", "topic": "person", "when": [{"person": "hal_dray"}, {"feeling_at_most": -1}], "text": ["Hal calls me a coward. I call it good judgement, and I'll be alive to say so. It stings, mind."]},
+    {"id": "corvin.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person}? Lovely company. I'd write them a verse, if they'd sit still for it."]},
+    {"id": "corvin.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person} and I haven't found our tune yet. I'm told I grow on people. Slowly. Like damp."]},
+    {"id": "corvin.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Put me where someone needs talking round. A feud, an escort, a client with cold feet. I'm wasted on anything that can't hold a conversation."]},
+    {"id": "corvin.work.dread", "kind": "answer", "topic": "work.dread", "text": ["Not the {tag} jobs, if you can help it. It's my chest. A cold. It flares up around swords."]},
+    {"id": "corvin.work.avoid", "kind": "answer", "topic": "work.avoid", "text": ["Nothing that means sleeping in mud, clerk. Wild country and I have an agreement. I stay out of it, and it stays off my coat."]},
+    {"id": "corvin.decline", "kind": "decline", "topic": "yourself", "text": ["Oh, that's a dull one. Let me tell you a better story instead. No? Another time, then."]},
+    {"id": "corvin.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["Clerk. I'm all charm, and you're asking after the one part that isn't. Leave it there, please."]},
+    {"id": "corvin.excuse", "kind": "excuse", "text": ["I'm expected at the Lantern. Well, I'm going to the Lantern. Close enough.", "Is that the time? I've a song half finished and an audience half drunk."]},
+    {"id": "corvin.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'll go and tune the lute. It's the one thing I can put right today."]},
+    {"id": "corvin.not_today", "kind": "not_today", "text": ["I'm talked out, clerk, which I know sounds unlikely. Tomorrow I'll be dazzling again."]},
+    {"id": "corvin.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He tunes a string that was already in tune.)"]},
+    {"id": "corvin.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He glances at the door, then smiles as if he hadn't.)"]},
+    {"id": "corvin.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["They say {person} is marked dead. I had half a song for them. I'll finish it either way."]},
+    {"id": "corvin.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} and I have history. Some of it's even true."]},
+    {"id": "corvin.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person}? Good company, and laughs in the right places. That's rarer than a good voice, and I'd know.", "{person} and I get on. They've heard the troll story four times and still ask for it. That's friendship, or very good manners."]},
+    {"id": "corvin.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person} is the one I tell the true version to. There's only ever the one, and it's shorter."]},
+    {"id": "corvin.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["{person} and I keep score. I'm ahead on charm, they're ahead on everything that matters. Don't write that down."]},
+    {"id": "corvin.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["I don't forget a slight, clerk. I set it to a cheerful tune, so nobody notices. {person} has a whole verse."]},
+    {"id": "corvin.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has taken against me. I've been charming at them for a week and it's bounced straight off. It's unnerving."]},
+    {"id": "corvin.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and I are past words, which for me is saying a great deal. I'll sing at the other end of the hall."]},
+    {"id": "corvin.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching {person} the trade. Not the lute, the rest of it. When to talk, when to smile, when to find the door."]},
+    {"id": "corvin.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person}'s been showing me how it's done. I let them think I'm not listening. I've never listened harder to anyone."]},
+    {"id": "corvin.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and I have been walking out. I've not told the Lantern, which is how you know I mean it."]},
+    {"id": "corvin.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and me? Yes. Properly. I keep waiting to spoil it, and I keep not spoiling it. It's very unlike me."]},
+    {"id": "corvin.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["Married. To {person}. My mother wept down four pages of a letter. I'm told that was joy."]},
+    {"id": "corvin.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? Lovely. Fine. Why do you ask? Who's been saying things?"], "aside": "(He finds a string on the lute that suddenly wants tuning.)"},
+    {"id": "corvin.relation.ivo.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "ivo_kesh"}, {"kind": "friends"}], "text": ["Ivo? The louder half of the loudest table. He's learning the long pause off me and hasn't the patience for it yet. Gives me hope."]},
+    {"id": "corvin.relation.ivo.close", "kind": "answer", "topic": "person.relation", "when": [{"person": "ivo_kesh"}, {"kind": "close_friends"}], "text": ["Ivo's the only one in here who heard about the debt and laughed. Not at me. With me. There's a difference, and he knew it."]},
+    {"id": "corvin.relation.tamsin.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"kind": "friends"}], "text": ["Tamsin laughs at my stories as if she's never heard one before. It's ruinous. I've started making them true."]},
+    {"id": "corvin.relation.tamsin.courting", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"romance": "courting"}], "text": ["Tamsin and I have been walking out. Along the river, where she says the mud's honest. I wear the second-best coat."]},
+    {"id": "corvin.relation.tamsin.couple", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"romance": "couple"}], "text": ["Tamsin and me. Yes. I've stopped angling for the door when she's in the room. I didn't notice until Ivo pointed it out."]},
+    {"id": "corvin.relation.isaura.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "isaura_vell"}, {"kind": "friends"}], "text": ["Isaura lectures and I listen, and neither of us can account for it. She says I'm the only one who asks a second question. I've a third saved up."]},
+    {"id": "corvin.relation.dunmore.grudge", "kind": "answer", "topic": "person.relation", "when": [{"person": "dunmore_pike"}, {"kind": "grudge"}, {"holds_grudge": false}], "text": ["Dunmore? He's decided I'm a talker, and that talkers are a kind of weather. He looks straight through me to the wall."]},
+    {"id": "corvin.relation.dunmore.feud", "kind": "answer", "topic": "person.relation", "when": [{"person": "dunmore_pike"}, {"kind": "feud"}], "text": ["Dunmore and I don't speak, which is his idea of a conversation anyway. I'd set him to music, but there's only the one note."]},
+    {"id": "corvin.relation.hal.grudge", "kind": "answer", "topic": "person.relation", "when": [{"person": "hal_dray"}, {"kind": "grudge"}, {"holds_grudge": false}], "text": ["Hal calls me a coward. Loudly, and in company. He's not wrong, and he could at least be quieter about it."]},
+    {"id": "corvin.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}, if you're asking. The best audience in the hall, and I'm a better man with an audience."]},
+    {"id": "corvin.work.with.2", "kind": "answer", "topic": "work.with", "text": ["Put me with {person}. I sing better, I lie less, and I come back. Three things you want from a bard."]},
+    {"id": "corvin.work.with.tamsin", "kind": "answer", "topic": "work.with", "when": [{"person": "tamsin_ferrow"}], "text": ["Tamsin. And before you give me that look, she carries the pack and I carry the conversation. It's a fair split."]},
+    {"id": "corvin.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I spent a whole road being frowned at and my voice went. It actually went, clerk."]},
+    {"id": "corvin.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Anyone but {person}. A bard needs one friendly face in the party, and {person} hasn't got one to spare."]},
+    {"id": "corvin.work.not_with.dunmore", "kind": "answer", "topic": "work.not_with", "when": [{"person": "dunmore_pike"}], "text": ["Not Dunmore, if you can help it. He gives his orders to the air beside me, and the air does as it's told."]},
+    {"id": "corvin.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["With {person} in it? No. I'd be at the back for the wrong reasons, and I've enough of the usual ones."]},
+    {"id": "corvin.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not that one. Not with {person}. Put it down as a cold, if you like. It's a very particular cold."]},
+    {"id": "corvin.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Without {person}? No. We settled that in front of a priest, more or less. I'm not arguing it at a desk."]},
+    {"id": "corvin.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["No. Not yet. I keep hearing {person} in the chorus, and I can't walk a road like that."]},
+    {"id": "corvin.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Give me a few days, clerk. Since {person}, I can't get a tune to hold. A bard with no tune is a man in a good coat."]},
+    {"id": "corvin.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["All right. I'll buy {person} a drink and say something charming. It's the one trick I've got, but it's a good one."]},
+    {"id": "corvin.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["No. I've been charming at {person} already, and it didn't take. I don't have a second thing."]},
+    {"id": "corvin.mediate.failed.pressed", "kind": "answer", "topic": "mediate", "approach": ["pressing"], "when": [{"worked": false}], "text": ["Clerk. You've asked, I've said no, and now you're pressing. That's not a tune I dance to. Not over {person}."]},
+    {"id": "corvin.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["Out with {person} by day {until}. I'll be at this desk on the morning of it with my coat brushed."]},
+    {"id": "corvin.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Kept apart from {person} till day {until}. Bless you. I was running out of places in the hall to stand."]},
+    {"id": "corvin.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and me, together on the slips. Good. I'm nothing without a second voice."]},
+    {"id": "corvin.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. I'll believe it when the slip's in my hand, but I'll sing about it tonight anyway."]},
+    {"id": "corvin.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} till day {until}. Clerk, if I weren't angled toward the door I'd come round and kiss you."]},
+    {"id": "corvin.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest till day {until}. I'll spend it at the Lantern pretending I chose to."]},
+    {"id": "corvin.opener.courting.good", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me, and they said yes. I had three verses ready for a no."]},
+    {"id": "corvin.opener.courting.bad", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_most": -20}], "text": ["I asked {person} to walk out with me. You can read it off my face. No, don't. It's a very good face, it's only lying today."]},
+    {"id": "corvin.opener.courting.mixed", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["I asked {person} to walk out. They said they'd think on it. Nobody's ever thought on it before. I don't care for it."]},
+    {"id": "corvin.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}], "text": ["{person} asked me to walk out. Me. I'm usually the one asking. I've no idea what to do with my hands."]},
+    {"id": "corvin.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and I are a pair now. Properly. I've told the Lantern nothing, and it's killing me."]},
+    {"id": "corvin.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["I married {person}. In the hall, with the fire going. I sang. Badly, for once, and nobody minded."]},
+    {"id": "corvin.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. Gently, I hope. I've talked people out of things my whole life, and that was the hardest."]},
+    {"id": "corvin.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person} has left me. I'd a speech for it, and it came out as nothing at all."], "aside": "(He looks at the door, and for once does not angle toward it.)"},
+    {"id": "corvin.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person}'s walking out with somebody. I've written them a very generous song. I've not sung it to anyone."]},
+    {"id": "corvin.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I'm off the roster. The rapier was mostly for show, so the hall's lost very little. I still come in for the fire and to be admired."]},
+    {"id": "corvin.opener.retired.spouse", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "spouse"}], "text": ["{person} is keeping house now. I go out knowing somebody's waiting, which is new, and I'm careful on the road, which is newer."]},
+    {"id": "corvin.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You kept your word. In my experience that's rare enough to deserve a verse. I've started one."]},
+    {"id": "corvin.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You gave me your word, clerk, and it didn't hold. I know all about things that don't hold. I'd hoped you didn't."]},
+    {"id": "corvin.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came in to say goodbye and you talked me out of it. You, talking me out of something. I'll never live it down."]}
+  ],
+  "exchanges": [
+    {"id": "corvin_ivo.banter.cellar_dog", "interaction": "banter", "people": ["corvin_ashby", "ivo_kesh"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["Tell them about the cellar, {b}. The version with the dog."]}, {"by": "b", "text": ["Three locks and a dog. The dog had a sword."]}, {"by": "a", "text": ["Last week it had a bow."]}, {"by": "b", "text": ["It's a very talented dog."], "aside": "(The next table has stopped pretending not to listen.)"}]},
+    {"id": "corvin_ivo.banter.the_pause", "interaction": "banter", "people": ["corvin_ashby", "ivo_kesh"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["{b}. The pause goes after the line. Not instead of it."]}, {"by": "b", "text": ["I was doing it. That was it. That was the pause."]}, {"by": "a", "text": ["That was a yawn with ambitions."], "aside": "({b} laughs so loud the clerk looks up from the ledger.)"}]},
+    {"id": "corvin_ivo.shop_talk.headman", "interaction": "shop_talk", "people": ["corvin_ashby", "ivo_kesh"], "when": [], "lines": [{"by": "b", "text": ["How'd you get the headman to pay the full fee?"]}, {"by": "a", "text": ["I admired his hat. Then his daughter. Then his sums."]}, {"by": "b", "text": ["In that order?"]}, {"by": "a", "text": ["Never the other way round, {b}. Write that down."]}]},
+    {"id": "corvin_ivo.quiet.linna_out", "interaction": "quiet", "people": ["corvin_ashby", "ivo_kesh"], "when": [{"liking_both_at_least": 40}], "lines": [{"by": "a", "text": ["You're quiet."]}, {"by": "b", "text": ["Linna's out. I don't like the hall when she's out."]}, {"by": "a", "text": ["No. Nor do I, oddly."], "aside": "({a} tunes a string. {b} lets him.)"}]},
+    {"id": "corvin_tamsin.banter.the_slip", "interaction": "banter", "people": ["corvin_ashby", "tamsin_ferrow"], "when": [], "lines": [{"by": "a", "text": ["That bridge job on the board. You could do it with one hand and the sword in the other."]}, {"by": "b", "text": ["The slip says it's above me, {a}."]}, {"by": "a", "text": ["Slips say all sorts. Paper has never seen you lift a cart."]}, {"by": "b", "text": ["I didn't lift it. I pushed. It's different."], "aside": "(She is pleased, and trying not to be.)"}]},
+    {"id": "corvin_tamsin.courting.mill_song", "interaction": "courting", "people": ["corvin_ashby", "tamsin_ferrow"], "when": [{"romance": "courting"}], "lines": [{"by": "a", "text": ["I've a song half written. It's about a mill."]}, {"by": "b", "text": ["You've never seen a mill."]}, {"by": "a", "text": ["I've seen you talk about one. That's most of the song."]}, {"by": "b", "aside": "({b} goes red to the ears and does not tell him to stop.)"}]},
+    {"id": "corvin_tamsin.courting.the_door", "interaction": "courting", "people": ["corvin_ashby", "tamsin_ferrow"], "when": [{"romance": "couple"}], "lines": [{"by": "a", "text": ["I caught myself angled at the door again. Old habit."]}, {"by": "b", "text": ["I know. You stop when I sit down. I've been counting."]}, {"by": "a", "text": ["Have you."], "aside": "({a} has nothing to add, which the table agrees is a first.)"}]},
+    {"id": "corvin_tamsin.quiet.the_letter", "interaction": "quiet", "people": ["corvin_ashby", "tamsin_ferrow"], "when": [{"liking_both_at_least": 40}], "lines": [{"by": "a", "text": ["You're reading the letter again."]}, {"by": "b", "text": ["Mum says the boys asked if I'd met you. The bard in the stories."]}, {"by": "a", "text": ["And what did you tell them?"]}, {"by": "b", "text": ["That you're louder in person."]}]},
+    {"id": "corvin_isaura.banter.the_board", "interaction": "banter", "people": ["corvin_ashby", "isaura_vell"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["You've been at the board with your pencil again."]}, {"by": "b", "text": ["Somebody wrote wyvern with two i's. I am only one woman, {a}, but I have standards."]}, {"by": "a", "text": ["Sixty years in a library will do that to a person."]}, {"by": "b", "text": ["Fifty-seven. You rounded up to flatter me. It worked. Go on."]}]},
+    {"id": "corvin_isaura.quiet.closed_book", "interaction": "quiet", "people": ["corvin_ashby", "isaura_vell"], "when": [], "lines": [{"by": "a", "text": ["What are you reading?"]}, {"by": "b", "text": ["Nothing. The book is closed."]}, {"by": "a", "text": ["So it is. I'll sit, then, if the light will stretch to two."], "aside": "(It does. Neither of them says anything else for some time.)"}]},
+    {"id": "corvin_dunmore.argument.set_to_music", "interaction": "argument", "people": ["corvin_ashby", "dunmore_pike"], "when": [], "lines": [{"by": "a", "text": ["That's three times you've told me you don't trust talkers, Pike. I could set it to music."]}, {"by": "b", "text": ["Set it to music. Then it'll be four."]}]},
+    {"id": "corvin_dunmore.quiet.evening", "interaction": "quiet", "people": ["corvin_ashby", "dunmore_pike"], "when": [{"liking_both_below": 20}], "lines": [{"by": "a", "text": ["Evening, Pike."]}, {"by": "b", "text": ["Ashby."]}, {"by": "a", "aside": "(That is the whole of it. Corvin looks almost relieved.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Never better. Ask me again tomorrow and I'll be even better.", "In excellent voice, thank you."],
+    "keeping_low": ["Oh, fine. Fine. Don't mind me.", "Tired of this town, if I'm honest. Which I rarely am."],
+    "hurt": ["Not the face. Tell me it missed the face."],
+    "ask_work": ["Something with a crowd at the end of it. And a party. I work best with an audience."],
+    "refused": ["Of course. Your loss, though, honestly."],
+    "success": ["Went like a song. Mostly my verse, if I'm honest."],
+    "failure": ["Nobody could have done better. Well. Nobody in that party."],
+    "ask_with": ["Put me out with {person} next time, would you? I do my best work with somebody worth showing off for.", "A small favour, clerk. {person}, on the next slip you've got. I'll owe you a verse. A whole one, honestly.", "If {person}'s going out, I'm going out. Write it down however you like. Write it as my idea."],
+    "ask_not_with": ["Not with {person}, if you love me. I spend the whole road being disliked, and it puts me right off my singing.", "Anyone but {person}. I've tried charm, I've tried wit, I've tried silence. The silence nearly killed me."],
+    "promised": ["A promise, from the desk. I'll have that set to music by tonight. Don't make me change the ending.", "You've given your word. I collect those, you know. Mine's the only one I ever mislaid.", "I'll hold you to it, and I hold things very gently. I've a lute with a cracked back to prove it."],
+    "farewell_loyalty": ["I came to say goodbye, clerk. I've sung in worse halls than this one, and been paid better in all of them.", "I'm away to the coast. This town was far enough from my troubles. It never got near enough to being home.", "I won't make a song of leaving. There's nothing in it worth a verse, and that's the saddest thing I've said all year."],
+    "farewell_grief": ["I can't sit in that hall and not hear {person} at the next table. I'll go and not hear them somewhere else.", "I was writing {person} a song, and I can't finish it under this roof. Every line comes out as the last one."],
+    "farewell_follows": ["{person}'s gone, and the hall's gone quiet with them. I was never built for quiet, clerk. I'm following.", "I'd a verse about staying, and a verse about {person}. The second one's better. I'm going after them."],
+    "farewell_retired": ["I'm hanging up the rapier. It was mostly for show, so you've lost very little. Thank you, clerk, for putting my name on the right slips."],
+    "farewell_stay": ["Well. That was a better speech than mine, and mine are very good. I'll unpack. Don't tell the Lantern I nearly left."],
+    "farewell_go": ["That was kindly said, and I'll keep it. But I'm still going. Some tunes only have the one ending."],
+    "farewell_parting": ["Keep the board full and the fire lit. If a song about me ever reaches you, believe the kind parts."]
+  },
+  "sign_up": {
+    "patience": 7,
+    "pitch": [
+      "Corvin Ashby, bard, of Saltmarch and lately of every tavern worth singing in. Rank D, though I'm told I play like a C. You'll want me on your roster, I promise you."
+    ],
+    "experience": [
+      "Oh, plenty. Three years with the Saltmarch hall. I talked two baronies out of a border war, more or less, and led a party out of the Gloamwood when the guide lost his nerve."
+    ],
+    "motivation": [
+      "The money, honestly. And the stories. A bard needs something to sing about, and Saltmarch had run out of things."
+    ],
+    "limits": [
+      "Nothing at all. I'm game for anything."
+    ],
+    "react_class_same": ["Bard. Naturally."],
+    "react_class_other": ["That's an interesting choice. Wrong, but interesting."],
+    "react_rank_same": ["D. I knew you had an eye."],
+    "react_rank_above": ["Now that is a clerk who knows talent."],
+    "react_rank_below": ["You wound me. You'll see."],
+    "explained": ["No, no, I understand. You have to be careful. I'd do the same."],
+    "signed": ["Splendid. Drinks are on me, once I've been paid."],
+    "leave": ["I can see you're busy. I'll come back when you've more time for talent."],
+    "turned_away": ["Your loss, and I mean that kindly. Good day."]
+  },
+  "reactions": {
+    "sent_money_home_safely": {"loyalty": 8},
+    "rated_above_claim": {"trust": 6},
+    "rating_explained": {"trust": 2},
+    "paid_less_than_slip": {"loyalty": -6},
+    "rated_below_claim": {"trust": -6},
+    "paired_with:tamsin_ferrow": {"morale": 5},
+    "paid": {"morale": 4},
+    "refused_no_reason": {"morale": -5},
+    "dispatched_on_dread": {"morale": -8},
+    "found_dread": {"morale": -8},
+    "hurt": {"morale": -10}
+  },
+  "dreads": ["heavy_combat"],
+  "seeks": ["negotiation"],
+  "avoids": ["wilderness"],
+  "downtime": {"likes": ["drinking", "gambling"], "avoids": ["training"]},
+  "masks_morale": false,
+  "never_refuses": false,
+  "sends_home_percent": 50,
+  "fund": {"id": "the_debt", "label": "The debt to Mother Grell", "target": 800},
+  "chemistry": {
+    "tamsin_ferrow": 8, "maren_voss": 2, "hob_garrity": -1, "hal_dray": -3, "bram_oxley": 3, "edda_quill": 1,
+    "linna_kesh": -2, "ivo_kesh": 6, "nessa_pryce": 2, "dunmore_pike": -4, "isaura_vell": 4
+  },
+  "relationships": {
+    "tamsin_ferrow": "He flatters her toward quests above her rank, and is fonder of her than he lets on.",
+    "ivo_kesh": "A fellow joker. Together they are the loudest table in the hall.",
+    "isaura_vell": "He finds her lectures fascinating, which surprises them both.",
+    "dunmore_pike": "Dunmore has no time for him, and says so."
+  },
+  "preferences": {
+    "seeks": "Negotiation, escort, and anything with an audience and a good fee.",
+    "avoids": "Long trips through wild country, and anything that means sleeping in mud.",
+    "dreads": "Quests with the heavy combat tag. He loses 8 morale when given one, and says it is a cold."
+  },
+  "dream": "He wants to be the hero of a song, not the one singing it.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 3 he claims D with a smile. He is an E, and his answers sound better than his record."
+    },
+    {
+      "id": "the_collector",
+      "title": "The collector",
+      "text": "One of Mother Grell's men turns up in the hall asking for him. How the desk answers decides his loyalty.",
+      "when": {
+        "days_signed_at_least": 14
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A broad man in a Saltmarch coat leans on the counter and asks, politely, for Corvin Ashby."
+        },
+        {
+          "speaker": "self",
+          "text": "That's one of Mother Grell's. Please. Whatever you tell him, tell me kindly afterwards."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The desk will put fifty copper toward the debt. Tell your mistress the rest is coming.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "The man counts the coins, nods, and leaves."
+            },
+            {
+              "speaker": "self",
+              "text": "You didn't have to do that. Nobody has ever done that. I'll remember it."
+            }
+          ],
+          "effects": {
+            "desk_pays": 50,
+            "fund_add": 50,
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Corvin is on guild business. You'll wait outside like anyone else.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "The man shrugs and goes to stand in the rain."
+            },
+            {
+              "speaker": "self",
+              "text": "Outside. In the rain. Oh, I like that very much."
+            }
+          ],
+          "effects": {
+            "loyalty": 6,
+            "morale": 3
+          }
+        },
+        {
+          "text": "He's at the back table.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "Corvin is gone through the kitchen door before the man reaches the table."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll not forget that, clerk. Not ever."
+            }
+          ],
+          "effects": {
+            "loyalty": -15,
+            "morale": -10
+          }
+        }
+      ]
+    },
+    {
+      "id": "flattery",
+      "title": "Flattery",
+      "text": "He talks Tamsin up toward harder work. If you listen, she gets hurt. If you don't, he sulks.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "in_hall_with": "tamsin_ferrow",
+        "days_signed_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "You've got Tamsin hauling crates and chasing goats. She's better than that. Give her something with a bit of glory in it. She'd shine."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tamsin goes where her file says she's ready to go. Not where you say.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Spoilsport. She'd have been marvellous."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -5,
+            "other": {
+              "loyalty": 3
+            }
+          }
+        },
+        {
+          "text": "You might be right. I'll give her something harder next time.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "There. You see? I'm always right about people. Nearly always."
+            }
+          ],
+          "effects": {
+            "morale": 5,
+            "other": {
+              "morale": 3,
+              "temperament": {
+                "ambition": 55
+              }
+            }
+          }
+        },
+        {
+          "text": "Why does it matter to you so much?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Matter? It doesn't. She just deserves better than hauling sacks, that's all."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "chemistry": {
+              "tamsin_ferrow": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "title": "Clear",
+      "text": "When the debt reaches 800 copper he is free. With loyalty of 60 or more he stays. Below that he drifts back to the coast.",
+      "when": {
+        "fund_at_least": 800
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Corvin brings a receipt to the desk and lays it down as if it were a love letter."
+        },
+        {
+          "speaker": "self",
+          "text": "Eight hundred copper. Mother Grell is paid. I am, as of this morning, a man who owes nobody anything."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 60
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I thought I'd go back to the coast the moment I was free. Turns out I'd rather stay. Don't tell anyone. It's terrible for my reputation."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "morale": 10
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "So I'm off. The coast is calling, and it sings better than this town. Look after Tamsin for me."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He leaves a verse scrawled on the back of a slip, and is gone by noon."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "leave": "Corvin Ashby drifted back to the coast, debt-free and singing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_fight",
+      "title": "The fight",
+      "text": "One day a quest comes down to a stand-up fight with Tamsin in it. Whether he runs or stands is a scene.",
+      "with": "tamsin_ferrow",
+      "when": {
+        "debrief_tag": "heavy_combat",
+        "debrief_with": "tamsin_ferrow"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The job came down to a stand-up fight, with Tamsin in the middle of it."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 55
+          },
+          "lines": [
+            {
+              "speaker": "other",
+              "text": "He stood. Corvin stood right next to me. I didn't know he could."
+            },
+            {
+              "speaker": "self",
+              "text": "Neither did I. Don't make a song of it. Actually, do."
+            }
+          ],
+          "effects": {
+            "dreads_remove": [
+              "heavy_combat"
+            ],
+            "morale": 10,
+            "chemistry": {
+              "tamsin_ferrow": 3
+            },
+            "other": {
+              "chemistry": {
+                "corvin_ashby": 4
+              }
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "other",
+              "text": "He went for help. That's what he says. It took him a long time to find it."
+            },
+            {
+              "speaker": "self",
+              "text": "I'm not a fighter. I never said I was. I'm sorry, Tamsin."
+            }
+          ],
+          "effects": {
+            "morale": -10,
+            "other": {
+              "chemistry": {
+                "corvin_ashby": -4
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

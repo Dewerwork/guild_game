@@ -1,0 +1,38 @@
+{
+  "id": "tib_dray",
+  "name": "Tib Dray",
+  "people": "Human",
+  "age": 15,
+  "work": "fish stall",
+  "lives_at": "lower_quay",
+  "works_at": "lower_quay",
+  "ties": [
+    {
+      "to": "hal_dray",
+      "kind": "kin",
+      "words": "her brother",
+      "called": "my sister"
+    },
+    {
+      "to": "mags_dray",
+      "kind": "kin",
+      "words": "her mother"
+    }
+  ],
+  "temperament": {
+    "courage": 50,
+    "honesty": 55,
+    "ambition": 45,
+    "discipline": 40,
+    "empathy": 55,
+    "sociability": 60
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "none",
+  "about": "Hal's elder sister of the two. Works the stall with her mother and says little to strangers.",
+  "gender": "woman",
+  "draft": true
+}

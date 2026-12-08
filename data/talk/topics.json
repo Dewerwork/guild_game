@@ -1,0 +1,319 @@
+{
+  "headings": [
+    "Them",
+    "Work",
+    "Quests",
+    "People",
+    "Business",
+    "Promises",
+    "Free time",
+    "Gossip"
+  ],
+  "topics": {
+    "keeping": {
+      "heading": "Them",
+      "label": "How are you keeping?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "How are you keeping?",
+          "How are you, really?"
+        ],
+        "businesslike": [
+          "Fit for work?",
+          "How are you keeping? For the file."
+        ],
+        "pressing": [
+          "You don't look yourself. What is it?",
+          "Out with it. How are you?"
+        ]
+      }
+    },
+    "yourself": {
+      "heading": "Them",
+      "label": "Tell me about yourself.",
+      "cost": 2,
+      "ask": {
+        "warm": [
+          "Tell me about yourself.",
+          "Where were you before all this?"
+        ],
+        "businesslike": [
+          "What should the file say about you?",
+          "Your history, for the file?"
+        ],
+        "pressing": [
+          "There's more to you than the file says. What is it?",
+          "What aren't you telling me?"
+        ]
+      }
+    },
+    "work": {
+      "heading": "Work",
+      "label": "What work suits you?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "What sort of work do you like?",
+          "What work suits you?"
+        ],
+        "businesslike": [
+          "What work should I put you down for?",
+          "What should I keep you off?"
+        ],
+        "pressing": [
+          "Is there work you won't do? Tell me now, not on the road."
+        ]
+      }
+    },
+    "quest": {
+      "heading": "Quests",
+      "label": "\"{quest}\"",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "How did you find \"{quest}\"?",
+          "Tell me about \"{quest}\"."
+        ],
+        "businesslike": [
+          "Your account of \"{quest}\", for the file?",
+          "Anything the report on \"{quest}\" missed?"
+        ],
+        "pressing": [
+          "What really happened on \"{quest}\"?",
+          "The report on \"{quest}\" left something out. What?"
+        ]
+      }
+    },
+    "person": {
+      "heading": "People",
+      "label": "{person}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "How do you get on with {person}?",
+          "What do you make of {person}?"
+        ],
+        "businesslike": [
+          "Would you work with {person} again?",
+          "Is {person} any good on the road?"
+        ],
+        "pressing": [
+          "Be honest. What do you think of {person}?",
+          "Is there trouble between you and {person}?"
+        ]
+      }
+    },
+    "patch": {
+      "heading": "People",
+      "label": "Patch it up with {person}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Would you make it up with {person}? For my sake, if not for yours.",
+          "Whatever is between you and {person}, could you let it go?"
+        ],
+        "businesslike": [
+          "I need you and {person} working together. Can you put it behind you?"
+        ],
+        "pressing": [
+          "Whatever's between you and {person}, drop it. That's not a request."
+        ]
+      }
+    },
+    "promise": {
+      "heading": "Promises",
+      "label": "A promise",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "You have my word on it."
+        ],
+        "businesslike": [
+          "You have my word on it."
+        ],
+        "pressing": [
+          "You have my word on it."
+        ]
+      }
+    },
+    "advice": {
+      "heading": "Free time",
+      "label": "How you spend your time",
+      "about": "Advice on how to spend free time (Advice, town-build-brief 11). Each choice is an activity whose record may be advised: \"for\" names a choice to do more of it, \"against\" one to do less, with {activity} the activity's name. The clerk says one of \"ask\" to advise it and one of \"ask_against\" to warn against it. Draft.",
+      "cost": 1,
+      "choices": {
+        "for": "More {activity}",
+        "against": "Less {activity}"
+      },
+      "ask": {
+        "warm": [
+          "Have you thought of {activity} this week? It might do you good.",
+          "I wonder if a little {activity} wouldn't do you good, of an evening."
+        ],
+        "businesslike": [
+          "My advice, for what it's worth: try {activity} this week.",
+          "I'd put some time into {activity} this week, if I were you."
+        ],
+        "pressing": [
+          "You're to try {activity} this week. I mean it.",
+          "Spend this week on {activity}. That's not a suggestion."
+        ]
+      },
+      "ask_against": {
+        "warm": [
+          "Go easy on the {activity} this week, would you?",
+          "I'd keep off the {activity} for a while, if I were you."
+        ],
+        "businesslike": [
+          "My advice: keep off the {activity} this week.",
+          "Less {activity} this week, I think. For your own sake."
+        ],
+        "pressing": [
+          "No {activity} this week. I mean it.",
+          "Stay away from the {activity}. I won't ask twice."
+        ]
+      }
+    },
+    "talk": {
+      "heading": "People",
+      "label": "What's the talk?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "What's the talk?",
+          "Heard anything lately?"
+        ],
+        "businesslike": [
+          "Anything going round the hall I should know?",
+          "What are people saying?"
+        ],
+        "pressing": [
+          "Something's going round. What is it?",
+          "Out with it. What's the talk?"
+        ]
+      },
+      "reasons": {
+        "loyalty": "had had enough of the place",
+        "follows": "went after someone they cared for",
+        "grief": "couldn't stay after losing someone",
+        "story": "had their own reasons"
+      }
+    },
+    "pass": {
+      "heading": "Gossip",
+      "label": "Pass on: {gist}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Did you hear? {gist}.",
+          "Between ourselves: {gist}."
+        ],
+        "businesslike": [
+          "For what it's worth: {gist}."
+        ],
+        "pressing": [
+          "You'll hear it soon enough, so hear it from me: {gist}."
+        ]
+      }
+    },
+    "invent": {
+      "heading": "Gossip",
+      "label": "Start a rumour...",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Keep this to yourself."
+        ],
+        "businesslike": [
+          "Keep this to yourself."
+        ],
+        "pressing": [
+          "Keep this to yourself."
+        ]
+      }
+    },
+    "deny": {
+      "heading": "Gossip",
+      "label": "Deny it: {gist}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Whatever you've heard, it isn't so: {gist}. Don't believe it."
+        ],
+        "businesslike": [
+          "For the record, it isn't true: {gist}."
+        ],
+        "pressing": [
+          "That's a lie, and you know where it came from: {gist}."
+        ]
+      }
+    },
+    "correct": {
+      "heading": "Gossip",
+      "label": "Correct it from the file: {gist}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "The file says otherwise. Here, see for yourself."
+        ],
+        "businesslike": [
+          "That isn't what the file says. It's here in writing."
+        ],
+        "pressing": [
+          "You've got it wrong, and the file proves it. Look."
+        ]
+      }
+    },
+    "drop": {
+      "heading": "Gossip",
+      "label": "Ask them to drop it: {gist}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "I'd rather that wasn't said round the hall: {gist}. Would you let it go?"
+        ],
+        "businesslike": [
+          "I'd ask you not to repeat it: {gist}."
+        ],
+        "pressing": [
+          "Don't repeat that. Any of it."
+        ]
+      }
+    },
+    "heard_otherwise": {
+      "heading": "People",
+      "about": "Shown under the heading of the topic the lie was told in (Contradictions); this one is used only if that has none.",
+      "label": "{source} told it otherwise: {about}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "{source} told it differently, about {about}. I'd rather hear it from you."
+        ],
+        "businesslike": [
+          "I have another account of {about}, from {source}. It doesn't match yours."
+        ],
+        "pressing": [
+          "{source} says otherwise about {about}. One of you isn't telling me the truth."
+        ]
+      }
+    },
+    "file_says": {
+      "heading": "People",
+      "about": "Shown under the heading of the topic the lie was told in (Contradictions); this one is used only if that has none.",
+      "label": "The file says otherwise: {about}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "I've been through the file on {about}. It doesn't say what you told me."
+        ],
+        "businesslike": [
+          "The record on {about} doesn't match what you said. Here it is."
+        ],
+        "pressing": [
+          "What you told me about {about} isn't what's on file. Explain that."
+        ]
+      }
+    }
+  }
+}

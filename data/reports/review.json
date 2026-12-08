@@ -1,0 +1,42 @@
+{
+  "parts": {
+    "quota": {
+      "name": "Quota",
+      "good": "The quota was met week after week.",
+      "fair": "The quota was met about half the time.",
+      "poor": "The quota was missed most weeks."
+    },
+    "deaths": {
+      "name": "Deaths",
+      "good": "Nobody was lost who should not have been.",
+      "fair": "There were losses, more than the guild likes to see.",
+      "poor": "Too many were lost under your signature."
+    },
+    "profit": {
+      "name": "Profit",
+      "good": "The desk ended the month better off than it began.",
+      "fair": "The desk held its own, and no better.",
+      "poor": "The desk ended the month in debt."
+    },
+    "reputation": {
+      "name": "Reputation",
+      "good": "The hall speaks well of the desk.",
+      "fair": "The hall has no strong view of the desk.",
+      "poor": "The hall speaks ill of the desk."
+    }
+  },
+  "results": {
+    "good": "A good review.",
+    "fair": "A fair review.",
+    "poor": "A poor review."
+  },
+  "follows": {
+    "marked": "Word that you were caught out telling tales counts against you.",
+    "promoted": "You are made {title}.",
+    "cleared": "One warning is struck off.",
+    "warned": "You are given a warning.",
+    "notice": "With two warnings standing, this is formal notice: one more and you are dismissed.",
+    "dismissed": "You are dismissed from the desk.",
+    "rank": "Your rank: {title}."
+  }
+}

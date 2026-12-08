@@ -1,0 +1,33 @@
+{
+  "id": "nan_ostry",
+  "name": "Nan Ostry",
+  "people": "Human",
+  "age": 58,
+  "work": "seamstress",
+  "lives_at": "homes",
+  "works_at": "homes",
+  "ties": [
+    {
+      "to": "hob_garrity",
+      "kind": "kin",
+      "words": "her cousin, who lodges in her back room",
+      "called": "my cousin"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 65,
+    "ambition": 25,
+    "discipline": 60,
+    "empathy": 75,
+    "sociability": 60
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "neighbours",
+  "about": "Hob's cousin. Lets him have her back room and keeps telling him to rest.",
+  "gender": "woman",
+  "draft": true
+}

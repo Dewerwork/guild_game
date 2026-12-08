@@ -1,0 +1,32 @@
+{
+  "id": "hilde_vorn",
+  "name": "Hilde Vorn",
+  "people": "Human",
+  "age": 41,
+  "work": "monster butcher",
+  "lives_at": "tanners_row",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "doran_kettle",
+      "kind": "friend",
+      "words": "who sharpens her cleavers for nothing"
+    }
+  ],
+  "temperament": {
+    "courage": 75,
+    "honesty": 60,
+    "ambition": 55,
+    "discipline": 65,
+    "empathy": 35,
+    "sociability": 50
+  },
+  "roles": [
+    "tradesperson"
+  ],
+  "reach": "town",
+  "trader": "t_butcher",
+  "household": "trade",
+  "about": "Buys what parties drag home and sells it on by the pound. Nothing about a carcass surprises her.",
+  "gender": "woman"
+}

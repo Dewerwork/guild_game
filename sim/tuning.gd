@@ -5,6 +5,10 @@ extends RefCounted
 ## error rather than replaced with a guess.
 
 var _root: Dictionary = {}
+## Values already found, by dotted path. A Tuning never changes once made
+## (with_overrides makes a new one), so they stay right, and each path is
+## split and walked once instead of on every read.
+var _found: Dictionary = {}
 
 
 func _init(root: Dictionary = {}) -> void:
@@ -21,6 +25,9 @@ static func from_file(path: String) -> Tuning:
 
 ## Returns the value at a dotted path, or null with an error if it is missing.
 func value(path: String) -> Variant:
+	var known: Variant = _found.get(path)
+	if known != null:
+		return known
 	var node: Variant = _root
 	for part: String in path.split("."):
 		if node is Dictionary and (node as Dictionary).has(part):
@@ -30,7 +37,21 @@ func value(path: String) -> Variant:
 		else:
 			push_error("Missing tuning value: %s" % path)
 			return null
+	_found[path] = node
 	return node
+
+
+## True if a value exists at the dotted path. Reports nothing either way.
+func has(path: String) -> bool:
+	var node: Variant = _root
+	for part: String in path.split("."):
+		if node is Dictionary and (node as Dictionary).has(part):
+			node = (node as Dictionary)[part]
+		elif node is Array and part.is_valid_int() and int(part) >= 0 and int(part) < (node as Array).size():
+			node = (node as Array)[int(part)]
+		else:
+			return false
+	return true
 
 
 func get_int(path: String) -> int:

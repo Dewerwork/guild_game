@@ -1,0 +1,28 @@
+{
+  "id": "ob_t04",
+  "title": "A Fox at the Mill Hens",
+  "client": {
+    "name": "Ruth Callow",
+    "about": "keeps the mill's books"
+  },
+  "client_text": "A fox has had four of the mill hens in three nights. Father says it is simple. I say if it were simple we'd have the hens.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "beasts"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 2,
+    "arrives": "client"
+  }
+}

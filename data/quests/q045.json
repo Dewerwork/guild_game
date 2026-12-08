@@ -1,0 +1,22 @@
+{
+  "id": "q045",
+  "title": "The Thornwood Treaty",
+  "client": "marshal_teague",
+  "client_text": "Ride to the elves of Thornwood and renew the border treaty. They have shot at our last two envoys, but only near the boots.",
+  "claimed_rank": "C",
+  "true_rank": "D",
+  "visible_tags": ["negotiation", "wilderness"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 3,
+  "road": "fenn_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 760,
+  "deadline_days": 14,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

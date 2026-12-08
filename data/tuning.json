@@ -2,22 +2,33 @@
   "calendar": {
     "days_in_month": 28,
     "days_per_week": 7,
-    "slots_per_day": 8
+    "slots_per_day": 8,
+    "months_in_campaign": 6
   },
   "slot_costs": {
     "post_quest": 1,
     "dispatch": 1,
     "debrief": 1,
-    "rank_test": 1,
     "mark_missing": 1,
-    "mark_dead": 1
+    "mark_dead": 1,
+    "sign_up": 1,
+    "trade": 1,
+    "send_search": 1,
+    "assess": 1,
+    "treat": 1,
+    "sign_fit": 1,
+    "order_exam": 1,
+    "nominate": 1,
+    "petition": 1,
+    "send_to_room": 1,
+    "buy_fixture": 1,
+    "order_drill": 1,
+    "order_party_exam": 1,
+    "appraise": 1
   },
   "intake": {
     "min_slips_per_day": 1,
     "max_slips_per_day": 2
-  },
-  "quota": {
-    "completed_per_week": 3
   },
   "party": {
     "min_size": 1,
@@ -31,13 +42,27 @@
     "per_member_short": 0,
     "per_member_over": 0,
     "per_hurt_member": -5,
+    "per_drilled_member": 2,
+    "per_tended_member": 1,
     "per_hidden_hazard": -10,
+    "per_extra_skill_point": 3,
+    "per_misfiled_member": -5,
+    "per_high_morale_member": 3,
+    "per_low_morale_member": -5,
+    "per_cohesion_point": 0.5,
+    "cohesion_limit": 10,
+    "per_undisciplined_member_long_job": -5,
     "min": 5,
-    "max": 95
+    "max": 95,
+    "max_armoury_bonus": 15,
+    "field_bonus_cap": 3,
+    "gap_softened_percent": 40,
+    "gap_softened_percent_at_3": 60
   },
   "roll": {
     "min": 1,
-    "max": 100
+    "max": 100,
+    "max_drops_tier": true
   },
   "tiers": [
     {
@@ -51,7 +76,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 3
     },
     {
       "id": "clean_success",
@@ -64,7 +90,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 2
     },
     {
       "id": "costly_success",
@@ -77,7 +104,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1
     },
     {
       "id": "retreat",
@@ -90,7 +118,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 1
     },
     {
       "id": "bad_failure",
@@ -103,7 +132,8 @@
       "death_chance_percent": 25,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": true
+      "returns": true,
+      "loot": 0
     },
     {
       "id": "disaster",
@@ -116,7 +146,8 @@
       "death_chance_percent": 0,
       "death_fraction": 0.5,
       "late_days": 7,
-      "returns": true
+      "returns": true,
+      "loot": 0
     },
     {
       "id": "wipe_out",
@@ -129,9 +160,94 @@
       "death_chance_percent": 0,
       "death_fraction": 0,
       "late_days": 0,
-      "returns": false
+      "returns": false,
+      "loot": 0
     }
   ],
+  "resolution": {
+    "layers": true,
+    "pooling": true,
+    "hazards": true,
+    "return": true,
+    "medicine": true,
+    "misfiled": true
+  },
+  "gear": {"covers_visible_tags": false},
+  "hazard": {
+    "covered_discover": 20,
+    "covered_discover_per_point": 10,
+    "perception_discover": [10, 40, 75],
+    "lore_per_point": 5,
+    "specialist_per_point": 15,
+    "discover_max": 95,
+    "undiscovered_covered": [-5, -3, -1],
+    "undiscovered_uncovered": -10,
+    "pushed_on": -5,
+    "base_shift": 3
+  },
+  "return": {
+    "encounter_base": 25,
+    "encounter_per_day": 5,
+    "encounter_per_road_rank_above": 5,
+    "encounter_by_tier": {"triumph": -10, "clean_success": 0, "costly_success": 10, "retreat": 20},
+    "encounter_carrying": 20,
+    "encounter_per_stealth": -5,
+    "encounter_max": 90,
+    "notable_loot_value": 60
+  },
+  "kit": {"uses_per_layer": 1},
+  "medicine": {"save_life_percent": 25},
+  "herbs": {"survival_needed": 2, "spoil_days": 7},
+  "pool": {
+    "min": -3,
+    "max": 3,
+    "base_shift": -7
+  },
+  "sheet": {
+    "field_min": -3
+  },
+  "road": {
+    "base": 105,
+    "per_day": 5,
+    "per_rank_short": 10,
+    "survival_per_point": 3,
+    "speed_per_athletics": 0.15
+  },
+  "roads": {
+    "default_by_distance": ["north_road", "fenn_road", "hill_path"]
+  },
+  "tiers_travel": [
+    {"id": "swift", "name": "Swift", "min_margin": 30, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "", "main_bonus": 10, "returns": true},
+    {"id": "smooth", "name": "Smooth", "min_margin": 15, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "", "main_bonus": 0, "returns": true},
+    {"id": "hard_going", "name": "Hard going", "min_margin": 0, "reaches_work": true, "harm": "none", "death_chance_percent": 0, "late_days": 1, "hard_going": true, "counts_as": "", "main_bonus": 0, "returns": true},
+    {"id": "turned_back", "name": "Turned back", "min_margin": -25, "reaches_work": false, "harm": "none", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "retreat", "main_bonus": 0, "returns": true},
+    {"id": "turned_back_hurt", "name": "Turned back hurt", "min_margin": -45, "reaches_work": false, "harm": "one_hurt", "death_chance_percent": 0, "late_days": 0, "hard_going": false, "counts_as": "retreat", "main_bonus": 0, "returns": true},
+    {"id": "ambushed", "name": "Ambushed", "min_margin": -65, "reaches_work": false, "harm": "one_badly_hurt_rest_hurt", "death_chance_percent": 0, "late_days": 3, "hard_going": false, "counts_as": "bad_failure", "main_bonus": 0, "returns": true},
+    {"id": "road_disaster", "name": "Disaster on the road", "min_margin": null, "reaches_work": false, "harm": "all_badly_hurt", "death_chance_percent": 25, "late_days": 0, "hard_going": false, "counts_as": "disaster", "main_bonus": 0, "returns": true}
+  ],
+  "travel": {
+    "return_retreat_days": 2
+  },
+  "harm": {
+    "stacked_death_percent": 20,
+    "carried_hurt": -5,
+    "carried_badly_hurt": -10,
+    "weight_per_con_point": 10
+  },
+  "persuasion": {
+    "friction_cut_per_point": 0.333,
+    "steadies_morale_at": 2
+  },
+  "deception": {
+    "loot_chance_per_point": 10,
+    "better_loot_at": 3
+  },
+  "lore": {
+    "morale_per_point_per_road_layer": 1
+  },
+  "armour": {
+    "max_soak_per_member": 2
+  },
   "duration": {
     "min_work_days": 1,
     "injury_extra_days": 1
@@ -142,13 +258,761 @@
   },
   "overdue": {
     "complaint_after_days": 3,
-    "back_pay": 50
+    "back_pay": 50,
+    "job_done_word_days": 3
   },
   "money": {
+    "font_cost": 25,
+    "circle_cost": 20,
+    "lantern_cost": 20,
+    "appraise_cost": 10,
+    "wardwork_cost": 15,
     "starting_desk_budget": 200,
     "starting_purse": 0,
     "guild_fee_percent": 10,
     "commission_per_quest": 5,
-    "rank_test_cost": 20
+    "courier_cost": 5,
+    "assess_cost": 5,
+    "care_cost": 10,
+    "surgery_cost": 80,
+    "temple_cost": [
+      50,
+      90,
+      140,
+      200
+    ],
+    "bed_cost_per_day": 2
+  },
+  "interview": {
+    "patience_min": 5,
+    "patience_max": 8,
+    "patience_cost": {
+      "question": 1,
+      "haggle_small": 1,
+      "haggle_big": 2,
+      "over_ceiling": 1
+    },
+    "patience_per_rank_above": 1,
+    "overnight_patience_loss": 1,
+    "rank_price_percent": 40,
+    "max_rank_steps_above_claim": 2,
+    "rumour_true_percent": 60,
+    "false_rumour_percent": 15,
+    "difficulty_true_percent": 60,
+    "difficulty_false_percent": 15,
+    "party_hint_true_percent": 75,
+    "mood_restless_percent": 60,
+    "mood_losing_percent": 30
+  },
+  "haggle": {
+    "ceiling_percent_min": 10,
+    "ceiling_percent_max": 40,
+    "small_step_percent": 10,
+    "big_step_percent": 25,
+    "concede_percent": 50,
+    "round_to": 5
+  },
+  "loyalty": {
+    "default_start": 60,
+    "leave_at": 15
+  },
+  "morale": {
+    "default_start": 60,
+    "high_at": 70,
+    "low_at": 30,
+    "daily_drift": 1
+  },
+  "sign_up": {
+    "patience_min": 6,
+    "patience_max": 9,
+    "patience_cost": {
+      "question": 1
+    },
+    "overnight_patience_loss": 1
+  },
+  "chemistry": {
+    "stranger_divisor": 10
+  },
+  "temperament": {
+    "default": 50,
+    "press_on_percent_per_point": 2,
+    "undisciplined_at": 40,
+    "long_job_days": 3,
+    "empathy_norm": 50,
+    "honest_at": 50,
+    "discipline_weight": 0.1,
+    "heroic_bonus": 20,
+    "heroic_courage": 75,
+    "heroic_empathy": 75
+  },
+  "work_requests": {
+    "chance_percent": 15,
+    "max_per_day": 2,
+    "cooldown_days": 5,
+    "ambitious_at": 60,
+    "with_percent": 15,
+    "not_with_percent": 15
+  },
+  "refusal": {
+    "morale_at": 20,
+    "dread_morale_at": 45,
+    "rank_gap": 2,
+    "brave_at": 50,
+    "grudge_at": -60
+  },
+  "growth": {
+    "xp_completed": 20,
+    "xp_failed": 8,
+    "per_rank_above": 0.5,
+    "least_factor": 0.25,
+    "most_factor": 2.5,
+    "speed": {
+      "slow": 0.5,
+      "steady": 1,
+      "fast": 1.5
+    },
+    "xp_to_next": [
+      100,
+      150,
+      220,
+      320,
+      450,
+      600
+    ]
+  },
+  "attributes": {
+    "baseline": 12,
+    "default_score": 10,
+    "term_cap": 4,
+    "layer_cap": 8,
+    "loot_percent_per_strength": 1,
+    "fit_per_point": 1,
+    "max_fit": 5,
+    "hardy_at": 15,
+    "hazard_relief_per_wisdom": 5,
+    "max_wisdom_relief": 50,
+    "charisma_per_point": 0.25
+  },
+  "field_skills": {
+    "expert_at": 3,
+    "relief_percent": 50
+  },
+  "stories": {
+    "max_per_day": 2
+  },
+  "loot": {
+    "extra_per_ranks": 2,
+    "asking_percent": 50,
+    "ambition_percent_per_point": 0.2,
+    "worn_percent": 25,
+    "fine_percent": 10,
+    "wear_value_percent": {
+      "worn": 60,
+      "sound": 100,
+      "fine": 130
+    }
+  },
+  "trade": {
+    "visit_chance_percent": 60,
+    "pay_percent_at_0": 50,
+    "pay_percent_at_100": 90,
+    "charge_percent_at_0": 150,
+    "charge_percent_at_100": 110,
+    "stock_most_of_each": 2,
+    "standing_per_bill": 2,
+    "standing_per_50_copper": 1,
+    "standing_most_per_bill": 6,
+    "standing_left_waiting": -3,
+    "standing_sent_away": -1,
+    "commission_per_sale": 5,
+    "warm_from": 70,
+    "friendly_from": 40,
+    "cool_from": 20
+  },
+  "bargain": {
+    "rounds": 3,
+    "big_terms": 15,
+    "small_terms": 7,
+    "big_zones": 1,
+    "small_zones": 2,
+    "zone_width": {
+      "strong": {
+        "big": 80,
+        "small": 160
+      },
+      "fair": {
+        "big": 55,
+        "small": 120
+      },
+      "weak": {
+        "big": 35,
+        "small": 80
+      },
+      "backfire": {
+        "big": 0,
+        "small": 50
+      }
+    },
+    "temper_cost": {
+      "miss": 2,
+      "weak": 1,
+      "backfire": 2
+    },
+    "easy_percent": 60,
+    "prickly_percent": 30,
+    "hard_bargain_percent": 25,
+    "sweep_ms_start": 1400,
+    "sweep_ms_per_round": -300,
+    "sweep_ms_min": 600
+  },
+  "loot_bargain": {
+    "floor_percent": 30,
+    "floor_per_loyalty_point": -0.1,
+    "floor_fund_percent": 5,
+    "persuasion_shrink_percent": 10,
+    "temper_start": 5,
+    "temper_loyal_bonus": 1,
+    "loyal_at": 70,
+    "guild_strong_loyalty": 70,
+    "guild_backfire_loyalty": 40,
+    "pressure_strong_courage": 40,
+    "pressure_backfire_ambition": 65,
+    "work_strong_ambition": 60,
+    "work_weak_ambition": 40
+  },
+  "trade_bargain": {
+    "limit_per_standing_point": 0.1,
+    "bulk_at": 150,
+    "standing_hard_bargain": -2,
+    "standing_walked_off": -1
+  },
+  "debrief_talk": {
+    "per_skill_point": 8,
+    "per_rank": 15,
+    "courage_per_point": 0.3,
+    "pressed_on_bonus": 10,
+    "carried_at": 25,
+    "held_at": 0,
+    "struggled_at": -20,
+    "friends_at": 3,
+    "grudge_at": -3,
+    "smooth_liar_at": 2,
+    "rumour_percent": 60
+  },
+  "search": {
+    "news_risk_ranks": 2,
+    "news_hurt_percent": 35,
+    "rescue_window_days": 4,
+    "rescue_fit_bonus": 10,
+    "rescue_work_days": 1
+  },
+  "coin": {
+    "default_start": 20
+  },
+  "conditions": {
+    "named": 1,
+    "hiding": 1,
+    "hide_at": 0,
+    "hide_pain_weight": 15,
+    "loss_percent": 5,
+    "grave_cold_percent": 25,
+    "mind_after_death_percent": 30,
+    "grave_untreated_death_percent": 5
+  },
+  "fatigue": {
+    "per_quest_day": 6,
+    "recover_per_day": 10,
+    "recover_in_bed": 20,
+    "per_training_day": 5,
+    "bands": [
+      30,
+      60,
+      80
+    ],
+    "fit": [
+      0,
+      -2,
+      -5,
+      -10
+    ],
+    "worn_out_harm_percent": 10,
+    "exhausted_morale": -1,
+    "exhausted_refusal_morale": 15,
+    "hard_going": 20
+  },
+  "infirmary": {
+    "beds": 4,
+    "home_rest_percent": 50,
+    "late_clearing_days": 2,
+    "late_clearing_bad_days": 3,
+    "walk_in_percent": 20,
+    "visit_morale": 2,
+    "visit_feeling_at": 4,
+    "walkout_percent": 15
+  },
+  "requests": {
+    "follow_base": 80,
+    "trust_weight_percent": 50,
+    "discipline_weight_percent": 25,
+    "follow_min": 10,
+    "regard_weight_percent": 25
+  },
+  "exams": {
+    "base": 50,
+    "per_rank_gap": 15,
+    "per_skill_point": 5,
+    "per_attribute_step": 2,
+    "nerves": 10,
+    "chance_min": 5,
+    "chance_max": 95,
+    "extra_rounds": 2,
+    "shoulder_lock_percent": 25,
+    "shoulder_lock_rise": 25,
+    "wait_days": 28,
+    "cost": {
+      "F": 5,
+      "E": 10,
+      "D": 20,
+      "C": 40,
+      "B": 80,
+      "A": 150,
+      "S": 300
+    },
+    "harm_guild": [
+      [
+        5,
+        0,
+        0
+      ],
+      [
+        25,
+        5,
+        0
+      ],
+      [
+        40,
+        20,
+        0
+      ],
+      [
+        50,
+        35,
+        3
+      ]
+    ],
+    "harm_away": [
+      [
+        15,
+        3,
+        0
+      ],
+      [
+        35,
+        12,
+        0
+      ],
+      [
+        45,
+        30,
+        4
+      ],
+      [
+        40,
+        45,
+        15
+      ]
+    ],
+    "ask_ambition_at": 65,
+    "ask_percent": 50,
+    "s_petition_quests": 3
+  },
+  "career": {
+    "enabled": true,
+    "ranks": [
+      {"title": "Junior clerk", "authority": "F", "quota": 3, "commission_points": 0},
+      {"title": "Clerk", "authority": "E", "quota": 3, "commission_points": 1},
+      {"title": "Senior clerk", "authority": "D", "quota": 4, "commission_points": 1},
+      {"title": "Chief clerk", "authority": "B", "quota": 4, "commission_points": 2},
+      {"title": "Deputy director", "authority": "A", "quota": 5, "commission_points": 2},
+      {"title": "Director", "authority": "S", "quota": 5, "commission_points": 3}
+    ],
+    "goods_to_rise": 2, "warnings_to_dismiss": 3,
+    "review": {
+      "quota_good_weeks": 3, "quota_poor_weeks": 1, "deaths_good_most": 1, "deaths_poor_underrated": 2,
+      "deaths_poor_all": 4, "reputation_good_from": 5, "reputation_poor_at": -5, "good_goods": 2, "poor_poors": 2
+    }
+  },
+  "clerk": {
+    "start_rank": 0, "read_scores": [0, 12, 14, 15, 17, 18], "aside_from_rank": 1, "italics_from_rank": 4
+  },
+  "examiner": {
+    "months_between": 3,
+    "visit_days": 7,
+    "notice_days": 28,
+    "seats_per_day": 3,
+    "seniority": {
+      "per_quest": 4,
+      "per_week": 1,
+      "per_year_before": 2
+    }
+  },
+  "desks": {
+    "nominees_min": 1,
+    "nominees_max": 4,
+    "bookings_per_day": [0, 1]
+  },
+  "memory": {
+    "half_life_days": [
+      4,
+      7,
+      14,
+      28,
+      56
+    ],
+    "strong_feeling_stretch_percent": 50,
+    "faded_below": 15,
+    "volunteer_at": 40,
+    "morale_pull_percent": 20,
+    "morale_pull_cap": 15,
+    "floor": {
+      "own_badly_hurt": 20,
+      "friend_died": 40,
+      "came_back": 40,
+      "first_completed_quest": 15,
+      "broke_up": 25
+    },
+    "friend_at": 4,
+    "backstory_strength": 50,
+    "quest_size_by_tier": {
+      "triumph": 2,
+      "clean_success": 1,
+      "costly_success": 3,
+      "retreat": 2,
+      "bad_failure": 3,
+      "disaster": 4,
+      "wipe_out": 4
+    }
+  },
+  "bond": {
+    "trust_start": 50,
+    "liking_start": 50,
+    "liking_per_sociability": 5,
+    "blame_trust": -8,
+    "welcome_reason_at": 80,
+    "welcome_reason_morale": 2,
+    "confided_trust": 2
+  },
+  "talk": {
+    "patience_base": 6,
+    "patience_min": 2,
+    "patience_max": 12,
+    "patience_per_sociability": 10,
+    "patience_per_liking": 15,
+    "patience_by_morale": {
+      "low": -2,
+      "steady": 0,
+      "high": 1
+    },
+    "patience_low_at": 2,
+    "repeat_days": 7,
+    "bond_cap_per_day": 2,
+    "guarded_trust_at": 60,
+    "pressing_trust_discount": 15,
+    "dread_trust_at": 50,
+    "recent_topics_shown": 5,
+    "romance_trust_at": 55
+  },
+  "relations": {
+    "liking_per_chemistry": 10,
+    "trust_start": 50,
+    "respect_start": 50,
+    "respect_per_rank": 5,
+    "friends_at": 40,
+    "close_at": 70,
+    "close_trust_at": 60,
+    "grudge_at": -50,
+    "hysteresis": 10,
+    "mentor_rank_gap": 2,
+    "mentor_empathy_at": 60,
+    "mentor_respect_at": 60,
+    "mentor_quests": 2,
+    "rival_ambition_at": 60,
+    "rival_respect_at": 50,
+    "distrust_at": 35,
+    "quest_cap": 20,
+    "drift_per_week": 1
+  },
+  "compatibility": {
+    "trait_divisor": 10,
+    "per_shared_seek": 5,
+    "shared_seek_cap": 15,
+    "per_shared_avoid": 3,
+    "shared_avoid_cap": 9,
+    "empathy_divisor": 5,
+    "life_stage_free": 8,
+    "per_year": 2
+  },
+  "romance": {
+    "adult_age": 18,
+    "age_factor": {
+      "Human": 1,
+      "Half-orc": 1.2,
+      "Dwarf": 0.6,
+      "Elf": 0.2
+    },
+    "attraction_fade_per_week": 2,
+    "attraction_per_day": 3,
+    "approach_at": 50,
+    "approach_liking_at": 40,
+    "approach_percent": 20,
+    "courting_days": 21,
+    "couple_liking_at": 50,
+    "marriage_after_days": 56,
+    "proposal_percent": 15,
+    "wedding_morale": 3,
+    "jealousy_liking": -10,
+    "breakup_percent": 6,
+    "breakup_stress_percent": 5,
+    "married_breakup_percent": 25,
+    "apart_days": 14,
+    "breakup_liking": 30,
+    "bitter_below": 30,
+    "never_split_empathy_at": 80,
+    "never_split_discipline_below": 40,
+    "retire_ambition_below": 40,
+    "retire_spouse_rank": "C"
+  },
+  "hall": {
+    "tables": 4,
+    "table_size": 3,
+    "join_at": -10,
+    "alone_below": 30,
+    "daily_cap": 8,
+    "overheard_per_day": 3,
+    "company_days": 14,
+    "rivalry_argument_percent": 25
+  },
+  "feud": {
+    "side_at": 40,
+    "side_liking_per_day": 1
+  },
+  "mentor": {
+    "xp_percent": 20
+  },
+  "rivals": {
+    "fit": 2,
+    "press_on_percent": 10
+  },
+  "mediate": {
+    "base_percent": 30,
+    "liking": 20,
+    "failed_trust": -2
+  },
+  "grief": {
+    "friend_at": 40,
+    "days": 7,
+    "leave_percent": 20
+  },
+  "leave": {
+    "follow_liking_at": 60
+  },
+  "promise": {
+    "kept_trust": 5,
+    "broken_trust": -12,
+    "broken_liking": -5
+  },
+  "advice": {
+    "enabled": true,
+    "days": 7,
+    "trust_floor": 40,
+    "went_well_trust": 2,
+    "went_badly_trust": -3,
+    "warned_trust": 1,
+    "pressed_liking": -1
+  },
+  "farewell": {
+    "trust_at": 65,
+    "liking_at": 65,
+    "appeal_percent": 30,
+    "promise_percent": 60,
+    "stay_loyalty": 30
+  },
+  "rooms": {
+    "daily_places": true,
+    "testing": {
+      "bookings_per_day": 2
+    },
+    "yard": {
+      "bookings_per_day": 2
+    },
+    "magic": {
+      "bookings_per_day": 1
+    },
+    "weights": {
+      "hall": 50,
+      "yard": 20,
+      "magic": 15,
+      "class_lean": 30,
+      "tired_hall": 30,
+      "hurt_hall": 40,
+      "sociable_hall": 30,
+      "discipline_rooms": 20,
+      "regard": 20
+    }
+  },
+  "watch": {
+    "care_discipline_at": 75,
+    "distrust_ambition_at": 65,
+    "distrust_discipline_below": 40
+  },
+  "tests": {
+    "enabled": true,
+    "steps": [8, 10, 12, 14, 16, 18, 20],
+    "noise_by_skill": [2, 2, 1, 0],
+    "risk_per_step_over": 15,
+    "raw_growth_at": 50,
+    "raw_score_under": 14,
+    "nerve_courage_under": 40,
+    "nerve_ambition_at": 60,
+    "often_count": 3,
+    "often_days": 14,
+    "lie_honesty_under": 50,
+    "weakness_band_at_most": 1
+  },
+  "training": {
+    "enabled": true,
+    "days_for_week": 3,
+    "focus_weeks": 2,
+    "attribute_factor": 0.25,
+    "attribute_factor_instructed": 0.5,
+    "skill_points_to_rise": 10,
+    "skill_points_per_week": 2,
+    "retrain_weeks": 6,
+    "instructor_cost": 10,
+    "pay_ambition_at": 50,
+    "enjoy_skill_percent": 30,
+    "strain_percent": 30,
+    "spar_liking": 3,
+    "spar_respect": 4,
+    "spar_compatible_at": 45,
+    "magic_factor": 0.6
+  },
+  "drills": {
+    "enabled": true,
+    "cost": {"carry": 15, "long_watch": 15, "wrong_map": 20, "shared_purse": 30},
+    "party_exam_cost": 50,
+    "party_exam_pass_marks": 2,
+    "long_job_days": 5,
+    "map_days": 28,
+    "harm_percent": 10,
+    "rush_harm_percent": 25,
+    "notice_at": 6,
+    "follow_at": 20,
+    "chest_discipline_under": 50,
+    "complain_at": 40,
+    "sleep_at": 40,
+    "startle_courage_under": 40,
+    "lead_at": 10,
+    "rub_liking_under": 10,
+    "carry_liking": 4,
+    "carry_respect": 4,
+    "friction_liking": -5
+  },
+  "charters": {
+    "split_morale": -3
+  },
+  "magic": {
+    "enabled": true,
+    "consent_trust_under": 35,
+    "lantern_by_skill": [10, 40, 75, 100],
+    "circle_read_rounds": 3
+  },
+  "wards": {
+    "weekly_cost": 20,
+    "desk_share": 10,
+    "warden_purse": 240,
+    "accident_percent": 5,
+    "lapsed_death_percent": 5
+  },
+  "living": {
+    "enabled": true,
+    "rent_per_week": 5,
+    "food_per_week": 5,
+    "furnishings_per_visit": 2
+  },
+  "gossip": {
+    "enabled": true,
+    "staff": true,
+    "tells_per_day": 2,
+    "base_percent": 10,
+    "exchange_juice_at": 4,
+    "score": {"bond": 30, "sociable": 20, "discreet": 20, "juice_per_point": 8, "size_per_point": 4, "fresh": 15, "close_to_home": 15, "cap": 85},
+    "exaggerate_percent": 15,
+    "exaggerate_undisciplined_percent": 10,
+    "wrong_reason_percent": 10,
+    "wrong_person_percent": 5,
+    "wrong_person_grudge_percent": 10,
+    "share_morale": 1,
+    "share_liking": 1,
+    "feelings_percent": 50,
+    "deny_trust_at": 55,
+    "deny_per_source": 5,
+    "deny_failed_trust": 1,
+    "drop_liking_at": 50,
+    "offered": 10,
+    "trace_links": 3,
+    "small_news": {"juice_below": 4, "told_at": 25, "bad_told_at": 35},
+    "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
+      "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
+  },
+  "honesty": {
+    "enabled": true,
+    "privacy": {"open": 0, "guarded": 20, "secret": 40},
+    "stakes": {"backstory": 20, "condition": 25, "quest": 20, "relationship": 20, "deed": 20},
+    "trust_most": 40, "loyalty_most": 15, "warm": 10, "businesslike_work": 10, "pressed": 16,
+    "pressed_dislike": 10, "dislikes_pressing_below": 30, "low_patience": 10, "lie_gap": 20,
+    "contradiction_stake": 10, "named_source_trust": 3
+  },
+  "reputation": {
+    "cap": 50, "loyalty_percent": 50, "warm_from": 10, "cold_below": -10, "say_trust_at": 60,
+    "heard_by_closeness": true
+  },
+  "repute": {
+    "enabled": true,
+    "cap": 50, "client_weight": 2,
+    "refill_full_at": -10, "refill_least": 25,
+    "slips_below": -25,
+    "trader_step": 5, "trader_home": 35,
+    "high_from": 25, "good_from": 10, "fair_from": -10, "poor_from": -25
+  },
+  "clients": {
+    "enabled": true,
+    "patience_percent": 25, "ceiling_percent": 25,
+    "warm_from": 8, "friendly_from": 0, "cool_from": -4
+  },
+  "town": {
+    "size": 50, "temperament_spread": 15,
+    "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4},
+    "downtime": true,
+    "out_percent": 15, "out_full_purse": 5, "out_low_morale": 5, "full_purse": 30, "thin_purse": 10,
+    "evening_out_percent": 60, "evening_sociable": 10, "evening_tired": 20, "evening_hurt": 20,
+    "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
+    "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
+    "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
+    "outcome_percent": 8, "effects_cap": 25,
+    "debt_morale": -1, "debt_days": 14,
+    "gossip": true, "townsfolk_out_percent": 30, "week_end_talk_percent": 0,
+    "kin_visits": true, "kin_payment": 20
+  },
+  "onboarding": {
+    "days": 7,
+    "starting_purse": 10,
+    "guard_from_day": 2,
+    "guard_to_day": 7,
+    "min_open_work": 0,
+    "hall_lean_percent": 70,
+    "hall_lean_from_day": 5,
+    "curated_worst_tier": "retreat", "curated_safe_fit": 50, "curated_safe_tier": "clean_success",
+    "see_off_loyalty": 50
   }
 }

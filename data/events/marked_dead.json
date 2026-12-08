@@ -1,0 +1,21 @@
+{
+  "id": "marked_dead",
+  "tellable": true,
+  "juice": 5,
+  "gist": "{people} was marked dead",
+  "parts": ["marked_dead", "marked_them", "in_hall", "client"],
+  "clerk_parts": ["marked_them"],
+  "cannot_open": ["client"],
+  "witness_subject": "marked_dead",
+  "file": {
+    "subject": "marked_dead",
+    "wording": "Marked {people} dead on \"{quest}\"."
+  },
+  "appraisal": {
+    "marked_dead": {"valence": -40, "strength": 70},
+    "in_hall": {"valence": -40, "strength": 50, "half_life_percent": 50},
+    "client": {"valence": -60, "strength": 60},
+    "heard_of": {"valence": -25, "strength": 40, "half_life_percent": 50}
+  },
+  "repute": {"part": "client", "own": -5, "others": -2}
+}

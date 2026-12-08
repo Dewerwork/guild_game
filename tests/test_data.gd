@@ -45,6 +45,7 @@ func test_classes_match_the_brief() -> void:
 	for tag: String in data.tags:
 		assert_ne(data.tag_label(tag), "", "%s has a label" % tag)
 		assert_ne(str(data.hazard_lines.get(tag, "")), "", "%s has a hazard line" % tag)
+		assert_ne(str(data.loot_from.get(tag, "")), "", "%s says where its loot comes from" % tag)
 
 
 func test_at_least_45_quests_ranked_f_to_c() -> void:
@@ -110,13 +111,17 @@ func test_quest_numbers_are_in_range() -> void:
 	assert_between(with_deadline / float(data.quests.size()), 0.4, 0.6, "about half have a deadline")
 
 
-func test_six_adventurers_follow_the_rules() -> void:
-	assert_eq(data.adventurers.size(), 6)
+func test_the_six_starting_adventurers_follow_the_rules() -> void:
+	var starting: Array[Dictionary] = []
+	for adventurer: Dictionary in data.adventurers:
+		if int(adventurer["arrives_day"]) == 0:
+			starting.append(adventurer)
+	assert_eq(starting.size(), 6)
 	var classes_used := {}
 	var covered := {}
 	var true_ranks := {"F": 0, "E": 0, "D": 0}
 	var overclaimers := 0
-	for adventurer: Dictionary in data.adventurers:
+	for adventurer: Dictionary in starting:
 		var id := str(adventurer["id"])
 		classes_used[adventurer["class"]] = true
 		for tag: String in data.classes[adventurer["class"]]:
@@ -126,7 +131,7 @@ func test_six_adventurers_follow_the_rules() -> void:
 		assert_true(claim_gap == 0 or claim_gap == 1, id + " claims the truth or one higher")
 		if claim_gap == 1:
 			overclaimers += 1
-		for field: String in ["greetings", "goodbyes", "hints"]:
+		for field: String in ["greetings", "goodbyes", "facts"]:
 			assert_eq((adventurer[field] as Array).size(), 3, "%s has three %s" % [id, field])
 	assert_eq(classes_used.size(), 6, "six different classes")
 	assert_eq(covered.size(), 8, "together they cover all eight tags")
@@ -142,6 +147,14 @@ func test_tuning_has_the_same_keys_as_the_brief_fixture() -> void:
 	assert_eq(PackedStringArray(live), PackedStringArray(brief), "data/tuning.json and tests/fixtures/tuning_brief.json have the same keys")
 
 
+func test_setting_the_simulations_tuning_reaches_the_classes_that_read_the_data() -> void:
+	var sim := Simulation.new(H.content_data(), 1)
+	assert_same(sim.data.tuning, sim.tuning, "one set of numbers from the start")
+	sim.tuning = sim.tuning.with_overrides({"loot.ambition_percent_per_point": 0.5})
+	assert_same(sim.data.tuning, sim.tuning, "an override reaches DebriefTalk, Loot, Growth and the rest")
+	assert_eq(sim.data.tuning.get_float("loot.ambition_percent_per_point"), 0.5)
+
+
 func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
 	var tiers := H.brief_tuning().tiers()
 	for i: int in range(tiers.size() - 1):
@@ -149,3 +162,91 @@ func test_tiers_are_ordered_best_first_with_a_catch_all_last() -> void:
 		if i > 0:
 			assert_lt(int(tiers[i]["min_margin"]), int(tiers[i - 1]["min_margin"]), "tier %d" % i)
 	assert_eq(tiers[tiers.size() - 1]["min_margin"], null)
+
+
+func test_every_quest_has_a_client_and_every_tag_has_rumours() -> void:
+	for quest: Dictionary in data.quests:
+		var client: Dictionary = quest["client"] if quest["client"] is Dictionary else Quest.client_block(data, str(quest["client"]))
+		assert_ne(str(client.get("name", "")), "", "%s has a client" % quest["id"])
+		var hazards: Array = (quest["hidden_hazards"] as Array).duplicate()
+		for entry: Variant in quest.get("road_hazards", []):
+			hazards.append(str(entry["tag"]))
+		for tag: Variant in quest.get("rumours", {}):
+			assert_has(hazards, tag, "%s's own rumour is about a hazard of its own, at the work or on the road" % quest["id"])
+	for tag: String in data.tags:
+		assert_eq((data.rumour_lines[tag] as Array).size(), 3, "%s has three rumours" % tag)
+
+
+func test_every_name_a_conversation_may_use_has_its_method() -> void:
+	var contexts := {
+		"quest_intake": Interview.new(data, Quest.new(), null),
+		"adventurer_talk": HallTalk.new(Simulation.new(data, 1), Adventurer.new(), null),
+		"sign_up": SignUp.new(data, Adventurer.new(), null),
+		"work_request": WorkRequest.new(data, Adventurer.new(), null),
+		"story": Story.new(data, Adventurer.new(), {}, null),
+		"debrief": DebriefTalk.new(data, Party.new(), Quest.new(), [], null),
+		"trade_talk": TradeTalk.new(data, Market.Trader.new(), null),
+		"farewell": Farewell.new(data, Adventurer.new(), null, data.tuning, "loyalty", "", ""),
+		"staff_talk": StaffTalk.new(Simulation.new(data, 1), Staff.from_def(data.staff_def("margery_thole")), null),
+		"kin": KinTalk.new({}, null, "", "", "", "", "", false),
+	}
+	assert_eq(contexts.size(), GameData.DIALOG_FILES.size(), "every conversation is checked")
+	for graph_name: String in contexts:
+		var ctx: Object = contexts[graph_name]
+		var spec := GameData.dialog_spec(graph_name)
+		assert_eq(ctx.call("spec"), spec)
+		for item: Variant in (spec["public"] as Array) + (spec["private"] as Array):
+			assert_true(ctx.has_method("pred_%s" % item), "%s: pred_%s" % [graph_name, item])
+		for item: Variant in spec["effects"]:
+			assert_true(ctx.has_method("eff_%s" % item), "%s: eff_%s" % [graph_name, item])
+		for item: Variant in spec["lookups"]:
+			assert_true(ctx.has_method("lookup_%s" % item), "%s: lookup_%s" % [graph_name, item])
+		for item: Variant in spec["public_lookups"]:
+			assert_has(spec["lookups"], item, "%s: public lookup %s is a lookup" % [graph_name, item])
+
+
+func test_drafted_fields_are_warnings_not_problems() -> void:
+	var warnings := data.warnings()
+	for line: String in warnings:
+		gut.p(line)
+	# The starting six's sheets wait for David (quest resolution B36): their
+	# attributes, field skills and kit, and nothing else.
+	var drafts := warnings.filter(func(line: String) -> bool: return line.begins_with("Draft:"))
+	assert_eq(drafts.size(), 18, str(drafts))
+	for line: String in drafts:
+		assert_true(["attributes", "field_skills", "inventory"].has(line.get_slice(" ", 2)), line)
+		assert_true(["a01", "a02", "a03", "a04", "a05", "a06"].has(line.get_slice(" ", 1)), "%s is one of the six" % line)
+	# A field drafted again is listed, and is still no problem.
+	var hob: Dictionary = data.adventurer_def("hob_garrity")
+	var knees: Dictionary = (hob["conditions"] as Array)[0]
+	hob["draft_fields"] = ["years_adventuring"]
+	knees["draft"] = true
+	warnings = data.warnings()
+	var problems := data.validate()
+	hob.erase("draft_fields")
+	knees.erase("draft")
+	assert_true(warnings.has("Draft: hob_garrity starts with old_knees."), str(warnings))
+	assert_true(warnings.has("Draft: hob_garrity years_adventuring is 36."), str(warnings))
+	assert_eq(problems.size(), 0, "a draft is not a problem")
+
+
+func test_the_conditions_cover_every_kind_and_the_staff_load() -> void:
+	var kinds := {}
+	for id: String in data.condition_order:
+		kinds[str(data.conditions[id]["kind"])] = true
+	for kind: String in Conditions.KINDS:
+		assert_true(kinds.has(kind), kind)
+	assert_gte(data.conditions.size(), 40)
+	assert_false(data.staff_def("margery_thole").is_empty())
+	assert_false(data.report_lines("assessment", "margery_thole").is_empty())
+
+
+func test_every_tradesperson_haggles_their_own_way() -> void:
+	var seen := {}
+	for trader: Dictionary in data.traders:
+		assert_true(trader.get("bargain") is Dictionary, "%s has a bargain profile" % trader["id"])
+		var profile := Market.bargain_profile(trader)
+		assert_gt(int(profile["temper"]), 0, "%s puts up with some haggling" % trader["id"])
+		assert_false((profile["soft_on"] as Array).is_empty(), "%s has a soft spot" % trader["id"])
+		seen[JSON.stringify([profile["soft_on"], profile["hard_on"]])] = true
+	assert_eq(seen.size(), data.traders.size(), "no two haggle alike")

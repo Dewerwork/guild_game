@@ -1,0 +1,220 @@
+{
+  "start": "greeting",
+  "hub": "hub",
+  "on_out_of_patience": "walk_out",
+  "player": "clerk",
+  "moods": ["Patient", "Restless", "Losing patience"],
+  "nodes": {
+    "greeting": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "Next, please. What can the guild do for you?",
+          "Come in. What's the trouble?",
+          "Good morning. Take a seat. What brings you in?"
+        ]},
+        {"speaker": "client", "text": "{greeting}{client_text}"},
+        {"speaker": "client", "one_of": [
+          {"when": [{"has_deadline": false}], "text": [
+            "It's {distance_text} from here, and {work_text} once you're there. No great rush. I'd call it {claimed_a} {claimed}-rank job, if that's how you reckon these things.",
+            "You'll find it {distance_text} out, and {work_text} when you get there. It'll keep. {claimed}-rank, I'd say, though you'd know better."
+          ]},
+          {"text": [
+            "It's {distance_text} from here, and {work_text} once you're there. It needs doing within {deadline_text}. I'd call it {claimed_a} {claimed}-rank job, if that's how you reckon these things.",
+            "You'll find it {distance_text} out, and {work_text} when you get there. I need it done within {deadline_text}, mind. {claimed}-rank, I'd say, though you'd know better."
+          ]}
+        ]}
+      ],
+      "effects": [{"open_form": true}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "ask_hands", "text": "How many hands will it take, do you think?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "hands"},
+        {"id": "ask_tried", "text": "Has anyone tried this already?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "tried"},
+        {"id": "ask_road", "text": "How was the road, coming in?", "once": true, "requires": [{"has_road": true}],
+          "effects": [{"spend_patience": "question"}], "next": "road"},
+        {"id": "ask_else", "text": "Is there anything else I ought to know?", "once": true,
+          "effects": [{"spend_patience": "question"}], "next": "anything_else"},
+        {"id": "ask_kindly", "text": "Take your time. Is there something you'd sooner not say across a counter?", "once": true,
+          "requires": [{"guarded": true}], "effects": [{"spend_patience": "question"}], "next": "kindly"},
+        {"id": "talk_fee", "text": "Let's talk about the fee.", "once": true,
+          "requires": [{"fee_open": false}], "effects": [{"open_fee": true}], "next": "fee_offer"},
+        {"id": "haggle_small", "text": "Could you go a little higher? Say {ask_small} copper.",
+          "requires": [{"fee_open": true}, {"fee_agreed": false}],
+          "effects": [{"spend_patience": "haggle_small"}, {"haggle": "small"}], "next": "haggle_reply"},
+        {"id": "haggle_big", "text": "It has to be worth our while. {ask_big} copper.",
+          "requires": [{"fee_open": true}, {"fee_agreed": false}],
+          "effects": [{"spend_patience": "haggle_big"}, {"haggle": "big"}], "next": "haggle_reply"},
+        {"id": "accept_fee", "text": "Agreed. {offer} copper.",
+          "requires": [{"fee_open": true}, {"fee_agreed": false}],
+          "effects": [{"accept_fee": true}], "next": "fee_deal"},
+        {"id": "turn_away", "text": "I'm sorry. The guild can't take this on.", "next": "turn_away"}
+      ]
+    },
+    "hands": {
+      "say": [{"speaker": "client", "one_of": [
+        {"when": [{"party_hint": 1}], "note": true, "text": [
+          "One good pair of hands ought to do it.",
+          "Just the one of yours, I'd have thought."
+        ]},
+        {"when": [{"party_hint": 2}], "note": true, "text": [
+          "Two, I'd say. One to do it and one to watch their back.",
+          "A pair, at least. It's not a one-man job."
+        ]},
+        {"when": [{"party_hint": 3}], "note": true, "text": [
+          "Three, at the least. It's more than a couple can manage.",
+          "A proper few. Three, I'd want."
+        ]},
+        {"note": true, "text": [
+          "Send a whole band. Four, if you've got them.",
+          "As many as you can spare. Four wouldn't be too many."
+        ]}
+      ]}]
+    },
+    "tried": {
+      "say": [{"speaker": "client", "one_of": [
+        {"when": [{"difficulty": "harder"}], "note": true, "text": [
+          "My neighbour's boy went out to see to it. He came back white as milk and won't say why.",
+          "Two lads from the village had a go. Only one of them talks about it.",
+          "The last fellow who tried left his boots behind. I don't know why I'm telling you that."
+        ]},
+        {"when": [{"difficulty": "easier"}], "note": true, "text": [
+          "Truth be told, I may be making a fuss over nothing.",
+          "My wife says I'm making a mountain of a molehill. She's usually right.",
+          "The miller's girl nearly sorted it herself, if I'm honest."
+        ]},
+        {"text": [
+          "No. You're the first I've asked.",
+          "Not that I know of.",
+          "Couldn't say. Nobody's mentioned it."
+        ]}
+      ]}]
+    },
+    "road": {
+      "say": [{"speaker": "client", "text": "{road_talk}"}],
+      "effects": [{"hear_road": true}]
+    },
+    "anything_else": {
+      "say": [{"speaker": "client", "one_of": [
+        {"when": [{"has_rumour": true}], "note": true, "text": "{rumour}"},
+        {"text": [
+          "No, I think that's the lot.",
+          "That's everything I know.",
+          "Nothing comes to mind."
+        ]}
+      ]}]
+    },
+    "kindly": {
+      "say": [{"speaker": "client", "note": true, "text": "{guarded_line}"}]
+    },
+    "fee_offer": {
+      "say": [{"speaker": "client", "one_of": [
+        {"when": [{"rating_vs_claim": "above"}], "text": [
+          "If it's as bad as you say, I can pay {offer} copper.",
+          "For a job like that, I suppose {offer} copper."
+        ]},
+        {"when": [{"rating_vs_claim": "below"}], "text": [
+          "Since it's nothing much, {offer} copper ought to cover it.",
+          "For a small job, {offer} copper."
+        ]},
+        {"text": [
+          "I can pay {offer} copper.",
+          "I've put aside {offer} copper for it.",
+          "{offer} copper. That's fair, isn't it?"
+        ]}
+      ]}]
+    },
+    "haggle_reply": {
+      "say": [{"speaker": "client", "one_of": [
+        {"when": [{"haggle_result": "deal"}], "text": [
+          "Oh, very well. {agreed} copper it is.",
+          "You drive a hard bargain. {agreed}, then.",
+          "Fine. {agreed} copper, and not a penny more."
+        ]},
+        {"when": [{"haggle_result": "counter"}], "text": [
+          "I could stretch to {offer}.",
+          "{offer}. And that's generous.",
+          "Meet me halfway. {offer} copper."
+        ]},
+        {"when": [{"haggle_result": "refused"}], "text": [
+          "I haven't got {ask} copper. {offer}, and that's me scraping the barrel.",
+          "{ask}? Do I look like a baron? {offer} is all I can find.",
+          "No. Not {ask}. I might find {offer}, if I sell the cart."
+        ]},
+        {"text": [
+          "{offer} is my last word on it.",
+          "I've told you. {offer}. There isn't any more.",
+          "{offer}, or I take it elsewhere."
+        ]}
+      ]}]
+    },
+    "fee_deal": {
+      "say": [{"speaker": "client", "text": [
+        "Done, then. {agreed} copper.",
+        "We'll shake on it. {agreed} copper.",
+        "Good. {agreed} copper it is."
+      ]}]
+    },
+    "rank_react": {
+      "say": [
+        {"speaker": "clerk", "text": [
+          "I'll put it down as {rating_a} {rating}-rank job.",
+          "That's {rating_a} {rating}-rank job, by our reckoning."
+        ]},
+        {"speaker": "client", "one_of": [
+          {"when": [{"rating_vs_claim": "above"}, {"fee_open": true}], "text": [
+            "{rating}-rank? Then I suppose I'll have to find {offer} copper.",
+            "That high? Then {offer} copper, and I hope it's worth it."
+          ]},
+          {"when": [{"rating_vs_claim": "above"}], "text": [
+            "{rating}-rank? It's worse than I thought, then.",
+            "That high? You're the expert, I suppose.",
+            "{rating}? You're trying to frighten me."
+          ]},
+          {"when": [{"rating_vs_claim": "below"}, {"fee_open": true}], "text": [
+            "Only {rating}? Then {offer} copper ought to cover it.",
+            "If it's only {rating}-rank, I'll pay {offer} and no more."
+          ]},
+          {"when": [{"rating_vs_claim": "below"}], "text": [
+            "Only {rating}? That's a relief.",
+            "As little as that? Good."
+          ]},
+          {"text": [
+            "That sounds about right.",
+            "Fair enough.",
+            "That's what I thought."
+          ]}
+        ]}
+      ]
+    },
+    "posted": {
+      "say": [{"speaker": "client", "text": [
+        "Thank you. I'll wait to hear.",
+        "Good. I'll tell them at home it's in hand.",
+        "Right. I'll look in when I'm next in town."
+      ]}],
+      "next": "end:posted"
+    },
+    "turn_away": {
+      "say": [{"speaker": "client", "text": [
+        "Well. I'll find someone who will.",
+        "Hmph. Good day to you, then.",
+        "I see. I won't trouble the guild again."
+      ]}],
+      "next": "end:turned_away"
+    },
+    "walk_out": {
+      "say": [
+        {"speaker": "client", "text": [
+          "I haven't got all day. I'll find someone else.",
+          "This is going nowhere. Good day.",
+          "Forget it. I'll see to it myself."
+        ]},
+        {"speaker": "narrator", "text": "{client_name} walks out."}
+      ],
+      "next": "end:walked_out"
+    }
+  }
+}

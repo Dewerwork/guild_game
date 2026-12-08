@@ -1,0 +1,26 @@
+{
+  "id": "filed",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} was filed: {field} {filed}",
+  "parts": ["filed", "filed_them"],
+  "witness_subject": "filed",
+  "clerk_parts": ["filed_them"],
+  "soft_facts": ["explained"],
+  "file": {
+    "subject": "filed",
+    "wording": "Put {people} on file: {field} {filed}."
+  },
+  "appraisal": {
+    "filed": {"by": "direction", "below": {"valence": -30, "strength": 40}, "below_explained": {"valence": -15, "strength": 30}, "above": {"valence": 25, "strength": 35}, "at": {"valence": 10, "strength": 20}, "away": {"valence": -25, "strength": 40}, "back": {"valence": 20, "strength": 30}, "default": {"valence": 0, "strength": 15}},
+    "heard_of": {"valence": 0, "strength": 20, "half_life_percent": 50}
+  },
+  "reputation": {
+    "by": "direction",
+    "below": {"own": -4, "others": -1},
+    "below_explained": {"own": -1, "others": 0},
+    "at": {"own": 2, "others": 0},
+    "above": {"own": 2, "others": 0},
+    "default": {"own": 0, "others": 0}
+  }
+}

@@ -1,0 +1,983 @@
+{
+  "id": "jory_brask",
+  "name": "Jory Brask",
+  "short_name": "Jory Brask",
+  "called": "Jory",
+  "figure": "Fighter",
+  "signs_as": "J. Brask",
+  "people": "Half-orc",
+  "age": 54,
+  "post": "Yardmaster, and the guild's veteran for the D bout",
+  "room": "yard",
+  "posts": ["yard_master", "d_bout_opponent"],
+  "successors": {"bout_veteran": {"post": "The D bout's veteran", "room": "yard", "skills": {"d_bout": 2, "strength": 1}, "stands_in": {"post": "d_bout_opponent", "while_flag": "shoulder_gone"}}},
+  "bout_weakness": {"after_round": 4, "gives_up": "The Yardmaster flags, favouring his right side, and gives up the round.", "cannot_pull": "The Yardmaster's shoulder locks, and he cannot pull the blow."},
+  "counts_partly_martial": false,
+  "start": {
+    "loyalty": 80,
+    "morale": 65,
+    "trust": 50,
+    "liking": 60
+  },
+  "proctor_skills": {
+    "strength": 3,
+    "dexterity": 2,
+    "constitution": 2,
+    "drills": 3,
+    "d_bout": 3,
+    "training_martial": 3,
+    "training_other": 1,
+    "lockbox": 1
+  },
+  "bias": [
+    {
+      "rule": "yard_calls"
+    },
+    {
+      "rule": "never_call_brave"
+    },
+    {
+      "rule": "generous_bout"
+    },
+    {
+      "rule": "pushes_brave"
+    },
+    {
+      "rule": "glass"
+    },
+    {
+      "rule": "fighter_led"
+    }
+  ],
+  "voice": {
+    "greeting": [
+      "Clerk! You look like you need a lap of the yard."
+    ],
+    "report": [
+      "Right. Here's how they did, and here's what I think, and it's the same thing."
+    ],
+    "push": [
+      "Let 'em go. They've legs in them yet."
+    ],
+    "stop": [
+      "That's enough. She'll crack."
+    ],
+    "overruled": [
+      "Your call. Your call. You'll not make a fighter that way."
+    ],
+    "death": [
+      "Ring the bell. Ring it twice."
+    ],
+    "goodbye": [
+      "Yard's open at dawn. Bring your own bucket."
+    ],
+    "signature": [
+      "J. Brask, Yard. They'll do."
+    ],
+    "signature_fail": [
+      "J. Brask, Yard. They'll do, given a winter."
+    ]
+  },
+  "moves": {
+    "let_brave_finish": {
+      "trust": 2
+    },
+    "called_bout_he_would_not": {
+      "morale": -1,
+      "trust": -2
+    },
+    "death_in_yard": {
+      "loyalty": -5,
+      "morale": -15
+    },
+    "passed_died_on_d_work": {
+      "morale": -10
+    },
+    "beaten_in_bout": {
+      "morale": -10
+    },
+    "bout_called_right": {
+      "trust": 3
+    },
+    "caster_passed_body_test": {
+      "morale": -1,
+      "trust": 1
+    },
+    "hal_filed_fighter": {
+      "morale": 2,
+      "trust": 2
+    },
+    "hal_or_bram_refiled": {
+      "morale": -2,
+      "trust": -2
+    },
+    "tally_paid": {
+      "loyalty": 5,
+      "morale": 5,
+      "trust": 10
+    },
+    "thava_arrives": {
+      "morale": 3
+    }
+  },
+  "reactions": [
+    {"on": "bout_called_by_clerk", "when": {"would_have_called": false}, "move": "called_bout_he_would_not", "count": "bouts_called_by_clerk"},
+    {"on": "bout_called_by_clerk", "when": {"would_have_called": false, "proved_right": true}, "move": "bout_called_right", "count": "bouts_called_right"},
+    {"on": "died_in_bout", "move": "death_in_yard"},
+    {"on": "brave_fighter_let_finish", "move": "let_brave_finish"},
+    {"on": "brave_fighter_let_finish", "when": {"lost_or_hurt": true}, "count": "brave_let_run"},
+    {"on": "beaten_in_bout", "move": "beaten_in_bout", "count": "beaten"},
+    {"on": "caster_body_held", "move": "caster_passed_body_test"},
+    {"on": "examiner_visit_began", "move": "thava_arrives"},
+    {"on": "died_on_work_at_passed_rank", "when": {"rank": "D"}, "move": "passed_died_on_d_work"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Fighter"}, "move": "hal_filed_fighter"},
+    {"on": "refiled", "when": {"who": "hal_dray", "class": "Monk"}, "move": "hal_or_bram_refiled"},
+    {"on": "refiled", "when": {"who": "bram_oxley", "class": "Druid"}, "move": "hal_or_bram_refiled"}
+  ],
+  "summary": "A retired B-rank fighter who runs the yard at full voice, fights the D bout himself, and has not stopped a brave fighter since the one he did.",
+  "glance": {
+    "People": "Half-orc",
+    "Age": "54",
+    "Post": "Yardmaster, and the guild's veteran for the D bout",
+    "Room": "The Training Yard",
+    "In the guild since": "Thirty-five years: twenty-nine as a fighter, five as Yardmaster",
+    "Fights": "Yes. He fights at C now, though he was B, and pulls his blows in the bout",
+    "Former class": "Fighter, rank B",
+    "Starting loyalty": "80",
+    "Starting morale": "65",
+    "Starting trust": "50",
+    "Starting liking": "60",
+    "Hours": "Dawn drill at the bell, then the yard until dark"
+  },
+  "description": [
+    "Huge even for a half-orc, with grey in his tusks, a shaved head crossed by an old scar like a parting, and one ear thickened to a lump. He wears his old guild tabard with the B-rank stitching picked out. He leans on a black oak practice staff more than he lets anyone see. His voice carries across the yard and into the hall. He laughs at his own jokes before he finishes them, and claps people on the back with his left hand, never his right."
+  ],
+  "history": {
+    "text": [
+      "Jory has belonged to the guild for thirty-five years. In his day he was the best blade in Thornwick, rated B at thirty-six and known for never once yielding. Twice he sat the A exam and twice Thava Sorn failed him. The second time, she broke his shoulder doing it.",
+      "He took over the yard from Old Hennet that winter, and has run it at full voice ever since."
+    ],
+    "sections": [
+      {
+        "title": "Early life",
+        "text": [
+          "He was born on Tanners' Row to Peg Brask, a washerwoman, and a father nobody named. By eight he was the biggest child on the Row, and called a brute before he could spell it. At twelve he was fighting grown men in the yard of the Bull for coppers, because it was the one thing anybody would pay him for.",
+          "He knew the Kesh family on the Row. Thirty years later he taught a small Ivo Kesh how to throw a punch, and has never told Ivo's sister."
+        ]
+      },
+      {
+        "title": "The turning point",
+        "text": [
+          "Old Hennet, the Yardmaster then, watched him fight at the Bull when he was nineteen and signed him that night. \"You're a brute,\" she told him, \"so be a useful one.\" He was. Twenty-nine years of work followed: wolves in the hills above Hollin, the relief of Brack Ford, a long winter in the Three Sisters pass, and more caves than he can name.",
+          "In those years he carried three of his parties' casters home on his back. He has called casters \"glass\" ever since, and means it kindly, which is worse."
+        ]
+      },
+      {
+        "title": "The A exam",
+        "text": [
+          "At forty-eight he sat the A exam in Thava Sorn's first season as examiner. She failed him on a narrow margin and told him why in one sentence. A year later he sat it again. On the proving ground he would not yield, so she broke his right shoulder with the flat of her sword. He still did not yield. He failed anyway.",
+          "He says, loudly and often, that she was right both times."
+        ]
+      },
+      {
+        "title": "Coming to the yard",
+        "text": [
+          "Old Hennet retired that winter and gave him the yard and her whistle. In his first season he fought the D bout against Ned Fairweather, a drover's son of nineteen, who would not yield with a broken wrist. Jory called it. Ned failed, could not face the hall, and left the guild. He was found in the Ash that winter after a night at the Bull.",
+          "Jory has not called a brave fighter's bout since."
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "age": "12",
+        "event": "His first fight for coppers in the yard of the Bull"
+      },
+      {
+        "age": "19",
+        "event": "Old Hennet signs him the night she sees him fight"
+      },
+      {
+        "age": "27",
+        "event": "Rated C after a winter of wolf-work above Hollin"
+      },
+      {
+        "age": "36",
+        "event": "Rated B"
+      },
+      {
+        "age": "37",
+        "event": "Fights in the relief of the second siege of Brack Ford"
+      },
+      {
+        "age": "40",
+        "event": "Carries his third caster home, from the Three Sisters pass"
+      },
+      {
+        "age": "48",
+        "event": "Sits the A exam in Thava Sorn's first season, and fails"
+      },
+      {
+        "age": "49",
+        "event": "Sits it again. She breaks his shoulder, and he fails again"
+      },
+      {
+        "age": "49",
+        "event": "Old Hennet retires and gives him the yard"
+      },
+      {
+        "age": "50",
+        "event": "Calls Ned Fairweather's bout. Ned is found in the Ash that winter"
+      },
+      {
+        "age": "54",
+        "event": "Picks out the axe the armoury lends Bram Oxley"
+      }
+    ],
+    "family": [
+      {
+        "name": "Peg Brask",
+        "about": "his mother, twenty years dead. A washerwoman on Tanners' Row who told everyone he was gentle as a lamb."
+      },
+      {
+        "name": "Old Hennet",
+        "about": "Yardmaster before him, 81. Retired to a cottage by the yard gate, where she can hear the drill and criticise it."
+      },
+      {
+        "name": "Mag Tolley",
+        "about": "the widow who keeps the Bull. He has been courting her for nine years, very slowly."
+      },
+      {
+        "name": "Bailiff",
+        "about": "the yard dog. A stray who came for the onions and stayed."
+      }
+    ]
+  },
+  "motivation": "He wants every fighter who leaves his yard to come home, and believes the way to do that is to make them hard. Under that, he wants to undo Ned Fairweather, which cannot be done.",
+  "personality": "Loud, warm, generous and stubborn, sentimental about courage and blind about his own body. He teaches with his voice and his hands. He believes in people out loud, which makes them believe in themselves, which is sometimes the problem.",
+  "temperament": {
+    "courage": 90,
+    "honesty": 75,
+    "ambition": 30,
+    "discipline": 55,
+    "empathy": 50,
+    "sociability": 85
+  },
+  "temperament_notes": {
+    "courage": "Has never yielded in his life, and thinks nobody should",
+    "honesty": "Says what he thinks, except about his shoulder",
+    "ambition": "Wants it all for his fighters, nothing for himself",
+    "discipline": "A strict drill and a loose tongue",
+    "empathy": "Feels everything about a fighter's pride, and nothing about a caster's fear",
+    "sociability": "Knows everyone in the hall by name and nickname"
+  },
+  "habits": [
+    "He rings the yard bell at dawn and bellows the roll, whether or not anyone has come.",
+    "He eats raw onions like apples and offers them round.",
+    "He gives everyone a nickname within a day: Hal is \"Quick\", Bram is \"Lad\", Linna is \"the little one with the pencil\", and Isaura is \"Professor\". Ivo got that last one from him.",
+    "He keeps a tally-stick of wagers in his boot.",
+    "He tells every new fighter the story of the Three Sisters pass, a little longer each time.",
+    "He feeds Bailiff the dog from his own plate.",
+    "He likes nerve, a fair fight, onions, the dawn drill, Maren's sword work, Hal's hands, and Mag Tolley's stew.",
+    "He dislikes quitting, the word \"yield\", excuses, casters near his weights, Sister Thole's lectures (he says), and sitting down.",
+    "He is afraid of the bout in which his shoulder goes in front of the whole yard."
+  ],
+  "voice_sheet": [
+    {
+      "when": "Greeting",
+      "line": "Clerk! You look like you need a lap of the yard."
+    },
+    {
+      "when": "Opening a report",
+      "line": "Right. Here's how they did, and here's what I think, and it's the same thing."
+    },
+    {
+      "when": "Advising a push",
+      "line": "Let 'em go. They've legs in them yet."
+    },
+    {
+      "when": "Stopping a caster",
+      "line": "That's enough. She'll crack."
+    },
+    {
+      "when": "When you call a bout",
+      "line": "Your call. Your call. You'll not make a fighter that way."
+    },
+    {
+      "when": "After a death",
+      "line": "Ring the bell. Ring it twice."
+    },
+    {
+      "when": "Goodbye",
+      "line": "Yard's open at dawn. Bring your own bucket."
+    }
+  ],
+  "attributes": {
+    "strength": 17,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 10,
+    "wisdom": 13,
+    "charisma": 13
+  },
+  "attribute_notes": {
+    "constitution": "16 before the shoulder"
+  },
+  "field_skills": {
+    "athletics": 3,
+    "survival": 2,
+    "perception": 2,
+    "medicine": 1,
+    "animal_handling": 1,
+    "persuasion": 1,
+    "lore": 1,
+    "locks_and_devices": 0,
+    "stealth": 0,
+    "deception": 0
+  },
+  "field_skills_note": "His Medicine is splints and pressure on a wound. His Lore is war stories, most of them true. His Deception is 0, which is why anyone who watches him clap people on the back can work out the shoulder.",
+  "fighting": {
+    "skills": {
+      "heavy_combat": 3,
+      "beasts": 2,
+      "wilderness": 1
+    },
+    "text": [
+      "He still fights, so he keeps quest skills like the cast's.",
+      "Everything else is 0.",
+      "- **Never yields.** He fights on through being hurt, and expects the same of others (bias 1). - **The bellow.** A party drill he runs moves the party's cohesion one step further than anyone else's would, in whichever direction it was going."
+    ],
+    "talents": [
+      {
+        "name": "Never yields",
+        "text": "He fights on through being hurt, and expects the same of others (bias 1)."
+      },
+      {
+        "name": "The bellow",
+        "text": "A party drill he runs moves the party's cohesion one step further than anyone else's would, in whichever direction it was going."
+      }
+    ]
+  },
+  "belongings": [
+    {
+      "item": "Black oak practice staff",
+      "type": "Weapon, practice",
+      "effect": "He leans on it",
+      "value": "6 copper"
+    },
+    {
+      "item": "Old Hennet's whistle",
+      "type": "Keepsake",
+      "effect": "Brass, dented. Every drill starts with it",
+      "value": "None"
+    },
+    {
+      "item": "Guild tabard, B-rank stitching picked out",
+      "type": "Clothing",
+      "effect": "None",
+      "value": "10 copper"
+    },
+    {
+      "item": "His old longsword",
+      "type": "Weapon, fine",
+      "effect": "Hung in the yard shed. He has not drawn it since the proving ground",
+      "value": "80 copper"
+    },
+    {
+      "item": "A tally-stick",
+      "type": "Debts",
+      "effect": "A notch for every wager he owes. There are a lot of notches",
+      "value": "None"
+    },
+    {
+      "item": "A cloth of raw onions",
+      "type": "Habit",
+      "effect": "Offered round",
+      "value": "1 copper"
+    },
+    {
+      "item": "Ned Fairweather's practice gloves",
+      "type": "Keepsake",
+      "effect": "On a nail in the yard shed",
+      "value": "None"
+    },
+    {
+      "item": "Coin",
+      "type": "Money",
+      "effect": "None",
+      "value": "14 copper"
+    }
+  ],
+  "what_moves": [
+    {
+      "event": "You let a brave fighter finish a bout",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 2,
+      "move": "let_brave_finish"
+    },
+    {
+      "event": "You call a bout he would not have",
+      "loyalty": 0,
+      "morale": -1,
+      "trust": -2,
+      "move": "called_bout_he_would_not"
+    },
+    {
+      "event": "A bout you called proves right: they would have been badly hurt",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 3,
+      "move": "bout_called_right"
+    },
+    {
+      "event": "Someone dies in his yard",
+      "loyalty": -5,
+      "morale": -15,
+      "trust": 0,
+      "move": "death_in_yard"
+    },
+    {
+      "event": "Someone he passed in the bout dies on D work",
+      "loyalty": 0,
+      "morale": -10,
+      "trust": 0,
+      "move": "passed_died_on_d_work"
+    },
+    {
+      "event": "A caster passes a body test he said they would fail",
+      "loyalty": 0,
+      "morale": -1,
+      "trust": 1,
+      "move": "caster_passed_body_test"
+    },
+    {
+      "event": "You file Hal as a Fighter",
+      "loyalty": 0,
+      "morale": 2,
+      "trust": 2,
+      "move": "hal_filed_fighter"
+    },
+    {
+      "event": "You file Hal as a Monk, or Bram as a Druid",
+      "loyalty": 0,
+      "morale": -2,
+      "trust": -2,
+      "move": "hal_or_bram_refiled"
+    },
+    {
+      "event": "Someone beats him in the bout",
+      "loyalty": 0,
+      "morale": -10,
+      "trust": 0,
+      "move": "beaten_in_bout"
+    },
+    {
+      "event": "You pay off his tally-stick",
+      "loyalty": 5,
+      "morale": 5,
+      "trust": 10,
+      "move": "tally_paid"
+    },
+    {
+      "event": "Thava Sorn arrives for exam week",
+      "loyalty": 0,
+      "morale": 3,
+      "trust": 0,
+      "move": "thava_arrives"
+    }
+  ],
+  "hidden_dream": "To see a fighter from his yard made A rank, which he never was.",
+  "hidden_factors": [
+    {
+      "title": "Ned Fairweather",
+      "text": "The reason he will not call a brave fighter's bout. He tells the story only after you have called one of his bouts and been proved right, and only at the Bull."
+    },
+    {
+      "title": "The shoulder",
+      "text": "He cannot last more than four rounds. Sister Thole knows and has promised not to tell. If you take part in one of his bouts and it runs past the fourth round, your own notes say \"Yardmaster favouring his right side\"."
+    },
+    {
+      "title": "The tally-stick",
+      "text": "He owes 180 copper in wagers laid at the Bull. If the Silver Ledger is drawn, its recruiter Lorcan Vey has bought the debt, and Jory is the informer, selling exam results and hall talk to clear it. If not, he owes it to Mag Tolley, which is worse for him."
+    },
+    {
+      "title": "He sees himself in Bram",
+      "text": "Another half-orc everyone called a brute. He picked the axe the armoury lent Bram, and tells himself he is giving Bram what Old Hennet gave him."
+    },
+    {
+      "title": "Ivo's first punch",
+      "text": "He taught Ivo to fight on Tanners' Row when Ivo was ten. Ivo remembers. Linna does not know."
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Hal Dray",
+      "text": "His favourite: fast, fearless, rude, and exactly what Jory was at that age. He wants Hal filed as a Fighter and will argue for it."
+    },
+    {
+      "name": "Bram Oxley",
+      "text": "\"Lad.\" He picked Bram's axe and believes he is helping."
+    },
+    {
+      "name": "Maren Voss",
+      "text": "They both drill at dawn and both expect to lead it. He respects her more than anyone in the hall."
+    },
+    {
+      "name": "Ivo Kesh",
+      "text": "He taught Ivo his first punch. Ivo calls him \"Uncle Jory\" when Linna is out of earshot."
+    },
+    {
+      "name": "Thava Sorn",
+      "text": "She failed him twice and broke his shoulder. He respects her above anyone alive, and says so."
+    },
+    {
+      "name": "Margery Thole",
+      "text": "She stitches him and nags him, and he lets her."
+    }
+  ],
+  "regard": {
+    "hal_dray": 8,
+    "maren_voss": 7,
+    "dunmore_pike": 6,
+    "bram_oxley": 6,
+    "tamsin_ferrow": 5,
+    "ivo_kesh": 4,
+    "hob_garrity": 3,
+    "linna_kesh": 1,
+    "edda_quill": 0,
+    "corvin_ashby": -2,
+    "nessa_pryce": -2,
+    "isaura_vell": -3
+  },
+  "regard_why": {
+    "hal_dray": "\"Quick.\" Everything Jory was at twenty-four",
+    "maren_voss": "The best sword work he has seen since his own",
+    "dunmore_pike": "An old soldier who stands where he is put",
+    "bram_oxley": "\"Lad.\" Built for the axe, he thinks",
+    "tamsin_ferrow": "She never quits. He wants to tell her the sword is failing her",
+    "ivo_kesh": "He taught him his first punch",
+    "hob_garrity": "Bow against blade: forty years of the same argument",
+    "linna_kesh": "\"The little one with the pencil.\" Glass, but she plans well",
+    "edda_quill": "Polite. He never knows what to say to her",
+    "corvin_ashby": "Talks a fight better than he fights one",
+    "nessa_pryce": "Glass, and something worse in the eyes",
+    "isaura_vell": "\"Professor.\" The worst kind of glass: the kind that lectures"
+  },
+  "staff_regard": {
+    "thava_sorn": 9,
+    "margery_thole": 6,
+    "hugh_tallis": 0,
+    "mirabel_lune": -2
+  },
+  "staff_regard_why": {
+    "thava_sorn": "She broke his shoulder, and she was right",
+    "margery_thole": "Twenty years of stitches",
+    "hugh_tallis": "A ledger-mouse who disapproves of the wagers",
+    "mirabel_lune": "She calls him \"the furniture\""
+  },
+  "arc_sheet": [
+    {
+      "title": "Day one",
+      "text": "The dawn bell. He bellows your name across the yard on your first morning."
+    },
+    {
+      "title": "The first bout",
+      "text": "Whoever sits the D exam first fights him. Watch it, or run it."
+    },
+    {
+      "title": "Bram's axe",
+      "text": "He tells you Bram is a born barbarian. File Bram as a Druid and Jory argues. If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong."
+    },
+    {
+      "title": "The bout he won't call",
+      "text": "A brave candidate is past their depth, and Jory will not stop it. You call it, or nobody does."
+    },
+    {
+      "title": "Ned",
+      "text": "Once you have called one of his bouts and been proved right, he takes you to the Bull and tells you about Ned Fairweather."
+    },
+    {
+      "title": "Beaten",
+      "text": "Someone beats him in the bout: Hal, Maren, Tamsin with a new blade, or anyone strong enough. His shoulder goes. He asks you who should fight the bout in his place, and a retired adventurer can take it on (RM-8)."
+    },
+    {
+      "title": "The bell",
+      "text": "If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else. If the Silver Ledger is drawn and the tally-stick is unpaid, he is the informer, and what happens to him is your decision."
+    }
+  ],
+  "day_one": "The Yardmaster is the loudest man in Thornwick. He was a B-rank fighter for longer than you have been alive, he fights the D bout himself, and he will call you \"Clerk\" until you have done a lap of the yard.",
+  "in_the_room": {
+    "title": "In the yard",
+    "skills": [
+      {
+        "what": "Strength tests",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Dexterity tests",
+        "skill": "2",
+        "note": "The Lockbox at 1: \"not a fighter's test\""
+      },
+      {
+        "what": "Constitution tests",
+        "skill": "2",
+        "note": ""
+      },
+      {
+        "what": "Party drills",
+        "skill": "3",
+        "note": "He reads a group better than anyone in the hall"
+      },
+      {
+        "what": "The D bout",
+        "skill": "3",
+        "note": "He is the opponent"
+      },
+      {
+        "what": "Training, martial classes",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Training, anyone else",
+        "skill": "1",
+        "note": ""
+      }
+    ],
+    "bias": [
+      {
+        "title": "Brave fighters go on",
+        "text": "In any yard test, drill or bout, he will not call it on a martial candidate with Courage 60 or more until they are badly hurt."
+      },
+      {
+        "title": "Casters are glass",
+        "text": "He calls a caster's body test one round early, and writes their Strength and Constitution one band low."
+      },
+      {
+        "title": "Generous in the bout",
+        "text": "In the bout half of the D exam, a narrow fail by a martial candidate with Courage 60 or more becomes a narrow pass. The Brief half is judged by whoever signs the exam."
+      },
+      {
+        "title": "The file follows him",
+        "text": "He tells the clerk that anyone who fights well is a fighter. Asked about Hal, he says \"Fighter, and a born one.\" Asked about Bram, \"Barbarian. Look at him.\" Both are wrong. Refile Bram as a Druid and rule 2 starts applying to him."
+      }
+    ],
+    "calls_it": "A martial candidate with Courage 60 or more: only at badly hurt. Any other martial candidate: at hurt. A caster: one round before hurt.",
+    "other": [
+      {
+        "title": "The D bout",
+        "text": [
+          "He fights at C and pulls his blows. Past the fourth round his shoulder may lock, with the chance rising each round (a tuning value). When it locks, one of two things happens, by roll: he flags and the candidate takes the round, or he cannot pull the blow and the candidate's injury that round is one step worse."
+        ]
+      }
+    ],
+    "catches": [
+      "He catches fear of heights on the Wall, who will not let go on the Rope, and old injuries in fighters, because he has had them all.",
+      "In party drills he sees who carries, who sets the pace and who actually leads, better than any report the hall has.",
+      "He misses a caster's real endurance, a monk fighting as a fighter, and his own shoulder."
+    ],
+    "signature": "J. Brask, Yard. They'll do.\" Or, when they will not: \"They'll do, given a winter."
+  },
+  "arc": [
+    {
+      "id": "day_one",
+      "title": "Day one",
+      "when": {
+        "room_watched_mornings_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Across the yard a voice like a dropped anvil bellows your name."
+        },
+        {
+          "speaker": "self",
+          "text": "CLERK! You'll do a lap of the yard before you call me Jory. Everyone does."
+        }
+      ],
+      "text": "The dawn bell. He bellows your name across the yard on your first morning."
+    },
+    {
+      "id": "the_first_bout",
+      "title": "The first bout",
+      "when": {
+        "examined_by": {
+          "what": "exam:D"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "First bout of the year done. Good arms on them. Next time, watch from the rail, or run it yourself. Just don't blink."
+        }
+      ],
+      "text": "Whoever sits the D exam first fights him. Watch it, or run it."
+    },
+    {
+      "id": "brams_axe",
+      "title": "Bram's axe",
+      "with": "bram_oxley",
+      "when": {
+        "filed_as_of": {
+          "id": "bram_oxley",
+          "class": "Druid"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Druid? Look at him, Clerk. That lad's a barbarian born. I picked his axe myself."
+        },
+        {
+          "speaker": "other",
+          "text": "I mostly use it for kindling, Jory."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The tests say Druid, Jory.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Tests. I've seen him swing."
+            }
+          ],
+          "effects": {
+            "flag": "argued_bram"
+          }
+        },
+        {
+          "text": "We'll see what he makes of it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Aye. We will."
+            }
+          ],
+          "effects": {
+            "flag": "argued_bram"
+          }
+        }
+      ],
+      "text": "He tells you Bram is a born barbarian. File Bram as a Druid and Jory argues. If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong."
+    },
+    {
+      "id": "wrong_about_bram",
+      "title": "Wrong about Bram",
+      "with": "bram_oxley",
+      "when": {
+        "after_beat": "brams_axe",
+        "filed_as_of": {
+          "id": "bram_oxley",
+          "class": "Druid"
+        },
+        "rank_of_at_least": {
+          "id": "bram_oxley",
+          "rank": "D"
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Jory stops the morning drill and waits until the whole yard is looking at him."
+        },
+        {
+          "speaker": "self",
+          "text": "Listen, all of you. I was wrong about the lad. He's a Druid, and a good one. That's all."
+        }
+      ],
+      "effects": {
+        "flag": "wrong_about_bram",
+        "trust": 3
+      },
+      "text": "If Bram reaches D as a Druid, Jory says in front of the yard that he was wrong."
+    },
+    {
+      "id": "the_bout_he_wont_call",
+      "title": "The bout he won't call",
+      "when": {
+        "count_at_least": {
+          "key": "brave_let_run",
+          "value": 1
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "They wanted to finish. You don't stop a fighter who wants to finish. Not in my yard."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Next time, I'll call it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then you'll answer to them, not me."
+            }
+          ],
+          "effects": {
+            "flag": "warned"
+          }
+        },
+        {
+          "text": "You know them better than I do.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I do."
+            }
+          ],
+          "effects": {
+            "trust": 2
+          }
+        }
+      ],
+      "text": "A brave candidate is past their depth, and Jory will not stop it. You call it, or nobody does."
+    },
+    {
+      "id": "ned",
+      "title": "Ned",
+      "when": {
+        "bouts_called_right_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "That evening Jory takes you to the Bull, buys two ales, and does not touch his."
+        },
+        {
+          "speaker": "self",
+          "text": "Ned Fairweather. Nineteen. I called his bout in the second round, he was that far behind. He went out to the north fields the next week to prove me wrong, and they brought him back on a gate."
+        },
+        {
+          "speaker": "self",
+          "text": "So I don't call the brave ones. And today you called one, and you were right. I hate that you were right."
+        }
+      ],
+      "effects": {
+        "flag": "told_ned"
+      },
+      "text": "Once you have called one of his bouts and been proved right, he takes you to the Bull and tells you about Ned Fairweather."
+    },
+    {
+      "id": "beaten",
+      "title": "Beaten",
+      "when": {
+        "beaten_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Jory sits on the edge of the water trough, rubbing his right shoulder."
+        },
+        {
+          "speaker": "self",
+          "text": "It's gone, Clerk. Has been for years. Thole knew. Somebody's got to fight the bout in my place."
+        }
+      ],
+      "effects": {
+        "flag": "shoulder_gone"
+      },
+      "text": "Someone beats him in the bout: Hal, Maren, Tamsin with a new blade, or anyone strong enough. His shoulder goes. He asks you who should fight the bout in his place, and a retired adventurer can take it on (RM-8)."
+    },
+    {
+      "id": "the_bout_veteran",
+      "title": "The bout's veteran",
+      "when": {
+        "flag": "shoulder_gone",
+        "retiree": {
+          "martial": true
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "{retiree}'s off the board for good, I hear. Good hands, and they know how to pull a blow. They could fight the bout in my place."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Ask them to take it on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I'll teach them the pulls myself."
+            }
+          ],
+          "effects": {
+            "take_on_successor": "bout_veteran"
+          }
+        },
+        {
+          "text": "Fight it yourself a while yet.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Aye. A while."
+            }
+          ]
+        }
+      ],
+      "text": "Once his shoulder has gone, a retired adventurer can take the bout on in his place (RM-8)."
+    },
+    {
+      "id": "the_bell",
+      "title": "The bell",
+      "when": {
+        "after_beat": "ned",
+        "bouts_called_right_at_least": 2
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Two now. Two you called, and two you were right about."
+        },
+        {
+          "speaker": "self",
+          "text": "All right. All right. I'll call them at hurt, same as anyone. Ring the bell on your way out."
+        }
+      ],
+      "effects": {
+        "bias_off": "never_call_brave"
+      },
+      "text": "If he has told you about Ned and you have called two of his bouts rightly, bias 1 goes: he calls brave fighters at hurt, like anyone else."
+    },
+    {
+      "id": "the_informer",
+      "title": "The informer",
+      "waits_for": "threats",
+      "text": "Whenever the Silver Ledger is drawn, he is its informer: Lorcan Vey has bought his tally-stick, and he sells him the exam results. What happens to him is your decision.",
+      "when": {},
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Lorcan Vey bought my tally-stick, Clerk. I've been selling him the exam results. What happens now is up to you."
+        }
+      ]
+    }
+  ],
+  "talk": {
+    "room": [
+      "Yard's loud and nobody's bleeding. Good morning, then."
+    ],
+    "asks": [
+      {
+        "id": "pay_tally",
+        "text": "I hear you owe at the Bull. The desk will pay the tally-stick.",
+        "when": {
+          "after_beat": "ned"
+        },
+        "cost": 180,
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "You'd do that? Mag Tolley'll faint. Thank you, Clerk."
+          }
+        ],
+        "move": "tally_paid"
+      }
+    ]
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "about": "How the town maker (TownMaker) fills Thornwick to town.size. Each made person is tied to an anchor, the person they are made around, and their words say who the anchor is to them: {their} is his or her, {they} he or she, by the made person. A written townsperson may name the household made around them (household), or none. Ages are years, or years from the anchor's age (age_by_anchor) for someone of the anchor's own people.",
+  "households": [
+    {
+      "id": "married",
+      "anchor_age": [
+        20,
+        90
+      ],
+      "members": [
+        {
+          "as": "spouse",
+          "chance": 80,
+          "gender": "other",
+          "age_by_anchor": [
+            -6,
+            6
+          ],
+          "family": true,
+          "lives": "with",
+          "works": "home",
+          "work": [
+            "keeps house",
+            "takes in washing",
+            "carter",
+            "labourer",
+            "spinner"
+          ],
+          "kind": "spouse",
+          "words": {
+            "man": "{their} husband",
+            "woman": "{their} wife",
+            "": "{their} spouse"
+          }
+        },
+        {
+          "as": "child",
+          "chance": 60,
+          "gender": "any",
+          "age_by_anchor": [
+            -36,
+            -18
+          ],
+          "family": true,
+          "lives": "with",
+          "works": "with",
+          "work": [
+            "helps the family",
+            "learning the trade"
+          ],
+          "kind": "kin",
+          "words": {
+            "man": "{their} father",
+            "woman": "{their} mother",
+            "": "{their} parent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "anchor_age": [
+        25,
+        250
+      ],
+      "members": [
+        {
+          "as": "apprentice",
+          "chance": 80,
+          "gender": "any",
+          "people": "Human",
+          "age": [
+            14,
+            20
+          ],
+          "lives": "homes",
+          "works": "with",
+          "work": "apprentice",
+          "kind": "employer",
+          "words": "{their} master"
+        },
+        {
+          "as": "journeyman",
+          "chance": 50,
+          "gender": "any",
+          "people": "Human",
+          "age": [
+            20,
+            55
+          ],
+          "lives": "homes",
+          "works": "with",
+          "work": "journeyman",
+          "kind": "workmate",
+          "words": "the master {they} works for"
+        }
+      ]
+    },
+    {
+      "id": "neighbours",
+      "anchor_age": [
+        0,
+        250
+      ],
+      "members": [
+        {
+          "as": "neighbour",
+          "chance": 100,
+          "gender": "any",
+          "people": "Human",
+          "age": [
+            20,
+            75
+          ],
+          "lives": "with",
+          "works": "home",
+          "work": [
+            "keeps house",
+            "cobbler",
+            "chandler",
+            "laundress",
+            "rope maker"
+          ],
+          "kind": "friend",
+          "words": "{their} neighbour"
+        }
+      ]
+    },
+    {
+      "id": "elders",
+      "anchor_age": [
+        0,
+        30
+      ],
+      "members": [
+        {
+          "as": "grandparent",
+          "chance": 70,
+          "gender": "any",
+          "age_by_anchor": [
+            40,
+            56
+          ],
+          "family": true,
+          "lives": "with",
+          "works": "home",
+          "work": "keeps house",
+          "kind": "kin",
+          "words": {
+            "man": "{their} grandson",
+            "woman": "{their} granddaughter",
+            "": "{their} grandchild"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drinkers",
+      "anchor_age": [
+        18,
+        250
+      ],
+      "members": [
+        {
+          "as": "drinking friend",
+          "chance": 100,
+          "gender": "any",
+          "people": "Human",
+          "lives": "homes",
+          "works": "",
+          "work": [
+            "drover",
+            "porter",
+            "carter",
+            "ostler"
+          ],
+          "kind": "friend",
+          "words": "{their} friend from the Barley Mow",
+          "age": [
+            20,
+            65
+          ]
+        }
+      ]
+    }
+  ],
+  "for_adventurers": [
+    {
+      "as": "drinking friend",
+      "gender": "any",
+      "people": "Human",
+      "lives": "homes",
+      "works": "",
+      "work": [
+        "carter",
+        "porter",
+        "net mender",
+        "ostler",
+        "baker",
+        "drover"
+      ],
+      "kind": "friend",
+      "words": "{their} friend from the Barley Mow",
+      "age": [
+        18,
+        60
+      ]
+    },
+    {
+      "as": "landlady",
+      "gender": "woman",
+      "people": "Human",
+      "age": [
+        45,
+        70
+      ],
+      "lives": "homes",
+      "works": "home",
+      "work": "lets rooms",
+      "kind": "friend",
+      "words": "{their} lodger"
+    },
+    {
+      "as": "sweetheart",
+      "gender": "drawn",
+      "people": "anchor",
+      "age_by_anchor": [
+        -4,
+        4
+      ],
+      "lives": "homes",
+      "works": "",
+      "work": [
+        "baker",
+        "weaver",
+        "carter",
+        "chandler",
+        "dyer",
+        "potter"
+      ],
+      "kind": "sweetheart",
+      "words": "{their} sweetheart"
+    }
+  ],
+  "named_in_quests": [
+    {
+      "quest": "q012",
+      "anchor": "cedric_vane",
+      "as": "the cooper",
+      "gender": "man",
+      "people": "Human",
+      "age": [
+        48,
+        60
+      ],
+      "lives": "tanners_row",
+      "works": "tanners_row",
+      "work": "cooper",
+      "kind": "creditor",
+      "words": "the wine merchant {they} owes forty silver",
+      "with": [
+        {
+          "as": "the cooper's son",
+          "count": 3,
+          "gender": "man",
+          "age": [
+            17,
+            26
+          ],
+          "family": true,
+          "lives": "with",
+          "works": "with",
+          "work": "works the cooper's yard",
+          "kind": "kin",
+          "words": {
+            "man": "{their} father",
+            "woman": "{their} mother",
+            "": "{their} parent"
+          }
+        }
+      ]
+    },
+    {
+      "quest": "q007",
+      "anchor": "tilly_brook",
+      "as": "the grandmother",
+      "gender": "woman",
+      "age": [
+        68,
+        82
+      ],
+      "family": true,
+      "lives": "with",
+      "works": "home",
+      "work": "keeps house",
+      "kind": "kin",
+      "words": {
+        "man": "{their} grandson",
+        "woman": "{their} granddaughter",
+        "": "{their} grandchild"
+      }
+    },
+    {
+      "quest": "q009",
+      "anchor": "brother_cuthbert",
+      "as": "the sexton",
+      "gender": "man",
+      "people": "Human",
+      "age": [
+        50,
+        68
+      ],
+      "lives": "homes",
+      "works": "with",
+      "work": "sexton of St Bride's",
+      "kind": "workmate",
+      "words": "the curate {they} rings the bell for"
+    },
+    {
+      "quest": "q035",
+      "anchor": "elspeth_pike",
+      "as": "the son",
+      "gender": "man",
+      "age": [
+        10,
+        15
+      ],
+      "family": true,
+      "lives": "with",
+      "works": "",
+      "work": "helps in the orchard",
+      "kind": "kin",
+      "words": {
+        "man": "{their} father",
+        "woman": "{their} mother",
+        "": "{their} parent"
+      }
+    }
+  ]
+}

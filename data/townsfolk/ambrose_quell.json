@@ -1,0 +1,37 @@
+{
+  "id": "ambrose_quell",
+  "name": "Magister Ambrose Quell",
+  "people": "Human",
+  "age": 63,
+  "work": "hedge mage and Collegium fellow",
+  "lives_at": "reading_room",
+  "works_at": "reading_room",
+  "ties": [
+    {
+      "to": "master_ambrel",
+      "kind": "workmate",
+      "words": "a colleague at the Collegium, and no friend"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 55,
+    "ambition": 60,
+    "discipline": 50,
+    "empathy": 50,
+    "sociability": 65
+  },
+  "roles": [
+    "client",
+    "tradesperson"
+  ],
+  "reach": "town",
+  "trader": "t_mage",
+  "household": "trade",
+  "client": {
+    "name": "Magister Quell",
+    "about": "of the college"
+  },
+  "about": "Sells charms and scrolls at the desk, and posts the college's work. One man, who likes the guild better as a customer than as a contractor.",
+  "gender": "man"
+}

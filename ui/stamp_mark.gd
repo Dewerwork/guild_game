@@ -3,6 +3,8 @@ extends Control
 ## thump on whatever was just stamped. It sits outside any container so its
 ## tilt and scale are kept.
 
+const UiKit := preload("res://ui/ui_kit.gd")
+
 const INK_RED := Color(0.72, 0.12, 0.10, 0.92)
 
 var _box: PanelContainer
@@ -26,7 +28,8 @@ func _init(word: String, font_size: int = 36) -> void:
 	var label := Label.new()
 	label.text = word
 	label.add_theme_color_override("font_color", INK_RED)
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", UiKit.fs(font_size))
+	label.add_theme_font_override("font", UiKit.HEADING_FONT)
 	_box.add_child(label)
 	add_child(_box)
 
@@ -36,6 +39,17 @@ static func size_for(word: String, target: Rect2) -> int:
 	var by_height := target.size.y * 0.35
 	var by_width := target.size.x / (maxf(1.0, word.length()) * 0.8)
 	return clampi(int(minf(by_height, by_width)), 20, 42)
+
+
+## Puts the mark centred on a point at once, as it was pressed before: for
+## marks drawn again on a lasting paper.
+func place(center: Vector2, tilt: float = -11.0) -> void:
+	var box_size := _box.get_combined_minimum_size()
+	_box.size = box_size
+	size = box_size
+	position = center - box_size / 2.0
+	pivot_offset = box_size / 2.0
+	rotation_degrees = tilt
 
 
 ## Lands the stamp centred on a point in the parent's coordinates.

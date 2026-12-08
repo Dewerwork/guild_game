@@ -18,35 +18,37 @@ func test_one_or_two_slips_arrive_each_morning() -> void:
 func test_posting_costs_a_slot_and_rejecting_is_free() -> void:
 	var data := H.custom_data([H.quest("q1"), H.quest("q2")], [], {"intake.min_slips_per_day": 2, "intake.max_slips_per_day": 2})
 	var sim := Simulation.new(data, 1)
-	assert_true(sim.post_quest("q1", "E")["ok"])
+	assert_true(H.post(sim, "q1", "E")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
-	assert_eq(sim.view()["board"][0]["rating"], "E", "the board shows the player's own rating")
+	assert_eq(sim.view()["desk_slips"][0]["rating"], "E", "the slip shows the player's own rating")
 	assert_true(sim.reject_quest("q2")["ok"])
 	assert_eq(sim.calendar.slots_left, 7)
 	assert_eq((sim.quests["q2"] as Quest).status, Quest.Status.REJECTED)
-	assert_eq(sim.view()["intake"].size(), 0)
+	assert_eq(sim.view()["desk"].size(), 0)
 
 
 func test_a_rating_must_be_a_rank_letter() -> void:
 	var sim := H.single_quest_sim({}, [])
-	assert_false(sim.post_quest("q1", "Z")["ok"])
+	sim.see_client("q1")
+	assert_false(sim.set_form("q1", "rating", "Z")["ok"])
+	assert_false(sim.post_quest("q1")["ok"], "the form has no rank")
 	assert_eq(sim.calendar.slots_left, 8)
 
 
 func test_a_slip_left_in_the_tray_expires_on_its_deadline() -> void:
 	var sim := H.single_quest_sim({"deadline_days": 2}, [])
-	assert_eq(sim.view()["intake"][0]["deadline_day"], 3)
+	assert_eq((sim.quests["q1"] as Quest).deadline_day(), 3)
 	H.end_days_until(sim, 3)
-	assert_eq(sim.view()["intake"].size(), 1, "still there on its deadline day")
+	assert_eq(sim.view()["desk"].size(), 1, "still there on its deadline day")
 	sim.end_day()
-	assert_eq(sim.view()["intake"].size(), 0, "gone the morning after")
+	assert_eq(sim.view()["desk"].size(), 0, "gone the morning after")
 	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)
 	assert_eq(sim.week_summary(1)["expired"], 1)
 
 
 func test_a_posted_quest_expires_on_its_deadline() -> void:
 	var sim := H.single_quest_sim({"deadline_days": 2}, [])
-	sim.post_quest("q1", "D")
+	H.post(sim, "q1", "D")
 	H.end_days_until(sim, 4)
 	assert_eq(sim.view()["board"].size(), 0)
 	assert_eq((sim.quests["q1"] as Quest).status, Quest.Status.EXPIRED)
@@ -88,10 +90,37 @@ func test_a_debrief_reveals_the_true_rank_and_hidden_hazard() -> void:
 	var party_id := H.post_and_dispatch(sim, ["a1"], -10)
 	H.end_days_until(sim, sim.find_party(party_id).return_day)
 	var report: Dictionary = sim.debrief(party_id)["report"]
-	assert_eq(report["true_rank"], "D")
-	assert_eq(PackedStringArray(report["hidden_hazards"]), PackedStringArray(["Undead"]))
-	assert_string_contains(report["text"], "D-rank")
-	assert_string_contains(report["text"], "the dead were walking")
+	assert_false(report.has("true_rank"), "the paperwork alone says nothing of the truth")
+	assert_false(sim.view()["board"][0].has("true_rank"), "nor does the board, until they are asked")
+	H.ask(sim, party_id, ["ask_rank", "ask_hazards"])
+	var sheet: Dictionary = sim.conversation_view(Simulation.debrief_key(party_id))["sheet"]
+	assert_eq(sheet["true_rank"], "D")
+	assert_eq(PackedStringArray(sheet["hidden_hazards"]), PackedStringArray(["Undead"]))
+	assert_string_contains(H.said(sim, party_id), "D-rank")
+	assert_string_contains(H.said(sim, party_id), "the dead were walking")
 	var slip: Dictionary = sim.view()["board"][0]
 	assert_eq(slip["true_rank"], "D", "the board now knows")
 	assert_eq(PackedStringArray(slip["hidden_hazards"]), PackedStringArray(["Undead"]))
+
+
+func test_every_quest_file_has_where_why_when_and_threat_and_all_are_valid() -> void:
+	var data := GameData.load_default()
+	assert_eq(data.quests.size(), 48)
+	for quest: Dictionary in data.quests:
+		for field: String in ["place", "cause", "season", "threat"]:
+			assert_true(quest.has(field), "%s has %s" % [quest["id"], field])
+	assert_eq(Quest.validate(data), [] as Array[String])
+
+
+func test_a_quests_place_season_cause_and_threat_are_checked() -> void:
+	var odd := H.quest("q9", {"client": {"name": "A client", "about": "from the mill"}, "place": "moon",
+		"season": "monsoon", "cause": "drought", "threat": "the_waking", "colour": "red"})
+	var problems := Quest.validate(H.custom_data([odd], []))
+	assert_has(problems, "Quest q9 is set at moon, which is not a place.")
+	assert_has(problems, "Quest q9 has season monsoon; a season is one of spring, summer, autumn, winter, or \"\" for any.")
+	assert_has(problems, "Quest q9 names a cause, drought, but there are no causes yet: leave it \"\".")
+	assert_has(problems, "Quest q9 names a threat, the_waking, but there are no threats yet: leave it \"\".")
+	assert_has(problems, "Quest q9 has an unknown field, colour.")
+	var good := H.quest("q8", {"client": {"name": "A client", "about": "from the mill"}, "place": "thornwick",
+		"season": "autumn", "cause": "", "threat": ""})
+	assert_eq(Quest.validate(H.custom_data([good], [])), [] as Array[String])

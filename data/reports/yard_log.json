@@ -1,0 +1,38 @@
+{
+  "jory_brask": {
+    "strength_up": "{name}'s lifting more than last week. Arms like a mule's.",
+    "dexterity_up": "{name}'s hands are quicker. Won't thank me for saying it.",
+    "constitution_up": "{name} ran the wall twice and asked for a third. Lasting longer.",
+    "intelligence_up": "{name}'s quicker on the drills. Thinks before swinging now.",
+    "wisdom_up": "{name} saw the feint coming. Didn't fall for it once.",
+    "charisma_up": "{name} had the yard laughing and working at once. That's a gift.",
+    "attribute_same": "{name}'s working at {focus}. Nothing to show for it yet. Give it time.",
+    "skill_progress": "{name}'s coming on at {focus}. Not there yet.",
+    "skill_up": "{name}'s got {focus} now. Properly.",
+    "class_progress": "{name}'s learning to fight like a {class}. Week {weeks} of {needed}.",
+    "retrained": "{name} fights like a {class} now. The file's right at last.",
+    "capped": "{name}'s {focus} is as good as it gets. Nothing left for me to teach there.",
+    "strained": "{name} came in worn out and pulled something: {condition}. Sent to Sister Thole.",
+    "alone": " Worked alone, mind.",
+    "stalled": " Stopped coming on, though. Fights like they're wearing someone else's boots.",
+    "sparring": " Spars with {partner}."
+  },
+  "mirabel_lune": {
+    "strength_up": "{name} carries the reagents without complaint now.",
+    "dexterity_up": "{name}'s hands are surer in the gestures.",
+    "constitution_up": "{name} lasts longer in the circle.",
+    "intelligence_up": "{name} has understood something. It shows.",
+    "wisdom_up": "{name} listens before casting. At last.",
+    "charisma_up": "{name} speaks the words as if they meant them.",
+    "attribute_same": "{name} worked at {focus}. The slow road is slow.",
+    "skill_progress": "{name} is coming on at {focus}.",
+    "skill_up": "{name} has {focus} now, properly learned.",
+    "capped": "{name} has all of {focus} I can give.",
+    "strained": "{name} came to the chalk worn out and hurt themselves: {condition}.",
+    "accident": "The circle broke under {name}: {condition}. Sent to Sister Thole.",
+    "accident_death": "The circle broke under {name}, and the wards did not hold. They died at the chalk.",
+    "alone": " Without me, by their own choice.",
+    "stalled": " They have stopped coming on. The work sits on them wrong.",
+    "sparring": ""
+  }
+}

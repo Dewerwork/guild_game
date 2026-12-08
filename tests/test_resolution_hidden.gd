@@ -1,0 +1,194 @@
+extends GutTest
+## The guard test (quest resolution brief 14.6). With every rule on, nothing
+## the screen reads holds a fit, a roll, a margin, a road layer's tier, a
+## road's danger or a hazard the clerk has not heard of. The main tier's name
+## shows as it always has; a trip that ended on the road shows its road
+## tier's name (B47); the road tiers of a trip that reached the work are only
+## ever told in words. Extended at each stage that adds something to hide;
+## at Q9, the debrief's parts and its two new questions: no number, no rank
+## and no hazard of the job the teller kept quiet.
+
+const H := preload("res://tests/helpers.gd")
+const Golden := preload("res://tools/golden.gd")
+const RandomPlayer := preload("res://tools/random_player.gd")
+const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true, "resolution.pooling": true,
+	"resolution.hazards": true, "resolution.return": true, "resolution.medicine": true, "resolution.misfiled": true,
+	"sheet.field_min": -3,
+	"tiers.4.death_chance_percent": 0,
+	"harm.stacked_death_percent": 0}
+## Keys no view may hold, at any depth.
+const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "layers", "danger_rank", "reached_work",
+	"loot_lost", "word_day", "harm_tags", "road_fatigue", "gear_used", "road_hazards", "tags_out", "tags_back",
+	"encounters", "pools", "skill_notes", "lore_morale", "field_bonus", "softened", "discovered", "pushed_by",
+	"held_back", "hazard_turned_back", "encounter", "encounter_chance",
+	"encounter_carrying", "dressed", "on_arrival", "seen_by", "decided"]
+const DAYS := 28
+
+
+## Every key in value, at any depth, that no view may hold.
+func _hidden_keys(value: Variant, path: String, out: Array[String]) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			if NEVER_SHOWN.has(str(key)):
+				out.append("%s.%s" % [path, key])
+			_hidden_keys(value[key], "%s.%s" % [path, key], out)
+	elif value is Array:
+		for item: Variant in value:
+			_hidden_keys(item, path + "[]", out)
+
+
+## Every string in value, at any depth.
+func _strings(value: Variant, out: Array[String]) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			_strings(value[key], out)
+	elif value is Array:
+		for item: Variant in value:
+			_strings(item, out)
+	elif value is String:
+		out.append(value)
+
+
+## The names of a party's road tiers the screen must not show: every road
+## tier of a trip that reached the work, unless it is also the main tier's.
+func _unshown_names(party: Party) -> Array[String]:
+	var out: Array[String] = []
+	if not party.reached_work:
+		return out
+	for layer: Dictionary in party.layers:
+		var name := str((layer["tier"] as Dictionary).get("name", ""))
+		if str(layer["layer"]) != LayerFit.MAIN and name != str(party.tier.get("name", "")):
+			out.append(name)
+	return out
+
+
+## What the screen shows of a party: its tracking row, its debrief, and the
+## history its members keep of it (the entry for this trip, by its day: a
+## quest back on the board can go out again with the same people).
+func _party_views(sim: Simulation, party: Party, screen: Dictionary) -> Array:
+	var out: Array = [sim.conversation_view(Simulation.debrief_key(party.id)), party.report]
+	for row: Dictionary in screen["tracking"]:
+		if int(row["id"]) == party.id:
+			out.append(row)
+	var title := (sim.quests[party.quest_id] as Quest).title
+	for member_id: String in party.member_ids:
+		var file := sim.file_view(member_id)
+		for entry: Variant in file.get("history", []):
+			if entry is Dictionary and str((entry as Dictionary).get("quest", "")) == title \
+					and int((entry as Dictionary).get("day", -1)) == party.return_day:
+				out.append(entry)
+	return out
+
+
+func _check(sim: Simulation) -> void:
+	var screen := sim.view()
+	var leaks: Array[String] = []
+	_hidden_keys(screen, "view", leaks)
+	for adventurer: Adventurer in sim.adventurers:
+		_hidden_keys(sim.file_view(adventurer.id), "file_view(%s)" % adventurer.id, leaks)
+	for party: Party in sim.parties:
+		if party.is_search():
+			continue
+		_hidden_keys(sim.conversation_view(Simulation.debrief_key(party.id)), "debrief(%d)" % party.id, leaks)
+		if party.state == Party.State.WAITING_DEBRIEF:
+			_hidden_keys(sim.debrief_view(party), "debrief_view(%d)" % party.id, leaks)
+		var unshown := _unshown_names(party)
+		if unshown.is_empty():
+			continue
+		var words: Array[String] = []
+		_strings(_party_views(sim, party, screen), words)
+		for name: String in unshown:
+			assert_false(words.has(name), "party %d's road tier %s is named on day %d" % [party.id, name, sim.calendar.day])
+	assert_eq(leaks, [] as Array[String], "day %d" % sim.calendar.day)
+	for party: Party in sim.parties:
+		_check_parts(sim, party)
+	for slip: Dictionary in screen["board"] + screen["desk_slips"]:
+		var quest: Quest = sim.quests[str(slip["id"])]
+		assert_true(slip.get("road", "") is String, "the road is a name, nothing more")
+		if quest.told.has("hazards"):
+			continue
+		var tags: Array[String] = []
+		_strings(slip, tags)
+		for entry: Dictionary in quest.road_hazards:
+			if not quest.visible_tags.has(str(entry["tag"])):
+				assert_false(tags.has(str(entry["tag"])), "%s's road hazard is on its slip" % quest.title)
+
+
+func test_a_campaign_with_every_rule_on_shows_nothing_it_should_not() -> void:
+	var sim := Simulation.new(Golden.data(), 41)
+	assert_true(Resolver.layers_on(sim.tuning))
+	var player := RandomPlayer.new(41)
+	var layered := 0
+	while not sim.campaign_over and sim.calendar.day <= DAYS:
+		_check(sim)
+		player.play_day(sim)
+	for party: Party in sim.parties:
+		if not party.layers.is_empty():
+			layered += 1
+	assert_gt(layered, 0, "parties went out in layers")
+
+
+## The debrief's parts (Q9) name no number and no rank, and tell a hidden
+## hazard of the job only where the clerk has been told of it.
+func _check_parts(sim: Simulation, party: Party) -> void:
+	var quest: Quest = sim.quests.get(party.quest_id)
+	var number := RegEx.create_from_string("[0-9]|\\b[FEDCBAS]-rank")
+	for part: Variant in party.report.get("parts", []):
+		for line: Dictionary in (part as Dictionary)["lines"]:
+			var text := str(line["text"])
+			assert_null(number.search(text), "party %d's debrief says: %s" % [party.id, text])
+			if quest == null or quest.hazards_reported or quest.told.has("hazards"):
+				continue
+			for tag: String in quest.hidden_hazards:
+				assert_ne(text, str(sim.data.hazard_lines.get(tag, "")), "party %d told %s untold" % [party.id, tag])
+
+
+## Sends a1 and a2 to q1: claimed D, truly B, with a hidden hazard, for three.
+func _sent(margins: Dictionary) -> Array:
+	var sim := H.quiet_sim({"true_rank": "B", "party_size": 3, "hidden_hazards": ["traps"]},
+		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")], LAYERS)
+	H.post(sim, "q1", "D", 2)
+	H.force_margins(sim, "q1", ["a1", "a2"], margins)
+	var sent := H.send(sim, "q1", ["a1", "a2"])
+	assert_true(bool(sent["ok"]), str(sent.get("error", "")))
+	var party := sim.find_party(int(sent.get("party_id", 0)))
+	H.end_days_until(sim, party.return_day)
+	return [sim, party]
+
+
+func test_a_party_turned_back_on_the_road_tells_nothing_of_the_job() -> void:
+	var got := _sent({"travel": -12})
+	var sim: Simulation = got[0]
+	var party: Party = got[1]
+	assert_true(bool(sim.debrief(party.id)["ok"]))
+	var text := H.ask_everything(sim, party.id)
+	H.ask(sim, party.id, ["ask_road", "ask_seen"])
+	text = H.said(sim, party.id)
+	var quest: Quest = sim.quests["q1"]
+	assert_eq(quest.told, [] as Array[String], "no true rank, hazard or party size from a party that never got there")
+	assert_eq(str(party.report["outcome"]), "Turned back", "the road tier is named: it is the outcome (B47)")
+	assert_false(text.contains("B-rank"), text)
+	assert_false(text.contains(str(sim.data.hazard_lines.get("traps", "traps"))), text)
+	_check(sim)
+	var slip: Dictionary = sim.view()["board"].filter(func(row: Dictionary) -> bool: return row["id"] == "q1")[0]
+	for key: String in ["true_rank", "hidden_hazards", "true_party_size"]:
+		assert_false(slip.has(key), key)
+
+
+func test_the_road_tiers_of_a_trip_that_reached_the_work_are_told_only_in_words() -> void:
+	var got := _sent({"travel": 50, "main": 20, "return": -12})
+	var sim: Simulation = got[0]
+	var party: Party = got[1]
+	assert_eq(str(party.layers[0]["tier"]["id"]), "swift")
+	assert_eq(str(party.layers[2]["tier"]["id"]), "retreat")
+	_check(sim)
+	assert_true(str(sim.debug_view()).contains("Swift"), "the debug view, read only by F3 and tests, holds the layers")
+	assert_true(bool(sim.debrief(party.id)["ok"]))
+	H.ask_everything(sim, party.id)
+	H.ask(sim, party.id, ["ask_road", "ask_seen"])
+	var text := H.said(sim, party.id)
+	assert_string_contains(text, "The way home", "told in parts")
+	assert_eq(str(party.report["outcome"]), "Clean success")
+	for name: String in ["Swift", "Retreat"]:
+		assert_false(text.contains(name), "%s is never named: %s" % [name, text])
+	_check(sim)

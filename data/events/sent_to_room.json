@@ -1,0 +1,12 @@
+{
+  "id": "sent_to_room",
+  "parts": ["sent", "sent_them"],
+  "clerk_parts": ["sent_them"],
+  "file": {
+    "subject": "sent",
+    "wording": "Sent {people} to {words} for the day."
+  },
+  "appraisal": {
+    "sent": {"valence": 0, "strength": 15}
+  }
+}

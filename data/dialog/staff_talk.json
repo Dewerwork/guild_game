@@ -1,0 +1,25 @@
+{
+  "start": "open",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "open": {
+      "effects": [{"play": "opening"}],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "scene_1", "text": "{first_choice}", "requires": [{"scene_choice": 1}], "effects": [{"pick": 1}], "next": "hub"},
+        {"id": "scene_2", "text": "{second_choice}", "requires": [{"scene_choice": 2}], "effects": [{"pick": 2}], "next": "hub"},
+        {"id": "scene_3", "text": "{third_choice}", "requires": [{"scene_choice": 3}], "effects": [{"pick": 3}], "next": "hub"},
+        {"id": "room", "text": "How is the room?", "once": true, "requires": [{"scene_open": false}],
+         "effects": [{"play": "room"}], "next": "hub"},
+        {"id": "ask_1", "text": "{first_ask}", "requires": [{"scene_open": false}, {"has_ask": 1}], "effects": [{"ask": 1}], "next": "hub"},
+        {"id": "ask_2", "text": "{second_ask}", "requires": [{"scene_open": false}, {"has_ask": 2}], "effects": [{"ask": 2}], "next": "hub"},
+        {"id": "ask_3", "text": "{third_ask}", "requires": [{"scene_open": false}, {"has_ask": 3}], "effects": [{"ask": 3}], "next": "hub"},
+        {"id": "goodbye", "text": "I'll let you get on.", "requires": [{"scene_open": false}],
+         "effects": [{"play": "goodbye"}], "next": "end:done"}
+      ]
+    }
+  }
+}

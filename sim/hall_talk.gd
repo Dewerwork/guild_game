@@ -1,0 +1,1025 @@
+class_name HallTalk
+extends RefCounted
+## The context for a chat with an adventurer in the hall. Runs
+## data/dialog/adventurer_talk.json.
+##
+## The clerk picks a topic and an approach; they answer with lines from the
+## line bank, chosen by what is true. They open with what is on their mind,
+## if anything is, and excuse themselves when their patience for the day runs
+## out. Seeing to their kit and carrying their pay home stay as graph choices,
+## under Business.
+##
+## What the clerk is offered (topic_choices) is built only from what the
+## clerk knows, the roster and the board, through Simulation.known_quests_of()
+## and known_people_of(). What they say (answer, bank_line) may read anything.
+##
+## With gossip on, the clerk may also pass on news (pass:<event id>), start
+## a rumour in three picks (invent:<template>:<about>:<with>, offered as one
+## "invent" choice with its "picks"), and deny, correct or ask them to drop
+## a rumour the clerk knows they hold (deny:, correct:, drop:<event id>; see
+## Quash). Tell is the clerk's word for passing on a test report, so news is
+## "pass".
+##
+## With honesty on, what they say of a guarded or secret matter (a fact of
+## their past, a romance, a hidden condition) is chosen by Honesty: told,
+## held back, dodged or lied about. A lie of theirs the clerk can show is
+## not so can be put to them (heard_otherwise:, file_says:<lie id>; see
+## Contradictions).
+
+const SPEC := {
+	"public": ["can_carry_pay", "has_kit_to_fix"],
+	"private": ["kit_fixed"],
+	"effects": ["carry_pay", "see_to_kit"],
+	"lookups": ["name", "kit_item", "kit_accept", "kit_refuse"],
+	"public_lookups": ["name", "kit_item"],
+	"speakers": ["clerk", "adventurer"],
+	"end_reasons": ["goodbye", "done"],
+	"required_choices": ["goodbye"],
+	"notes": false,
+	"patience_costs": "",
+	"topics": true,
+	"banks": ["opening", "goodbye", "excuse", "not_today"],
+}
+## The topics always on offer, before quests and people.
+const THEM_TOPICS: Array[String] = ["keeping", "yourself", "work"]
+## The event types a romance is told by, any of which a denial stands for.
+const ROMANCE_EVENTS: Array[String] = ["courting", "became_couple", "married"]
+## Words kept with a name when it is shortened: "Sister Maelis", not "Sister".
+const TITLES: Array[String] = ["Sister", "Brother", "Master", "Mistress", "Lady", "Lord", "Old", "Corporal", "Mother", "Father"]
+
+var sim: Simulation
+var adventurer: Adventurer
+var data: GameData
+var conversation: Conversation
+## The item see_to_kit asked about, and whether they agreed, for the line
+## that follows it in the same call.
+var _kit_item: Dictionary = {}
+var _kit_fixed: bool = false
+## Whether they were nearly out of patience when the question being answered
+## was put, before it took its share (Honesty).
+var _short_when_asked: bool = false
+
+
+func _init(world: Simulation, who: Adventurer, chat: Conversation) -> void:
+	sim = world
+	adventurer = who
+	data = world.data if world != null else null
+	conversation = chat
+
+
+func spec() -> Dictionary:
+	return SPEC
+
+
+func speaker_name(role: String) -> String:
+	return adventurer.name if role == "adventurer" else "You"
+
+
+## "Tamsin Ferrow" -> "Tamsin"; "Sister Maelis" stays whole.
+static func short_name(full: String) -> String:
+	var words := full.split(" ", false)
+	if words.size() < 2 or TITLES.has(words[0]):
+		return full
+	return words[0]
+
+
+# --- Topics: public state only --------------------------------------------------
+
+
+## The topics on offer: {"id", "text", "heading", "topic": true, "more": bool}.
+## Quests and people past the most recent few have "more": true.
+func topic_choices() -> Array[Dictionary]:
+	var topics: Dictionary = data.talk_topics.get("topics", {})
+	var shown := sim.tuning.get_int("talk.recent_topics_shown")
+	var out: Array[Dictionary] = []
+	for topic_id: String in THEM_TOPICS:
+		var def: Dictionary = topics.get(topic_id, {})
+		out.append({"id": topic_id, "text": str(def.get("label", topic_id)), "heading": str(def.get("heading", "")),
+			"topic": true, "more": false})
+	# What's the talk? Offered to everyone: what they say depends on what they believe.
+	if bool(sim.tuning.value("gossip.enabled")):
+		var talk_def: Dictionary = topics.get("talk", {})
+		out.append({"id": "talk", "text": str(talk_def.get("label", "talk")), "heading": str(talk_def.get("heading", "")),
+			"topic": true, "more": false})
+	var quest_def: Dictionary = topics.get("quest", {})
+	var quest_ids := sim.known_quests_of(adventurer.id)
+	for i: int in range(quest_ids.size()):
+		out.append({"id": "quest:" + quest_ids[i], "text": str(quest_def.get("label", "{quest}")).replace("{quest}", sim.quest_title(quest_ids[i])),
+			"heading": str(quest_def.get("heading", "")), "topic": true, "more": i >= shown})
+	var person_def: Dictionary = topics.get("person", {})
+	var person_ids := sim.known_people_of(adventurer.id)
+	for i: int in range(person_ids.size()):
+		out.append({"id": "person:" + person_ids[i], "text": str(person_def.get("label", "{person}")).replace("{person}", sim.find_adventurer(person_ids[i]).name),
+			"heading": str(person_def.get("heading", "")), "topic": true, "more": i >= shown})
+	# A falling-out the clerk knows of can be patched up, once a day per pair.
+	var patch_def: Dictionary = topics.get("patch", {})
+	for other_id: String in sim.known_fallings_out(adventurer.id):
+		if JournalLookups.mediated_today(sim, adventurer.id, other_id):
+			continue
+		out.append({"id": "patch:" + other_id, "text": str(patch_def.get("label", "Patch it up with {person}")).replace("{person}", short_name(sim.find_adventurer(other_id).name)),
+			"heading": str(patch_def.get("heading", "People")), "topic": true, "more": false})
+	# Promises the clerk could make, from what the clerk knows (Simulation.promise_offers).
+	var promise_def: Dictionary = topics.get("promise", {})
+	for offer: Dictionary in sim.promise_offers(adventurer):
+		out.append({"id": "promise:%s:%s" % [offer["kind"], offer["arg"]], "text": str(offer["label"]),
+			"heading": str(promise_def.get("heading", "Promises")), "topic": true, "more": false})
+	# Advice on how they spend their free time (Advice): the same for everyone.
+	if Advice.on(sim.tuning):
+		var advice_def: Dictionary = topics.get("advice", {})
+		for choice: Dictionary in Advice.choices(data):
+			var words := str((advice_def.get("choices", {}) as Dictionary).get("against" if choice["against"] else "for", "{activity}"))
+			out.append({"id": Advice.topic_id(choice["activity"], choice["against"]),
+				"text": words.replace("{activity}", str(Activities.def(data, choice["activity"])["name"])),
+				"heading": str(advice_def.get("heading", "")), "topic": true, "more": false})
+	if bool(sim.tuning.value("honesty.enabled")):
+		Contradictions.choices(self, out, topics)
+	if bool(sim.tuning.value("gossip.enabled")):
+		_gossip_choices(out, topics, shown)
+	return out
+
+
+## News the clerk could pass on, a rumour to start, and the rumours the
+## clerk knows they hold, to quash. From the clerk's knowledge and the
+## clerk's own beliefs only.
+func _gossip_choices(out: Array[Dictionary], topics: Dictionary, shown: int) -> void:
+	var most := sim.tuning.get_int("gossip.offered")
+	var news := sim.knowledge.tellable_events(adventurer.id, sim.beliefs, sim.events, most)
+	for i: int in range(news.size()):
+		var event := Gossip.event_of(sim, news[i])
+		out.append(_topic("pass", topics, "pass:%d" % news[i],
+			RumourWords.gist(sim, Gossip.as_told(event, Gossip.clerk_changes(sim, event))), i >= shown))
+	var picks := invention_picks()
+	if not (picks["about"] as Array).is_empty():
+		var choice := _topic("invent", topics, "invent", "", false)
+		choice["picks"] = picks
+		out.append(choice)
+	var held := sim.knowledge.rumours_held_by(adventurer.id, sim.beliefs, sim.events, most)
+	for i: int in range(held.size()):
+		var event := Gossip.event_of(sim, held[i])
+		var version := ClerkKnowledge.version_held(adventurer.id, held[i], sim.beliefs)
+		var gist := RumourWords.gist(sim, Gossip.as_told(event, version))
+		out.append(_topic("deny", topics, "deny:%d" % held[i], gist, i >= shown))
+		if sim.knowledge.record_against(event, version, sim.events, sim.find_adventurer) \
+				or Quash.from_caught_out(sim, adventurer.id, held[i]):
+			out.append(_topic("correct", topics, "correct:%d" % held[i], gist, i >= shown))
+		if not sim.beliefs.ever_marked(adventurer.id, held[i], "dropped"):
+			out.append(_topic("drop", topics, "drop:%d" % held[i], gist, i >= shown))
+
+
+func _topic(topic: String, topics: Dictionary, id: String, gist: String, more: bool) -> Dictionary:
+	var def: Dictionary = topics.get(topic, {})
+	return {"id": id, "text": str(def.get("label", topic)).replace("{gist}", gist), "heading": str(def.get("heading", "")),
+		"topic": true, "more": more}
+
+
+## The three picks for starting a rumour: "about" and "people", everyone
+## else on the roster ({"id", "text"}); "templates", each invention
+## ({"id", "text", "needs", "kind"}); and "quests", person id -> the jobs the
+## clerk sent them on ({"id", "text"}).
+func invention_picks() -> Dictionary:
+	var people: Array = []
+	var quests := {}
+	var sent := sim.knowledge.quests_sent_index(sim.events)
+	for other: Adventurer in sim.adventurers:
+		if other == adventurer or not other.on_roster or not other.alive:
+			continue
+		people.append({"id": other.id, "text": other.name})
+		var jobs: Array = []
+		for quest_id: Variant in sent.get(other.id, []):
+			if sim.quests.has(quest_id):
+				jobs.append({"id": str(quest_id), "text": sim.quest_title(str(quest_id))})
+		quests[other.id] = jobs
+	var templates: Array = []
+	for def: Dictionary in data.inventions:
+		templates.append({"id": str(def["id"]), "text": str(def["label"]), "needs": Inventions.need_of(def),
+			"kind": str(def["kind"])})
+	return {"about": people, "people": people, "templates": templates, "quests": quests}
+
+
+## Whether a topic is on offer: one of topic_choices(), or a rumour to start
+## made of the invent choice's picks.
+func offers(topic_id: String) -> bool:
+	if topic_id.begins_with("invent:"):
+		var parts := topic_id.split(":", true, 3)
+		var def := Inventions.find(data, parts[1]) if parts.size() == 4 else {}
+		if def.is_empty() or not bool(sim.tuning.value("gossip.enabled")):
+			return false
+		var picks := invention_picks()
+		var is_one := func(list: Array, id: String) -> bool: return list.any(func(pick: Dictionary) -> bool: return pick["id"] == id)
+		if not is_one.call(picks["about"], parts[2]):
+			return false
+		match Inventions.need_of(def):
+			"person":
+				return parts[3] != parts[2] and is_one.call(picks["people"], parts[3])
+			"quest":
+				return is_one.call((picks["quests"] as Dictionary).get(parts[2], []), parts[3])
+		return parts[3].is_empty()
+	for topic: Dictionary in topic_choices():
+		if topic["id"] == topic_id:
+			return not topic.has("picks")
+	return false
+
+
+## What the clerk says to raise the topic, in the chosen approach.
+func clerk_line(topic_id: String, approach: String) -> String:
+	var topic := topic_id.get_slice(":", 0)
+	var def: Dictionary = (data.talk_topics.get("topics", {}) as Dictionary).get(topic, {})
+	var lines: Array = (def.get("ask", {}) as Dictionary).get(approach, [])
+	var text := str(def.get("label", topic_id)) if lines.is_empty() else str(lines[conversation.rng.randi_range(0, lines.size() - 1)])
+	var subject := topic_id.get_slice(":", 1)
+	if Contradictions.TOPICS.has(topic):
+		return Contradictions.clerk_line(self, topic_id, approach)
+	if topic == "promise":
+		return sim.promise_clerk_words(adventurer, subject, topic_id.get_slice(":", 2))
+	if topic == "advice":
+		if topic_id.get_slice(":", 2) == "against":
+			var warnings: Array = (def.get("ask_against", {}) as Dictionary).get(approach, [])
+			if not warnings.is_empty():
+				text = str(warnings[conversation.rng.randi_range(0, warnings.size() - 1)])
+		return text.replace("{activity}", str(Activities.def(data, subject).get("name", subject)))
+	if topic == "invent":
+		var parts := topic_id.split(":", true, 3)
+		return Inventions.words(Inventions.find(data, parts[1]), "told", RumourWords.invention_values(sim,
+			{"about": parts[2], "with": parts[3], "quest": parts[3] if sim.quests.has(parts[3]) else ""}), conversation.rng)
+	if ["pass", "deny", "correct", "drop"].has(topic):
+		var event := Gossip.event_of(sim, int(subject))
+		if topic == "pass" and event.has("invention"):
+			return RumourWords.invented(sim, event, "", conversation.rng)
+		var version := Gossip.clerk_changes(sim, event) if topic == "pass" \
+			else ClerkKnowledge.version_held(adventurer.id, int(subject), sim.beliefs)
+		return text.replace("{gist}", RumourWords.gist(sim, Gossip.as_told(event, version)))
+	if topic == "quest":
+		text = text.replace("{quest}", sim.quest_title(subject))
+	elif (topic == "person" or topic == "patch") and sim.find_adventurer(subject) != null:
+		text = text.replace("{person}", short_name(sim.find_adventurer(subject).name))
+	return text
+
+
+# --- Answers: anything may be read ---------------------------------------------
+
+
+## Their reply to a topic. Spends their patience and takes the approach as it
+## lands first, so the reply hears both.
+func answer(topic_id: String, approach: String) -> Array[Dictionary]:
+	_short_when_asked = sim.patience_band(adventurer) == "low"
+	sim.take_approach(adventurer, topic_id, approach)
+	var out: Array[Dictionary] = []
+	var subject := topic_id.get_slice(":", 1)
+	match topic_id.get_slice(":", 0):
+		"keeping":
+			out = _keeping(approach)
+		"yourself":
+			out = _yourself(approach)
+		"work":
+			out = _work(approach)
+		"talk":
+			out = _talk(approach)
+		"quest":
+			out = _quest(subject, approach)
+		"person":
+			out = _person(subject, approach)
+		"patch":
+			out = _patch(subject, approach)
+		"promise":
+			out = _promise(subject, topic_id.get_slice(":", 2), approach)
+		"advice":
+			out = _advice(subject, topic_id.get_slice(":", 2) == "against", approach)
+		"pass":
+			out = _pass(int(subject), approach)
+		"invent":
+			var parts := topic_id.split(":", true, 3)
+			out = _pass(int(Inventions.make(sim, Inventions.find(data, parts[1]), parts[2], parts[3])["id"]), approach)
+		"deny":
+			out = _one(Quash.deny(self, int(subject), approach)["line"])
+		"correct":
+			out = _one(Quash.correct(self, int(subject), approach)["line"])
+		"drop":
+			out = _one(Quash.drop(self, int(subject), approach)["line"])
+		"heard_otherwise", "file_says":
+			out = _one(Contradictions.answer(self, topic_id, approach))
+	var said: Array[Dictionary] = []
+	for line: Dictionary in out:
+		if not line.is_empty():
+			said.append(line)
+	if not said.is_empty() and said.all(func(line: Dictionary) -> bool: return str(line.get("aside", "")).is_empty()):
+		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true, false)
+		if not mood.is_empty():
+			said[said.size() - 1]["aside"] = mood["text"]
+	return said
+
+
+func talked_out() -> bool:
+	return sim.patience_left(adventurer) <= 0
+
+
+## A line for the graph: their opening (what is on their mind, or a
+## greeting), a goodbye, an excuse when they have no patience left, or
+## "not today" when they had none to begin with. Someone warm or cold towards
+## the clerk greets them that way before their own sheet's greeting
+## (Reputation.band).
+func bank_line(kind: String) -> Dictionary:
+	if kind == "opening":
+		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
+		if not memory.is_empty():
+			var said := _memory_line("opener", "", "", memory)
+			if not said.is_empty():
+				return said
+		return _greeting()
+	if kind == "greeting":
+		return _greeting()
+	return _line(kind, "", "", _self_facts(), {}, {})
+
+
+func _greeting() -> Dictionary:
+	var facts := _self_facts()
+	if str(facts.get("clerk_view", "wary")) != "wary":
+		var felt := _line("greeting", "", "", facts, {}, {}, true)
+		if not felt.is_empty():
+			return felt
+	return _line("greeting", "", "", facts, {}, {})
+
+
+## The memory they would open with: the strongest unfaded one, not yet told
+## to the clerk, at or above memory.volunteer_at. Someone who hides low
+## spirits never opens with a bad one, and nobody opens with news they were
+## only told of (Gossip). {} if none.
+## told: the events they have already told the clerk of (ClerkKnowledge.told_by).
+static func opener_memory(who: Adventurer, day: int, tuning: Tuning, told: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	var at_least := tuning.get_float("memory.volunteer_at")
+	var best_strength := 0.0
+	for memory: Dictionary in who.memories:
+		# Fading only lowers a memory, so it is never stronger than its floor
+		# or its strength when learned: one that could not win is passed by
+		# first, without asking anything else of it.
+		var most := maxf(float(memory["floor"]), float(memory["strength"]))
+		if most < at_least or (not best.is_empty() and most <= best_strength):
+			continue
+		if told.has(int(memory["event"])) or (who.masks_morale and int(memory["valence"]) < 0) or Gossip.is_heard(memory):
+			continue
+		var strength := Memory.effective(memory, day)
+		if strength >= at_least and (best.is_empty() or strength > best_strength):
+			best = memory
+			best_strength = strength
+	return best
+
+
+## What's the talk? They tell the clerk the one rumour they would tell them
+## first (Gossip.tellable, the clerk as listener, their trust in and liking
+## of the clerk as the bond), leaving out what they have already told the
+## clerk. Something on file, or heard from someone else, is still told.
+func _talk(approach: String) -> Array[Dictionary]:
+	if Reputation.band(sim, adventurer) == "cold":
+		return _one(_line("decline", "talk", approach, _self_facts(), {}, {}))
+	var ranked := Gossip.tellable(sim, adventurer, null, float(adventurer.trust + adventurer.liking) / 2.0)
+	if ranked.is_empty():
+		return _one(_line("answer", "talk.nothing", approach, _self_facts(), {}, {}))
+	return _one(_rumour_line(ranked[0]["memory"], approach))
+
+
+## How they are keeping. Someone hiding a condition (Conditions.hides)
+## answers by Honesty: owning up makes it known, as at the desk; a dodge
+## changes the subject; holding back says what they would say anyway, and a
+## lie says the same, meant to mislead.
+func _keeping(approach: String) -> Array[Dictionary]:
+	var hidden := _hidden_condition()
+	var said := "hold_back" if hidden.is_empty() \
+		else honesty(Honesty.matter("condition", "guarded", sim.tuning), approach)
+	if said == "tell":
+		var was_known := sim.knowledge.knows_condition(hidden)
+		Conditions.reveal(hidden, sim.knowledge)
+		if not was_known:
+			sim._write_found(adventurer, hidden, "hall", "", false, true)
+	var out := _one(_line("answer", "dodge.condition" if said == "dodge" else "keeping", approach, _self_facts(), {}, {}))
+	if said == "lie":
+		as_lie(out[0], approach)
+	var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
+	if not memory.is_empty():
+		out.append(_memory_line("opener", "", approach, memory))
+	return out
+
+
+## Something about themselves: an open fact they have not told, then the
+## first guarded one, then a secret, each by Honesty. Holding back a guarded
+## fact is a decline; holding back a secret says nothing of it, as if there
+## were none to keep. A lie says there is nothing to tell. Then what they
+## have told before, or that there is nothing to tell.
+func _yourself(approach: String) -> Array[Dictionary]:
+	var guarded: Dictionary = {}
+	var secret: Dictionary = {}
+	var told: Array[Dictionary] = []
+	for fact: Dictionary in adventurer.facts:
+		var privacy := str(fact.get("privacy", ""))
+		if adventurer.told_facts.has(str(fact["id"])):
+			told.append(fact)
+		elif privacy == "open":
+			return _one(_tell_fact(fact))
+		elif privacy == "guarded" and guarded.is_empty():
+			guarded = fact
+		elif privacy == "secret" and secret.is_empty():
+			secret = fact
+	if not guarded.is_empty() or not secret.is_empty():
+		var fact := guarded if not guarded.is_empty() else secret
+		var privacy := str(fact.get("privacy", ""))
+		var facts := _self_facts()
+		facts["fact_kind"] = str(fact.get("kind", ""))
+		match honesty(Honesty.matter("backstory", privacy, sim.tuning), approach):
+			"tell":
+				var said := _tell_fact(fact)
+				sim.confide(adventurer, fact)
+				return _one(said)
+			"dodge":
+				return _one(_line("answer", "dodge.backstory", approach, facts, {}, {}))
+			"lie":
+				return _one(as_lie(_line("answer", "yourself.nothing", approach, _self_facts(), {}, {}), approach))
+		if privacy == "guarded":
+			return _one(_line("decline", "yourself", approach, facts, {}, {}))
+	if not told.is_empty():
+		var fact := told[conversation.rng.randi_range(0, told.size() - 1)]
+		var facts := _self_facts()
+		facts["told_before"] = true
+		facts["fact_kind"] = str(fact.get("kind", ""))
+		var places: Array = fact.get("places", [])
+		return _one(_line("answer", "yourself.reminder", approach, facts,
+			{"fact": str(fact.get("brief", "")), "place": str(places[0]) if not places.is_empty() else ""},
+			{"facts": [str(fact["id"])]}))
+	return _one(_line("answer", "yourself.nothing", approach, _self_facts(), {}, {}))
+
+
+## They tell a backstory fact in their own words, a version the clerk has
+## not heard within talk.repeat_days if there is one.
+func _tell_fact(fact: Dictionary) -> Dictionary:
+	var tells: Array = fact["tell"]
+	var day := sim.calendar.day
+	var fresh: Array[int] = []
+	for i: int in range(tells.size()):
+		if day - int(adventurer.heard_lines.get("%s#%d" % [fact["id"], i], -100000)) >= sim.tuning.get_int("talk.repeat_days"):
+			fresh.append(i)
+	var variant := fresh[conversation.rng.randi_range(0, fresh.size() - 1)] if not fresh.is_empty() else 0
+	adventurer.heard_lines["%s#%d" % [fact["id"], variant]] = day
+	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": "answer", "topic": "yourself",
+		"line": str(fact["id"]), "variant": variant, "source": "fact"})
+	if not adventurer.told_facts.has(str(fact["id"])):
+		adventurer.told_facts.append(str(fact["id"]))
+	# Whom it names that the game holds, adventurer or townsperson, for the
+	# clerk's knowledge; anyone named in words is not kept.
+	var people: Array = []
+	for person: Variant in fact.get("people", []):
+		if People.find(sim, str(person)) != null:
+			people.append(str(person))
+	sim.trace_line(conversation.key, {"query": {"kind": "fact", "speaker": adventurer.id}, "candidates": [],
+		"winner": fact["id"], "note": "a backstory fact, told in their words"}, {})
+	return {"speaker": "adventurer", "text": str(tells[variant]), "line_id": str(fact["id"]), "aside": "",
+		"refs": {"facts": [str(fact["id"])], "people": people}}
+
+
+func _work(approach: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var facts := _self_facts()
+	if not adventurer.seeks.is_empty():
+		facts["tags"] = adventurer.seeks.duplicate()
+		out.append(_line("answer", "work.seek", approach, facts, {"tag": _tag_words(adventurer.seeks[0])}, {}))
+	else:
+		out.append(_line("answer", "work.open", approach, facts, {}, {}))
+	if not adventurer.dreads.is_empty() and adventurer.trust >= sim.tuning.get_int("talk.dread_trust_at"):
+		var dread_facts := _self_facts()
+		dread_facts["tags"] = adventurer.dreads.duplicate()
+		out.append(_line("answer", "work.dread", approach, dread_facts, {"tag": _tag_words(adventurer.dreads[0])}, {}))
+	elif not adventurer.avoids.is_empty():
+		var avoid_facts := _self_facts()
+		avoid_facts["tags"] = adventurer.avoids.duplicate()
+		out.append(_line("answer", "work.avoid", approach, avoid_facts, {"tag": _tag_words(adventurer.avoids[0])}, {}))
+	# Whom they would go out with: the one they like best on the roster.
+	var dearest := sim.dearest_of(adventurer)
+	if dearest != null:
+		var with_facts := _self_facts()
+		with_facts["person"] = dearest.id
+		with_facts["feeling"] = sim.feeling_toward(adventurer, dearest)
+		out.append(_line("answer", "work.with", approach, with_facts, {"person": short_name(dearest.name)}, {"people": [dearest.id]}))
+	# And whom they would rather not: a grudge, a feud, or someone they
+	# distrust, said only to a clerk they trust enough.
+	if adventurer.trust >= sim.tuning.get_int("talk.dread_trust_at"):
+		var shunned := sim.shunned_by(adventurer)
+		if shunned != null:
+			var not_facts := _self_facts()
+			not_facts["person"] = shunned.id
+			not_facts["feeling"] = sim.feeling_toward(adventurer, shunned)
+			out.append(_line("answer", "work.not_with", approach, not_facts, {"person": short_name(shunned.name)},
+				{"people": [shunned.id], "falling_out": [shunned.id]}))
+	return out
+
+
+## The clerk makes them a promise. The simulation writes it; they say what
+## they make of it.
+func _promise(kind: String, arg: String, approach: String) -> Array[Dictionary]:
+	var made := sim.make_promise(adventurer, kind, arg)
+	if made.is_empty():
+		var none: Array[Dictionary] = []
+		return none
+	var other := sim.find_adventurer(str(made["person"]))
+	var facts := _self_facts()
+	facts["promise_kind"] = kind
+	if other != null:
+		facts["person"] = other.id
+		facts["feeling"] = sim.feeling_toward(adventurer, other)
+	var values := {"until": str(made["until"]), "tag": sim.data.tag_label(str(made["tag"])).to_lower() if sim.data.tags.has(str(made["tag"])) else ""}
+	if other != null:
+		values["person"] = short_name(other.name)
+	var refs := {"events": [int(made["event"])]}
+	if other != null:
+		refs["people"] = [other.id]
+	return _one(_line("answer", "promise", approach, facts, values, refs))
+
+
+## The clerk advises them how to spend their free time (Advice), and they
+## say whether they mean to take it: heeded when it moves them at all.
+func _advice(activity: String, against: bool, approach: String) -> Array[Dictionary]:
+	if Advice.give(sim, adventurer, activity, against, approach).is_empty():
+		var none: Array[Dictionary] = []
+		return none
+	var facts := _self_facts()
+	facts["against"] = against
+	facts["heeded"] = Advice.factor(sim, adventurer) > 1.0
+	return _one(_line("answer", "advice", approach, facts, {"activity": str(Activities.def(data, activity)["name"])}, {}))
+
+
+## The clerk asks them to make it up with someone. The simulation rolls it,
+## with the chat's own generator, and they say how it went.
+func _patch(other_id: String, approach: String) -> Array[Dictionary]:
+	var other := sim.find_adventurer(other_id)
+	if other == null:
+		var none: Array[Dictionary] = []
+		return none
+	var result := sim.mediate(adventurer, other, approach, conversation.rng.randi_range(1, 100))
+	var facts := _self_facts()
+	facts["person"] = other_id
+	facts["feeling"] = sim.feeling_toward(adventurer, other)
+	facts["worked"] = bool(result["worked"])
+	return _one(_line("answer", "mediate", approach, facts, {"person": short_name(other.name)}, {"people": [other_id]}))
+
+
+func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
+	var back := _latest_memory(func(event: Dictionary) -> bool: return event["quest"] == quest_id and event["type"] == "quest_returned")
+	if back.is_empty():
+		back = _latest_memory(func(event: Dictionary) -> bool: return event["quest"] == quest_id)
+	if back.is_empty():
+		var facts := _self_facts()
+		facts.merge({"faded": true, "strength": 0}, true)
+		return _one(_line("answer", "quest", approach, facts, {"quest": sim.quest_title(quest_id)}, {}))
+	var back_event := sim.events.find(int(back["event"]))
+	var incidents: Array[Dictionary] = []
+	var types: Array = []
+	for memory: Dictionary in adventurer.memories:
+		if Gossip.is_heard(memory):
+			continue
+		var event := sim.events.find(int(memory["event"]))
+		if event["quest"] == quest_id and int(event["day"]) == int(back_event["day"]) and EventLog.INCIDENTS.has(str(event["type"])):
+			incidents.append(memory)
+			types.append(str(event["type"]))
+	var info := _memory_info(back)
+	(info["facts"] as Dictionary)["incidents"] = types
+	var out := _one(_line("answer", "quest", approach, info["facts"], info["values"], info["refs"]))
+	var strongest: Dictionary = {}
+	for memory: Dictionary in incidents:
+		if sim.knowledge.told_by(adventurer.id).has(int(memory["event"])) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
+			continue
+		if strongest.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(strongest, sim.calendar.day):
+			strongest = memory
+	if not strongest.is_empty():
+		out.append(_memory_line("answer", "quest.incident", approach, strongest))
+	return out
+
+
+func _person(person_id: String, approach: String) -> Array[Dictionary]:
+	var other := sim.find_adventurer(person_id)
+	if other == null:
+		var none: Array[Dictionary] = []
+		return none
+	var facts := _self_facts()
+	facts["person"] = person_id
+	facts["feeling"] = sim.feeling_toward(adventurer, other)
+	var out := _one(_line("answer", "person", approach, facts, {"person": short_name(other.name)}, {"people": [person_id]}))
+	# What they are to each other, when they are anything. Talk of a romance is
+	# for a clerk they trust; below that they deflect.
+	var pair := sim.relations.pair_of(adventurer.id, person_id)
+	var kind := str(pair.get("kind", "none"))
+	var romance := str(pair.get("romance", ""))
+	# With honesty on, a romance they keep from the clerk is kept out of what
+	# they recall of the two of them, too.
+	var keeping_it := false
+	if kind != "none" or not romance.is_empty():
+		var about := _self_facts()
+		about["person"] = person_id
+		about["feeling"] = facts["feeling"]
+		about["kind"] = kind
+		about["holds_grudge"] = kind == "grudge" and str(pair.get("who", "")) == adventurer.id
+		about["feud"] = kind == "feud"
+		about["mentor_of"] = kind == "mentor" and str(pair.get("who", "")) == adventurer.id
+		about["pupil_of"] = kind == "mentor" and str(pair.get("who", "")) != adventurer.id
+		about["kin"] = kind == "kin" or kind == "like_kin"
+		var refs := {"people": [person_id]}
+		# A romance is told by Honesty: held back, it is the guarded line;
+		# denied, a lie kept as one (Honesty.keep_lie).
+		var said := "tell" if romance.is_empty() \
+			else honesty(Honesty.matter("relationship", "guarded", sim.tuning), approach)
+		match said:
+			"tell":
+				if not romance.is_empty():
+					about["romance"] = romance
+					# Told, the romance is something the clerk knows (promise_offers reads it).
+					refs["facts"] = ["romance:" + Chemistry.pair_key(adventurer.id, person_id)]
+			"lie":
+				about["romance_denied"] = true
+			"hold_back":
+				about["romance_guarded"] = true
+		var relation := _line("answer", "dodge.relationship" if said == "dodge" else "person.relation", approach, about,
+			{"person": short_name(other.name)}, refs)
+		if said == "lie":
+			as_lie(relation, approach)
+			_deny_romance(person_id)
+		out.append(relation)
+		keeping_it = said != "tell" and bool(sim.tuning.value("honesty.enabled"))
+	var shared: Dictionary = {}
+	for memory: Dictionary in adventurer.memories:
+		var event := Gossip.event_of(sim, int(memory["event"]))
+		var people: Dictionary = event["people"]
+		if not people.has(person_id) or Memory.is_faded(memory, sim.calendar.day, sim.tuning) \
+				or keeping_it and ROMANCE_EVENTS.has(str(event["type"])):
+			continue
+		if shared.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(shared, sim.calendar.day):
+			shared = memory
+	if not shared.is_empty() and Gossip.is_heard(shared):
+		out.append(_rumour_line(shared, approach))
+	elif not shared.is_empty():
+		var info := _memory_info(shared, person_id)
+		out.append(_line("answer", "person.shared", approach, info["facts"], info["values"], info["refs"]))
+	return out
+
+
+## The worst condition they know they have and are keeping from the guild,
+## or {}.
+func _hidden_condition() -> Dictionary:
+	var worst: Dictionary = {}
+	for cond: Dictionary in adventurer.conditions:
+		if bool(cond["hidden"]) and bool(cond["aware"]) and (worst.is_empty() or int(cond["severity"]) > int(worst["severity"])):
+			worst = cond
+	return worst
+
+
+## Keeps their denial of a romance with this person (Honesty.keep_lie), as
+## standing for its newest event; a romance with no event (one they arrived
+## with) leaves nothing to deny but the words.
+func _deny_romance(person_id: String) -> void:
+	var true_event: Dictionary = {}
+	for event: Dictionary in sim.events.with(adventurer.id):
+		if ROMANCE_EVENTS.has(str(event["type"])) and (event["people"] as Dictionary).has(person_id):
+			true_event = event
+	if not true_event.is_empty():
+		Honesty.keep_lie(sim.beliefs, adventurer.id, EventLog.CLERK, true_event, {}, sim.calendar.day,
+			Honesty.matter("relationship", "guarded", sim.tuning))
+
+
+## Their answer about a matter (Honesty.answer), by how short of patience
+## they were when asked.
+func honesty(the_matter: Dictionary, approach: String) -> String:
+	return Honesty.answer(sim, adventurer, the_matter, approach, _short_when_asked)
+
+
+## A line said as a lie: "lie" in the transcript's hidden part, and the mark
+## the clerk's rank allows (Honesty.mark_for). An aside mark says a shifty
+## aside after the line, in place of any other. Returns the line.
+func as_lie(line: Dictionary, approach: String) -> Dictionary:
+	if line.is_empty():
+		return line
+	line["lie"] = true
+	var mark := Honesty.mark_for(sim, adventurer)
+	if not mark.is_empty():
+		line["mark"] = mark
+	if mark == "aside":
+		line["aside"] = str(_line("shifty", "", approach, _self_facts(), {}, {}).get("text", ""))
+	return line
+
+
+## Their newest memory of an event that passes the test, or {}: of one they
+## were in or saw, never news they were told of.
+func _latest_memory(test: Callable) -> Dictionary:
+	for i: int in range(adventurer.memories.size() - 1, -1, -1):
+		var memory: Dictionary = adventurer.memories[i]
+		if not Gossip.is_heard(memory) and test.call(sim.events.find(int(memory["event"]))):
+			return memory
+	return {}
+
+
+func _memory_line(kind: String, topic: String, approach: String, memory: Dictionary) -> Dictionary:
+	if Gossip.is_heard(memory):
+		return _rumour_line(memory, approach)
+	var info := _memory_info(memory)
+	return _line(kind, topic, approach, info["facts"], info["values"], info["refs"])
+
+
+## The clerk tells them news, or something the clerk made up (Gossip.told_by_clerk),
+## and they say what they make of it: new to them, already known, something
+## they were at, or something they know is not so, and the clerk caught out.
+## Someone who already knows it is told nothing new.
+func _pass(event_id: int, approach: String) -> Array[Dictionary]:
+	var event := Gossip.event_of(sim, event_id)
+	var topic := "pass.new"
+	if not Beliefs.is_unreal(event_id) and (event["people"] as Dictionary).has(adventurer.id):
+		topic = "pass.there"
+	elif sim.beliefs.knows(adventurer.id, event_id):
+		topic = "pass.knew"
+	var facts := {}
+	if topic != "pass.knew":
+		var memories := adventurer.memories.size()
+		if Gossip.told_by_clerk(sim, adventurer, event, conversation.rng) > 0:
+			topic = "pass.false"
+		elif adventurer.memories.size() > memories:
+			facts["valence"] = int(adventurer.memories[memories]["valence"])
+	return _one(gossip_line(topic, approach, event_id, facts))
+
+
+## Their answer when a lie of theirs is put to them (Contradictions): owned
+## up to or held to, about the job or the person it was about.
+func contradiction_line(topic: String, approach: String, values: Dictionary, refs: Dictionary) -> Dictionary:
+	return _line("answer", topic, approach, _self_facts(), values, refs)
+
+
+## Their answer about some news (pass.*, quash.*): a line from the bank,
+## knowing whom the news is about, and saying nothing the clerk learns from.
+func gossip_line(topic: String, approach: String, event_id: int, extra: Dictionary) -> Dictionary:
+	var event := Gossip.event_of(sim, event_id)
+	var facts := _self_facts()
+	facts.merge(extra, true)
+	facts["event_type"] = str(event["type"])
+	var values := {"quest": sim.quest_title(str(event["quest"]))}
+	var about := sim.find_adventurer(Gossip.about_of(event))
+	if about != null and about != adventurer:
+		facts["person"] = about.id
+		facts["feeling"] = sim.feeling_toward(adventurer, about)
+		values["person"] = short_name(about.name)
+	return _line("answer", topic, approach, facts, values, {})
+
+
+## They tell the clerk a rumour they remember, as they believe it and naming
+## whom they had it from: never in a line written for someone who was there.
+## The clerk now holds it as from them (Gossip.clerk_believes); what they
+## said reaches the clerk's knowledge as a rumour (ClerkKnowledge.add_heard).
+func _rumour_line(memory: Dictionary, approach: String) -> Dictionary:
+	var event := Gossip.event_of(sim, int(memory["event"]))
+	var heard := Gossip.is_heard(memory)
+	var row := sim.beliefs.latest(adventurer.id, int(event["id"])) if heard else {}
+	var said := RumourWords.info(sim, adventurer, Gossip.believed(sim, adventurer.id, event), int(memory["valence"]),
+		str(row.get("from", "")), not heard, str(memory["part"]))
+	var facts := _self_facts()
+	facts.merge(said["facts"], true)
+	var line := _line("rumour", "", approach, facts, said["values"], said["refs"])
+	if not line.is_empty():
+		Gossip.clerk_believes(sim, adventurer.id, event, row.get("changes", {}))
+	return line
+
+
+## What a line about this memory may ask about, the words to fill it with,
+## and what it refers to. about_id names who the line is about, if the
+## event has someone else in it. Never for a heard memory: see _rumour_line.
+func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
+	var event := sim.events.find(int(memory["event"]))
+	var event_facts: Dictionary = event["facts"]
+	var day := sim.calendar.day
+	var facts := _self_facts()
+	facts.merge({
+		"event_type": str(event["type"]),
+		"role": str(memory["part"]),
+		"valence": int(memory["valence"]),
+		"strength": Memory.effective(memory, day),
+		"faded": Memory.is_faded(memory, day, sim.tuning),
+		"days_since": day - int(event["day"]),
+	}, true)
+	# A faded memory is answered as a faded one: how it felt no longer
+	# counts when choosing a line, so lines for faded memories fit it.
+	if bool(facts["faded"]):
+		facts.erase("valence")
+	if event_facts.has("tier"):
+		facts["tier"] = str(event_facts["tier"])
+	if event_facts.has("where"):
+		facts["where"] = str(event_facts["where"])
+	elif not str(event["quest"]).is_empty():
+		facts["where"] = "quest"
+	var tags: Array = (event_facts.get("tags", []) as Array).duplicate()
+	if not EventLog.SEEN_PARTS.has(str(memory["part"])):
+		tags.append_array(event_facts.get("hidden", []))
+	if event_facts.has("tag"):
+		tags.append(str(event_facts["tag"]))
+	facts["tags"] = tags
+	if not str(event_facts.get("posted_rank", "")).is_empty():
+		facts["clerk_posted_below_true"] = data.rank_value(str(event_facts["posted_rank"])) < data.rank_value(str(event_facts["true_rank"]))
+	var people: Array = []
+	var subject := about_id
+	if subject.is_empty():
+		var subjects := EventLog.subjects_for(event, adventurer.id)
+		subject = subjects[0] if not subjects.is_empty() else ""
+	var values := {
+		"quest": sim.quest_title(str(event["quest"])) if not str(event["quest"]).is_empty() else "",
+		"tier": str(event_facts.get("tier_name", "")).to_lower(),
+		"days_ago": days_ago_words(day - int(event["day"])),
+		"share": str(event_facts.get("share", "")) if int(event_facts.get("share", 0)) > 0 else "",
+		"condition": str(event_facts.get("condition", "")).to_lower(),
+		"tag": _tag_words(str(event_facts["tag"])) if event_facts.has("tag") else "",
+		"item": str(event_facts.get("item", "")),
+		"title": str(event_facts.get("title", "")),
+	}
+	# Something done in town (Downtime): where, and for a new taste, what.
+	if not data.place_def(str(event_facts.get("where", ""))).is_empty():
+		values["place"] = _place_words(str(event_facts["where"]))
+	if event_facts.has("taste"):
+		values["fact"] = str(Activities.def(data, str(event_facts["taste"])).get("name", event_facts["taste"]))
+	# Advice that turned out one way or the other (Advice): on what, and
+	# whether it was to do less of it.
+	if event_facts.has("activity"):
+		values["activity"] = str(Activities.def(data, str(event_facts["activity"])).get("name", event_facts["activity"]))
+		facts["against"] = bool(event_facts.get("against", false))
+	var other: Person = sim.find_adventurer(subject) if not subject.is_empty() else null
+	if other == null and sim.town.has(subject):
+		other = sim.town[subject]
+	if other != null:
+		facts["person"] = subject
+		facts["feeling"] = sim.feeling_toward(adventurer, other)
+		# A townsperson with a title is named whole: "Constable Ferris".
+		var titled := other is Townsperson and Townsfolk.first_name(other.name) != other.name.get_slice(" ", 0)
+		values["person"] = other.name if titled else short_name(other.name)
+		people.append(subject)
+	return {"facts": facts, "values": values, "refs": {"events": [int(event["id"])], "people": people}}
+
+
+## A place's name as it reads inside a line: "the Barley Mow", "Anvil Row".
+func _place_words(place_id: String) -> String:
+	var name := str(data.place_def(place_id).get("name", place_id))
+	return "the" + name.substr(3) if name.begins_with("The ") else name
+
+
+## What they let show about themselves: their condition, their spirits as
+## they let them show, their bond with the clerk, their patience left, and,
+## with gossip on, how they hold the clerk (Reputation.band).
+func _self_facts() -> Dictionary:
+	var band := Reactions.morale_band(adventurer.morale, sim.tuning)
+	if adventurer.masks_morale and band == "low":
+		band = "high"
+	var facts := {
+		"condition": adventurer.known_condition_name(sim.knowledge).to_lower().replace(" ", "_"),
+		"morale_band": band,
+		"trust": adventurer.trust,
+		"liking": adventurer.liking,
+		"patience_band": sim.patience_band(adventurer),
+	}
+	if bool(sim.tuning.value("gossip.enabled")):
+		facts["clerk_view"] = Reputation.band(sim, adventurer)
+	return facts
+
+
+## Chooses a line from the bank, fills it, and records that the clerk heard it.
+## A line that can be left out (a mood aside) passes may_repeat false: when
+## every one that fits was heard this week, nothing is said rather than a repeat.
+func _line(kind: String, topic: String, approach: String, facts: Dictionary, values: Dictionary, refs: Dictionary,
+		need_condition: bool = false, may_repeat: bool = true) -> Dictionary:
+	var query := {"speaker": adventurer.id, "kind": kind, "topic": topic, "approach": approach, "facts": facts,
+		"need_condition": need_condition}
+	var day := sim.calendar.day
+	var picked := sim.line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, day,
+		sim.tuning.get_int("talk.repeat_days"), conversation.rng)
+	var filled := values.duplicate()
+	filled["name"] = short_name(adventurer.name)
+	sim.trace_line(conversation.key, picked.get("trace", {}), filled)
+	if not picked.has("line"):
+		return {}
+	if not may_repeat and str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard"):
+		return {}
+	var line: Dictionary = picked["line"]
+	adventurer.heard_lines["%s#%d" % [line["id"], int(picked["variant"])]] = day
+	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": kind, "topic": topic, "line": str(line["id"]),
+		"variant": int(picked["variant"]), "source": str(line["source"]),
+		"forced": str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard")})
+	return {
+		"speaker": "adventurer",
+		"text": LineBank.fill(str(picked["text"]), filled),
+		"line_id": str(line["id"]),
+		"aside": LineBank.fill(str(line["aside"]), filled) if not str(line["aside"]).is_empty() else "",
+		"refs": refs.duplicate(true),
+	}
+
+
+static func _one(line: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [line]
+	return out
+
+
+func _tag_words(tag: String) -> String:
+	return data.tag_label(tag).to_lower()
+
+
+## A span of days in words: "today", "yesterday", "last week", and so on.
+static func days_ago_words(days: int) -> String:
+	if days <= 0:
+		return "today"
+	if days == 1:
+		return "yesterday"
+	if days < 7:
+		return "a few days ago"
+	if days < 14:
+		return "last week"
+	if days < 28:
+		return "a few weeks ago"
+	if days < 56:
+		return "last month"
+	return "a long while back"
+
+
+# --- Business: the kit and the courier ---------------------------------------------
+
+
+## True if they send their pay toward something at home, have earned some,
+## and the guild has not carried it for them this month.
+func pred_can_carry_pay(arg: Variant) -> bool:
+	var can := not adventurer.fund_def().is_empty() and adventurer.earned > 0 and adventurer.courier_month != sim.calendar.month()
+	return can == bool(arg)
+
+
+## True if they carry something that could be seen to: an item with a fix,
+## not yet fixed.
+func pred_has_kit_to_fix(arg: Variant) -> bool:
+	return (not _kit_to_fix().is_empty()) == bool(arg)
+
+
+func pred_kit_fixed(arg: Variant) -> bool:
+	return _kit_fixed == bool(arg)
+
+
+## The guild will carry their pay home this month. The Simulation charges the
+## desk for the courier once the choice has been said.
+func eff_carry_pay(_arg: Variant) -> void:
+	adventurer.courier_month = sim.calendar.month()
+	adventurer.courier_pending = true
+
+
+## Offers to see to their flawed kit. They agree if its fix's "willing" rule
+## holds: loyalty_at_least, or having completed a quest with or_quested_with.
+## The Simulation charges the desk for any cost once the choice has been said.
+func eff_see_to_kit(_arg: Variant) -> void:
+	var item := _kit_to_fix()
+	_kit_item = item
+	_kit_fixed = false
+	if item.is_empty():
+		return
+	var fix: Dictionary = item["fix"]
+	if not willing(adventurer, fix.get("willing", {}), sim.quested_with(adventurer.id)):
+		return
+	item["fixed"] = true
+	adventurer.kit_cost_pending += int(fix.get("cost", 0))
+	adventurer.kit_seen_to_pending = str(fix.get("called", item.get("item", "")))
+	_kit_fixed = true
+
+
+## Whether someone agrees to a fix: always, if the rule is empty; otherwise if
+## their loyalty is high enough, or they have quested with the one it names.
+static func willing(who: Adventurer, rule: Dictionary, partners: Array) -> bool:
+	if rule.is_empty() or who.flags.has("kit_willing"):
+		return true
+	if rule.has("loyalty_at_least") and who.loyalty >= int(rule["loyalty_at_least"]):
+		return true
+	if rule.has("or_quested_with") and partners.has(str(rule["or_quested_with"])):
+		return true
+	return false
+
+
+## Their first item with a fix not yet made, or {}.
+func _kit_to_fix() -> Dictionary:
+	for item: Dictionary in adventurer.kit:
+		if item.get("fix") is Dictionary and not item.get("fixed", false):
+			return item
+	return {}
+
+
+func lookup_name() -> String:
+	return adventurer.name
+
+
+## How the clerk refers to the item: its fix's "called", or its name.
+func lookup_kit_item() -> String:
+	var item := _kit_to_fix()
+	if item.is_empty():
+		return ""
+	return str((item["fix"] as Dictionary).get("called", item.get("item", "")))
+
+
+func lookup_kit_accept() -> Array:
+	return _fix_lines("accept")
+
+
+func lookup_kit_refuse() -> Array:
+	return _fix_lines("refuse")
+
+
+## Lines from the fix of the item just talked about, or the one still waiting.
+func _fix_lines(key: String) -> Array:
+	var item := _kit_item if not _kit_item.is_empty() else _kit_to_fix()
+	if item.is_empty():
+		return []
+	return (item["fix"] as Dictionary).get(key, [])

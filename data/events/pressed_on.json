@@ -1,0 +1,24 @@
+{
+  "id": "pressed_on",
+  "tellable": true,
+  "juice": 4,
+  "gist": "{people} would not turn back on \"{quest}\"",
+  "parts": ["pressed_on", "member"],
+  "witness_subject": "pressed_on",
+  "incident": true,
+  "reported": true,
+  "soft_facts": ["went_badly"],
+  "file": {
+    "subject": "pressed_on",
+    "wording": "{people} would not let the party turn back on \"{quest}\"."
+  },
+  "appraisal": {
+    "pressed_on": {"valence": 20, "strength": 50},
+    "member": {"valence": -15, "strength": 45},
+    "heard_of": {"by": "went_badly", "true": {"valence": -20, "strength": 40, "half_life_percent": 50}, "default": {"valence": 5, "strength": 30, "half_life_percent": 50}}
+  },
+  "relations": [
+    {"about": "Pressed on, and it went badly", "fact": {"went_badly": true}, "from": "member", "to": "pressed_on", "liking": -8, "trust": -15},
+    {"about": "Pressed on, and it came off", "fact": {"went_badly": false}, "from": "member", "to": "pressed_on", "respect": 5}
+  ]
+}

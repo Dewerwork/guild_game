@@ -1,0 +1,19 @@
+{
+  "id": "condition_found",
+  "parts": ["found", "had_them_seen"],
+  "clerk_parts": ["had_them_seen"],
+  "file": {
+    "subject": "found",
+    "wording": "{people} could not hide {condition} any longer.",
+    "wording_by_place": {
+      "infirmary": "Sister Thole found {condition} on {people}.",
+      "desk": "{people} owned up to {condition} at the desk.",
+      "hall": "{people} owned up to {condition} when you asked how they were keeping.",
+      "test": "{people}'s {condition} showed in a test.",
+      "lantern": "The Lantern showed {condition} on {people}."
+    }
+  },
+  "appraisal": {
+    "found": {"by": "hiding", "true": {"valence": -20, "strength": 40}, "false": {"valence": 10, "strength": 25}, "default": {"valence": 0, "strength": 25}}
+  }
+}

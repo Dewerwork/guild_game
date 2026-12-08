@@ -1,0 +1,18 @@
+{
+  "id": "promise_kept",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} had a promise kept",
+  "parts": ["promised", "promised_them"],
+  "witness_subject": "promised",
+  "clerk_parts": ["promised_them"],
+  "file": {
+    "subject": "promised",
+    "wording": "Kept the promise to {people} {words}."
+  },
+  "appraisal": {
+    "promised": {"valence": 30, "strength": 50},
+    "heard_of": {"valence": 10, "strength": 25, "half_life_percent": 50}
+  },
+  "reputation": {"own": 4, "others": 1}
+}

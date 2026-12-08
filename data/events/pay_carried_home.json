@@ -1,0 +1,13 @@
+{
+  "id": "pay_carried_home",
+  "parts": ["sender", "carried_it"],
+  "clerk_parts": ["carried_it"],
+  "file": {
+    "subject": "sender",
+    "wording": "The guild carried {people}'s pay home."
+  },
+  "appraisal": {
+    "sender": {"valence": 25, "strength": 25}
+  },
+  "reputation": {"own": 2, "others": 0}
+}

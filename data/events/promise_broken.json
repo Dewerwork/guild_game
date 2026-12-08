@@ -1,0 +1,18 @@
+{
+  "id": "promise_broken",
+  "tellable": true,
+  "juice": 4,
+  "gist": "{people} was let down on a promise",
+  "parts": ["promised", "promised_them"],
+  "witness_subject": "promised",
+  "clerk_parts": ["promised_them"],
+  "file": {
+    "subject": "promised",
+    "wording": "Broke the promise to {people} {words}."
+  },
+  "appraisal": {
+    "promised": {"valence": -45, "strength": 70},
+    "heard_of": {"valence": -20, "strength": 35, "half_life_percent": 50}
+  },
+  "reputation": {"own": -8, "others": -3}
+}

@@ -8,19 +8,32 @@ const RandomPlayer := preload("res://tools/random_player.gd")
 const NEVER_VISIBLE: Array[String] = [
 	"true_rank_value", "fit", "raw", "roll", "margin", "tier", "fates", "return_day", "returns", "alive",
 	"heal_days_left", "rank_gap", "coverage", "surprise",
+	"patience", "patience_start", "client_patience", "ceiling_percent", "offer_percent", "haggle_result",
+	"belief_rumour", "belief_rumour_tag", "belief_difficulty", "belief_party", "rumour_tag", "difficulty",
+	"class_best", "skills", "loyalty", "morale", "morale_base", "funds", "fired_once", "applicant_patience",
+	"temperament", "chemistry", "reactions", "dreads", "masks_morale",
+	"trust", "liking", "memories", "pending_memories", "valence", "holds_on", "seeks", "avoids", "events",
+	"refs", "line_id", "heard_lines", "patience_left", "knowledge",
+	"relations", "pairs", "respect", "attraction", "compatibility", "liking_start",
+	"heard_exchanges", "mediated_on", "patched", "exchange_id", "interaction",
+	"grieving_until", "grieving_for", "grieving_bereaved", "away_since", "romance_since", "mode",
+	"talents", "pressed_on_by", "quests_together", "request_answer", "courier_pending",
+	"standing", "finding", "rescued_ids", "soaked", "soak", "helps", "dead_ids", "saved_ids",
+	"limit", "temper", "temper_start", "strength", "shrink_percent", "seed_text", "loot_wear", "member_bands",
+	"file_gaps", "soft_on", "hard_on", "limit_percent", "bargain_profile",
 ]
 
 
 func _play_month(sim_seed: int, player_seed: int) -> Simulation:
 	var sim := Simulation.new(H.content_data(), sim_seed)
-	RandomPlayer.new(player_seed).play_month(sim)
+	RandomPlayer.new(player_seed).play_campaign(sim)
 	return sim
 
 
 func test_same_seed_and_same_actions_give_an_identical_end_state() -> void:
 	var first := _play_month(1234, 99)
 	var second := _play_month(1234, 99)
-	assert_true(first.month_over)
+	assert_true(first.campaign_over)
 	assert_gt(first.action_log.size(), 40, "the month had plenty of actions")
 	assert_eq(JSON.stringify(second.snapshot()), JSON.stringify(first.snapshot()), "two runs match")
 
@@ -41,13 +54,12 @@ func test_a_ninth_stamped_action_in_one_day_is_refused() -> void:
 		{"intake.min_slips_per_day": 10, "intake.max_slips_per_day": 10})
 	var sim := Simulation.new(data, 1)
 	for i: int in range(8):
-		assert_true(sim.post_quest("q%d" % i, "D")["ok"], "stamp %d" % (i + 1))
+		assert_true(H.post(sim, "q%d" % i, "D")["ok"], "stamp %d" % (i + 1))
 	assert_eq(sim.calendar.slots_left, 0)
-	var ninth := sim.post_quest("q8", "D")
+	var ninth := H.post(sim, "q8", "D")
 	assert_false(ninth["ok"], "ninth stamp")
 	assert_eq(ninth["error"], Simulation.NO_SLOTS)
-	assert_false(sim.rank_test("a1")["ok"], "a rank test is refused too")
-	assert_false(sim.dispatch("q0", ["a1"])["ok"], "a dispatch is refused too")
+	assert_false(H.send(sim, "q0", ["a1"])["ok"], "a dispatch is refused too")
 	assert_true(sim.reject_quest("q9")["ok"], "rejecting is free and still allowed")
 	assert_true(sim.end_day()["ok"], "End Day is still allowed")
 	assert_eq(sim.calendar.slots_left, 8)
@@ -124,7 +136,7 @@ func test_the_screen_data_holds_no_hidden_values() -> void:
 	var sim := Simulation.new(H.content_data(), 77)
 	var player := RandomPlayer.new(77)
 	var checked_parties := 0
-	while not sim.month_over:
+	while not sim.campaign_over:
 		var screen := sim.view()
 		_check_view(sim, screen)
 		checked_parties += screen["tracking"].size()
@@ -138,15 +150,47 @@ func _check_view(sim: Simulation, screen: Dictionary) -> void:
 	_check_no_hidden_keys(screen, "view")
 	for adventurer: Dictionary in screen["hall"]:
 		assert_false(adventurer.has("true_rank"), "%s: no true rank in the hall" % adventurer["name"])
-		var tested := sim.find_adventurer(str(adventurer["id"])).tested
-		assert_eq(adventurer.has("tested_rank"), tested, "%s: rank shown only once tested" % adventurer["name"])
-	for slip: Dictionary in screen["intake"] + screen["board"]:
-		var debriefed := (sim.quests[slip["id"]] as Quest).debriefed
-		assert_eq(slip.has("true_rank"), debriefed, "%s: true rank only after a debrief" % slip["title"])
-		assert_eq(slip.has("hidden_hazards"), debriefed, "%s: hazards only after a debrief" % slip["title"])
+		var truth := sim.find_adventurer(str(adventurer["id"]))
+		assert_eq(adventurer["examined"], truth.is_examined(), "%s: certified only by an exam" % adventurer["name"])
+	for slip: Dictionary in screen["board"]:
+		var told := (sim.quests[slip["id"]] as Quest).told
+		assert_eq(slip.has("true_rank"), told.has("rank"), "%s: true rank only once a debrief told it" % slip["title"])
+		assert_eq(slip.has("hidden_hazards"), told.has("hazards"), "%s: hazards only once asked" % slip["title"])
+		assert_eq(slip.has("true_party_size"), told.has("size"), "%s: party size only once a debrief told it" % slip["title"])
+	for party: Party in sim.parties:
+		var talk := sim.conversation_view(Simulation.debrief_key(party.id))
+		if talk.is_empty():
+			continue
+		_check_no_hidden_keys(talk, "debrief")
+		var sheet: Dictionary = talk["sheet"]
+		var quest: Quest = sim.quests[party.quest_id]
+		assert_eq(sheet.has("true_rank"), quest.told.has("rank"), "%s: true rank on the sheet only once told" % quest.title)
+	for client: Dictionary in screen["desk"]:
+		assert_eq(PackedStringArray(client.keys()).has("title"), bool(client["seen"]), "the job shows once they are seen")
+		var talk := sim.conversation_view(Simulation.intake_key(str(client["id"])))
+		_check_no_hidden_keys(talk, "conversation")
+		var form: Dictionary = talk["form"]
+		for key: String in ["true_rank", "hidden_hazards", "true_party_size"]:
+			assert_false(form.has(key), "%s: no %s on the form" % [client["client_name"], key])
+	for adventurer: Dictionary in screen["hall"]:
+		_check_no_hidden_keys(sim.conversation_view(Simulation.chat_key(str(adventurer["id"]))), "chat")
+		assert_false(adventurer.has("class_best"), "%s: no best class in the hall" % adventurer["name"])
+	for applicant: Dictionary in screen["applicants"]:
+		var talk := sim.conversation_view(Simulation.sign_up_key(str(applicant["id"])))
+		_check_no_hidden_keys(talk, "sign-up")
+		var form: Dictionary = talk["form"]
+		var truth := sim.find_adventurer(str(applicant["id"]))
+		assert_false(form.has("true_rank"), "%s: no true rank on the sign-up form" % applicant["name"])
 	for party: Dictionary in screen["tracking"]:
 		assert_eq(PackedStringArray(party.keys()), PackedStringArray(
-			["id", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "status"]))
+			["id", "kind", "quest_id", "quest_title", "members", "left_day", "expected_return_day", "where", "status",
+			"news", "known_return_day", "searching", "can_mark_dead"]))
+		var real := sim.find_party(int(party["id"]))
+		if party["known_return_day"] > 0:
+			assert_true(not real.news.is_empty(), "a return day is known only from a search's news")
+	for trader: Dictionary in screen["traders"]:
+		for key: String in ["standing", "buys_percent"]:
+			assert_false(trader.has(key), "%s: no %s on screen" % [trader["name"], key])
 
 
 func _check_no_hidden_keys(value: Variant, path: String) -> void:

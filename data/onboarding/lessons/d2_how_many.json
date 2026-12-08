@@ -1,0 +1,111 @@
+{
+  "id": "d2_how_many",
+  "day": 2,
+  "order": 8,
+  "after": [],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t05"
+  },
+  "done_when": {
+    "kind": "posted",
+    "arg": "ob_t05"
+  },
+  "points_at": [
+    "client:ob_t05",
+    "posting_form"
+  ],
+  "say": {
+    "default": "Did he say how many people the job needs? Ask him."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "stamps": 1,
+  "crib_page": {
+    "title": "How many hands",
+    "text": "Clients often say the job needs one person.\nAsk how many it needs, then ring the party size you believe.\nSending too few people is how people get hurt.",
+    "steps": [
+      "Click the client at the counter and choose See client. Then click the question asking whether there is anything else."
+    ]
+  },
+  "task": "Ask the client what else he knows",
+  "how": "Click the client at the counter and choose See client. Then click the question asking whether there is anything else.",
+  "steps": [
+    {
+      "task": "Call the client up",
+      "how": "Press Esc until you are at the hall. Click the client waiting at the counter, then click See client in the list.",
+      "points_at": [
+        "tag:see_client",
+        "client:ob_t05"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_client",
+        "quest": "ob_t05"
+      }
+    },
+    {
+      "task": "Ask every question, the last one too",
+      "how": "Click a line on the sheet at the right. Ask until the posting form on the left has filled in.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t05"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "client_detail",
+            "arg": "ob_t05"
+          },
+          {
+            "kind": "posted",
+            "arg": "ob_t05"
+          }
+        ]
+      }
+    },
+    {
+      "task": "Set the party size and the rank",
+      "how": "On the form, click a number beside Party recommended to ring it. Click a rank stamp on the rack at the bottom right (the client's own estimate is printed on the form) and click the Rank box.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t05"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "set_form",
+        "quest": "ob_t05",
+        "count": 2
+      }
+    },
+    {
+      "task": "Agree the fee and seal it",
+      "how": "On the sheet at the right, click the line about the fee, then the line that accepts it. Then pick up the guild seal from the rack and click the Guild seal box on the form.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t05"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "post_quest",
+        "quest": "ob_t05"
+      }
+    }
+  ]
+}

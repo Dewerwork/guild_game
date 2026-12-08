@@ -1,0 +1,10 @@
+{
+  "id": "barley_mow",
+  "name": "The Barley Mow",
+  "kind": "building",
+  "in": "thornwick",
+  "home": false,
+  "meets": 4,
+  "offers": ["drinking", "gambling", "courting"],
+  "about": "Thornwick's inn, kept by its brewer, Dunstan Hale: drinking, dice, talk, and now and then a fight. Not the Gull and Anchor, which is in Saltmarch."
+}

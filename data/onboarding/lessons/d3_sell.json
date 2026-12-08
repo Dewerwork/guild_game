@@ -1,0 +1,45 @@
+{
+  "id": "d3_sell",
+  "day": 3,
+  "order": 5,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "trader_in"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "trade"
+  },
+  "points_at": [
+    "tag:trade",
+    "press:seal:SignBill",
+    "node:Sell_*",
+    "trader"
+  ],
+  "say": {
+    "default": "She buys goods like the ones yesterday's job brought back, if the guild bought them. Put them on her bill to sell them."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Trade",
+    "text": "Tradespeople come to the counter and wait there all day.\nEach visit has one bill. Buying and selling both go on it.\nIf you often send them away with nothing, they think less of the guild.",
+    "steps": [
+      "Click her at the counter and choose Trade. Click the square beside what you will sell on the bill, then press the guild seal in its box."
+    ]
+  },
+  "task": "Sell to the tradeswoman",
+  "how": "Click her at the counter and choose Trade. Click the square beside what you will sell on the bill, then press the guild seal in its box."
+}

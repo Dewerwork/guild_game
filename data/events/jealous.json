@@ -1,0 +1,19 @@
+{
+  "id": "jealous",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} is jealous of {other}",
+  "parts": ["jealous", "of", "with"],
+  "witness_subject": "jealous",
+  "other_side": {
+    "jealous": "of",
+    "of": "jealous",
+    "with": "jealous"
+  },
+  "appraisal": {
+    "jealous": {"valence": -30, "strength": 45},
+    "of": {"valence": 0, "strength": 20},
+    "with": {"valence": -10, "strength": 25},
+    "heard_of": {"valence": -5, "strength": 30, "half_life_percent": 50}
+  }
+}

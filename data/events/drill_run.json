@@ -1,0 +1,11 @@
+{
+  "id": "drill_run",
+  "parts": ["drilled"],
+  "file": {
+    "subject": "drilled",
+    "wording": "{people} drilled {title} together."
+  },
+  "appraisal": {
+    "drilled": {"valence": 0, "strength": 15}
+  }
+}

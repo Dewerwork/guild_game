@@ -1,0 +1,60 @@
+{
+  "id": "d5_why",
+  "day": 5,
+  "order": 2,
+  "after": [
+    "d5_back"
+  ],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "action",
+    "arg": "debrief",
+    "party": "party_b"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "end_debrief",
+        "party": "party_b"
+      },
+      {
+        "kind": "day_ended"
+      },
+      {
+        "kind": "debrief_over",
+        "arg": "party_b"
+      }
+    ]
+  },
+  "points_at": [
+    "debrief_sheet",
+    "node:CloseDebrief"
+  ],
+  "say": {
+    "default": "The danger that hurt them was known before they left. The client knew and would have told me, but I did not ask. Always ask the client everything."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "crib_page": {
+    "title": "Ask the client",
+    "text": "The danger that hurt them was known before they left.\nThe client knew it, and nobody asked.\nOne more question at the counter costs less than a bed in the Infirmary.",
+    "steps": [
+      "Click every line on the sheet. Then click File it at its foot."
+    ]
+  },
+  "task": "Hear all of it, then file the debrief",
+  "how": "Click every line on the sheet. Then click File it at its foot."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "fb_forge_wasps",
+  "kind": "counter",
+  "brings": "client",
+  "quest": "ob_fb_q03"
+}

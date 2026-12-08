@@ -1,0 +1,12 @@
+{
+  "id": "marked_missing",
+  "parts": ["missing", "marked_them"],
+  "clerk_parts": ["marked_them"],
+  "file": {
+    "subject": "missing",
+    "wording": "Marked {people} missing on \"{quest}\"."
+  },
+  "appraisal": {
+    "missing": {"valence": -30, "strength": 50}
+  }
+}

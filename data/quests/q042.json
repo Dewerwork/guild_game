@@ -1,0 +1,22 @@
+{
+  "id": "q042",
+  "title": "The Vault beneath the Exchange",
+  "client": "aurelian_gold",
+  "client_text": "There is a vault beneath the Exchange that nobody has opened in a century. The bank owns it now and wants it opened, with whatever wards and traps are left inside disarmed.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["traps", "arcane"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 3,
+  "reward": 800,
+  "deadline_days": 16,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

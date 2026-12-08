@@ -1,0 +1,246 @@
+extends RefCounted
+## The golden master's campaigns: whole campaigns played by the random player
+## with every feature switched on, and what is recorded of how each ended.
+## tools/record_golden.gd writes the fixtures from these, and the golden tests
+## check the game still plays them out exactly the same. Both read this file,
+## so they can never disagree on the settings.
+##
+## Two things are recorded for each campaign:
+## - digests: a SHA-256 of each part of the final snapshot. A failure names the
+##   parts of the game that ended differently. They depend on how the snapshot
+##   is laid out, so restructuring the simulation's storage changes them.
+## - trace: replaying the campaign's action log, a SHA-256 for each day of every
+##   action's result and of the view at the day's end. It depends only on what
+##   the game does and shows, so it survives restructuring, and a failure names
+##   the first day that went differently.
+##
+## The everyday campaigns (FIXTURE) last two months on today's content. The
+## full-year campaign at version 1's scale (SCALE_FIXTURE, tools/scale_world.gd)
+## is slow, and its test lives in tests_slow/, outside the everyday suite.
+##
+## Both use the tests' fixed tuning (tests/fixtures/tuning_brief.json), so a
+## change to the balance in data/tuning.json does not touch them. A change to
+## the content (the cast, quests, staff and the like) or to the random player
+## does, and then the fixtures are recorded again.
+
+const H := preload("res://tests/helpers.gd")
+const RandomPlayer := preload("res://tools/random_player.gd")
+const ScaleWorld := preload("res://tools/scale_world.gd")
+
+const FIXTURE := "res://tests/fixtures/golden_campaigns.json"
+const SCALE_FIXTURE := "res://tests/fixtures/golden_year_at_scale.json"
+
+## Every feature on, over enough of a campaign for each room to be used.
+const SETTINGS := {
+	"tests.enabled": true,
+	"training.enabled": true,
+	"drills.enabled": true,
+	"magic.enabled": true,
+	"living.enabled": true,
+	"gossip.enabled": true,
+	"honesty.enabled": true,
+	# The tests' tuning has everyone honest; at the game's own mark, some of
+	# the cast lie (Honesty).
+	"temperament.honest_at": 50,
+	"career.enabled": true,
+	"clients.enabled": true,
+	"town.downtime": true,
+	"town.gossip": true,
+	"gossip.staff": true,
+	"advice.enabled": true,
+	"town.kin_visits": true,
+	"repute.enabled": true,
+	"town.week_end_talk_percent": 0,
+	"gossip.small_news.juice_below": 4,
+	"reputation.heard_by_closeness": true,
+	# Quests resolve in three layers, and a roll of 100 drops a tier (quest
+	# resolution Q2); field skills and attributes are pooled (Q3); hidden
+	# hazards can be seen coming, and parties push on or turn back (Q4);
+	# something can follow a party home (Q5); parties treat their own, and
+	# healing items are lent (Q6); misfiling costs growth, not fit (Q8).
+	"resolution.layers": true,
+	"roll.max_drops_tier": true,
+	"resolution.pooling": true,
+	"resolution.hazards": true,
+	"resolution.return": true,
+	"resolution.medicine": true,
+	"resolution.misfiled": true,
+	"sheet.field_min": -3,
+	"calendar.months_in_campaign": 2,
+}
+
+## The everyday campaigns, as {"sim_seed", "player_seed"}.
+const CAMPAIGNS: Array[Dictionary] = [
+	{"sim_seed": 1234, "player_seed": 99},
+	{"sim_seed": 7, "player_seed": 3},
+	{"sim_seed": 2026, "player_seed": 21},
+]
+
+## The full year at scale.
+const SCALE_CAMPAIGNS: Array[Dictionary] = [
+	{"sim_seed": 1234, "player_seed": 99, "scale": true},
+]
+
+## The kinds of run every recording must include somewhere.
+const RUN_KINDS: Array[String] = ["exam", "test", "drill", "party_exam", "reading"]
+
+
+static func data() -> GameData:
+	return H.content_data(SETTINGS)
+
+
+## The data a campaign is played on: today's content, or the world at scale.
+static func data_for(campaign: Dictionary) -> GameData:
+	return ScaleWorld.data(SETTINGS) if bool(campaign.get("scale", false)) else data()
+
+
+## The settings a fixture records, so a change to them is noticed.
+static func settings_for(scale: bool) -> Dictionary:
+	if not scale:
+		return SETTINGS
+	var all := SETTINGS.duplicate()
+	all["calendar.months_in_campaign"] = ScaleWorld.MONTHS
+	all["career.warnings_to_dismiss"] = ScaleWorld.WARNINGS_TO_DISMISS
+	all["people"] = ScaleWorld.PEOPLE
+	return all
+
+
+## The settings the save fixtures (tests/fixtures/save_v1.save to
+## save_v14.save) were written with: these, before gossip, honesty, the
+## career, the clients, downtime, the town's talk, advice, the family at
+## the desk, the town's regard, quests in layers, pooling, hidden hazards,
+## trouble on the way home, medicine and the kit and misfiled growth, and
+## with the
+## examiner's visit, her seniority weights and the clerk's rent and food as
+## they were before 3 December. They are real saves from older versions, so
+## they cannot be written again.
+static func old_save_settings() -> Dictionary:
+	var settings := SETTINGS.duplicate()
+	settings["gossip.enabled"] = false
+	settings.erase("honesty.enabled")
+	settings.erase("temperament.honest_at")
+	settings.erase("career.enabled")
+	settings.erase("clients.enabled")
+	settings.erase("town.downtime")
+	settings.erase("town.gossip")
+	settings.erase("gossip.staff")
+	settings.erase("advice.enabled")
+	settings.erase("town.kin_visits")
+	settings.erase("repute.enabled")
+	settings.erase("resolution.layers")
+	settings.erase("roll.max_drops_tier")
+	settings.erase("resolution.pooling")
+	settings.erase("resolution.hazards")
+	settings.erase("resolution.return")
+	settings.erase("resolution.medicine")
+	settings.erase("resolution.misfiled")
+	settings.erase("sheet.field_min")
+	settings.merge(BEFORE_3_DECEMBER, true)
+	return settings
+
+
+## The tuning of before 3 December (decisions-2026-12-03.md, 2.1 and 2.3).
+const BEFORE_3_DECEMBER := {
+	"examiner.visit_days": 5,
+	"examiner.seniority.per_quest": 3,
+	"examiner.seniority.per_year_before": 4,
+	"living.rent_per_week": 6,
+	"living.food_per_week": 4,
+}
+
+
+## Plays one campaign to its end and returns the simulation, on data_for(campaign)
+## unless given other data.
+static func play(campaign: Dictionary, data: GameData = null) -> Simulation:
+	var sim := Simulation.new(data if data != null else data_for(campaign), int(campaign["sim_seed"]))
+	RandomPlayer.new(int(campaign["player_seed"])).play_campaign(sim)
+	return sim
+
+
+## A digest of each part of the snapshot, by its key, so a change names the
+## parts it touched. Keys are sorted inside each part, so the order a
+## dictionary was built in never matters.
+static func digests(sim: Simulation) -> Dictionary:
+	var out := {}
+	var snapshot := sim.snapshot()
+	for key: String in snapshot:
+		out[key] = JSON.stringify(snapshot[key], "", true).sha256_text()
+	return out
+
+
+## Replays the action log on a fresh simulation and returns {"days": one
+## digest a day of that day's action results and the view at its end, and
+## "digests": the replay's final snapshot digests}.
+static func trace(campaign: Dictionary, action_log: Array) -> Dictionary:
+	var sim := Simulation.new(data_for(campaign), int(campaign["sim_seed"]))
+	var days: Array[String] = []
+	var day := HashingContext.new()
+	day.start(HashingContext.HASH_SHA256)
+	for action: Dictionary in action_log:
+		day.update(JSON.stringify(sim.apply_action(action), "", true).to_utf8_buffer())
+		if str(action["action"]) == "end_day":
+			day.update(JSON.stringify(sim.view(), "", true).to_utf8_buffer())
+			days.append(day.finish().hex_encode())
+			day = HashingContext.new()
+			day.start(HashingContext.HASH_SHA256)
+	return {"days": days, "digests": digests(sim)}
+
+
+## A few figures a person can read, to see at a glance what changed.
+static func headline(sim: Simulation) -> Dictionary:
+	var runs := {}
+	for kind: String in RUN_KINDS:
+		runs[kind] = 0
+	for run: TestRun in sim.runs:
+		runs[run.kind] = int(runs.get(run.kind, 0)) + 1
+	var alive := 0
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.alive:
+			alive += 1
+	return {
+		"day": sim.calendar.day,
+		"desk_budget": sim.money.desk_budget,
+		"purse": sim.money.purse,
+		"actions": sim.action_log.size(),
+		"alive": alive,
+		"events": sim.events.events.size(),
+		"runs": runs,
+		"yard_log_lines": JournalLookups.yard_lines(sim).size(),
+	}
+
+
+## What the fixture holds for one campaign.
+static func record(campaign: Dictionary, sim: Simulation) -> Dictionary:
+	return {
+		"sim_seed": int(campaign["sim_seed"]),
+		"player_seed": int(campaign["player_seed"]),
+		"scale": bool(campaign.get("scale", false)),
+		"headline": headline(sim),
+		"digests": digests(sim),
+		"trace": trace(campaign, sim.action_log)["days"],
+	}
+
+
+## The parts of the snapshot whose digest differs from the recording.
+static func changed_parts(was: Dictionary, now: Dictionary) -> Array[String]:
+	var changed: Array[String] = []
+	for key: String in was:
+		if str(now.get(key, "")) != str(was[key]):
+			changed.append(key)
+	for key: String in now:
+		if not was.has(key):
+			changed.append(key)
+	return changed
+
+
+## The first day (1-based) whose trace differs from the recording, or 0.
+static func first_different_day(was: Array, now: Array) -> int:
+	for i: int in range(maxi(was.size(), now.size())):
+		if i >= was.size() or i >= now.size() or str(was[i]) != str(now[i]):
+			return i + 1
+	return 0
+
+
+## The headline as the fixture would hold it, so the two print alike.
+static func as_recorded(value: Variant) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(value)))

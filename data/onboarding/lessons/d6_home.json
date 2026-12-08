@@ -1,0 +1,49 @@
+{
+  "id": "d6_home",
+  "day": 6,
+  "order": 0,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "debriefs_waiting",
+    "arg": 1
+  },
+  "done_when": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "not",
+        "arg": {
+          "kind": "debriefs_waiting",
+          "arg": 1
+        }
+      },
+      {
+        "kind": "action",
+        "arg": "debrief"
+      }
+    ]
+  },
+  "points_at": [
+    "debrief_sheet",
+    "tag:debrief",
+    "waiting_party"
+  ],
+  "say": {
+    "default": "A party is back. You know how to debrief them now."
+  },
+  "nudge": {
+    "default": "A party is still waiting at the counter. Debrief them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "task": "Hear everyone who came home",
+  "how": "Click the bubble over a party at the counter and choose Debrief. Click the lines on the sheet, and That's all when you have heard enough. Do the same for each party waiting."
+}

@@ -1,0 +1,76 @@
+{
+  "furnishings": [
+    {
+      "id": "wolf_rug",
+      "picture": ["pelt", "STONE_2", "STONE_3"],
+      "name": "A wolf-pelt rug",
+      "price": 14,
+      "size": "large",
+      "sold_by": "t_butcher",
+      "description": "Grey, thick, and only slightly ragged at one ear. Warmer underfoot than the boards."
+    },
+    {
+      "id": "brass_lamp",
+      "picture": ["lamp", "BRASS_1", "FIRE_3"],
+      "name": "A brass lamp",
+      "price": 9,
+      "size": "small",
+      "sold_by": "t_smith",
+      "description": "A squat oil lamp with a dented chimney. It throws a good yellow light on a page."
+    },
+    {
+      "id": "iron_chair",
+      "picture": ["chair", "IRON_1", "WOOD_3"],
+      "name": "An iron-framed chair",
+      "price": 12,
+      "size": "large",
+      "sold_by": "t_smith",
+      "description": "A blacksmith's idea of a chair: heavy, honest, and it will outlast you."
+    },
+    {
+      "id": "painted_view",
+      "picture": ["picture", "WOOD_3", "SKY_1"],
+      "name": "A painted view of the Ash",
+      "price": 10,
+      "size": "small",
+      "sold_by": "t_enchanter",
+      "description": "The river at dusk, in oils, by someone who had seen it once and loved it."
+    },
+    {
+      "id": "shelf_of_books",
+      "picture": ["books", "WOOD_3", "RED_1"],
+      "name": "A shelf of old books",
+      "price": 16,
+      "size": "large",
+      "sold_by": "t_mage",
+      "description": "Almanacs, a herbal with pressed leaves still in it, and one book nobody can read."
+    },
+    {
+      "id": "patched_quilt",
+      "picture": ["quilt", "RED_1", "CREAM_1"],
+      "name": "A patched quilt",
+      "price": 8,
+      "size": "large",
+      "sold_by": "t_enchanter",
+      "description": "Sold as charmed against the cold. It is not charmed. It is a very good quilt."
+    },
+    {
+      "id": "potted_rosemary",
+      "picture": ["plant", "ORANGE_1", "GREEN_2"],
+      "name": "A pot of rosemary",
+      "price": 3,
+      "size": "small",
+      "sold_by": "t_apothecary",
+      "description": "Grows on a sill, smells of the hills, and wants water on Thursdays."
+    },
+    {
+      "id": "washstand",
+      "picture": ["washstand", "IRON_1", "CREAM_1"],
+      "name": "A washstand and basin",
+      "price": 11,
+      "size": "large",
+      "sold_by": "t_smith",
+      "description": "An iron stand with a chipped enamel basin. Cold water, but your own."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "q041",
+  "title": "Manticore over the Pass",
+  "client": "ned_larch",
+  "client_text": "A manticore has closed the high pass. The drover who saw it was drunk, but he swears it had a man's face and a tail full of spikes.",
+  "claimed_rank": "C",
+  "true_rank": "D",
+  "visible_tags": ["flying", "beasts"],
+  "hidden_hazards": [],
+  "party_size": 3,
+  "distance_days": 3,
+  "road": "hill_path",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 780,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

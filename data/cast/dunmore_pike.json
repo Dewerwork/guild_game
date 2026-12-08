@@ -1,0 +1,494 @@
+{
+  "id": "dunmore_pike",
+  "name": "Dunmore Pike",
+  "people": "Dwarf",
+  "age": 52,
+  "gender": "man",
+  "drawn_to": ["women"],
+  "trust_in": {"maren_voss": 15, "hob_garrity": 10, "corvin_ashby": -15},
+  "respect_for": {"maren_voss": 15, "tamsin_ferrow": 5},
+  "class_claimed": "Fighter",
+  "class_best": "Fighter",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "potential": "D",
+  "growth": "slow",
+  "loyalty": 75,
+  "morale": 55,
+  "years_adventuring": 20,
+  "last_words": ["Pike, stood down. Tell the next one where to stand."],
+  "conditions": [{"id": "old_leg_wound", "place": "leg", "hidden": true}],
+  "arrives_day": 25,
+  "about": {
+    "tagline": "A pensioned garrison dwarf who has gone as far as he will ever go, and only wants someone to tell him where to stand.",
+    "description": "A broad, grey-bearded dwarf with a garrison haircut and a limp he does not mention. His boots are polished and his kit is packed the regulation way. He stands to attention without meaning to, and says \"Clerk\" as if it were a rank.",
+    "history": "Twenty years a soldier in the Thornwick garrison, on the walls and in the siege lines. Eight years ago a gryphon took the sentry beside him off the north wall, and Dunmore fell. This spring the garrison pensioned him off. The pension pays the rent and nothing else, and a day without orders is the worst day he knows.",
+    "motivation": "He needs orders more than money. The pension covers his rent; the guild gives him somewhere to stand and something to do.",
+    "personality": "Steady, blunt, punctual, and lost without a plan. He speaks in short reports, asks for the plan before he asks for the pay, and does exactly what he is told."
+  },
+  "temperament": {"courage": 70, "honesty": 85, "ambition": 20, "discipline": 95, "empathy": 40, "sociability": 45},
+  "skills": {"heavy_combat": 2, "traps": 1},
+  "talents": ["shield_wall", "sappers_eye"],
+  "attributes": {
+    "strength": {"score": 15, "growth": 25},
+    "dexterity": {"score": 10, "growth": 15},
+    "constitution": {"score": 16, "growth": 25},
+    "intelligence": {"score": 10, "growth": 10},
+    "wisdom": {"score": 13, "growth": 20},
+    "charisma": {"score": 9, "growth": 10}
+  },
+  "field_skills": {
+    "athletics": 2, "animal_handling": 0, "locks_and_devices": 2, "survival": 2, "medicine": 2,
+    "perception": 2, "persuasion": 0, "stealth": 0, "lore": 1, "deception": 0
+  },
+  "milestones": {},
+  "milestone_effects": {},
+  "inventory": [
+    {"item": "Garrison short sword", "type": "Weapon, good", "effect": "None", "value": 40},
+    {"item": "Dented round shield", "type": "Shield", "effect": "None", "value": 25, "soak": 1},
+    {"item": "Patched mail shirt", "type": "Armour, good", "effect": "None", "value": 60, "soak": 1},
+    {"item": "Pension papers", "type": "Keepsake", "effect": "He carries them everywhere, folded in oilcloth", "value": 0},
+    {"item": "Pipe and tin", "type": "Habit", "effect": "None", "value": 3},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 28}
+  ],
+  "greetings": [
+    "Clerk. Pike, reporting. Any orders?",
+    "Morning, Clerk. Board's been read. I'm ready.",
+    "Pike. Present and fit."
+  ],
+  "goodbyes": [
+    "Dismissed, then. I'll be in the hall.",
+    "Understood. I'll be at the back wall.",
+    "Send for me. I'll come."
+  ],
+  "facts": [
+    {"id": "dunmore.brack_ford", "kind": "formative", "privacy": "open", "feeling": 25, "people": [], "places": ["Brack Ford"], "brief": "held the gate at Brack Ford through two sieges, and still knows the names of the four they lost", "tell": ["Two sieges at Brack Ford. The second time they came at night with ladders. We held the gate till dawn. Lost four. I still know their names."]},
+    {"id": "dunmore.pit_traps", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "cleared pit traps for the sappers for three summers", "tell": ["I cleared pit traps for the sappers for three summers. You learn to look at the ground before you look at anything else."]},
+    {"id": "dunmore.corporal_hay", "kind": "loss", "privacy": "open", "feeling": -65, "people": ["Corporal Hay"], "places": [], "brief": "saw a gryphon take Corporal Hay from the north wall, and went off the wall himself", "tell": ["Corporal Hay was on the north wall beside me when the gryphon came. It took him. I went off the wall. I don't talk about the rest."]},
+    {"id": "dunmore.anvil_row", "kind": "origin", "privacy": "open", "people": [], "places": ["Anvil Row"], "brief": "was born on Anvil Row, a smith's second son, and hated every hour at his father's forge", "tell": ["Born on Anvil Row, second son of a smith. I hated every hour at the forge. A forge wants a man who decides things for himself, and I never did."]},
+    {"id": "dunmore.hesta", "kind": "family", "privacy": "open", "people": ["hesta_pike"], "places": [], "brief": "his niece Hesta brings him pies, tells him he is not old, and was the one who sent him to the guild", "tell": ["My niece, Hesta. Brings me pies and tells me I'm not old. She's the one who said the guild takes old soldiers."]},
+    {"id": "dunmore.brannoc", "kind": "family", "privacy": "guarded", "people": ["brannoc_pike"], "places": ["Anvil Row"], "brief": "his elder brother Brannoc kept the family forge, and thinks guild work is beneath a Pike", "tell": ["My brother Brannoc has the forge now. He thinks this work is beneath a Pike. He's entitled to his view. I don't visit much."]},
+    {"id": "dunmore.stood_down", "kind": "loss", "privacy": "guarded", "feeling": -45, "people": [], "places": ["Thornwick garrison"], "brief": "was pensioned off this spring after twenty years, and spent three weeks in his room polishing kit that did not need it", "tell": ["Twenty years, then a pension and a handshake. Three weeks in my room after, polishing kit that didn't need it. Worst three weeks of my life, bar one night."]},
+    {"id": "dunmore.hays_mother", "kind": "debt", "privacy": "guarded", "people": ["Corporal Hay"], "places": ["Wendle"], "brief": "walks out to Wendle once a month to see Corporal Hay's mother, and takes her what he can spare", "tell": ["Once a month I walk out to Wendle to see Hay's mother, and take her what I can spare. Nobody wrote that debt down. I keep it all the same."]},
+    {"id": "dunmore.useful", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "wants to be of use for as long as he can stand, and would rather not think about after", "tell": ["I want to be of use, as long as I can stand. After that it's an empty room and a chair. I'd rather not think on it."]}
+  ],
+  "lines": [
+    {"id": "dunmore.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["Clerk. \"{quest}\". Out on time, back on time, all present. That's how it's meant to go.", "\"{quest}\" went to plan, start to finish. Nothing to add to that."]},
+    {"id": "dunmore.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["About \"{quest}\", Clerk. I've written the report in my head three times. It comes out the same.", "\"{quest}\". Bad day's work. I'd like it on the record that nobody ran."]},
+    {"id": "dunmore.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\". Objective taken. Cost more than it should have. Both go in the report."]},
+    {"id": "dunmore.opener.quest.wings", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"role": "member"}, {"tag": "flying"}, {"valence_at_most": 19}], "text": ["There were wings over us on \"{quest}\". I held my post. I'd not choose to do it again."], "aside": "(His hand goes to his sword hilt, then away.)"},
+    {"id": "dunmore.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["Back from \"{quest}\" {condition}. Mending. Fit for light duties, if there are any going."]},
+    {"id": "dunmore.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} took a wound on \"{quest}\". I was two paces off. Two paces is a long way."]},
+    {"id": "dunmore.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I keep the names of the ones we lose. {person}'s with them now."]},
+    {"id": "dunmore.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["Read my file, Clerk. Not how I'd have written it. I'll serve under it all the same."]},
+    {"id": "dunmore.opener.refused", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_most": -20}], "text": ["I asked for work and got a no, Clerk. I can take a no. I'd take it better with a reason."]},
+    {"id": "dunmore.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Went to plan. Everyone did their part.", "Clean job. Out, done, back. That's the whole report."]},
+    {"id": "dunmore.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["Bad job. I'll not dress it up.", "Didn't go to plan, and the plan was all we had."]},
+    {"id": "dunmore.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["You want it straight. The plan was wrong, and I followed it all the way down. I don't know another way to soldier."]},
+    {"id": "dunmore.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Half the plan held. We made the other half up as we went. I didn't care for that part."]},
+    {"id": "dunmore.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["\"{quest}\". That was {days_ago}. My report from the time will serve you better than I can.", "{days_ago}, Clerk. I recall we came back. Beyond that, the report.", "Old business. I filed it and let it go. That's how you keep going."]},
+    {"id": "dunmore.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}. Times and numbers as reported. I've nothing to add."]},
+    {"id": "dunmore.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip was a rank short, Clerk. We planned for what was written. The job hadn't read it."]},
+    {"id": "dunmore.quest.fight", "kind": "answer", "topic": "quest", "when": [{"tag": "heavy_combat"}, {"valence_at_least": 0}], "text": ["A line to hold and a clear order to hold it. That's work I know."]},
+    {"id": "dunmore.quest.wings", "kind": "answer", "topic": "quest", "when": [{"tag": "flying"}, {"valence_at_most": 19}], "text": ["Something came down out of the sky. I looked up, and for a breath I was on the north wall again. Then I did my job."]},
+    {"id": "dunmore.quest.traps", "kind": "answer", "topic": "quest", "when": [{"tag": "traps"}, {"valence_at_least": -19}], "text": ["Pits on the approach. Badly hidden. I marked them and we went round. Nobody went in."]},
+    {"id": "dunmore.incident.shielded", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "shielded"}], "text": ["Blow was meant for {person}. I was closer to it. Shield up, step in. That's the drill."]},
+    {"id": "dunmore.incident.saw_hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} went down. I put a field dressing on it and we kept moving. That's what there was time for."]},
+    {"id": "dunmore.person.hob", "kind": "answer", "topic": "person", "when": [{"person": "hob_garrity"}, {"feeling_at_least": 2}], "text": ["Garrity. Good man. We'll sit an hour on drill and weather and say ten words between us. Suits us both."]},
+    {"id": "dunmore.person.maren", "kind": "answer", "topic": "person", "when": [{"person": "maren_voss"}, {"feeling_at_least": 2}], "text": ["Voss is a proper commander. Gives an order once, and it's clear. I've told her I'd follow her anywhere. I meant it."]},
+    {"id": "dunmore.person.tamsin", "kind": "answer", "topic": "person", "when": [{"person": "tamsin_ferrow"}, {"feeling_at_least": 2}], "text": ["Ferrow does as she's told and carries more than her share. I can't say better of anyone."]},
+    {"id": "dunmore.person.corvin", "kind": "answer", "topic": "person", "when": [{"person": "corvin_ashby"}, {"feeling_at_most": -1}], "text": ["Ashby talks. A man who talks that much is doing it instead of something else. I don't trust it."]},
+    {"id": "dunmore.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person} keeps to the plan. I'd stand a watch beside {person} any night."]},
+    {"id": "dunmore.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person} and I work different. I'll stand where I'm put, all the same."]},
+    {"id": "dunmore.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Guard work. Escort. Anything with a clear plan and a fixed end."]},
+    {"id": "dunmore.work.dread", "kind": "answer", "topic": "work.dread", "text": ["Anything with wings, Clerk. Since the north wall. I'll go if I'm ordered. I'd sooner not be."]},
+    {"id": "dunmore.work.avoid", "kind": "answer", "topic": "work.avoid", "text": ["Talking jobs. Parleys and the like. I'd only stand there. Send someone who enjoys it."]},
+    {"id": "dunmore.decline", "kind": "decline", "topic": "yourself", "text": ["That's not for the report, Clerk."]},
+    {"id": "dunmore.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["With respect, Clerk. No."]},
+    {"id": "dunmore.excuse", "kind": "excuse", "text": ["Boots want seeing to. With your leave, Clerk.", "That's all I have to report. I'll be on the bench by the wall."]},
+    {"id": "dunmore.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'll go and polish something. It helps."]},
+    {"id": "dunmore.not_today", "kind": "not_today", "text": ["Stood down for today, Clerk. Ask again at first bell."]},
+    {"id": "dunmore.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He takes out his pension papers, unfolds them, and folds them up again.)"]},
+    {"id": "dunmore.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He stands a little straighter, like a man waiting to be dismissed.)"]},
+    {"id": "dunmore.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["{person}'s name is off the roster. I'll stand a watch for them tonight. Old habit."]},
+    {"id": "dunmore.person.shared", "kind": "answer", "topic": "person.shared", "text": ["Served alongside {person}. That means something, whatever else is said."]},
+    {"id": "dunmore.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person} and I get on. We don't talk much. That's how I know."]},
+    {"id": "dunmore.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person} is the nearest thing to a mess-mate I've had since the garrison. I'd not say that in the hall, so don't repeat it."]},
+    {"id": "dunmore.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["The hall calls it a rivalry. I call it two people who both mean to be first on parade. {person} is welcome to try."]},
+    {"id": "dunmore.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["{person} broke the line once. I don't forget a thing like that. I don't raise my voice about it either."]},
+    {"id": "dunmore.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has a grievance with me. I asked what it was, once. I'll not ask twice."]},
+    {"id": "dunmore.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and I don't speak. Two in a party not speaking gets somebody killed. Don't put us on one slip."]},
+    {"id": "dunmore.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching {person} to hold a line. Feet first, then the shield, then the nerve. The nerve takes longest."]},
+    {"id": "dunmore.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person}'s teaching me. I'm old to be taught, and I'm learning anyway. Say nothing to Garrity."]},
+    {"id": "dunmore.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and I are walking out. I'm fifty-two and my knees creak. Hesta laughed for a full minute, then cried."]},
+    {"id": "dunmore.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and I are together. I've not had anyone to report home to since Anvil Row. It takes getting used to."]},
+    {"id": "dunmore.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["{person} and I are married. Brannoc came and stood at the back. That's as near a blessing as a Pike gives."]},
+    {"id": "dunmore.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? Nothing to report, Clerk."], "aside": "(He stands a shade straighter than the question needs.)"},
+    {"id": "dunmore.relation.maren.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": "friends"}], "text": ["Voss gives an order once and looks away, because she knows it's done. Twenty years I waited for an officer who did that."]},
+    {"id": "dunmore.relation.maren.close", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": "close_friends"}], "text": ["If Voss said walk into the river, I'd ask how deep once I was in. She knows it. She's never once used it."]},
+    {"id": "dunmore.relation.maren.pupil", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": "mentor"}, {"pupil_of": true}], "text": ["Voss is teaching me. At my age. I told her I'd gone as far as I'd go. She said that was my business and the footwork was hers."]},
+    {"id": "dunmore.relation.hob.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "hob_garrity"}, {"kind": "friends"}], "text": ["Garrity checks the sky before he says good morning. I check my boots. Between us we're ready for whatever's coming."]},
+    {"id": "dunmore.relation.hob.close", "kind": "answer", "topic": "person.relation", "when": [{"person": "hob_garrity"}, {"kind": "close_friends"}], "text": ["Garrity was a sergeant. I was never more than a corporal. He's never once let me feel it. That's how I know what he is."]},
+    {"id": "dunmore.relation.corvin.grudge", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"kind": "grudge"}, {"holds_grudge": true}], "text": ["Ashby talks when he should be looking. On a wall, that gets the man beside you killed. I'll not stand next to it."]},
+    {"id": "dunmore.relation.corvin.feud", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"kind": "feud"}], "text": ["Ashby and I are past words. Fitting, for him."]},
+    {"id": "dunmore.relation.tamsin.mentor", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching Ferrow to hold a door. She says she held a sluice gate two hours once. Same job, I told her. More water."]},
+    {"id": "dunmore.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}. I know where they'll stand before it starts, so I've only the front to watch."]},
+    {"id": "dunmore.work.with.2", "kind": "answer", "topic": "work.with", "text": ["Put me with {person}. One plan between us, and neither of us will leave it."]},
+    {"id": "dunmore.work.with.maren", "kind": "answer", "topic": "work.with", "when": [{"person": "maren_voss"}], "text": ["Voss, if she's going. Put me on the end of her line and forget me. I'll be there when she counts."]},
+    {"id": "dunmore.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["{person} improvises. I don't. Put us together and one of us is in the wrong place by the second hour."]},
+    {"id": "dunmore.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}, Clerk. I'll say no more than that at a desk. I'll say it to their face if they ask."]},
+    {"id": "dunmore.work.not_with.corvin", "kind": "answer", "topic": "work.not_with", "when": [{"person": "corvin_ashby"}], "text": ["Ashby. He'll talk the whole march and be somewhere else when it starts. Give him to someone who enjoys the talk."]},
+    {"id": "dunmore.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not with {person} in the party, Clerk. I'd spend the job watching the wrong way."]},
+    {"id": "dunmore.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["{person}'s on that slip. Then I'm not. Put the mark against me."]},
+    {"id": "dunmore.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Not without {person}. We stand together or we don't stand. That was settled before you asked."]},
+    {"id": "dunmore.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet, Clerk. {person}'s name is too new on my list. I'd be no use to anyone out there."]},
+    {"id": "dunmore.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["I stood a watch for {person} last night. I'll need a few more before I'm fit for the road. Ask me at the end of the week."]},
+    {"id": "dunmore.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["Done. I spoke to {person} this morning. Hands shaken. I don't go back over ground once it's taken."]},
+    {"id": "dunmore.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["I tried, Clerk, because you asked. {person} wanted to talk it through. I don't talk things through. We're where we were."]},
+    {"id": "dunmore.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["Noted. {person}, by day {until}. I'll not remind you. I'll just be at the desk that morning."]},
+    {"id": "dunmore.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Apart from {person} until day {until}. Understood. That's one less direction to watch."]},
+    {"id": "dunmore.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and me, together. Good. That's a line that holds."]},
+    {"id": "dunmore.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. I'll have my boots done for it. I'd have them done anyway, but now there's a reason."]},
+    {"id": "dunmore.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work until day {until}. Understood, and thank you, Clerk. I'll not pretend that's nothing."]},
+    {"id": "dunmore.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest until day {until}. Understood. I don't know what to do with rest, Clerk. I'll polish something."]},
+    {"id": "dunmore.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["Clerk. I asked {person} to walk out with me. I had the words drilled for a week. They said yes before I'd finished them."]},
+    {"id": "dunmore.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}], "text": ["{person} asked me to walk out. Me. I asked them to say it again, in case I'd misheard an order."]},
+    {"id": "dunmore.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and I are together now. Properly. I've told Hesta. Hesta has told Anvil Row."]},
+    {"id": "dunmore.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["Married, Clerk. {person} and me. Twenty years in the garrison and I never once had a reason to hurry home. I've one now."]},
+    {"id": "dunmore.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. Said it straight, to their face, like a bad report. It's the only way I know to do a hard thing."]},
+    {"id": "dunmore.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person}'s gone from me. I'll be on the bench by the wall if I'm wanted. I'll be there if I'm not, too."], "aside": "(He has polished the same boot twice.)"},
+    {"id": "dunmore.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person} is walking out with someone. I'd noticed. I notice most things and say few of them. This is one."]},
+    {"id": "dunmore.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["Off the board, and home with {person}. I still wake at first bell. I lie there and let it ring."]},
+    {"id": "dunmore.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You said you'd do a thing by a day, and it was done by that day. That's the whole of what I ask of a desk, Clerk."]},
+    {"id": "dunmore.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You gave me your word and it didn't hold. I've served under worse. I'd rather not have to say that about you twice."]},
+    {"id": "dunmore.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came in to report off, and you talked me out of it. A desk that gives a reason. I'll stay under one of those."]}
+  ],
+  "exchanges": [
+    {"id": "dunmore_hob.quiet.tea", "interaction": "quiet", "people": ["dunmore_pike", "hob_garrity"], "when": [], "lines": [{"by": "a", "aside": "({a} and {b} sit on the bench by the wall with a pot of tea between them. A quarter of an hour goes by.)"}, {"by": "b", "text": ["Garrison tea was worse."]}, {"by": "a", "text": ["Militia tea was worse."]}, {"by": "b", "aside": "(They leave it there, as they have left it every day this month.)"}]},
+    {"id": "dunmore_hob.shop_talk.ground", "interaction": "shop_talk", "people": ["dunmore_pike", "hob_garrity"], "when": [], "lines": [{"by": "a", "text": ["Young ones never look at the ground."]}, {"by": "b", "text": ["They look at the sky and at whoever's walking in front. Same as we did."]}, {"by": "a", "text": ["I looked at the ground."]}, {"by": "b", "text": ["Aye. You would have."]}]},
+    {"id": "dunmore_corvin.argument.talent", "interaction": "argument", "people": ["dunmore_pike", "corvin_ashby"], "when": [], "lines": [{"by": "a", "text": ["You talked the whole approach yesterday."]}, {"by": "b", "text": ["Keeping spirits up. It's a talent, Pike. You should try it."]}, {"by": "a", "text": ["I was looking for pits. Hard to see the ground past a talent."], "aside": "(Corvin opens his mouth, looks at the dwarf, and closes it again.)"}]},
+    {"id": "dunmore_corvin.argument.afterwards", "interaction": "argument", "people": ["dunmore_pike", "corvin_ashby"], "when": [], "lines": [{"by": "a", "text": ["When it started yesterday. Where were you?"]}, {"by": "b", "text": ["Where I'm useful. Somebody has to be able to tell it afterwards."]}, {"by": "a", "text": ["Somebody has to be there for there to be an afterwards."]}, {"by": "b", "aside": "(Corvin smiles. It takes a moment longer than usual.)"}]},
+    {"id": "dunmore_maren.shop_talk.counted", "interaction": "shop_talk", "people": ["dunmore_pike", "maren_voss"], "when": [], "lines": [{"by": "a", "text": ["You count us at every halt. Out loud."]}, {"by": "b", "text": ["I do. Does it bother you?"]}, {"by": "a", "text": ["Twenty years on the walls and nobody counted me once. Keep doing it."], "aside": "(Maren looks at him a moment longer than she meant to.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Fit for duty.", "Well, thank you. Ready when you are."],
+    "keeping_low": ["Fit for duty. Bit slow in the mornings.", "Well enough. Long day, sitting about."],
+    "hurt": ["Took a knock. I've had worse on the walls."],
+    "ask_work": ["Give me a job and a plan. In that order is fine."],
+    "refused": ["Understood. I'll be at the back wall."],
+    "success": ["Job done. No losses. Report follows."],
+    "failure": ["We held as long as we could. Not long enough."],
+    "ask_with": ["Clerk. A request. Put me with {person} next time out. We work the same way, and that saves words.", "If there's a choice in it, I'd stand beside {person}. I know where they'll be when it starts. That's worth more than it sounds.", "{person} and I have drilled together. Pair us and you'll get one report instead of two."],
+    "ask_not_with": ["Not {person}, Clerk, if it can be helped. I'll go if I'm ordered. I'd just as soon not have to watch two directions.", "Keep me off {person}'s jobs a while. I don't say that lightly. I've served with worse and said nothing."],
+    "promised": ["Understood. In the garrison that would have been an order. I'll treat it as one, and I'll expect it kept like one.", "Noted, Clerk. I don't write promises down. I don't need to."],
+    "farewell_loyalty": ["Pike, reporting off, Clerk. A man can serve under orders he doesn't like. He can't serve under none at all.", "My kit's packed the regulation way and it's by the door. I came to say so to your face. That's more than this desk has given me lately."],
+    "farewell_grief": ["I'm going home a while, Clerk. I've kept {person}'s name with the others, and it's one too many. I need to sit with them.", "I stood a watch for {person} last night, and the night before. There's nothing left in me to stand with. I'm asking to be stood down."],
+    "farewell_follows": ["{person}'s gone from the roster. I told {person} once I'd follow them anywhere. I'll not make a liar of myself at my age.", "I'm going after {person}, Clerk. That's no complaint against the desk. It's where I said I'd stand, so it's where I'm standing."],
+    "farewell_retired": ["Clerk. Reporting off, properly, for the last time. I've a home to go to, which I never thought I'd say. Thank you for the orders. Every one of them."],
+    "farewell_stay": ["Understood. I'll unpack. Don't tell Garrity I had it packed. He'd never let it lie."],
+    "farewell_go": ["You've said your piece, Clerk, and said it fair. I'm still going. An order's an order, even when a man gives it to himself."],
+    "farewell_parting": ["Pike, reporting off. Mind the young ones. None of them can hold a line yet."]
+  },
+  "sign_up": {
+    "patience": 10,
+    "pitch": [
+      "Dunmore Pike. Twenty years in the Thornwick garrison, pensioned off this spring. I'm a fighter, and I'd call myself a D. I can hold a line, clear a breach, and follow orders. I'd like to sign on."
+    ],
+    "experience": [
+      "Twenty years on the walls and in the siege lines. Bandits on the north road, two sieges at Brack Ford, a great deal of standing still in the rain. I cleared pit traps for the sappers. I was never more than a corporal, and I never wanted to be."
+    ],
+    "motivation": [
+      "The pension pays the rent. It doesn't give a man anything to do. I'm no good without orders."
+    ],
+    "limits": [
+      "I'll go anywhere you send me. I'd ask you to keep me off anything that comes at us from the air, if you can. I'll go if you can't."
+    ],
+    "react_class_same": ["Fighter. Correct."],
+    "react_class_other": ["Not what the garrison called me. Understood, though."],
+    "react_rank_same": ["D. That's about right."],
+    "react_rank_above": ["Higher than I'd put it. I'll not argue with the file."],
+    "react_rank_below": ["Lower than I said. Understood. I'll show you."],
+    "explained": ["Clear enough. Thank you, Clerk."],
+    "signed": ["Thank you, Clerk. Where do you want me?"],
+    "leave": ["I've waited my turn and then some. I'll come back when the desk is in better order."],
+    "turned_away": ["Understood. Thank you for your time."]
+  },
+  "reactions": {
+    "signed": {"loyalty": 5},
+    "rating_explained": {"trust": 4},
+    "refused_with_reason": {"trust": 3},
+    "paid_less_than_slip": {"loyalty": -5},
+    "party_member_badly_hurt": {"loyalty": -4},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 2},
+    "paired_with:maren_voss": {"morale": 3},
+    "refused_no_reason": {"morale": -4},
+    "dispatched_on_dread": {"morale": -10},
+    "found_dread": {"morale": -12}
+  },
+  "dreads": ["flying"],
+  "seeks": ["heavy_combat"],
+  "avoids": ["negotiation"],
+  "downtime": {"likes": ["training", "mending_gear"], "avoids": ["gambling"]},
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "hob_garrity": 7, "maren_voss": 6, "tamsin_ferrow": 5, "linna_kesh": 3, "bram_oxley": 2, "edda_quill": 2,
+    "isaura_vell": -1, "hal_dray": -2, "ivo_kesh": -3, "nessa_pryce": -3, "corvin_ashby": -4
+  },
+  "relationships": {
+    "hob_garrity": "Two old soldiers. They share a bench and say very little, which suits them both.",
+    "maren_voss": "A proper commander. He would follow her into anything, and tells her so.",
+    "tamsin_ferrow": "She does as she is told and carries more than her share. He respects both.",
+    "corvin_ashby": "A talker. Dunmore does not trust talkers."
+  },
+  "preferences": {
+    "seeks": "Guard work, escort, and anything with a clear plan and a fixed end.",
+    "avoids": "Negotiation. He leaves talking to people who enjoy it.",
+    "dreads": "Quests with the flying tag. He loses 10 morale when given one, and he will tell you why if you ask."
+  },
+  "dream": "To be useful for as long as he can stand.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 25 he stands to attention at the counter and asks for the plan before he asks for the pay."
+    },
+    {
+      "id": "the_wall",
+      "title": "The wall",
+      "text": "The first time he is sent on a flying quest he goes, and comes back grey. Whether you send him again is up to you.",
+      "when": {
+        "debrief_tag": "flying"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Dunmore Pike reports at the counter the morning after the job, as he always does. His face is the colour of cold porridge."
+        },
+        {
+          "speaker": "self",
+          "text": "Job done, Clerk. I went. I'll go again if you order it. But you should know my hands haven't stopped shaking since the wings came over."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll keep you off the flying work from now on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. Thank you, Clerk. I won't forget it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 6
+          }
+        },
+        {
+          "text": "You held. I'll need you on it again, and I know you'll go.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I will. That's the job."
+            }
+          ],
+          "effects": {
+            "loyalty": 2,
+            "morale": -6
+          }
+        },
+        {
+          "text": "Take a couple of days. Then we'll talk.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Two days. Understood."
+            }
+          ],
+          "effects": {
+            "rest_days": 2,
+            "loyalty": 4,
+            "morale": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "hays_mother",
+      "title": "Hay's mother",
+      "text": "After his tenth completed quest he asks for three days off to take his pay to Corporal Hay's mother. He asks you not to put the reason in the file.",
+      "when": {
+        "completed_quests_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. A request. Three days' leave. I'm taking my pay to Corporal Hay's mother, out at Wendle."
+        },
+        {
+          "speaker": "self",
+          "text": "Hay was on the wall beside me when the gryphon came. I'd rather the reason stayed off the file."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Three days. The file will just say leave.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. She'll have it by the end of the week."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "loyalty": 10,
+            "morale": 6
+          }
+        },
+        {
+          "text": "Take the leave, but I'll note why. It's the guild's file.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. It's your file."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "loyalty": -2
+          }
+        },
+        {
+          "text": "I can't spare you just now. Next month.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. Next month, then."
+            }
+          ],
+          "effects": {
+            "loyalty": -6,
+            "morale": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_young_ones",
+      "title": "The young ones",
+      "text": "As newcomers rise past him, he asks to be paired with them anyway, to teach them to hold a line. Whether a D-rank veteran belongs on their quests is your call.",
+      "when": {
+        "days_signed_at_least": 40
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. A word about the young ones."
+        },
+        {
+          "speaker": "self",
+          "text": "They're getting quicker than me, and they'll go past me. That's as it should be. But none of them can hold a line. Put me on their jobs now and then, and I'll teach them."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Agreed. I'll pair you with the newer ones when I can.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. They'll learn."
+            }
+          ],
+          "effects": {
+            "loyalty": 6,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Their work is getting beyond you. I can't risk it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood. You're the one who has to write the letters."
+            }
+          ],
+          "effects": {
+            "loyalty": -3,
+            "morale": -6
+          }
+        }
+      ]
+    },
+    {
+      "id": "standing_down",
+      "title": "Standing down",
+      "text": "With loyalty of 90 or more, when his body starts to fail him, he asks to stay on as the hall's sergeant instead of going home to an empty room.",
+      "when": {
+        "loyalty_at_least": 90,
+        "completed_quests_at_least": 15
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Dunmore takes the stairs one at a time this morning, and stops at the counter to catch his breath before he speaks."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. My knees have gone, and my back is going. I'll be no use on the road much longer."
+        },
+        {
+          "speaker": "self",
+          "text": "I've nothing to go home to but an empty room. I'd like to stay on as the hall's sergeant, if the guild will have me. Off the board."
+        }
+      ],
+      "choices": [
+        {
+          "text": "The hall could use a sergeant. Stay.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you, Clerk. I'll have this hall standing straight by the end of the month."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Dunmore Pike hangs up his pack and takes the bench by the door, where he can see everyone come and go."
+            }
+          ],
+          "effects": {
+            "leave": "stayed on as the hall's sergeant, off the board for good."
+          }
+        },
+        {
+          "text": "You've earned your rest. Go home, and come and see us.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Understood, Clerk. It's been an honour."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He salutes, and goes."
+            }
+          ],
+          "effects": {
+            "leave": "went home to his rooms on Garrison Row, with the guild's thanks."
+          }
+        },
+        {
+          "text": "Not yet. I still need you out there.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go while I can stand."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "q043",
+  "title": "Holloway House",
+  "client": {"name": "Lucan Holloway", "about": "the lady's nephew"},
+  "client_text": "The lady of Holloway House has not been seen by daylight in a year, and the servants keep leaving. Her family would like it handled quietly, and with respect for the name.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["undead", "negotiation"],
+  "hidden_hazards": [],
+  "party_size": 3,
+  "distance_days": 2,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 840,
+  "deadline_days": 12,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

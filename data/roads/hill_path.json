@@ -1,0 +1,9 @@
+{
+  "id": "hill_path",
+  "name": "the hill path",
+  "danger_rank": "D",
+  "tags": ["wilderness"],
+  "encounters": [{"tag": "beasts", "weight": 2}, {"tag": "flying", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

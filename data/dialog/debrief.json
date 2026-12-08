@@ -1,0 +1,272 @@
+{
+  "start": "opening",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "opening": {
+      "say": [
+        {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
+          {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
+          {"when": [{"outcome": "triumph"}], "text": ["Smoothest job we've had. We were done ahead of time.", "Couldn't have gone better. Done early, and nobody so much as scratched."]},
+          {"when": [{"outcome": "clean_success"}], "text": ["Job's done, near enough the way the slip told it.", "It's done. No great surprises."]},
+          {"when": [{"outcome": "costly_success"}], "text": ["We got it done, but it took longer than it should have, and it cost us.", "It's done. Don't ask what it cost."]},
+          {"when": [{"outcome": "retreat"}], "text": ["We had to pull back before it finished us. The job isn't done.", "We pulled out. Better that than not coming back."]},
+          {"when": [{"outcome": "bad_failure"}], "text": ["It went badly. We were lucky to get out at all.", "It went wrong from the start. We got out, just."]},
+          {"when": [{"outcome": "disaster"}], "text": ["It was a slaughter. We're what's left.", "Don't. Just don't. We're what's left."]},
+          {"text": ["None of us should have come back from that."]}
+        ]}
+      ],
+      "effects": [{"parts": true}],
+      "next": "opening_rest"
+    },
+    "opening_rest": {
+      "say": [
+        {"speaker": "lead", "one_of": [
+          {"when": [{"told_in_parts": false}, {"lost_on_return": false}, {"hard_way_home": true}], "text": ["And the way home was worse than the job.", "Getting home was the hard part."]}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"told_in_parts": false}, {"followed_home": true}], "text": "{encounter_line}"}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"pressed_on": true}], "text": "We'd have turned back, but {pressed_on_name} wouldn't hear of it."}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "split"}], "text": "We saw what was waiting. {pushed_on_name} went on, and {held_back_names} turned back."},
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "pushed_on"}], "text": "We saw what was waiting and went on anyway. {pushed_on_name} wouldn't have it otherwise."},
+          {"when": [{"told_in_parts": false}, {"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"told_in_parts": false}, {"used_kit": true}], "text": "{kit_used_line}"}
+        ]},
+        {"speaker": "lead", "text": "{hurt_report}"},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"result": "completed"}], "text": "The client paid {payment} copper. The guild's fee is {guild_fee}."},
+          {"when": [{"result": "late"}], "text": "We were back after the deadline, so the client paid nothing."},
+          {"when": [{"result": "back_on_board"}], "text": "The client still wants it done, mind."},
+          {"when": [{"result": "failed"}], "text": "And the deadline's gone. The client's given up on us."},
+          {"when": [{"result": "written_off"}], "text": "You'd already marked us dead, so the job was settled without us."},
+          {"when": [{"result": "word_came"}], "text": "The client sent word the job was done, so the guild's been paid."}
+        ]},
+        {"speaker": "lead", "one_of": [
+          {"when": [{"has_share": true}], "text": "That comes to {share} copper each for us."}
+        ]}
+      ],
+      "effects": [{"voices": true}],
+      "next": "offer"
+    },
+    "offer": {
+      "say": [
+        {"speaker": "seller", "one_of": [
+          {"when": [{"has_loot": true}], "text": "We brought back {loot_list}. The guild can have the lot for {asking} copper, today."}
+        ]}
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {"id": "about_job", "text": "Tell me about the job itself.", "requires": [{"unasked_in": "job"}, {"saw_work": true}], "next": "job"},
+        {"id": "about_party", "text": "How did the party do?", "requires": [{"unasked_in": "party"}], "next": "party"},
+        {"id": "about_loot", "text": "About what you brought back.", "requires": [{"loot_open": true}], "next": "loot"},
+        {"id": "ask_road", "text": "How was the road?", "once": true, "requires": [{"walked_road": true}],
+          "effects": [{"answer_road": true}], "next": "road_talk"},
+        {"id": "ask_seen", "text": "Did anyone see it coming?", "once": true, "requires": [{"in_layers": true}],
+          "effects": [{"answer_seen": true}], "next": "seen_talk"},
+        {"id": "goodbye", "text": "That's all. Get some rest.", "next": "goodbye"}
+      ]
+    },
+    "road_talk": {
+      "say": [{"speaker": "answerer", "text": "{answer_text}"}],
+      "next": "hub"
+    },
+    "seen_talk": {
+      "say": [{"speaker": "answerer", "text": "{answer_text}"}],
+      "next": "hub"
+    },
+
+    "job": {
+      "choices": [
+        {"id": "ask_rank", "text": "How hard was it, really?", "once": true, "effects": [{"answer_by": "lead"}, {"tell": "rank"}], "next": "rank"},
+        {"id": "ask_hands", "text": "Did you have enough hands?", "once": true, "effects": [{"answer_by": "lead"}, {"tell": "size"}], "next": "hands"},
+        {"id": "ask_hazards", "text": "Anything the slip didn't tell you?", "once": true, "effects": [{"answer_by": "most_honest"}, {"tell": "hazards"}], "next": "hazards"},
+        {"id": "ask_client", "text": "Was the client straight with you?", "once": true, "effects": [{"answer_by": "lead"}], "next": "client"},
+        {"id": "ask_out_there", "text": "What's it like out there now?", "once": true, "effects": [{"answer_by": "most_sociable"}, {"hear_rumour": true}], "next": "out_there"},
+        {"id": "back_job", "text": "Something else.", "next": "hub"}
+      ]
+    },
+    "rank": {
+      "say": [
+        {"speaker": "answerer", "note": true, "one_of": [
+          {"when": [{"rank_vs_slip": "same"}], "text": "The slip had it right: {true_job}."},
+          {"when": [{"rank_vs_slip": "harder"}], "text": "The slip said {claimed}-rank. It was {true_job}, and then some."},
+          {"text": "The slip said {claimed}-rank. It was only ever {true_job}."}
+        ]}
+      ],
+      "next": "job"
+    },
+    "hands": {
+      "say": [
+        {"speaker": "answerer", "note": true, "one_of": [
+          {"when": [{"size_vs_form": "right"}], "text": "A party of {true_size} was the right call."},
+          {"when": [{"size_vs_form": "unrated"}], "text": "It was a job for {true_size} of us."},
+          {"text": "It was a job for {true_size} of us. You had it down for {form_size}."}
+        ]}
+      ],
+      "next": "job"
+    },
+    "hazards": {
+      "say": [
+        {"speaker": "answerer", "one_of": [
+          {"when": [{"has_hazards": true}, {"owns_up": true}], "note": true, "text": "{hazard_report}"},
+          {"text": ["Nothing the slip didn't say.", "No. It was all there on the slip."]}
+        ]},
+        {"speaker": "narrator", "one_of": [
+          {"when": [{"shows_tell": true}], "text": "{answerer_first} doesn't quite meet your eye."}
+        ]}
+      ],
+      "next": "job"
+    },
+    "client": {
+      "say": [
+        {"speaker": "answerer", "one_of": [
+          {"when": [{"client_knew": "hazard"}], "text": "Folk out there said the client had been warned about what we ran into. Did they tell you?"},
+          {"when": [{"client_knew": "false_alarm"}], "text": "They were fretting about something that wasn't there, from what we saw."},
+          {"when": [{"client_knew": "harder"}], "text": "They knew it was worse than they let on. Folk out there said as much."},
+          {"when": [{"client_knew": "easier"}], "text": "They made it sound worse than it was. To get more hands for their money, I'd guess."},
+          {"when": [{"client_knew": "unknown"}], "text": "I don't think they knew what they had out there. Nobody did."},
+          {"text": ["Straight enough. It was the job they said it was.", "Straight as you like."]}
+        ]}
+      ],
+      "next": "job"
+    },
+    "out_there": {
+      "say": [
+        {"speaker": "answerer", "one_of": [
+          {"when": [{"has_rumour": true}], "text": "Folk on the road had a word about \"{rumour_title}\". \"{rumour}\""},
+          {"when": [{"back_on_board": true}, {"owns_up": true}], "text": "It's all still out there. It'll want {true_size} good hands, and better luck than we had."},
+          {"when": [{"back_on_board": true}], "text": "Nothing a bit more luck won't fix."},
+          {"text": ["Quiet, as far as we saw.", "Quiet now. We saw to that."]}
+        ]}
+      ],
+      "next": "job"
+    },
+
+    "party": {
+      "choices": [
+        {"id": "ask_self", "text": "How did it go for you out there?", "once": true, "requires": [{"solo": true}], "effects": [{"ask_about": 1}], "next": "member"},
+        {"id": "ask_member_1", "text": "How did {first_member} do?", "once": true, "requires": [{"solo": false}, {"members_at_least": 1}], "effects": [{"ask_about": 1}], "next": "member"},
+        {"id": "ask_member_2", "text": "How did {second_member} do?", "once": true, "requires": [{"solo": false}, {"members_at_least": 2}], "effects": [{"ask_about": 2}], "next": "member"},
+        {"id": "ask_member_3", "text": "How did {third_member} do?", "once": true, "requires": [{"members_at_least": 3}], "effects": [{"ask_about": 3}], "next": "member"},
+        {"id": "ask_member_4", "text": "How did {fourth_member} do?", "once": true, "requires": [{"members_at_least": 4}], "effects": [{"ask_about": 4}], "next": "member"},
+        {"id": "ask_get_on", "text": "How did you all get on?", "once": true, "requires": [{"survivors_at_least": 2}], "effects": [{"answer_by": "lead"}], "next": "get_on"},
+        {"id": "ask_spirits", "text": "How are you holding up?", "once": true, "effects": [{"spirits": true}], "next": "party"},
+        {"id": "ask_kit", "text": "How did the kit serve you?", "once": true, "requires": [{"carried_kit": true}], "effects": [{"answer_by": "lead"}], "next": "kit"},
+        {"id": "back_party", "text": "Something else.", "next": "hub"}
+      ]
+    },
+    "member": {
+      "say": [
+        {"speaker": "answerer", "one_of": [
+          {"when": [{"subject_dead": true}], "text": ["{subject_first} went down in the thick of it. We couldn't get to them.", "We lost {subject_first} early. There was nothing anyone could do.", "{subject_first} held the line so the rest of us could get out."]},
+          {"when": [{"answer_self": true}, {"told_band": "carried"}], "text": ["Honestly? I carried it.", "Without me it wouldn't have got done. That's not boasting."]},
+          {"when": [{"answer_self": true}, {"told_band": "held"}], "text": ["I did what I was paid to do.", "Well enough. I held my own."]},
+          {"when": [{"answer_self": true}, {"told_band": "struggled"}], "text": ["It was harder than I'm used to.", "I got through it. Just."]},
+          {"when": [{"answer_self": true}], "text": ["I froze. I'm not proud of it.", "I'd rather not talk about it."]},
+          {"when": [{"told_band": "carried"}], "text": ["{subject_first} carried us. I mean it.", "If it weren't for {subject_first}, we'd not be standing here."]},
+          {"when": [{"told_band": "held"}], "text": ["{subject_first} did their share, and did it well.", "{subject_first} held their own."]},
+          {"when": [{"told_band": "struggled"}], "text": ["{subject_first} struggled. It was more than they were ready for.", "{subject_first} got through it. Barely."]},
+          {"text": ["{subject_first} froze when it counted.", "{subject_first} was no use to anyone out there."]}
+        ]},
+        {"speaker": "answerer", "one_of": [
+          {"when": [{"honest_answer": true}, {"subject_dead": false}, {"answer_self": false}, {"file_gap": "above"}], "text": "Between us, {subject_first} is better than the rank you've got on file."},
+          {"when": [{"honest_answer": true}, {"subject_dead": false}, {"answer_self": false}, {"file_gap": "below"}], "text": "Between us, the rank on file flatters {subject_first}."},
+          {"when": [{"honest_answer": true}, {"answer_self": true}, {"file_gap": "above"}], "text": "And I'm better than the rank you've got me down as."},
+          {"when": [{"honest_answer": true}, {"answer_self": true}, {"file_gap": "below"}], "text": "Truth be told, I'm not the rank you've got me down as."}
+        ]}
+      ],
+      "next": "party"
+    },
+    "get_on": {
+      "say": [{"speaker": "answerer", "text": "{get_on_report}"}],
+      "next": "party"
+    },
+    "kit": {
+      "say": [{"speaker": "answerer", "text": "{kit_report}"}],
+      "next": "party"
+    },
+
+    "loot": {
+      "choices": [
+        {"id": "ask_loot", "text": "Where did it all come from?", "once": true, "requires": [{"has_loot": true}], "effects": [{"answer_by": "seller"}, {"tell": "loot"}], "next": "loot_story"},
+        {"id": "talk_price", "text": "What do you want for what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}], "effects": [{"open_price": true}], "next": "price"},
+        {"id": "arg_worn", "text": "Some of this has seen better days.", "once": true, "requires": [{"haggle_phase": "argue"}, {"asked": "ask_loot"}], "effects": [{"argue": "worn"}], "next": "argued"},
+        {"id": "arg_guild", "text": "Think of the guild. We look after our own.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "guild"}], "next": "argued"},
+        {"id": "arg_pressure", "text": "Take it or leave it. The day's nearly out.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "pressure"}], "next": "argued"},
+        {"id": "arg_work", "text": "Keep the desk sweet and the good jobs come your way.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "work"}], "next": "argued"},
+        {"id": "arg_halfway", "text": "Come now, meet me halfway.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "halfway"}], "next": "argued"},
+        {"id": "accept_price", "text": "Done. {price_words}.", "requires": [{"loot_open": true}, {"price_named": true}, {"can_afford": true}], "effects": [{"accept_price": true}], "next": "sold"},
+        {"id": "decline_price", "text": "Not today, thanks.", "requires": [{"loot_open": true}], "effects": [{"decline_price": true}], "next": "declined"},
+        {"id": "back_loot", "text": "Something else.", "next": "hub"}
+      ]
+    },
+    "loot_story": {
+      "say": [{"speaker": "answerer", "text": "{loot_report}"}],
+      "next": "loot"
+    },
+    "price": {
+      "say": [
+        {"speaker": "seller", "text": ["For what you've picked out? {price_words}.", "{price_words}, for that lot. It's a fair price."]},
+        {"speaker": "narrator", "text": "Make your case, then stop the needle on the bar."}
+      ],
+      "next": "loot"
+    },
+    "argued": {
+      "say": [
+        {"speaker": "seller", "one_of": [
+          {"when": [{"walked_off": true}], "text": ["That's it. {price_words}, or we take it to the traders.", "Enough. {price_words}, and not a copper less."]},
+          {"when": [{"strength": "strong"}], "text": ["Hm. You've got a point there.", "Fair enough. Go on, then."]},
+          {"when": [{"strength": "fair"}], "text": ["Maybe. Let's see.", "We'll see about that."]},
+          {"when": [{"strength": "weak"}], "text": ["That doesn't move me much.", "Is that the best you've got?"]},
+          {"text": ["You what? Now you're insulting me.", "That's rich, coming from the desk."]}
+        ]}
+      ],
+      "next": "loot"
+    },
+    "struck": {
+      "say": [
+        {"speaker": "seller", "one_of": [
+          {"when": [{"strike": "walked"}], "text": ["That's it. {price_words}, or we take it to the traders.", "Enough. {price_words}, and not a copper less."]},
+          {"when": [{"strike": "limit"}], "text": ["{price_words}, and that's my last word.", "{price_words}. I'll not go lower."]},
+          {"when": [{"strike": "big"}], "text": ["Fine! {price_words}, and you're robbing us.", "All right, {price_words}. You drive a hard bargain."]},
+          {"when": [{"strike": "small"}], "text": ["All right, all right. {price_words}.", "Call it {price_words}, then."]},
+          {"text": ["No. Still {price_words}.", "Not a chance. {price_words}."]}
+        ]}
+      ]
+    },
+    "sold": {
+      "say": [
+        {"speaker": "seller", "text": ["Pleasure doing business.", "It's yours. Look after it."]},
+        {"speaker": "narrator", "text": "The haul goes into the armoury."}
+      ]
+    },
+    "declined": {
+      "say": [
+        {"speaker": "seller", "text": ["Suit yourself. The traders will have it.", "Your loss. Someone in town will pay."]}
+      ]
+    },
+    "goodbye_aside": {
+      "say": [{"speaker": "lead", "text": "@goodbyes"}]
+    },
+    "goodbye": {
+      "say": [{"speaker": "lead", "text": "@goodbyes"}],
+      "next": "end:filed"
+    }
+  }
+}

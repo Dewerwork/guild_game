@@ -1,0 +1,28 @@
+{
+  "id": "osric_pym",
+  "name": "Osric Pym",
+  "people": "Human",
+  "age": 46,
+  "work": "cheesemaker",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 25,
+    "honesty": 65,
+    "ambition": 45,
+    "discipline": 70,
+    "empathy": 55,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "cheesemaker"
+  },
+  "about": "Makes cheese, worries about it, and takes it to Brindle Fair.",
+  "gender": "man",
+  "draft": true
+}

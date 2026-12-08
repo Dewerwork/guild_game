@@ -1,0 +1,23 @@
+{
+  "id": "retired",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} retired",
+  "parts": ["retired", "spouse"],
+  "witness_subject": "retired",
+  "other_side": {
+    "retired": "spouse",
+    "spouse": "retired"
+  },
+  "file": {
+    "subject": "retired",
+    "other": "spouse",
+    "wording": "{people} retired from the roster, to keep house with {other}."
+  },
+  "appraisal": {
+    "retired": {"valence": 40, "strength": 60},
+    "spouse": {"valence": 30, "strength": 50},
+    "heard_of": {"valence": 10, "strength": 30, "half_life_percent": 50}
+  },
+  "repute": {"own": 0, "others": 1}
+}

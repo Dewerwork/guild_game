@@ -1,0 +1,42 @@
+{
+  "id": "d3_overheard",
+  "day": 3,
+  "order": 7,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "overheard"
+  },
+  "points_at": [
+    "node:Overheard_*",
+    "a_table"
+  ],
+  "say": {
+    "default": "Adventurers talk at the tables, and you can listen in. What you hear goes in their files. Some of it is not true."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "until_day": 4,
+  "crib_page": {
+    "title": "Listening",
+    "text": "People talk at the tables, and some of it you can hear.\nWhat you overhear is filed and marked as overheard.\nIt tells you who said it, not whether it is true.",
+    "steps": [
+      "Click the small mark of three dots over a table in the hall."
+    ]
+  },
+  "task": "Listen at a table",
+  "how": "Click the small mark of three dots over a table in the hall."
+}

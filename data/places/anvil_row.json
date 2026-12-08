@@ -1,0 +1,10 @@
+{
+  "id": "anvil_row",
+  "name": "Anvil Row",
+  "kind": "district",
+  "in": "thornwick",
+  "home": false,
+  "meets": 3,
+  "offers": ["mending_gear", "helping_tradesperson"],
+  "about": "The smiths' street in the dwarf quarter. The Pike forge is at the top of it, Doran Kettle's at the bottom."
+}

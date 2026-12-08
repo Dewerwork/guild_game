@@ -11,13 +11,260 @@
       "I won't be going anywhere for a while."
     ]
   },
+  "default_voice": {
+    "keeping": [
+      "Fit as a fiddle. Ready when you are.",
+      "Never better. Bored, mostly.",
+      "Well enough. Better with a job to do."
+    ],
+    "keeping_low": [
+      "I've been better. Don't ask me to smile about it.",
+      "Tired. Just tired. Of a lot of things.",
+      "Honestly? Some days I wonder why I stay."
+    ],
+    "ask_work": [
+      "Anything on the board for me?",
+      "I could do with some work, if there's any going.",
+      "Put me down for something, would you?"
+    ],
+    "refused": [
+      "Right. Another day, then.",
+      "Fair enough.",
+      "Suit yourself."
+    ],
+    "wont_go": [
+      "Not that one. Send someone else.",
+      "I'm not going out on that. Not today.",
+      "No. Ask me again when I've slept on it."
+    ],
+    "will_go": [
+      "I'll go.",
+      "Count me in.",
+      "Aye, I'll take it.",
+      "When do we leave?"
+    ],
+    "grown": [
+      "I'm getting the hang of this.",
+      "That felt easier than it should have.",
+      "I think I've learned a thing or two out there."
+    ],
+    "ask_with": [
+      "Next time there's a job going, could you put {person} with me?",
+      "I'd like to go out with {person}, if it can be managed."
+    ],
+    "ask_not_with": [
+      "Whatever you send me on, keep {person} off it.",
+      "I'd sooner not go out with {person} again. I thought you should know."
+    ],
+    "promised": [
+      "I'll hold you to that.",
+      "Good. Thank you."
+    ],
+    "farewell_loyalty": [
+      "I've come to say I'm done here. There's nothing in it for me any more.",
+      "I'm leaving the guild. I wanted to tell you to your face."
+    ],
+    "farewell_grief": [
+      "I can't sit in that hall and not see {person}. I'm going home.",
+      "Since {person} died there's nothing here for me. I'm leaving."
+    ],
+    "farewell_follows": [
+      "{person} has gone, and I'm going after them. I wanted you to hear it from me.",
+      "I'm going where {person} went. You've been good to me."
+    ],
+    "farewell_retired": [
+      "I've hung up my kit, as you know. I wanted to say thank you, properly.",
+      "I'm off the roster now. It felt wrong to go without a word."
+    ],
+    "farewell_stay": [
+      "All right. For you, I'll stay a while longer.",
+      "You've a way of asking. I'll stay."
+    ],
+    "farewell_go": [
+      "No. I've made up my mind.",
+      "It's kind of you. But no."
+    ],
+    "farewell_parting": [
+      "Goodbye, clerk.",
+      "Look after them."
+    ],
+    "refuses_room": [
+      "Not today, clerk.",
+      "I'm fine. I don't need anyone poking at me.",
+      "Ask me again tomorrow."
+    ],
+    "cannot_pay": [
+      "I can't pay for that, clerk. Not this month.",
+      "With what? I've barely two coppers."
+    ],
+    "barred": [
+      "I can't. Look at me.",
+      "Not like this. I'd only slow them down.",
+      "I'd go if I could stand up straight. I can't."
+    ],
+    "last_words": [
+      "Tell them I'm sorry.",
+      "Is it raining? I'd like it to be raining.",
+      "Don't let her write me down wrong."
+    ]
+  },
+  "default_reactions": {
+    "first_completed_quest": {
+      "morale": 5,
+      "once": true
+    },
+    "paid": {
+      "morale": 2
+    },
+    "paid_less_than_slip": {
+      "loyalty": -3
+    },
+    "hurt": {
+      "morale": -5
+    },
+    "party_member_hurt": {
+      "morale": -3
+    },
+    "party_member_badly_hurt": {
+      "loyalty": -3,
+      "morale": -5
+    },
+    "dispatched_on_dread": {
+      "morale": -5,
+      "trust": -3
+    },
+    "found_dread": {
+      "morale": -5
+    },
+    "rated_below_claim": {
+      "morale": -5,
+      "trust": -3
+    },
+    "rated_above_claim": {
+      "morale": 3,
+      "trust": 2
+    },
+    "rating_explained": {
+      "trust": 3
+    },
+    "filed_other_class": {
+      "morale": -3,
+      "trust": -2
+    },
+    "refused_with_reason": {
+      "morale": -1,
+      "trust": -1
+    },
+    "refused_no_reason": {
+      "morale": -5,
+      "trust": -3
+    },
+    "sent_money_home_safely": {
+      "loyalty": 5
+    },
+    "request_granted": {
+      "morale": 3,
+      "trust": 2
+    },
+    "given_kit": {
+      "morale": 2
+    },
+    "loot_bought": {
+      "loyalty": 3
+    },
+    "loot_haggled_hard": {
+      "loyalty": -2
+    },
+    "loot_declined": {
+      "morale": -2
+    },
+    "searched_for": {
+      "loyalty": 3
+    },
+    "rescued": {
+      "loyalty": 15,
+      "morale": 5
+    },
+    "rescue_saved_lives": {
+      "morale": 6
+    },
+    "rescue_not_needed": {
+      "morale": -3
+    },
+    "back_from_dead": {
+      "trust": -7,
+      "loyalty": -3
+    },
+    "comrade_back_from_dead": {
+      "trust": -4,
+      "loyalty": -1
+    },
+    "sent_with_dear": {
+      "morale": 2
+    },
+    "split_up": {
+      "morale": -2,
+      "trust": -1
+    },
+    "overrule_failed": {
+      "trust": -3,
+      "morale": -6
+    },
+    "overrule_failed_party": {
+      "morale": -3
+    },
+    "overrule_trusted": {
+      "trust": 3,
+      "morale": 2
+    },
+    "cared_for": {
+      "loyalty": 2
+    },
+    "sent_to_infirmary_unasked": {
+      "trust": 2
+    },
+    "tested_often": {
+      "trust": 2
+    },
+    "reading_softened": {
+      "liking": 2
+    },
+    "reading_kept": {
+      "trust": -1
+    },
+    "friend_died_in_town": {
+      "morale": -4
+    },
+    "exam_passed": {
+      "loyalty": 2,
+      "morale": 5
+    },
+    "exam_failed": {
+      "morale": -5
+    },
+    "exam_called_against_wish": {
+      "trust": -2,
+      "morale": -4
+    }
+  },
   "adventurers": [
     {
       "id": "a01",
       "name": "Bryn Ashdown",
+      "people": "Human",
+      "age": 24,
+      "gender": "man",
+      "drawn_to": ["women"],
       "class": "Fighter",
       "true_rank": "D",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 15, "growth": 20}, "dexterity": {"score": 12, "growth": 15}, "constitution": {"score": 14, "growth": 20}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 11, "growth": 10}, "charisma": {"score": 11, "growth": 10}},
+      "field_skills": {"athletics": 2, "animal_handling": 1, "locks_and_devices": 0, "survival": 1, "medicine": 1, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Longsword", "type": "Weapon, good", "effect": "None", "value": 30},
+        {"item": "Mail shirt", "type": "Armour, good", "effect": "None", "value": 60, "soak": 1}
+      ],
       "greetings": [
         "Clerk. Got anything that needs hitting?",
         "Morning. Board looks thin today.",
@@ -28,18 +275,60 @@
         "Don't send me to herd goats again.",
         "Keep the good ones for me."
       ],
-      "hints": [
-        "Took a hill troll down on my own last spring. Wouldn't care to do it twice.",
-        "I don't brag. I just come back.",
-        "Wolves, bandits, a bear once. They all go down if you keep your shield up."
+      "facts": [
+        {
+          "id": "bryn.hill_troll",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "took down a hill troll on his own last spring",
+          "tell": [
+            "Took a hill troll down on my own last spring. Wouldn't care to do it twice."
+          ]
+        },
+        {
+          "id": "bryn.comes_back",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "does not brag, and always comes back",
+          "tell": [
+            "I don't brag. I just come back."
+          ]
+        },
+        {
+          "id": "bryn.shield_up",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has fought wolves, bandits and a bear behind a shield",
+          "tell": [
+            "Wolves, bandits, a bear once. They all go down if you keep your shield up."
+          ]
+        }
       ]
     },
     {
       "id": "a02",
       "name": "Sister Maelis",
+      "people": "Human",
+      "age": 38,
+      "gender": "woman",
+      "drawn_to": ["men"],
       "class": "Cleric",
       "true_rank": "E",
       "claimed_rank": "E",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 10, "growth": 10}, "dexterity": {"score": 10, "growth": 10}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 15, "growth": 25}, "charisma": {"score": 13, "growth": 15}},
+      "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 0, "survival": 0, "medicine": 3, "perception": 1, "persuasion": 2, "stealth": 0, "lore": 2, "deception": 0},
+      "inventory": [
+        {"item": "Mace", "type": "Weapon, basic", "effect": "None", "value": 8},
+        {"item": "Padded robe", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"},
+        {"item": "Temple symbol", "type": "Keepsake", "effect": "Worn smooth at the edges", "value": 0}
+      ],
       "greetings": [
         "Blessings on the desk.",
         "Good morning. I have been praying over the board.",
@@ -50,20 +339,62 @@
         "Send for me if the dead start walking.",
         "I will be at the chapel, mending."
       ],
-      "hints": [
-        "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop.",
-        "I can talk a farmer out of a feud. A baron, perhaps not.",
-        "My hands shook the first time I faced a ghoul. They shake less now."
+      "facts": [
+        {
+          "id": "maelis.restless_spirits",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has laid a few small restless spirits and leaves the big ones to the bishop",
+          "tell": [
+            "I have laid a few restless spirits. Small ones. The big ones I leave to the bishop."
+          ]
+        },
+        {
+          "id": "maelis.farmer_feud",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can talk a farmer out of a feud, though perhaps not a baron",
+          "tell": [
+            "I can talk a farmer out of a feud. A baron, perhaps not."
+          ]
+        },
+        {
+          "id": "maelis.first_ghoul",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "her hands shook the first time she faced a ghoul, and shake less now",
+          "tell": [
+            "My hands shook the first time I faced a ghoul. They shake less now."
+          ]
+        }
       ]
     },
     {
       "id": "a03",
-      "name": "Tamsin Reed",
+      "name": "Kit Reed",
+      "people": "Human",
+      "age": 22,
+      "gender": "woman",
+      "drawn_to": ["men"],
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 11, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 13, "growth": 15}, "charisma": {"score": 10, "growth": 10}},
+      "field_skills": {"athletics": 1, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 1, "lore": 0, "deception": 1},
+      "inventory": [
+        {"item": "Longbow", "type": "Weapon, good", "effect": "None", "value": 25},
+        {"item": "Quiver of arrows", "type": "Ammunition", "effect": "None", "value": 5},
+        {"item": "Leather jerkin", "type": "Armour, basic", "effect": "None", "value": 10, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
-        "Clerk! Tamsin Reed, best bow north of the river.",
+        "Clerk! Kit Reed, best bow north of the river.",
         "Anything with wings? I'm your woman.",
         "Saw a griffin yesterday. Well, its shadow."
       ],
@@ -72,18 +403,60 @@
         "Send me somewhere with trees.",
         "Don't give my griffin job to anyone else."
       ],
-      "hints": [
-        "I tracked a dire wolf for three days. Then it tracked me for one, and I came home.",
-        "My bow's new. The old one is still in that bog, with my boots.",
-        "I can find anything in the woods. Mostly my way back. Mostly."
+      "facts": [
+        {
+          "id": "kit.dire_wolf",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "tracked a dire wolf for three days, and was tracked by it for one",
+          "tell": [
+            "I tracked a dire wolf for three days. Then it tracked me for one, and I came home."
+          ]
+        },
+        {
+          "id": "kit.lost_bow",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "lost the old bow and a pair of boots in a bog",
+          "tell": [
+            "My bow's new. The old one is still in that bog, with my boots."
+          ]
+        },
+        {
+          "id": "kit.woodcraft",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can find most things in the woods, the way home included",
+          "tell": [
+            "I can find anything in the woods. Mostly my way back. Mostly."
+          ]
+        }
       ]
     },
     {
       "id": "a04",
       "name": "Odo Pell",
+      "collegium": true,
+      "people": "Human",
+      "age": 45,
+      "gender": "man",
+      "drawn_to": ["women"],
       "class": "Wizard",
       "true_rank": "E",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 8, "growth": 5}, "dexterity": {"score": 11, "growth": 10}, "constitution": {"score": 10, "growth": 10}, "intelligence": {"score": 16, "growth": 20}, "wisdom": {"score": 12, "growth": 15}, "charisma": {"score": 11, "growth": 10}},
+      "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 1, "perception": 0, "persuasion": 1, "stealth": 0, "lore": 3, "deception": 0},
+      "inventory": [
+        {"item": "Oak staff", "type": "Focus, basic", "effect": "None", "value": 4},
+        {"item": "Collegium spellbook", "type": "Spellbook", "effect": "Half the margins are his own corrections", "value": 30}
+      ],
       "greetings": [
         "Ah, the clerk. I trust the board has something worthy of a trained mind.",
         "Odo Pell, of the Collegium. Second year. Well, fourth.",
@@ -94,18 +467,60 @@
         "Do send for me before anyone more expensive.",
         "Mind the eyebrows. Mine grow back slowly."
       ],
-      "hints": [
-        "The ward I set on the north bridge held for nearly an hour.",
-        "I can open nearly any lock with a cantrip. Nearly.",
-        "My master says I have great potential. He says it every year."
+      "facts": [
+        {
+          "id": "odo.north_bridge",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "set a ward on the north bridge that held for nearly an hour",
+          "tell": [
+            "The ward I set on the north bridge held for nearly an hour."
+          ]
+        },
+        {
+          "id": "odo.cantrip_locks",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "can open nearly any lock with a cantrip",
+          "tell": [
+            "I can open nearly any lock with a cantrip. Nearly."
+          ]
+        },
+        {
+          "id": "odo.great_potential",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has been told by his master every year that he has great potential",
+          "tell": [
+            "My master says I have great potential. He says it every year."
+          ]
+        }
       ]
     },
     {
       "id": "a05",
       "name": "Wren",
+      "people": "Human",
+      "age": 19,
+      "gender": "woman",
+      "drawn_to": ["men"],
       "class": "Rogue",
       "true_rank": "F",
       "claimed_rank": "F",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 9, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 11, "growth": 10}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 10, "growth": 15}, "charisma": {"score": 10, "growth": 15}},
+      "field_skills": {"athletics": 1, "animal_handling": 0, "locks_and_devices": 2, "survival": 0, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 2, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Pair of knives", "type": "Weapon, basic", "effect": "None", "value": 6},
+        {"item": "Lockpicks", "type": "Tools", "effect": "None", "value": 10},
+        {"item": "Dark leathers", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
         "Oh. Hello. Is now a bad time?",
         "I'm still on the board, right? Wren?",
@@ -116,18 +531,59 @@
         "Thanks for, um. Thanks.",
         "If anything small comes in, I'm around."
       ],
-      "hints": [
-        "I've only done a couple of jobs. Small ones. Cellars, mostly.",
-        "Locks I'm fine with. People shouting at me, less so.",
-        "I got stuck in a chimney once. Got the ring back, though."
+      "facts": [
+        {
+          "id": "wren.cellars",
+          "kind": "trade",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "has done only a couple of small jobs, mostly cellars",
+          "tell": [
+            "I've only done a couple of jobs. Small ones. Cellars, mostly."
+          ]
+        },
+        {
+          "id": "wren.shouting",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "is fine with locks but not with people shouting",
+          "tell": [
+            "Locks I'm fine with. People shouting at me, less so."
+          ]
+        },
+        {
+          "id": "wren.chimney",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "got stuck in a chimney once, and got the ring back",
+          "tell": [
+            "I got stuck in a chimney once. Got the ring back, though."
+          ]
+        }
       ]
     },
     {
       "id": "a06",
       "name": "Garrick Stone",
+      "people": "Human",
+      "age": 33,
+      "gender": "man",
+      "drawn_to": ["women"],
       "class": "Barbarian",
       "true_rank": "D",
       "claimed_rank": "D",
+      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "attributes": {"strength": {"score": 17, "growth": 25}, "dexterity": {"score": 12, "growth": 10}, "constitution": {"score": 16, "growth": 25}, "intelligence": {"score": 8, "growth": 5}, "wisdom": {"score": 10, "growth": 10}, "charisma": {"score": 9, "growth": 5}},
+      "field_skills": {"athletics": 3, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
+      "inventory": [
+        {"item": "Greataxe", "type": "Weapon, heavy", "effect": "None", "value": 30},
+        {"item": "Hide coat", "type": "Armour, basic", "effect": "None", "value": 10, "soak": 1, "soak_only": "badly_hurt"}
+      ],
       "greetings": [
         "Ha. Clerk. Work.",
         "Garrick is here. Garrick is bored.",
@@ -138,10 +594,42 @@
         "Find Garrick a big one.",
         "Garrick will be at the river, throwing rocks."
       ],
-      "hints": [
-        "Garrick walked the Thornwood alone. Ten days. Ate a badger.",
-        "Garrick does not talk to trolls. Garrick hits trolls.",
-        "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
+      "facts": [
+        {
+          "id": "garrick.thornwood",
+          "kind": "formative",
+          "privacy": "open",
+          "people": [],
+          "places": [
+            "Thornwood"
+          ],
+          "brief": "walked the Thornwood alone for ten days and ate a badger",
+          "tell": [
+            "Garrick walked the Thornwood alone. Ten days. Ate a badger."
+          ]
+        },
+        {
+          "id": "garrick.trolls",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "does not talk to trolls; he hits them",
+          "tell": [
+            "Garrick does not talk to trolls. Garrick hits trolls."
+          ]
+        },
+        {
+          "id": "garrick.magic",
+          "kind": "habit",
+          "privacy": "open",
+          "people": [],
+          "places": [],
+          "brief": "keeps well away from wizards, who make his teeth itch",
+          "tell": [
+            "Little magic men make Garrick's teeth itch. Garrick stays far away from them."
+          ]
+        }
       ]
     }
   ]

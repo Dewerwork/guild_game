@@ -1,0 +1,23 @@
+{
+  "id": "q021",
+  "title": "The Peddler's Stolen Mule",
+  "client": {"name": "Fenwick Tull", "about": "travelling peddler"},
+  "client_text": "Thieves took my mule and every pot I own. I heard them laughing in the woods, three at least. I am fairly sure one of them was the cobbler's boy.",
+  "claimed_rank": "E",
+  "true_rank": "F",
+  "visible_tags": ["wilderness", "negotiation"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 1,
+  "road": "north_road",
+  "road_hazards": [],
+  "retrieve": true,
+  "road_draft": true,
+  "work_days": 1,
+  "reward": 200,
+  "deadline_days": 7,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

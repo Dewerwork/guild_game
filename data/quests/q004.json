@@ -1,0 +1,23 @@
+{
+  "id": "q004",
+  "title": "The Lockbox Nobody Can Open",
+  "client": {"name": "Piers Lomond", "about": "nephew and sole heir"},
+  "client_text": "My late uncle's lockbox is stuck shut and I want what is in it. The locksmith touched the clasp and his hand went numb for a day, but he was always soft.",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "visible_tags": ["traps"],
+  "hidden_hazards": ["arcane"],
+  "party_size": 1,
+  "distance_days": 1,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 1,
+  "reward": 110,
+  "deadline_days": null,
+  "rumours": {"arcane": "My uncle used to talk to that box of an evening. I always thought it was the drink."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

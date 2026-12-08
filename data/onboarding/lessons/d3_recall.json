@@ -1,0 +1,45 @@
+{
+  "id": "d3_recall",
+  "day": 3,
+  "order": 8,
+  "after": [
+    "d3_overheard"
+  ],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "overheard"
+  },
+  "done_when": {
+    "kind": "recalled"
+  },
+  "points_at": [
+    "node:Bubble_*",
+    "tag:talk",
+    "anyone"
+  ],
+  "say": {
+    "default": "You can check anything someone tells you against what you already know. Try it with something from your first day."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "until_day": 4,
+  "crib_page": {
+    "title": "Recall",
+    "text": "You can check any line said to you against what is on file.\nYou see what you knew before, and who told you.\nIf two accounts do not agree, ask about it.",
+    "steps": [
+      "In a talk, click one of their speech bubbles."
+    ]
+  },
+  "task": "Check what someone said against your notes",
+  "how": "Click someone in the hall and choose Talk. Ask them something. Then click one of their speech bubbles."
+}

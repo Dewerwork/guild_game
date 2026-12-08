@@ -1,0 +1,68 @@
+{
+  "id": "d2_money",
+  "day": 2,
+  "order": 5,
+  "after": [
+    "d2_haggle"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "cash_box"
+  },
+  "points_at": [
+    "cash_box"
+  ],
+  "say": {
+    "default": "The cash box under the desk holds the guild's money. The coin pouch holds yours. Keep the two separate."
+  },
+  "nudge": {
+    "default": "Look under the desk and open the cash box. You need to know what you have to spend."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "Money",
+    "text": "The cash box is the desk's budget. Fees come in and costs go out.\nThe coin pouch is your own money. Your commission goes in it.\nKeep the two separate.",
+    "steps": [
+      "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "Click the cash box to the right of the books."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Look under the desk",
+      "how": "Press Esc until you are at the hall, then press the Down arrow twice.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:shelf",
+        "fresh": true
+      },
+      "points_at": [
+        "drawer"
+      ]
+    },
+    {
+      "task": "Open the cash box",
+      "how": "Click the cash box to the right of the books.",
+      "done_when": {
+        "kind": "seen",
+        "arg": "cash_box"
+      },
+      "points_at": [
+        "cash_box"
+      ],
+      "say": "The cash box is beside the books."
+    }
+  ]
+}

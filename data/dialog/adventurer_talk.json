@@ -1,0 +1,45 @@
+{
+  "start": "opening",
+  "hub": "hub",
+  "on_out_of_patience": "excuse",
+  "player": "clerk",
+  "nodes": {
+    "opening": {
+      "say": [{"speaker": "adventurer", "bank": "opening"}],
+      "next": "hub"
+    },
+    "not_today": {
+      "say": [{"speaker": "adventurer", "bank": "not_today"}],
+      "next": "end:done"
+    },
+    "hub": {
+      "topics": true,
+      "choices": [
+        {"id": "see_to_kit", "heading": "Business", "text": "That {kit_item} could do with seeing to.", "once": true, "requires": [{"has_kit_to_fix": true}], "effects": [{"see_to_kit": true}], "next": "kit"},
+        {"id": "carry_pay", "heading": "Business", "text": "Shall the guild carry your pay home for you? Our courier goes this week.", "once": true, "requires": [{"can_carry_pay": true}], "effects": [{"carry_pay": true}], "next": "carried"},
+        {"id": "goodbye", "text": "That's all, thanks.", "next": "goodbye"}
+      ]
+    },
+    "kit": {
+      "say": [{"speaker": "adventurer", "one_of": [
+        {"when": [{"kit_fixed": true}], "text": "@kit_accept"},
+        {"text": "@kit_refuse"}
+      ]}]
+    },
+    "carried": {
+      "say": [{"speaker": "adventurer", "text": [
+        "Would you? That's one less worry. Thank you.",
+        "Safer than me walking it. Thank you.",
+        "They'll have it before the week's out, then. Thank you."
+      ]}]
+    },
+    "goodbye": {
+      "say": [{"speaker": "adventurer", "bank": "goodbye"}],
+      "next": "end:goodbye"
+    },
+    "excuse": {
+      "say": [{"speaker": "adventurer", "bank": "excuse"}],
+      "next": "end:done"
+    }
+  }
+}

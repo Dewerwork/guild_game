@@ -1,0 +1,9 @@
+{
+  "desks": [
+    {"id": "fenn_odo", "name": "Fenn Odo", "placeholder": false},
+    {"id": "desk_two", "name": "Maud Kester", "placeholder": true},
+    {"id": "desk_three", "name": "Bren Hollis", "placeholder": true}
+  ],
+  "first_names": ["Aldo", "Brisa", "Corran", "Della", "Esk", "Fenna", "Garret", "Hesk", "Idris", "Jessa", "Kell", "Lune", "Marro", "Nell", "Orrin", "Quill", "Rhosa", "Sabb", "Tolly"],
+  "family_names": ["Ashgrove", "Barrow", "Coll", "Dunning", "Elder", "Farrow", "Gale", "Harrow", "Ives", "Kettering", "Mabry", "Nettle", "Orme", "Rook", "Stave", "Thorn", "Vance", "Wick"]
+}

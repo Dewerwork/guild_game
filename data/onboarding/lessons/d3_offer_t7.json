@@ -1,0 +1,61 @@
+{
+  "id": "d3_offer_t7",
+  "day": 3,
+  "order": 2,
+  "after": [
+    "d3_refuse"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "all_of",
+    "arg": [
+      {
+        "kind": "on_board",
+        "arg": "ob_t07"
+      },
+      {
+        "kind": "refused_request",
+        "arg": "eager_asker"
+      }
+    ]
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "action",
+        "arg": "offer",
+        "quest": "ob_t07"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t07"
+      }
+    ]
+  },
+  "points_at": [
+    "tag:dispatch_slip",
+    "dispatch_form",
+    "slip:ob_t07"
+  ],
+  "say": {
+    "default": "There is a smaller job on the board that better suits {name}'s rank. Offer it to them."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "eager_asker",
+  "stamps": 1,
+  "task": "Offer {name} a smaller job",
+  "how": "Click the slip on the board and choose Dispatch. Click the square beside {name} on the roster, then press the guild seal in its box."
+}

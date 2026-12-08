@@ -1,0 +1,28 @@
+{
+  "id": "ned_larch",
+  "name": "Ned Larch",
+  "people": "Human",
+  "age": 54,
+  "work": "master drover",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 55,
+    "ambition": 55,
+    "discipline": 50,
+    "empathy": 45,
+    "sociability": 65
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "master of the drovers' guild"
+  },
+  "about": "Master of the drovers' guild, whose herds cannot cross the high pass.",
+  "gender": "man",
+  "draft": true
+}

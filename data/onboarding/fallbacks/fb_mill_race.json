@@ -1,0 +1,6 @@
+{
+  "id": "fb_mill_race",
+  "kind": "counter",
+  "brings": "client",
+  "quest": "ob_fb_q04"
+}

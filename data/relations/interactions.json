@@ -1,0 +1,15 @@
+{
+  "about": "What passes between two people at a table, once a day per pair. Which is likely is decided in sim/hall_life.gd; here is each one's weight among those that could happen, and what it does to how they feel. a is the one who acts (the teaser, the comforter, the mentor), b the other. All of it is capped at hall.daily_cap a value a day.",
+  "interactions": {
+    "banter": {"about": "Both sociable, neither cool on the other", "weight": 3, "effects": {"a": {"liking": 2}, "b": {"liking": 2}}},
+    "shop_talk": {"about": "Same class, a skill both rate, or work both look for", "weight": 2, "effects": {"a": {"respect": 2, "liking": 1}, "b": {"respect": 2, "liking": 1}}},
+    "teasing": {"about": "A sociable teaser short on empathy; the teased takes it well if sociable enough", "weight": 2, "takes_it_well_at": 60, "effects": {"a": {"liking": 1}, "b": {"liking": -2}, "b_takes_it_well": {"liking": 1}}},
+    "argument": {"about": "Liking under 0 either way, or a grievance between them; likelier with low discipline", "weight": 2, "undisciplined_weight": 4, "effects": {"a": {"liking": -4, "trust": -1}, "b": {"liking": -4, "trust": -1}}},
+    "comfort": {"about": "One in low spirits or grieving, the other kind enough and fond enough", "weight": 3, "effects": {"a": {}, "b": {"liking": 6, "trust": 4, "morale": 2}}},
+    "mentoring": {"about": "A mentor pair", "weight": 3, "effects": {"a": {}, "b": {"respect": 2, "liking": 2}}},
+    "rivalry": {"about": "Rivals; now and then it becomes an argument", "weight": 3, "effects": {"a": {"respect": 1}, "b": {"respect": 1}}},
+    "courting": {"about": "A courting pair or a couple", "weight": 5, "effects": {"a": {"attraction": 3, "liking": 3}, "b": {"attraction": 3, "liking": 3}}},
+    "quiet": {"about": "Nothing much: they sat together", "weight": 1, "effects": {"a": {}, "b": {}}},
+    "gossip": {"about": "a passed b a juicy rumour (Gossip). Never drawn: it takes the drawn exchange's place. The lift for sharing is gossip.share_morale and gossip.share_liking, so it moves nothing here", "weight": 0, "effects": {"a": {}, "b": {}}}
+  }
+}

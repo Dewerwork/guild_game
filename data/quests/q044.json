@@ -1,0 +1,23 @@
+{
+  "id": "q044",
+  "title": "The Wyrmling's Lair",
+  "client": "mistress_kestrel",
+  "client_text": "A young dragon has nested in the Kestrel mine. It is not much bigger than a horse yet, and we would like it gone before it grows. The miners left in a hurry and did not say what they rigged on the way out.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["heavy_combat", "flying"],
+  "hidden_hazards": ["traps"],
+  "party_size": 4,
+  "distance_days": 3,
+  "road": "old_mine_track",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 850,
+  "deadline_days": null,
+  "rumours": {"traps": "The old foreman bragged he'd left a surprise for anyone going after the silver seam."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

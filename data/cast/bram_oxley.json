@@ -1,0 +1,443 @@
+{
+  "id": "bram_oxley",
+  "name": "Bram Oxley",
+  "people": "Half-orc",
+  "age": 22,
+  "gender": "man",
+  "drawn_to": ["women"],
+  "trust_in": {"hob_garrity": 5},
+  "respect_for": {"maren_voss": 10},
+  "class_claimed": "Barbarian",
+  "class_best": "Druid",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 65,
+  "morale": 60,
+  "years_adventuring": 0,
+  "last_words": ["Is somebody seeing to the animals? Somebody ought to."],
+  "arrives_day": 11,
+  "about": {
+    "tagline": "A shepherd everyone has always called a brute, who signs up as one because nobody ever told him he could be anything else.",
+    "description": "Head and shoulders above anyone in the hall, with a broken nose, tusks he tries to hide when he smiles, and a sheepskin coat that smells of the hills. He ducks under doorways and sits on the floor rather than break a chair. Birds land near him. He pretends not to notice.",
+    "history": "Raised by his mother, a weaver in Brindle, and taken on at fifteen by old Tobiah Marle as a shepherd's boy on the Brindle tops. He kept the flock for seven years and turned wolves from the fold without striking them. When Tobiah died the flock was sold, and Bram walked to Thornwick with nothing to keep.",
+    "motivation": "He needs somewhere to belong and a wage to live on. Somewhere under that is the hope of a flock of his own.",
+    "personality": "Gentle, slow to speak, and very honest. He apologises for his size, thinks before he answers, and would rather carry something than talk about it."
+  },
+  "temperament": {"courage": 50, "honesty": 90, "ambition": 20, "discipline": 60, "empathy": 95, "sociability": 40},
+  "skills": {"beasts": 2, "wilderness": 2, "heavy_combat": 1},
+  "talents": ["beast_speaker", "broad_back"],
+  "attributes": {
+    "strength": {"score": 17, "growth": 60},
+    "dexterity": {"score": 10, "growth": 35},
+    "constitution": {"score": 16, "growth": 55},
+    "intelligence": {"score": 9, "growth": 30},
+    "wisdom": {"score": 14, "growth": 55},
+    "charisma": {"score": 9, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 3, "locks_and_devices": 0, "survival": 3, "medicine": 2,
+    "perception": 2, "persuasion": 0, "stealth": 1, "lore": 1, "deception": 0
+  },
+  "milestones": {
+    "D": "Beasts rises to 3. When someone asks what he is, he starts to say Druid.",
+    "C": "Wilderness rises to 3. Gains the talent Calm the Herd: once on each leg of a quest (out, the job, home), a fight with beasts becomes a stand-off, and nobody is hurt by it."
+  },
+  "milestone_effects": {"D": {"skills": {"beasts": 3}}, "C": {"skills": {"wilderness": 3}, "talents": ["calm_the_herd"]}},
+  "inventory": [
+    {"item": "Shepherd's crook", "type": "Weapon, plain", "effect": "None. He fights with it, gently.", "value": 3},
+    {"item": "Borrowed great axe", "type": "Weapon, heavy", "effect": "Takes 3 off his fit. The guild armoury lent it because he looks like an axe man. He hates it.", "value": 20, "fit": -3, "fix": {"called": "borrowed axe", "how": "back at the armoury", "cost": 0, "willing": {}, "accept": ["Oh, thank goodness. I never knew what to do with it."], "refuse": ["I'd better keep it. They lent it to me."]}},
+    {"item": "Sheepskin coat", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"},
+    {"item": "Bag of salt and herbs", "type": "Supplies", "effect": "None. He uses it to settle frightened animals.", "value": 4},
+    {"item": "Carved wooden ewe", "type": "Keepsake", "effect": "Carved from the gatepost of Tobiah's fold", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 6}
+  ],
+  "greetings": [
+    "Morning. I'll stand, if that's all right. The chairs here are small.",
+    "Morning, clerk. Anything need lifting?",
+    "Hello. There's a sparrow nesting over the door. I've told it it's fine."
+  ],
+  "goodbyes": [
+    "I'll be in the yard, if you need me.",
+    "Thank you. I'll go and see to the horses.",
+    "Right. Mind the sparrow on your way out."
+  ],
+  "facts": [
+    {"id": "bram.wolf_winter", "kind": "formative", "privacy": "open", "feeling": 40, "people": [], "places": ["Brindle"], "brief": "turned a wolf from the fold one winter by talking to it", "tell": ["A wolf came at the fold one winter. I stood in front of it and talked to it until it went home. I don't know what I said."]},
+    {"id": "bram.broken_ewe", "kind": "formative", "privacy": "open", "feeling": 30, "people": [], "places": ["Brindle"], "brief": "carried a ewe with a broken leg four miles down the Brindle in the snow", "tell": ["I carried a ewe with a broken leg four miles down the Brindle in the snow. She lived. So did I."]},
+    {"id": "bram.hennet_boy", "kind": "formative", "privacy": "open", "feeling": 30, "people": [], "places": ["Brindle"], "brief": "found the lost Hennet boy on the tops, and says the crows showed him where", "tell": ["I found the Hennet boy when he was lost on the tops. The crows showed me where. People don't believe that bit."]},
+    {"id": "bram.mother", "kind": "loss", "privacy": "guarded", "feeling": -50, "people": ["Agnes Oxley"], "places": ["Brindle"], "brief": "lost his mother Agnes, a weaver, when he was fourteen", "tell": ["My mother wove for the Brindle market. She taught me to be careful with my hands. She's been gone eight years."]},
+    {"id": "bram.tobiah", "kind": "loss", "privacy": "guarded", "feeling": -60, "people": ["Tobiah Marle"], "places": ["Brindle"], "brief": "kept the flock seven years for old Tobiah Marle, who died this spring; the flock was sold", "tell": ["Tobiah Marle took me on when I was fifteen. He died this spring, and they sold the flock at market. I had nothing left to keep, so I came here."]},
+    {"id": "bram.brute", "kind": "formative", "privacy": "guarded", "feeling": -40, "people": [], "places": ["Brindle"], "brief": "was called a brute all through his childhood, and never once hit back", "tell": ["In Brindle they called me a brute. The other lads would hit me to see if I'd hit back. I never did. That made them try harder."]},
+    {"id": "bram.bess", "kind": "family", "privacy": "guarded", "people": [], "places": [], "brief": "misses Bess, Tobiah's sheepdog, who lives with the Marle grandchildren now", "tell": ["There's a dog. Bess. She was Tobiah's. She's with his grandchildren now, which is right. I miss her more than I say."]},
+    {"id": "bram.chairs", "kind": "habit", "privacy": "open", "people": [], "places": ["Brindle"], "brief": "sits on the floor so as not to break the chairs", "tell": ["I sit on the floor in here. I broke a chair at the Brindle inn once, and they never let me forget it."]},
+    {"id": "bram.the_axe", "kind": "habit", "privacy": "guarded", "people": [], "places": [], "brief": "hates the great axe the armoury lent him, and what it is for", "tell": ["That axe the armoury lent me. I hate it. I don't like what it's for."]},
+    {"id": "bram.own_flock", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "wants a flock of his own one day", "tell": ["One day I'd like a flock of my own. Twenty ewes, a dog, the tops. That's all I want."]}
+  ],
+  "lines": [
+    {"id": "bram.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["Nobody got hurt on \"{quest}\". That's the best kind of job.", "\"{quest}\" went well. I've been glad of it since."]},
+    {"id": "bram.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["I've been thinking about \"{quest}\". I didn't like what we had to do.", "\"{quest}\". I keep going back over it. I should have done more."]},
+    {"id": "bram.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" got done. I'm still turning it over.", "We came back from \"{quest}\". That's something."]},
+    {"id": "bram.opener.quest.fight", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}, {"tag": "heavy_combat"}], "text": ["That fight on \"{quest}\". I keep seeing it when I shut my eyes."], "aside": "(He looks at the floor.)"},
+    {"id": "bram.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt out there. I should have been quicker to stand in front."]},
+    {"id": "bram.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I keep thinking about {person}. I'd have carried them home, if I could."]},
+    {"id": "bram.opener.filed.good", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": 20}], "text": ["What you put on my file. Nobody's ever called me anything but a brute before."]},
+    {"id": "bram.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["Barbarian again, then. All right. If that's what you want."]},
+    {"id": "bram.quest.dread.sore", "kind": "answer", "topic": "quest", "approach": ["warm", "businesslike"], "when": [{"tag": "heavy_combat"}, {"valence_at_most": -20}], "text": ["I did what was needed. I'd sooner not do it again, if there's other work."], "aside": "(He turns his crook over in his hands.)"},
+    {"id": "bram.quest.dread.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"tag": "heavy_combat"}, {"valence_at_most": -20}], "text": ["You want me to say it was fine. It wasn't. I don't like hurting things, and that was all it was."]},
+    {"id": "bram.quest.beasts", "kind": "answer", "topic": "quest", "when": [{"tag": "beasts"}, {"valence_at_least": 0}], "text": ["The beasts out there weren't angry. Only frightened. I told them so, and most of them listened."]},
+    {"id": "bram.quest.hills", "kind": "answer", "topic": "quest", "when": [{"tag": "wilderness"}, {"valence_at_least": 20}], "text": ["Good to be up high again. The air's different up there."]},
+    {"id": "bram.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Nobody had to get hurt. That's the best kind.", "It went well. I'd go again."]},
+    {"id": "bram.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["I should have done more.", "I'd rather not talk about it much. It went badly."]},
+    {"id": "bram.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["It got done. I'm not sure how I feel about it."]},
+    {"id": "bram.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was a while back. I remember the weather more than the work.", "Seems a long time ago now. I mostly remember my feet hurting.", "I'd have to think. It's gone soft round the edges, like most things do."]},
+    {"id": "bram.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["It was harder than the slip said. I don't know whose fault that is. Maybe nobody's."]},
+    {"id": "bram.incident.shielded", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "shielded"}], "text": ["I stood in front of {person}. That's what I'm for, I suppose. Better that than the axe."]},
+    {"id": "bram.incident.hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["It's nothing. I heal quick. Always have."]},
+    {"id": "bram.incident.saw_hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt. I felt it like it was me."]},
+    {"id": "bram.person.tamsin", "kind": "answer", "topic": "person", "when": [{"person": "tamsin_ferrow"}, {"feeling_at_least": 2}], "text": ["Tamsin? She carries more than she lets on. I like her."]},
+    {"id": "bram.person.hob", "kind": "answer", "topic": "person", "when": [{"person": "hob_garrity"}, {"feeling_at_least": 2}], "text": ["Hob knows the Brindle. He asks after the sheep. Nobody else does."]},
+    {"id": "bram.person.maren", "kind": "answer", "topic": "person", "when": [{"person": "maren_voss"}, {"feeling_at_least": 1}], "text": ["Maren told me I'm no Barbarian. I think she might be right."]},
+    {"id": "bram.person.hal", "kind": "answer", "topic": "person", "when": [{"person": "hal_dray"}, {"feeling_at_most": 0}], "text": ["Hal's quick. He wants me quicker. I'm not made that way."]},
+    {"id": "bram.person.isaura", "kind": "answer", "topic": "person", "when": [{"person": "isaura_vell"}, {"feeling_at_most": 1}], "text": ["Isaura tells me what a Druid is. I don't always follow, but I listen."]},
+    {"id": "bram.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person}'s good company. Quiet, when it counts."]},
+    {"id": "bram.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person} and me don't fit, quite. That's all right."]},
+    {"id": "bram.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Hill work, or anything with animals. I'd be good at that."]},
+    {"id": "bram.work.dread", "kind": "answer", "topic": "work.dread", "text": ["I'll say it plain. Not the big fights. I'll go if you send me, but don't, if there's anyone else."]},
+    {"id": "bram.decline", "kind": "decline", "topic": "yourself", "text": ["That's... I'd rather not, if it's all the same. Another day."]},
+    {"id": "bram.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["Please don't push me on that, clerk."]},
+    {"id": "bram.excuse", "kind": "excuse", "text": ["I'll go and see to the horses, if that's all right.", "I'll be in the yard. Thank you for talking."]},
+    {"id": "bram.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'll go and sit with the cat a while."]},
+    {"id": "bram.not_today", "kind": "not_today", "text": ["I've said all I've got in me today. Tomorrow, maybe."]},
+    {"id": "bram.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(He looks at his hands.)"]},
+    {"id": "bram.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(He shifts his weight; the floorboards creak.)"]},
+    {"id": "bram.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["They've marked {person} dead. I keep looking at the door anyway."]},
+    {"id": "bram.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} and me have been through some things. Not all of them good. I'd go again, though."]},
+    {"id": "bram.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person} and me get on. We can sit a long while without talking, and neither of us minds.", "{person}'s a friend. We don't say much. We don't need to."]},
+    {"id": "bram.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person}'s the one I'd want beside me if it went bad. Not for the fighting. For after."]},
+    {"id": "bram.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["People say {person} and me are rivals. I don't know what we'd be racing for. {person} seems to, though."]},
+    {"id": "bram.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["I've not forgotten what {person} did. I'll not do anything about it. I just carry it, like everything else."]},
+    {"id": "bram.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has something against me. I can tell by the way they stand. Horses do the same. I've not asked why."]},
+    {"id": "bram.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and me are past mending, they say. I've never been past mending with anything before. I don't like how it sits."]},
+    {"id": "bram.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm showing {person} how to be quiet round animals. It's mostly standing still. {person}'s getting better at it."]},
+    {"id": "bram.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person}'s teaching me. I'm slow at it, but once a thing's in, it stays in."]},
+    {"id": "bram.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and me have been walking out. Up the river path, mostly. I walk on the water side."]},
+    {"id": "bram.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and me are together. I didn't think anyone would be. I've nearly stopped waiting for {person} to change their mind."]},
+    {"id": "bram.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["{person} and me are married. I keep looking at my hand with the ring on. It's a big hand. The ring looks surprised."]},
+    {"id": "bram.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person} and me are friends. Just that. I'd tell you if it was more. I think I would."], "aside": "(He finds something to look at on the ceiling.)"},
+    {"id": "bram.relation.hob", "kind": "answer", "topic": "person.relation", "when": [{"person": "hob_garrity"}, {"kind": ["friends", "close_friends"]}], "text": ["Hob and me talk sheep. He knows which side of the Brindle the snow lies longest. You don't learn that from a book."]},
+    {"id": "bram.relation.hob.pupil", "kind": "answer", "topic": "person.relation", "when": [{"person": "hob_garrity"}, {"kind": "mentor"}, {"pupil_of": true}], "text": ["Hob's teaching me to read the sky the way he does. I read it for sheep. He reads it for people. It's the same sky."]},
+    {"id": "bram.relation.tamsin", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"kind": ["friends", "close_friends"]}], "text": ["Tamsin and me both go for the heavy end at once, and then we stand there holding the same crate. We've stopped arguing about it."]},
+    {"id": "bram.relation.tamsin.courting", "kind": "answer", "topic": "person.relation", "when": [{"person": "tamsin_ferrow"}, {"romance": "courting"}], "text": ["Tamsin and me have been walking out. We went to market and carried each other's baskets home. Hers was heavier. She'd argue that."]},
+    {"id": "bram.relation.nessa", "kind": "answer", "topic": "person.relation", "when": [{"person": "nessa_pryce"}, {"kind": ["friends", "close_friends"]}], "text": ["Nessa doesn't like being looked at. I don't either. So we don't, and we sit, and it's restful."]},
+    {"id": "bram.relation.nessa.guarded", "kind": "answer", "topic": "person.relation", "when": [{"person": "nessa_pryce"}, {"romance_guarded": true}], "text": ["Nessa? People step round her. They used to step round me. I don't step round her, that's all. She's noticed. She pretends she hasn't."]},
+    {"id": "bram.relation.maren", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": ["friends", "close_friends"]}], "text": ["Maren looked at me once and said, you're no axe man. First person who ever did. I'd follow her a long way for that."]},
+    {"id": "bram.relation.maren.pupil", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": "mentor"}, {"pupil_of": true}], "text": ["Maren's showing me where to stand so nothing gets past me to the others. Not how to hit. Where to stand. I can do that."]},
+    {"id": "bram.work.with.1", "kind": "answer", "topic": "work.with", "text": ["With {person}, if you can. I don't have to explain myself to {person}. That saves a lot of standing about."]},
+    {"id": "bram.work.with.2", "kind": "answer", "topic": "work.with", "text": ["{person}. I'd carry the pack, {person} would do the talking, and nobody'd have to get hurt. That's the best kind of party."]},
+    {"id": "bram.work.with.tamsin", "kind": "answer", "topic": "work.with", "when": [{"person": "tamsin_ferrow"}], "text": ["Tamsin, please. Between us we can carry the whole job home and still have a hand free for the gate."]},
+    {"id": "bram.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I go quiet round {person}, and out there it's the wrong kind of quiet."]},
+    {"id": "bram.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["I'd sooner not go with {person}. {person} wants me to be what the file says. I'm no good at that, and worse when I'm pushed."]},
+    {"id": "bram.work.not_with.pressed", "kind": "answer", "topic": "work.not_with", "approach": ["pressing"], "text": ["You keep asking. All right. Anyone but {person}. I don't say that about people. I'm saying it."]},
+    {"id": "bram.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not with {person} in the party. I'll not say why at the desk. I'll go next time."]},
+    {"id": "bram.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["If {person}'s going, I'm not. I'm sorry. I thought about it the whole way to the counter, and it came out the same."]},
+    {"id": "bram.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Not without {person}. We said we'd go together or not at all, and I don't say things I don't mean."]},
+    {"id": "bram.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet. I keep turning round to say something to {person}. I can't do that out there with people depending on me."]},
+    {"id": "bram.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not this one. I'd be looking for {person} the whole road out, and you can't look two ways at once."]},
+    {"id": "bram.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["All right. I'll go and sit by {person}. I'll not say much. I don't need to. Sitting's most of it."]},
+    {"id": "bram.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["I can't. Not yet. I know you mean well by it. I'll carry it a while longer, and then we'll see."]},
+    {"id": "bram.mediate.failed.pressed", "kind": "answer", "topic": "mediate", "approach": ["pressing"], "when": [{"worked": false}], "text": ["Please don't. I've said no as gently as I know how, and I don't know another way to say it."]},
+    {"id": "bram.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["With {person}, by day {until}. I'll not count the days. Well. I might."]},
+    {"id": "bram.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Thank you. I'll not have to go careful round {person} for a while, then. That's a rest in itself."]},
+    {"id": "bram.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and me together. Thank you. We're better that way. Even the ones who don't say much say so."]},
+    {"id": "bram.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. All right. I'll tell the horses. They've got used to me."]},
+    {"id": "bram.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work till day {until}. Thank you. I didn't know a clerk could promise that. I'll remember you did."]},
+    {"id": "bram.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest till day {until}. I'll sit in the yard with the horses, then. They don't ask anything of me."]},
+    {"id": "bram.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me. Took me three days to get the words lined up. {person} said yes before I'd finished them."]},
+    {"id": "bram.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}], "text": ["{person} asked me to walk out. Me. I said yes, and then I had to sit down on the floor for a bit."]},
+    {"id": "bram.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and me are a pair now, properly. I'm not sure how it's done. I'm going slow and watching, like with anything new."]},
+    {"id": "bram.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["We're married, {person} and me. I carried {person} over the step. {person} said that's what's done. I'd have done it anyway."]},
+    {"id": "bram.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. I've never ended anything before. I'd rather have carried it. But it wasn't fair on {person}."]},
+    {"id": "bram.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person}'s gone from me. I don't blame {person}. I'm a lot to be beside. I've always known that."], "aside": "(He is very still.)"},
+    {"id": "bram.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["I saw {person} laughing with someone else. I don't know what to do with that. I've put it down and it keeps getting back up."]},
+    {"id": "bram.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I'm leaving the board, clerk. Married now, and a bit of ground with a fold on it. I'll come back when the lambs are up, and bring you one to look at."]},
+    {"id": "bram.opener.retired.spouse", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "spouse"}], "text": ["{person}'s gone home to keep house. It's a good house. I'll be there soon enough myself, evenings, once the work's done."]},
+    {"id": "bram.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You did what you said you'd do. I've not had a lot of that. I'll stand in front of whatever you need me to."]},
+    {"id": "bram.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You promised, and then it didn't happen. I'm not angry. I don't get angry. I just feel it in my shoulders, like a load that's shifted."]},
+    {"id": "bram.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came to say goodbye, that day. You talked me out of it. I stood in the yard after and the horses were pleased. So was I."]}
+  ],
+  "exchanges": [
+    {"id": "bram_hob.quiet.sparrow", "interaction": "quiet", "people": ["bram_oxley", "hob_garrity"], "when": [], "lines": [{"by": "a", "aside": "(A sparrow lands on the table between them. Neither of them moves.)"}, {"by": "b", "text": ["Yours?"]}, {"by": "a", "text": ["They're nobody's."]}, {"by": "b", "text": ["Hm."], "aside": "({b} pushes a crumb across to it with one finger.)"}]},
+    {"id": "bram_nessa.quiet.floor", "interaction": "quiet", "people": ["bram_oxley", "nessa_pryce"], "when": [], "lines": [{"by": "a", "aside": "({a} sits down on the floor near the back table, a little way off, the way you sit near a horse you don't know yet.)"}, {"by": "b", "text": ["I can see you doing it, you know."]}, {"by": "a", "text": ["Doing what?"]}, {"by": "b", "text": ["Nothing. Pass the bread."]}]},
+    {"id": "bram_nessa.comfort.cat", "interaction": "comfort", "people": ["bram_oxley", "nessa_pryce"], "when": [], "lines": [{"by": "a", "text": ["The hall cat's been asleep on your cloak since first light."]}, {"by": "b", "text": ["Cats don't mind the eyes. Nothing else can say that."]}, {"by": "a", "text": ["I don't mind them."], "aside": "({b} does not answer. She does not move her cloak, either.)"}]},
+    {"id": "bram_nessa.banter.door", "interaction": "banter", "people": ["bram_oxley", "nessa_pryce"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["Those two by the door have been looking over since we sat down."]}, {"by": "b", "text": ["At me. They always are."]}, {"by": "a", "text": ["At me, I think. I'm bigger."]}, {"by": "b", "text": ["Shall we give them something? Stand up. Slowly."], "aside": "({a} stands up, slowly. The two by the door find their drinks very interesting.)"}]},
+    {"id": "bram_tamsin.banter.crate", "interaction": "banter", "people": ["bram_oxley", "tamsin_ferrow"], "when": [], "lines": [{"by": "a", "text": ["I've got it."]}, {"by": "b", "text": ["I've got it."]}, {"by": "a", "aside": "(They stand there holding the same crate. Neither lets go.)"}, {"by": "b", "text": ["Halfway each, then. Like last time."]}]},
+    {"id": "bram_tamsin.quiet.bench_end", "interaction": "quiet", "people": ["bram_oxley", "tamsin_ferrow"], "when": [], "lines": [{"by": "a", "aside": "({a} and {b} sit at the far end of the bench, out of everyone's way, which is where they both like it.)"}, {"by": "b", "text": ["You've got flour on you. That's mine, sorry."]}, {"by": "a", "text": ["I've got sheep on me. That's mine."]}]},
+    {"id": "bram_tamsin.comfort.door", "interaction": "comfort", "people": ["bram_oxley", "tamsin_ferrow"], "when": [], "lines": [{"by": "a", "text": ["You weren't slow at the door."]}, {"by": "b", "text": ["I was. I'm always slow at the door."]}, {"by": "a", "text": ["I was behind you. I'd have seen. You weren't."], "aside": "({b} nods, and does not believe him, and feels better anyway.)"}]},
+    {"id": "bram_edda.quiet.strap", "interaction": "quiet", "people": ["bram_oxley", "edda_quill"], "when": [], "lines": [{"by": "a", "aside": "({a} sits on the floor by {b}'s chair, mending a strap. {b} reads. A page turns every so often.)"}, {"by": "b", "text": ["You're very quiet."]}, {"by": "a", "text": ["You're reading."]}, {"by": "b", "text": ["So I am."], "aside": "(She goes back to it. He goes back to the strap.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Well. Thank you for asking.", "Fine. The horses in the yard like me."],
+    "keeping_low": ["I'm all right. Just quiet.", "I miss the hills, some days."],
+    "hurt": ["It's nothing. I heal quick. Always have."],
+    "ask_work": ["Is there anything with animals in it? I'd be good at that."],
+    "refused": ["All right. Thank you for saying."],
+    "success": ["Nobody had to get hurt. That's the best kind."],
+    "failure": ["I should have done more. I didn't want to hurt it."],
+    "ask_with": ["If there's a job going, could I go with {person}? We don't get in each other's way.", "Could you put me with {person} next time? I'm steadier when {person}'s there. I don't know why. I just am.", "I'd like to go out with {person}, if it's all the same. I'll carry the extra, so it's no bother to anyone."],
+    "ask_not_with": ["Could you not send me with {person}? I'll go anywhere else. I'd just rather not.", "Not with {person}, if you can help it. I go quiet round {person}, and out there quiet's the wrong kind of quiet.", "I'd sooner not go with {person}. I know that's not like me. I've thought about it the whole way to the counter."],
+    "promised": ["All right. I'll hold on to that. I'm good at holding on to things.", "Thank you. You didn't have to say it. People don't, mostly.", "That's kind. I'll not ask again about it. You've said, and that's enough for me."],
+    "farewell_loyalty": ["I'm leaving, clerk. I've stood where I was put a long while. I'd like to go and stand somewhere I chose.", "I came to say I'm going. There's a farm past Brindle wants a hand with the lambing. They'll not care what I'm filed as.", "I'm off, clerk. I thought this might be the place for me. It wasn't. That's nobody's fault, and I'd rather go before I start minding."],
+    "farewell_grief": ["I can't stay, clerk. Every time the door goes I think it's {person}. It isn't, and it won't be. I need to be somewhere without a door.", "I'm going back up to the tops for a while. I keep seeing {person}. I'd have carried them home if I could. I keep saying that. It doesn't help.", "{person}'s gone and I can't lift it. I've lifted everything else anyone ever gave me. I'll go where there's nobody left to drop."],
+    "farewell_follows": ["I'm going after {person}. I don't know where to yet. Sheep find each other on the tops without being told. I'll manage.", "{person}'s gone, so I'm going too. I'd sooner carry a pack behind {person} than sit in a warm hall without. Sorry, clerk."],
+    "farewell_retired": ["I came to say thank you, clerk. I'm married now, and there's a bit of ground with a fold on it. Twenty ewes, come spring. You can come and see them."],
+    "farewell_stay": ["All right. I'll stay. I'd got as far as the yard, and the horses looked at me like I'd forgotten something. I expect I had."],
+    "farewell_go": ["Thank you for trying. You said it kindly. But it takes me a long while to make my mind up, and I'd best go while it's made."],
+    "farewell_parting": ["Feed the cat from your own plate now and again. She likes that better than scraps."]
+  },
+  "sign_up": {
+    "patience": 10,
+    "pitch": [
+      "Bram Oxley, from the Brindle hills. I'd like to sign on, please. Barbarian, people always say, so put Barbarian. And rank F. I've not done this kind of work before."
+    ],
+    "experience": [
+      "I kept sheep on the Brindle tops for seven years. Wolves came most winters. I turned them, mostly without hurting them. Animals listen to me, if I'm quiet."
+    ],
+    "motivation": [
+      "The old man I worked for died, and the flock was sold. I've nothing to keep now. The carter said the guild would take a big lad like me."
+    ],
+    "limits": [
+      "I don't like hurting things. I will, if there's no other way. But I'd sooner not."
+    ],
+    "react_class_same": ["Barbarian. Yes. That's what everyone says."],
+    "react_class_other": ["Oh. Nobody's ever written me down as anything else. Thank you."],
+    "react_rank_same": ["F. That's fair."],
+    "react_rank_above": ["E? I'll not argue. I'll try to earn it."],
+    "react_rank_below": ["That's all right."],
+    "explained": ["No, I understand. Thank you for telling me."],
+    "signed": ["Thank you. I'll be in the corner, out of the way."],
+    "leave": ["I'll go. I don't want to be a bother."],
+    "turned_away": ["All right. I'll not trouble you again."]
+  },
+  "reactions": {
+    "filed_other_class": {"trust": 10, "morale": 5},
+    "rating_explained": {"trust": 4},
+    "party_member_badly_hurt": {"loyalty": -6},
+    "refused_no_reason": {"trust": -4},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 3},
+    "paired_with:tamsin_ferrow": {"morale": 2},
+    "dispatched_on_dread": {"morale": -6},
+    "found_dread": {"morale": -6},
+    "party_member_hurt": {"morale": -10}
+  },
+  "dreads": ["heavy_combat"],
+  "seeks": ["beasts", "wilderness"],
+  "avoids": [],
+  "downtime": {"likes": ["hunting"], "avoids": ["gambling"]},
+  "appraisal": {
+    "filed": {"filed": {"away": {"valence": 50, "strength": 60}, "back": {"valence": -30, "strength": 45}}}
+  },
+  "masks_morale": false,
+  "latent_spark": {"source": "nature"},
+  "never_refuses": false,
+  "chemistry": {
+    "tamsin_ferrow": 6, "hob_garrity": 6, "edda_quill": 4, "maren_voss": 3, "nessa_pryce": 3, "corvin_ashby": 2,
+    "dunmore_pike": 2, "linna_kesh": 1, "ivo_kesh": 0, "isaura_vell": -1, "hal_dray": -2
+  },
+  "relationships": {
+    "tamsin_ferrow": "Two gentle people who carry heavy things. He likes her at once.",
+    "hob_garrity": "Hob knows the Brindle hills and talks to him about sheep, which nobody else does.",
+    "maren_voss": "Maren is the first to tell him he is no Barbarian."
+  },
+  "preferences": {
+    "seeks": "Anything with animals in it, and work outdoors in the hills.",
+    "avoids": "Fights he cannot walk away from. He will say so if asked.",
+    "dreads": "Quests with the heavy combat tag. He loses 6 morale when given one."
+  },
+  "dream": "He wants to be filed as what he is, and one day to keep a flock of his own again.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 11 he says he is a Barbarian, rank F. Your class decision is the scene."
+    },
+    {
+      "id": "the_axe",
+      "title": "The axe",
+      "text": "After his first heavy combat quest he comes back very quiet. If he is filed as a Barbarian, he asks whether the guild has other work.",
+      "when": {
+        "debrief_tag": "heavy_combat",
+        "filed_as": "Barbarian"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Bram waits at the counter until the hall has emptied. He has cleaned the borrowed axe twice, and he still holds it as if it might bite."
+        },
+        {
+          "speaker": "self",
+          "text": "Clerk. Can I ask you something? Is there other work? Work where nobody has to be hit."
+        },
+        {
+          "speaker": "self",
+          "text": "I did what the file says I'm for. I didn't like it. I don't think I'm very good at it, either."
+        }
+      ],
+      "choices": [
+        {
+          "text": "There is. I'll look out for jobs with animals and open country for you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'd be better at those. I know I would."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "You're a Barbarian on the file, Bram. Heavy work is what you're for.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Yes. That's what everyone says."
+            },
+            {
+              "speaker": "narrator",
+              "text": "He goes back to his corner and sits on the floor, very still."
+            }
+          ],
+          "effects": {
+            "morale": -8,
+            "loyalty": -4
+          }
+        },
+        {
+          "text": "Tell me what you'd rather be doing, and I'll think about your file.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Sheep. Dogs. Finding the way when nobody else can. I don't know what you call that."
+            },
+            {
+              "speaker": "self",
+              "text": "If there's a word for it, I'd like it on my file."
+            }
+          ],
+          "effects": {
+            "loyalty": 5,
+            "morale": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_crows",
+      "title": "The crows",
+      "text": "On a wilderness quest he finds the way by asking the birds. The debrief mentions it, and it is the clearest hint of what he is.",
+      "when": {
+        "debrief_tag": "wilderness",
+        "debrief_completed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The party back from the hills tells the same story twice over, as if they cannot quite believe it."
+        },
+        {
+          "speaker": "narrator",
+          "text": "There was no path, they say. Bram stood on a rock and listened. A crow came down and sat on his arm, and after a while he knew which valley to take."
+        },
+        {
+          "speaker": "self",
+          "text": "They know the country better than any map. You only have to ask them nicely, and wait."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    },
+    {
+      "id": "refiled",
+      "title": "Refiled",
+      "text": "If you file him as a Druid, he gives the borrowed axe back to the armoury and does not ask for another.",
+      "when": {
+        "filed_as": "Druid"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Bram carries the borrowed great axe back to the armoury and lays it on the rack, very gently, as if it were asleep."
+        },
+        {
+          "speaker": "self",
+          "text": "Druid. I asked Edda what it means. It's someone who keeps the wild things, and listens to them."
+        },
+        {
+          "speaker": "self",
+          "text": "I've been one all along, then. I won't be needing another axe. Thank you for writing it down."
+        }
+      ],
+      "effects": {
+        "fix_kit": true,
+        "morale": 8,
+        "loyalty": 5
+      }
+    },
+    {
+      "id": "the_flock",
+      "title": "The flock",
+      "text": "With loyalty of 80 or more he asks the guild to hold back part of his pay toward a flock of his own.",
+      "when": {
+        "loyalty_at_least": 80
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Clerk. I've been thinking. When old Tobiah died, his flock sold for six hundred copper. That's what a flock costs."
+        },
+        {
+          "speaker": "self",
+          "text": "Could the guild keep back part of my pay? A quarter, say. Toward sheep of my own, one day."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Of course. A quarter of every share, put by for your flock.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll name the first ewe after the guild. Or after you, if you'd rather."
+            }
+          ],
+          "effects": {
+            "fund": {
+              "id": "flock_fund",
+              "label": "The flock fund",
+              "target": 600
+            },
+            "sends_home_percent": 25,
+            "morale": 10,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "The guild doesn't keep money for people, Bram. You'll have to save it yourself.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "All right. I'll find a tin to keep it in. Tins are honest."
+            }
+          ],
+          "effects": {
+            "morale": -5
+          }
+        }
+      ]
+    }
+  ]
+}

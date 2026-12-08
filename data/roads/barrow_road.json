@@ -1,0 +1,9 @@
+{
+  "id": "barrow_road",
+  "name": "the barrow road",
+  "danger_rank": "D",
+  "tags": [],
+  "encounters": [{"tag": "undead", "weight": 3}, {"tag": "beasts", "weight": 1}],
+  "raised_by": [],
+  "draft": true
+}

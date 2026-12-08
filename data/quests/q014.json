@@ -1,0 +1,23 @@
+{
+  "id": "q014",
+  "title": "Something in the Mill Cellar",
+  "client": "ruth_callow",
+  "client_text": "The miller says rats, but rats do not rattle chains. He calls it a simple job.",
+  "claimed_rank": "E",
+  "true_rank": "D",
+  "visible_tags": ["beasts"],
+  "hidden_hazards": ["undead"],
+  "party_size": 2,
+  "distance_days": 1,
+  "road": "river_way",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 200,
+  "deadline_days": 10,
+  "rumours": {"undead": "The miller's first wife drowned in the millrace. My mother says she hears her in the cellar."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

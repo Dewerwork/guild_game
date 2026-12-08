@@ -1,0 +1,46 @@
+{
+  "about": "What can follow a party home (quest resolution Q5, RET-3). quest_tags: for each tag the quest had, what can follow, as a hidden hazard of the road home with its own tag, a weight in the draw and the line the party tells at the debrief. road: the line for each tag a road's own encounters can bring, when the road outranks the quest (RD-6). carrying: what a party carrying a retrieved thing or notable loot can meet. threats: entries an overarching threat adds as it advances (RET-5), each with the source whose raise of a road (its raised_by, Q7) brings it onto that road's way home; none yet. Every line is a draft.",
+  "draft": true,
+  "quest_tags": {
+    "beasts": [
+      {"tag": "beasts", "weight": 2, "line": "Something came after us on the way home, drawn by the blood. Scavengers, or the mate of what we killed."}
+    ],
+    "undead": [
+      {"tag": "undead", "weight": 2, "line": "Something followed us out. We saw it on the road behind us the first night."}
+    ],
+    "heavy_combat": [
+      {"tag": "heavy_combat", "weight": 2, "line": "The ones who got away regrouped and lay in wait for us on the road home."}
+    ],
+    "negotiation": [
+      {"tag": "heavy_combat", "weight": 1, "line": "The losing side sent men after us on the way home, and not to talk."},
+      {"tag": "negotiation", "weight": 1, "line": "The losing side sent someone after us to argue the whole thing over again on the road."}
+    ],
+    "arcane": [
+      {"tag": "arcane", "weight": 2, "line": "Something caught up with us on the road home. A ward, or a curse. It's hard to say which."}
+    ],
+    "traps": [
+      {"tag": "traps", "weight": 2, "line": "The way out had been rigged behind us."}
+    ],
+    "wilderness": [
+      {"tag": "wilderness", "weight": 2, "line": "The weather turned on the way home, and the ford had risen."}
+    ],
+    "flying": [
+      {"tag": "flying", "weight": 2, "line": "The nest followed us. We heard the wings the whole way back."}
+    ]
+  },
+  "road": {
+    "beasts": "Something on the road picked up our scent on the way home.",
+    "undead": "The road home goes past places it shouldn't, and something came out of one of them.",
+    "heavy_combat": "There were men on the road home who didn't want us passing.",
+    "negotiation": "We were stopped on the road home and had to talk our way through.",
+    "arcane": "There's something wrong on that road. We walked into it on the way back.",
+    "traps": "Someone had laid snares across the road home.",
+    "wilderness": "The road home was half washed out.",
+    "flying": "Something came down on us out of the sky on the road home."
+  },
+  "carrying": [
+    {"tag": "heavy_combat", "weight": 1, "line": "Bandits on the road home. They'd heard what we were carrying."},
+    {"tag": "negotiation", "weight": 1, "line": "Bandits stopped us on the road home and wanted a toll for what we carried."}
+  ],
+  "threats": []
+}

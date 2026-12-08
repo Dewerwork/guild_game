@@ -1,0 +1,8 @@
+{
+  "id": "fb_unwell",
+  "kind": "hall",
+  "brings": "request",
+  "request": "unwell",
+  "who": "tired_at_home",
+  "condition": "exhaustion"
+}

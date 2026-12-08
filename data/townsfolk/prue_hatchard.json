@@ -1,0 +1,31 @@
+{
+  "id": "prue_hatchard",
+  "name": "Prue Hatchard",
+  "people": "Human",
+  "age": 62,
+  "work": "landlady",
+  "lives_at": "homes",
+  "works_at": "homes",
+  "ties": [
+    {
+      "to": "nan_ostry",
+      "kind": "friend",
+      "words": "who shares her pew and the street's news"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 60,
+    "ambition": 40,
+    "discipline": 70,
+    "empathy": 50,
+    "sociability": 75
+  },
+  "roles": [
+    "landlord"
+  ],
+  "reach": "town",
+  "household": "neighbours",
+  "about": "Lets the clerk a room with board, and takes the week's money every Sunday without fail.",
+  "gender": "woman"
+}

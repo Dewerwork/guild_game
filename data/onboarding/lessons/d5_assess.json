@@ -1,0 +1,90 @@
+{
+  "id": "d5_assess",
+  "day": 5,
+  "order": 3,
+  "after": [
+    "d5_why"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "infirmary_keeper",
+  "trigger": {
+    "kind": "at_home",
+    "arg": "hurt_of_party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "assess",
+    "who": "hurt_of_party_b"
+  },
+  "points_at": [
+    "infirmary_door",
+    "infirmary_keeper"
+  ],
+  "say": {
+    "default": "Send {name} in to me, Clerk. I will examine them and tell you what I find."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "hurt_of_party_b",
+  "stamps": 1,
+  "crib_page": {
+    "title": "The Infirmary",
+    "text": "Sister Thole examines anyone you send her. It costs a candle and a small fee.\nShe finds injuries people would rather hide.\nHave people examined before you send them on a job, not after.",
+    "steps": [
+      "Click {name} in the hall and choose Send to. Click the Infirmary on the chit to ring it, then press the guild seal in its box.",
+      "Press the Right arrow for the hallway, then click the Infirmary door.",
+      "Click {name}'s bed and choose Assess. Then press the guild seal in its box on the paper."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Go to the Infirmary",
+      "how": "Press Esc until you are at the hall. Press the Right arrow for the hallway, then click the Infirmary door.",
+      "points_at": [
+        "infirmary_door"
+      ],
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "seen",
+            "arg": "view:infirmary",
+            "fresh": true
+          },
+          {
+            "kind": "action",
+            "arg": "assess",
+            "who": "hurt_of_party_b",
+            "ever": true
+          }
+        ]
+      }
+    },
+    {
+      "task": "Order {name} looked at",
+      "how": "Click the keeper and choose Her order book. Turn its pages with the corner at the bottom right until you reach Assessment order. Under Have assessed, click {name}. Then pick up the guild seal from the rack and click the Guild seal box under it.",
+      "points_at": [
+        "node:Who_@hurt_of_party_b@",
+        "press:seal:Assess",
+        "node:TurnOn",
+        "tag:order_book",
+        "infirmary_keeper"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "assess",
+        "who": "hurt_of_party_b",
+        "ever": true
+      }
+    }
+  ]
+}

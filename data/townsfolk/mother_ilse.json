@@ -1,0 +1,28 @@
+{
+  "id": "mother_ilse",
+  "name": "Mother Ilse",
+  "people": "Human",
+  "age": 67,
+  "work": "herb-woman",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 55,
+    "ambition": 30,
+    "discipline": 65,
+    "empathy": 70,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "herb-woman of Hollin"
+  },
+  "about": "The herb-woman of Hollin. Knows the hollows better than the charcoal burners do.",
+  "gender": "woman",
+  "draft": true
+}

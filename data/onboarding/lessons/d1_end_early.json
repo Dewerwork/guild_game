@@ -1,0 +1,49 @@
+{
+  "id": "d1_end_early",
+  "day": 1,
+  "order": 16,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "no_work_left"
+      },
+      {
+        "kind": "last_candle"
+      }
+    ]
+  },
+  "done_when": {
+    "kind": "day_ended"
+  },
+  "points_at": [
+    "snuffer"
+  ],
+  "say": {
+    "default": "Nothing left today is worth a candle. Click the snuffer to end the day. Unused candles do not carry over to tomorrow, but ending early costs you nothing."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "urgent": true,
+  "crib_page": {
+    "title": "Ending the day",
+    "text": "When nothing left is worth a stamp, end the day.\nThe snuffer is at the left of the candles.\nUnused candles do not carry over. Do not spend them just to use them up.",
+    "steps": [
+      "Press Esc until you are at the hall, then click the snuffer at the left of the candles."
+    ]
+  },
+  "task": "End the day",
+  "how": "Press Esc until you are at the hall, then click the snuffer at the left of the candles."
+}

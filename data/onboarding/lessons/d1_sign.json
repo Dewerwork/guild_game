@@ -1,0 +1,56 @@
+{
+  "id": "d1_sign",
+  "day": 1,
+  "order": 7,
+  "after": [
+    "d1_dial"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "applicant_waiting"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "sign_up"
+  },
+  "points_at": [
+    "sign_up_form"
+  ],
+  "say": {
+    "default": "If you want them in the guild, sign them on. Sealing the form burns your first candle."
+  },
+  "nudge": {
+    "default": "Sign them on or turn them away. If you leave them at the counter too long, they leave."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Signing on",
+    "text": "Note the class and rank they claim, then stamp the rank you believe.\nThe rank you stamp is only a guess until they pass an exam.\nSeal the form and they join the guild.",
+    "steps": [
+      "Put the file down with Esc. Click a rank stamp on the rack at the bottom right (F is the lowest) to pick it up, then click the Rank box on the sign-up form.",
+      "Press the rank stamp in the Rank box. Then pick up the guild seal from the rack and click the Guild seal box."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Sign them on",
+      "how": "On the sign-up form, click their class to ring it. Click a rank stamp on the rack at the bottom right to pick it up (F is the lowest), then click the Rank box on the form. Then pick up the guild seal from the rack and click the Guild seal box.",
+      "points_at": [
+        "sign_up_form"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "sign_up"
+      }
+    }
+  ]
+}

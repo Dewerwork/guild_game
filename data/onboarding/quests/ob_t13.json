@@ -1,0 +1,25 @@
+{
+  "id": "ob_t13",
+  "title": "Glass on the Quay Overnight",
+  "client": "gideon_halloran",
+  "client_text": "I've six crates of glass on the Lower Quay till the morning tide and I shan't sleep. Someone steady to sit on them. Only sit. Nothing must be dropped.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "heavy_combat"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "arrives_day": 6,
+    "arrives": "client"
+  }
+}

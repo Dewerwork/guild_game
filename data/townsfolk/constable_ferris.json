@@ -1,0 +1,34 @@
+{
+  "id": "constable_ferris",
+  "name": "Constable Ferris",
+  "people": "Human",
+  "age": 44,
+  "work": "constable of the town watch",
+  "lives_at": "homes",
+  "works_at": "garrison",
+  "ties": [
+    {
+      "to": "ivo_kesh",
+      "kind": "rival",
+      "words": "a lad he has had in the cells, and was paid to let go"
+    }
+  ],
+  "temperament": {
+    "courage": 65,
+    "honesty": 45,
+    "ambition": 55,
+    "discipline": 65,
+    "empathy": 35,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "of the town watch"
+  },
+  "about": "Constable of the town watch. Took Linna's savings to let Ivo go, and has not forgotten Ivo's face.",
+  "gender": "man"
+}

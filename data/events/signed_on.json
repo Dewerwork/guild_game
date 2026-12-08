@@ -1,0 +1,17 @@
+{
+  "id": "signed_on",
+  "tellable": true,
+  "juice": 1,
+  "gist": "{people} signed on as {class}",
+  "parts": ["signed", "signed_them"],
+  "witness_subject": "signed",
+  "clerk_parts": ["signed_them"],
+  "file": {
+    "subject": "signed",
+    "wording": "Signed {people} on as {class}, rank {rank}."
+  },
+  "appraisal": {
+    "signed": {"valence": 30, "strength": 40},
+    "heard_of": {"valence": 5, "strength": 20, "half_life_percent": 50}
+  }
+}

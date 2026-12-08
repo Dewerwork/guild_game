@@ -1,0 +1,490 @@
+{
+  "id": "nessa_pryce",
+  "name": "Nessa Pryce",
+  "people": "Human",
+  "age": 29,
+  "gender": "woman",
+  "drawn_to": ["men"],
+  "trust_in": {"ivo_kesh": 10, "maren_voss": -5, "bram_oxley": 5},
+  "class_claimed": "Warlock",
+  "class_best": "Warlock",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "potential": "B",
+  "growth": "steady",
+  "loyalty": 50,
+  "morale": 45,
+  "years_adventuring": 6,
+  "last_words": ["Tell Cray's Fen it held. That's all they need to know."],
+  "arrives_day": 21,
+  "about": {
+    "tagline": "A warlock with silver eyes who has spent six years being feared for the work that saved her village, and would like, just once, to be judged by it.",
+    "description": "Thin and pale, in a grey hooded cloak she keeps up indoors. Her eyes are flat silver, with no colour around them, and they do not catch the lamplight the way eyes should. She sits with her back to a wall, speaks quietly, and waits to see how you will take her before she decides how to take you.",
+    "history": "Nessa grew up in Cray's Fen, a marsh village a day east of Thornwick, where her mother laid out the village dead. When the fever came and the dead would not stay buried, she made a pact with something old in the fen to put them down. It worked. Her eyes went silver, and the village asked her to leave. She has worked alone ever since.",
+    "motivation": "She needs work, and a guild's name on her, so that a sexton will open the gate to her without first sending for the priest.",
+    "personality": "Quiet, dry, watchful, and braver than she looks. She expects to be feared and gets in first by mentioning it. She is kind to animals and children, who are mostly frightened of her, and blunt with everyone else."
+  },
+  "temperament": {"courage": 70, "honesty": 75, "ambition": 55, "discipline": 60, "empathy": 60, "sociability": 30},
+  "skills": {"arcane": 2, "undead": 2},
+  "talents": ["grave_sense", "stared_at"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 35},
+    "dexterity": {"score": 12, "growth": 45},
+    "constitution": {"score": 12, "growth": 45},
+    "intelligence": {"score": 13, "growth": 50},
+    "wisdom": {"score": 11, "growth": 40},
+    "charisma": {"score": 16, "growth": 60}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 1, "medicine": 1,
+    "perception": 2, "persuasion": 1, "stealth": 2, "lore": 3, "deception": 1
+  },
+  "milestones": {
+    "C": "Undead rises to 3. She starts taking her hood down in the hall.",
+    "B": "Arcane rises to 3. Gains the talent Lantern Eyes: her party sees in the dark, and night work costs it nothing."
+  },
+  "milestone_effects": {"C": {"skills": {"undead": 3}}, "B": {"skills": {"arcane": 3}, "talents": ["lantern_eyes"]}},
+  "inventory": [
+    {"item": "Grey hooded cloak", "type": "Clothing", "effect": "She keeps the hood up indoors", "value": 12},
+    {"item": "Bone-handled knife", "type": "Weapon, basic", "effect": "None", "value": 8},
+    {"item": "Her mother's laying-out kit", "type": "Tools", "effect": "Thread, salt, and pennies for the eyes", "value": 5},
+    {"item": "Fen-iron ring", "type": "Focus", "effect": "The token of her pact. It is always cold.", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 40}
+  ],
+  "greetings": [
+    "Clerk. Don't mind the eyes. Everyone does.",
+    "Morning. Anything with graves in it?",
+    "I'm at the back table, if you need me. I usually am."
+  ],
+  "goodbyes": [
+    "I'll be out of everyone's way.",
+    "Call me for the dead ones. Nobody else will want them.",
+    "Goodnight. Lock the churchyard gate, if you pass it."
+  ],
+  "facts": [
+    {"id": "nessa.crays_fen", "kind": "formative", "privacy": "open", "feeling": 20, "people": [], "places": ["Cray's Fen"], "brief": "put down eleven fever dead at Cray's Fen in one night; her eyes were brown before that", "tell": ["The fever dead at Cray's Fen rose on the third night. I put down eleven of them before dawn. My eyes were brown before that."]},
+    {"id": "nessa.whispering_barrow", "kind": "trade", "privacy": "open", "people": [], "places": ["Hollin Moor"], "brief": "sat up three nights by a whispering barrow on Hollin Moor and talked it quiet", "tell": ["There's a barrow on Hollin Moor that whispers if you sleep near it. I sat up three nights and talked it quiet. It's still quiet, as far as I know."]},
+    {"id": "nessa.chandler_ghost", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "laid a chandler's wife's ghost by telling him to stop selling short weight", "tell": ["A chandler once paid me to lay his wife's ghost. She only wanted him to stop selling short weight. I told him so. He paid me anyway."]},
+    {"id": "nessa.saltmarch", "kind": "formative", "privacy": "open", "feeling": -20, "people": [], "places": ["Saltmarch"], "brief": "was turned away at the door of the Saltmarch hall last year, before anyone opened the ledger", "tell": ["The Saltmarch hall turned me away at the door. Nobody opened the ledger. Someone told me this desk rates people by the work, so I came to see if that's true."]},
+    {"id": "nessa.pennies", "kind": "habit", "privacy": "open", "people": [], "places": [], "brief": "leaves a penny on every grave she passes", "tell": ["I leave a penny on every grave I pass. My mother did. It gets expensive in a big parish."]},
+    {"id": "nessa.tobin", "kind": "family", "privacy": "guarded", "people": ["Tobin Pryce"], "places": ["Cray's Fen"], "brief": "her younger brother Tobin cuts reeds in Cray's Fen; he writes, but he does not visit", "tell": ["My brother Tobin cuts reeds at Cray's Fen. He writes. He doesn't visit. I don't blame him. He has to go on living there."]},
+    {"id": "nessa.agnes", "kind": "loss", "privacy": "guarded", "feeling": -30, "people": ["Agnes Pryce"], "places": ["Cray's Fen"], "brief": "her mother Agnes laid out the dead of Cray's Fen for thirty years; Nessa held the basin from seven, and took over the work when Agnes died ten years ago", "tell": ["My mother laid out the dead at Cray's Fen for thirty years. I held the basin from when I was seven. When she died, I laid her out myself. Then the work was mine."]},
+    {"id": "nessa.sent_away", "kind": "loss", "privacy": "guarded", "feeling": -40, "people": [], "places": ["Cray's Fen"], "brief": "was asked to leave Cray's Fen a year after she saved it", "tell": ["They were grateful for a week. Then the children started crossing the lane when I passed. A year on, they asked me to go."]},
+    {"id": "nessa.the_debt", "kind": "debt", "privacy": "secret", "people": ["the Lady under the Fen"], "places": ["Cray's Fen"], "brief": "owes the Lady under the Fen one night's work, to be called in whenever she pleases", "tell": ["Something in the black pool answered me. It wasn't kind, and it wasn't free. There's a night's work owing, and she chooses when."]}
+  ],
+  "lines": [
+    {"id": "nessa.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["\"{quest}\" went well. I keep waiting for someone to tell me it didn't.", "Somebody thanked me at the gate after \"{quest}\". I didn't know where to look."]},
+    {"id": "nessa.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["\"{quest}\". I keep going back to it. Somebody will say it was me. They usually do.", "About \"{quest}\". Say what you like. I've said worse to myself."]},
+    {"id": "nessa.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" got done, and nobody blamed me for the rest. That's a good week, for me."]},
+    {"id": "nessa.opener.quest.undead", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"tag": "undead"}, {"valence_at_least": 20}], "text": ["The dead on \"{quest}\" are lying quiet now. I left a penny on each of them."]},
+    {"id": "nessa.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["Something on \"{quest}\" got its hands on me. I'm {condition}, that's all. Don't fuss. People fuss, and then they stare."]},
+    {"id": "nessa.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} was hurt on \"{quest}\", right beside me. I'm waiting for someone to say that's why."]},
+    {"id": "nessa.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I said the old words for {person}. Nobody asked me to. I hope that was all right."]},
+    {"id": "nessa.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["I've been looking at my file. I keep reading it the way people read my face. Tell me it was the work."]},
+    {"id": "nessa.opener.filed.fair", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": -19}], "text": ["I read my file. It's all about the work. Nothing about the eyes. Thank you for that."]},
+    {"id": "nessa.opener.refused", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_most": -20}], "text": ["You didn't give me work the other day, or a reason. So I've been supplying the reason myself. I expect you can guess which one."], "aside": "(She pulls her hood a little further forward.)"},
+    {"id": "nessa.opener.refused.reason", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["You turned me down, but you said why. I can live with a reason. It's the quiet ones I can't."]},
+    {"id": "nessa.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["It went well. Nobody made a sign at me, which was nice.", "Good. Quiet. The best ones are quiet."]},
+    {"id": "nessa.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["It went wrong, and I was in the middle of it. You'll hear it was me.", "Badly. I'd rather you heard it from me than from the others."]},
+    {"id": "nessa.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["It got done. Some of it I'd do differently. Most of it I wouldn't."]},
+    {"id": "nessa.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was {days_ago}. I remember the graves better than the people. That's usually how it goes.", "\"{quest}\". I'd need to see the graves again to remember it properly.", "It was {days_ago}. Most of my work runs together in the end."]},
+    {"id": "nessa.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["Plainly? I hung back, because people work better when I'm not near them. That was a mistake. I won't make it twice."]},
+    {"id": "nessa.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}. The report's accurate. I don't pad them."]},
+    {"id": "nessa.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip made it sound easy. It wasn't. I'd have gone anyway, but I'd have gone differently."]},
+    {"id": "nessa.quest.undead", "kind": "answer", "topic": "quest", "when": [{"tag": "undead"}, {"valence_at_least": 0}], "text": ["I felt them under the ground before we reached the gate. I told the others where not to stand. They listened, after the first one came up."]},
+    {"id": "nessa.incident.saw_hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["When {person} was hurt, I bound it and said the words my mother used. They're meant for the dead, mostly, but they do no harm."]},
+    {"id": "nessa.incident.spared", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "took_the_blow"}, {"role": "spared"}], "text": ["{person} stepped in front of a blow meant for me. Nobody's ever done that. I didn't know what to say, so I said nothing. I should have said something."]},
+    {"id": "nessa.incident.pressed_on", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "pressed_on"}, {"role": "pressed_on"}], "text": ["I wouldn't turn back. I could feel them under the ground, and there was a village a mile off."]},
+    {"id": "nessa.person.ivo", "kind": "answer", "topic": "person", "when": [{"person": "ivo_kesh"}, {"feeling_at_least": 2}], "text": ["Ivo makes jokes about my eyes. Nobody else dares. I hadn't known how much I'd missed being teased."]},
+    {"id": "nessa.person.bram", "kind": "answer", "topic": "person", "when": [{"person": "bram_oxley"}, {"feeling_at_least": 2}], "text": ["Bram talks to me the way he'd talk to a frightened horse. I pretend not to notice. I don't mind it."]},
+    {"id": "nessa.person.maren", "kind": "answer", "topic": "person", "when": [{"person": "maren_voss"}, {"feeling_at_most": -1}], "text": ["Maren is very polite to me. Very. I'd almost rather she said it."]},
+    {"id": "nessa.person.isaura", "kind": "answer", "topic": "person", "when": [{"person": "isaura_vell"}, {"feeling_at_most": -1}], "text": ["Isaura has a great deal to say about borrowed power. I've stopped answering. It hasn't slowed her down."]},
+    {"id": "nessa.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person} sits at my table sometimes. On purpose."]},
+    {"id": "nessa.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person} keeps their distance. Most people do. I've stopped counting."]},
+    {"id": "nessa.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Anything with the dead in it. They don't mind the eyes."]},
+    {"id": "nessa.work.avoid", "kind": "answer", "topic": "work.avoid", "text": ["Keep me off the talking work. Nobody bargains well with someone they're trying not to look at."]},
+    {"id": "nessa.decline", "kind": "decline", "topic": "yourself", "text": ["That's mine to keep. Ask me about the work instead."]},
+    {"id": "nessa.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["Push all you like, clerk. I've been stared at by better."]},
+    {"id": "nessa.excuse", "kind": "excuse", "text": ["I'll get back to my corner.", "That's enough of me for one day. Excuse me."]},
+    {"id": "nessa.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'm going to sit somewhere dark for a while. It isn't you."]},
+    {"id": "nessa.not_today", "kind": "not_today", "text": ["Not today, clerk. I've used up my words."]},
+    {"id": "nessa.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(She draws her hood further forward.)"]},
+    {"id": "nessa.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(Her eyes go to the back table, and stay there.)"]},
+    {"id": "nessa.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["They've marked {person} dead. I've a penny put by for the grave, when there is one."]},
+    {"id": "nessa.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} has been out with me. They didn't stare. Or not much."]},
+    {"id": "nessa.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person}? A friend, I think. They sit down at my table without looking round first to see who's watching."]},
+    {"id": "nessa.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person} knows about the eyes, the hood, the lot, and brings me a cup anyway. The best friend I've had since the fen. Don't tell them. They'd be kind about it."]},
+    {"id": "nessa.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["{person} and I want the same work. The dead ones. I didn't know anyone else wanted those. It's nearly flattering."]},
+    {"id": "nessa.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["I've not forgiven {person}. I'm used to people keeping their distance. I'm not used to them saying why, out loud, with the hall listening."]},
+    {"id": "nessa.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has something against me. I could guess what. I've been guessing the same thing for six years, and I'm usually right."]},
+    {"id": "nessa.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and I don't speak. I keep to my wall and they keep to theirs. The hall's big enough. Just."]},
+    {"id": "nessa.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching {person} the old words. They say them wrong, and the dead don't mind. The dead are patient with beginners."]},
+    {"id": "nessa.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person} is teaching me. Patiently. I keep waiting for them to lose patience and look at my eyes instead. They haven't yet."]},
+    {"id": "nessa.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and I have been walking out. The long way, through the churchyard. They hold my hand past the graves, and I still leave the pennies."]},
+    {"id": "nessa.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and I are together. They asked me to put the hood down, just for them. I did, and the sky stayed where it was."]},
+    {"id": "nessa.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["Married. Me, with these eyes. {person} says they were the first thing they noticed and the last thing they minded."]},
+    {"id": "nessa.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? We get on. That's all I'll say at a desk with the hall at my back.", "Ask me about {person} when there's nobody at the next table. Or don't."]},
+    {"id": "nessa.relation.ivo", "kind": "answer", "topic": "person.relation", "when": [{"person": "ivo_kesh"}, {"kind": ["friends", "close_friends"]}], "text": ["Ivo. The first day, he sat down and asked if my eyes glowed in the dark. Nobody had spoken to me in a week. I could have wept. I said no instead."]},
+    {"id": "nessa.relation.bram", "kind": "answer", "topic": "person.relation", "when": [{"person": "bram_oxley"}, {"kind": ["friends", "close_friends"]}], "text": ["Bram. He talks to me the way he'd talk to a nervous horse. Low, and from the side. I've decided to be flattered. Horses like him."]},
+    {"id": "nessa.relation.maren", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": ["grudge", "feud", "rivals"]}], "text": ["Maren and I are polite to each other. Very. She says good morning to the hood, not to me. I say it back to the shield."]},
+    {"id": "nessa.relation.isaura", "kind": "answer", "topic": "person.relation", "when": [{"person": "isaura_vell"}, {"kind": ["grudge", "feud"]}], "text": ["Isaura has told me what borrowed power is worth. Several times. I've stopped answering. The dead never ask where it came from."]},
+    {"id": "nessa.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}. They didn't move their chair when I sat down. You can build on that."]},
+    {"id": "nessa.work.with.2", "kind": "answer", "topic": "work.with", "text": ["Send me with {person}. When the ground starts moving they look where I point and not at my face. That's all I ask of anyone."]},
+    {"id": "nessa.work.with.ivo", "kind": "answer", "topic": "work.with", "when": [{"person": "ivo_kesh"}], "text": ["Ivo, if you can spare him. He talks the whole way and it keeps the quiet off. He also asks me things nobody else asks. How I am, for one."]},
+    {"id": "nessa.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I can lay the dead with anyone. I can't do it with someone making the sign behind my back every time I turn round."]},
+    {"id": "nessa.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Keep {person} off anything I'm on. I'd sooner go alone than be watched the whole way there and prayed over the whole way back."]},
+    {"id": "nessa.work.not_with.maren", "kind": "answer", "topic": "work.not_with", "when": [{"person": "maren_voss"}], "text": ["Not Maren. Not because she's unkind. Because she's so careful not to be, and I can hear her being careful."]},
+    {"id": "nessa.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not with {person}. I'd spend the whole job with my back to a wall, and there aren't enough walls out there."]},
+    {"id": "nessa.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["If {person} is on it, I'm not. I don't say that about many people. I put up with most things."]},
+    {"id": "nessa.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Not without {person}. I found one person who'll sit with me, and I'm not walking off into the dark without them."]},
+    {"id": "nessa.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet. I've a penny in my pocket for {person}'s grave and I haven't put it down. Until I have, I'm no use to you."]},
+    {"id": "nessa.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Give me a few days. I keep hearing the old words for {person} in my head, and I can't lay anyone else with those in the way."]},
+    {"id": "nessa.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["All right. I'll go and sit near {person}. Not at their table. Near. It's a start, and starts are what I've got."]},
+    {"id": "nessa.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["No. You didn't see how {person} looked at me. I did. I always do. Leave it, clerk."]},
+    {"id": "nessa.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["{person}, by day {until}. All right. I'll be at the back table till then. You know where."]},
+    {"id": "nessa.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Thank you. No {person} until day {until}. I'll breathe easier out there. So will they, which is the sad part."]},
+    {"id": "nessa.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and me, kept together. Nobody's ever promised to keep me with someone before. It's usually the other way about."]},
+    {"id": "nessa.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. Thank you. I'd started to think the quiet was your answer."]},
+    {"id": "nessa.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work until day {until}. All right. I hadn't thought you'd noticed I minded."]},
+    {"id": "nessa.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest till day {until}. I'll sit somewhere dark and dry. It's what I'd do anyway. Now it's allowed."]},
+    {"id": "nessa.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me. I said it to the table, mostly. They said yes to my face. I'm still getting over that."]},
+    {"id": "nessa.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}, {"valence_at_least": 20}], "text": ["{person} asked me to walk out. I asked if they'd seen my eyes. They said yes, that was rather the point. I've no answer to that."]},
+    {"id": "nessa.opener.courted.no", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}, {"valence_at_most": -20}], "text": ["{person} asked me to walk out. I said no. It wasn't them. I've things owing that I won't leave on anyone else's doorstep."]},
+    {"id": "nessa.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and I are together. I keep waiting for them to see what I am and think better of it. They've seen. They haven't."]},
+    {"id": "nessa.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["Married. I took the hood down for it. The whole hall looked, and I let them."]},
+    {"id": "nessa.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. Kinder now than later. I've laid out enough people to know you don't leave things till the end."]},
+    {"id": "nessa.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person} has gone. I'd like to say it was the eyes. It wasn't, this time. That's worse."], "aside": "(She says it to the counter, not to you.)"},
+    {"id": "nessa.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person} is walking out with somebody. They passed the back table together. I didn't look up. I didn't need to."]},
+    {"id": "nessa.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I'm off the roster, keeping house. There's a cat. It isn't afraid of me. Nothing in that house is."]},
+    {"id": "nessa.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You kept your word. I'd been waiting to find out it was the eyes after all. It wasn't. I don't quite know what to do with that."]},
+    {"id": "nessa.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You gave me your word, and it went the way words go. I know what I'll have decided the reason was. I'd like to be wrong."], "aside": "(Her hand goes to the edge of the hood and stays there.)"},
+    {"id": "nessa.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came to this desk to go, and you asked me to stay. Nobody has asked me to stay anywhere since the fen. I'm still here."]}
+  ],
+  "exchanges": [
+    {"id": "nessa_bram.teasing.horse", "interaction": "teasing", "people": ["nessa_pryce", "bram_oxley"], "when": [], "lines": [{"by": "a", "text": ["You talk to me the way you talk to that grey horse in the yard."]}, {"by": "b", "text": ["I like that horse."]}, {"by": "a", "text": ["I know. That's why I let you."], "aside": "(She nearly smiles. It is hard to tell, under the hood.)"}]},
+    {"id": "nessa_maren.argument.counted_last", "interaction": "argument", "people": ["nessa_pryce", "maren_voss"], "when": [], "lines": [{"by": "a", "text": ["You counted me last. You always count me last."]}, {"by": "b", "text": ["I count in the order you're standing."]}, {"by": "a", "text": ["I was standing next to you."]}, {"by": "b", "aside": "(Maren opens her mouth, shuts it, and goes back to oiling her mail.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Well enough. Thank you for asking. People don't, much.", "Fine. Quiet, which suits me."],
+    "keeping_low": ["Tired. The cold gets in some nights.", "I'm fine. I'm used to sitting alone."],
+    "hurt": ["It'll knit. The cold helps, oddly."],
+    "ask_work": ["Give me the ones with graves in them. Nobody else wants those."],
+    "refused": ["Of course. I'll be at the back table."],
+    "success": ["They're at rest. That's the job. You don't need to thank me."],
+    "failure": ["I should have felt it sooner. I usually do."],
+    "ask_with": ["If there's a job going, put {person} on it with me. They don't flinch when I look at them. That's rarer than you'd think.", "I'd like {person} next time. They sat down at my table without being asked. I'd like to return that somewhere it counts.", "Next slip with graves in it, {person} and me. They can stand beside me in the dark without making a sign."],
+    "ask_not_with": ["Keep {person} off my slips. I'll go out with people who stare. I won't go out with people who stare and pray.", "Not {person} again. I spent that whole job being watched, and the dead were the least of it.", "I'd rather not go out with {person}. I know what I am. I don't need it said on the road as well."],
+    "promised": ["You'd promise that. To me. All right. I'll believe it on the day.", "Thank you. People don't promise me things, as a rule. They move their chair.", "I'll remember it. I remember everything anyone says to me. There's never been so much of it that I'd lose track."],
+    "farewell_loyalty": ["I'm going, clerk. Back to the fens. The sextons there know my face, at least, even if they don't like it.", "I've come to say I'm leaving. The back table is as far into this hall as I ever got, and I've grown tired of the wall.", "I'm done here. There's work round the fens for a warlock who asks no questions. I'll go and be her."],
+    "farewell_grief": ["I laid {person} out myself. I can't sit in the hall now and look at the place where they used to sit. I'm going.", "I've said the old words for {person}. There's nothing else here I know how to do. I'm going home.", "Since {person} died I've sat at the back table waiting for them to come and sit down. I can't keep doing that."],
+    "farewell_follows": ["{person} has gone. They were the one who sat with me. I'm going after them, if they'll have me.", "I'm going where {person} went. I've had one person in six years who didn't look away, and I'm not losing them to a road.", "{person} left, and I find I can't be here without them. I didn't expect that. I'm going."],
+    "farewell_retired": ["I came to say thank you. I've hung up the knife and the salt. Someone wants me at home with the hood down. I keep checking that it's true."],
+    "farewell_stay": ["All right. Another week. You asked, and you looked at me while you asked. That's worth a week."],
+    "farewell_go": ["No. It's kind. People are always kind when I'm leaving. I'm going anyway."],
+    "farewell_parting": ["Goodbye, clerk. Leave a penny on the churchyard gate for me, if you pass it."]
+  },
+  "sign_up": {
+    "patience": 5,
+    "pitch": [
+      "Nessa Pryce. I'd like to sign on. I'm a warlock, and yes, that's what the eyes are. I'd put myself at D. I've been laying the dead to rest around the fens for six years, on my own."
+    ],
+    "experience": [
+      "Six years of churchyards and barrows round Cray's Fen. Mostly the restless dead, the ones that won't stay down. I've never lost a client. I've lost a good deal of sleep."
+    ],
+    "motivation": [
+      "Nobody hires a warlock on her own word. They'll hire a guild. And my savings are down to the last string."
+    ],
+    "limits": [
+      "Nothing. I'd rather not be sent where I'll frighten children, if there's a choice. But I'll go."
+    ],
+    "react_class_same": ["Warlock. At least nobody can say the file lies."],
+    "react_class_other": ["That's not what I am. But I suppose it's kinder on paper."],
+    "react_rank_same": ["D. That's fair."],
+    "react_rank_above": ["Higher? You're the first person in years to think better of me than I said."],
+    "react_rank_below": ["Lower. Is that the work, or is it the eyes?"],
+    "explained": ["All right. That's an answer, at least. Most people don't give one."],
+    "signed": ["Thank you. I'll take the back table."],
+    "leave": ["I didn't think I'd be kept long. I'll go."],
+    "turned_away": ["I know. It's the eyes. It's always the eyes."]
+  },
+  "reactions": {
+    "signed": {"loyalty": 8},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 4},
+    "refused_no_reason": {"trust": -8, "morale": -6},
+    "party_member_badly_hurt": {"loyalty": -5},
+    "first_completed_quest": {"morale": 12, "once": true},
+    "paid": {"morale": 3},
+    "paired_with:ivo_kesh": {"morale": 2},
+    "party_member_hurt": {"morale": -8},
+    "rated_below_claim": {"morale": -6}
+  },
+  "dreads": [],
+  "seeks": ["undead"],
+  "avoids": ["negotiation"],
+  "downtime": {"likes": ["studying"], "avoids": ["drinking"]},
+  "masks_morale": false,
+  "refuses_font": {"unless_trust_at": 70, "words": "No. Not the basin. Whatever's in me isn't for her to look at."},
+  "conditions": [{"id": "bargain_mark", "place": "body", "hidden": true}],
+  "never_refuses": false,
+  "chemistry": {
+    "ivo_kesh": 4, "bram_oxley": 3, "corvin_ashby": 2, "edda_quill": 2, "hal_dray": 1, "linna_kesh": 1,
+    "tamsin_ferrow": 0, "hob_garrity": 0, "dunmore_pike": -3, "maren_voss": -4, "isaura_vell": -4
+  },
+  "relationships": {
+    "ivo_kesh": "The only one who treated her like anyone else from the first day. He jokes about her eyes, and somehow that helps.",
+    "bram_oxley": "Gentle with her the way he is with frightened animals. She pretends not to notice.",
+    "maren_voss": "A paladin, and Maren cannot hide what she thinks of pacts. They are polite to each other, which is worse.",
+    "isaura_vell": "Isaura lectures her on the impurity of borrowed power. Nessa has stopped answering."
+  },
+  "preferences": {
+    "seeks": "Anything with the undead tag. It is the work she knows, and nobody fights her for it.",
+    "avoids": "Negotiation, and crowded villages where people will stare.",
+    "dreads": "Nothing on a slip. She dreads being turned down with no reason, because she always assumes the reason is her eyes."
+  },
+  "dream": "To be trusted for what she does, not feared for what she is.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 21 she sits down expecting to be turned away. The first thing she asks is whether you want her to take her hood down."
+    },
+    {
+      "id": "back_table",
+      "title": "The back table",
+      "text": "For her first weeks she sits alone. In a later phase, each quest she finishes with someone eases their wariness, and her chemistry with them rises.",
+      "when": {
+        "days_signed_at_least": 7
+      },
+      "with": "ivo_kesh",
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A week on, Nessa still takes the back table, hood up, with her back to the wall. The bench beside her stays empty."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "in_hall_with": "ivo_kesh"
+          },
+          "lines": [
+            {
+              "speaker": "narrator",
+              "text": "This morning Ivo Kesh drops onto the empty bench with two mugs and starts talking about locks."
+            },
+            {
+              "speaker": "other",
+              "text": "Your eyes are brilliant, you know. You'd never lose anyone in the dark."
+            },
+            {
+              "speaker": "self",
+              "text": "That is the strangest thing anyone has said to me. Thank you."
+            }
+          ],
+          "effects": {
+            "morale": 3,
+            "chemistry": {
+              "ivo_kesh": 2
+            },
+            "other": {
+              "chemistry": {
+                "nessa_pryce": 2
+              }
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "It's fine. I'm used to the back table. It has the best wall."
+            }
+          ],
+          "effects": {
+            "morale": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet_word",
+      "title": "A quiet word",
+      "text": "After her fifth completed quest she tells you what the pact cost, if you have been fair to her.",
+      "when": {
+        "completed_quests_at_least": 5,
+        "loyalty_at_least": 55
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Have you a minute? Not about work."
+        },
+        {
+          "speaker": "self",
+          "text": "You've been fair to me. Fairer than most. I thought you should know what the pact cost, in case it matters to the guild one day."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Only if you want to tell me.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I do. The Lady under the Fen gave me the means to put the dead down. In return I owe her one night's work, whenever she asks. I don't know what it will be."
+            },
+            {
+              "speaker": "self",
+              "text": "There. Someone knows now. That's lighter than I expected."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "Is it going to bring trouble to the hall?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Perhaps. I won't lie to you. One night she'll call, and I'll have to go."
+            },
+            {
+              "speaker": "self",
+              "text": "I'd understand if you wanted me off the roster."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "Keep it to yourself. What you did before is your business.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Oh. Yes. Of course."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll be at the back table."
+            }
+          ],
+          "effects": {
+            "loyalty": -3,
+            "morale": -4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_call",
+      "title": "The call",
+      "text": "One night the Lady under the Fen calls in the debt. Nessa asks for leave without saying why. What you give her, and what you ask, is a scene.",
+      "when": {
+        "days_signed_at_least": 45
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Nessa is at the counter before the lamps are lit. Her eyes are brighter than usual, and her hands are shaking."
+        },
+        {
+          "speaker": "self",
+          "text": "I need leave. Five days. I can't tell you why. Please don't make me."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "flag": "pact_told"
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "It's the thing I told you about. She's calling it in."
+            }
+          ],
+          "effects": {}
+        }
+      ],
+      "choices": [
+        {
+          "text": "Go. Take the five days. Come back to us.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll come back. I promise you that much."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "You can have the leave, but I need to know what it is.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "The Lady under the Fen. She saved my village, and I owe her a night's work. That's all I know myself."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll come back, if I can."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": 3,
+            "flag": "pact_told"
+          }
+        },
+        {
+          "text": "I can't spare you. The board's too full.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go anyway, and come back if you'll have me. I'm sorry. It isn't a choice."
+            }
+          ],
+          "effects": {
+            "rest_days": 5,
+            "loyalty": -12,
+            "morale": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusted",
+      "title": "Trusted",
+      "text": "With loyalty of 80 or more she takes her hood down in the hall for good.",
+      "when": {
+        "loyalty_at_least": 80
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "This morning Nessa Pryce came into the hall with her hood down, and left it down."
+        },
+        {
+          "speaker": "self",
+          "text": "They can look. I've decided I don't mind."
+        }
+      ],
+      "effects": {
+        "masks_morale": false,
+        "temperament": {
+          "sociability": 50
+        },
+        "morale": 8
+      }
+    }
+  ]
+}

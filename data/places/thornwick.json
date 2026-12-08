@@ -1,0 +1,10 @@
+{
+  "id": "thornwick",
+  "name": "Thornwick",
+  "kind": "town",
+  "in": "",
+  "home": true,
+  "meets": 3,
+  "offers": [],
+  "about": "The river town the guild hall stands in: the docks, Tanners' Row, the temple and its archive."
+}

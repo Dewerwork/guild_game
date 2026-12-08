@@ -1,0 +1,37 @@
+{
+  "id": "d1_patience",
+  "day": 1,
+  "order": 5,
+  "after": [
+    "d1_first_talk"
+  ],
+  "thread": "talk",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "ducked_out"
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "They have run out of patience for talk today. Come back tomorrow. Talking costs nothing."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "until_day": 7,
+  "crib_page": {
+    "title": "Patience",
+    "text": "Each person has only so much patience for talk in a day.\nWhen it runs out, they excuse themselves.\nTomorrow they will talk again."
+  }
+}

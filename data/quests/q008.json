@@ -1,0 +1,22 @@
+{
+  "id": "q008",
+  "title": "Escort the Cheese Cart",
+  "client": "osric_pym",
+  "client_text": "My cheeses need to reach Brindle Fair whole and unbothered. The road is quiet, but the cart is slow and I am a nervous man.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": ["wilderness"],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 2,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 1,
+  "reward": 100,
+  "deadline_days": 8,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

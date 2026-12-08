@@ -1,0 +1,12 @@
+{
+  "id": "treated",
+  "parts": ["treated", "had_them_treated"],
+  "clerk_parts": ["had_them_treated"],
+  "file": {
+    "subject": "treated",
+    "wording": "{people} was given {words} for {condition}."
+  },
+  "appraisal": {
+    "treated": {"by": "paid_by", "guild": {"valence": 20, "strength": 30}, "self": {"valence": -5, "strength": 50}, "default": {"valence": 5, "strength": 30}}
+  }
+}

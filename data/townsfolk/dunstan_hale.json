@@ -1,0 +1,34 @@
+{
+  "id": "dunstan_hale",
+  "name": "Dunstan Hale",
+  "people": "Human",
+  "age": 50,
+  "work": "brewer and innkeeper",
+  "lives_at": "barley_mow",
+  "works_at": "barley_mow",
+  "ties": [
+    {
+      "to": "prue_hatchard",
+      "kind": "friend",
+      "words": "who takes her ale at his corner table"
+    }
+  ],
+  "temperament": {
+    "courage": 50,
+    "honesty": 60,
+    "ambition": 55,
+    "discipline": 55,
+    "empathy": 55,
+    "sociability": 80
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "brewer at the Barley Mow"
+  },
+  "about": "Brews and keeps the Barley Mow. Knows everyone, forgets nothing, and gives credit to nobody.",
+  "gender": "man"
+}

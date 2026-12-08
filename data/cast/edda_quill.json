@@ -1,0 +1,498 @@
+{
+  "id": "edda_quill",
+  "name": "Edda Quill",
+  "people": "Human",
+  "age": 41,
+  "gender": "woman",
+  "drawn_to": ["men", "women"],
+  "trust_in": {"linna_kesh": 5, "isaura_vell": 5},
+  "class_claimed": "Cleric",
+  "class_best": "Cleric",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "potential": "C",
+  "growth": "steady",
+  "loyalty": 60,
+  "morale": 60,
+  "years_adventuring": 0,
+  "last_words": ["Write it down properly. The date first, then the rest."],
+  "arrives_day": 14,
+  "about": {
+    "tagline": "The temple's archivist, pensioned off by a new bishop, who comes to the guild to see the things she has spent eighteen years reading about.",
+    "description": "Small, grey-haired and ink-stained, in temple vestments mended at the cuffs. She carries a writing case everywhere and reads the notices on the wall before she reads anything else. She looks at people as if she is deciding how to spell them.",
+    "history": "Ordained at twenty and set to the temple archive at Thornwick by old Brother Anselm, she kept the records for eighteen years. She laid restless dead in the ossuary beneath the temple and settled burial feuds with deeds nobody else could find. This spring the new bishop moved the archive to the cathedral and pensioned her off.",
+    "motivation": "Her pension will not keep her, and she wants to see the work the records describe. She is also writing a history of the guild, and she means to get it right.",
+    "personality": "Careful, exact, dry, and kind underneath. She asks for reasons, writes down the answers, and says plainly when she thinks something is wrong."
+  },
+  "temperament": {"courage": 45, "honesty": 90, "ambition": 35, "discipline": 70, "empathy": 70, "sociability": 55},
+  "skills": {"undead": 2, "negotiation": 1, "arcane": 1},
+  "talents": ["archivist", "steady_voice"],
+  "attributes": {
+    "strength": {"score": 9, "growth": 25},
+    "dexterity": {"score": 10, "growth": 30},
+    "constitution": {"score": 11, "growth": 35},
+    "intelligence": {"score": 15, "growth": 55},
+    "wisdom": {"score": 16, "growth": 60},
+    "charisma": {"score": 12, "growth": 45}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 3,
+    "perception": 2, "persuasion": 2, "stealth": 0, "lore": 3, "deception": 0
+  },
+  "milestones": {
+    "D": "Undead rises to 3. She starts keeping a proper chronicle of every quest she goes on.",
+    "C": "Negotiation rises to 2. Gains the talent Last Rites: once on each leg of an undead quest (out, the job, home), one ally avoids an injury."
+  },
+  "milestone_effects": {"D": {"skills": {"undead": 3}}, "C": {"skills": {"negotiation": 2}, "talents": ["last_rites"]}},
+  "inventory": [
+    {"item": "Temple mace", "type": "Weapon, basic", "effect": "None", "value": 20},
+    {"item": "Quilted vestments", "type": "Armour, basic", "effect": "None", "value": 25, "soak": 1, "soak_only": "badly_hurt"},
+    {"item": "Book of rites", "type": "Holy book", "effect": "None. She has annotated every page.", "value": 15},
+    {"item": "Writing case", "type": "Tools", "effect": "Pens, ink, and a ledger she fills every night", "value": 8},
+    {"item": "The archive keys", "type": "Keepsake", "effect": "Nobody asked her to hand them back", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 40}
+  ],
+  "greetings": [
+    "Good morning. I've brought my own pen, don't worry.",
+    "Morning. The board's been rearranged. Not by you, I think.",
+    "Good morning. Did you know this desk is older than the hall?"
+  ],
+  "goodbyes": [
+    "I'll be in the reading room, if you want me.",
+    "Thank you. Mind the ink on your cuff.",
+    "Good day. I'll write it all up tonight."
+  ],
+  "facts": [
+    {"id": "edda.ossuary", "kind": "formative", "privacy": "open", "feeling": 60, "people": [], "places": [], "brief": "read the rites over three risen dead in the ossuary under the temple, and shook for a week after", "tell": ["There were three of them in the old ossuary under the temple. I read the rites over them from a book I'd catalogued myself. They lay down. My hands shook for a week."]},
+    {"id": "edda.grave_deed", "kind": "trade", "privacy": "open", "people": [], "places": ["Hollin"], "brief": "ended a forty-year quarrel over a grave plot in Hollin by finding the deed", "tell": ["Two families in Hollin fought over a grave plot for forty years. I found the original deed in the archive, and that was the end of it. Paper wins more fights than swords."]},
+    {"id": "edda.guild_losses", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "spent a winter cataloguing the guild's early losses and putting the names right", "tell": ["I spent one winter cataloguing the guild's early losses. Half the names were spelled wrong. I put them right."]},
+    {"id": "edda.mastiff", "kind": "formative", "privacy": "open", "feeling": -35, "people": [], "places": ["Thornwick"], "brief": "grew up above a chandler's shop in Thornwick, and was badly bitten by a neighbour's mastiff at seven; she still crosses the street to avoid a dog", "tell": ["We lived above a chandler's shop, and the neighbour kept a mastiff. It got hold of me when I was seven. I still cross the street for a dog, and I'd rather you heard that from me than found out on a job."]},
+    {"id": "edda.tilde", "kind": "family", "privacy": "open", "people": ["Tilde Quill"], "places": ["Saltmarch"], "brief": "her daughter Tilde, nineteen, is apprenticed to a printer in Saltmarch, and is very proud of her mother", "tell": ["My daughter Tilde is apprenticed to a printer in Saltmarch. She's nineteen, and prouder of me than I deserve. She says she'll set my history in type, if I ever finish it."]},
+    {"id": "edda.anselm", "kind": "debt", "privacy": "guarded", "people": ["brother_anselm"], "places": ["the temple almshouse"], "brief": "owes her life's work to Brother Anselm, who set her to the archive; he is blind now, and she reads to him in the temple almshouse every Sunday", "tell": ["Brother Anselm put me in the archive when I was twenty. He's blind now, and lives in the almshouse. I read to him on Sundays. He still corrects my pronunciation."]},
+    {"id": "edda.oswin", "kind": "loss", "privacy": "guarded", "feeling": -30, "people": ["Oswin Quill"], "places": [], "brief": "lost her husband Oswin, a bookbinder who mended her books for free, eight years ago", "tell": ["My husband Oswin was a bookbinder. He mended every book I brought home and never once charged me. He's been gone eight years. The bindings are holding up."]},
+    {"id": "edda.the_keys", "kind": "loss", "privacy": "guarded", "feeling": -25, "people": [], "places": ["Thornwick"], "brief": "was pensioned off this spring when the new bishop moved the archive to the cathedral; she still has the keys, and nobody has asked for them back", "tell": ["This spring the new bishop moved the archive to the cathedral, and me out of it. Eighteen years. I still have the keys. Nobody's asked for them back, and I haven't offered."]},
+    {"id": "edda.the_history", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "means to put back into the guild's history everyone its official record left out", "tell": ["The guild's own record leaves people out. The struck off, the misspelled, the ones nobody wrote down at all. I mean to put every one of them back. I'm not sure the guild will thank me for it."]}
+  ],
+  "lines": [
+    {"id": "edda.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["I've written up \"{quest}\". For once I didn't cross anything out.", "\"{quest}\" is in my ledger now. It reads well. I read it twice."]},
+    {"id": "edda.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["I've been writing up \"{quest}\". I've crossed out more than I've kept.", "\"{quest}\". I keep reading my own account of it, looking for the place we went wrong."]},
+    {"id": "edda.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" is in the ledger as done. With a note in the margin."]},
+    {"id": "edda.opener.quest.beasts", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"tag": "beasts"}, {"valence_at_most": 19}], "text": ["\"{quest}\" had dogs in it. Big ones. I've written them up as accurately as I could, which wasn't very."], "aside": "(She straightens her pen case, though it is already straight.)"},
+    {"id": "edda.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["\"{quest}\" left me {condition}. I've written down exactly how, so the next person doesn't."]},
+    {"id": "edda.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} was hurt on \"{quest}\". I keep going over what I might have done differently. It's a long list."]},
+    {"id": "edda.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I'm writing {person} into the history. I want the name right. Do you know if they had a middle name?"]},
+    {"id": "edda.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["My file doesn't say what I claimed. I don't mind being corrected, but I'd like the reasoning, for the record."]},
+    {"id": "edda.opener.filed.at", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": 0}, {"valence_at_most": 19}], "text": ["My file says what I said, and nothing I didn't. That's all I ask of a record."]},
+    {"id": "edda.opener.refused", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_most": -20}], "text": ["There's a space in my ledger for the reason I didn't get work the other day. I'd like to fill it in."]},
+    {"id": "edda.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["It went well. I've four pages of notes, if you'd like them.", "Good. Properly good. Nobody guessed at anything, and it showed."]},
+    {"id": "edda.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["Badly. I'm still working out where. I'll know when I've finished writing it up.", "I'd sooner wait until I have it straight on paper. Ask me in a day or two."]},
+    {"id": "edda.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Some of it went to plan. I'm taking care over how I write up the rest."]},
+    {"id": "edda.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was {days_ago}. I'd have to look it up. It'll be in my ledger, at least.", "\"{quest}\". I wrote it down at the time, which is why I can let myself forget it.", "I'm afraid it's gone a little faint. Like old ink."]},
+    {"id": "edda.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["Plainly, then. We went in underprepared, and some of that was mine. I've written it down in those words."]},
+    {"id": "edda.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}. My account agrees with the report. I checked."]},
+    {"id": "edda.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip had it a rank easier than it was. I've made a note. I'd like the slip corrected, for whoever reads it next."]},
+    {"id": "edda.quest.undead", "kind": "answer", "topic": "quest", "when": [{"tag": "undead"}, {"valence_at_least": 0}], "text": ["They were restless, not wicked. Most of them are. I'd read about that kind, so I knew which rite to use."]},
+    {"id": "edda.quest.beasts", "kind": "answer", "topic": "quest", "when": [{"tag": "beasts"}, {"valence_at_most": -20}], "text": ["I'd rather not talk about the dogs. I went, and I came back. That will have to do for now."], "aside": "(She has gone a little pale.)"},
+    {"id": "edda.incident.saw_hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} was hurt, and I was the one with the bandages. I'd read how. Doing it is another thing."]},
+    {"id": "edda.incident.died", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "died"}, {"role": "saw"}], "text": ["We lost {person}. I said the words over them, and then I talked the others home. I don't remember a word of what I said."]},
+    {"id": "edda.incident.found_dread", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "found_dread"}, {"role": "faced"}], "text": ["Nobody wrote {tag} on the slip. There were {tag}. I counted my breaths and kept walking."]},
+    {"id": "edda.person.linna", "kind": "answer", "topic": "person", "when": [{"person": "linna_kesh"}, {"feeling_at_least": 2}], "text": ["Linna reads a plan all the way through before she starts. I lend her books. She brings them back on time, which tells you everything."]},
+    {"id": "edda.person.bram", "kind": "answer", "topic": "person", "when": [{"person": "bram_oxley"}, {"feeling_at_least": 2}], "text": ["Bram knows more about the hills than any book I own. I write down what he says. He goes pink when I do."]},
+    {"id": "edda.person.isaura", "kind": "answer", "topic": "person", "when": [{"person": "isaura_vell"}, {"feeling_at_least": 1}], "text": ["Isaura and I disagree about sources. At length. It's the best conversation in the hall."]},
+    {"id": "edda.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person} answers the question I ask, not some other one. I value that more than I can say."]},
+    {"id": "edda.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person}? We're civil. I'd put it no higher than that."]},
+    {"id": "edda.work.seek", "kind": "answer", "topic": "work.seek", "text": ["The restless dead, if you have any. I've read about them for eighteen years. It's time I was useful about it."]},
+    {"id": "edda.work.dread", "kind": "answer", "topic": "work.dread", "text": ["Nothing with beasts in it, if you can manage. It's the dogs. I'll go if I must, but I'd rather you knew why before you ask."]},
+    {"id": "edda.work.avoid", "kind": "answer", "topic": "work.avoid", "text": ["Long marches in the rain, if you can help it. I'm no use wet, and neither is my ink."]},
+    {"id": "edda.decline", "kind": "decline", "topic": "yourself", "text": ["That's not for the record. Not yet, at any rate."]},
+    {"id": "edda.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["Same answer as a moment ago. You might write it down this time."]},
+    {"id": "edda.excuse", "kind": "excuse", "text": ["I've the day's notes to copy out before the light goes. Excuse me.", "The reading room shuts at six. I'll go while I can."]},
+    {"id": "edda.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I think I'll sit with the old ledgers a while. They're restful."]},
+    {"id": "edda.not_today", "kind": "not_today", "text": ["I've nothing more for the record today. Tomorrow, perhaps."]},
+    {"id": "edda.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(She turns a page in her ledger without reading it.)"]},
+    {"id": "edda.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(She caps her pen and begins to pack her writing case.)"]},
+    {"id": "edda.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["I've had to enter {person} in the losses ledger. I spelled the name right. It was all I could do."]},
+    {"id": "edda.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} and I share a few pages in my ledger. I've written them carefully."]},
+    {"id": "edda.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["Friends, yes. {person} saves me the seat by the lamp and has never once asked what I'm writing."]},
+    {"id": "edda.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person} has read the history. All of it, with my mistakes left in. I don't let many people do that. I've let one."]},
+    {"id": "edda.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["{person} and I keep count. Not aloud. I've a column in the ledger for it, and I'd wager {person} has one somewhere too."]},
+    {"id": "edda.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["{person} did something I've written down. I'll not say what. It's in ink, and ink is what I use for things that stay."]},
+    {"id": "edda.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has something against me. I asked what. I was told. I've corrected the account twice, and {person} prefers the first draft."]},
+    {"id": "edda.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and I are past civil. I'd like it noted that I tried, and dated, and that I've stopped."]},
+    {"id": "edda.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching {person} the rites, and how to read a slip to the end. The rites are going better."]},
+    {"id": "edda.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person} is teaching me. I'm forty-one and I write it all down like a novice. It's a relief, being the one who doesn't know."]},
+    {"id": "edda.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and I have been walking out. I've not entered it in the ledger. I can't settle on a heading."]},
+    {"id": "edda.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and I are together. I've no better word for it yet. I've looked."]},
+    {"id": "edda.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["I was married once before, you know. I didn't think to be again. {person} makes it look the most sensible thing in the world, and I've always liked sensible."]},
+    {"id": "edda.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? Put down \"friends\". Spell it right, and leave the rest of the line blank."]},
+    {"id": "edda.relation.linna", "kind": "answer", "topic": "person.relation", "when": [{"person": "linna_kesh"}, {"kind": ["friends", "close_friends"]}], "text": ["Linna has three of my books at present. She'll bring them back on the day she said, with the margins full and the plan improved."]},
+    {"id": "edda.relation.isaura", "kind": "answer", "topic": "person.relation", "when": [{"person": "isaura_vell"}, {"kind": ["friends", "close_friends", "rivals"]}], "text": ["Isaura cites authorities nobody's heard of, and I ask to see the page. She can never find the page. We've been enjoying this for weeks."]},
+    {"id": "edda.relation.isaura.courting", "kind": "answer", "topic": "person.relation", "when": [{"person": "isaura_vell"}, {"romance": "courting"}], "text": ["Isaura and I are walking out. We still argue about sources. We do it more quietly now, and from nearer."]},
+    {"id": "edda.relation.bram", "kind": "answer", "topic": "person.relation", "when": [{"person": "bram_oxley"}, {"kind": ["friends", "close_friends"]}], "text": ["Bram knows the hills by name, eleven so far. I write each one down and he goes the colour of a brick. He's in the history whether he likes it or not."]},
+    {"id": "edda.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}, if the slip allows. We prepare the same way, and nobody has to be talked into reading it through."]},
+    {"id": "edda.work.with.2", "kind": "answer", "topic": "work.with", "text": ["{person}. We did well last time, and I'd like to find out whether it was luck. I don't believe it was."]},
+    {"id": "edda.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I don't say that lightly. I gave it a page of thought, and the page came out the same every time."]},
+    {"id": "edda.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I'd sooner take the long march in the rain, and you know what I think of rain."]},
+    {"id": "edda.work.not_with.hal", "kind": "answer", "topic": "work.not_with", "when": [{"person": "hal_dray"}], "text": ["Not Hal, if there's a choice. He walks as if the job were behind him, and calls me slow for reading the slip first."]},
+    {"id": "edda.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not with {person}. You know why, because I told you, and I'd rather not say it again with the hall listening."]},
+    {"id": "edda.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["I'll go tomorrow, with anyone else. Not today, and not with {person}. Noted, I hope."]},
+    {"id": "edda.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["{person} and I go together. It's written down. I wrote it, and I don't cross things out."]},
+    {"id": "edda.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet. I've {person}'s name still to write in, and my hand isn't steady enough for either job."]},
+    {"id": "edda.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not this one. I keep turning round to tell {person} something. Give me a few days to stop."]},
+    {"id": "edda.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["I've spoken to {person}. We agree on what happened, which is further than most people get. I'll build on that."]},
+    {"id": "edda.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["I tried. {person} and I don't agree on what happened, and I won't put my name to the other version."]},
+    {"id": "edda.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["With {person}, by day {until}. I've written it down with the date. You'll notice I didn't add \"if convenient\"."]},
+    {"id": "edda.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Apart from {person} until day {until}. Good. I'll use the quiet to finish a chapter."]},
+    {"id": "edda.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and I kept together. Thank you. It's a small thing on your side of the desk, and not a small one on mine."]},
+    {"id": "edda.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. I'll have the ledger open at that page. That isn't a threat. I'm only exact."]},
+    {"id": "edda.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work until day {until}. I've written it in. If I see it on a slip with my name before then, I'll bring the ledger."]},
+    {"id": "edda.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest until day {until}. I'll take it. There's a Sunday in there, and Brother Anselm is three chapters behind."]},
+    {"id": "edda.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me. I had the sentence ready for a fortnight. In the event I said something else, and it did just as well."]},
+    {"id": "edda.opener.courting.refused", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_most": -20}], "text": ["I asked {person} to walk out, and was told no, kindly. I've recorded it accurately. Accuracy is a cold comfort, as it turns out."]},
+    {"id": "edda.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}], "text": ["{person} asked me to walk out. I asked for a day to think it over. It's what I'd have told anyone to do. It was very hard advice to take."]},
+    {"id": "edda.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and I are together. I wrote to Tilde before I told the hall. She wrote back with four questions and a spelling mistake."]},
+    {"id": "edda.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["Married. I've put it in the ledger in my best hand, and left the facing page blank for whatever comes next."]},
+    {"id": "edda.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. I gave my reasons, in order. It didn't make it kinder. I'd hoped it would."]},
+    {"id": "edda.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person} has finished with me. I asked why. I was told. I wrote it down, and I haven't been able to read it back."]},
+    {"id": "edda.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person} is walking out with someone. I'm pleased for them. I've written down that I'm pleased, and I'll read it over until it's true."]},
+    {"id": "edda.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I've hung up the mace, as you know. It was never much of a mace. I've the mornings for the history now, and the dogs can keep the hills."]},
+    {"id": "edda.opener.retired.spouse", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "spouse"}], "text": ["{person} has retired to keep house. I come home to a lamp lit and the ledger where I left it. I didn't know I'd missed that."]},
+    {"id": "edda.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You kept your word. I've written \"kept\" beside the entry. It's a short word, and I don't get to write it often."]},
+    {"id": "edda.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["I've entered your promise and what became of it, side by side. I didn't add anything. I didn't need to."]},
+    {"id": "edda.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came to the desk to say goodbye, and you argued me out of it. With reasons. I've always been a fool for a reason."]}
+  ],
+  "exchanges": [
+    {"id": "edda_bram.shop_talk.north_side", "interaction": "shop_talk", "people": ["edda_quill", "bram_oxley"], "when": [], "lines": [{"by": "a", "text": ["Say that again. Slower. The part about the snow."]}, {"by": "b", "text": ["It lies longer on the north side. Everyone knows that."]}, {"by": "a", "text": ["Nobody who writes books knows that. Go on."], "aside": "({b} has gone the colour of a brick. He goes on anyway.)"}]},
+    {"id": "edda_bram.banter.page_forty", "interaction": "banter", "people": ["edda_quill", "bram_oxley"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["You're in my history now. Page forty. Under the crows."]}, {"by": "b", "text": ["Could I not be?"]}, {"by": "a", "text": ["No. You said a true thing and I wrote it down. That's how it works."]}, {"by": "b", "text": ["Nobody told me it worked like that."]}]},
+    {"id": "edda_bram.comfort.axe", "interaction": "comfort", "people": ["edda_quill", "bram_oxley"], "when": [], "lines": [{"by": "a", "text": ["You've cleaned that axe three times."]}, {"by": "b", "text": ["It doesn't come off."]}, {"by": "a", "text": ["It's clean, {b}. What won't come off isn't on the axe."], "aside": "({b} puts the cloth down. He does not pick it up again.)"}]},
+    {"id": "edda_linna.shop_talk.margins", "interaction": "shop_talk", "people": ["edda_quill", "linna_kesh"], "when": [], "lines": [{"by": "a", "text": ["You number your pages. I noticed."]}, {"by": "b", "text": ["Somebody has to. Ivo reads a plan from the middle."]}, {"by": "a", "text": ["I number mine twice. Once for me and once for whoever finds them."], "aside": "(They bend over the same slip, pencils out.)"}]},
+    {"id": "edda_linna.shop_talk.lent", "interaction": "shop_talk", "people": ["edda_quill", "linna_kesh"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "a", "text": ["I've brought you the one on mine ventilation. Chapter four is the only honest chapter."]}, {"by": "b", "text": ["I'll have it back by the week's end. With notes."]}, {"by": "a", "text": ["That is the first time anyone has said that to me and meant it."]}]},
+    {"id": "edda_linna.quiet.ink", "interaction": "quiet", "people": ["edda_quill", "linna_kesh"], "when": [], "lines": [{"by": "a", "text": ["Your ink's running pale."]}, {"by": "b", "text": ["I know. I'm making it last."]}, {"by": "a", "aside": "(Edda slides her own pot across the table and says nothing more.)"}]},
+    {"id": "edda_isaura.banter.sources", "interaction": "banter", "people": ["edda_quill", "isaura_vell"], "when": [{"liking_both_at_least": 20}], "lines": [{"by": "b", "text": ["Your Brother Anselm copied his dates from a man who copied them from a wall."]}, {"by": "a", "text": ["The wall was contemporary. Your Collegium register was written forty years after, by a committee."]}, {"by": "b", "text": ["A committee of scholars."]}, {"by": "a", "text": ["So, a wall with opinions."], "aside": "(Isaura almost smiles. Edda writes something down.)"}]},
+    {"id": "edda_isaura.banter.tea", "interaction": "banter", "people": ["edda_quill", "isaura_vell"], "when": [{"liking_both_at_least": 40}], "lines": [{"by": "a", "text": ["You've corrected the board again."]}, {"by": "b", "text": ["Somebody wrote 'seperate'. I could not leave it."]}, {"by": "a", "text": ["You left the goat one alone."]}, {"by": "b", "text": ["The goat one was spelled correctly. That is the tragedy of it."]}]},
+    {"id": "edda_isaura.argument.footnote", "interaction": "argument", "people": ["edda_quill", "isaura_vell"], "when": [], "lines": [{"by": "b", "text": ["You cited me. Wrongly. In a footnote."]}, {"by": "a", "text": ["I cited what you said. If you've since changed your mind, that's not an error in the footnote."]}, {"by": "b", "text": ["I do not change my mind. I refine it."]}, {"by": "a", "text": ["Then I'll refine the footnote."], "aside": "(Neither of them is enjoying this as much as they usually do.)"}]},
+    {"id": "edda_isaura.courting.river", "interaction": "courting", "people": ["edda_quill", "isaura_vell"], "when": [{"romance": ["courting", "couple"]}], "lines": [{"by": "b", "text": ["You have a smudge of ink on your cheek. I have been deciding for an hour whether to mention it."]}, {"by": "a", "text": ["And?"]}, {"by": "b", "text": ["I find I prefer it there."], "aside": "(Edda does not wipe it off.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Well, thank you. I've been reading.", "Busy. Tired. Content, mostly."],
+    "keeping_low": ["I've been better. I keep writing down the names."],
+    "hurt": ["Bandage it and let me sit down. I'll be fine."],
+    "ask_work": ["Is there anything with old graves in it? Or old paper?"],
+    "refused": ["Noted. May I ask why?"],
+    "success": ["It went as the books said it would, which is rarer than you'd think."],
+    "failure": ["We should have prepared better. I should have."],
+    "ask_with": ["If there's a choice, send me with {person}. We read a slip the same way, and that saves an hour's argument on the road.", "I'd like {person} next time, if it can be managed. I've my reasons, and I've written them down, if you want them."],
+    "ask_not_with": ["Not {person}, if you can help it. I'd sooner tell you now than have it show on the job.", "May I ask not to be sent out with {person}? I'll give you the reason. Only don't write it on the slip."],
+    "promised": ["Thank you. I keep a page in the ledger for promises. Yours is the first entry on it.", "Noted, and dated. I'll not hold you to the hour. Only the day."],
+    "farewell_loyalty": ["I came to say I'm leaving. I've written out my reasons, and I'll leave them on the desk. Read them or don't.", "I've been sitting with the old sign-up ledgers. Half the people who left this hall were right to. I'm adding my name, spelled correctly."],
+    "farewell_grief": ["I can't sit in the hall and not see {person}'s place at the table. I've written the name in. It's the last thing I'll write here.", "I'm going. I said the words over {person} and I find I've none left for anyone else. Not for a long while."],
+    "farewell_follows": ["{person} has gone, and the hall is the wrong shape without them. I'm going after. I know it isn't sensible. I've checked.", "I'm going where {person} went. I've packed the ledgers. The pen was always mine, so you needn't worry about that."],
+    "farewell_retired": ["I've come to say thank you, and to hand in the mace. I'm keeping the pen. Somebody has to finish the history, and now I'll have the evenings."],
+    "farewell_stay": ["Very well. I'll stay. I'd already written my leaving in the ledger, and now I'll have to cross it out. I hate crossing out."],
+    "farewell_go": ["That was kindly said, and I've written it down. It doesn't change the sum. Goodbye."],
+    "farewell_parting": ["The archive keys are in your top drawer. Nobody ever asked me for them. I'm giving them to you anyway. Good day."]
+  },
+  "sign_up": {
+    "patience": 7,
+    "pitch": [
+      "Edda Quill. I kept the temple archive here for eighteen years. I'm a Cleric, ordained, though I've spent more time with ledgers than with altars. Rank E, I think, if I understand your scale."
+    ],
+    "experience": [
+      "I've laid three restless dead in the ossuary under the temple, with the bishop's leave. I've talked two families out of a burial feud. And I've read everything the archive holds on the walking dead, which is more than is good for anyone."
+    ],
+    "motivation": [
+      "The new bishop has no use for an archivist, and my pension won't keep a cat. I'd like to see the things I've only read about. I'm also writing a history of this guild, and I'd like to get it right."
+    ],
+    "limits": [
+      "Dogs. I'd rather not, if there are dogs. I was bitten as a girl, and I've never quite got over it."
+    ],
+    "react_class_same": ["Cleric. Yes, that's accurate."],
+    "react_class_other": ["Really? I'll note your reasoning, if you'll tell me it."],
+    "react_rank_same": ["E. That matches my own estimate."],
+    "react_rank_above": ["That's generous. I'll write down that you said it."],
+    "react_rank_below": ["Hmm. I'd have said E. But you've seen more applicants than I have."],
+    "explained": ["That's a sound method. I'd have done the same."],
+    "signed": ["Thank you. Would you mind if I read the old sign-up ledgers some evening?"],
+    "leave": ["I'll come back when the desk is less busy. Or perhaps I won't."],
+    "turned_away": ["I see. I'll make a note of it."]
+  },
+  "reactions": {
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 4},
+    "refused_no_reason": {"trust": -6},
+    "paid_less_than_slip": {"loyalty": -5},
+    "party_member_badly_hurt": {"loyalty": -5},
+    "first_completed_quest": {"morale": 8, "once": true},
+    "paid": {"morale": 2},
+    "paired_with:linna_kesh": {"morale": 3},
+    "dispatched_on_dread": {"morale": -8},
+    "found_dread": {"morale": -8},
+    "party_member_hurt": {"morale": -6}
+  },
+  "dreads": ["beasts"],
+  "seeks": ["undead"],
+  "avoids": ["wilderness"],
+  "downtime": {"likes": ["praying", "studying"], "avoids": ["drinking"]},
+  "masks_morale": false,
+  "never_refuses": false,
+  "chemistry": {
+    "linna_kesh": 5, "bram_oxley": 4, "maren_voss": 3, "hob_garrity": 3, "isaura_vell": 3, "tamsin_ferrow": 2,
+    "nessa_pryce": 2, "dunmore_pike": 2, "corvin_ashby": 0, "hal_dray": -1, "ivo_kesh": -1
+  },
+  "relationships": {
+    "linna_kesh": "Two people who read the instructions first. Edda lends her books.",
+    "bram_oxley": "She writes down what he says about the hills, and he is shy about it.",
+    "isaura_vell": "They argue about sources, and both enjoy it."
+  },
+  "preferences": {
+    "seeks": "Old graves, old houses, and anything with records or rites in it.",
+    "avoids": "Long marches in bad weather.",
+    "dreads": "Quests with the beasts tag. She loses 8 morale when given one, and will tell you why if you ask."
+  },
+  "dream": "She wants to write the guild's history properly, including the people the official record leaves out.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 14 she is the most organised applicant you will see. She asks how you rate people, and writes down the answer."
+    },
+    {
+      "id": "the_ledgers",
+      "title": "The ledgers",
+      "text": "She reads the old sign-up ledgers and finds a name the guild marked dead who walked home years ago. She asks what you want done about it.",
+      "when": {
+        "days_signed_at_least": 20
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda lays an old sign-up ledger on the counter, open at a page from forty years ago. Her finger rests on one line."
+        },
+        {
+          "speaker": "self",
+          "text": "Garret Lowe. Signed on as a Ranger. Marked dead after the Coldwater job, and struck off the roll."
+        },
+        {
+          "speaker": "self",
+          "text": "He walked home eight months later. The temple has his marriage in its register, and his grandchildren's names. The guild never put him back on its books. What would you like done about it?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Put him back. Write down that he came home.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. It's only ink. But it's the right ink."
+            }
+          ],
+          "effects": {
+            "loyalty": 8
+          }
+        },
+        {
+          "text": "Leave the old ledgers as they are. We have enough to do with this year's.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Noted. I'll write it in my own book instead, then. Somebody should."
+            }
+          ],
+          "effects": {
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Find his family. If he was owed back pay, the desk should settle it.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "His granddaughter keeps a stall on the Lower Quay. I'll take it to her myself."
+            },
+            {
+              "speaker": "self",
+              "text": "She'll be glad someone asked. Most people never do."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 5,
+            "desk_pays": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "dogs",
+      "title": "Dogs",
+      "text": "Her first beasts quest. Whether she goes, and what she says at the debrief, is a scene.",
+      "when": {
+        "debrief_tag": "beasts"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda comes to the desk with her hands folded tight in front of her, to stop them shaking."
+        },
+        {
+          "speaker": "self",
+          "text": "There were dogs. Big ones. I knew there would be. I've been afraid of dogs since I was six years old."
+        },
+        {
+          "speaker": "self",
+          "text": "I went anyway. I'd like that written down somewhere, if you don't mind."
+        }
+      ],
+      "choices": [
+        {
+          "text": "It's written down. That took more courage than most jobs on the board.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll try not to make a habit of it."
+            }
+          ],
+          "effects": {
+            "morale": 8,
+            "loyalty": 4
+          }
+        },
+        {
+          "text": "I'll keep you off beasts work from now on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's kind. Sensible, too. I'd rather face the dead than a dog."
+            }
+          ],
+          "effects": {
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "You'll get used to them in time.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Perhaps. I'll put that down as a hope rather than a fact."
+            }
+          ],
+          "effects": {
+            "morale": -4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_chronicle",
+      "title": "The chronicle",
+      "text": "After ten quests she shows you her history of the guild. Your name is in it, and so are your mistakes.",
+      "when": {
+        "completed_quests_at_least": 10
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda sets a thick bound book on the counter. The spine reads A History of the Thornwick Guild, in her neat, small hand."
+        },
+        {
+          "speaker": "self",
+          "text": "It isn't finished. Histories never are. But you're in it, from the day I signed."
+        },
+        {
+          "speaker": "self",
+          "text": "I've written down what went well. I've written down your mistakes, too. I thought you should read it before anyone else does."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Leave the mistakes in. A history that flatters isn't worth the paper.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's what I hoped you'd say. I'd have left them in anyway, mind. But I'm glad."
+            }
+          ],
+          "effects": {
+            "loyalty": 10,
+            "morale": 5
+          }
+        },
+        {
+          "text": "Could you soften the part about the deaths?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "No. I'm sorry. I'll write that you asked, and that I said no."
+            }
+          ],
+          "effects": {
+            "loyalty": -5
+          }
+        },
+        {
+          "text": "Thank you. I'll read it tonight.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Take your time. Bring it back with your notes in the margins, if you like. I'll read those too."
+            }
+          ],
+          "effects": {
+            "loyalty": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_names",
+      "title": "The names",
+      "text": "When someone dies on your watch, she asks whether they go in the history as they were, or as the file says.",
+      "when": {
+        "roster_death": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Edda has her writing case open on the counter and a name half written."
+        },
+        {
+          "speaker": "self",
+          "text": "Someone from the hall died on a job. I've been bringing the history up to date."
+        },
+        {
+          "speaker": "self",
+          "text": "The file says they were a rank and a class, and a day they set out. Do they go in the history as the file has them, or as they were?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "As they were. Write down who they were, not what the file says.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. I knew them a little. I'll ask the others what they remember."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 3
+          }
+        },
+        {
+          "text": "As the file says. The guild's records are the records.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Very well. I'll keep a second list for myself, of the rest of it."
+            }
+          ],
+          "effects": {
+            "loyalty": -4,
+            "morale": -3
+          }
+        }
+      ]
+    }
+  ]
+}

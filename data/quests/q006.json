@@ -1,0 +1,22 @@
+{
+  "id": "q006",
+  "title": "Rats in the Brewery",
+  "client": "dunstan_hale",
+  "client_text": "The rats in my cellar are getting fat on my barley. Big ones. The cat went down there on Tuesday and has not come back up.",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "visible_tags": ["beasts"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 1,
+  "road": "river_way",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 120,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

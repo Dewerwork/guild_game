@@ -1,0 +1,38 @@
+{
+  "id": "hesta_pike",
+  "name": "Hesta Pike",
+  "people": "Dwarf",
+  "age": 19,
+  "work": "helps at the forge",
+  "lives_at": "anvil_row",
+  "works_at": "anvil_row",
+  "ties": [
+    {
+      "to": "dunmore_pike",
+      "kind": "kin",
+      "words": "her uncle",
+      "called": "my niece"
+    },
+    {
+      "to": "brannoc_pike",
+      "kind": "kin",
+      "words": "her father"
+    }
+  ],
+  "temperament": {
+    "courage": 55,
+    "honesty": 60,
+    "ambition": 55,
+    "discipline": 50,
+    "empathy": 75,
+    "sociability": 70
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "none",
+  "about": "Dunmore's niece. Brings him pies, tells him he is not old, and was the one who sent him to the guild.",
+  "gender": "woman",
+  "draft": true
+}

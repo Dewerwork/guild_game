@@ -1,0 +1,564 @@
+{
+  "id": "linna_kesh",
+  "name": "Linna Kesh",
+  "people": "Human",
+  "age": 26,
+  "gender": "woman",
+  "drawn_to": ["men"],
+  "kin": ["ivo_kesh"],
+  "trust_in": {"corvin_ashby": -10, "edda_quill": 5, "ivo_kesh": 5},
+  "class_claimed": "Wizard",
+  "class_best": "Wizard",
+  "claimed_rank": "E",
+  "true_rank": "E",
+  "potential": "B",
+  "growth": "fast",
+  "loyalty": 55,
+  "morale": 65,
+  "years_adventuring": 0,
+  "explains": true,
+  "last_words": ["Keep Ivo off the board for a week. He won't listen. Make him."],
+  "arrives_day": 17,
+  "about": {
+    "tagline": "A tanner's daughter the Collegium turned away, who signs on to keep her little brother out of trouble and finds she is very good at this.",
+    "description": "Thin, sharp-eyed, and neat to the point of severity, with her hair pinned back and a pencil behind one ear. Her coat is good leather from her father's tannery, and her hands are stained from both trades. She reads the board the way other people read a menu, and frowns at it.",
+    "history": "The elder child of the Kesh tannery on Tanners' Row in Thornwick. She taught herself from second-hand books, then spent three years as assistant to Master Corran Hale, a hedge wizard in Saltmarch. She passed the Collegium's examination with the third-best mark of her year, and was refused a place because she had no patron.",
+    "motivation": "The guild pays by results, not by who your father is. And her brother Ivo needs something to do with his hands that is not other people's locks.",
+    "personality": "Clever, organised, proud, and protective. She explains the plan, expects it followed, and asks for reasons when she is overruled."
+  },
+  "temperament": {"courage": 50, "honesty": 80, "ambition": 70, "discipline": 85, "empathy": 55, "sociability": 50},
+  "skills": {"arcane": 2, "traps": 1},
+  "talents": ["the_plan", "quick_study"],
+  "attributes": {
+    "strength": {"score": 8, "growth": 20},
+    "dexterity": {"score": 12, "growth": 45},
+    "constitution": {"score": 10, "growth": 35},
+    "intelligence": {"score": 17, "growth": 65},
+    "wisdom": {"score": 13, "growth": 45},
+    "charisma": {"score": 11, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 0, "animal_handling": 0, "locks_and_devices": 3, "survival": 0, "medicine": 1,
+    "perception": 2, "persuasion": 1, "stealth": 1, "lore": 3, "deception": 0
+  },
+  "milestones": {
+    "D": "Arcane rises to 3. She starts writing the plan on the back of every slip.",
+    "C": "Traps rises to 2. Gains the talent Counter-ward: once per quest, a hidden arcane or traps hazard costs her party nothing.",
+    "B": "Her Ambition rises to 85. The Collegium writes to her at last, and she has to decide whether to answer."
+  },
+  "milestone_effects": {"D": {"skills": {"arcane": 3}}, "C": {"skills": {"traps": 2}, "talents": ["counter_ward"]}, "B": {"temperament": {"ambition": 85}}},
+  "inventory": [
+    {"item": "Ash staff", "type": "Focus, basic", "effect": "None", "value": 10},
+    {"item": "Tannery leather coat", "type": "Armour, basic", "effect": "None", "value": 25, "soak": 1, "soak_only": "badly_hurt"},
+    {"item": "Spellbook", "type": "Spellbook", "effect": "None. Half of it is in her own shorthand.", "value": 40},
+    {"item": "Ivo's lockpicks", "type": "Tools", "effect": "None. She keeps them so he cannot use them.", "value": 5},
+    {"item": "Master Hale's reference", "type": "Keepsake", "effect": "Proof of three years' study, read until the folds wore through", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 28}
+  ],
+  "greetings": [
+    "Morning. I've read the board. Three of those are mislabelled.",
+    "Good morning. Is Ivo here? He was meant to wait.",
+    "Morning. I have a question about the rating on the second slip."
+  ],
+  "goodbyes": [
+    "I'll be at the tannery. Send word.",
+    "Thank you. Ivo! We're going.",
+    "Good. I'll draw up a plan tonight."
+  ],
+  "facts": [
+    {"id": "linna.hale_chest", "kind": "trade", "privacy": "open", "people": ["Master Hale"], "places": [], "brief": "opened Master Hale's trapped chest in an afternoon with a hairpin and a counter-ward", "tell": ["Master Hale left a trapped chest in his cellar for a year because nobody would touch it. I opened it in an afternoon, with a hairpin and a counter-ward."]},
+    {"id": "linna.customs_ward", "kind": "trade", "privacy": "open", "people": [], "places": ["Saltmarch"], "brief": "kept a ward on the Saltmarch customs house all winter", "tell": ["I kept a ward on the Saltmarch customs house for a whole winter. Nobody broke in. Nobody tried, which is the point of a good ward."]},
+    {"id": "linna.collegium_exam", "kind": "formative", "privacy": "open", "feeling": -40, "people": [], "places": ["the Collegium"], "brief": "passed the Collegium examination third best of her year, and was refused a place for want of a patron", "tell": ["I passed the Collegium's examination with the third-best mark of the year. They told me the places went to people with patrons. That was the end of the conversation."]},
+    {"id": "linna.hide_wrappers", "kind": "origin", "privacy": "open", "people": ["gil_kesh"], "places": ["Tanners' Row"], "brief": "taught herself to read from the wrappers on the hides in her father's tannery", "tell": ["I learned my letters off the hide wrappers at the tannery. Weights, grades, buyers' names. It's a dull way to learn to read, but it sticks."]},
+    {"id": "linna.first_spellbook", "kind": "trade", "privacy": "open", "people": [], "places": [], "brief": "bought her first spellbook second-hand at sixteen with tannery wages, and wrote its missing last chapter herself", "tell": ["My first spellbook cost four months of tannery wages and was missing its last chapter. I wrote the last chapter myself. It was wrong, and I learned more finding out why than from the rest of the book."]},
+    {"id": "linna.mother", "kind": "loss", "privacy": "guarded", "feeling": -45, "people": ["Rosa Kesh", "ivo_kesh", "gil_kesh"], "places": ["Tanners' Row"], "brief": "lost her mother Rosa at twelve, and raised Ivo from then on while their father worked the pits", "tell": ["Our mother died when I was twelve and Ivo was five, and Da had the pits, so Ivo had me. I have her handwriting. I see it every time I write a plan."]},
+    {"id": "linna.watch_money", "kind": "formative", "privacy": "guarded", "feeling": 20, "people": ["ivo_kesh"], "places": [], "brief": "paid the watch for Ivo with her Collegium savings on the day the Collegium refused her, and decided to make her own place", "tell": ["The Collegium's letter came the same morning the watch brought Ivo home. I paid them with my fees. That night I decided that if nobody would give me a place, I'd make one."]},
+    {"id": "linna.his_idea", "kind": "family", "privacy": "guarded", "people": ["ivo_kesh"], "places": [], "brief": "let Ivo believe that signing on at the guild was his idea", "tell": ["Ivo tells everyone that joining the guild was his idea. I told him it was. He stays where he thinks he chose to be."]},
+    {"id": "linna.the_chair", "kind": "secret", "privacy": "secret", "people": [], "places": ["the Collegium"], "brief": "wants the Collegium chair they refused her because she is a tanner's daughter", "tell": ["I want a chair at the Collegium. The one they gave to a boy with a patron and a worse mark than mine. I'd like to sit in it once, and see whether it fits."]}
+  ],
+  "lines": [
+    {"id": "linna.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["\"{quest}\" went exactly as written. I've kept the plan, if you'd like a copy for the file.", "\"{quest}\". Home on the day the slip said, everyone walking. That's what a plan is for."]},
+    {"id": "linna.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["I've been over \"{quest}\" four times on paper. It goes wrong at the same step every time.", "\"{quest}\". I'll take the blame for it. Some of it's even mine."]},
+    {"id": "linna.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" came out even. Even isn't good enough, and I know which step to change."]},
+    {"id": "linna.opener.quest.arcane", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}, {"tag": "arcane"}], "text": ["There was real work on \"{quest}\". A ward someone set properly, years ago. I took it apart one thread at a time, and I'd do it again tomorrow."]},
+    {"id": "linna.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["I came back from \"{quest}\" {condition}. It's in my notes as an error, not an accident."]},
+    {"id": "linna.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt on \"{quest}\". The plan should have covered that. I'm rewriting it tonight."]},
+    {"id": "linna.opener.saw_ivo", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}, {"person": "ivo_kesh"}], "text": ["Ivo got hurt. He says it's nothing. He said that when he was seven, with a broken wrist."], "aside": "(She straightens a stack of slips that was already straight.)"},
+    {"id": "linna.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I keep trying to write down what happened to {person} so that it makes sense. It won't."]},
+    {"id": "linna.opener.filed.good", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": 20}], "text": ["I saw my file. I've copied it out for my father. He won't follow a word of it, but he'll keep it."]},
+    {"id": "linna.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["I've read my file. I'm not arguing with it. Tell me what you saw, and I'll put it right."]},
+    {"id": "linna.opener.grew", "kind": "opener", "when": [{"event_type": "rose_a_rank"}, {"role": "grew"}], "text": ["I've rewritten the plan for that last job three times since we came back. It gets shorter every time. That's how you know you've learned something."]},
+    {"id": "linna.opener.refused", "kind": "opener", "when": [{"event_type": "asked_for_work"}, {"valence_at_most": -20}], "text": ["You turned me down the other day without a reason. I don't mind no. I mind not knowing why."]},
+    {"id": "linna.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Everything happened in the order I wrote it down. That's rarer than it should be.", "It went well. I'll be telling Ivo about it in more detail than he wants."]},
+    {"id": "linna.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["It went wrong at a step I'd marked as safe. That one's mine.", "I'd rather not talk it through until I've written it down properly."]},
+    {"id": "linna.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["All right. It wasn't one person's fault, and some of it was mine. I wrote the plan for the party I wanted, not the one I had."]},
+    {"id": "linna.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Done, and late at one step. I've found the step."]},
+    {"id": "linna.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["That was {days_ago}. I'd have to check my notes. I do have notes.", "\"{quest}\". I remember the plan. I'm less sure we followed it.", "It's in my notes. Everything is in my notes. That's why I can let it go."]},
+    {"id": "linna.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}. My notes are on the back of the slip, if you'd like them."]},
+    {"id": "linna.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip was rated below the job. I planned for what was written, and what was written was wrong. I can show you where."]},
+    {"id": "linna.quest.traps", "kind": "answer", "topic": "quest", "when": [{"tag": "traps"}, {"valence_at_least": 0}], "text": ["Trapped, as I said it would be. I found the one that mattered, under the third step. I've marked it on the slip for whoever goes next."]},
+    {"id": "linna.quest.plan", "kind": "answer", "topic": "quest", "when": [{"tier": "costly_success"}], "text": ["It cost us, but we were home on the day the slip said. The plan held even when we didn't."]},
+    {"id": "linna.incident.hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["I came back {condition}. Ivo's been bringing me tea and reading me the board. He reads it wrong on purpose."]},
+    {"id": "linna.incident.pressed_on", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "pressed_on"}, {"role": "member"}], "text": ["The plan said turn back at the second door. We didn't. We were lucky, and luck isn't a plan."]},
+    {"id": "linna.person.ivo", "kind": "answer", "topic": "person", "when": [{"person": "ivo_kesh"}, {"feeling_at_least": 2}], "text": ["Ivo will do exactly what I tell him, right up until he doesn't. I plan for that part now."]},
+    {"id": "linna.person.edda", "kind": "answer", "topic": "person", "when": [{"person": "edda_quill"}, {"feeling_at_least": 2}], "text": ["Edda reads my plans to the end. Footnotes too. Nobody else gets past the first page."]},
+    {"id": "linna.person.corvin", "kind": "answer", "topic": "person", "when": [{"person": "corvin_ashby"}, {"feeling_at_most": -1}], "text": ["Corvin's charming. That's the trouble. Ivo laughs at everything he says, and copies the rest."]},
+    {"id": "linna.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person} reads the plan and keeps to it. I'd take them on anything."]},
+    {"id": "linna.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["{person} and I want different things from a plan. I want it followed."]},
+    {"id": "linna.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Wards and traps. Anything someone built carefully, so I can take it apart carefully."]},
+    {"id": "linna.decline", "kind": "decline", "topic": "yourself", "text": ["Not that one. Ask me something with an answer."]},
+    {"id": "linna.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["No. Asking again won't change the answer, clerk, only what I think of the question."]},
+    {"id": "linna.excuse", "kind": "excuse", "text": ["I should find Ivo before he finds something to open.", "Master Hale has written again. I owe him four pages on wards."]},
+    {"id": "linna.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["I'm going to see where Ivo's got to. Then I think I'll sit down."]},
+    {"id": "linna.not_today", "kind": "not_today", "text": ["I've said what I have to say today. The rest is on paper, if you want it."]},
+    {"id": "linna.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(She reads the same line of her notes twice, and then a third time.)"]},
+    {"id": "linna.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(She takes the pencil from behind her ear and starts writing something else.)"]},
+    {"id": "linna.opener.marked_dead", "kind": "opener", "when": [{"event_type": "marked_dead"}, {"role": "in_hall"}], "text": ["{person} is marked dead. I keep going over the plan to see where it went wrong."]},
+    {"id": "linna.person.shared", "kind": "answer", "topic": "person.shared", "text": ["I've worked with {person}. I know how they move under pressure. That's worth more than liking."]},
+    {"id": "linna.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person} and I get on. They ask what the plan is before they ask what the pay is. That's most of friendship, in my experience."]},
+    {"id": "linna.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person} is the one I show the plan to before it's finished. There are perhaps two people alive I'd do that for."]},
+    {"id": "linna.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["{person} and I go after the same slips. I don't mind losing one to them. I'd mind losing it to someone who hadn't read it."]},
+    {"id": "linna.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["I've not forgiven {person}. I wrote down why, the same night, so I couldn't soften it later by accident."]},
+    {"id": "linna.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person} has taken against me. I asked why. I didn't get a reason, which tells you most of what you need to know."]},
+    {"id": "linna.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and I are past talking. Put us on the same slip and you'll get two plans back and no job."]},
+    {"id": "linna.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm teaching {person}. I set them the reading and they came back with questions. Good ones. I hadn't planned for good ones."]},
+    {"id": "linna.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person} is teaching me. I take notes, and then I check the notes. They've been right every time so far, which is unsettling."]},
+    {"id": "linna.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and I have been walking out. I didn't plan it. I'd like that noted, because nothing else about me is unplanned."]},
+    {"id": "linna.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and I are together. Ivo worked it out before I'd told him. He's been insufferable about it, and I've let him."]},
+    {"id": "linna.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["{person} and I are wed. I wrote the day out beforehand, step by step. {person} followed every one, which is how I knew I'd chosen right."]},
+    {"id": "linna.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? We work well together. That's what you asked, and that's what I've answered.", "Why do you ask about {person}? Is there something on a slip I should know about?"]},
+    {"id": "linna.relation.ivo", "kind": "answer", "topic": "person.relation", "when": [{"person": "ivo_kesh"}, {"kind": "kin"}], "text": ["Ivo's my brother. I've been in charge of him since he was five, and he's been ignoring that since he was six.", "He's my brother. I know where he is right now. I always know where he is. It isn't a boast. It's a habit I can't put down."]},
+    {"id": "linna.relation.edda", "kind": "answer", "topic": "person.relation", "when": [{"person": "edda_quill"}, {"kind": ["friends", "close_friends"]}], "text": ["Edda lends me books and reads my plans to the last line. I've never had to ask her for either. I don't know which I'm more grateful for."]},
+    {"id": "linna.relation.corvin", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"kind": ["grudge", "feud"]}], "text": ["Corvin. He's charming, he's quick, and every bad idea Ivo's had this month arrived with a tune. I've kept a list."]},
+    {"id": "linna.relation.corvin.warmed", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"kind": ["friends", "close_friends"]}], "text": ["Corvin and I have come to terms. He keeps Ivo laughing and I keep count. It works better than I'd have put money on."]},
+    {"id": "linna.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}. They read the plan, ask one good question, and then do it. Send us together and the job comes back on the day the slip says."]},
+    {"id": "linna.work.with.2", "kind": "answer", "topic": "work.with", "text": ["If you're asking, {person}. I never have to explain anything twice, and I only have to check where they are once."]},
+    {"id": "linna.work.with.ivo", "kind": "answer", "topic": "work.with", "when": [{"person": "ivo_kesh"}], "text": ["Ivo. Obviously Ivo. If he's on the slip I know exactly where the trouble will come from, and I can plan for it."]},
+    {"id": "linna.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}. I've written plans around them twice. Both times they went through the wrong door, and both times I was the one explaining it at this desk."]},
+    {"id": "linna.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Keep {person} off my slips. I'll give you the reason in writing, with dates. I keep dates."]},
+    {"id": "linna.work.not_with.corvin", "kind": "answer", "topic": "work.not_with", "when": [{"person": "corvin_ashby"}], "text": ["Corvin. Not for my sake. Put him on a slip with Ivo and the plan lasts until the first joke."]},
+    {"id": "linna.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Not with {person} on it. I'd spend the whole job watching them instead of the work, and the work is what I'm paid for."]},
+    {"id": "linna.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["Take {person} off it or take me off it. I've written the job both ways, and only one of them comes home on time."]},
+    {"id": "linna.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Not without {person}. We agreed, and I don't break agreements. Not even the ones I didn't write down."]},
+    {"id": "linna.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet. I sat down to plan it and wrote {person}'s name into the party. Twice. I'm no use to anyone like this."]},
+    {"id": "linna.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not this week. I keep planning for four and counting three. {person} should be the fourth, and I can't plan around that."]},
+    {"id": "linna.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["All right. I'll speak to {person}. I'll want to say it properly, so I'll write it out first. Don't laugh. It works."]},
+    {"id": "linna.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["No. I've gone over it with {person} on paper and it still comes out wrong. Ask me again when the sums change."]},
+    {"id": "linna.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["{person}, by day {until}. I'll write it inside the cover of my spellbook, where I keep the things that matter."]},
+    {"id": "linna.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Thank you. Keeping {person} off my slips until day {until} saves me a page of plan a job. I'll spend it on something better."]},
+    {"id": "linna.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["{person} and me, together. Good. That's the one part of any plan I can't write myself."]},
+    {"id": "linna.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. I'll have the plan drafted before you've written the slip. Watch."]},
+    {"id": "linna.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work until day {until}. Noted. I'll stop reading those slips, which will save a good deal of frowning."]},
+    {"id": "linna.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest until day {until}. I'll try. I'll most likely reorganise the hazard files instead, but I'll try."]},
+    {"id": "linna.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me. I'd planned it, every word. I used none of it, and they said yes anyway."]},
+    {"id": "linna.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}, {"valence_at_least": 20}], "text": ["{person} asked me to walk out. I asked for a day to think it over. I didn't need the day. I needed to look as if I did."]},
+    {"id": "linna.opener.courted.no", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}, {"valence_at_most": -20}], "text": ["{person} asked me to walk out. I said no, and I gave a reason. I always give a reason. It didn't seem to help."]},
+    {"id": "linna.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and I are together. It wasn't in any plan I've ever written. I've decided that's allowed. Once."]},
+    {"id": "linna.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["I'm married. I keep writing the name out and stopping to look at it. That's new, for me."]},
+    {"id": "linna.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I ended it with {person}. I'd written out the reasons. I didn't read them out. It seemed cruel to be that organised about it."]},
+    {"id": "linna.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person} ended it. I've been through the whole thing the way I'd go through a failed plan, step by step. I can't find the step."], "aside": "(She takes the pencil from behind her ear, looks at it, and puts it back.)"},
+    {"id": "linna.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person} is walking out with someone. I noticed. I've written it in my notes under things that are none of my business, and underlined it."]},
+    {"id": "linna.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I've put the staff away to keep house. There's a plan for the house. It runs longer than most of my plans for jobs."]},
+    {"id": "linna.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You kept your word. I had the day written down. I've crossed it off. That felt better than I expected it to."]},
+    {"id": "linna.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You broke your word. I had the day written down, and I've put a line through it. I'd sooner have had a reason than a promise."]},
+    {"id": "linna.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came to this desk to say goodbye, and you talked me round. I don't get talked round. I've made a note of how you did it."]}
+  ],
+  "exchanges": [
+    {"id": "linna_ivo.argument.the_door", "interaction": "argument", "people": ["linna_kesh", "ivo_kesh"], "when": [], "lines": [{"by": "a", "text": ["You went through the door before I'd finished."]}, {"by": "b", "text": ["You'd finished. You were onto the second plan."]}, {"by": "a", "text": ["The second plan was for if you went through the door."]}, {"by": "b", "text": ["Then it worked, didn't it?"], "aside": "({a} closes her notebook with more care than it needs.)"}]},
+    {"id": "linna_ivo.comfort.not_touching", "interaction": "comfort", "people": ["linna_kesh", "ivo_kesh"], "when": [], "lines": [{"by": "a", "text": ["You've not touched a thing on this table. That's how I know."]}, {"by": "b", "text": ["Know what?"]}, {"by": "a", "text": ["Move your knife. I'm sitting here."], "aside": "(He moves it. She asks him nothing else, which is the kindest thing she knows how to do.)"}]},
+    {"id": "linna_corvin.argument.coat", "interaction": "argument", "people": ["linna_kesh", "corvin_ashby"], "when": [], "lines": [{"by": "a", "text": ["Ivo came home at two in the morning with a new song and no coat. The song was yours."]}, {"by": "b", "text": ["The song's a good one, honestly. The coat I can't account for."]}, {"by": "a", "text": ["I've accounted for it. It's on a nail at the Lantern with his wages in the pocket."]}, {"by": "b", "aside": "(Corvin reaches for the lute, and thinks better of it.)"}]},
+    {"id": "linna_corvin.argument.pause", "interaction": "argument", "people": ["linna_kesh", "corvin_ashby"], "when": [], "lines": [{"by": "a", "text": ["You're teaching him the long pause."]}, {"by": "b", "text": ["He asked. He's a natural, Linna. Better at it than you'd credit."]}, {"by": "a", "text": ["He tried it on the watch once. It's how I know what a night in the watch-house costs."]}, {"by": "b", "text": ["Ah."], "aside": "(For once, he has no next line.)"}]},
+    {"id": "linna_corvin.quiet.upside_down", "interaction": "quiet", "people": ["linna_kesh", "corvin_ashby"], "when": [{"liking_both_below": 60}], "lines": [{"by": "a", "aside": "(Linna is writing a plan. Corvin, across from her, is reading it upside down and pretending not to.)"}, {"by": "b", "text": ["Your sevens look like ones."]}, {"by": "a", "text": ["They're not sevens."]}]},
+    {"id": "linna_corvin.banter.verse", "interaction": "banter", "people": ["linna_kesh", "corvin_ashby"], "when": [{"liking_both_at_least": 40}], "lines": [{"by": "b", "text": ["I've put you in a verse, Linna. You come in at the end and tell everyone the plan."]}, {"by": "a", "text": ["Is it accurate?"]}, {"by": "b", "text": ["Painfully."]}, {"by": "a", "text": ["Then I'll allow it."], "aside": "(It is very nearly a smile.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Busy. I'm working out a better way to file the hazards.", "Well. Ivo hasn't broken anything this week."],
+    "keeping_low": ["Fine. Ivo's fine. We're fine."],
+    "hurt": ["It's a burn. I know what I did wrong. It won't happen twice."],
+    "ask_work": ["Have you anything that needs thinking through first? Ideally with Ivo."],
+    "refused": ["I'd like to know why. Then I'll go."],
+    "success": ["We followed the plan. That's why it worked."],
+    "failure": ["Somebody didn't follow the plan. I'll find out who."],
+    "ask_with": ["Next job that goes out, put {person} on it with me. I've written the plan for two, and the second name on it is {person}'s.", "I'd like {person} with me next time. They read to the end of the page. You'd be surprised how few do.", "When something comes up, {person} and me. I work faster when I'm not explaining things twice."],
+    "ask_not_with": ["Keep {person} off anything I'm on. I've planned around them twice now, and I'm tired of planning around people.", "Not {person}. If you want it for the file, I'll write it out: not {person}, and here is why.", "If a slip has my name on it, I'd rather it didn't have {person}'s. I'm not asking for a reason. I'm giving you one."],
+    "promised": ["Good. I'll write that down, with the day. Not because I doubt you. Because I write everything down.", "Thank you. I'll hold you to it. Politely, at first.", "That's a fair answer. I can plan around a fair answer."],
+    "farewell_loyalty": ["I've come to tell you I'm going. Master Hale has work for me in Saltmarch, and Saltmarch answers its letters.", "I'm leaving the guild. I've done the sums three times, and they come out the same way each time.", "I'm taking my name off the board. I'd rather say so at the desk than let you find the gap on your own."],
+    "farewell_grief": ["I can't write a plan without putting {person} in it. I've tried. I'm going home to the tannery.", "Since {person} died I've read the board every morning and seen nothing on it. I'm going. Send the file to Tanners' Row.", "I keep finding plans with {person} in them, on the backs of old slips. I need to be somewhere without slips for a while."],
+    "farewell_follows": ["{person} has gone, so I'm going. That was always the arrangement, even if nobody wrote it down.", "I'm going after {person}. Someone has to be there when they open the wrong door.", "Where {person} goes, I go. I said as much at this desk on the first day. I'm only keeping to it."],
+    "farewell_retired": ["I came to say thank you. I've put the staff away to keep house, and I've drawn up a plan for the house. It's a good plan."],
+    "farewell_stay": ["All right. Another week. I'll want that in writing, and I'll write it myself."],
+    "farewell_go": ["No. I thought it through before I came to the desk. I don't come to the desk with half a plan."],
+    "farewell_parting": ["Mind the board. Three of those are still mislabelled."]
+  },
+  "sign_up": {
+    "patience": 6,
+    "pitch": [
+      "Linna Kesh. Wizard, self-taught and then three years under Master Hale in Saltmarch. Rank E, I'd say, and I'd rather be rated low and proven right. This is my brother Ivo, next in line. I'd like us kept together."
+    ],
+    "experience": [
+      "Three years of wards, locks, and lights for Master Hale. I've disarmed a trapped chest that killed the last man who tried it. I've never been in a real fight. I'd rather you knew that now."
+    ],
+    "motivation": [
+      "The Collegium turned me away. I passed their examination, and they still said no. The guild pays by results, not by who your father is. And Ivo needs something to do with his hands that isn't other people's locks."
+    ],
+    "limits": [
+      "Anything without a plan. And I'd rather not go anywhere Ivo isn't."
+    ],
+    "react_class_same": ["Wizard. Good. Write it in ink."],
+    "react_class_other": ["That's wrong, but I'll let my work correct it."],
+    "react_rank_same": ["E. Fair. Watch the file."],
+    "react_rank_above": ["Thank you. I'll hold you to it."],
+    "react_rank_below": ["F? I'd like to know your reasoning."],
+    "explained": ["That's a reasonable method. I'll beat it."],
+    "signed": ["Thank you. Ivo, stop touching the stamp."],
+    "leave": ["We'll try Saltmarch. Come on, Ivo."],
+    "turned_away": ["Then the guild is poorer for it. Come on, Ivo."]
+  },
+  "reactions": {
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 3},
+    "paired_with:ivo_kesh": {"loyalty": 2},
+    "refused_no_reason": {"trust": -6},
+    "party_member_badly_hurt": {"loyalty": -8},
+    "first_completed_quest": {"morale": 6, "once": true},
+    "rated_above_claim": {"morale": 4},
+    "paid": {"morale": 2},
+    "hurt": {"morale": -4},
+    "party_member_hurt": {"morale": -5},
+    "rated_below_claim": {"morale": -8}
+  },
+  "dreads": [],
+  "seeks": ["arcane", "traps"],
+  "avoids": [],
+  "downtime": {"likes": ["studying"], "avoids": ["gambling"]},
+  "masks_morale": false,
+  "never_refuses": false,
+  "leaves_with": "ivo_kesh",
+  "chemistry": {
+    "ivo_kesh": 6, "edda_quill": 5, "tamsin_ferrow": 4, "maren_voss": 4, "dunmore_pike": 3, "hob_garrity": 2,
+    "hal_dray": 2, "isaura_vell": 2, "bram_oxley": 1, "nessa_pryce": 1, "corvin_ashby": -3
+  },
+  "relationships": {
+    "ivo_kesh": "Her brother. She signed on to keep him out of trouble, and she would leave if he went.",
+    "edda_quill": "Edda lends her books, and is the only one who reads Linna's plans all the way through.",
+    "corvin_ashby": "She thinks Corvin is a bad influence on Ivo, and she is right."
+  },
+  "preferences": {
+    "seeks": "Arcane and trapped work, planned in advance, with Ivo in the party.",
+    "avoids": "Anything rushed, and anything Ivo is not on.",
+    "dreads": "Nothing she will name. What she dreads is Ivo getting hurt."
+  },
+  "dream": "She wants the chair at the Collegium they refused her because she is a tanner's daughter.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 17 she comes in with Ivo. As far as she is concerned, rate one and you have rated both."
+    },
+    {
+      "id": "the_plan",
+      "title": "The plan",
+      "text": "Her first quest with someone who ignores her plan, Ivo or Hal most likely. She asks to choose her own party from then on.",
+      "with": "ivo_kesh",
+      "when": {
+        "debrief_with": "ivo_kesh",
+        "debrief_completed": false,
+        "not_flag": "asked_own_party"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna puts a sheet of paper on the counter. It is the plan for the job, in her writing, with one line crossed out very hard."
+        },
+        {
+          "speaker": "self",
+          "text": "We had a plan. It was a good plan. Somebody went through the wrong door."
+        },
+        {
+          "speaker": "other",
+          "text": "In my defence, the plan was very long."
+        },
+        {
+          "speaker": "self",
+          "text": "I'd like to choose my own party from now on. People who read."
+        }
+      ],
+      "choices": [
+        {
+          "text": "From now on you choose who goes out with you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. You won't regret it. The plan only works if everyone follows it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "I choose the parties. You make the plan work with whoever I send.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll write plans for people who don't read them. That's a much harder plan."
+            }
+          ],
+          "effects": {
+            "morale": -5,
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Tell me what went wrong first. Then we'll talk about parties.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I wrote it down. Every step, and the one where it stopped being followed."
+            },
+            {
+              "speaker": "self",
+              "text": "Read it. Then decide. That's all I ask."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ],
+      "effects": {
+        "flag": "asked_own_party"
+      }
+    },
+    {
+      "id": "ivos_trouble",
+      "title": "Ivo's trouble",
+      "text": "The first time Ivo is badly hurt, she asks you to keep him off the board. You can, or not.",
+      "with": "ivo_kesh",
+      "when": {
+        "debrief_badly_hurt": "ivo_kesh"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna comes to the desk alone, which she never does. Her hands are clean, but she keeps wiping them."
+        },
+        {
+          "speaker": "self",
+          "text": "Ivo is in the infirmary. The healer says he'll mend."
+        },
+        {
+          "speaker": "self",
+          "text": "Keep him off the board for a week. Please. I'll pay for the bed myself if I have to."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll keep him off the board for a week.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. He'll complain. Let him."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "other": {
+              "rest_days": 7,
+              "morale": -3
+            }
+          }
+        },
+        {
+          "text": "That's Ivo's choice to make, not yours or mine.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "He'll choose the board. He always does. That's the trouble with him."
+            }
+          ],
+          "effects": {
+            "loyalty": -5,
+            "morale": -3
+          }
+        },
+        {
+          "text": "I'll keep him to easy work while he mends.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Easy work. Yes. Somewhere with no locks in it, if you can find one."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_collegium",
+      "title": "The Collegium",
+      "text": "When she reaches rank C, the Collegium writes to offer her a place at last.",
+      "when": {
+        "rank_at_least": "C"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter comes for Linna, sealed in Collegium blue. She reads it at the counter, twice, without a word."
+        },
+        {
+          "speaker": "self",
+          "text": "They're offering me a place. A proper chair, with a patron and a stipend. Seven years too late."
+        },
+        {
+          "speaker": "self",
+          "text": "I need to think. I'll tell you what I decide."
+        }
+      ],
+      "effects": {
+        "morale": 5
+      }
+    },
+    {
+      "id": "the_chair",
+      "title": "The chair",
+      "text": "With loyalty of 70 or more she turns the Collegium down and stays. Below that, she goes, and Ivo goes with her.",
+      "with": "ivo_kesh",
+      "when": {
+        "after_beat": "the_collegium"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna comes to the desk with her answer to the Collegium already sealed."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "loyalty_at_least": 70
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've written to them. I said no."
+            },
+            {
+              "speaker": "self",
+              "text": "They turned me away when I needed them. You didn't. I'm staying, and so is Ivo."
+            },
+            {
+              "speaker": "other",
+              "text": "Told you she would."
+            }
+          ],
+          "effects": {
+            "morale": 10,
+            "loyalty": 5,
+            "other": {
+              "morale": 5
+            }
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've said yes. I'm sorry. It's what I wanted my whole life, and I can't turn it down twice."
+            },
+            {
+              "speaker": "other",
+              "text": "Where she goes, I go. Somebody has to carry the books."
+            }
+          ],
+          "effects": {
+            "leave": "Linna left the guild to take up her chair at the Collegium.",
+            "other": {
+              "leave": "Ivo went with Linna to the Collegium, to carry her books and find new trouble."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_plan_hal",
+      "title": "The plan",
+      "text": "The same scene, when it is Hal Dray who leaves the plan behind.",
+      "with": "hal_dray",
+      "when": {
+        "debrief_with": "hal_dray",
+        "debrief_completed": false,
+        "not_flag": "asked_own_party"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Linna puts a sheet of paper on the counter. It is the plan for the job, in her writing, with one line crossed out very hard."
+        },
+        {
+          "speaker": "self",
+          "text": "We had a plan. Hal didn't wait for it."
+        },
+        {
+          "speaker": "other",
+          "text": "The plan was taking too long. I went in."
+        },
+        {
+          "speaker": "self",
+          "text": "I'd like to choose my own party from now on. People who wait."
+        }
+      ],
+      "choices": [
+        {
+          "text": "From now on you choose who goes out with you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. You won't regret it. The plan only works if everyone follows it."
+            }
+          ],
+          "effects": {
+            "loyalty": 8,
+            "morale": 5
+          }
+        },
+        {
+          "text": "I choose the parties. You make the plan work with whoever I send.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll write plans for people who don't read them. That's a much harder plan."
+            }
+          ],
+          "effects": {
+            "morale": -5,
+            "loyalty": -3
+          }
+        },
+        {
+          "text": "Tell me what went wrong first. Then we'll talk about parties.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I wrote it down. Every step, and the one where it stopped being followed."
+            },
+            {
+              "speaker": "self",
+              "text": "Read it. Then decide. That's all I ask."
+            }
+          ],
+          "effects": {
+            "loyalty": 4
+          }
+        }
+      ],
+      "effects": {
+        "flag": "asked_own_party"
+      }
+    }
+  ]
+}

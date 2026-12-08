@@ -1,0 +1,19 @@
+{
+  "id": "rose_a_rank",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} has grown",
+  "parts": ["grew"],
+  "witness_subject": "grew",
+  "file": {
+    "subject": "grew",
+    "wording": "{people} has grown."
+  },
+  "appraisal": {
+    "grew": {"valence": 35, "strength": 45},
+    "heard_of": {"valence": 5, "strength": 25, "half_life_percent": 50}
+  },
+  "relations": [
+    {"about": "A rival rose a rank", "from": "hall", "to": "grew", "pair_kind": "rivals", "liking": -3, "respect": 5}
+  ]
+}

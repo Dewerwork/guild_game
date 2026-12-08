@@ -1,0 +1,43 @@
+{
+  "id": "d6_quota",
+  "day": 6,
+  "order": 2,
+  "after": [
+    "d6_watch"
+  ],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "seen",
+    "arg": "slate"
+  },
+  "points_at": [
+    "slate"
+  ],
+  "say": {
+    "default": "Your week's results are counted tomorrow. The slate on the back wall shows how many jobs are done so far."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The quota",
+    "text": "Each week you must complete a set number of jobs. This is the quota, and your rank sets it.\nThe slate keeps count. Missing the quota counts against you at the month's review.\nA job counts once its party is home and debriefed, not when you send them.",
+    "steps": [
+      "Click the slate on the hall's back wall, beside the calendar."
+    ]
+  },
+  "task": "Read the slate",
+  "how": "Click the slate on the hall's back wall, beside the calendar."
+}

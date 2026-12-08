@@ -1,0 +1,17 @@
+{
+  "id": "broke_up",
+  "tellable": true,
+  "juice": 5,
+  "gist": "{other} broke it off with {people}",
+  "parts": ["left_them", "was_left"],
+  "witness_subject": "was_left",
+  "other_side": {
+    "left_them": "was_left",
+    "was_left": "left_them"
+  },
+  "appraisal": {
+    "left_them": {"by": "was", "courting": {"valence": -10, "strength": 25}, "default": {"valence": -30, "strength": 60}},
+    "was_left": {"by": "was", "courting": {"valence": -20, "strength": 30}, "default": {"valence": -55, "strength": 75}},
+    "heard_of": {"valence": -15, "strength": 35, "half_life_percent": 50}
+  }
+}

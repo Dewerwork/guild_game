@@ -1,0 +1,915 @@
+{
+  "id": "thava_sorn",
+  "name": "Thava Sorn",
+  "short_name": "Thava Sorn",
+  "called": "Thava",
+  "figure": "Paladin",
+  "signs_as": "T. Sorn",
+  "people": "Dragonborn",
+  "age": 46,
+  "post": "Visiting examiner for the regional Chapter at Carrow",
+  "room": "away",
+  "posts": ["visiting_examiner"],
+  "start": {
+    "loyalty": 85,
+    "morale": 50,
+    "trust": 40,
+    "liking": 40
+  },
+  "proctor_skills": {
+    "exam_c": 3,
+    "exam_b": 3,
+    "exam_a": 3,
+    "exam_s": 3,
+    "nerve": 3
+  },
+  "bias": [
+    {
+      "rule": "nerve"
+    },
+    {
+      "rule": "no_excuses"
+    },
+    {
+      "rule": "never_calls"
+    }
+  ],
+  "voice": {
+    "greeting": [
+      "Clerk. Your list."
+    ],
+    "report": [
+      "Result first. Then why."
+    ],
+    "push": [
+      "Again."
+    ],
+    "stop": [
+      "Enough. Get them off the ground."
+    ],
+    "overruled": [
+      "You weren't there. I was."
+    ],
+    "death": [
+      "The name goes on my list. Not yours."
+    ],
+    "goodbye": [
+      "Next season. Bring me better."
+    ],
+    "signature": [
+      "T. Sorn, for the Chapter. Result stands."
+    ],
+    "pass": [
+      "Pass. Don't make me regret it."
+    ],
+    "fail": [
+      "Fail. Come back when the answer's different."
+    ],
+    "excuse": [
+      "I didn't ask."
+    ]
+  },
+  "moves": {
+    "nominee_clear_pass": {
+      "trust": 2
+    },
+    "nominee_clear_fail": {
+      "trust": -2
+    },
+    "argued": {
+      "trust": -5
+    },
+    "passed_died_at_rank": {
+      "morale": -15
+    },
+    "failed_died_anyway": {
+      "morale": -8
+    },
+    "quiet_visit": {
+      "morale": 10
+    },
+    "accepted_result": {
+      "trust": 1
+    },
+    "hugh_reports_sent": {
+      "trust": 2
+    },
+    "thanked": {
+      "morale": -1
+    }
+  },
+  "reactions": [
+    {"on": "nominated_with_reports", "move": "hugh_reports_sent"},
+    {"on": "result_argued", "move": "argued"},
+    {"on": "nominee_sat", "when": {"band": "clear_pass"}, "move": "nominee_clear_pass"},
+    {"on": "nominee_sat", "when": {"band": "clear_fail"}, "move": "nominee_clear_fail"},
+    {"on": "visit_ended", "when": {"any_died": false}, "move": "quiet_visit"},
+    {"on": "visit_ended", "when": {"any_argued": false}, "move": "accepted_result"},
+    {"on": "died_at_certified_rank", "move": "passed_died_at_rank", "count": "names_added"},
+    {"on": "died_after_failing_exam", "move": "failed_died_anyway", "count": "names_added"}
+  ],
+  "summary": "The Chapter's examiner and the only S rank most of the hall will ever meet, who rides in four times a year and makes the exam harder than the road.",
+  "glance": {
+    "People": "Dragonborn",
+    "Age": "46",
+    "Post": "Visiting examiner for the regional Chapter at Carrow",
+    "Where": "The old quarry and the old proving ground outside Thornwick",
+    "In the guild since": "Twenty-nine years: twenty-three in the field, six as examiner",
+    "Fights": "Yes, at S. She is the opponent in the A and S exams",
+    "Former class": "Fighter, rank S",
+    "Starting loyalty": "85, to the guild as a whole rather than to Thornwick",
+    "Starting morale": "50",
+    "Starting trust": "40",
+    "Starting liking": "40",
+    "Visits": "Four a year, five days each, announced a month ahead"
+  },
+  "description": [
+    "Tall and heavy-shouldered, with copper scales gone dull at the edges and one horn broken off short. A ridge of scar runs across her throat, and her voice is a low rasp that carries further than shouting. She wears a plain grey riding coat and no ornament but the S-rank token on a chain. She stands to write her reports, never sits with her back to a door, and does not smile."
+  ],
+  "history": {
+    "text": [
+      "Thava rode for the Carrow hall for twenty-three years and made S rank at thirty-eight, one of two in the region. Six years ago the Chapter made her its examiner. Since then she has ridden a circuit of halls: Carrow, Saltmarch, Thornwick and the hill towns.",
+      "In every one of them she makes the exam as hard as the road, because she has seen what happens when it is not."
+    ],
+    "sections": [
+      {
+        "title": "Early life",
+        "text": [
+          "She was born in Carrow to a clan of dragonborn smiths, who measured a person by whether they kept their word. She was the fourth daughter, too big for the forge and too quick for the anvil.",
+          "At seventeen she walked into the Carrow hall carrying her mother's hammer, and the clerk rated her E on sight. She told him he was wrong. She was right."
+        ]
+      },
+      {
+        "title": "The turning point",
+        "text": [
+          "At twenty-eight she sat her B exam beside her shield-brother, Kriv Daar. The examiner was old and kind, and he liked Kriv, as everyone did. Kriv failed narrowly, and the examiner passed him anyway.",
+          "Six weeks later Kriv led a B quest into the flooded crypts below Carrow. He and two others did not come out. Thava swore on Kriv's whetstone that no exam of hers would ever be kinder than the road."
+        ]
+      },
+      {
+        "title": "The Blackwater",
+        "text": [
+          "At thirty-eight she led the party that destroyed the Blackwater wyvern brood. A wyvern's acid took her throat, and her own breath weapon with it. The Chapter made her S rank for it. She speaks as if every word costs her, because it does.",
+          "That same year, newly made S rank, she sat on the Chapter's panel at Hugh Tallis's inquiry. She argued alone that he be kept at the desk, and was outvoted."
+        ]
+      },
+      {
+        "title": "Coming to the circuit",
+        "text": [
+          "At forty the Chapter made her its examiner. In her first season she failed a B-rank fighter called Jory Brask at his A exam. A year later she failed him again, and broke his shoulder doing it, because he would not yield and she would not stop.",
+          "Last autumn she was examining at Saltmarch in the week Maren Voss walked out of that hall."
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "age": "17",
+        "event": "Walks into the Carrow hall with her mother's hammer, and is rated E on sight"
+      },
+      {
+        "age": "28",
+        "event": "Sits her B exam beside Kriv Daar. The examiner passes him on a narrow fail"
+      },
+      {
+        "age": "28",
+        "event": "Kriv dies in the crypts below Carrow, six weeks later"
+      },
+      {
+        "age": "38",
+        "event": "Destroys the Blackwater wyvern brood and loses her breath to its acid. Made S rank"
+      },
+      {
+        "age": "38",
+        "event": "Sits on the panel at Hugh Tallis's inquiry, and argues alone for him"
+      },
+      {
+        "age": "40",
+        "event": "Made the Chapter's examiner. Fails Jory Brask at his A exam"
+      },
+      {
+        "age": "41",
+        "event": "Fails Jory again, and breaks his shoulder"
+      },
+      {
+        "age": "45",
+        "event": "At Saltmarch the week Maren Voss leaves"
+      },
+      {
+        "age": "46",
+        "event": "Her first visit of the year to Thornwick"
+      }
+    ],
+    "family": [
+      {
+        "name": "Farideh Sorn",
+        "about": "her mother, 71. Still at the forge in Carrow. Every letter asks when Thava will settle."
+      },
+      {
+        "name": "Her three sisters",
+        "about": "all smiths in Carrow, who keep a room for her that she has slept in four times."
+      },
+      {
+        "name": "Kriv Daar",
+        "about": "her shield-brother, eighteen years dead. His whetstone is in her coat."
+      },
+      {
+        "name": "",
+        "about": "She lives on the road. In Thornwick she takes the same room at the Bull every visit."
+      }
+    ]
+  },
+  "motivation": "That nobody she passes dies of being passed. She would rather fail ten who were ready than pass one who was not, and she has done the arithmetic.",
+  "personality": "Harsh, fair, quiet and completely unflattering. She has no time for excuses and no interest in being liked. She is warm only to nerve, and grieves in private for every name on her lists.",
+  "temperament": {
+    "courage": 95,
+    "honesty": 90,
+    "ambition": 40,
+    "discipline": 90,
+    "empathy": 45,
+    "sociability": 30
+  },
+  "temperament_notes": {
+    "courage": "Has walked into a wyvern's nest. Will walk into anything",
+    "honesty": "Gives the result first, then the reason, in that order",
+    "ambition": "Wants a good year, not a better post",
+    "discipline": "Eats nothing on exam days",
+    "empathy": "All of it spent on the brave",
+    "sociability": "Talks to candidates, examiners and Jory Brask, in that order"
+  },
+  "habits": [
+    "She arrives a day early and walks the proving ground alone at dawn.",
+    "She reads every candidate's file the night before, standing up.",
+    "She keeps two lists in her coat: those she passed who later died, and those she failed who died anyway.",
+    "She sharpens her sword on Kriv's whetstone before every A exam.",
+    "She leaves the Bull whenever \"The Lady of the Causeway\" is sung.",
+    "She likes nerve, plain answers, Hugh Tallis's reports, a hard wind, the proving ground at dawn, and Margery's throat salve.",
+    "She dislikes excuses, explanations after the fact, songs about heroes, flatterers, the Saltmarch guildmaster, and being thanked.",
+    "She is afraid of the morning her throat closes for good and she cannot give a result aloud."
+  ],
+  "voice_sheet": [
+    {
+      "when": "Greeting",
+      "line": "Clerk. Your list."
+    },
+    {
+      "when": "Opening a report",
+      "line": "Result first. Then why."
+    },
+    {
+      "when": "A pass",
+      "line": "Pass. Don't make me regret it."
+    },
+    {
+      "when": "A fail",
+      "line": "Fail. Come back when the answer's different."
+    },
+    {
+      "when": "To an excuse",
+      "line": "I didn't ask."
+    },
+    {
+      "when": "When you argue a result",
+      "line": "You weren't there. I was."
+    },
+    {
+      "when": "After a death",
+      "line": "The name goes on my list. Not yours."
+    },
+    {
+      "when": "Goodbye",
+      "line": "Next season. Bring me better."
+    }
+  ],
+  "attributes": {
+    "strength": 18,
+    "dexterity": 13,
+    "constitution": 15,
+    "intelligence": 12,
+    "wisdom": 15,
+    "charisma": 11
+  },
+  "field_skills": {
+    "athletics": 3,
+    "perception": 3,
+    "survival": 2,
+    "lore": 2,
+    "animal_handling": 2,
+    "medicine": 1,
+    "stealth": 1,
+    "persuasion": 0,
+    "deception": 0,
+    "locks_and_devices": 0
+  },
+  "fighting": {
+    "skills": {
+      "heavy_combat": 3,
+      "beasts": 3,
+      "flying": 3,
+      "wilderness": 2,
+      "undead": 2,
+      "traps": 1
+    },
+    "text": [
+      "Negotiation and arcane are 0.",
+      "- **No quarter.** In the A and S exams she fights to the result, not to a mark (bias 3). - **Wyvern-killer.** A flying hazard costs her party nothing."
+    ],
+    "talents": [
+      {
+        "name": "No quarter",
+        "text": "In the A and S exams she fights to the result, not to a mark (bias 3)."
+      },
+      {
+        "name": "Wyvern-killer",
+        "text": "A flying hazard costs her party nothing."
+      }
+    ]
+  },
+  "belongings": [
+    {
+      "item": "Daar",
+      "type": "Greatsword, fine",
+      "effect": "Named for Kriv. She draws it now only for the A and S exams",
+      "value": "150 copper"
+    },
+    {
+      "item": "The S-rank token",
+      "type": "Office",
+      "effect": "On a chain. Opens the doors of any guild hall",
+      "value": "None"
+    },
+    {
+      "item": "The Chapter's seal",
+      "type": "Office",
+      "effect": "Certifies C rank and above",
+      "value": "None"
+    },
+    {
+      "item": "Kriv's whetstone",
+      "type": "Keepsake",
+      "effect": "In her coat",
+      "value": "None"
+    },
+    {
+      "item": "Two lists",
+      "type": "Keepsake",
+      "effect": "Passed and died. Failed and died anyway",
+      "value": "None"
+    },
+    {
+      "item": "Riding coat and saddle",
+      "type": "Gear",
+      "effect": "None",
+      "value": "40 copper"
+    },
+    {
+      "item": "Margery's throat salve",
+      "type": "Medicine",
+      "effect": "In a tin, half used",
+      "value": "3 copper"
+    },
+    {
+      "item": "Coin",
+      "type": "Money",
+      "effect": "None",
+      "value": "210 copper"
+    }
+  ],
+  "what_moves": [
+    {
+      "event": "Someone you nominated passes clearly",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 2,
+      "move": "nominee_clear_pass"
+    },
+    {
+      "event": "Someone you nominated fails clearly",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": -2,
+      "move": "nominee_clear_fail"
+    },
+    {
+      "event": "You argue a result",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": -5,
+      "move": "argued"
+    },
+    {
+      "event": "You accept a result without argument",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 1,
+      "move": "accepted_result"
+    },
+    {
+      "event": "You send Hugh Tallis's reports with your nominations",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 2,
+      "move": "hugh_reports_sent"
+    },
+    {
+      "event": "Someone she passed dies at that rank",
+      "loyalty": 0,
+      "morale": -15,
+      "trust": 0,
+      "move": "passed_died_at_rank"
+    },
+    {
+      "event": "Someone she failed dies anyway",
+      "loyalty": 0,
+      "morale": -8,
+      "trust": 0,
+      "move": "failed_died_anyway"
+    },
+    {
+      "event": "A whole visit with no name added to either list",
+      "loyalty": 0,
+      "morale": 10,
+      "trust": 0,
+      "move": "quiet_visit"
+    },
+    {
+      "event": "Someone thanks her",
+      "loyalty": 0,
+      "morale": -1,
+      "trust": 0,
+      "move": "thanked"
+    }
+  ],
+  "hidden_dream": "To go one whole year without adding a name to either list.",
+  "hidden_factors": [
+    {
+      "title": "Kriv Daar",
+      "text": "The reason she never holds back. She tells it to nobody. Jory knows half of it."
+    },
+    {
+      "title": "The two lists",
+      "text": "Passed and died: two names. Failed and died anyway: nine. She reads both the night before every visit."
+    },
+    {
+      "title": "Hugh's inquiry",
+      "text": "She argued for him alone, and he does not know. He can learn it from her, from the Chapter's record, or from Edda's history."
+    },
+    {
+      "title": "Jory's shoulder",
+      "text": "She broke it in his second A exam. She has never apologised and does not think she should. He agrees with her, loudly."
+    },
+    {
+      "title": "Her throat",
+      "text": "The scar is slowly closing. Within a few years she will not be able to speak at all. Margery's salve slows it, and Margery is the only one who knows."
+    },
+    {
+      "title": "Saltmarch",
+      "text": "She suspects the Saltmarch guildmaster of selling passes at the C exam, and thinks Maren Voss knows something about it. She asks you to find out."
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Jory Brask",
+      "text": "She failed him twice and broke his shoulder. He is the only person in Thornwick she drinks with."
+    },
+    {
+      "name": "Hugh Tallis",
+      "text": "She trusts his paper above anyone's. She argued for him once, and has never told him."
+    },
+    {
+      "name": "Maren Voss",
+      "text": "Two people who hate the same song. Thava thinks Maren knows what went on at Saltmarch."
+    },
+    {
+      "name": "Margery Thole",
+      "text": "Margery makes her salve and hates exam week. They respect each other completely."
+    },
+    {
+      "name": "Hal Dray",
+      "text": "Raw nerve and no patience. She likes him and fails him, in that order."
+    }
+  ],
+  "regard": {
+    "maren_voss": 6,
+    "hal_dray": 4,
+    "dunmore_pike": 4,
+    "tamsin_ferrow": 3,
+    "hob_garrity": 2,
+    "nessa_pryce": 2,
+    "bram_oxley": 1,
+    "edda_quill": 1,
+    "linna_kesh": 0,
+    "ivo_kesh": -1,
+    "isaura_vell": -2,
+    "corvin_ashby": -3
+  },
+  "regard_why": {
+    "maren_voss": "Two people who hate the same song",
+    "hal_dray": "Raw nerve. He argues, which costs him",
+    "dunmore_pike": "No excuses, ever",
+    "tamsin_ferrow": "Never complains, never explains",
+    "hob_garrity": "Rates himself low. She can see what he is",
+    "nessa_pryce": "Thava does not care about pacts. Nessa has nerve",
+    "bram_oxley": "Quiet, and steadier than he looks",
+    "edda_quill": "Honest, and too careful for Thava's taste",
+    "linna_kesh": "A good plan, and too many questions",
+    "ivo_kesh": "Jokes on the proving ground",
+    "isaura_vell": "Explains",
+    "corvin_ashby": "Excuses, and flattery"
+  },
+  "staff_regard": {
+    "jory_brask": 6,
+    "hugh_tallis": 6,
+    "margery_thole": 5,
+    "mirabel_lune": 3
+  },
+  "staff_regard_why": {
+    "jory_brask": "She broke his shoulder, and he bought her a drink",
+    "hugh_tallis": "The only clerk's paper she trusts",
+    "margery_thole": "The salve, and plain speaking",
+    "mirabel_lune": "Mirabel's wards hold the proving ground, and Thava has stood inside them with a sword at her throat"
+  },
+  "arc_sheet": [
+    {
+      "title": "The first visit",
+      "text": "At the end of month 3 she reads every file in the hall and fills her seats. Your first nominees come back with a result each, and a sentence each."
+    },
+    {
+      "title": "Jory",
+      "text": "She and Jory drink at the Bull. If you join them, you hear how his shoulder broke, from both sides."
+    },
+    {
+      "title": "The name",
+      "text": "On any visit where one of her candidates dies, she comes to your desk before she leaves and says the name. That is all."
+    },
+    {
+      "title": "Saltmarch",
+      "text": "On her second visit she asks what you know about why Maren Voss left Saltmarch."
+    },
+    {
+      "title": "Hugh",
+      "text": "As an S rank she sits on Chapter inquiries. If you face one in a visiting month, she is on the panel, and says about you what the files say."
+    },
+    {
+      "title": "The S exam",
+      "text": "If anyone in the guild is A rank and has fought in a threat's final quest, she gives the S exam on her last visit of the year. It is the only exam that day."
+    },
+    {
+      "title": "A good year",
+      "text": "If she goes the whole year without a name on either list, she says two words to you as she leaves: \"Good year.\" From her there is nothing higher."
+    }
+  ],
+  "day_one": "The visiting examiner is due at the end of month 3. She is the only S rank in the hall's memory, and the last clerk who argued with one of her results is still talked about.",
+  "in_the_room": {
+    "title": "At the quarry",
+    "skills": [
+      {
+        "what": "C exam: the Quarry",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "B exam: the Board",
+        "skill": "3",
+        "note": "She chairs the panel"
+      },
+      {
+        "what": "A exam: the Proving Ground",
+        "skill": "3",
+        "note": "She is the opponent"
+      },
+      {
+        "what": "S exam",
+        "skill": "3",
+        "note": "She is the opponent, with a second from the Chapter"
+      },
+      {
+        "what": "Reading nerve",
+        "skill": "3",
+        "note": "She sees courage exactly, whatever anyone claims"
+      }
+    ],
+    "other": [
+      {
+        "title": "Seats",
+        "text": [
+          "- She examines three candidates a day, or one on any day she gives an A or S exam. - The seats belong to the whole guild, so the clerk's nominees compete with coworkers'. - She fills them by seniority: experience, time in the guild, and quests completed. - She reads a clerk's nomination for facts only. She reads Hugh Tallis's reports first.",
+          "She examines three candidates a day, or one on any day she gives an A or S exam.",
+          "The seats belong to the whole guild, so the clerk's nominees compete with coworkers'.",
+          "She fills them by seniority: experience, time in the guild, and quests completed.",
+          "She reads a clerk's nomination for facts only. She reads Hugh Tallis's reports first."
+        ]
+      }
+    ],
+    "bias": [
+      {
+        "title": "Nerve",
+        "text": "A candidate with Courage 75 or more gains one margin step, so a narrow fail becomes a narrow pass. Nerve is not skill. She knows it, and does it anyway."
+      },
+      {
+        "title": "No excuses",
+        "text": "A candidate who argues, explains or asks why during the exam loses one margin step. Linna, Isaura and Corvin all do this."
+      },
+      {
+        "title": "She never calls it",
+        "text": "At C and B she stops only at badly hurt. At A and S she does not stop at all (DNG-3)."
+      },
+      {
+        "title": "The clerk's word",
+        "text": "Arguing a result with her costs trust. It never changes the result."
+      }
+    ],
+    "catches": [
+      "She sees nerve exactly, and learns in a day what a candidate does when it goes wrong.",
+      "She looks harder at anyone with a narrow pass on file at the rank below.",
+      "She misses careful people who are better than they look under pressure: Linna, Edda, Hob.",
+      "She misses that nerve can be the thing that kills someone. That is the whole of Kriv's story, and she cannot see it."
+    ],
+    "signature": "T. Sorn, for the Chapter. Result stands."
+  },
+  "arc": [
+    {
+      "id": "the_first_visit",
+      "title": "The first visit",
+      "when": {
+        "visit_number": 1,
+        "examiner_here": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "I have read every file in the hall. Your nominees will get a result each, and a sentence each."
+        },
+        {
+          "speaker": "self",
+          "text": "Do not argue them."
+        }
+      ],
+      "text": "At the end of month 3 she reads every file in the hall and fills her seats. Your first nominees come back with a result each, and a sentence each."
+    },
+    {
+      "id": "jory",
+      "title": "Jory",
+      "when": {
+        "after_beat": "the_first_visit",
+        "examiner_here": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Thava Sorn and Jory Brask are drinking at the Bull. There is a third chair."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Join them.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I broke his shoulder in his second A exam."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Jory, loudly: \"Best hit I ever took. She was right to.\""
+            }
+          ],
+          "effects": {
+            "flag": "heard_shoulder"
+          }
+        },
+        {
+          "text": "Leave them to it.",
+          "reply": [
+            {
+              "speaker": "narrator",
+              "text": "You hear Jory laughing from the street."
+            }
+          ]
+        }
+      ],
+      "text": "She and Jory drink at the Bull. If you join them, you hear how his shoulder broke, from both sides."
+    },
+    {
+      "id": "the_name",
+      "title": "The name",
+      "once_per": "visit",
+      "when": {
+        "candidate_died_on_visit": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Before she rides out, she stops at your desk."
+        },
+        {
+          "speaker": "self",
+          "text": "{dead}."
+        },
+        {
+          "speaker": "narrator",
+          "text": "That is all she says."
+        }
+      ],
+      "text": "On any visit where one of her candidates dies, she comes to your desk before she leaves and says the name. That is all."
+    },
+    {
+      "id": "saltmarch_told",
+      "title": "Saltmarch",
+      "text": "On her second visit she asks what you know about why Maren Voss left Saltmarch. If Maren has told you, you can pass it on.",
+      "when": {
+        "visit_number": 2,
+        "examiner_here": true,
+        "told_fact": {
+          "id": "maren_voss",
+          "fact": "maren.saltmarch_passes"
+        },
+        "not_flag": "asked_about_saltmarch"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Maren Voss left Saltmarch. Why?"
+        }
+      ],
+      "effects": {
+        "flag": "asked_about_saltmarch"
+      },
+      "choices": [
+        {
+          "text": "Crane sells passes at the C exam. She refused to lead a bought candidate's first job.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "The field trial. The one part I never watch."
+            },
+            {
+              "speaker": "self",
+              "text": "I'll take it to the Chapter."
+            }
+          ],
+          "effects": {
+            "trust": 8,
+            "flag": "saltmarch_passed_on"
+          }
+        },
+        {
+          "text": "She told me in confidence. Ask her yourself.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fair. I will."
+            }
+          ],
+          "effects": {
+            "trust": 3
+          }
+        },
+        {
+          "text": "I don't know.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then nobody does."
+            }
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "saltmarch",
+      "title": "Saltmarch",
+      "text": "On her second visit she asks what you know about why Maren Voss left Saltmarch.",
+      "when": {
+        "visit_number": 2,
+        "examiner_here": true,
+        "not_flag": "asked_about_saltmarch"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Maren Voss left Saltmarch. Why?"
+        }
+      ],
+      "effects": {
+        "flag": "asked_about_saltmarch"
+      },
+      "choices": [
+        {
+          "text": "She hasn't told me.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "If she does, I'd hear it."
+            }
+          ]
+        },
+        {
+          "text": "Whatever it is, it's hers to tell.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It is. I only want to know if a hall is selling ranks."
+            }
+          ],
+          "effects": {
+            "trust": 2
+          }
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "saltmarch_chapter",
+      "title": "Saltmarch, at the Chapter",
+      "waits_for": "inquiries",
+      "text": "If you passed on what Maren told you, Thava takes it to the Chapter.",
+      "when": {
+        "flag": "saltmarch_passed_on"
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "The Chapter has Crane's ledgers now. Tell Voss."
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "hugh",
+      "title": "Hugh",
+      "waits_for": "inquiries",
+      "text": "If you face a Chapter inquiry in a visiting month, she is on the panel, and says about you what the files say.",
+      "when": {
+        "examiner_here": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "The files say what they say. I will tell the panel so."
+        }
+      ]
+    },
+    {
+      "id": "the_s_exam",
+      "title": "The S exam",
+      "waits_for": "threats",
+      "text": "If anyone in the guild is A rank and has fought in a threat's final quest, she gives the S exam on her last visit of the year.",
+      "when": {
+        "visit_number": 4,
+        "examiner_here": true
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "One exam today. The S. Nobody else."
+        }
+      ]
+    },
+    {
+      "id": "a_good_year",
+      "title": "A good year",
+      "when": {
+        "visit_number": 4,
+        "count_below": {
+          "key": "names_added",
+          "value": 1
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "She stops at the door on her way out."
+        },
+        {
+          "speaker": "self",
+          "text": "Good year."
+        }
+      ],
+      "effects": {
+        "morale": 10
+      },
+      "text": "If she goes the whole year without a name on either list, she says two words to you as she leaves: \"Good year.\" From her there is nothing higher."
+    }
+  ],
+  "talk": {
+    "room": [
+      "The quarry is cold and the proving ground is mud. It will do."
+    ],
+    "asks": [
+      {
+        "id": "thank_her",
+        "text": "Thank you, Examiner.",
+        "when": {
+          "examiner_here": true
+        },
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "Don't."
+          }
+        ],
+        "move": "thanked"
+      }
+    ]
+  }
+}

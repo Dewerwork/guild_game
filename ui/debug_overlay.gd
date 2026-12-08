@@ -20,6 +20,7 @@ func _init() -> void:
 	offset_right = -8
 	offset_top = 70
 	offset_bottom = -8
+	# The debug overlay is a tool, not a paper: it may scroll.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
@@ -28,5 +29,7 @@ func _init() -> void:
 	scroll.add_child(_text)
 
 
-func show_debug(debug: Dictionary) -> void:
-	_text.text = DebugText.overlay_text(debug)
+## focus_id: the person whose file is open, whose memories and chosen
+## lines are shown first, or "".
+func show_debug(debug: Dictionary, focus_id: String = "") -> void:
+	_text.text = DebugText.overlay_text(debug, focus_id)

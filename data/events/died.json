@@ -1,0 +1,26 @@
+{
+  "id": "died",
+  "tellable": true,
+  "juice": 5,
+  "gist": "{people} died on \"{quest}\"",
+  "parts": ["died", "saw", "in_hall"],
+  "unremembered_parts": ["died"],
+  "incident": true,
+  "witness_subject": "died",
+  "reported": true,
+  "soft_facts": ["blame"],
+  "file": {
+    "subject": "died",
+    "wording": "{people} died on \"{quest}\".",
+    "wording_by_place": {
+      "infirmary": "{people} died in the infirmary, of {condition}.",
+      "town": "{people} died in town, of {condition}.",
+      "exam": "{people} died sitting {title}."
+    }
+  },
+  "appraisal": {
+    "saw": {"valence": -60, "strength": 70},
+    "in_hall": {"valence": -35, "strength": 45, "half_life_percent": 50},
+    "heard_of": {"valence": -30, "strength": 45, "half_life_percent": 50}
+  }
+}

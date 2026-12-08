@@ -1,0 +1,23 @@
+{
+  "id": "q031",
+  "title": "Raiders at Highmoor",
+  "client": "gareth_moor",
+  "client_text": "Raiders out of the moor have burned two farms at Highmoor. They come fast and at night, and the farmers say they heard howling before each attack.",
+  "claimed_rank": "D",
+  "true_rank": "C",
+  "visible_tags": ["heavy_combat", "wilderness"],
+  "hidden_hazards": ["beasts"],
+  "party_size": 3,
+  "distance_days": 2,
+  "road": "hill_path",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 420,
+  "deadline_days": 10,
+  "rumours": {"beasts": "Some say the raiders keep wolves. Others say the wolves keep them."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

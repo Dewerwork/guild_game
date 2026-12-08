@@ -1,0 +1,34 @@
+{
+  "id": "brother_cuthbert",
+  "name": "Brother Cuthbert",
+  "people": "Human",
+  "age": 38,
+  "work": "curate of St Bride's",
+  "lives_at": "temple",
+  "works_at": "temple",
+  "ties": [
+    {
+      "to": "brother_anselm",
+      "kind": "workmate",
+      "words": "the old archivist he visits after vespers"
+    }
+  ],
+  "temperament": {
+    "courage": 35,
+    "honesty": 75,
+    "ambition": 40,
+    "discipline": 65,
+    "empathy": 70,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "none",
+  "client": {
+    "about": "curate of St Bride's"
+  },
+  "about": "The curate of St Bride's, the temple's chapel with the bell tower. Earnest, anxious, and frightened of wasps.",
+  "gender": "man"
+}

@@ -1,0 +1,213 @@
+{
+  "temperament": [
+    {
+      "about": "Courage softens danger.",
+      "trait": "courage",
+      "events": {
+        "hurt": [
+          "hurt"
+        ],
+        "found_dread": [
+          "faced"
+        ],
+        "pressed_on": [
+          "member"
+        ],
+        "pushed_on": [
+          "followed"
+        ],
+        "took_the_blow": [
+          "shielded"
+        ],
+        "sent_out": [
+          "member"
+        ],
+        "condition_worsened": [
+          "worsened"
+        ]
+      },
+      "shift": 0.5
+    },
+    {
+      "about": "Courage sharpens being held back.",
+      "trait": "courage",
+      "events": {
+        "asked_for_work": [
+          "asked"
+        ]
+      },
+      "facts": {
+        "answer": [
+          "refused_with_reason",
+          "refused_no_reason",
+          "ignored"
+        ]
+      },
+      "shift": -0.4
+    },
+    {
+      "about": "Ambition makes rank matter more.",
+      "trait": "ambition",
+      "events": {
+        "filed": [
+          "filed"
+        ],
+        "rose_a_rank": [
+          "grew"
+        ],
+        "sat_exam": [
+          "sat"
+        ]
+      },
+      "amplify": 1.0,
+      "strength": 0.3
+    },
+    {
+      "about": "Ambition makes pay matter more.",
+      "trait": "ambition",
+      "events": {
+        "quest_returned": [
+          "member"
+        ]
+      },
+      "facts": {
+        "short_pay": [
+          true
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "Empathy makes others being hurt hurt more.",
+      "trait": "empathy",
+      "events": {
+        "hurt": [
+          "saw"
+        ],
+        "died": [
+          "saw",
+          "in_hall"
+        ],
+        "marked_dead": [
+          "in_hall"
+        ],
+        "took_the_blow": [
+          "spared"
+        ]
+      },
+      "amplify": 1.0,
+      "strength": 0.3
+    },
+    {
+      "about": "Honesty makes being misfiled sting more.",
+      "trait": "honesty",
+      "events": {
+        "filed": [
+          "filed"
+        ]
+      },
+      "facts": {
+        "direction": [
+          "below",
+          "away"
+        ]
+      },
+      "amplify": 1.0
+    },
+    {
+      "about": "Honesty makes being short-paid sting more.",
+      "trait": "honesty",
+      "events": {
+        "quest_returned": [
+          "member"
+        ]
+      },
+      "facts": {
+        "short_pay": [
+          true
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "The sociable feel comings and goings in the hall more.",
+      "trait": "sociability",
+      "events": {
+        "signed_on": [
+          "signed"
+        ],
+        "left_guild": [
+          "in_hall"
+        ],
+        "came_back": [
+          "in_hall"
+        ],
+        "died": [
+          "in_hall"
+        ]
+      },
+      "amplify": 0.5
+    },
+    {
+      "about": "Ambition chafes at a sickbed.",
+      "trait": "ambition",
+      "events": {
+        "treated": [
+          "treated"
+        ]
+      },
+      "shift": -0.5,
+      "strength": 0.3
+    },
+    {
+      "about": "Ambition minds a condition on file.",
+      "trait": "ambition",
+      "events": {
+        "condition_found": [
+          "found"
+        ]
+      },
+      "shift": -0.3
+    },
+    {
+      "about": "Ambition welcomes being signed fit.",
+      "trait": "ambition",
+      "events": {
+        "overruled_infirmary": [
+          "signed_fit"
+        ]
+      },
+      "shift": 0.4
+    },
+    {
+      "about": "Discipline is uneasy going against advice.",
+      "trait": "discipline",
+      "events": {
+        "overruled_infirmary": [
+          "signed_fit"
+        ]
+      },
+      "shift": -0.4
+    }
+  ],
+  "tastes": {
+    "seek": {
+      "valence": 15,
+      "strength": 10
+    },
+    "avoid": {
+      "valence": -10,
+      "strength": 5
+    },
+    "dread": {
+      "valence": -50,
+      "strength": 25
+    }
+  },
+  "closeness": {
+    "at_zero_percent": 50,
+    "percent_per_point": 15,
+    "least_percent": 25,
+    "most_percent": 200
+  }
+}

@@ -1,0 +1,7673 @@
+{
+  "answers": {
+    "granted": "the desk said yes",
+    "refused_with_reason": "the desk said no, with a reason",
+    "refused_no_reason": "the desk said no",
+    "ignored": "nobody answered",
+    "plain": "you told it plainly",
+    "soften": "you softened it",
+    "pay": "you told it plainly, and the guild paid for the burying"
+  },
+  "client_greetings": {
+    "warm": [
+      "Good to see you again. Your people did right by me last time.",
+      "Back again, and glad to be. I'd not take this anywhere else.",
+      "You did me proud last time, so I came straight here.",
+      "I told everyone at home how well you did for me. Here I am again."
+    ],
+    "friendly": [
+      "Hello again. Last time went well enough.",
+      "Back again. I've no complaints about last time.",
+      "Good morning. You'll know me from before.",
+      "Me again. I hope you can do as well as last time."
+    ],
+    "cool": [
+      "Me again. Let's hope this goes better.",
+      "I'll be honest, I nearly went elsewhere.",
+      "Good morning. I've not forgotten last time.",
+      "Back again, for want of anyone else."
+    ],
+    "wary": [
+      "I'll say it plainly: last time, your people let me down.",
+      "I'm only here because there's nobody else.",
+      "After last time, I want this done properly.",
+      "I lost a good deal on your last job. I hope you know that."
+    ]
+  },
+  "lines": [
+    {
+      "id": "generic.greeting.1",
+      "kind": "greeting",
+      "text": [
+        "Morning, clerk.",
+        "Hello again.",
+        "Clerk."
+      ]
+    },
+    {
+      "id": "generic.greeting.warm.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "warm"
+        }
+      ],
+      "text": [
+        "Clerk! Good to see you.",
+        "There you are. Morning, clerk.",
+        "Ah, clerk. Just the person."
+      ]
+    },
+    {
+      "id": "generic.greeting.wary.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "wary"
+        }
+      ],
+      "text": [
+        "Morning, clerk.",
+        "Clerk.",
+        "Hello again."
+      ]
+    },
+    {
+      "id": "generic.greeting.cold.1",
+      "kind": "greeting",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "Oh. It's you.",
+        "What is it, clerk?",
+        "Make it quick."
+      ]
+    },
+    {
+      "id": "generic.goodbye.1",
+      "kind": "goodbye",
+      "text": [
+        "I'll be in the hall.",
+        "Right. I'll get on.",
+        "Thanks, clerk."
+      ]
+    },
+    {
+      "id": "generic.excuse.1",
+      "kind": "excuse",
+      "text": [
+        "I should be getting on, clerk.",
+        "Is that the time? I've things to see to.",
+        "That's me talked out, I think. Another day."
+      ]
+    },
+    {
+      "id": "generic.excuse.low.1",
+      "kind": "excuse",
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "I'm not much company today. Another time.",
+        "I'd best go and sit somewhere quiet."
+      ]
+    },
+    {
+      "id": "generic.excuse.hurt.1",
+      "kind": "excuse",
+      "when": [
+        {
+          "condition": [
+            "hurt",
+            "badly_hurt"
+          ]
+        }
+      ],
+      "text": [
+        "I need to sit down properly. Another time.",
+        "The healer said not to stand about. I'll go."
+      ]
+    },
+    {
+      "id": "generic.not_today.1",
+      "kind": "not_today",
+      "text": [
+        "I've talked enough for one day, clerk. Tomorrow?",
+        "Not today, if you don't mind. I'm done in.",
+        "Ask me tomorrow. I've nothing left to say today."
+      ]
+    },
+    {
+      "id": "generic.answer.keeping.fit.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        }
+      ],
+      "text": [
+        "Fit for work.",
+        "Ready when you are."
+      ]
+    },
+    {
+      "id": "generic.answer.keeping.pressed.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "If you must know, I've been better.",
+        "Since you ask: not good."
+      ]
+    },
+    {
+      "id": "generic.answer.keeping.any.1",
+      "kind": "answer",
+      "topic": "keeping",
+      "text": [
+        "Same as yesterday, more or less."
+      ]
+    },
+    {
+      "id": "generic.answer.yourself.reminder.1",
+      "kind": "answer",
+      "topic": "yourself.reminder",
+      "text": [
+        "You've heard my stories, clerk. I'll not bore you twice.",
+        "I've told you the most of it already."
+      ]
+    },
+    {
+      "id": "generic.answer.yourself.nothing.1",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "text": [
+        "There's not much to tell.",
+        "Nothing worth putting in a file."
+      ]
+    },
+    {
+      "id": "generic.decline.yourself.1",
+      "kind": "decline",
+      "topic": "yourself",
+      "text": [
+        "I'd rather not, if it's all the same.",
+        "Maybe another time.",
+        "That's mine to keep, for now."
+      ]
+    },
+    {
+      "id": "generic.decline.yourself.pressed.1",
+      "kind": "decline",
+      "topic": "yourself",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "I said no, clerk.",
+        "Leave it. Please."
+      ]
+    },
+    {
+      "id": "generic.decline.talk.cold.1",
+      "kind": "decline",
+      "topic": "talk",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "Nothing I'd tell the desk.",
+        "You'll hear it soon enough. Not from me.",
+        "Ask someone who trusts you."
+      ]
+    },
+    {
+      "id": "generic.answer.work.seek.1",
+      "kind": "answer",
+      "topic": "work.seek",
+      "text": [
+        "Give me {tag} work and I'll do it well.",
+        "{tag} work suits me. Put me down for that."
+      ]
+    },
+    {
+      "id": "generic.answer.work.avoid.1",
+      "kind": "answer",
+      "topic": "work.avoid",
+      "text": [
+        "I'd sooner not do {tag} work, if there's other going.",
+        "Keep me off {tag} jobs if you can."
+      ]
+    },
+    {
+      "id": "generic.answer.work.dread.1",
+      "kind": "answer",
+      "topic": "work.dread",
+      "text": [
+        "I'll tell you plainly: I can't abide {tag}. Don't send me if you can help it.",
+        "Not {tag}. Anything but that."
+      ]
+    },
+    {
+      "id": "generic.answer.work.open.1",
+      "kind": "answer",
+      "topic": "work.open",
+      "text": [
+        "Whatever's going. I'm not fussy.",
+        "Anything that pays."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.good.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "It went well. I'd go again.",
+        "Good job, that one. I'm still pleased with it."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.mixed.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "It got done. That's about all I'll say for it.",
+        "Could have been better. Could have been worse."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.bad.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I'd rather not go through that again.",
+        "It went badly, and I was there for all of it."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.faded.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "faded": true
+        }
+      ],
+      "text": [
+        "\"{quest}\"? That was {days_ago}. It's gone a bit hazy.",
+        "Can't say much about it now. It was {days_ago}."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.pressed_bad.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You want the truth? It was worse than the report."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.pressed_good.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Nothing to tell. It went the way it should."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.report.1",
+      "kind": "answer",
+      "topic": "quest",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "faded": false
+        }
+      ],
+      "text": [
+        "{tier}, near enough. You have the report."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.slip.1",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "clerk_posted_below_true": true
+        }
+      ],
+      "text": [
+        "The slip said one thing. The job was another."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.pressed_on_pressed_on.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "I wouldn't let us turn back. I'd do it again."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.pressed_on_member.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "We could have turned back. Someone wouldn't hear of it."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.pushed_on_led.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "We saw it coming and I went on anyway. Someone had to."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pushed_on_followed.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "We saw what was waiting. {person} went on, and I went after them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.pushed_on_held_back.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "I turned back. The others went on without me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.quest.incident.took_the_blow_shielded.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a blow meant for {person}. Don't make a fuss of it."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.took_the_blow_spared.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow that was meant for me."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.hurt_hurt.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        }
+      ],
+      "text": [
+        "I came back {condition}. It's mending."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.hurt_saw.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} got hurt. I saw it happen."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.died_saw.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "We lost {person} out there."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.found_dread_faced.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "found_dread"
+        },
+        {
+          "role": "faced"
+        }
+      ],
+      "text": [
+        "There was {tag} out there. Nobody said."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.rescued_rescued.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "The rescue reached us just in time."
+      ]
+    },
+    {
+      "id": "generic.answer.quest.incident.rescued_rescuer.1",
+      "kind": "answer",
+      "topic": "quest.incident",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "We got there in time. Just."
+      ]
+    },
+    {
+      "id": "generic.answer.person.good.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": 3
+        }
+      ],
+      "text": [
+        "{person}? Good to have beside you.",
+        "I'd go anywhere with {person}."
+      ]
+    },
+    {
+      "id": "generic.answer.person.mixed.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        }
+      ],
+      "text": [
+        "{person}'s all right.",
+        "I don't know {person} well enough to say."
+      ]
+    },
+    {
+      "id": "generic.answer.person.bad.1",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_most": -2
+        }
+      ],
+      "text": [
+        "{person} and I don't see eye to eye.",
+        "I'd rather not work with {person}, if it's all the same."
+      ]
+    },
+    {
+      "id": "generic.answer.person.pressed_bad.1",
+      "kind": "answer",
+      "topic": "person",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "feeling_at_most": -2
+        }
+      ],
+      "text": [
+        "Since you ask: no, I don't like {person}."
+      ]
+    },
+    {
+      "id": "generic.answer.person.business.1",
+      "kind": "answer",
+      "topic": "person",
+      "approach": [
+        "businesslike"
+      ],
+      "when": [
+        {
+          "feeling_at_least": -1
+        }
+      ],
+      "text": [
+        "{person} does the work. That's what matters."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.sent_out_quest_returned.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": [
+            "sent_out",
+            "quest_returned"
+          ]
+        }
+      ],
+      "text": [
+        "We were on \"{quest}\" together."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.took_the_blow_spared.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow for me once. I don't forget that."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.took_the_blow_shielded.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a knock for {person} once."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.hurt_saw.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw {person} get hurt. That stays with you."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.rescued_rescued.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "{person} came to get me when it counted."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.rescued_rescuer.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "I went out after {person} once."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.pressed_on_member.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "{person} wouldn't let us turn back on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.pressed_on_pressed_on.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "I pushed us on at \"{quest}\" with {person} beside me."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.pushed_on_led.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "I went on at \"{quest}\" when we could have turned back. {person} was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pushed_on_followed.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "{person} went on at \"{quest}\", and I followed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.pushed_on_held_back.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "{person} went on at \"{quest}\". I didn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.story_scene.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "story_scene"
+        }
+      ],
+      "text": [
+        "{person} and I have some history."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.any.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "text": [
+        "{person} and I have been through a thing or two."
+      ]
+    },
+    {
+      "id": "generic.opener.signed_on_signed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "role": "signed"
+        }
+      ],
+      "text": [
+        "Still getting used to being on the roster. It's a good feeling."
+      ]
+    },
+    {
+      "id": "generic.opener.signed_on_signed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "role": "signed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I'm signed on, then. I hope I've done the right thing."
+      ]
+    },
+    {
+      "id": "generic.opener.filed_filed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've been thinking about what you put on my file. I don't think it's right."
+      ]
+    },
+    {
+      "id": "generic.opener.filed_filed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "What you put on my file. Thank you. It meant something."
+      ]
+    },
+    {
+      "id": "generic.opener.filed_filed.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "role": "filed"
+        }
+      ],
+      "text": [
+        "I saw what you put on my file."
+      ]
+    },
+    {
+      "id": "generic.opener.sent_out_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_out"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I didn't like the look of that job you sent me on. I went, but I didn't like it."
+      ]
+    },
+    {
+      "id": "generic.opener.sent_out_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_out"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "Off again, then."
+      ]
+    },
+    {
+      "id": "generic.opener.pressed_on_pressed_on.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        }
+      ],
+      "text": [
+        "We'd have turned back on \"{quest}\". I wouldn't let us."
+      ]
+    },
+    {
+      "id": "generic.opener.pressed_on_pressed_on.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "pressed_on"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I pushed us on at \"{quest}\". I'm not sure I was right."
+      ]
+    },
+    {
+      "id": "generic.opener.pressed_on_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "We could have turned back on \"{quest}\". I keep thinking about that."
+      ]
+    },
+    {
+      "id": "generic.opener.pressed_on_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "We pushed on at \"{quest}\" when we could have turned back. Glad we did."
+      ]
+    },
+    {
+      "id": "generic.opener.pushed_on_led.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        }
+      ],
+      "text": [
+        "We saw what was waiting on \"{quest}\". I went on all the same."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_led.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "led"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I took us on at \"{quest}\" when we'd seen the danger. I'm not sure I was right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_followed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        }
+      ],
+      "text": [
+        "We could have turned back on \"{quest}\". I followed instead."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_followed.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "followed"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I followed someone on at \"{quest}\" when I knew better. I'll not do that again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.pushed_on_held_back.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "role": "held_back"
+        }
+      ],
+      "text": [
+        "I turned back on \"{quest}\" and the others didn't. I keep thinking about that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_the_blow_shielded.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "shielded"
+        }
+      ],
+      "text": [
+        "I took a knock on \"{quest}\" that was meant for {person}. I'd do it again."
+      ]
+    },
+    {
+      "id": "generic.opener.took_the_blow_spared.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "{person} took a blow for me on \"{quest}\". I owe a debt there."
+      ]
+    },
+    {
+      "id": "generic.opener.hurt_hurt.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "I came back from \"{quest}\" {condition}. I keep going over it."
+      ]
+    },
+    {
+      "id": "generic.opener.hurt_hurt.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        }
+      ],
+      "text": [
+        "I'm still feeling it. I keep going over how it happened."
+      ]
+    },
+    {
+      "id": "generic.opener.hurt_hurt.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "hurt"
+        },
+        {
+          "where": "exam"
+        }
+      ],
+      "text": [
+        "{title}. I'm still feeling it."
+      ]
+    },
+    {
+      "id": "generic.opener.hurt_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} got hurt on \"{quest}\". I was right there."
+      ]
+    },
+    {
+      "id": "generic.opener.hurt_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} got hurt. I was right there."
+      ]
+    },
+    {
+      "id": "generic.opener.died_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I keep thinking about {person}. I was there when it happened."
+      ]
+    },
+    {
+      "id": "generic.opener.died_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "saw"
+        },
+        {
+          "where": "infirmary"
+        }
+      ],
+      "text": [
+        "I was in the next bed. I heard it."
+      ]
+    },
+    {
+      "id": "generic.opener.died_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "I heard about {person}. I can't quite believe it."
+      ]
+    },
+    {
+      "id": "generic.opener.found_dread_faced.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "found_dread"
+        },
+        {
+          "role": "faced"
+        }
+      ],
+      "text": [
+        "There was something on \"{quest}\" the slip never mentioned. The one thing I can't abide."
+      ]
+    },
+    {
+      "id": "generic.opener.rose_a_rank_grew.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "role": "grew"
+        }
+      ],
+      "text": [
+        "I feel sharper lately. Quicker. I can't say why."
+      ]
+    },
+    {
+      "id": "generic.opener.quest_returned_member.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "\"{quest}\" went well, didn't it? I'm still pleased about it."
+      ]
+    },
+    {
+      "id": "generic.opener.quest_returned_member.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "\"{quest}\". We got through it."
+      ]
+    },
+    {
+      "id": "generic.opener.quest_returned_member.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I keep going over \"{quest}\". It shouldn't have gone like that."
+      ]
+    },
+    {
+      "id": "generic.opener.quest_returned_member.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "role": "member"
+        }
+      ],
+      "text": [
+        "About \"{quest}\"..."
+      ]
+    },
+    {
+      "id": "generic.opener.rescued_rescued.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescued"
+        }
+      ],
+      "text": [
+        "If the rescue hadn't come on \"{quest}\", I wouldn't be standing here."
+      ]
+    },
+    {
+      "id": "generic.opener.rescued_rescuer.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "We got them out on \"{quest}\". In time, just."
+      ]
+    },
+    {
+      "id": "generic.opener.marked_missing_missing.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_missing"
+        },
+        {
+          "role": "missing"
+        }
+      ],
+      "text": [
+        "I hear you had us down as missing. We weren't."
+      ]
+    },
+    {
+      "id": "generic.opener.marked_dead_marked_dead.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "role": "marked_dead"
+        }
+      ],
+      "text": [
+        "You had me marked dead. I came back to find my name crossed out."
+      ]
+    },
+    {
+      "id": "generic.opener.marked_dead_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "They've marked {person}'s party dead. I keep hoping."
+      ]
+    },
+    {
+      "id": "generic.opener.came_back_came_back.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "role": "came_back"
+        }
+      ],
+      "text": [
+        "You crossed my name out, clerk. I'm still here."
+      ]
+    },
+    {
+      "id": "generic.opener.came_back_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "{person} walked back in. I thought we'd lost them."
+      ]
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Thank you for the work."
+      ]
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I asked for work and got nothing. Not even a reason."
+      ]
+    },
+    {
+      "id": "generic.opener.asked_for_work_asked.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "asked_for_work"
+        },
+        {
+          "role": "asked"
+        }
+      ],
+      "text": [
+        "I asked for work the other day."
+      ]
+    },
+    {
+      "id": "generic.opener.kit_seen_to_kit_owner.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "kit_seen_to"
+        },
+        {
+          "role": "kit_owner"
+        }
+      ],
+      "text": [
+        "Thank you for seeing to my kit."
+      ]
+    },
+    {
+      "id": "generic.opener.pay_carried_home_sender.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pay_carried_home"
+        },
+        {
+          "role": "sender"
+        }
+      ],
+      "text": [
+        "Thank you for carrying my pay home."
+      ]
+    },
+    {
+      "id": "generic.opener.sat_exam_sat.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "role": "sat"
+        }
+      ],
+      "text": [
+        "That exam. I wasn't sure how it would go."
+      ]
+    },
+    {
+      "id": "generic.opener.left_guild_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "{person}'s gone. Left the guild. The hall feels emptier."
+      ]
+    },
+    {
+      "id": "generic.opener.story_scene_told.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "story_scene"
+        },
+        {
+          "role": "told"
+        }
+      ],
+      "text": [
+        "About what I said the other day. Thank you for hearing me out."
+      ]
+    },
+    {
+      "id": "generic.opener.story_scene_with.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "story_scene"
+        },
+        {
+          "role": "with"
+        }
+      ],
+      "text": [
+        "About what happened with {person}. I've been thinking."
+      ]
+    },
+    {
+      "id": "generic.opener.confided_confided.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "confided"
+        },
+        {
+          "role": "confided"
+        }
+      ],
+      "text": [
+        "What I told you. I'd like it kept between us."
+      ]
+    },
+    {
+      "id": "generic.opener.pressed_hard_pressed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "pressed_hard"
+        },
+        {
+          "role": "pressed"
+        }
+      ],
+      "text": [
+        "You were hard on me, the other day."
+      ]
+    },
+    {
+      "id": "generic.aside.patience.1",
+      "kind": "aside",
+      "when": [
+        {
+          "patience_band": "low"
+        }
+      ],
+      "text": [
+        "({name} glances at the door.)",
+        "({name} shifts from foot to foot.)"
+      ]
+    },
+    {
+      "id": "generic.aside.low.1",
+      "kind": "aside",
+      "when": [
+        {
+          "morale_band": "low"
+        }
+      ],
+      "text": [
+        "({name} doesn't meet your eye.)",
+        "({name} sighs.)"
+      ]
+    },
+    {
+      "id": "generic.aside.hurt.1",
+      "kind": "aside",
+      "when": [
+        {
+          "condition": "hurt"
+        }
+      ],
+      "text": [
+        "({name} rubs a bandaged arm.)"
+      ]
+    },
+    {
+      "id": "generic.aside.badly_hurt.1",
+      "kind": "aside",
+      "when": [
+        {
+          "condition": "badly_hurt"
+        }
+      ],
+      "text": [
+        "({name} winces, sitting down.)"
+      ]
+    },
+    {
+      "id": "generic.aside.warm.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "warm"
+        }
+      ],
+      "text": [
+        "({name} leans on the desk, at ease.)",
+        "({name} smiles as you look up.)"
+      ]
+    },
+    {
+      "id": "generic.aside.wary.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "wary"
+        }
+      ],
+      "text": [
+        "({name} watches you, weighing it up.)",
+        "({name} keeps a hand on the edge of the desk.)"
+      ]
+    },
+    {
+      "id": "generic.aside.cold.1",
+      "kind": "aside",
+      "when": [
+        {
+          "clerk_view": "cold"
+        }
+      ],
+      "text": [
+        "({name} keeps their arms folded.)",
+        "({name} looks past you, at the door.)"
+      ]
+    },
+    {
+      "id": "generic.opener.relation_changed_party.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've been getting on with {person} lately. Better than I expected."
+      ]
+    },
+    {
+      "id": "generic.opener.relation_changed_party.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I aren't speaking. I'd sooner not say more."
+      ]
+    },
+    {
+      "id": "generic.opener.relation_changed_party.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "role": "party"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Things have shifted between me and {person}. I'm not sure where they've landed."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.relation_changed.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        }
+      ],
+      "text": [
+        "Things changed between me and {person} a while back. You'll have noticed."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.arguer.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "arguer"
+        }
+      ],
+      "text": [
+        "I had words with {person} yesterday. I'm not sorry yet."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.comforted.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "comforted"
+        }
+      ],
+      "text": [
+        "{person} sat with me when I needed it. I won't forget that."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.teased.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "teased"
+        }
+      ],
+      "text": [
+        "{person} had a go at me in front of everyone. A joke, they said."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.courter.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "courter"
+        }
+      ],
+      "text": [
+        "I've been keeping company with {person}. That's all I'll say about it."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I had a good sit with {person} the other day."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Something passed between me and {person} in the hall. I'd rather not go into it."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I was sitting with {person} the other day. Nothing much to tell."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.hall_exchange.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        }
+      ],
+      "text": [
+        "{person} and I have sat together often enough to know each other."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.friends.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "friends"
+        }
+      ],
+      "text": [
+        "{person}? We're friends, I'd say.",
+        "I get on with {person}. Better than most."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.close_friends.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "close_friends"
+        }
+      ],
+      "text": [
+        "{person}'s about the best friend I've got in this hall."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.grudge.held.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "grudge"
+        },
+        {
+          "holds_grudge": true
+        }
+      ],
+      "text": [
+        "I've not forgiven {person}, and I don't mean to."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.grudge.against.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "grudge"
+        },
+        {
+          "holds_grudge": false
+        }
+      ],
+      "text": [
+        "{person} has something against me. I couldn't tell you what."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.feud.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "feud"
+        }
+      ],
+      "text": [
+        "{person} and I are past talking. Ask anyone."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.rivals.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "rivals"
+        }
+      ],
+      "text": [
+        "{person} and I keep each other sharp. Don't tell them I said that."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.mentor.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "mentor"
+        },
+        {
+          "mentor_of": true
+        }
+      ],
+      "text": [
+        "I'm showing {person} the ropes. They're coming on."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.pupil.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "mentor"
+        },
+        {
+          "pupil_of": true
+        }
+      ],
+      "text": [
+        "{person}'s teaching me more than I let on."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.kin.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "kin"
+        }
+      ],
+      "text": [
+        "{person}'s family. That's all there is to say."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.like_kin.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "kind": "like_kin"
+        }
+      ],
+      "text": [
+        "{person}'s as good as family to me."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.courting.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "courting"
+        }
+      ],
+      "text": [
+        "{person} and I have been walking out. Keep it to yourself."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.couple.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "couple"
+        }
+      ],
+      "text": [
+        "{person} and I are together. I thought you knew."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.married.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance": "married"
+        }
+      ],
+      "text": [
+        "{person} and I are married. You were at the wedding, near enough."
+      ]
+    },
+    {
+      "id": "generic.answer.person.relation.guarded.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance_guarded": true
+        }
+      ],
+      "text": [
+        "We get on.",
+        "{person}'s all right. Why do you ask?"
+      ]
+    },
+    {
+      "id": "generic.answer.work.with.1",
+      "kind": "answer",
+      "topic": "work.with",
+      "text": [
+        "If you're asking, I'd go anywhere with {person}.",
+        "Put me with {person}, if you can."
+      ]
+    },
+    {
+      "id": "generic.answer.work.not_with.1",
+      "kind": "answer",
+      "topic": "work.not_with",
+      "text": [
+        "Not with {person}. I'll take the job, but not with {person}."
+      ]
+    },
+    {
+      "id": "generic.answer.work.not_with.2",
+      "kind": "answer",
+      "topic": "work.not_with",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "Since you ask: anyone but {person}."
+      ]
+    },
+    {
+      "id": "generic.answer.mediate.worked.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "Fine. For you. I'll give {person} the time of day.",
+        "All right. I'll sit with {person} tomorrow and see how it goes."
+      ]
+    },
+    {
+      "id": "generic.answer.mediate.failed.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "No. Not yet. Don't ask me again today.",
+        "You don't know what {person} said. Leave it."
+      ]
+    },
+    {
+      "id": "generic.answer.mediate.failed.pressed.1",
+      "kind": "answer",
+      "topic": "mediate",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "Ordering me won't do it. Not with {person}."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.asked.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I did as you asked and spoke to {person}. It helped, I think."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.asked.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "asked"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You asked me to make it up with {person}. I tried. It didn't take."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.about.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} came and made peace. I think you had a hand in that."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You had me talking to {person} again. I'm glad of it."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That business with {person}. I'd sooner you'd stayed out of it."
+      ]
+    },
+    {
+      "id": "generic.opener.mediated.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "mediated"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "About {person}. I'm thinking it over."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.mediated.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "mediated"
+        }
+      ],
+      "text": [
+        "You'll remember you had a word with me about {person}."
+      ]
+    },
+    {
+      "id": "generic.opener.courting.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You'll have heard, I expect. {person} and I have been walking out.",
+        "I asked {person} to walk out with me. They said yes."
+      ]
+    },
+    {
+      "id": "generic.opener.courting.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That business with {person}. I'd sooner not talk about it."
+      ]
+    },
+    {
+      "id": "generic.opener.courting.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I have been talking, that's all. Don't make it more than it is."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.courting.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "courting"
+        }
+      ],
+      "text": [
+        "There's that between {person} and me. You'll have noticed."
+      ]
+    },
+    {
+      "id": "generic.opener.courting.approached_by.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "role": "approached_by"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} asked me to walk out. I said I'd think about it. I've thought."
+      ]
+    },
+    {
+      "id": "generic.opener.became_couple.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} and I are together now. Properly, I mean.",
+        "It's {person} and me, these days. I'm glad of it."
+      ]
+    },
+    {
+      "id": "generic.opener.became_couple.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I. I don't know what I was thinking."
+      ]
+    },
+    {
+      "id": "generic.opener.became_couple.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I are a pair now, for what that's worth."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.became_couple.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "became_couple"
+        }
+      ],
+      "text": [
+        "{person} and I came to an understanding, a while back."
+      ]
+    },
+    {
+      "id": "generic.opener.married.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Married. Me. I still can't quite credit it.",
+        "{person} and I are wed. The whole hall was there, near enough."
+      ]
+    },
+    {
+      "id": "generic.opener.married.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "The wedding. Everyone was so pleased. I smiled till my face hurt."
+      ]
+    },
+    {
+      "id": "generic.opener.married.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "There was a wedding in the hall. You'll have seen it from the desk."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.married.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "married"
+        }
+      ],
+      "text": [
+        "You were there when {person} and I were wed, or near enough."
+      ]
+    },
+    {
+      "id": "generic.opener.married.in_hall.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "role": "in_hall"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "That wedding did us all good. The hall was warmer for a week."
+      ]
+    },
+    {
+      "id": "generic.opener.broke_up.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} and I have parted. It's for the best.",
+        "It's finished, {person} and me. I'm all right."
+      ]
+    },
+    {
+      "id": "generic.opener.broke_up.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} and I are done. Don't ask me about it.",
+        "I don't want to hear {person}'s name today."
+      ]
+    },
+    {
+      "id": "generic.opener.broke_up.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "{person} and I have gone our ways. These things end."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.broke_up.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "broke_up"
+        }
+      ],
+      "text": [
+        "{person} and I were together once. We're not now."
+      ]
+    },
+    {
+      "id": "generic.opener.broke_up.was_left.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "role": "was_left"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} left me. I expect you knew before I did."
+      ],
+      "aside": "({name} looks at the door, not at you.)"
+    },
+    {
+      "id": "generic.opener.jealous.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} is walking out with someone. I wish them well. I do."
+      ]
+    },
+    {
+      "id": "generic.opener.jealous.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} is walking out with somebody else. I'd rather not see them together, if it's all the same."
+      ]
+    },
+    {
+      "id": "generic.opener.jealous.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "So {person} has found someone. Good for them, I suppose."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.jealous.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "jealous"
+        }
+      ],
+      "text": [
+        "{person} took up with someone else. I minded more than I should have."
+      ]
+    },
+    {
+      "id": "generic.opener.retired.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've hung up my kit, as you know. I'm not sorry.",
+        "Keeping house suits me better than I thought."
+      ]
+    },
+    {
+      "id": "generic.opener.retired.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Retired. Some days the hall still pulls at me."
+      ]
+    },
+    {
+      "id": "generic.opener.retired.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I'm off the roster now, but you'll see me about."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.retired.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "retired"
+        }
+      ],
+      "text": [
+        "{person} and I settled it when we married. One of us had to stay home."
+      ]
+    },
+    {
+      "id": "generic.opener.retired.spouse.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "role": "spouse"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} has hung up their kit to keep house. I go out easier, knowing they're home."
+      ]
+    },
+    {
+      "id": "generic.wont_go.grudge.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "grudge"
+        }
+      ],
+      "text": [
+        "Not with {person}.",
+        "Put {person} on it and count me out."
+      ]
+    },
+    {
+      "id": "generic.wont_go.never_split.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "never_split"
+        }
+      ],
+      "text": [
+        "Not without {person}. We agreed.",
+        "{person} and I go together or not at all."
+      ]
+    },
+    {
+      "id": "generic.wont_go.grieving.1",
+      "kind": "wont_go",
+      "when": [
+        {
+          "reason": "grieving"
+        }
+      ],
+      "text": [
+        "Not yet. Not with {person} so lately gone.",
+        "Give me a few days. I'm not fit for it."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_made.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You gave me your word, the other day. I've not forgotten.",
+        "I'm holding you to what you promised."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_made.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "About that promise of yours. We'll see."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_made.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_made"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "You made me a promise. I'm waiting to see what it's worth."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.promise_made.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_made"
+        }
+      ],
+      "text": [
+        "You promised me something that touched on {person}. I remember."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_kept.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You kept your word. That's rarer than you'd think.",
+        "You did as you promised. I'll remember that."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_kept.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You kept your word, I'll give you that."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_kept.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "That promise of yours was kept, as it turned out."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.promise_kept.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        }
+      ],
+      "text": [
+        "You kept a promise that touched on {person}. It counted."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_broken.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You broke your word to me. I'm choosing not to mind."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_broken.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You gave me your word and broke it. Don't give it again unless you mean it.",
+        "I had your promise. It wasn't worth the breath."
+      ]
+    },
+    {
+      "id": "generic.opener.promise_broken.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "You broke a promise to me. I'm not sure yet what to make of that."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.promise_broken.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        }
+      ],
+      "text": [
+        "You broke a promise that touched on {person}. I've not forgotten."
+      ]
+    },
+    {
+      "id": "generic.opener.farewell.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I came to say goodbye, and you talked me round. I'm glad of it, mostly.",
+        "I'd packed my things, you know. You unpacked them with a few words."
+      ]
+    },
+    {
+      "id": "generic.opener.farewell.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I said my goodbyes to you once. I meant them."
+      ]
+    },
+    {
+      "id": "generic.opener.farewell.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "farewell"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "I came to the desk to say goodbye once. You'll remember."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_found_found.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        }
+      ],
+      "text": [
+        "You'll have seen it on my file. The {condition}.",
+        "So the {condition}'s on my file now."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_found_found.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "where": "infirmary"
+        },
+        {
+          "valence_at_most": -10
+        }
+      ],
+      "text": [
+        "Sister Thole found it. I'd hoped she wouldn't."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_found_found.5",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "where": "desk"
+        }
+      ],
+      "text": [
+        "I should have told you before you had me at the counter."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_found_found.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "The {condition}. I'd have managed. I always manage.",
+        "Now everyone knows about the {condition}. I'd rather they didn't."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_found_found.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_found"
+        },
+        {
+          "role": "found"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I'm glad someone found the {condition}. I'd been telling myself it was nothing."
+      ]
+    },
+    {
+      "id": "generic.opener.treated_treated.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        }
+      ],
+      "text": [
+        "A bed and broth. I'd forgotten what sleep was."
+      ]
+    },
+    {
+      "id": "generic.opener.treated_treated.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "They've had me in a bed for {condition}. I could have walked it off.",
+        "All this fuss over {condition}. I'm losing days to it, lying here."
+      ]
+    },
+    {
+      "id": "generic.opener.treated_treated.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "treated"
+        },
+        {
+          "role": "treated"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Thank you for seeing to the {condition}. I can feel the difference already.",
+        "Whoever's seeing to the {condition}, they know their work."
+      ]
+    },
+    {
+      "id": "generic.opener.sent_to_room_sent.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sent_to_room"
+        },
+        {
+          "role": "sent"
+        }
+      ],
+      "text": [
+        "You had me spend the day in {title}. I did.",
+        "A day in {title}, on your say-so. Fair enough."
+      ]
+    },
+    {
+      "id": "generic.opener.attribute_tested_tested.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "attribute_tested"
+        },
+        {
+          "role": "tested"
+        }
+      ],
+      "text": [
+        "About {title}. Did I do all right?",
+        "That business in {title}. I've been wondering what they wrote."
+      ]
+    },
+    {
+      "id": "generic.opener.trained_week_trained.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "trained_week"
+        },
+        {
+          "role": "trained"
+        }
+      ],
+      "text": [
+        "Jory's had me at it all week. I ache in places I didn't know I had.",
+        "The yard again. I think it's doing some good."
+      ]
+    },
+    {
+      "id": "generic.opener.trained_week_sparred.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "trained_week"
+        },
+        {
+          "role": "sparred"
+        }
+      ],
+      "text": [
+        "We've been at it in the yard all week, the two of us. Sore, the pair of us.",
+        "You had me sparring all week. I've learned a thing or two about who I was up against."
+      ]
+    },
+    {
+      "id": "generic.opener.drill_run_drilled.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "drill_run"
+        },
+        {
+          "role": "drilled"
+        }
+      ],
+      "text": [
+        "That drill of Jory's. I learned more about the others than I wanted to.",
+        "About the drill. I think it went all right. Didn't it?"
+      ]
+    },
+    {
+      "id": "generic.opener.chartered_chartered.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "role": "chartered"
+        }
+      ],
+      "text": [
+        "Chartered! I keep saying it to myself. {title}.",
+        "We've a name now, on the board and all. {title}."
+      ]
+    },
+    {
+      "id": "generic.opener.reading_taken_read.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "reading_taken"
+        },
+        {
+          "role": "read"
+        }
+      ],
+      "text": [
+        "The Warden's reading. I'd like to know what she wrote, and I'd rather not.",
+        "About {title}. Strange business. Did she say anything about me?"
+      ]
+    },
+    {
+      "id": "generic.opener.refused_room_refused.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "refused_room"
+        },
+        {
+          "role": "refused"
+        }
+      ],
+      "text": [
+        "About {title}. I'd my reasons for not going.",
+        "I know I didn't go where you sent me. Don't take it to heart."
+      ]
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        }
+      ],
+      "text": [
+        "You signed me out over her. I'll not forget that.",
+        "You put your name on my fitness slip. Over hers."
+      ]
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You signed me fit when she wouldn't. I won't make you sorry."
+      ]
+    },
+    {
+      "id": "generic.opener.overruled_infirmary_signed_fit.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "role": "signed_fit"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You signed me fit. Sister Thole says you shouldn't have. I don't know which of you is right."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        }
+      ],
+      "text": [
+        "It's worse. I feel it when I stand.",
+        "It's worse than it was. I can feel it."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "It's got worse. I should have said something sooner.",
+        "It's worse, and I let it get that way."
+      ]
+    },
+    {
+      "id": "generic.opener.condition_worsened_worsened.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "condition_worsened"
+        },
+        {
+          "role": "worsened"
+        },
+        {
+          "where": "trip"
+        },
+        {
+          "valence_at_most": -10
+        }
+      ],
+      "text": [
+        "I went out with it, and it came back worse.",
+        "The job made it worse. I knew it would."
+      ]
+    },
+    {
+      "id": "generic.answer.person.shared.farewell.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "farewell"
+        }
+      ],
+      "text": [
+        "I came to say goodbye to you, over {person}. You'll remember."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.send_with.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "send_with"
+        }
+      ],
+      "text": [
+        "I'll hold you to that.",
+        "Good. {person} will be glad of it too."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.keep_apart.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "keep_apart"
+        }
+      ],
+      "text": [
+        "Thank you. That's a weight off.",
+        "Good. I'll not pretend I'm sorry."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.keep_together.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "keep_together"
+        }
+      ],
+      "text": [
+        "That's all we ask.",
+        "{person} will be glad to hear it."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.work_soon.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "work_soon"
+        }
+      ],
+      "text": [
+        "I'll believe it when I see the slip. But thank you.",
+        "Before day {until}. I'll be counting."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.no_tag.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "no_tag"
+        }
+      ],
+      "text": [
+        "Thank you. I'll not forget it.",
+        "No {tag} work. I'll hold you to it."
+      ]
+    },
+    {
+      "id": "generic.answer.promise.rest.1",
+      "kind": "answer",
+      "topic": "promise",
+      "when": [
+        {
+          "promise_kind": "rest"
+        }
+      ],
+      "text": [
+        "I don't know if I want rest. But I'll take it.",
+        "Until day {until}. Thank you."
+      ]
+    },
+    {
+      "id": "generic.answer.advice.for.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": false
+        },
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "You may be right. I'll give {activity} a go.",
+        "All right. I'll try it. For you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.for.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": false
+        },
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "Maybe. We'll see.",
+        "It's my own time, you know. But I'll think on it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.against.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": true
+        },
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "Fair enough. I'll keep off the {activity}.",
+        "You're right. I've been overdoing it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.against.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "when": [
+        {
+          "against": true
+        },
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "It's my own time, and my own coin.",
+        "I'll do as I please of an evening, thanks."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.pressed.heeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "heeded": true
+        }
+      ],
+      "text": [
+        "If you say so.",
+        "Fine. Since you put it like that."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.advice.pressed.unheeded.1",
+      "kind": "answer",
+      "topic": "advice",
+      "approach": [
+        "pressing"
+      ],
+      "when": [
+        {
+          "heeded": false
+        }
+      ],
+      "text": [
+        "You can order me onto a job. Not how I spend my evenings."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} told me {about} is dead. I can hardly believe it."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} had it before any of us: {about} is dead."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.died.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "The way {source} tells it, {about} never stood a chance."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is gone. I keep thinking about it."
+      ]
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk has marked {about} dead."
+      ]
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} came looking for me. The whole town's saying the desk has marked {about} dead."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.marked_dead.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} swears there's no hope for {about}. None at all."
+      ]
+    },
+    {
+      "id": "generic.rumour.marked_dead.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "They've marked {about} dead. Just like that."
+      ]
+    },
+    {
+      "id": "generic.rumour.marked_dead.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "marked_dead"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "They marked me dead while I was out there. Imagine that."
+      ]
+    },
+    {
+      "id": "generic.rumour.came_back.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} walked back in, after everyone had given them up."
+      ]
+    },
+    {
+      "id": "generic.rumour.came_back.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} swears {about} walked back in after being given up. The town talks of nothing else."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.came_back.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back half a ghost. Gave the whole hall a turn."
+      ]
+    },
+    {
+      "id": "generic.rumour.came_back.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} walked back in. I saw it with my own eyes."
+      ]
+    },
+    {
+      "id": "generic.rumour.came_back.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "came_back"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I walked back in after they'd given me up. You should have seen their faces."
+      ]
+    },
+    {
+      "id": "generic.rumour.married.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} are married now."
+      ]
+    },
+    {
+      "id": "generic.rumour.married.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says {about} are married, and the town's still talking about it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.married.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says it was the finest wedding the town has seen in years."
+      ]
+    },
+    {
+      "id": "generic.rumour.married.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} are married. I was there."
+      ]
+    },
+    {
+      "id": "generic.rumour.married.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "married"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "{about} and I are married. I still can't quite believe it."
+      ]
+    },
+    {
+      "id": "generic.rumour.broke_up.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says it's over for {about}. They were left."
+      ]
+    },
+    {
+      "id": "generic.rumour.broke_up.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says it's over for {about}. Half the town knew before the hall did."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} was thrown over in front of half the hall."
+      ]
+    },
+    {
+      "id": "generic.rumour.broke_up.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "I've ended it with {about}. It's done."
+      ]
+    },
+    {
+      "id": "generic.rumour.broke_up.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "It's over. I was the one left. I'd rather not say more."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} should have been back from \"{quest}\" by now."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} keeps asking me why {about} isn't back from \"{quest}\" yet. The town's started to wonder."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.party_overdue.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} should have been back from \"{quest}\" by now. Nobody says it, but everybody's counting the days."
+      ]
+    },
+    {
+      "id": "generic.rumour.party_overdue.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "party_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We were late back from \"{quest}\". It happens. I'd sooner it hadn't."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_leaving.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk is leaving at the week's end."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_leaving.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_leaving"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's going at the week's end. Five and twenty years on that desk."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_left.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the old clerk has gone for good."
+      ]
+    },
+    {
+      "id": "generic.rumour.guide_left.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "guide_left"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The old clerk's gone. Walked out at the last candle, and never looked round."
+      ]
+    },
+    {
+      "id": "generic.rumour.left_guild.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has left the guild. They {reason}, apparently."
+      ]
+    },
+    {
+      "id": "generic.rumour.left_guild.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} heard in town that {about} has left the guild. They {reason}, so it's said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.left_guild.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} walked out and never looked back. They {reason}, so the story goes."
+      ]
+    },
+    {
+      "id": "generic.rumour.left_guild.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} has left the guild. Just packed up and went."
+      ]
+    },
+    {
+      "id": "generic.rumour.left_guild.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "left_guild"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'm leaving the guild. I've made up my mind."
+      ]
+    },
+    {
+      "id": "generic.rumour.took_the_blow.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} took a blow meant for someone else."
+      ]
+    },
+    {
+      "id": "generic.rumour.took_the_blow.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} threw themselves in front of it. Saved the whole party."
+      ]
+    },
+    {
+      "id": "generic.rumour.took_the_blow.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} took a blow meant for me. I owe them for that."
+      ]
+    },
+    {
+      "id": "generic.rumour.took_the_blow.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I took a blow that was meant for someone else. I'd do it again."
+      ]
+    },
+    {
+      "id": "generic.rumour.rescued.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had to be pulled out of it."
+      ]
+    },
+    {
+      "id": "generic.rumour.rescued.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} was as good as dead when they were pulled out."
+      ]
+    },
+    {
+      "id": "generic.rumour.rescued.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "I got {about} out of there. It was close."
+      ]
+    },
+    {
+      "id": "generic.rumour.rescued.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'd not be here if they hadn't come for me."
+      ]
+    },
+    {
+      "id": "generic.rumour.pressed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} wouldn't let the party turn back."
+      ]
+    },
+    {
+      "id": "generic.rumour.pressed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} drove the whole party on like a madman."
+      ]
+    },
+    {
+      "id": "generic.rumour.pressed_on.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} wouldn't let us turn back. I've not forgotten it."
+      ]
+    },
+    {
+      "id": "generic.rumour.pressed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pressed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I wouldn't turn back. I'd make the same call again."
+      ]
+    },
+    {
+      "id": "generic.rumour.pushed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went on when the party could have turned back."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} left half the party behind and went on alone."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} saw the danger and went on anyway. I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.pushed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "pushed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We'd seen what was waiting and I went on. I'd make the same call again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.promise_broken.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk broke its word to {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.promise_broken.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk never meant to keep its word to {about} at all."
+      ]
+    },
+    {
+      "id": "generic.rumour.promise_broken.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_broken"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk broke its word to me. I'll remember that."
+      ]
+    },
+    {
+      "id": "generic.rumour.became_couple.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} are together now."
+      ]
+    },
+    {
+      "id": "generic.rumour.became_couple.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} can't keep their eyes off each other."
+      ]
+    },
+    {
+      "id": "generic.rumour.became_couple.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "became_couple"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "{about} and I are together now. Don't make a fuss."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}. It's all round the town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.hurt.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back {condition}. Worse than anyone's letting on."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} got hurt. I was right there."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I got hurt out there. It's mending."
+      ]
+    },
+    {
+      "id": "generic.rumour.courting.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says someone's sweet on {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.courting.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} has half the hall sighing after them."
+      ]
+    },
+    {
+      "id": "generic.rumour.courting.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} and I have been walking out. Early days."
+      ]
+    },
+    {
+      "id": "generic.rumour.courting.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "Someone's been walking out with me. Early days."
+      ]
+    },
+    {
+      "id": "generic.rumour.jealous.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} is eaten up with jealousy."
+      ]
+    },
+    {
+      "id": "generic.rumour.jealous.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} made a proper scene over it."
+      ]
+    },
+    {
+      "id": "generic.rumour.jealous.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is jealous. It's as plain as day."
+      ]
+    },
+    {
+      "id": "generic.rumour.jealous.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "jealous"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'll admit it. I'm jealous, and I don't like it."
+      ]
+    },
+    {
+      "id": "generic.rumour.retired.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} is hanging up their sword."
+      ]
+    },
+    {
+      "id": "generic.rumour.retired.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} is retiring rich, with a house by the river."
+      ]
+    },
+    {
+      "id": "generic.rumour.retired.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} is retiring. We'll have a quieter life now."
+      ]
+    },
+    {
+      "id": "generic.rumour.retired.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "retired"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I'm retiring. It's time."
+      ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
+      ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} says the whole town knows how \"{quest}\" went for {about}. {tier}, they're saying."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says \"{quest}\" went a sight worse than the report lets on."
+      ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} came back from \"{quest}\". {tier}."
+      ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We came back from \"{quest}\". {tier}, if you want it in a word."
+      ]
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk signed {about} fit against the infirmary's word."
+      ]
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} could barely stand when the desk signed them fit."
+      ]
+    },
+    {
+      "id": "generic.rumour.overruled_infirmary.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overruled_infirmary"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk signed me fit, whatever the infirmary said."
+      ]
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has gone up a rank."
+      ]
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} is the best of us now, to hear them tell it."
+      ]
+    },
+    {
+      "id": "generic.rumour.rose_a_rank.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rose_a_rank"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've gone up a rank. About time."
+      ]
+    },
+    {
+      "id": "generic.rumour.filed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk has put {about} down in its files."
+      ]
+    },
+    {
+      "id": "generic.rumour.filed.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk got {about} all wrong in its files."
+      ]
+    },
+    {
+      "id": "generic.rumour.filed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "filed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk has me on file now. We'll see if it's right."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_exam.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} sat {title}."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_exam.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} sweated through every minute of {title}."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_exam.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_exam"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I sat {title}. It's done, anyway."
+      ]
+    },
+    {
+      "id": "generic.rumour.chartered.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} got their charter."
+      ]
+    },
+    {
+      "id": "generic.rumour.chartered.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about}'s charter was the talk of the guild."
+      ]
+    },
+    {
+      "id": "generic.rumour.chartered.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "chartered"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've got my charter. It's official."
+      ]
+    },
+    {
+      "id": "generic.rumour.promise_kept.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk kept its word to {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.promise_kept.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk went out of its way for {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.promise_kept.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "promise_kept"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk kept its word to me. I won't forget it."
+      ]
+    },
+    {
+      "id": "generic.rumour.turned_away.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk turned {about} away."
+      ]
+    },
+    {
+      "id": "generic.rumour.turned_away.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk sent {about} off with a flea in their ear."
+      ]
+    },
+    {
+      "id": "generic.rumour.turned_away.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} was turned away at the desk."
+      ]
+    },
+    {
+      "id": "generic.rumour.turned_away.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "turned_away"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk turned me away."
+      ]
+    },
+    {
+      "id": "generic.rumour.signed_on.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has signed on."
+      ]
+    },
+    {
+      "id": "generic.rumour.signed_on.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} signed on with a great deal of swagger."
+      ]
+    },
+    {
+      "id": "generic.rumour.signed_on.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "signed_on"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've signed on. Here's hoping."
+      ]
+    },
+    {
+      "id": "generic.rumour.relation_changed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says things have changed between {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.relation_changed.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says there's a lot more going on between {about} than anyone knows."
+      ]
+    },
+    {
+      "id": "generic.rumour.relation_changed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "relation_changed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "Things have changed between {about} and me."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.heard_quest",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{source} says {about} died on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.heard_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{source} says {about} died because {blamed} wouldn't let the party turn back."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I was there when {about} died. I can't stop seeing it."
+      ]
+    },
+    {
+      "id": "generic.rumour.died.saw_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "died"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{about} would still be here if {blamed} had let us turn back."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.heard_quest",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{source} says {about} came back from \"{quest}\" {condition}."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.heard_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{source} says {about} got hurt because {blamed} wouldn't turn back."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.saw_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "{about} got hurt because {blamed} wouldn't let us turn back."
+      ]
+    },
+    {
+      "id": "generic.rumour.hurt.self_blamed",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "hurt"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "blamed": true
+        }
+      ],
+      "text": [
+        "I got hurt because {blamed} wouldn't turn back. I've not forgotten."
+      ]
+    },
+    {
+      "id": "generic.rumour.quest_returned.heard_bad",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "quest_returned"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "tier": [
+            "bad_failure",
+            "disaster",
+            "wipe_out"
+          ]
+        }
+      ],
+      "text": [
+        "{source} says \"{quest}\" went badly for {about}. {tier}."
+      ]
+    },
+    {
+      "id": "generic.talk.nothing.1",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "Nothing worth repeating."
+      ]
+    },
+    {
+      "id": "generic.talk.nothing.2",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "I don't listen to talk, and I don't pass it on."
+      ]
+    },
+    {
+      "id": "generic.talk.nothing.3",
+      "kind": "answer",
+      "topic": "talk.nothing",
+      "text": [
+        "It's been quiet. Nobody's said anything to me."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.teller.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "teller"
+        }
+      ],
+      "text": [
+        "I told {person} something the other day. Perhaps I shouldn't have."
+      ]
+    },
+    {
+      "id": "generic.opener.hall_exchange.listener.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "hall_exchange"
+        },
+        {
+          "role": "listener"
+        }
+      ],
+      "text": [
+        "{person} told me something the other day. I'm still turning it over."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_caught.caught.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "caught_them"
+        },
+        {
+          "valence_at_most": -1
+        }
+      ],
+      "text": [
+        "You've been telling tales about {person}. I know better, and I'm not the only one now.",
+        "I heard what you've been putting about. It isn't so, and I know it isn't."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_caught.caught.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "caught_them"
+        },
+        {
+          "valence_at_least": 0
+        }
+      ],
+      "text": [
+        "That story you put about {person}? Kindly meant, I'm sure. But it isn't true."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.bad.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've heard what you've been saying about me. It isn't true, and you know it.",
+        "You've been telling tales about me. Did you think it wouldn't come back to me?"
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.mixed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Something you said about me came back round. I don't know what you meant by it."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_caught.about.good.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "role": "about"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I hear you've been talking me up. Kind of you. Not true, mind, but kind."
+      ]
+    },
+    {
+      "id": "generic.opener.overrule_went_badly_signed_fit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "role": "signed_fit"
+        }
+      ],
+      "text": [
+        "You signed me fit, over her word. It went badly out there.",
+        "She said I wasn't ready. You signed me out anyway. We both know how that went."
+      ]
+    },
+    {
+      "id": "generic.opener.overrule_went_badly_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{person} was in no state to be out there. Your name was on the slip.",
+        "You signed {person} fit. We paid for it on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "generic.opener.sat_with_kept_company.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "role": "kept_company"
+        }
+      ],
+      "text": [
+        "You sat with me, when I was laid up. That helped.",
+        "Thank you for sitting with me in there. It was a long few days."
+      ]
+    },
+    {
+      "id": "generic.opener.sat_with_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw you sit with {person} in the infirmary. Not every clerk would."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_caught.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk was caught telling tales about {about}."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_caught.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk has been telling lies about {about} for weeks."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_caught.caught",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "caught_them"
+        }
+      ],
+      "text": [
+        "The desk put a tale about {about} round the hall. I knew better, and I said so."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_caught.self.bad",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "valence_at_most": -1
+        }
+      ],
+      "text": [
+        "The desk has been telling tales about me. Watch what you tell it."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_caught.self.good",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_caught"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        },
+        {
+          "valence_at_least": 0
+        }
+      ],
+      "text": [
+        "The desk has been talking me up, and none of it true. I don't know whether to thank it."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.new.good.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Is that so? Good to hear.",
+        "Well, there's something. Thank you for telling me."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.new.mixed.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        }
+      ],
+      "text": [
+        "Huh. I didn't know that.",
+        "Is that right? I'll keep it in mind."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.new.bad.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "That's hard to hear.",
+        "No. Truly? That's bad news."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.new.person.1",
+      "kind": "answer",
+      "topic": "pass.new",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "feeling_at_least": 3
+        }
+      ],
+      "text": [
+        "{person}? I'd not have believed it of them."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.knew.1",
+      "kind": "answer",
+      "topic": "pass.knew",
+      "when": [],
+      "text": [
+        "I'd heard.",
+        "Old news, that. Half the hall has it."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.there.1",
+      "kind": "answer",
+      "topic": "pass.there",
+      "when": [],
+      "text": [
+        "I was there. I know how it went.",
+        "You're telling me? I was there."
+      ]
+    },
+    {
+      "id": "generic.answer.pass.false.1",
+      "kind": "answer",
+      "topic": "pass.false",
+      "when": [],
+      "text": [
+        "That's not so, and I should know.",
+        "Who told you that? It isn't true, and I'll say so to anyone who asks."
+      ]
+    },
+    {
+      "id": "generic.answer.quash.deny.worked.1",
+      "kind": "answer",
+      "topic": "quash.deny",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "If you say so, I'll not believe it.",
+        "All right. I'll take your word over theirs."
+      ]
+    },
+    {
+      "id": "generic.answer.quash.deny.failed.1",
+      "kind": "answer",
+      "topic": "quash.deny",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "You would say that.",
+        "Hm. I've heard it from too many to doubt it."
+      ]
+    },
+    {
+      "id": "generic.answer.quash.correct.1",
+      "kind": "answer",
+      "topic": "quash.correct",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "Well. The file doesn't lie, I suppose.",
+        "I stand corrected. I'll put them right too."
+      ]
+    },
+    {
+      "id": "generic.answer.quash.drop.worked.1",
+      "kind": "answer",
+      "topic": "quash.drop",
+      "when": [
+        {
+          "worked": true
+        }
+      ],
+      "text": [
+        "All right. I'll keep it to myself.",
+        "Fair enough. Not another word."
+      ]
+    },
+    {
+      "id": "generic.answer.quash.drop.failed.1",
+      "kind": "answer",
+      "topic": "quash.drop",
+      "when": [
+        {
+          "worked": false
+        }
+      ],
+      "text": [
+        "Why? Is it true, then?",
+        "I'll say what I like, thank you."
+      ]
+    },
+    {
+      "id": "generic.rumour.urged.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "urged": true
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": false
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk wants this kept quiet, which tells you something. It's about {about}, and {source} had it first."
+      ]
+    },
+    {
+      "id": "generic.rumour.urged.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "urged": true
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk asked me to keep quiet about {about}. I'll not. You should hear what {source} told me."
+      ]
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk signed {about} fit against the infirmary's word, and it went badly."
+      ]
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk sent {about} out half dead, and the whole job paid for it."
+      ]
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk signed me fit when the infirmary said no. Look where it got us."
+      ]
+    },
+    {
+      "id": "generic.rumour.overrule_went_badly.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "overrule_went_badly"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "{about} should never have been out there. The desk signed them fit anyway."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_with.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk sat with {about} in the infirmary a good while."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_with.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk came and sat with me when I was laid up. I didn't expect that."
+      ]
+    },
+    {
+      "id": "generic.rumour.sat_with.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "sat_with"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw the desk sit with {about} in the infirmary. Took its time over it, too."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_promoted_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "They tell me you're {title} now. Well done.",
+        "So it's {title} now, is it? I heard it in the hall."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_promoted.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk's been made {title}."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_promoted.hall",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_promoted"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The desk's been made {title}. It was all round the hall."
+      ]
+    },
+    {
+      "id": "generic.opener.clerk_warned_in_hall.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "role": "in_hall"
+        }
+      ],
+      "text": [
+        "I hear the review didn't go your way.",
+        "Word in the hall is you've had a warning. Hard luck."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_warned.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the desk had a warning at its review."
+      ]
+    },
+    {
+      "id": "generic.rumour.clerk_warned.hall",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "clerk_warned"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "The desk had a warning at the month's review. The whole hall heard."
+      ]
+    },
+    {
+      "id": "generic.answer.dodge.backstory.1",
+      "kind": "answer",
+      "topic": "dodge.backstory",
+      "text": [
+        "Another time, clerk. Is the board busy today?",
+        "Oh, there's not much worth the ink. What's that you're writing?",
+        "Ask me again when I've a drink in me."
+      ]
+    },
+    {
+      "id": "generic.answer.dodge.backstory.pressed.1",
+      "kind": "answer",
+      "topic": "dodge.backstory",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "You ask a lot of questions for a clerk. Have you eaten today?",
+        "Is this for the file, or are you just nosy? Either way, how's the board?"
+      ]
+    },
+    {
+      "id": "generic.answer.dodge.relationship.1",
+      "kind": "answer",
+      "topic": "dodge.relationship",
+      "text": [
+        "{person}? Have you seen the state of the yard? Someone ought to see to it.",
+        "Hm? Sorry, I was thinking about the job. What were you asking?"
+      ]
+    },
+    {
+      "id": "generic.answer.dodge.condition.1",
+      "kind": "answer",
+      "topic": "dodge.condition",
+      "text": [
+        "Never mind me. How are you finding the work?",
+        "Oh, you know. Is that rain coming in?"
+      ]
+    },
+    {
+      "id": "generic.answer.relation.denied.1",
+      "kind": "answer",
+      "topic": "person.relation",
+      "when": [
+        {
+          "romance_denied": true
+        }
+      ],
+      "text": [
+        "{person}? No. Nothing like that.",
+        "There's nothing between me and {person}. Who's been talking?"
+      ]
+    },
+    {
+      "id": "generic.answer.contradiction.owned.1",
+      "kind": "answer",
+      "topic": "contradiction.owned",
+      "text": [
+        "All right. It wasn't as I said, about {about}. I'm sorry, clerk.",
+        "You've caught me. I didn't tell you the truth about {about}."
+      ]
+    },
+    {
+      "id": "generic.answer.contradiction.held.1",
+      "kind": "answer",
+      "topic": "contradiction.held",
+      "text": [
+        "Then they've got it wrong. I told you how it was.",
+        "I know what I said about {about}, and I'll say it again."
+      ]
+    },
+    {
+      "id": "generic.answer.contradiction.held.pressed.1",
+      "kind": "answer",
+      "topic": "contradiction.held",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "The file can say what it likes. I was there.",
+        "Are you calling me a liar, clerk?"
+      ]
+    },
+    {
+      "id": "generic.shifty.1",
+      "kind": "shifty",
+      "text": [
+        "({name} answers a little too quickly.)",
+        "({name}'s eyes go to the door and back.)",
+        "({name} smiles, and the smile doesn't stay.)"
+      ]
+    },
+    {
+      "id": "generic.opener.town_brawl_started.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        }
+      ],
+      "text": [
+        "There was a bit of a scrap at {place} last night. My doing, mostly.",
+        "I got into a fight at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_started.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I made a fool of myself at {place} last night. Started a fight, and I'm not proud of it.",
+        "My head's sore and so is my pride. I started a fight at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_started.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Had a set-to at {place} last night. Felt good, if I'm honest.",
+        "Somebody needed putting in their place at {place} last night. I obliged."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        }
+      ],
+      "text": [
+        "I caught a fist at {place} last night. {person} threw it.",
+        "{person} went for me at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{person} took a swing at me at {place} last night, for nothing at all.",
+        "I'm sore all down one side. {person} went for me at {place} last night."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_hit.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{person} swung at me last night and mostly missed. I'll live.",
+        "{person} went for me at {place} last night. I gave as good as I got."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_saw.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "You should have seen it at {place} last night. {person} started a fight.",
+        "There was a fight at {place} last night. {person} started it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.town_brawl_saw.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "There was an ugly fight at {place} last night. {person} started it.",
+        "{person} started a fight at {place} last night. I didn't like the look of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_started.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "started"
+        }
+      ],
+      "text": [
+        "{person} and I came to blows in town. I started it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_hit.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "hit"
+        }
+      ],
+      "text": [
+        "{person} went for me in town once. I've not forgotten."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.town_brawl_saw.1",
+      "kind": "answer",
+      "topic": "person.shared",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "role": "saw"
+        }
+      ],
+      "text": [
+        "I saw {person} start a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} got into a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard_tied",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "source_tied": true
+        }
+      ],
+      "text": [
+        "{source} heard all about {about} and that fight in town. Wasn't pleased, either."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} took on half the inn, and lost."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} started a fight in town. I was there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.town_brawl.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "town_brawl"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I got into a fight in town. I'm not proud of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        }
+      ],
+      "text": [
+        "I went to the dice at {place} last night.",
+        "There was a game at {place} last night, and I was in it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I lost at dice last night, at {place}. More than I had on me.",
+        "The dice went against me at {place} last night. I'd rather not say how far."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.dice_turn_gambler.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "role": "gambler"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I won at dice last night, at {place}! Won properly, for once.",
+        "The dice loved me at {place} last night. You should have seen their faces."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had a big night at the dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} bet the boots off their feet at dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} had a big night at the dice. I saw it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.dice_turn.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "dice_turn"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I had a big night at the dice."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        }
+      ],
+      "text": [
+        "I went home to see {person}.",
+        "I spent some time with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I went to see {person}, and we had words. I wish I hadn't gone.",
+        "Home was no comfort. {person} and I fell out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.family_visit_visitor.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "role": "visitor"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I went home to see {person}. We've patched things up.",
+        "{person} and I talked properly for once. It did me good."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} had a proper to-do with their family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.family_visit.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "family_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I went home to see family."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.good_catch_landed.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "role": "landed"
+        }
+      ],
+      "text": [
+        "I had a good day out in the country. Sold what I caught for a bit of coin.",
+        "The river was kind to me. I came home with something to sell."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} came back from the country with a good catch."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} came back with enough to feed the hall."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} came back from the country with a good catch."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.good_catch.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "good_catch"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I had a good catch out in the country."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.heard_in_town_listened.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "heard_in_town"
+        },
+        {
+          "role": "listened"
+        }
+      ],
+      "text": [
+        "I heard something in town you might want to know.",
+        "There's talk in town. I heard it from {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        }
+      ],
+      "text": [
+        "I've been thinking about how I spend my evenings.",
+        "I've been minding what I do with my free time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I've had enough of {fact}. I'll not be doing that again.",
+        "No more {fact} for me. I've had my fill."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.new_taste_took_to.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "new_taste"
+        },
+        {
+          "role": "took_to"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "I've taken to {fact}, of all things. Who'd have thought it?",
+        "I find I like {fact}. Funny, the things you come to."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.helped_out_helped.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "role": "helped"
+        }
+      ],
+      "text": [
+        "I lent {person} a hand in town. It felt good to be useful.",
+        "{person} needed a hand in town, so I gave one."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.helped_out_helped.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "role": "helped"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "I lent {person} a hand. Thankless work, as it turned out.",
+        "I helped {person} in town and got no thanks for it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has been lending a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says {about} has half the town owing them favours."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{about} lent a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.helped_out.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "helped_out"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I lent a hand in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        }
+      ],
+      "text": [
+        "About your advice on {activity}.",
+        "I've been thinking about what you said, about {activity}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.2",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": false
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You told me to try {activity}. You were right, as it happens.",
+        "I took your advice about {activity}. I'm glad I did."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.3",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": false
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You told me to try {activity}. Well, I did. I hope you're pleased.",
+        "I took your advice about {activity}. I wish I hadn't."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.4",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": true
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "You did warn me about the {activity}. I should have listened.",
+        "Go easy on the {activity}, you said. I didn't. You were right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.took_advice_advised.5",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "role": "advised"
+        },
+        {
+          "against": true
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "You told me to keep off the {activity}. I didn't, and it turned out fine.",
+        "So much for keeping off the {activity}. It went well, as it happens."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} had the desk's advice on how to spend an evening."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.heard_drifted",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "drifted": true
+        }
+      ],
+      "text": [
+        "{source} says the desk is telling {about} how to live now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "The desk told {about} how to spend their evenings. I saw how it went."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_advice.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_advice"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The desk gave me some advice about my evenings. I'll say this: it was a change."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.kin_visit.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "kin_visit"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} went to the guild to hear how a death came about.",
+        "{source} says {about} has been to the guild about someone who died."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.kin_visit.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "kin_visit"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I went to the guild to hear how it happened. I'll not forget how they were with me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.complained_overdue.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "complained_overdue"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says {about} has been at the guild about a party that should be back by now."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.complained_overdue.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "complained_overdue"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I told the guild their party's overdue. Someone has to keep at them."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rent_owed.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} says the clerk is behind with the rent to {about}. Not that it's my business."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rent_owed.self",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rent_owed"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "The clerk owes me a week's room and board. I'd sooner not have to say it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.opener.debt_unpaid_debtor.1",
+      "kind": "opener",
+      "when": [
+        {
+          "event_type": "debt_unpaid"
+        },
+        {
+          "role": "debtor"
+        }
+      ],
+      "text": [
+        "I owe {person} money, and I can't pay it.",
+        "There's money I owe {person}. It's been weighing on me."
+      ],
+      "draft": true
+    }
+  ]
+}

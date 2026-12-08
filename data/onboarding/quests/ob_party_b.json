@@ -1,0 +1,30 @@
+{
+  "id": "ob_party_b",
+  "title": "Lights on the Old Salt Road",
+  "client": "salter_bramwell",
+  "client_text": "My carters will not drive the old salt road after dusk. There are lights on it, they say, up by the cairn. Have someone walk it and tell me it is marsh gas.",
+  "claimed_rank": "E",
+  "true_rank": "D",
+  "visible_tags": [
+    "wilderness"
+  ],
+  "hidden_hazards": [
+    "undead"
+  ],
+  "party_size": 2,
+  "distance_days": 2,
+  "work_days": 2,
+  "reward": 210,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "rumours": {
+    "undead": "The carters say the lights walk, and that one of them wore a drover's hat. I'd have told the old clerk, if she had asked."
+  },
+  "onboarding": {
+    "arrives": "before",
+    "tier": "costly_success"
+  }
+}

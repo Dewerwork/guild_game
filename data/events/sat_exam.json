@@ -1,0 +1,17 @@
+{
+  "id": "sat_exam",
+  "tellable": true,
+  "juice": 2,
+  "gist": "{people} sat the {rank} exam: {result}",
+  "parts": ["sat", "ordered_exam"],
+  "witness_subject": "sat",
+  "clerk_parts": ["ordered_exam"],
+  "file": {
+    "subject": "sat",
+    "wording": "{people} sat the {rank} exam: {result}."
+  },
+  "appraisal": {
+    "sat": {"valence": 5, "strength": 30},
+    "heard_of": {"valence": 0, "strength": 20, "half_life_percent": 50}
+  }
+}

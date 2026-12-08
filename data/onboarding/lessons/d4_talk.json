@@ -1,0 +1,42 @@
+{
+  "id": "d4_talk",
+  "day": 4,
+  "order": 10,
+  "after": [],
+  "thread": "gossip",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "always"
+  },
+  "done_when": {
+    "kind": "asked_talk"
+  },
+  "points_at": [
+    "ask:talk",
+    "tag:talk",
+    "anyone"
+  ],
+  "say": {
+    "default": "Ask someone what people are talking about. They may say my late party is lost, but the tracking book still lists them as on the road, and you can tell them so."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The talk",
+    "text": "Ask anyone what the talk is, and they tell you the latest news.\nNews passes from table to table and changes as it goes.\nPeople in the hall mostly believe what the desk tells them.",
+    "steps": [
+      "Click anyone in the hall and choose Talk. Click What's the talk? under the heading People."
+    ]
+  },
+  "task": "Ask what the talk is",
+  "how": "Click anyone in the hall and choose Talk. Click What's the talk? under the heading People."
+}

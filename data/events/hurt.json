@@ -1,0 +1,31 @@
+{
+  "id": "hurt",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} was {condition}",
+  "parts": ["hurt", "saw"],
+  "incident": true,
+  "witness_subject": "hurt",
+  "reported": true,
+  "soft_facts": ["condition", "blame"],
+  "scales": {"condition": ["Hurt", "Badly hurt"]},
+  "file": {
+    "subject": "hurt",
+    "wording": "{people} came back from \"{quest}\" {condition}.",
+    "wording_by_place": {
+      "exam": "{people} came out of {title} {condition}.",
+      "test": "{people} was hurt in {title}: {condition}.",
+      "training": "{people} was hurt training in the yard: {condition}.",
+      "drill": "{people} was hurt in {title}: {condition}.",
+      "magic": "{people} was hurt in an accident in the Magic Room: {condition}."
+    }
+  },
+  "appraisal": {
+    "hurt": {"by": "condition", "Hurt": {"valence": -30, "strength": 45}, "Badly hurt": {"valence": -55, "strength": 70}, "default": {"valence": -40, "strength": 55}},
+    "saw": {"valence": -20, "strength": 35},
+    "heard_of": {"by": "condition", "Hurt": {"valence": -10, "strength": 30, "half_life_percent": 50}, "Badly hurt": {"valence": -25, "strength": 40, "half_life_percent": 50}, "default": {"valence": -15, "strength": 30, "half_life_percent": 50}}
+  },
+  "relations": [
+    {"about": "Saw someone hurt, and felt for them", "from": "saw", "to": "hurt", "from_trait": "empathy", "from_trait_at_least": 50, "liking": 2}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "q033",
+  "title": "The Barrow on Gallows Hill",
+  "client": "ned_gallow",
+  "client_text": "Something lives in the barrow on Gallows Hill, and it has started coming out at night. The sheep will not graze within a mile of it.",
+  "claimed_rank": "D",
+  "true_rank": "D",
+  "visible_tags": ["undead"],
+  "hidden_hazards": [],
+  "party_size": 2,
+  "distance_days": 2,
+  "road": "barrow_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 400,
+  "deadline_days": 11,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

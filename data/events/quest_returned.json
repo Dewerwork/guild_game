@@ -1,0 +1,47 @@
+{
+  "id": "quest_returned",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} came back from \"{quest}\": {tier}",
+  "parts": ["member", "debriefed", "client"],
+  "witness_subject": "member",
+  "clerk_parts": ["debriefed"],
+  "cannot_open": ["client"],
+  "reported": true,
+  "soft_facts": ["member_bands", "loot_wear", "hazards"],
+  "hidden_facts": ["true_rank", "hidden", "losses"],
+  "file": {
+    "subject": "member",
+    "wording": "Debriefed {people} back from \"{quest}\": {tier}."
+  },
+  "appraisal": {
+    "member": {"by": "tier", "triumph": {"valence": 55, "strength": 55}, "clean_success": {"valence": 30, "strength": 35}, "costly_success": {"valence": 5, "strength": 50}, "retreat": {"valence": -25, "strength": 40}, "bad_failure": {"valence": -45, "strength": 55}, "disaster": {"valence": -65, "strength": 70}, "wipe_out": {"valence": -80, "strength": 80}, "default": {"valence": 0, "strength": 30}},
+    "client": {"by": "tier", "triumph": {"valence": 40, "strength": 40, "half_life_percent": 400}, "clean_success": {"valence": 25, "strength": 30, "half_life_percent": 400}, "costly_success": {"valence": 5, "strength": 35, "half_life_percent": 400}, "retreat": {"valence": -25, "strength": 40, "half_life_percent": 400}, "bad_failure": {"valence": -40, "strength": 50, "half_life_percent": 400}, "disaster": {"valence": -50, "strength": 55, "half_life_percent": 400}, "wipe_out": {"valence": -60, "strength": 60, "half_life_percent": 400}, "default": {"valence": 0, "strength": 25, "half_life_percent": 400}},
+    "heard_of": {"by": "tier", "triumph": {"valence": 20, "strength": 35, "half_life_percent": 50}, "clean_success": {"valence": 10, "strength": 25, "half_life_percent": 50}, "costly_success": {"valence": 0, "strength": 30, "half_life_percent": 50}, "retreat": {"valence": -10, "strength": 25, "half_life_percent": 50}, "bad_failure": {"valence": -20, "strength": 35, "half_life_percent": 50}, "disaster": {"valence": -25, "strength": 40, "half_life_percent": 50}, "wipe_out": {"valence": -30, "strength": 40, "half_life_percent": 50}, "default": {"valence": 0, "strength": 25, "half_life_percent": 50}}
+  },
+  "relations": [
+    {"about": "A job that went well: each toward each", "tier": ["triumph", "clean_success"], "from": "member", "to": "member", "liking": 3, "trust": 2, "respect": 2},
+    {"about": "A costly success: they came through it", "tier": ["costly_success"], "from": "member", "to": "member", "liking": 2, "trust": 3, "respect": 1},
+    {"about": "A retreat: at least they got each other out", "tier": ["retreat"], "from": "member", "to": "member", "trust": 1},
+    {"about": "A bad failure or a disaster", "tier": ["bad_failure", "disaster"], "from": "member", "to": "member", "liking": -2, "trust": -2, "respect": -2}
+  ],
+  "tastes": "all",
+  "reputation": {
+    "by": "losses",
+    "deaths": {"own": -6, "others": -2},
+    "deaths_underrated": {"own": -12, "others": -2},
+    "default": {"own": 0, "others": 0}
+  },
+  "repute": {
+    "part": "client",
+    "by": "tier",
+    "triumph": {"own": 4, "others": 1},
+    "clean_success": {"own": 4, "others": 1},
+    "costly_success": {"own": 1, "others": 0},
+    "retreat": {"own": -5, "others": -2},
+    "bad_failure": {"own": -5, "others": -2},
+    "disaster": {"own": -5, "others": -2},
+    "wipe_out": {"own": -5, "others": -2},
+    "default": {"own": 0, "others": 0}
+  }
+}

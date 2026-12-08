@@ -1,0 +1,1005 @@
+{
+  "id": "margery_thole",
+  "name": "Sister Margery Thole",
+  "short_name": "Sister Thole",
+  "called": "Sister Thole",
+  "figure": "Cleric",
+  "people": "Human",
+  "age": 58,
+  "post": "Infirmarian",
+  "room": "infirmary",
+  "posts": ["infirmary_keeper"],
+  "successors": {"orderly": {"post": "Orderly", "room": "infirmary", "skills": {"fatigue": {"field_skill": "medicine"}, "wounds": {"field_skill": "medicine"}, "sickness": {"field_skill": "medicine", "less": 1}, "care": {"field_skill": "medicine"}}}},
+  "start": {
+    "loyalty": 50,
+    "morale": 50,
+    "trust": 45,
+    "liking": 50
+  },
+  "proctor_skills": {
+    "fatigue": 3,
+    "wounds": 3,
+    "sickness": 3,
+    "lasting": 3,
+    "losses": 3,
+    "magical": 1,
+    "mind": 0,
+    "care": 3,
+    "surgery": 1,
+    "talking": 0
+  },
+  "bias": [
+    {
+      "rule": "low_spirits"
+    },
+    {
+      "rule": "late_clearing"
+    },
+    {
+      "rule": "no_temple_healing"
+    },
+    {
+      "rule": "walkout_report"
+    }
+  ],
+  "voice": {
+    "greeting": [
+      "Clerk. Four beds, {full} full, and one of them lying to me."
+    ],
+    "report": [
+      "Assessed, as asked. What's wrong with them is on the left. What they told me is on the right."
+    ],
+    "push": [
+      "Bed. {days} more days. I'll not sign it sooner, so don't ask."
+    ],
+    "stop": [
+      "Low spirits. Rest and broth. Next."
+    ],
+    "overruled": [
+      "Then it's your name on the paper and not mine. I'll write that down too."
+    ],
+    "death": [
+      "I've written them in the book. Sit down a moment. No. Sit."
+    ],
+    "goodbye": [
+      "Mind you sleep. You've the look of my husband."
+    ],
+    "signature": [
+      "M. Thole, Infirmary. The bed's theirs till I say."
+    ],
+    "walkout": ["Walked out of my bed this morning. Against advice. Noted."]
+  },
+  "moves": {
+    "let_date_stand": {
+      "trust": 2
+    },
+    "overrule_went_well": {
+      "trust": -1
+    },
+    "overrule_failed": {
+      "morale": -5,
+      "trust": -10
+    },
+    "death_in_bed": {
+      "morale": -8
+    },
+    "cleared_died": {
+      "morale": -10
+    },
+    "temple_ordered": {
+      "trust": -2
+    },
+    "mind_named": {
+      "trust": -1
+    },
+    "mind_eased": {
+      "morale": 3,
+      "trust": 4
+    },
+    "room_fitted": {
+      "loyalty": 5,
+      "morale": 3
+    },
+    "hand_kept": {
+      "trust": 8
+    },
+    "hand_told": {
+      "loyalty": -5,
+      "morale": -10,
+      "trust": -20
+    },
+    "bishop_letter": {
+      "morale": -6
+    },
+    "exam_week": {
+      "morale": -3
+    }
+  },
+  "reactions": [
+    {"on": "cleared_then_died", "move": "cleared_died"},
+    {"on": "room_fitted", "move": "room_fitted"},
+    {"on": "died_in_bed", "move": "death_in_bed"},
+    {"on": "treatment_ordered", "when": {"treatment": "temple"}, "move": "temple_ordered"},
+    {"on": "mind_eased", "when": {"in_bed": true}, "move": "mind_eased", "count": "mind_eased_in_bed"},
+    {"on": "mind_named", "move": "mind_named"},
+    {"on": "clearing_date_kept", "move": "let_date_stand"},
+    {"on": "signed_fit_over_advice", "when": {"went_well": true}, "move": "overrule_went_well"},
+    {"on": "signed_fit_over_advice", "when": {"went_well": false}, "move": "overrule_failed"},
+    {"on": "examiner_visit_began", "move": "exam_week"}
+  ],
+  "summary": "The temple's best nurse, sent to the guild by a bishop who wanted her gone, who will mend anything that bleeds and nothing that does not.",
+  "glance": {
+    "People": "Human",
+    "Age": "58",
+    "Post": "Infirmarian",
+    "Room": "The Infirmary",
+    "In the guild since": "This spring, seconded from the temple of the Dawn",
+    "Fights": "No",
+    "Starting loyalty": "50",
+    "Starting morale": "50",
+    "Starting trust": "45",
+    "Starting liking": "50",
+    "Hours": "Always. She sleeps in the room off the infirmary"
+  },
+  "description": [
+    "Short, broad and solid, with forearms like a baker's and grey hair cropped under a white coif. She wears a temple apron with nine pockets and smells of vinegar and lavender. Spectacles hang on a cord round her neck; she says she does not need them, and holds everything at arm's length. Her hands are never still. She folds linen, rolls bandages and wipes the bed rails, so that nobody sees them at rest."
+  ],
+  "history": {
+    "text": [
+      "Sister Margery has nursed in Thornwick for nearly forty years: first in the siege lines at Brack Ford, then for twenty-four years as Infirmarian of the temple of the Dawn. Half the town was born, stitched or laid out on her watch.",
+      "This spring the new bishop brought his own physicians from the cathedral and sent her across the square to the guild, which had been begging the temple for a nurse for years. The guild master calls her a gift. She calls it a posting."
+    ],
+    "sections": [
+      {
+        "title": "Early life",
+        "text": [
+          "She was the fourth of six children of a ferryman on the Ash. At twelve she sat with her mother through a birth that killed both her mother and the baby. The midwife was drunk. Margery did everything she was told, and it was not enough.",
+          "At fourteen she went to the temple as a kitchen girl. A novice cut her hand to the bone in the scullery, and Margery stitched it with kitchen thread because nobody else would. The sisters moved her to the sickroom the next morning."
+        ]
+      },
+      {
+        "title": "The turning point",
+        "text": [
+          "At nineteen she went with six sisters to the field hospital at the first siege of Brack Ford. The surgeon, Master Coyle, needed men on the walls more than he needed them well. He told her to clear Wat Fallow, a farrier's boy of seventeen with a spear wound in his side, and she cleared him. The wound opened on the wall two days later, and he bled to death before anyone could carry him down.",
+          "She has not cleared anyone early since, on anyone's word.",
+          "At the same siege she met Joss Thole, a sapper who dug the counter-mines under the walls. When the siege lifted he came up out of the mines with nothing wrong with him, as everyone agreed. He has not slept a night through since. She married him the next spring, and has spent thirty-seven years mending everything about him except that."
+        ]
+      },
+      {
+        "title": "Coming to the guild",
+        "text": [
+          "She ran the temple sickroom for twenty-four years, and the field hospital again at the second siege of Brack Ford. Last year her right hand began to shake in the mornings.",
+          "This spring Bishop Hesketh arrived with physicians of his own. Within a month he had pensioned off the archivist, Edda Quill, and seconded his Infirmarian to the adventurers' guild. Margery knows exactly why. She has told no one about her hand, because a nurse who cannot stitch is a nurse the bishop can retire."
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "age": "12",
+        "event": "Sits with her mother through the birth that kills her and the baby"
+      },
+      {
+        "age": "14",
+        "event": "Taken into the temple as a kitchen girl, and moved to the sickroom when she does not faint"
+      },
+      {
+        "age": "19",
+        "event": "Goes with six sisters to the field hospital at the first siege of Brack Ford"
+      },
+      {
+        "age": "20",
+        "event": "Clears Wat Fallow for the wall on the surgeon's word. He bleeds to death on it two days later"
+      },
+      {
+        "age": "20",
+        "event": "The siege lifts. Joss Thole comes up out of the counter-mines"
+      },
+      {
+        "age": "21",
+        "event": "Marries Joss in the temple at Thornwick"
+      },
+      {
+        "age": "26",
+        "event": "Her son Alder is born"
+      },
+      {
+        "age": "34",
+        "event": "Made Infirmarian of the temple"
+      },
+      {
+        "age": "41",
+        "event": "Runs the field hospital at the second siege of Brack Ford, and stitches a young garrison dwarf called Dunmore Pike"
+      },
+      {
+        "age": "50",
+        "event": "Sets Dunmore's leg after a gryphon takes the sentry off the north wall"
+      },
+      {
+        "age": "57",
+        "event": "Her right hand starts to shake in the mornings"
+      },
+      {
+        "age": "58",
+        "event": "Bishop Hesketh arrives and seconds her to the guild"
+      }
+    ],
+    "family": [
+      {
+        "name": "Joss Thole",
+        "about": "her husband, 60. A former sapper who mends chairs and nets at home. He will not go near the river after dark and has not slept a night through in thirty-eight years. She has never once called it a wound."
+      },
+      {
+        "name": "Alder Thole",
+        "about": "their son, 32. A carter who drives the drove road to the Westdowns every week."
+      },
+      {
+        "name": "Hilde Marsh",
+        "about": "her younger sister, 52. A lay sister still at the temple, who brings her the cathedral's gossip with the clean linen."
+      },
+      {
+        "name": "Brother Anselm",
+        "about": "the blind old archivist in the temple almshouse. She dresses his legs on Saturdays; Edda Quill reads to him on Sundays."
+      }
+    ]
+  },
+  "motivation": "She wants nobody to die in her beds who could have walked out of them, and nobody to walk out who should have stayed. Under that, she wants to keep working, which means nobody can find out about her hand.",
+  "personality": "Brisk, blunt, unsentimental and very funny in a grim way. She is kind with her hands and sharp with her tongue, believes what a body tells her and very little of what its owner says, and treats the clerk like a junior sister who means well.",
+  "temperament": {
+    "courage": 70,
+    "honesty": 80,
+    "ambition": 15,
+    "discipline": 90,
+    "empathy": 60,
+    "sociability": 45
+  },
+  "temperament_notes": {
+    "courage": "Walked into a siege at nineteen and has not flinched at blood since",
+    "honesty": "Never lies about a patient. Lies to everyone about her own hand",
+    "ambition": "Wants her four beds and nothing more",
+    "discipline": "The same routine every morning for forty years",
+    "empathy": "Endless for a wound. None at all for \"low spirits\"",
+    "sociability": "Good company at a bedside, rarely anywhere else"
+  },
+  "habits": [
+    "She counts the beds aloud every morning, then counts them again.",
+    "She boils everything, including things that do not need it.",
+    "She keeps the Book of Beds: every patient since she was nineteen, and how it ended.",
+    "She drinks black tea with far too much honey, and hides the honey from Ivo Kesh.",
+    "She hums Dawn hymns flat while she stitches.",
+    "She will not sit down while anyone in her care is awake.",
+    "She likes clean linen, plain answers about where it hurts, the hill herbs Bram brings her, and honey.",
+    "She dislikes heroics, people who hide injuries, priests who heal by prayer without ever changing a dressing, Bishop Hesketh, and anyone who says \"it's nothing\".",
+    "She is afraid of the morning her hand shakes during a stitch someone's life hangs on."
+  ],
+  "voice_sheet": [
+    {
+      "when": "Greeting",
+      "line": "Clerk. Four beds, two full, and one of them lying to me."
+    },
+    {
+      "when": "Opening a report",
+      "line": "Assessed, as asked. What's wrong with them is on the left. What they told me is on the right."
+    },
+    {
+      "when": "Keeping someone in",
+      "line": "Bed. Three more days. I'll not sign it sooner, so don't ask."
+    },
+    {
+      "when": "A hurt of the mind",
+      "line": "Low spirits. Rest and broth. Next."
+    },
+    {
+      "when": "When overruled",
+      "line": "Then it's your name on the paper and not mine. I'll write that down too."
+    },
+    {
+      "when": "After a death",
+      "line": "I've written them in the book. Sit down a moment. No. Sit."
+    },
+    {
+      "when": "Goodbye",
+      "line": "Mind you sleep. You've the look of my husband."
+    }
+  ],
+  "attributes": {
+    "strength": 12,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 13,
+    "wisdom": 17,
+    "charisma": 11
+  },
+  "attribute_notes": {
+    "dexterity": "15 before the tremor"
+  },
+  "field_skills": {
+    "medicine": 3,
+    "perception": 3,
+    "lore": 2,
+    "persuasion": 1,
+    "animal_handling": 1,
+    "survival": 1,
+    "deception": 1,
+    "athletics": 0,
+    "locks_and_devices": 0,
+    "stealth": 0
+  },
+  "field_skills_note": "Her Lore is herbs and the body. Her one point of Deception is spent entirely on her right hand.",
+  "belongings": [
+    {
+      "item": "Surgeon's roll",
+      "type": "Tools",
+      "effect": "Master Coyle's instruments from Brack Ford, sharpened every week",
+      "value": "60 copper"
+    },
+    {
+      "item": "The Book of Beds",
+      "type": "Ledger, five volumes",
+      "effect": "Every patient since she was nineteen, and how it ended. Wat Fallow is on page three",
+      "value": "None"
+    },
+    {
+      "item": "Spectacles on a cord",
+      "type": "Clothing",
+      "effect": "She does not need them",
+      "value": "6 copper"
+    },
+    {
+      "item": "Sunburst of the Dawn",
+      "type": "Holy symbol",
+      "effect": "Worn under the apron",
+      "value": "4 copper"
+    },
+    {
+      "item": "Joss's tin whistle",
+      "type": "Keepsake",
+      "effect": "From the counter-mines. She keeps it in her apron and has never blown it",
+      "value": "None"
+    },
+    {
+      "item": "A jar of honey",
+      "type": "Habit",
+      "effect": "Hidden from Ivo, badly",
+      "value": "2 copper"
+    },
+    {
+      "item": "The infirmary keys",
+      "type": "Keys",
+      "effect": "Including the poisons cupboard",
+      "value": "None"
+    },
+    {
+      "item": "Coin",
+      "type": "Money",
+      "effect": "None",
+      "value": "46 copper"
+    }
+  ],
+  "what_moves": [
+    {
+      "event": "You let her fit-for-duty date stand",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 2,
+      "move": "let_date_stand"
+    },
+    {
+      "event": "You overrule her and the quest goes well",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": -1,
+      "move": "overrule_went_well"
+    },
+    {
+      "event": "You overrule her and the quest fails",
+      "loyalty": 0,
+      "morale": -5,
+      "trust": -10,
+      "move": "overrule_failed"
+    },
+    {
+      "event": "Someone dies in her beds",
+      "loyalty": 0,
+      "morale": -8,
+      "trust": 0,
+      "move": "death_in_bed"
+    },
+    {
+      "event": "Someone she cleared dies on a quest",
+      "loyalty": 0,
+      "morale": -10,
+      "trust": 0,
+      "move": "cleared_died"
+    },
+    {
+      "event": "You order temple healing",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": -2,
+      "move": "temple_ordered"
+    },
+    {
+      "event": "You name a hurt of the mind in a request",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": -1,
+      "move": "mind_named"
+    },
+    {
+      "event": "A hurt of the mind you named is eased by talking",
+      "loyalty": 0,
+      "morale": 3,
+      "trust": 4,
+      "move": "mind_eased"
+    },
+    {
+      "event": "The guild buys beds or a fixture for the infirmary",
+      "loyalty": 5,
+      "morale": 3,
+      "trust": 0,
+      "move": "room_fitted"
+    },
+    {
+      "event": "You notice her hand and tell nobody",
+      "loyalty": 0,
+      "morale": 0,
+      "trust": 8,
+      "move": "hand_kept"
+    },
+    {
+      "event": "You tell anyone about her hand",
+      "loyalty": -5,
+      "morale": -10,
+      "trust": -20,
+      "move": "hand_told"
+    },
+    {
+      "event": "A letter from Bishop Hesketh",
+      "loyalty": 0,
+      "morale": -6,
+      "trust": 0,
+      "move": "bishop_letter"
+    },
+    {
+      "event": "Exam week",
+      "loyalty": 0,
+      "morale": -3,
+      "trust": 0,
+      "move": "exam_week"
+    }
+  ],
+  "hidden_dream": "To hand the infirmary to someone who will do it better than she did, minds and all, before her hands go.",
+  "hidden_factors": [
+    {
+      "title": "Her hand",
+      "text": "A tremor in her right hand, worst before noon. It is why her Surgery is 1. Watching the infirmary on three different mornings shows it. If Bishop Hesketh hears of it, he recalls her within a month and his own physician takes the infirmary. The physician has the opposite bias: he clears people a day early."
+    },
+    {
+      "title": "Wat Fallow",
+      "text": "The reason she clears late. She tells the story only at trust 70 or more, or to Edda if Edda reads the Book of Beds."
+    },
+    {
+      "title": "Joss",
+      "text": "The reason for \"low spirits\". Naming a hurt of the mind would mean admitting she never helped her husband. If the clerk names one and eases it by talking, in her infirmary, twice, her bias begins to break."
+    },
+    {
+      "title": "Confidences",
+      "text": "She keeps every secret that does not bear on duty. That includes Jory Brask's shoulder, which she has promised never to tell you about."
+    },
+    {
+      "title": "Alder on the west road",
+      "text": "If the Barrow King is drawn, her son is out on the drove road west every week. When the drove roads close at stage 3, he is on the wrong side of them."
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Edda Quill",
+      "text": "Old friends, put out by the same bishop in the same month. They share Brother Anselm between them. Edda wants the Book of Beds for her history of the guild, and Margery refuses for the patients' sake."
+    },
+    {
+      "name": "Dunmore Pike",
+      "text": "She stitched him at Brack Ford and set his leg after the north wall. He still stands to attention when she comes in. She knows his limp is worse than he says, and he knows she knows."
+    },
+    {
+      "name": "Hob Garrity",
+      "text": "Two old campaigners who argue about knees. He calls her \"Sister Sergeant\". She wants him off the far quests."
+    },
+    {
+      "name": "Maren Voss",
+      "text": "Both of the Dawn. Margery saw the shield arm the moment Maren walked in, and Maren knows it."
+    },
+    {
+      "name": "Hal Dray",
+      "text": "He hides every injury and walks out of beds. \"Sit down, Dray\" is the sentence most often said in her infirmary."
+    },
+    {
+      "name": "Jory Brask",
+      "text": "She has stitched him for twenty years and nagged him for all of them. She keeps his secret."
+    }
+  ],
+  "regard": {
+    "dunmore_pike": 8,
+    "edda_quill": 8,
+    "bram_oxley": 6,
+    "hob_garrity": 5,
+    "tamsin_ferrow": 4,
+    "nessa_pryce": 4,
+    "maren_voss": 3,
+    "linna_kesh": 2,
+    "ivo_kesh": 0,
+    "corvin_ashby": -1,
+    "isaura_vell": -2,
+    "hal_dray": -2
+  },
+  "regard_why": {
+    "dunmore_pike": "She stitched him twice, and he still salutes her",
+    "edda_quill": "An old friend, put out by the same bishop",
+    "bram_oxley": "He brings her herbs and is gentle with the frightened",
+    "hob_garrity": "He argues about his knees, and loses",
+    "tamsin_ferrow": "She never complains, which worries Margery",
+    "nessa_pryce": "\"I don't ask what a body owes. I ask where it hurts.\" Her mother's trade was an honest one",
+    "maren_voss": "Of the Dawn, and stubborn about the arm",
+    "linna_kesh": "Ward burns, and she follows instructions to the letter",
+    "ivo_kesh": "He steals her honey, and she lets him",
+    "corvin_ashby": "He will not come in because of the bill, and lies about why",
+    "isaura_vell": "She lectures Margery on elven blood",
+    "hal_dray": "He hides everything and walks out of beds"
+  },
+  "staff_regard": {
+    "jory_brask": 6,
+    "hugh_tallis": 5,
+    "mirabel_lune": 2,
+    "thava_sorn": 1
+  },
+  "staff_regard_why": {
+    "jory_brask": "Twenty years of stitches and nagging",
+    "hugh_tallis": "Cards on Thursdays. She is the only one who calls him Hugh",
+    "mirabel_lune": "They trade cases and argue about who should treat a curse",
+    "thava_sorn": "She makes Thava's throat salve, and hates exam week"
+  },
+  "arc_sheet": [
+    {
+      "title": "Day one",
+      "text": "She is already in the infirmary when you start. She asks for a list of your caseload, \"so I know who'll lie to me\"."
+    },
+    {
+      "title": "Low spirits",
+      "text": "The first time someone comes back with a hurt of the mind, she writes \"low spirits\". You can let it stand, or name it and treat it by talking."
+    },
+    {
+      "title": "The Book of Beds",
+      "text": "Edda asks to read it for her history. Margery refuses unless you vouch for Edda. Then she lets her read the first volume, which has Wat Fallow on page three."
+    },
+    {
+      "title": "Her hand",
+      "text": "Watch the infirmary on three mornings and you see the tremor. She asks you to say nothing. A month later Bishop Hesketh writes to ask how she is managing."
+    },
+    {
+      "title": "Joss",
+      "text": "With trust of 70 or more, and after you have eased a hurt of the mind by talking, she tells you about her husband. Then she asks you what you said."
+    },
+    {
+      "title": "An orderly",
+      "text": "When someone with Medicine 2 or more retires from adventuring (Edda, Bram and Dunmore all qualify), she asks to take them on, and trains them for the rest of the year."
+    },
+    {
+      "title": "The quiet room",
+      "text": "Once you have eased two hurts of the mind in her infirmary, she asks for a curtained bed by the window. From then on bias 1 is gone: she assesses hurts of the mind at skill 2 and lists them. If the bishop recalled her first, his physician has the infirmary instead."
+    }
+  ],
+  "day_one": "Sister Thole runs the infirmary: four beds, a poisons cupboard and a kettle. She came from the temple this spring. Everyone says she is the best nurse in Thornwick, and that she will not let you out of bed.",
+  "in_the_room": {
+    "title": "In the infirmary",
+    "skills": [
+      {
+        "what": "Fatigue",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Wounds",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Sickness",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Lasting harm",
+        "skill": "3",
+        "note": "She finds old injuries people stopped mentioning years ago"
+      },
+      {
+        "what": "Losses",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Magical conditions",
+        "skill": "1",
+        "note": "She sees something is wrong, writes \"cold to the touch, not mine\", and sends them to the Warden"
+      },
+      {
+        "what": "Hurts of the mind",
+        "skill": "0",
+        "note": "See bias 1"
+      },
+      {
+        "what": "Care",
+        "skill": "3",
+        "note": ""
+      },
+      {
+        "what": "Surgery",
+        "skill": "1",
+        "note": "Her hand. She sends for the visiting surgeon and says the guild can afford one"
+      },
+      {
+        "what": "Talking",
+        "skill": "0",
+        "note": "Until her bias breaks (story arc)"
+      }
+    ],
+    "bias": [
+      {
+        "title": "Low spirits",
+        "text": "She records any hurt of the mind as \"low spirits; rest and broth\", with no severity, and does not list it as a condition. Her report still says \"patient very quiet\" or \"not eating\", so the sign is there for a careful reader. It becomes a condition on the file only if the clerk names it in the request (\"assess for battle shock\"), or the patient tells her outright, which needs their trust in her at 70 or more."
+      },
+      {
+        "title": "Late clearing",
+        "text": "She signs someone fit for duty two days after their last condition has truly healed, or three days after anything she rated badly hurt. Both are tuning values."
+      },
+      {
+        "title": "No temple healing",
+        "text": "Left to herself she treats with rest and care. Temple healing happens only when the clerk orders it, and she writes the temple's bill in red."
+      }
+    ],
+    "calls_it": "Nobody leaves a bed against her advice without the clerk's signature. If a patient walks out on their own, she reports it to the clerk the same day, by name.",
+    "catches": [
+      "She finds every concealed injury on the first assessment, except one hidden by someone with Deception 3 who is not in pain. She finds that one on the second.",
+      "She finds lasting harm on the first look: Hob's knees, Maren's shield arm, Dunmore's leg.",
+      "She misses hurts of the mind (bias 1), and names magical conditions only as \"cold, not mine\".",
+      "She tells the clerk what bears on fitness for duty and nothing else. She will say Maren's arm is weaker than Maren admits. She will not say how Maren came by it."
+    ],
+    "signature": "M. Thole, Infirmary. The bed's theirs till I say."
+  },
+  "arc": [
+    {
+      "id": "day_one",
+      "title": "Day one",
+      "when": {
+        "room_watched_mornings_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "You'll be the new clerk. Good. I'll want a list of your caseload, so I know who'll lie to me."
+        },
+        {
+          "speaker": "narrator",
+          "text": "She hands you a slate and a stub of chalk, and goes back to counting the beds. Then she counts them again."
+        }
+      ],
+      "text": "She is already in the infirmary when you start. She asks for a list of your caseload, \"so I know who'll lie to me\"."
+    },
+    {
+      "id": "low_spirits",
+      "title": "Low spirits",
+      "when": {
+        "mind_hurt_in_beds": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "On the board by the beds she has written \"low spirits; rest and broth\", with no severity. Under it, small: patient very quiet, not eating."
+        },
+        {
+          "speaker": "self",
+          "text": "Low spirits. Rest and broth. Next."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Let it stand, Sister.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I meant to."
+            }
+          ],
+          "effects": {
+            "flag": "let_it_stand"
+          }
+        },
+        {
+          "text": "That's battle shock. Name it, and I'll sit with them.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Name it, then. It's your name on the paper."
+            }
+          ],
+          "effects": {
+            "move": "mind_named",
+            "flag": "named_it"
+          }
+        }
+      ],
+      "text": "The first time someone comes back with a hurt of the mind, she writes \"low spirits\". You can let it stand, or name it and treat it by talking."
+    },
+    {
+      "id": "book_of_beds",
+      "title": "The Book of Beds",
+      "with": "edda_quill",
+      "when": {
+        "after_beat": "day_one",
+        "in_town": "edda_quill",
+        "day_at_least": 14
+      },
+      "opening": [
+        {
+          "speaker": "other",
+          "text": "Sister, the Book of Beds would make the guild's history. Forty years of it."
+        },
+        {
+          "speaker": "self",
+          "text": "It's the patients' history, Edda, not the guild's. Not without someone vouching for you."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I'll vouch for Edda.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then the first volume. Mind page three."
+            },
+            {
+              "speaker": "narrator",
+              "text": "Page three is Wat Fallow."
+            }
+          ],
+          "effects": {
+            "flag": "book_lent",
+            "flag_of": {
+              "id": "edda_quill",
+              "flag": "read_book_of_beds"
+            }
+          }
+        },
+        {
+          "text": "It's your book, Sister.",
+          "reply": [
+            {
+              "speaker": "other",
+              "text": "Then I'll write around it. I usually do."
+            }
+          ]
+        }
+      ],
+      "text": "Edda asks to read it for her history. Margery refuses unless you vouch for Edda. Then she lets her read the first volume, which has Wat Fallow on page three."
+    },
+    {
+      "id": "her_hand",
+      "title": "Her hand",
+      "when": {
+        "room_watched_mornings_at_least": 3
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "She is threading a needle by the window. It takes her three tries. Her right hand shakes, and she steadies it with her left before she sees you."
+        },
+        {
+          "speaker": "self",
+          "text": "Worse before noon. Say nothing, Clerk. A nurse who can't stitch is a nurse the bishop can retire."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Nobody will hear it from me.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Sit down and have some tea. No, the honey's not for you."
+            }
+          ],
+          "effects": {
+            "move": "hand_kept",
+            "flag": "hand_kept"
+          }
+        },
+        {
+          "text": "The guild has to know, Sister.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then it's your name on that, and not mine. I'll write that down too."
+            }
+          ],
+          "effects": {
+            "move": "hand_told",
+            "flag": "hand_told"
+          }
+        }
+      ],
+      "text": "Watch the infirmary on three mornings and you see the tremor. She asks you to say nothing. A month later Bishop Hesketh writes to ask how she is managing."
+    },
+    {
+      "id": "bishops_letter",
+      "title": "The bishop's letter",
+      "when": {
+        "days_after_beat": {
+          "beat": "her_hand",
+          "days": 28
+        }
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter with the cathedral's seal lies open on her table."
+        },
+        {
+          "speaker": "self",
+          "text": "Bishop Hesketh asks how I am managing. Very kind of him. He has never asked before."
+        }
+      ],
+      "effects": {
+        "move": "bishop_letter"
+      },
+      "text": "A month after you see her hand, Bishop Hesketh writes to ask how she is managing."
+    },
+    {
+      "id": "the_recall",
+      "title": "The recall",
+      "waits_for": "physician",
+      "text": "If you told anyone about her hand, the bishop recalls her within a month and his own physician takes the infirmary. He clears people a day early.",
+      "when": {
+        "flag": "hand_told",
+        "days_after_beat": {
+          "beat": "her_hand",
+          "days": 28
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "The bishop has recalled me. His physician starts on Monday. He'll clear them a day early, Clerk. Watch him."
+        }
+      ],
+      "effects": {
+        "staff_leave": true
+      }
+    },
+    {
+      "id": "joss",
+      "title": "Joss",
+      "when": {
+        "trust_at_least": 70,
+        "mind_eased_at_least": 1
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "My husband came up out of the counter-mines thirty-seven years ago with nothing wrong with him. Everyone agreed. He hasn't slept a night through since."
+        },
+        {
+          "speaker": "self",
+          "text": "I never once called it a wound. You talked one round. What did you say to them? The words."
+        }
+      ],
+      "choices": [
+        {
+          "text": "I asked where it hurt, and then I waited.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Waited. Forty years at a bedside and I never once waited."
+            }
+          ],
+          "effects": {
+            "trust": 3,
+            "flag": "joss_told"
+          }
+        },
+        {
+          "text": "I don't think the words matter. Sitting there does.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I've sat by the wrong beds."
+            }
+          ],
+          "effects": {
+            "flag": "joss_told"
+          }
+        }
+      ],
+      "text": "With trust of 70 or more, and after you have eased a hurt of the mind by talking, she tells you about her husband. Then she asks you what you said."
+    },
+    {
+      "id": "an_orderly",
+      "title": "An orderly",
+      "when": {
+        "retiree": {
+          "field_skill": "medicine",
+          "at_least": 2
+        }
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "{retiree} has hung up their boots, I hear. Medicine two at least, and steady hands. I'd take them on as an orderly, and train them the rest of the year."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take them on.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I'll have them boiling things by Thursday."
+            }
+          ],
+          "effects": {
+            "take_on_successor": "orderly"
+          }
+        },
+        {
+          "text": "Not now, Sister.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go on counting the beds myself."
+            }
+          ]
+        }
+      ],
+      "text": "When someone with Medicine 2 or more retires from adventuring (Edda, Bram and Dunmore all qualify), she asks to take them on, and trains them for the rest of the year."
+    },
+    {
+      "id": "the_quiet_room",
+      "title": "The quiet room",
+      "when": {
+        "mind_eased_at_least": 2
+      },
+      "opening": [
+        {
+          "speaker": "self",
+          "text": "Two now. Two I'd have written off as low spirits, and you sat with them, and they mended."
+        },
+        {
+          "speaker": "self",
+          "text": "I want the bed by the window curtained off. A quiet room, for the hurts that don't bleed. I'll list them from now on. Properly."
+        }
+      ],
+      "effects": {
+        "add_fixture": "quiet_room",
+        "bias_off": "low_spirits",
+        "skill": {
+          "mind": 2
+        }
+      },
+      "text": "Once you have eased two hurts of the mind in her infirmary, she asks for a curtained bed by the window. From then on bias 1 is gone: she assesses hurts of the mind at skill 2 and lists them. If the bishop recalled her first, his physician has the infirmary instead."
+    }
+  ],
+  "talk": {
+    "room": [
+      "Four beds, a kettle and a poisons cupboard, and everyone in this hall lying to me about something."
+    ],
+    "asks": [
+      {
+        "id": "ask_honey",
+        "text": "Is that honey in your tea, Sister?",
+        "reply": [
+          {
+            "speaker": "self",
+            "text": "It is not. Mind your own tea."
+          }
+        ]
+      }
+    ]
+  }
+}

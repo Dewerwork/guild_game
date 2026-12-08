@@ -1,0 +1,568 @@
+{
+  "id": "tamsin_ferrow",
+  "name": "Tamsin Ferrow",
+  "people": "Human",
+  "age": 20,
+  "gender": "woman",
+  "drawn_to": ["men"],
+  "trust_in": {"maren_voss": 10, "hob_garrity": 10},
+  "respect_for": {"maren_voss": 20},
+  "class_claimed": "Fighter",
+  "class_best": "Fighter",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "potential": "B",
+  "growth": "fast",
+  "loyalty": 60,
+  "morale": 70,
+  "years_adventuring": 0,
+  "last_words": ["Don't send me home to the mill. Keep me here, if you can."],
+  "arrives_day": 1,
+  "about": {
+    "tagline": "A miller's daughter who signs up to rebuild the family mill and slowly realises she would rather not go home.",
+    "description": "Broad-shouldered and sunburnt, with flour still in the seams of her one good coat. She stands like someone waiting to be told where to put something heavy. She looks people in the eye and laughs easily, then goes quiet the moment she thinks she is in the way.",
+    "history": "Third generation at Ferrow's Mill, on the river Ash at Lower Wend. The spring flood took the wheel and the whole lower floor. Her father's back will not let him rebuild, and her two brothers are too young to help. She walked to Thornwick with her grandfather's militia sword.",
+    "motivation": "She needs 3,000 copper to rebuild the wheel. Every payment goes home except what she needs to eat.",
+    "personality": "Earnest, hardworking, self-effacing, and stubborn about debts. She speaks plainly, apologises too often, and asks practical questions: how far, how heavy, how many."
+  },
+  "temperament": {"courage": 65, "honesty": 95, "ambition": 40, "discipline": 80, "empathy": 85, "sociability": 70},
+  "skills": {"heavy_combat": 1, "beasts": 1, "wilderness": 1},
+  "talents": ["pack_mule", "quick_study"],
+  "attributes": {
+    "strength": {"score": 15, "growth": 60},
+    "dexterity": {"score": 11, "growth": 45},
+    "constitution": {"score": 14, "growth": 55},
+    "intelligence": {"score": 10, "growth": 30},
+    "wisdom": {"score": 11, "growth": 45},
+    "charisma": {"score": 12, "growth": 40}
+  },
+  "field_skills": {
+    "athletics": 3, "animal_handling": 2, "locks_and_devices": 2, "survival": 1, "medicine": 1,
+    "perception": 1, "persuasion": 1, "stealth": 0, "lore": 0, "deception": 0
+  },
+  "milestones": {
+    "E": "Heavy combat rises to 2. She stops apologising in debriefs.",
+    "D": "Gains the talent Shoulder to the Door: once on each leg of a quest (out, the job, home) she holds a choke point, and one ally avoids an injury.",
+    "C": "Beasts rises to 2. She starts asking for quests herself, and her Ambition rises to 60.",
+    "B": "Heavy combat rises to 3. Newcomers begin asking to quest with her."
+  },
+  "milestone_effects": {"E": {"skills": {"heavy_combat": 2}, "voice": {"failure": ["Too slow at the door. I'll be quicker next time."]}}, "D": {"talents": ["shoulder_to_the_door"]}, "C": {"skills": {"beasts": 2}, "temperament": {"ambition": 60}}, "B": {"skills": {"heavy_combat": 3}}},
+  "inventory": [
+    {"item": "Aldric's militia sword", "type": "Weapon, poor", "effect": "Takes 5 off her fit. A friendly blacksmith can reforge it and remove the penalty.", "value": 15, "fit": -5, "fix": {"called": "old militia sword", "how": "reforged", "cost": 30, "willing": {"loyalty_at_least": 71, "or_quested_with": "maren_voss"}, "accept": ["If you think so. Grandad would want it to cut properly, I suppose. Thank you."], "refuse": ["It was Grandad's. It's fine, honestly."]}},
+    {"item": "Padded jack", "type": "Armour, basic", "effect": "None", "value": 30, "soak": 1, "soak_only": "badly_hurt"},
+    {"item": "Hobnailed boots", "type": "Clothing", "effect": "None", "value": 10},
+    {"item": "Oatcakes from home", "type": "Rations", "effect": "Three days of food", "value": 2},
+    {"item": "Her mother's last letter", "type": "Keepsake", "effect": "She rereads it before every quest", "value": 0},
+    {"item": "Coin", "type": "Money", "effect": "None", "value": 12}
+  ],
+  "greetings": [
+    "Morning. Is there anything that needs doing?",
+    "Morning! I can carry, if anybody needs carrying done.",
+    "Hello. Is the board any fuller today?"
+  ],
+  "goodbyes": [
+    "Thank you. I mean it. I'll be back before the date on the slip.",
+    "Right. I'll be out of your way.",
+    "Thank you. Shout if anything heavy comes in."
+  ],
+  "facts": [
+    {"id": "tamsin.sluice_gate", "kind": "loss", "privacy": "open", "feeling": -40, "people": [], "places": ["the mill"], "brief": "held the mill's sluice gate for two hours the night of the flood, and lost the wheel anyway", "tell": ["I held the sluice gate at the mill for two hours the night of the flood. The wheel went anyway. All of it did."]},
+    {"id": "tamsin.grandad_aldric", "kind": "family", "privacy": "open", "people": ["Aldric"], "places": [], "brief": "grew up on her grandad Aldric's stories of the road from his militia days", "tell": ["My grandad Aldric served in the border militia. He told me about the road every night until he died. I can picture all of it, even the parts I've never seen."]},
+    {"id": "tamsin.millstone", "kind": "trade", "privacy": "open", "people": [], "places": ["the mill"], "brief": "can dress a millstone", "tell": ["I can dress a millstone. It's no use against wolves, but it's hard work, and I'm good at hard work."]},
+    {"id": "tamsin.brothers", "kind": "family", "privacy": "open", "people": ["Pip Ferrow", "Wat Ferrow"], "places": ["Lower Wend"], "brief": "her brothers Pip and Wat, eleven and eight, think she is off hunting dragons", "tell": ["Pip and Wat think I'm hunting dragons. Pip's eleven and Wat's eight. I haven't the heart to tell them it's mostly cellars."]},
+    {"id": "tamsin.first_sack", "kind": "formative", "privacy": "open", "feeling": 40, "people": ["Rafe Ferrow"], "places": ["the mill"], "brief": "carried her first grain sack at six, and has been first to lift ever since", "tell": ["I carried my first grain sack when I was six. Dad said I'd do myself a mischief, and I didn't. I've been first to lift ever since."]},
+    {"id": "tamsin.father_back", "kind": "formative", "privacy": "guarded", "feeling": -30, "people": ["Rafe Ferrow"], "places": ["the mill"], "brief": "took over the mill's heavy work at seventeen, when a falling beam ruined her father's back", "tell": ["A beam came down on Dad when I was seventeen, and his back's never been right since. So I do the heavy work. He's ever so proud, and he hates watching me do it."]},
+    {"id": "tamsin.not_told", "kind": "family", "privacy": "guarded", "people": ["Maud Ferrow"], "places": ["Lower Wend"], "brief": "has not told her family that guild work is dangerous; her mother Maud thinks it is all carrying and fetching", "tell": ["Mum writes every fortnight to ask if I'm eating properly. She thinks it's all carrying and fetching. I haven't told her any different."]},
+    {"id": "tamsin.harvest", "kind": "debt", "privacy": "guarded", "people": ["Maud Ferrow", "Rafe Ferrow"], "places": ["Lower Wend"], "brief": "promised her family she would be home by harvest", "tell": ["I promised Mum and Dad I'd be home by harvest. I've never broken a promise to them. Not once."]},
+    {"id": "tamsin.stay", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "does not want to go back to the mill, and feels like a traitor for it", "tell": ["I don't want to go back to the mill. I want to keep doing this. Every time I send the money home, I feel like a traitor for thinking it."]}
+  ],
+  "lines": [
+    {"id": "tamsin.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["\"{quest}\"! I carried the big pack both ways and nobody had to wait for me. Sorry, I'm still a bit pleased.", "I wrote home about \"{quest}\". I left out the frightening bits, but there weren't many."]},
+    {"id": "tamsin.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" got done in the end. Not prettily, but done. That counts, doesn't it?"]},
+    {"id": "tamsin.opener.quest.beasts", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}, {"tag": "beasts"}], "text": ["\"{quest}\" was like a bad week at the mill, only with bigger rats. I liked it. Is that odd?"]},
+    {"id": "tamsin.opener.spared", "kind": "opener", "when": [{"event_type": "took_the_blow"}, {"role": "spared"}], "text": ["{person} took a blow on \"{quest}\" that was meant for me. I don't like owing anyone. I don't know how you pay back a thing like that."]},
+    {"id": "tamsin.opener.grew", "kind": "opener", "when": [{"event_type": "rose_a_rank"}, {"role": "grew"}], "text": ["I think I'm getting quicker. At the door, and everywhere. Is that daft to say out loud?"]},
+    {"id": "tamsin.opener.pay_home", "kind": "opener", "when": [{"event_type": "pay_carried_home"}, {"role": "sender"}], "text": ["The courier took my pay home for me. I keep picturing Mum counting it at the kitchen table. Thank you, honestly."]},
+    {"id": "tamsin.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["It went well! I kept up the whole way, which I'm still pleased about.", "We came back heavier than we went out. I carried the extra. I didn't mind a bit."]},
+    {"id": "tamsin.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["Not very well. I'll do better next time, honestly.", "It went wrong. I don't think I helped as much as I ought to have."]},
+    {"id": "tamsin.quest.bad.pressed", "kind": "answer", "topic": "quest", "approach": ["pressing"], "when": [{"valence_at_most": -20}], "text": ["All right. I was frightened, and it made me slow. That's the truth of it. I'd rather it stayed between us."]},
+    {"id": "tamsin.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Half good, half not. The good half was mostly the others."]},
+    {"id": "tamsin.quest.faded", "kind": "answer", "topic": "quest", "when": [{"faded": true}], "text": ["Oh, that was a while back. I remember how heavy the packs were, and not much else.", "That was ages ago! I've carried a hundred sacks since. Ask me about the sacks.", "I think it went all right? I remember being hungry on the way home."]},
+    {"id": "tamsin.quest.report", "kind": "answer", "topic": "quest", "approach": ["businesslike"], "when": [{"faded": false}], "text": ["{tier}, I think that's the word for it. Everything we found, we carried home."]},
+    {"id": "tamsin.quest.slip", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}, {"clerk_posted_below_true": true}], "text": ["The slip made it sound smaller than it was. I'm not complaining! I only thought you'd want to know."]},
+    {"id": "tamsin.quest.beasts", "kind": "answer", "topic": "quest", "when": [{"tag": "beasts"}, {"valence_at_least": 0}], "text": ["There was something after the stock, like foxes at home, only bigger. I liked that one. Are there more like it?"]},
+    {"id": "tamsin.quest.undead", "kind": "answer", "topic": "quest", "when": [{"event_type": "quest_returned"}, {"tag": "undead"}, {"valence_at_most": 19}], "text": ["I'd rather not talk about that one, if you don't mind. It wasn't anybody's fault. I'd just rather not."]},
+    {"id": "tamsin.incident.hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["I'm mending fine. I mind more about my coat. It was my only good one."]},
+    {"id": "tamsin.incident.saw_hurt", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt, and I was right there. I keep thinking, if I'd only been a bit quicker."]},
+    {"id": "tamsin.incident.found_dread", "kind": "answer", "topic": "quest.incident", "when": [{"event_type": "found_dread"}, {"role": "faced"}], "text": ["There were dead things, walking. I didn't run. Please don't ask me any more than that."]},
+    {"id": "tamsin.person.maren", "kind": "answer", "topic": "person", "when": [{"person": "maren_voss"}, {"feeling_at_least": 2}], "text": ["Maren Voss! She's showing me how to stand, and where to put my feet. Grandad would have liked her ever so much."]},
+    {"id": "tamsin.person.hob", "kind": "answer", "topic": "person", "when": [{"person": "hob_garrity"}, {"feeling_at_least": 2}], "text": ["Hob always saves me the seat nearest the fire. It's a bit like having Grandad about."]},
+    {"id": "tamsin.person.bram", "kind": "answer", "topic": "person", "when": [{"person": "bram_oxley"}, {"feeling_at_least": 2}], "text": ["Bram and me carry the most, so we always end up at the back together. I like it at the back."]},
+    {"id": "tamsin.person.dunmore", "kind": "answer", "topic": "person", "when": [{"person": "dunmore_pike"}, {"feeling_at_least": 2}], "text": ["Dunmore does what he's told and does it properly. So do I. We get on."]},
+    {"id": "tamsin.person.corvin", "kind": "answer", "topic": "person", "when": [{"person": "corvin_ashby"}, {"feeling_at_least": 1}], "text": ["Corvin says I'm ready for harder work. It's kind of him. I don't know if he's right."]},
+    {"id": "tamsin.person.hal", "kind": "answer", "topic": "person", "when": [{"person": "hal_dray"}, {"feeling_at_most": -1}], "text": ["Hal says I'm slow. He's not wrong, I suppose. I'm working on it."]},
+    {"id": "tamsin.person.ivo", "kind": "answer", "topic": "person", "when": [{"person": "ivo_kesh"}, {"feeling_at_most": -1}], "text": ["Ivo's always on about Grandad's sword. I laughed the first few times."]},
+    {"id": "tamsin.person.warm", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": 3}], "text": ["{person}'s lovely. I'd carry their pack any day, and not even mind."]},
+    {"id": "tamsin.person.cool", "kind": "answer", "topic": "person", "when": [{"feeling_at_most": -1}], "text": ["I don't think {person} thinks much of me. That's all right. I'll keep trying."]},
+    {"id": "tamsin.work.seek", "kind": "answer", "topic": "work.seek", "text": ["Anything that pays this week. Hauling, escort, trouble at somebody's farm. How far is it, and how heavy?"]},
+    {"id": "tamsin.work.dread", "kind": "answer", "topic": "work.dread", "text": ["Not the dead that get up again. I'll go if there's nobody else. Only please don't ask me why."], "aside": "(Her hand goes to the hilt of her grandfather's sword.)"},
+    {"id": "tamsin.decline", "kind": "decline", "topic": "yourself", "text": ["Oh. Could we talk about something else? Sorry. It's not you."]},
+    {"id": "tamsin.decline.pressed", "kind": "decline", "topic": "yourself", "approach": ["pressing"], "text": ["I'd really rather not. I know you're only asking."]},
+    {"id": "tamsin.excuse", "kind": "excuse", "text": ["I've kept you ages. Sorry! I'll see if the kitchen wants anything carried.", "I should let you get on. Thank you for asking, though."]},
+    {"id": "tamsin.excuse.low", "kind": "excuse", "when": [{"morale_band": "low"}], "text": ["Right! I'll go and find something that wants carrying. There's always something."]},
+    {"id": "tamsin.not_today", "kind": "not_today", "text": ["I think I've said everything I've got for today. Tomorrow, honestly."]},
+    {"id": "tamsin.aside.low", "kind": "aside", "when": [{"morale_band": "low"}], "text": ["(She touches the pocket where she keeps her mother's letter, then smiles.)"]},
+    {"id": "tamsin.aside.patience", "kind": "aside", "when": [{"patience_band": "low"}], "text": ["(She glances at the crates by the door, as if they might need her.)"]},
+    {"id": "tamsin.person.shared", "kind": "answer", "topic": "person.shared", "text": ["{person} and I have carried a few things together. You get to know a person that way."]},
+    {"id": "tamsin.relation.friends", "kind": "answer", "topic": "person.relation", "when": [{"kind": "friends"}], "text": ["{person}'s a friend. There weren't many to have at the mill, so I'm still learning how it's done. I think I'm getting better at it."]},
+    {"id": "tamsin.relation.close", "kind": "answer", "topic": "person.relation", "when": [{"kind": "close_friends"}], "text": ["{person}? If there was one chair left at the table, {person} would get it and I'd stand. I'd not mind standing, either."]},
+    {"id": "tamsin.relation.rivals", "kind": "answer", "topic": "person.relation", "when": [{"kind": "rivals"}], "text": ["Me and {person}, rivals? I've never been anybody's rival. I just try to carry more than they do, and they try to carry more than me."]},
+    {"id": "tamsin.relation.grudge.held", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": true}], "text": ["I don't hold things against people. Only {person} said a thing once, and it's stuck in me like a splinter, and I can't seem to get it out."]},
+    {"id": "tamsin.relation.grudge.against", "kind": "answer", "topic": "person.relation", "when": [{"kind": "grudge"}, {"holds_grudge": false}], "text": ["{person}'s cross with me and I don't rightly know why. I'll keep saying good morning till it wears off. It usually does."]},
+    {"id": "tamsin.relation.feud", "kind": "answer", "topic": "person.relation", "when": [{"kind": "feud"}], "text": ["{person} and me don't speak now. I hate it. I've never not spoken to anybody in my life, not even the carter who cheated Dad."]},
+    {"id": "tamsin.relation.mentor", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"mentor_of": true}], "text": ["I'm showing {person} how to lift without hurting their back. It's the one thing I know properly. It's lovely being the one who knows."]},
+    {"id": "tamsin.relation.pupil", "kind": "answer", "topic": "person.relation", "when": [{"kind": "mentor"}, {"pupil_of": true}], "text": ["{person}'s teaching me. I write it all down at night so I don't waste any. Half of it's about where to put my feet."]},
+    {"id": "tamsin.relation.courting", "kind": "answer", "topic": "person.relation", "when": [{"romance": "courting"}], "text": ["{person} and me are walking out. Walking out! I've written to Mum three times and torn it up three times."]},
+    {"id": "tamsin.relation.couple", "kind": "answer", "topic": "person.relation", "when": [{"romance": "couple"}], "text": ["{person} and me are together, properly. I keep waiting for somebody to tell me there's been a mistake, and nobody does."]},
+    {"id": "tamsin.relation.married", "kind": "answer", "topic": "person.relation", "when": [{"romance": "married"}], "text": ["I'm married to {person}. Wat asked if that means I've stopped hunting dragons. I said no. He was ever so relieved."]},
+    {"id": "tamsin.relation.guarded", "kind": "answer", "topic": "person.relation", "when": [{"romance_guarded": true}], "text": ["{person}? They're kind to me, that's all. Why, has somebody said something?"]},
+    {"id": "tamsin.relation.like_kin", "kind": "answer", "topic": "person.relation", "when": [{"kind": "like_kin"}], "text": ["{person} looks out for me without ever once saying so. That's how family does it, where I come from."]},
+    {"id": "tamsin.relation.hob", "kind": "answer", "topic": "person.relation", "when": [{"person": "hob_garrity"}, {"kind": "like_kin"}], "text": ["Hob knew Grandad. He's never made a fuss of it. He just saves me the seat by the fire and tells me when it's going to rain. Grandad did that."]},
+    {"id": "tamsin.relation.maren", "kind": "answer", "topic": "person.relation", "when": [{"person": "maren_voss"}, {"kind": "mentor"}, {"pupil_of": true}], "text": ["Maren's teaching me. Me! She says I ask the right questions. They're only the ones I'd ask about a millstone. How heavy, how far, where do I put my feet."]},
+    {"id": "tamsin.relation.hal.grudge", "kind": "answer", "topic": "person.relation", "when": [{"person": "hal_dray"}, {"kind": "grudge"}, {"holds_grudge": true}], "text": ["Hal called me the slowest thing in the hall after the cat. In front of everyone. I laughed. I've been quicker since, and I still hear it every time I'm last through a door."]},
+    {"id": "tamsin.relation.hal.against", "kind": "answer", "topic": "person.relation", "when": [{"person": "hal_dray"}, {"kind": "grudge"}, {"holds_grudge": false}], "text": ["Hal doesn't think much of me. He says so, which is honest, I suppose. I'd rather he said it a bit less often."]},
+    {"id": "tamsin.relation.corvin.friends", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"kind": ["friends", "close_friends"]}], "text": ["Corvin says I'm wasted on hauling. Nobody's ever said I was wasted on anything. I know he says things. I like it anyway."]},
+    {"id": "tamsin.relation.corvin.courting", "kind": "answer", "topic": "person.relation", "when": [{"person": "corvin_ashby"}, {"romance": ["courting", "couple"]}], "text": ["Corvin and me are walking out. He wrote me a verse. I can't tell if it's any good, I've nothing to set it against, but it's mine."]},
+    {"id": "tamsin.work.with.1", "kind": "answer", "topic": "work.with", "text": ["{person}, please, if there's room. I don't mind being at the back. I just like knowing who's at the front."]},
+    {"id": "tamsin.work.with.2", "kind": "answer", "topic": "work.with", "text": ["With {person}. I carry better when it's {person} I'm carrying for. I don't know why that is, it just is."]},
+    {"id": "tamsin.work.with.maren", "kind": "answer", "topic": "work.with", "when": [{"person": "maren_voss"}], "text": ["Maren, if there's any way at all. I come back from a job with Maren knowing something I didn't, and that's worth more than the pay. Don't tell Mum I said that."]},
+    {"id": "tamsin.work.not_with.1", "kind": "answer", "topic": "work.not_with", "text": ["I'll go with anyone, you know that. Only if it's {person}, could I be at the other end of the line? I'll still go."]},
+    {"id": "tamsin.work.not_with.2", "kind": "answer", "topic": "work.not_with", "text": ["Not {person}, if you can manage it. I'll carry double to make up for being awkward about it."]},
+    {"id": "tamsin.work.not_with.hal", "kind": "answer", "topic": "work.not_with", "when": [{"person": "hal_dray"}], "text": ["Anyone but Hal, just for a bit. I'm not cross with him. I just hear him counting when I'm behind him, and it makes me slower, not quicker."]},
+    {"id": "tamsin.wont_go.grudge.1", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["I'd go with anyone. I would. But not {person}, not this once. I've never said no to you before and I don't like how it feels in my mouth."]},
+    {"id": "tamsin.wont_go.grudge.2", "kind": "wont_go", "when": [{"reason": "grudge"}], "text": ["If {person}'s on the slip, I can't. Please don't make me say why at the desk, with people about."]},
+    {"id": "tamsin.wont_go.never_split", "kind": "wont_go", "when": [{"reason": "never_split"}], "text": ["Not without {person}. We said. I know I've never said no to anything, but I said yes to {person} first."]},
+    {"id": "tamsin.wont_go.grieving.1", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["Not yet. I keep looking round for {person} at the door. I'd be no use. I'd be carrying and crying, and that's no good to anybody."]},
+    {"id": "tamsin.wont_go.grieving.2", "kind": "wont_go", "when": [{"reason": "grieving"}], "text": ["I can't. Not with {person} just gone. I'll help in the kitchen, I'll do anything else. Just not the road. Not yet."], "aside": "(She is not smiling, which is how you know.)"},
+    {"id": "tamsin.mediate.worked", "kind": "answer", "topic": "mediate", "when": [{"worked": true}], "text": ["I talked to {person}. I said sorry first, even though I'm not sure it was mine to say. It got easier after that. It usually does."]},
+    {"id": "tamsin.mediate.failed", "kind": "answer", "topic": "mediate", "when": [{"worked": false}], "text": ["I tried with {person}. I'd got the words ready and everything. They weren't having it. I'll try again, I just don't know when yet."]},
+    {"id": "tamsin.promise.send_with", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "send_with"}], "text": ["With {person}, by day {until}. I'll put it in my letter home. Not the name, just that something good's coming."]},
+    {"id": "tamsin.promise.keep_apart", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_apart"}], "text": ["Away from {person} till day {until}. Thank you. I feel awful asking. I'll be better by then, I promise."]},
+    {"id": "tamsin.promise.keep_together", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "keep_together"}], "text": ["Me and {person} together. Thank you. I'll carry for both of us. That's not a hardship, that's just what I'd do anyway."]},
+    {"id": "tamsin.promise.work_soon", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "work_soon"}], "text": ["Work by day {until}. That's all right. I can wait. There's always something wants carrying in the meantime."]},
+    {"id": "tamsin.promise.no_tag", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "no_tag"}], "text": ["No {tag} work till day {until}. Oh. Thank you. I'd have gone, you know. I would have. But thank you."]},
+    {"id": "tamsin.promise.rest", "kind": "answer", "topic": "promise", "when": [{"promise_kind": "rest"}], "text": ["Rest till day {until}? I shan't know what to do with myself. I'll help the kitchen. That's nearly rest."]},
+    {"id": "tamsin.opener.courting", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached"}, {"valence_at_least": 20}], "text": ["I asked {person} to walk out with me. I practised on the hall cat for a week first. I've never been so frightened, and I held a sluice gate for two hours."]},
+    {"id": "tamsin.opener.courted", "kind": "opener", "when": [{"event_type": "courting"}, {"role": "approached_by"}], "text": ["{person} asked me to walk out. I said yes before I'd thought about it. I think it was still yes after I'd thought. I'm fairly sure."]},
+    {"id": "tamsin.opener.couple", "kind": "opener", "when": [{"event_type": "became_couple"}], "text": ["{person} and me are together now. I told Mum in the last letter. She wrote back with four questions, and three were about the mill."]},
+    {"id": "tamsin.opener.married", "kind": "opener", "when": [{"event_type": "married"}, {"role": "spouse"}], "text": ["I married {person}. Dad came, bad back and all, and wouldn't sit down the whole day. Pip ate most of the cake."]},
+    {"id": "tamsin.opener.left_them", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "left_them"}], "text": ["I've stopped walking out with {person}. I did it as kindly as I knew how. I still feel like I dropped a sack on their foot."]},
+    {"id": "tamsin.opener.was_left", "kind": "opener", "when": [{"event_type": "broke_up"}, {"role": "was_left"}, {"valence_at_most": -20}], "text": ["{person} doesn't want to walk out any more. That's all right. It is. I've got plenty to be getting on with."], "aside": "(She looks at the crates by the door, not at you.)"},
+    {"id": "tamsin.opener.jealous", "kind": "opener", "when": [{"event_type": "jealous"}, {"role": "jealous"}], "text": ["{person}'s walking out with somebody. I'm glad for them. I am. I went and shifted sacks till I was glad, and it took a while."]},
+    {"id": "tamsin.opener.retired", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "retired"}], "text": ["I've hung the sword up and I'm keeping house. I didn't think I'd miss the carrying. I miss the carrying."]},
+    {"id": "tamsin.opener.retired.spouse", "kind": "opener", "when": [{"event_type": "retired"}, {"role": "spouse"}], "text": ["{person}'s stopped questing to keep house. I come home to a lit fire now. I keep forgetting it's for me."]},
+    {"id": "tamsin.opener.promise_kept", "kind": "opener", "when": [{"event_type": "promise_kept"}], "text": ["You did what you said you would. I didn't doubt you. Well. I did a bit, in the night. I'm sorry I did."]},
+    {"id": "tamsin.opener.promise_broken", "kind": "opener", "when": [{"event_type": "promise_broken"}], "text": ["You said you would, and it didn't happen. I'm sure there was a reason. I'd just like to know it, if that's all right."]},
+    {"id": "tamsin.opener.farewell", "kind": "opener", "when": [{"event_type": "farewell"}, {"valence_at_least": 20}], "text": ["I came to say goodbye and you wouldn't let me. I'm glad. I'd got as far as the door and my feet wouldn't go."]}
+  ],
+  "exchanges": [
+    {"id": "tamsin_bram.shop_talk.packs", "interaction": "shop_talk", "people": ["tamsin_ferrow", "bram_oxley"], "when": [], "lines": [{"by": "a", "text": ["How much are you carrying tomorrow? Honestly."]}, {"by": "b", "text": ["Tent, the rope, the pot, and whoever gets tired."]}, {"by": "a", "text": ["Then I'll take the food, and Edda's books, and whoever you drop."]}, {"by": "b", "text": ["I've never dropped anyone."], "aside": "({a} looks pleased with herself. {b} looks worried about it for the rest of the meal.)"}]},
+    {"id": "tamsin_hob.quiet.edge", "interaction": "quiet", "people": ["tamsin_ferrow", "hob_garrity"], "when": [], "lines": [{"by": "a", "aside": "({a} has her grandfather's sword across her knees, oiling it. {b} watches the blade and says nothing for a long while.)"}, {"by": "b", "text": ["Edge is going."]}, {"by": "a", "text": ["I know. It's old."]}, {"by": "b", "text": ["Aye. So am I. We're both still here."]}]},
+    {"id": "tamsin_maren.banter.stairs", "interaction": "banter", "people": ["tamsin_ferrow", "maren_voss"], "when": [], "lines": [{"by": "a", "text": ["Is it true you fought a lich on a staircase?"]}, {"by": "b", "text": ["Two hundred stairs. Who told you that?"]}, {"by": "a", "text": ["Corvin. He sang it."]}, {"by": "b", "text": ["Then it's wrong. There were two hundred and twelve."], "aside": "(Tamsin laughs so hard she has to put her cup down.)"}]}
+  ],
+  "voice": {
+    "keeping": ["Fine! Honestly. Is there anything that needs doing?", "Never better. I've sent my pay home already."],
+    "keeping_low": ["Fine. Honestly."],
+    "hurt": ["It's only a scratch. Don't write it down, please."],
+    "ask_work": ["I'll take whatever nobody else wants. Honestly."],
+    "refused": ["Oh. No, that's fair. You'd know better than me."],
+    "success": ["We did it. I mostly carried the rope, but we did it."],
+    "failure": ["That was my fault. I was too slow at the door."],
+    "ask_with": ["Could I go out with {person} next time? Only if it's no bother. I'd carry for them, and I'd learn something.", "If there's a place beside {person} on the next one, I'd like it. Sorry. I know I don't usually ask for things."],
+    "ask_not_with": ["Could I not be sent with {person}? I'll go anywhere else, anywhere at all. I just come back feeling smaller than I went.", "I'd rather not go out with {person}, if it's all the same. I'm sorry. I know that's not like me, which is how you know I mean it."],
+    "promised": ["You don't have to promise me things. But thank you. I'll remember it, and I'll not hold it against you if it can't be done.", "Oh. That's kind. Nobody's promised me anything since I left the mill. I'll try and be worth it."],
+    "farewell_loyalty": ["I'm going home. I've thought about it a whole week, and that's longer than I think about most things. The wheel wants turning, and I'm not sure this place wants me.", "I came to say goodbye. I kept saying yes, and I'd have kept on saying it. But I counted up what came back to me, and it didn't come to much. Sorry."],
+    "farewell_grief": ["{person}'s gone, and I was right there, and I wasn't quick enough. I can't sit at that table and look at the empty place. I'm going home.", "I keep setting out a cup for {person} in my head. I've packed. I did try. I want you to know I tried."],
+    "farewell_follows": ["{person}'s gone, and I'm going after. I know it's daft. I'd rather be where they are than be useful somewhere else.", "I've packed to follow {person}. I've never gone anywhere for a person before, only for the mill. Don't tell Mum which this is."],
+    "farewell_retired": ["I'm married, and Grandad's sword is going over our own hearth now. Thank you for taking me in on day one. I'll bring you a loaf round. I can still carry."],
+    "farewell_stay": ["All right. I'll stay. I was hoping you'd say something like that, honestly. I'd have gone, though. I want you to know I'd have gone."],
+    "farewell_go": ["That's kind, and I nearly stayed for it. But I've decided, and I don't decide things often, so I'd like to keep this one. I'm sorry."],
+    "farewell_parting": ["Thank you. I mean it. Mind the heavy ones for me."]
+  },
+  "sign_up": {
+    "patience": 12,
+    "pitch": [
+      "Tamsin Ferrow, from Ferrow's Mill at Lower Wend. I'd like to sign on, please. I've got my grandad's sword, and I can fight a bit. Fighter, I suppose. And F, if that's the bottom. I don't want to say more than I am."
+    ],
+    "experience": [
+      "No guild work. I've carried grain sacks since I was six, and I held the sluice gate on the night of the flood. Two hours. That's the closest I've come to a fight."
+    ],
+    "motivation": [
+      "The flood took our mill wheel. Rebuilding it is three thousand copper. A carter told me what the guild pays for clearing a single cellar, so I walked here."
+    ],
+    "limits": [
+      "No. Nothing. I'll take whatever nobody else wants. Honestly."
+    ],
+    "react_class_same": ["Fighter. Good. That's what Grandad was, near enough."],
+    "react_class_other": ["Oh. No, that's fair. You'd know better than me."],
+    "react_rank_same": ["F. That sounds right."],
+    "react_rank_above": ["Are you sure? I'll try to be worth it."],
+    "react_rank_below": ["Oh. No, that's fair. You'd know better than me."],
+    "explained": ["No, that makes sense. Thank you for saying it plainly."],
+    "signed": ["Thank you. I mean it. Is there anything that needs doing?"],
+    "leave": ["I'm sorry. I've taken up too much of your time. I'll try somewhere else."]
+  },
+  "reactions": {
+    "sent_money_home_safely": {"loyalty": 8},
+    "paired_with:maren_voss": {"loyalty": 5},
+    "rating_explained": {"trust": 5},
+    "refused_with_reason": {"trust": 5, "morale": 3},
+    "refused_no_reason": {"morale": -8},
+    "paid_less_than_slip": {"loyalty": -8},
+    "party_member_badly_hurt": {"loyalty": -10},
+    "first_completed_quest": {"morale": 10, "once": true},
+    "paid": {"morale": 6},
+    "party_member_hurt": {"morale": -15},
+    "dispatched_on_dread": {"morale": -5},
+    "found_dread": {"morale": -5}
+  },
+  "dreads": ["undead"],
+  "seeks": ["beasts"],
+  "avoids": [],
+  "downtime": {"likes": ["visiting_family", "helping_tradesperson"], "avoids": []},
+  "appraisal": {
+    "pay_carried_home": {"sender": {"valence": 45, "strength": 45}}
+  },
+  "masks_morale": true,
+  "never_refuses": true,
+  "sends_home_percent": 100,
+  "fund": {"id": "mill_fund", "label": "The mill fund", "target": 3000},
+  "chemistry": {
+    "maren_voss": 10, "hob_garrity": 8, "bram_oxley": 6, "dunmore_pike": 5, "linna_kesh": 4, "corvin_ashby": 3,
+    "edda_quill": 2, "isaura_vell": 0, "nessa_pryce": -2, "ivo_kesh": -3, "hal_dray": -4
+  },
+  "relationships": {
+    "maren_voss": "Her idol. Questing with Maren speeds her growth.",
+    "hob_garrity": "He knew her grandfather and quietly looks out for her.",
+    "corvin_ashby": "He flatters her toward quests above her rank, and is fonder of her than he lets on."
+  },
+  "preferences": {
+    "seeks": "Anything that pays this week, especially hauling, escort, and farm trouble.",
+    "avoids": "Nothing that she will admit to.",
+    "dreads": "Quests with the undead tag. She loses 5 morale when given one and will not tell you why."
+  },
+  "dream": "She does not want the mill. She wants to keep adventuring, and she feels like a traitor for it.",
+  "arc": [
+    {
+      "id": "sign_up",
+      "title": "Sign-up",
+      "text": "On day 1 she is your first form, first rank test, and first class decision."
+    },
+    {
+      "id": "first_blood",
+      "title": "First blood",
+      "text": "The first time someone in her party is hurt, she asks for solo errands only. You talk her round or you let her.",
+      "when": {
+        "debrief_others_hurt": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin waits until the hall is quiet before she comes to the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "Could I have solo errands for a bit? Just me. Carrying, fetching, that sort of thing."
+        },
+        {
+          "speaker": "self",
+          "text": "I was too slow at the door, and someone else paid for it. I'd rather it was only ever me."
+        }
+      ],
+      "choices": [
+        {
+          "text": "If that's what you need, I'll find you work you can do alone for a while.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I mean it. I'll be quick about it, honestly."
+            }
+          ],
+          "effects": {
+            "flag": "solo_only",
+            "morale": 5
+          }
+        },
+        {
+          "text": "It wasn't your fault. Your party needs you, and so do I.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Oh. No, that's kind. I'll try to believe it."
+            }
+          ],
+          "effects": {
+            "loyalty": 5,
+            "morale": 2
+          }
+        },
+        {
+          "text": "Take three days by the fire. Then we'll talk about it again.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Three days. All right. I'll help in the kitchen, if that's allowed."
+            }
+          ],
+          "effects": {
+            "rest_days": 3,
+            "morale": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "back_together",
+      "title": "Back together",
+      "text": "After a run of solo errands, she asks to go out with a party again.",
+      "when": {
+        "flag": "solo_only",
+        "completed_quests_at_least": 5
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin stops by the desk on her way out to the market."
+        },
+        {
+          "speaker": "self",
+          "text": "I've been thinking. Carrying on my own is lonely, and I'm not much use to anyone that way. Could I go out with the others again?"
+        }
+      ],
+      "effects": {
+        "clear_flag": "solo_only",
+        "morale": 5
+      }
+    },
+    {
+      "id": "the_letter",
+      "title": "The letter",
+      "text": "When the mill fund passes 1,500 copper, her mother writes to ask when she is coming home.",
+      "when": {
+        "fund_at_least": 1500
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "A letter comes for Tamsin from Lower Wend, in her mother's careful hand."
+        },
+        {
+          "speaker": "self",
+          "text": "Mum says the new wheel is half built. She asks when I'm coming home. Pip wants to know if I've seen a dragon yet."
+        },
+        {
+          "speaker": "self",
+          "text": "I haven't written back. I don't know what to say."
+        }
+      ],
+      "effects": {
+        "morale": -3
+      }
+    },
+    {
+      "id": "the_sword",
+      "title": "The sword",
+      "text": "Maren or a blacksmith tells her the blade is failing her. Whether she keeps it, reforges it, or hangs it up is a scene.",
+      "when": {
+        "flag": "kit_willing",
+        "not_flag": "sword_settled",
+        "kit_unfixed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin lays her grandfather's sword on the counter."
+        },
+        {
+          "speaker": "self",
+          "text": "Maren says the blade is failing me. She said it nicely, but she's right. I can feel it at the end of a long day."
+        },
+        {
+          "speaker": "self",
+          "text": "I don't know what Grandad would want."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take it to the smith. The desk will pay to have it reforged.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Reforged. It'll still be Grandad's, won't it? Just sharper. Thank you."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "desk_pays": 30,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "Keep it as it is, if it means that much to you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It does. I'll just have to be stronger than it is."
+            }
+          ],
+          "effects": {
+            "loyalty": 3,
+            "morale": 2
+          }
+        },
+        {
+          "text": "Hang it over the hall fire where everyone can see it, and take a guild blade.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Over the fire. Grandad would like that. He always liked a warm room."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "loyalty": 5,
+            "morale": 5
+          }
+        }
+      ],
+      "effects": {
+        "flag": "sword_settled"
+      }
+    },
+    {
+      "id": "the_sword_herself",
+      "title": "The sword, again",
+      "text": "With loyalty over 70, she raises the sword herself, even if nobody has told her it is failing.",
+      "when": {
+        "loyalty_at_least": 71,
+        "not_flag": "sword_settled",
+        "kit_unfixed": true
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "Tamsin turns her grandfather's sword over in her hands at the desk."
+        },
+        {
+          "speaker": "self",
+          "text": "I keep catching the edge on things it ought to cut. I think it's tired. Like Grandad was, at the end."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Take it to the smith. The desk will pay to have it reforged.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll write and tell Mum. She'll like that it's being looked after."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "desk_pays": 30,
+            "loyalty": 5
+          }
+        },
+        {
+          "text": "Keep it as it is. It's served you so far.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "It has. All right. I'll keep it."
+            }
+          ],
+          "effects": {
+            "morale": 2
+          }
+        },
+        {
+          "text": "Hang it over the hall fire, and take a guild blade.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Where everyone can see it. Yes. I'd like that."
+            }
+          ],
+          "effects": {
+            "fix_kit": true,
+            "loyalty": 3,
+            "morale": 5
+          }
+        }
+      ],
+      "effects": {
+        "flag": [
+          "sword_settled",
+          "kit_willing"
+        ]
+      }
+    },
+    {
+      "id": "harvest",
+      "title": "Harvest",
+      "text": "At 3,000 copper she chooses. With morale of 60 or more she stays and tells her family the truth. Below that she goes home.",
+      "when": {
+        "fund_at_least": 3000,
+        "after_beat": "the_letter"
+      },
+      "opening": [
+        {
+          "speaker": "narrator",
+          "text": "The mill fund is full. Three thousand copper, counted twice."
+        },
+        {
+          "speaker": "self",
+          "text": "That's the wheel paid for. All of it. I said I'd be home by harvest."
+        }
+      ],
+      "branches": [
+        {
+          "when": {
+            "morale_at_least": 60
+          },
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I've written to Mum and Dad. I told them the truth. I'm not coming home to the mill. I want to stay here."
+            },
+            {
+              "speaker": "self",
+              "text": "Mum wrote back the same day. She says she knew before I did. She says Grandad would have, too."
+            }
+          ],
+          "effects": {
+            "fund_closed": true,
+            "morale": 10,
+            "loyalty": 5
+          }
+        },
+        {
+          "when": {},
+          "lines": [
+            {
+              "speaker": "self",
+              "text": "I'm going home. The wheel needs turning, and they need me. Thank you, for all of it. I mean it."
+            },
+            {
+              "speaker": "narrator",
+              "text": "She leaves her keys at the desk and walks out with her pack on one shoulder."
+            }
+          ],
+          "effects": {
+            "leave": "Tamsin Ferrow went home to Ferrow's Mill, content."
+          }
+        }
+      ]
+    }
+  ]
+}

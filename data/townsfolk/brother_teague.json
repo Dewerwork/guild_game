@@ -1,0 +1,33 @@
+{
+  "id": "brother_teague",
+  "name": "Brother Teague",
+  "people": "Human",
+  "age": 73,
+  "work": "retired porter",
+  "lives_at": "lower_quay",
+  "works_at": "lower_quay",
+  "ties": [
+    {
+      "to": "hal_dray",
+      "kind": "friend",
+      "words": "his old pupil",
+      "called": "my old teacher"
+    }
+  ],
+  "temperament": {
+    "courage": 65,
+    "honesty": 70,
+    "ambition": 15,
+    "discipline": 80,
+    "empathy": 70,
+    "sociability": 45
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "neighbours",
+  "about": "Hal's old teacher. Once something in a temple in the south; taught the dock boys the staff, and to breathe. Still sits on the quay every morning, breathing.",
+  "gender": "man",
+  "draft": true
+}

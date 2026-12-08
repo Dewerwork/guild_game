@@ -1,0 +1,34 @@
+{
+  "id": "agnes_loom",
+  "name": "Agnes Loom",
+  "people": "Human",
+  "age": 60,
+  "work": "master weaver",
+  "lives_at": "tanners_row",
+  "works_at": "tanners_row",
+  "ties": [
+    {
+      "to": "gideon_halloran",
+      "kind": "friend",
+      "words": "who sits beside her at the merchants' dinners"
+    }
+  ],
+  "temperament": {
+    "courage": 60,
+    "honesty": 70,
+    "ambition": 55,
+    "discipline": 80,
+    "empathy": 45,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "trade",
+  "client": {
+    "about": "master weaver"
+  },
+  "about": "Master weaver, with sheds on Tanners' Row and forty years of apprentices behind her.",
+  "gender": "woman"
+}

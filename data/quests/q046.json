@@ -1,0 +1,22 @@
+{
+  "id": "q046",
+  "title": "The Siege Golem",
+  "client": "constable_ferris",
+  "client_text": "Someone has woken the old siege golem in the castle yard, and it is walking towards the town. Slowly, but it is walking.",
+  "claimed_rank": "C",
+  "true_rank": "C",
+  "visible_tags": ["arcane", "heavy_combat"],
+  "hidden_hazards": [],
+  "party_size": 4,
+  "distance_days": 2,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 800,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}

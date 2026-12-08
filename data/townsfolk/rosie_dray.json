@@ -1,0 +1,38 @@
+{
+  "id": "rosie_dray",
+  "name": "Rosie Dray",
+  "people": "Human",
+  "age": 12,
+  "work": "runs messages",
+  "lives_at": "lower_quay",
+  "works_at": "lower_quay",
+  "ties": [
+    {
+      "to": "hal_dray",
+      "kind": "kin",
+      "words": "her brother",
+      "called": "my sister"
+    },
+    {
+      "to": "mags_dray",
+      "kind": "kin",
+      "words": "her mother"
+    }
+  ],
+  "temperament": {
+    "courage": 70,
+    "honesty": 55,
+    "ambition": 75,
+    "discipline": 30,
+    "empathy": 50,
+    "sociability": 75
+  },
+  "roles": [
+    "family"
+  ],
+  "reach": "town",
+  "household": "none",
+  "about": "Hal's youngest sister. Runs messages along the docks and wants to be a courier. He wants her not to.",
+  "gender": "woman",
+  "draft": true
+}

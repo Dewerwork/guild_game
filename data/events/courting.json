@@ -1,0 +1,17 @@
+{
+  "id": "courting",
+  "tellable": true,
+  "juice": 3,
+  "gist": "{people} is courting {other}",
+  "parts": ["approached", "approached_by"],
+  "witness_subject": "approached",
+  "other_side": {
+    "approached": "approached_by",
+    "approached_by": "approached"
+  },
+  "appraisal": {
+    "approached": {"valence": 40, "strength": 50},
+    "approached_by": {"valence": 35, "strength": 50},
+    "heard_of": {"valence": 10, "strength": 30, "half_life_percent": 50}
+  }
+}

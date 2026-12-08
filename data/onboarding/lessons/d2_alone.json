@@ -1,0 +1,95 @@
+{
+  "id": "d2_alone",
+  "day": 2,
+  "order": 7,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t04"
+  },
+  "done_when": {
+    "kind": "posted",
+    "arg": "ob_t04"
+  },
+  "points_at": [
+    "client:ob_t04",
+    "posting_form"
+  ],
+  "say": {
+    "default": ""
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": "You posted that job without my help. Good."
+  },
+  "requires_system": "",
+  "stamps": 1,
+  "task": "Post this one yourself",
+  "how": "Click the client and choose See client. The steps are the same as yesterday, and I will mark each one.",
+  "steps": [
+    {
+      "task": "Call the client up",
+      "how": "Press Esc until you are at the hall. Click the client waiting at the counter, then click See client in the list.",
+      "points_at": [
+        "tag:see_client",
+        "client:ob_t04"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_client",
+        "quest": "ob_t04"
+      }
+    },
+    {
+      "task": "Hear what the job is",
+      "how": "Click a line on the sheet at the right. Ask until the posting form on the left has filled in.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t04"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "choose",
+        "holds": "intake:ob_t04"
+      }
+    },
+    {
+      "task": "Set the party size and the rank",
+      "how": "On the form, click a number beside Party recommended to ring it. Click a rank stamp on the rack at the bottom right (the client's own estimate is printed on the form) and click the Rank box.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t04"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "set_form",
+        "quest": "ob_t04",
+        "count": 2
+      }
+    },
+    {
+      "task": "Agree the fee and seal it",
+      "how": "On the sheet at the right, click the line about the fee, then the line that accepts it. Then pick up the guild seal from the rack and click the Guild seal box on the form.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t04"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "post_quest",
+        "quest": "ob_t04"
+      }
+    }
+  ]
+}

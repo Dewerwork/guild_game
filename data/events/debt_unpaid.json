@@ -1,0 +1,12 @@
+{
+  "id": "debt_unpaid",
+  "about": "A debt left unpaid for town.debt_days (Downtime, town-build-brief 9.6), written once, for the creditor's view of the guild from pull request 8. Draft.",
+  "parts": ["debtor", "creditor"],
+  "other_side": {"debtor": "creditor", "creditor": "debtor"},
+  "cannot_open": ["creditor"],
+  "appraisal": {
+    "debtor": {"valence": -40, "strength": 50},
+    "creditor": {"valence": -50, "strength": 55}
+  },
+  "repute": {"part": "creditor", "own": -3, "others": -1}
+}

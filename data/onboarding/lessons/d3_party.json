@@ -1,0 +1,117 @@
+{
+  "id": "d3_party",
+  "day": 3,
+  "order": 4,
+  "after": [],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t09"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t09"
+  },
+  "points_at": [
+    "client:ob_t09",
+    "dispatch_form"
+  ],
+  "say": {
+    "default": "This job needs three people. Everyone on the form must agree to go, and to go with the others."
+  },
+  "nudge": {
+    "default": "Put three names on one form. If one says no, ask them why before you replace them."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "stamps": 2,
+  "crib_page": {
+    "title": "Parties",
+    "text": "A party goes only if every member agrees.\nPeople refuse a job they dread, or a partner they dislike.\nAsk why they refused, and write the reason in their file.",
+    "steps": [
+      "Click the slip and choose Dispatch. Click the squares beside three names. If one will not go, click them to ask why. Then press the guild seal in its box."
+    ]
+  },
+  "task": "Send three together",
+  "how": "Click the slip and choose Dispatch. Click the squares beside three names. If one will not go, click them to ask why. Then press the guild seal in its box.",
+  "steps": [
+    {
+      "task": "Call the client up",
+      "how": "Press Esc until you are at the hall. Click the client waiting at the counter, then click See client in the list.",
+      "points_at": [
+        "tag:see_client",
+        "client:ob_t09"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "see_client",
+        "quest": "ob_t09"
+      }
+    },
+    {
+      "task": "Hear what the job is",
+      "how": "Click a line on the sheet at the right. Ask until the posting form on the left has filled in.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t09"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "choose",
+        "holds": "intake:ob_t09"
+      }
+    },
+    {
+      "task": "Set the party size and the rank",
+      "how": "On the form, click a number beside Party recommended to ring it. Click a rank stamp on the rack at the bottom right (the client's own estimate is printed on the form) and click the Rank box.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t09"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "set_form",
+        "quest": "ob_t09",
+        "count": 2
+      }
+    },
+    {
+      "task": "Agree the fee and seal it",
+      "how": "On the sheet at the right, click the line about the fee, then the line that accepts it. Then pick up the guild seal from the rack and click the Guild seal box on the form.",
+      "points_at": [
+        "tag:see_client",
+        "posting_form",
+        "client:ob_t09"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "post_quest",
+        "quest": "ob_t09"
+      }
+    },
+    {
+      "task": "Send three together",
+      "how": "Press Esc until you are at the hall, then press Down for the desk top. Click the new slip and choose Dispatch. Click the squares beside three names. Then pick up the guild seal and click its box.",
+      "points_at": [
+        "tag:dispatch_slip",
+        "dispatch_form",
+        "slip:ob_t09"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t09"
+      }
+    }
+  ]
+}

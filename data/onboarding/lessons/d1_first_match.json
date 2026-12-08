@@ -1,0 +1,102 @@
+{
+  "id": "d1_first_match",
+  "day": 1,
+  "order": 10,
+  "after": [
+    "d1_candles"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "on_board",
+    "arg": "ob_t01"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "dispatch",
+    "quest": "ob_t01"
+  },
+  "points_at": [
+    "the_board",
+    "slip:ob_t01"
+  ],
+  "say": {
+    "default": "This slip is a posted job. Sending a party out is called a dispatch: you pick who goes, they agree, and you seal the form. {suits} has the right class and rank for it, but you choose."
+  },
+  "nudge": {
+    "default": "Open the slip on the board, choose Dispatch, tick a name on the roster, and seal the form."
+  },
+  "early": {
+    "default": "You sent it out on your own. Good."
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "quest": "ob_t01",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Matching",
+    "text": "A slip shows the job's rank and how many it needs.\nAn adventurer's file shows their rank on record.\nSomeone one rank below the job may fail. Two ranks below, they are likely to be badly hurt or killed.",
+    "steps": [
+      "Press Esc until you are at the hall, then click the cork board on the left wall.",
+      "Click the slip on the cork and choose Dispatch.",
+      "On the roster at the right, click the square beside {suits}, or anyone you would rather send.",
+      "Click the guild seal on the rack at the bottom right to pick it up, then click the Guild seal box on the form."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Walk up to the quest board",
+      "how": "Press Esc until you are at the hall, then click the cork board on the left wall.",
+      "points_at": [
+        "the_board"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:board",
+        "fresh": true
+      }
+    },
+    {
+      "task": "Start a dispatch",
+      "how": "Click the slip on the cork, then click Dispatch in the list.",
+      "points_at": [
+        "tag:dispatch_slip",
+        "slip:ob_t01"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "form:dispatch",
+        "fresh": true
+      },
+      "say": "Open the slip and choose Dispatch to start the form."
+    },
+    {
+      "task": "Call someone over",
+      "how": "On the roster, click the square beside {suits}, or anyone you would rather send. They walk to the counter.",
+      "points_at": [
+        "dispatch_form"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "called",
+        "fresh": true
+      },
+      "say": "Tick the people who go. {suits} fits this job."
+    },
+    {
+      "task": "Offer the job, then seal it",
+      "how": "Click Offer the job on the form. When they agree, click the guild seal on the rack at the bottom right to pick it up, then click the Guild seal box on the form.",
+      "points_at": [
+        "dispatch_form"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "dispatch"
+      },
+      "say": "Offer them the job. When they agree, the seal sends them out."
+    }
+  ]
+}

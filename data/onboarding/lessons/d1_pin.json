@@ -1,0 +1,109 @@
+{
+  "id": "d1_pin",
+  "day": 1,
+  "order": 13,
+  "after": [
+    "d1_client"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "posted",
+    "arg": "ob_t02"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "on_board",
+        "arg": "ob_t02"
+      },
+      {
+        "kind": "action",
+        "arg": "dispatch",
+        "quest": "ob_t02"
+      }
+    ]
+  },
+  "points_at": [
+    "slip:ob_t02",
+    "the_board"
+  ],
+  "say": {
+    "default": "A sealed slip on your desk does nothing. Pin it on the quest board so adventurers can see the job."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The board",
+    "text": "A slip on the board is a job adventurers can ask for.\nA slip left on your desk is seen by nobody.\nPinning is free, and you can take a slip down again.",
+    "steps": [
+      "Press Esc until you are at the hall, then press the Down arrow.",
+      "Click the small slip in the slip tray at the left and choose Take in hand.",
+      "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "Click anywhere on the cork."
+    ]
+  },
+  "steps": [
+    {
+      "task": "Look down at the desk top",
+      "how": "Press Esc until you are at the hall, then press the Down arrow.",
+      "points_at": [
+        "slip:ob_t02"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "desk_top",
+        "fresh": true
+      }
+    },
+    {
+      "task": "Take the slip in hand",
+      "how": "Click the small slip in the slip tray, then click Take in hand in the list.",
+      "points_at": [
+        "tag:pick_up",
+        "slip:ob_t02"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "slip_in_hand",
+        "fresh": true
+      },
+      "say": "Your slip is in the slip tray. Take it in hand."
+    },
+    {
+      "task": "Walk to the board",
+      "how": "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "points_at": [
+        "the_board"
+      ],
+      "done_when": {
+        "kind": "seen",
+        "arg": "view:board",
+        "fresh": true
+      },
+      "say": "Look up and walk to the board."
+    },
+    {
+      "task": "Pin it",
+      "how": "Click a bare patch of cork, where the chalk ring is. The slip is pinned there.",
+      "points_at": [
+        "bare_cork"
+      ],
+      "done_when": {
+        "kind": "on_board",
+        "arg": "ob_t02"
+      },
+      "say": "Click anywhere on the cork to pin it."
+    }
+  ]
+}

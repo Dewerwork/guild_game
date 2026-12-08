@@ -1,0 +1,55 @@
+{
+  "id": "d3_refuse",
+  "day": 3,
+  "order": 1,
+  "after": [],
+  "thread": "talk",
+  "essential": true,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "request_open",
+    "arg": "eager_asker"
+  },
+  "done_when": {
+    "kind": "any_of",
+    "arg": [
+      {
+        "kind": "refused_request",
+        "arg": "eager_asker"
+      },
+      {
+        "kind": "request_answered",
+        "arg": "eager_asker"
+      }
+    ]
+  },
+  "points_at": [
+    "node:Choice_refuse*",
+    "tag:hear",
+    "tag:answer",
+    "person:eager_asker"
+  ],
+  "say": {
+    "default": "{name} wants the hardest job on the board. You can say no. Most people take a no better when you give a reason."
+  },
+  "nudge": {
+    "default": "{name} is still waiting for an answer. Leaving them with no answer is worse than saying no."
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "eager_asker",
+  "crib_page": {
+    "title": "Saying no",
+    "text": "People sometimes ask for jobs above their skill. You can say no.\nMost people accept a no better when you give a reason.\nLeaving them without any answer all day upsets them most.",
+    "steps": [
+      "Click {name} at the counter and choose Hear them out. Then click your answer at the foot of the sheet."
+    ]
+  },
+  "task": "Answer {name}",
+  "how": "Click {name} at the counter and choose Hear them out. Then click the line that says no, at the foot of the sheet: \"Not that one.\""
+}

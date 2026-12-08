@@ -1,0 +1,46 @@
+{
+  "id": "d4_warm_client",
+  "day": 4,
+  "order": 9,
+  "after": [],
+  "thread": "talk",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "client_waiting",
+    "arg": "ob_t11"
+  },
+  "done_when": {
+    "kind": "posted",
+    "arg": "ob_t11"
+  },
+  "points_at": [
+    "tag:see_client",
+    "posting_form",
+    "client:ob_t11"
+  ],
+  "say": {
+    "default": "She is not telling you everything. Some people will not answer brisk questions. Turn the dial to Warm and ask gently."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "in_talk": true,
+  "stamps": 1,
+  "crib_page": {
+    "title": "Asking gently",
+    "text": "Some clients do not tell the whole truth across a counter.\nAsk warmly and they may.\nWhat they hold back is often the dangerous part of the job.",
+    "steps": [
+      "Click the brass dial at the top of the sheet to Warm, then click the question again."
+    ]
+  },
+  "task": "Ask her kindly, then post her job",
+  "how": "Click her and choose See client. Click the brass dial at the top of the sheet to Warm before you ask. Then fill the form and seal it as before."
+}

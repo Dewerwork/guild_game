@@ -1,0 +1,27 @@
+{
+  "id": "ob_fb_q04",
+  "title": "A Barrel in the Mill Race",
+  "client": {
+    "name": "Amos Weir",
+    "about": "miller"
+  },
+  "client_text": "A barrel's jammed in my mill race. Simple job. A strong back and a pole. I'd do it myself if I'd the time.",
+  "claimed_rank": "F",
+  "true_rank": "F",
+  "visible_tags": [
+    "heavy_combat"
+  ],
+  "hidden_hazards": [],
+  "party_size": 1,
+  "distance_days": 0,
+  "work_days": 1,
+  "reward": 90,
+  "deadline_days": null,
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": "",
+  "onboarding": {
+    "fallback": true
+  }
+}

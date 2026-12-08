@@ -1,0 +1,305 @@
+{
+  "start": "ask",
+  "hub": "hub",
+  "player": "clerk",
+  "nodes": {
+    "ask": {
+      "say": [
+        {
+          "speaker": "adventurer",
+          "one_of": [
+            {
+              "when": [
+                {
+                  "kind": "with"
+                }
+              ],
+              "text": "@ask_with"
+            },
+            {
+              "when": [
+                {
+                  "kind": "not_with"
+                }
+              ],
+              "text": "@ask_not_with"
+            },
+            {
+              "when": [
+                {
+                  "kind": "train"
+                }
+              ],
+              "text": [
+                "I'd like a day's training, if you'll write the chit. I've gone slack and I know it.",
+                "Send me to train today. I'll not be asked twice.",
+                "I want the practice. A chit from the desk and I'm gone till supper."
+              ]
+            },
+            {
+              "when": [
+                {
+                  "kind": "unwell"
+                }
+              ],
+              "text": [
+                "I've not been right since the last job. I'd sooner the Infirmary had a look than guess at it.",
+                "Something's off with me. I'll not go out on it till someone's looked.",
+                "I'm not myself. Would you have me looked at?"
+              ]
+            },
+            {
+              "text": "@ask_work"
+            }
+          ]
+        },
+        {
+          "speaker": "adventurer",
+          "one_of": [
+            {
+              "when": [
+                {
+                  "asks_exam": true
+                }
+              ],
+              "text": [
+                "Actually, it's not work. I want to sit the {exam_rank} exam. {exam_name}. I'll pay the {exam_cost} copper myself.",
+                "Book me for the {exam_rank} exam. I'm ready, and I'll pay my own way: {exam_cost} copper.",
+                "I want my {exam_rank}. Put me in for {exam_name}. It's my coin."
+              ]
+            },
+            {
+              "when": [
+                {
+                  "names_quest": true
+                }
+              ],
+              "text": [
+                "What about \"{quest_title}\"? I could do that.",
+                "I've had my eye on \"{quest_title}\".",
+                "Put me on \"{quest_title}\". Go on."
+              ]
+            }
+          ]
+        }
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "choices": [
+        {
+          "id": "grant",
+          "text": "Yes. I'll put you on \"{quest_title}\".",
+          "requires": [
+            {
+              "names_quest": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "granted"
+            }
+          ],
+          "next": "granted"
+        },
+        {
+          "id": "refuse_not_ready",
+          "text": "Not that one. A {quest_rating}-rank job is more than you're ready for yet.",
+          "requires": [
+            {
+              "names_quest": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "grant_exam",
+          "text": "Yes. I'll book you for {exam_name}, at your own cost.",
+          "requires": [
+            {
+              "asks_exam": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "granted"
+            }
+          ],
+          "next": "granted"
+        },
+        {
+          "id": "refuse_exam",
+          "text": "Not yet. The {exam_rank} exam can wait until you're readier for it.",
+          "requires": [
+            {
+              "asks_exam": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "promise_soon",
+          "text": "Nothing today. But I'll have work for you within the fortnight, and that's a promise.",
+          "requires": [
+            {
+              "kind": "work"
+            },
+            {
+              "asks_exam": false
+            }
+          ],
+          "effects": [
+            {
+              "answer": "promised_soon"
+            }
+          ],
+          "next": "promised"
+        },
+        {
+          "id": "promise_with",
+          "text": "{promise_words}",
+          "requires": [
+            {
+              "kind": "with"
+            }
+          ],
+          "effects": [
+            {
+              "answer": "promised"
+            }
+          ],
+          "next": "promised"
+        },
+        {
+          "id": "promise_apart",
+          "text": "{promise_words}",
+          "requires": [
+            {
+              "kind": "not_with"
+            }
+          ],
+          "effects": [
+            {
+              "answer": "promised"
+            }
+          ],
+          "next": "promised"
+        },
+        {
+          "id": "refuse_reason",
+          "text": "Nothing for you today, I'm afraid. The board's thin and I'm keeping it for the jobs that fit.",
+          "requires": [
+            {
+              "kind": "work"
+            },
+            {
+              "asks_exam": false
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_reason_people",
+          "text": "I can't promise that. Parties go out as the jobs need, not as we'd like.",
+          "requires": [
+            {
+              "kind_names_someone": true
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_train",
+          "text": "Not today. I need you where the board can find you.",
+          "requires": [
+            {
+              "kind": "train"
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_unwell",
+          "text": "You look well enough to me. Sleep on it, and tell me if it's no better.",
+          "requires": [
+            {
+              "kind": "unwell"
+            }
+          ],
+          "effects": [
+            {
+              "answer": "refused_with_reason"
+            }
+          ],
+          "next": "refused"
+        },
+        {
+          "id": "refuse_curt",
+          "text": "Not now.",
+          "effects": [
+            {
+              "answer": "refused_no_reason"
+            }
+          ],
+          "next": "refused"
+        }
+      ]
+    },
+    "granted": {
+      "say": [
+        {
+          "speaker": "adventurer",
+          "text": [
+            "Good. I'll get my things.",
+            "Right. You won't regret it.",
+            "Thank you. I'll be ready."
+          ]
+        }
+      ],
+      "next": "end:granted"
+    },
+    "promised": {
+      "say": [
+        {
+          "speaker": "adventurer",
+          "text": "@promised"
+        }
+      ],
+      "next": "end:granted"
+    },
+    "refused": {
+      "say": [
+        {
+          "speaker": "adventurer",
+          "text": "@refused"
+        }
+      ],
+      "next": "end:refused"
+    }
+  }
+}

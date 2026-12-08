@@ -1,0 +1,64 @@
+{
+  "fixtures": [
+    {
+      "id": "oral_table",
+      "spot": [120, 470],
+      "name": "The oral exam table",
+      "room": "testing",
+      "cost": 50,
+      "does": "Hugh Tallis proctors the Oral and the Panel at skill 3.",
+      "effect": {"kind": "proctor_skill", "post": "examiner", "formats": ["oral", "panel"], "skill": 3},
+      "phase": "R4"
+    },
+    {
+      "id": "long_march_route",
+      "spot": [1000, 120],
+      "name": "The Long March route",
+      "room": "yard",
+      "cost": 30,
+      "does": "Jory Brask proctors the Long March at skill 3, and the yard takes one more booking a day.",
+      "effect": {"kind": "proctor_skill", "post": "yard_master", "formats": ["long_march"], "skill": 3, "bookings": 1},
+      "phase": "R4"
+    },
+    {
+      "id": "scrying_mirror",
+      "spot": [960, 320],
+      "name": "The scrying mirror",
+      "room": "magic",
+      "cost": 150,
+      "does": "Mirabel Lune reads bargain-marks on the Lantern at skill 3.",
+      "effect": {"kind": "proctor_skill", "post": "warden", "formats": ["lantern_bargain_marks"], "skill": 3},
+      "phase": "R7"
+    },
+    {
+      "id": "two_more_beds",
+      "spot": [700, 300],
+      "name": "Two more beds",
+      "room": "infirmary",
+      "cost": 80,
+      "does": "The Infirmary has two more beds.",
+      "effect": {"kind": "beds", "beds": 2},
+      "phase": "R3"
+    },
+    {
+      "id": "new_chalk_lines",
+      "spot": [545, 190],
+      "name": "New chalk lines",
+      "room": "magic",
+      "cost": 40,
+      "does": "Halves the chance of an accident in the Magic Room.",
+      "effect": {"kind": "accidents", "percent": 50},
+      "phase": "R7"
+    },
+    {
+      "id": "quiet_room",
+      "name": "The quiet room",
+      "room": "infirmary",
+      "cost": 0,
+      "does": "A curtained bed by the window, for the hurts that do not bleed. Sister Thole lists hurts of the mind, and assesses them at skill 2.",
+      "effect": {"kind": "story"},
+      "phase": "R8",
+      "story": true
+    }
+  ]
+}

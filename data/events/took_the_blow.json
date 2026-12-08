@@ -1,0 +1,29 @@
+{
+  "id": "took_the_blow",
+  "tellable": true,
+  "juice": 4,
+  "gist": "{people} took a blow meant for {other}",
+  "parts": ["shielded", "spared"],
+  "witness_subject": "shielded",
+  "incident": true,
+  "other_side": {
+    "shielded": "spared",
+    "spared": "shielded"
+  },
+  "reported": true,
+  "soft_facts": ["life"],
+  "file": {
+    "subject": "shielded",
+    "other": "spared",
+    "wording": "{people} took a blow meant for {other} on \"{quest}\"."
+  },
+  "appraisal": {
+    "shielded": {"valence": 25, "strength": 55},
+    "spared": {"valence": 40, "strength": 60},
+    "heard_of": {"valence": 25, "strength": 40, "half_life_percent": 50}
+  },
+  "relations": [
+    {"about": "Spared a blow", "from": "spared", "to": "shielded", "liking": 15, "trust": 15, "respect": 10},
+    {"about": "Took a blow for someone", "from": "shielded", "to": "spared", "liking": 5}
+  ]
+}

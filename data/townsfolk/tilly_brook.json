@@ -1,0 +1,34 @@
+{
+  "id": "tilly_brook",
+  "name": "Tilly Brook",
+  "people": "Human",
+  "age": 17,
+  "work": "laundress",
+  "lives_at": "homes",
+  "works_at": "homes",
+  "ties": [
+    {
+      "to": "ruth_callow",
+      "kind": "friend",
+      "words": "who lives three doors up Mill Lane"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 65,
+    "ambition": 40,
+    "discipline": 50,
+    "empathy": 70,
+    "sociability": 65
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "none",
+  "client": {
+    "about": "of Mill Lane, on her grandmother's behalf"
+  },
+  "about": "Of Mill Lane. Looks after her grandmother, who will not go into the privy while the ghost is in it.",
+  "gender": "woman"
+}

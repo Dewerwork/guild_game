@@ -1,0 +1,50 @@
+{
+  "id": "d5_treat",
+  "day": 5,
+  "order": 4,
+  "after": [
+    "d5_assess"
+  ],
+  "thread": "",
+  "essential": true,
+  "guide": "infirmary_keeper",
+  "trigger": {
+    "kind": "hurt_known",
+    "arg": "hurt_of_party_b"
+  },
+  "done_when": {
+    "kind": "action",
+    "arg": "treat",
+    "who": "hurt_of_party_b"
+  },
+  "points_at": [
+    "press:seal:Treat_@hurt_of_party_b@_*",
+    "node:TurnOn",
+    "tag:order_book",
+    "infirmary_keeper"
+  ],
+  "say": {
+    "default": "Choose rest or care for them, Clerk. I will tell you when they are fit, and you may overrule me, but then the risk is yours. The guild pays, because the guild sent them."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "about": "hurt_of_party_b",
+  "stamps": 1,
+  "crib_page": {
+    "title": "Treatment",
+    "text": "Rest is slow and cheap. Care is quicker and costs more.\nSister Thole says when they are fit. You can overrule her and sign them fit yourself.\nIf you do and it goes badly, the blame is yours.",
+    "steps": [
+      "Click the bed and choose Treat. Click rest or care on the paper to ring it, then press the guild seal in its box."
+    ]
+  },
+  "task": "Order rest or care",
+  "how": "In the Infirmary, click the keeper and choose Her order book. Turn the pages to {name}'s card. Pick up the guild seal from the rack and click the Guild seal box beside rest or care."
+}

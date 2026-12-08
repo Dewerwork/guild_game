@@ -1,0 +1,33 @@
+{
+  "id": "d7_review",
+  "day": 7,
+  "order": 1,
+  "after": [],
+  "thread": "",
+  "essential": false,
+  "guide": "outgoing_clerk",
+  "trigger": {
+    "kind": "day_start"
+  },
+  "done_when": {
+    "kind": "always"
+  },
+  "points_at": [],
+  "say": {
+    "default": "Your week's results are counted tonight, as they will be every week from now on. It is only a count of what happened. You do not need to prepare for it."
+  },
+  "nudge": {
+    "default": ""
+  },
+  "early": {
+    "default": ""
+  },
+  "done": {
+    "default": ""
+  },
+  "requires_system": "",
+  "crib_page": {
+    "title": "The review",
+    "text": "Each week is counted: jobs done, injuries and money.\nAt each month's end, a review grades your work.\nGood reviews lead to promotion. A poor review is a warning."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "abbot_wyn",
+  "name": "Abbot Wyn",
+  "people": "Human",
+  "age": 64,
+  "work": "abbot",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 65,
+    "ambition": 45,
+    "discipline": 70,
+    "empathy": 55,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "of St Aldo's"
+  },
+  "about": "Abbot of St Aldo's, whose low crypt is full of ghouls and the old monks' traps.",
+  "gender": "man",
+  "draft": true
+}

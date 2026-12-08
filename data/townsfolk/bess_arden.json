@@ -1,0 +1,28 @@
+{
+  "id": "bess_arden",
+  "name": "Bess Arden",
+  "people": "Human",
+  "age": 48,
+  "work": "farmer's wife",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 60,
+    "ambition": 40,
+    "discipline": 50,
+    "empathy": 55,
+    "sociability": 65
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "farmer's wife from Wardens' End"
+  },
+  "about": "A farmer's wife at Wardens' End who does not believe the dead are walking.",
+  "gender": "woman",
+  "draft": true
+}

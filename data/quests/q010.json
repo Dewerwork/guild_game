@@ -1,0 +1,23 @@
+{
+  "id": "q010",
+  "title": "The Scarecrow That Moves",
+  "client": "nell_harrow",
+  "client_text": "Our scarecrow is never where we left it come morning. The children say it waves at them. Probably the Pell boys playing tricks, though they swear on their mother it is not.",
+  "claimed_rank": "F",
+  "true_rank": "E",
+  "visible_tags": ["arcane"],
+  "hidden_hazards": ["undead"],
+  "party_size": 1,
+  "distance_days": 1,
+  "road": "north_road",
+  "road_hazards": [],
+  "road_draft": true,
+  "work_days": 2,
+  "reward": 100,
+  "deadline_days": null,
+  "rumours": {"undead": "That's old Mossop's coat on the scarecrow. I could have sworn he was buried in it."},
+  "place": "",
+  "cause": "",
+  "season": "",
+  "threat": ""
+}
