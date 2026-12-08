@@ -168,7 +168,8 @@
     "layers": true,
     "pooling": true,
     "hazards": true,
-    "return": true
+    "return": true,
+    "medicine": true
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {
@@ -193,6 +194,9 @@
     "encounter_max": 90,
     "notable_loot_value": 60
   },
+  "kit": {"uses_per_layer": 1},
+  "medicine": {"save_life_percent": 25},
+  "herbs": {"survival_needed": 2, "spoil_days": 7},
   "pool": {
     "min": -3,
     "max": 3,

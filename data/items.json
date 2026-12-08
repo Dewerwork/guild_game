@@ -7,6 +7,7 @@
     "herbs": "Herbs",
     "salvage": "Salvage",
     "remedies": "Remedies",
+    "healing": "Healing",
     "limbs": "Fitted limbs"
   },
   "items": [
@@ -142,19 +143,115 @@
       "helps": [],
       "bonus": 0,
       "soak": 1,
+      "medicine_bonus": 1,
       "description": "Needles, gut, a saw, and the know-how to use them in the field. Wounds heal cleaner."
     },
     {
       "id": "healing_draught",
       "picture": ["bottle", "RED_2", "CREAM_1"],
       "name": "Healing draught",
-      "kind": "consumable",
-      "category": "remedies",
-      "value": 25,
+      "kind": "healing",
+      "category": "healing",
+      "value": 40,
+      "value_without": {"resolution.medicine": 25},
       "helps": [],
       "bonus": 0,
       "soak": 1,
+      "heals": "ease_badly",
+      "heals_with_medicine": "heal_badly",
+      "used_line": "We used {last} draught on {on} {where}.",
       "description": "Bitter, red, and quick. Drunk after the worst of it, it takes the edge off a wound."
+    },
+    {
+      "id": "field_dressings",
+      "picture": ["bundle", "CREAM_1", "CREAM_0"],
+      "name": "Field dressings",
+      "kind": "healing",
+      "category": "healing",
+      "value": 2,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "dress",
+      "heals_with_medicine": "heal_hurt",
+      "used_line": "We bound up {on} with the dressings {where}.",
+      "description": "Boiled linen and a pot of honey. Bound on tight, a cut heals in half the time."
+    },
+    {
+      "id": "splints_and_salve",
+      "picture": ["bundle", "WOOD_4", "CREAM_1"],
+      "name": "Splints and salve",
+      "kind": "healing",
+      "category": "healing",
+      "value": 8,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "heal_hurt",
+      "heals_with_medicine": "heal_badly",
+      "used_line": "We splinted {on} {where}.",
+      "description": "Two lengths of ash, a roll of cord and a tin of something that smells of pine. Set a bone and keep walking."
+    },
+    {
+      "id": "temple_blessing",
+      "picture": ["scrolls", "CREAM_2", "BRASS_2"],
+      "name": "Temple blessing",
+      "kind": "healing",
+      "category": "healing",
+      "value": 100,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "save_life",
+      "heals_with_medicine": "save_life",
+      "used_line": "The blessing kept {on} alive {where}. Nobody can tell me otherwise.",
+      "description": "A prayer on a slip of vellum, sealed in wax. Nobody chooses when it works. It works once."
+    },
+    {
+      "id": "gathered_herbs",
+      "picture": ["herbs", "GREEN_1", "GREEN_0"],
+      "name": "Gathered herbs",
+      "kind": "healing",
+      "category": "healing",
+      "value": 0,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "dress",
+      "heals_with_medicine": "heal_hurt",
+      "found": true,
+      "used_line": "We picked herbs by the road and packed {on}'s wounds with them {where}.",
+      "description": "Yarrow and woundwort, picked by the road. Good for a week, then good for nothing."
+    },
+    {
+      "id": "restorative_tea",
+      "picture": ["jar", "LEATHER_2", "GREEN_1"],
+      "name": "Restorative tea",
+      "kind": "healing",
+      "category": "healing",
+      "value": 1,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "rest",
+      "heals_with_medicine": "rest_two",
+      "used_line": "{on} had the tea {where}, and kept walking.",
+      "description": "Nettle, mint and a bitter root. A cup after a hard day, and the legs remember what they are for."
+    },
+    {
+      "id": "purging_salts",
+      "picture": ["jar", "CREAM_2", "SKY_1"],
+      "name": "Antidote and purging salts",
+      "kind": "healing",
+      "category": "healing",
+      "value": 15,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "heals": "purge_half",
+      "heals_with_medicine": "purge",
+      "used_line": "The salts saw {on} through the sickness {where}.",
+      "description": "Charcoal, salts and a stoppered antidote. Unpleasant to take, worse not to."
     },
     {
       "id": "holy_water",
@@ -265,6 +362,19 @@
       "description": "Packed in salt and wrapped twice. Do not squeeze."
     },
     {
+      "id": "troll_blood",
+      "picture": ["jar", "GREEN_2", "STONE_2"],
+      "name": "Troll blood",
+      "kind": "loot",
+      "needs": "resolution.medicine",
+      "category": "reagents",
+      "value": 45,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "description": "A stoppered jar of something dark green that will not stay still. Keep the lid on."
+    },
+    {
       "id": "wing_membrane",
       "picture": ["wing", "PURPLE_1", "STONE_1"],
       "name": "Wing membrane",
@@ -299,6 +409,19 @@
       "bonus": 0,
       "soak": 0,
       "description": "Black, hooked, and still sharp."
+    },
+    {
+      "id": "wyvern_gall",
+      "picture": ["sac", "ORANGE_2", "GREEN_0"],
+      "name": "Wyvern gall",
+      "kind": "loot",
+      "needs": "resolution.medicine",
+      "category": "reagents",
+      "value": 50,
+      "helps": [],
+      "bonus": 0,
+      "soak": 0,
+      "description": "The bitter bladder from a wyvern's belly, tied off at both ends. It smells of struck flint."
     },
     {
       "id": "grave_goods",
@@ -509,8 +632,8 @@
     }
   ],
   "loot": {
-    "beasts": ["wolf_pelts", "boar_tusks", "bear_hide", "venom_sac"],
-    "flying": ["wing_membrane", "griffin_feathers", "harpy_talons"],
+    "beasts": ["wolf_pelts", "boar_tusks", "bear_hide", "venom_sac", "troll_blood"],
+    "flying": ["wing_membrane", "griffin_feathers", "harpy_talons", "wyvern_gall"],
     "undead": ["grave_goods", "ectoplasm", "wight_ring"],
     "arcane": ["spell_scrolls", "crystal_shards"],
     "traps": ["clockwork_parts", "old_lockwork"],
@@ -518,5 +641,6 @@
     "wilderness": ["rare_herbs", "deepwood_mushrooms", "river_amber"],
     "negotiation": ["silver_trinkets"]
   },
-  "starting_armoury": ["guild_shield", "healing_draught", "healing_draught"]
+  "starting_armoury": ["guild_shield", "healing_draught", "healing_draught"],
+  "starting_armoury_medicine": ["field_dressings", "field_dressings", "splints_and_salve", "restorative_tea"]
 }

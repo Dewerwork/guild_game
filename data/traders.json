@@ -24,11 +24,15 @@
       "trade": "apothecary",
       "standing": 35,
       "bargain": {"temper": 3, "limit_percent": 8, "shrink_percent": 10, "soft_on": ["halfway"], "hard_on": ["elsewhere"]},
-      "buys": {"herbs": 100, "reagents": 60, "remedies": 70},
+      "buys": {"herbs": 100, "reagents": 60, "remedies": 70, "healing": 70},
       "sells": [
         {"item": "healing_draught", "min_standing": 0},
         {"item": "antivenom", "min_standing": 0},
-        {"item": "surgeons_kit", "min_standing": 45}
+        {"item": "surgeons_kit", "min_standing": 45},
+        {"item": "field_dressings", "min_standing": 0, "needs": "resolution.medicine"},
+        {"item": "splints_and_salve", "min_standing": 0, "needs": "resolution.medicine"},
+        {"item": "restorative_tea", "min_standing": 0, "needs": "resolution.medicine"},
+        {"item": "purging_salts", "min_standing": 10, "needs": "resolution.medicine"}
       ],
       "greetings": {
         "warm": ["Clerk. I put by a few draughts for your people.", "Sit, you look tired. Now, what do you need?"],
@@ -90,7 +94,8 @@
         {"item": "holy_water", "min_standing": 0},
         {"item": "warding_charm", "min_standing": 0},
         {"item": "blessed_amulet", "min_standing": 30},
-        {"item": "silver_tongue_ring", "min_standing": 50}
+        {"item": "silver_tongue_ring", "min_standing": 50},
+        {"item": "temple_blessing", "min_standing": 20, "needs": "resolution.medicine"}
       ],
       "greetings": {
         "warm": ["I've kept something back for you. I don't do that for everyone.", "My favourite customer. Don't blush, it's true."],

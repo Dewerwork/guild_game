@@ -312,20 +312,24 @@ func test_each_field_skill_check_counts_the_quests_it_names() -> void:
 
 
 func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -> void:
-	var options := Balance.parse_options(PackedStringArray(["--rules", "layers,pooling,hazards,return", "--runs", "12"]))
+	var options := Balance.parse_options(PackedStringArray(["--rules", "layers,pooling,hazards,return,medicine", "--runs",
+		"12"]))
 	var data := GameData.load_default()
 	var before := JSON.stringify(data.adventurers)
 	var results := Balance.run(options, data)
 	assert_eq(JSON.stringify(data.adventurers), before, "every sheet as it was")
 	var checks: Dictionary = results["checks"]
 	for key: String in checks:
-		assert_true(key.begins_with("pooling|") or key.begins_with("hazards|") or key.begins_with("return|"), key)
+		assert_true(key.begins_with("pooling|") or key.begins_with("hazards|") or key.begins_with("return|")
+			or key.begins_with("medicine|"), key)
 	for index: int in range(Balance.SKILL_CHECKS.size()):
 		var check: Dictionary = Balance.SKILL_CHECKS[index]
 		var needs := str(check.get("needs", ""))
 		var rules := needs if not needs.is_empty() else "pooling"
 		assert_false(checks.has("pooling|%d|parties" % index) and rules != "pooling", "%s needs %s" % [check["label"], needs])
-		assert_false(checks.has("hazards|%d|parties" % index) and rules == "return", "%s needs return" % check["label"])
+		assert_false(checks.has("hazards|%d|parties" % index) and (rules == "return" or rules == "medicine"),
+			"%s needs %s" % [check["label"], needs])
+		assert_false(checks.has("return|%d|parties" % index) and rules == "medicine", "%s needs medicine" % check["label"])
 		var parties := int(checks.get("%s|%d|parties" % [rules, index], 0))
 		assert_gt(parties, 0, str(check["label"]))
 		assert_eq(int(checks["%s|%d|none" % [rules, index]]["n"]), parties * 12)
@@ -347,6 +351,16 @@ func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -
 	assert_gt(int(quiet["walked"]), 0)
 	assert_lt(float(stealthy["followed"]) / float(stealthy["walked"]), float(quiet["followed"]) / float(quiet["walked"]),
 		"Stealth 3 and 1: followed home less")
+	# Q6's 11.6: a Medicine 2 member and two draughts bring fewer home badly
+	# hurt from a bad job, fair or weak.
+	for index: int in [7, 8]:
+		var plain := Balance.badly_after_bad_work(results, "medicine", index, "none")
+		var treated := Balance.badly_after_bad_work(results, "medicine", index, "set")
+		assert_gt(plain, 0.0, "some bad jobs played (%d)" % index)
+		assert_lt(treated, plain, "%s: %.2f badly hurt after a bad job, against %.2f" % [
+			Balance.SKILL_CHECKS[index]["label"], treated, plain])
+		assert_gt(int(checks["medicine|%d|set" % index]["healing_used"]), 0)
+		assert_eq(int(checks["medicine|%d|none" % index]["healing_used"]), 0)
 	# The brief's 8.5, with the same rolls both ways.
 	assert_lt(int(checks["pooling|0|set"]["turned_back"]), int(checks["pooling|0|none"]["turned_back"]),
 		"a Survival expert and a helper are turned back less")
@@ -364,6 +378,10 @@ func test_the_field_skill_checks_run_with_pooling_and_leave_the_sheets_alone() -
 	assert_string_contains(report, "## Hidden hazards: hazards")
 	assert_false(report.contains("## Hidden hazards: pooling"))
 	assert_true(checks.has("hazards|6|skipped"), "Stealth's check needs return trouble")
+	assert_true(checks.has("return|7|skipped"), "the medicine check needs medicine")
+	assert_string_contains(report, "## Medicine and the kit: medicine")
+	assert_false(report.contains("## Medicine and the kit: return"))
+	assert_string_contains(report.get_slice("## Medicine and the kit: medicine", 1), "medicine 2, healing draught, healing draught")
 	assert_string_contains(report, "## Trouble on the way home: return")
 	assert_false(report.contains("## Trouble on the way home: hazards"))
 	assert_string_contains(report.get_slice("## Field skills: return", 1), "A Stealth expert")

@@ -1,0 +1,15 @@
+{
+  "id": "wyvern_gall_tonic",
+  "draft": true,
+  "name": "Wyvern-gall tonic",
+  "picture": ["bottle", "ORANGE_2", "GREEN_0"],
+  "category": "healing",
+  "part": "wyvern_gall",
+  "maker": "t_mage",
+  "cost": 70,
+  "effect": "heal_badly",
+  "with_medicine": "heal_badly",
+  "side_effect": {"condition": "shaken", "percent": 25},
+  "description": "Wyvern gall, steeped and strained. One swallow closes a wound like a door slamming. Some who drink it hear the door for days.",
+  "used_line": "We gave {on} the wyvern-gall tonic {where}. It shut the wound like a door slamming."
+}

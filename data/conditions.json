@@ -725,6 +725,22 @@
       "note": "Never rested, never right."
     },
     {
+      "id": "troll_mark",
+      "name": "Troll-blood mark",
+      "kind": "lasting",
+      "severity": 1,
+      "places": ["hand"],
+      "visible": true,
+      "heal_days": null,
+      "effects": {
+        "fit": 0
+      },
+      "bars_dispatch": false,
+      "pain": 0,
+      "treatments": {},
+      "note": "A patch of grey, pebbled skin where the salve took. Warm to the touch, always."
+    },
+    {
       "id": "lost_fingers",
       "name": "Lost fingers",
       "kind": "loss",

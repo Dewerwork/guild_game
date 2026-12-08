@@ -463,6 +463,8 @@ static func item_kind_text(kind: String) -> String:
 			return "Gear, lent and returned"
 		"consumable":
 			return "Used up on one quest"
+		"healing":
+			return "Healing, used up only if needed"
 		"limb":
 			return "A limb, fitted in the infirmary"
 	return "Loot, for selling"

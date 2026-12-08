@@ -50,12 +50,12 @@
         "sim/loot.gd", "sim/market.gd", "sim/money.gd", "sim/search.gd", "sim/trip_events.gd", "sim/career.gd",
         "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd", "sim/resolver.gd",
         "sim/roads.gd", "sim/gear.gd", "sim/layer_fit.gd", "sim/journeys.gd", "sim/pooling.gd",
-        "sim/hazards.gd", "sim/return_trouble.gd", "data/quests/*", "data/roads/*", "data/classes.json",
+        "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
         "data/items.json", "data/traders.json", "data/talents.json", "data/field_skills.json", "data/return_trouble.json"],
       "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
-        "field_skills", "hazard", "gear", "return"],
+        "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -64,7 +64,8 @@
         "test_search.gd", "test_career.gd", "test_summary.gd", "test_calendar.gd", "test_living.gd", "test_debrief_sheet.gd",
         "test_resolver.gd", "test_balance_tool.gd", "test_layers.gd", "test_gear.gd", "test_roads.gd",
         "test_job_done_word.gd", "test_resolution_hidden.gd", "test_pooling.gd", "test_field_skill_effects.gd",
-        "test_layer_attributes.gd", "test_discovery.gd", "test_push_on.gd", "test_return_trouble.gd"]
+        "test_layer_attributes.gd", "test_discovery.gd", "test_push_on.gd", "test_return_trouble.gd",
+        "test_medicine.gd", "test_remedies.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",

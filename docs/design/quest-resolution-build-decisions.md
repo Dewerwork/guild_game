@@ -97,8 +97,8 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Sheets for the starting six: field skills, attributes, kit with armour | Q3 | They have none today; proposed by class (B36). The cast's own ratings are not changed (B35) |
 | `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees: the two tables below |
 | Return trouble table and lines | Q5 | Drafted in `data/return_trouble.json`, marked `"draft": true`: an entry for each of the eight tags, a line for each tag a road can bring, and bandits for a party carrying something. No threat entries yet (RET-5) |
-| Eight healing items, where they are sold | Q6 | |
-| Two monster remedies | Q6b | |
+| Eight healing items, where they are sold | Q6 | Drafted in `data/items.json` and `data/traders.json`: names, descriptions and the debrief's `used_line` for each. There is no general store or temple trader, so the apothecary sells the dressings, splints, tea and antidote, and the enchanter the temple blessing; all only with `resolution.medicine`. The armoury starts with two dressings, splints and a tea |
+| Two monster remedies | Q6b | Drafted in `data/remedies/`, marked `"draft": true`: troll-blood salve (made by the apothecary from troll blood, a new beasts loot item; grows back lost fingers and leaves a mark, `troll_mark`, a new lasting condition) and wyvern-gall tonic (made by the hedge mage from wyvern gall, a new flying loot item; heals a badly hurt member, with a 25% chance of `shaken`) |
 | Road notes words | Q7 | |
 | Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
 

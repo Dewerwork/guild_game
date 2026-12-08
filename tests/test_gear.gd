@@ -125,6 +125,36 @@ func test_with_layers_off_a_shield_soaks_nothing_as_before() -> void:
 	assert_eq(Loot.soak(["healing_draught", "surgeons_kit"], off), 2)
 
 
+func test_with_medicine_on_only_armour_and_shields_soak() -> void:
+	# Q6 (B16): healing leaves soak. The surgeon's kit adds to the party's
+	# Medicine instead, and soaks for nobody; a shield still guards its carrier.
+	var soaked: Array[int] = []
+	for medicine: bool in [false, true]:
+		var data := H.content_data({"resolution.layers": true, "roll.max_drops_tier": true, "resolution.pooling": true,
+			"resolution.medicine": medicine, "sheet.field_min": -3, "harm.stacked_death_percent": 0})
+		var overrides := {}
+		for index: int in range(data.tuning.tiers().size()):
+			overrides["tiers.%d.harm" % index] = "all_badly_hurt"
+			overrides["tiers.%d.returns" % index] = true
+			overrides["tiers.%d.death_chance_percent" % index] = 0
+		data.tuning = data.tuning.with_overrides(overrides)
+		var members: Array[Adventurer] = []
+		for member_id: String in ["a1", "a2"]:
+			members.append(Adventurer.from_def(GameData._complete_sheet(H.adventurer(member_id, "Fighter", "D"),
+				data.classes), data))
+		var quest := Quest.from_def(H.quest("q1", {"visible_tags": ["heavy_combat"], "distance_days": 0}), data, 1)
+		var talents := Talents.combine(members, data)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1
+		var kit: Array[String] = ["surgeons_kit", "guild_shield"]
+		var result := Resolver.resolve({"quest": quest, "members": members, "kit": kit, "talents": talents,
+			"extras": Resolver.party_extras(members, quest, talents, data), "rival_pairs": 0, "day": 1, "seed": 3,
+			"party_id": 1, "main_roll": 5, "rng": rng, "onboarding": null, "data": data, "layer_rolls": {}})
+		soaked.append(int(result["soaked"]))
+	assert_eq(soaked, [2, 1] as Array[int], "with medicine on, the surgeon's kit no longer soaks; the shield does")
+	assert_eq(int(_data.item_def("surgeons_kit")["medicine_bonus"]), 1)
+
+
 func test_soak_in_the_wrong_shape_is_named() -> void:
 	assert_eq(Gear.validate_soak("x", {"soak": 1, "soak_for": "wearer", "soak_only": "badly_hurt"}), [] as Array[String])
 	assert_eq(Gear.validate_soak("x", {"soak": -1}).size(), 1)
