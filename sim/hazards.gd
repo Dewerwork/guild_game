@@ -16,7 +16,8 @@ extends RefCounted
 ## (the item that counts as cover when no skill does, B32, or ""), "chance",
 ## "discovered", "covered", "choice" ("", PUSHED_ON or TURNED_BACK), "led"
 ## (who pressed to go on, or ""), "pushed_by" and "held_back" (ids), "term"
-## (what it costs the layer's fit)}.
+## (what it costs the layer's fit)}, and once met, "seen_by" (who saw it
+## coming, DebriefLayers.seer, or "").
 
 const PUSHED_ON := "pushed_on"
 const TURNED_BACK := "turned_back"
@@ -210,6 +211,8 @@ static func meet(layer: String, ctx: Dictionary, state: Dictionary) -> String:
 			int(relief.get(tag, 0)), data)
 		var draw := rng.randi_range(1, 100)
 		one["discovered"] = bool(forced[layer]) if forced.has(layer) else draw <= int(one["chance"])
+		# Who saw it, for the debrief (Q9).
+		one["seen_by"] = DebriefLayers.seer(tag, standing, data) if bool(one["discovered"]) else ""
 		entries.append(one)
 	var choice := ""
 	var push_rng := _generator(ctx, "push", layer)

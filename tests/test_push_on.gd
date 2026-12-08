@@ -289,4 +289,6 @@ func test_a_heroic_member_goes_on_and_those_who_held_back_remember_it() -> void:
 		func(m: Dictionary) -> bool: return int(m["event"]) == int(event["id"]))
 	assert_eq(memory.size(), 1, "a3 remembers being left behind")
 	assert_lt(int(memory[0]["valence"]), 0, "and it stings")
-	assert_string_contains(str(party.report["text"]), "Adventurer a1 went on, and Adventurer a3 turned back")
+	var text := str(party.report["text"])
+	assert_string_contains(text, "I went on, and Adventurer a3 turned back", "the lead tells it (Q9)")
+	assert_string_contains(text, "Adventurer a3: “", "and whoever held back speaks for themselves")

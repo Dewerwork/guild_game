@@ -22,13 +22,17 @@ const RESULT_LINES := {
 ## "commission": int, "share": int, "injuries": [{"name", "condition"}], "deaths": [names],
 ## "rescued": [names]}.
 ## voices: [{"name", "text"}], one line each from members with something of their own to say.
+## With the layers, "parts" tells the trip a part for each layer reached
+## (quest resolution Q9, DebriefLayers.parts), and a trip without them has
+## none, so its report is as it always was: members, everyone sent; seed,
+## the debrief's own for the draws.
 static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameData,
-		voices: Array[Dictionary] = []) -> Dictionary:
+		voices: Array[Dictionary] = [], members: Array = [], seed: String = "") -> Dictionary:
 	var result := str(outcome["result"])
 	var result_line := str(RESULT_LINES.get(result, ""))
 	if result == "completed":
 		result_line = result_line % [outcome["payment"], outcome["guild_fee"]]
-	return {
+	var report := {
 		"party_id": party.id,
 		"quest_id": quest.id,
 		"quest_title": quest.title,
@@ -49,6 +53,10 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"share": int(outcome.get("share", 0)),
 		"voices": voices.duplicate(true),
 	}
+	var parts := DebriefLayers.parts(party, quest, members, data, seed)
+	if not parts.is_empty():
+		report["parts"] = parts
+	return report
 
 
 ## What the job really was, in words: "a D-rank job", "an E-rank job".

@@ -273,6 +273,7 @@ static func _main_layer(ctx: Dictionary, road: Dictionary, state: Dictionary, ou
 	layer["hazards"] = state.get("hazards", [])
 	_harm(layer, ctx, state, _generator(ctx, "main_harm"), LayerFit.tags_of(LayerFit.MAIN, quest, road)
 		+ LayerFit.hazards_of(LayerFit.MAIN, quest))
+	DebriefLayers.record(layer, ctx, tuning.tiers())
 	return layer
 
 
@@ -308,6 +309,7 @@ static func _road_layer(layer_name: String, ctx: Dictionary, road: Dictionary, s
 		# Herbs by the road, to use at the end of the layer or carry home (MED-5).
 		Medicine.gather(layer, LayerFit.tags_of(layer_name, quest, road), ctx["data"], state)
 	_harm(layer, ctx, state, rng, LayerFit.tags_of(layer_name, quest, road) + LayerFit.hazards_of(layer_name, quest, state))
+	DebriefLayers.record(layer, ctx, tiers)
 	return layer
 
 
@@ -479,10 +481,16 @@ static func _lore(layer: Dictionary, members: Array[Adventurer], data: GameData)
 	if morale == 0:
 		return
 	layer["lore_morale"] = morale
+	var by_id := {}
+	for adventurer: Adventurer in members:
+		by_id[adventurer.id] = adventurer
 	for skill_name: String in FieldSkills.ALL:
 		if FieldSkills.def_of(skill_name, data).has("morale_per_road_layer") and int(pools.get(skill_name, 0)) != 0:
-			(layer["skill_notes"] as Array).append({"skill": skill_name, "did": "morale", "tag": "",
-				"who": FieldSkills.who(members, skill_name, int(pools[skill_name]), data)})
+			var who := FieldSkills.who(members, skill_name, int(pools[skill_name]), data)
+			# For the debrief (Q9): spirits kept up are told; spirits dragged down are not.
+			(layer["skill_notes"] as Array).append({"skill": skill_name, "did": "morale", "tag": "", "who": who,
+				"lead": DebriefLayers.top(who, skill_name, int(pools[skill_name]), by_id, data),
+				"decided": int(pools[skill_name]) > 0})
 
 
 ## The members who have a say in pressing on: alive, on their feet (B48) and

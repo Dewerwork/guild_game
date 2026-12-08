@@ -174,7 +174,7 @@
       "soak": 0,
       "heals": "dress",
       "heals_with_medicine": "heal_hurt",
-      "used_line": "We bound up {on} with the dressings {where}.",
+      "used_line": "We bound {on} up with the dressings {where}.",
       "description": "Boiled linen and a pot of honey. Bound on tight, a cut heals in half the time."
     },
     {

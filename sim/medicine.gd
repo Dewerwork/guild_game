@@ -603,8 +603,9 @@ static func spoil(sim: Simulation) -> void:
 ## from each item's used_line: {on} (who it was used on, both names for a
 ## shared cup of tea), {where} (WHERE's words for the layer) and {last} ("the
 ## last" when no more of that item was left in the party, "a" when there
-## was). name_of: member id -> the name to say.
-static func used_lines(party: Party, data: GameData, name_of: Callable) -> Array[String]:
+## was). name_of: member id -> the name to say. only_layer: the lines for
+## one layer only, for a part of the debrief (Q9), or "" for all.
+static func used_lines(party: Party, data: GameData, name_of: Callable, only_layer: String = "") -> Array[String]:
 	var out: Array[String] = []
 	var treated: Array = party.medicine.get("treated", [])
 	var left := {}
@@ -624,7 +625,7 @@ static func used_lines(party: Party, data: GameData, name_of: Callable) -> Array
 			names.append(name_of.call(str(next["on"])))
 		left[item_id] = int(left.get(item_id, 0)) - 1
 		var line := str(data.item_def(item_id).get("used_line", ""))
-		if line.is_empty():
+		if line.is_empty() or (not only_layer.is_empty() and str(entry["layer"]) != only_layer):
 			continue
 		out.append(line.format({"on": Debrief._join_names(names), "where": str(WHERE.get(str(entry["layer"]), "")),
 			"last": "the last" if int(left[item_id]) <= 0 else "a"}))

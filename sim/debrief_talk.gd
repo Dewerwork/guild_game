@@ -27,19 +27,19 @@ const LOOT_ARGUMENTS: Array[String] = ["worn", "guild", "pressure", "work", "hal
 
 const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
-		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work"],
+		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work", "walked_road", "in_layers"],
 	"private": ["outcome", "result", "pressed_on", "hazard_choice", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
-		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit",
+		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit", "told_in_parts",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
 		"walked_off"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
-		"accept_price", "decline_price"],
+		"accept_price", "decline_price", "parts", "answer_road", "answer_seen"],
 	"lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words",
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
 		"answerer_first", "subject_first", "get_on_report", "kit_report", "loot_report", "rumour",
-		"rumour_title", "goodbyes", "road_name", "encounter_line", "kit_used_line"],
+		"rumour_title", "goodbyes", "road_name", "encounter_line", "kit_used_line", "answer_text"],
 	"public_lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words"],
 	"speakers": ["clerk", "lead", "answerer", "seller", "voice", "narrator"],
 	"end_reasons": ["filed", "day_over"],
@@ -76,6 +76,7 @@ var _subject: Adventurer = null
 var _voice: String = ""
 var _rumour: String = ""
 var _rumour_title: String = ""
+var _answer_text: String = ""
 
 
 ## setting may hold "budget", "quests_together", "others", "bargain_seed"
@@ -350,7 +351,23 @@ func pred_saw_work(arg: Variant) -> bool:
 	return party.reached_work == bool(arg)
 
 
+## The trip went by a road, in layers: they can say how the road was (Q9).
+func pred_walked_road(arg: Variant) -> bool:
+	return (not party.road_id.is_empty() and not party.layers.is_empty()) == bool(arg)
+
+
+## The trip went in layers, with the rules of quest resolution (Q9).
+func pred_in_layers(arg: Variant) -> bool:
+	return (not party.layers.is_empty()) == bool(arg)
+
+
 # --- Conditions only their words may use ---------------------------------------------
+
+
+## The opening told the trip in parts (Q9), so what the parts tell is not
+## said again.
+func pred_told_in_parts(arg: Variant) -> bool:
+	return (not (party.report.get("parts", []) as Array).is_empty()) == bool(arg)
 
 
 ## The road turned them back before the work (quest resolution 7.5).
@@ -669,6 +686,48 @@ func eff_hear_rumour(_arg: Variant) -> void:
 			return
 
 
+## The debrief's parts (quest resolution Q9), one for each layer reached:
+## its heading, then what the lead tells of it, and whoever went on or held
+## back speaks for themselves. A part with nothing to tell is passed over. A
+## part that told a hidden hazard of the job has told the clerk of it, as an
+## honest answer to "Anything the slip didn't tell you?" would.
+func eff_parts(_arg: Variant) -> void:
+	for part: Variant in party.report.get("parts", []):
+		var lines: Array = (part as Dictionary).get("lines", [])
+		if lines.is_empty():
+			continue
+		conversation.say("narrator", str(part["heading"]), self)
+		for line: Dictionary in lines:
+			var who := str(line["who"])
+			if who.is_empty():
+				conversation.say("lead", str(line["text"]), self)
+			else:
+				_voice = _name_of(_member(who))
+				conversation.say("voice", str(line["text"]), self)
+			_voice = ""
+		if bool(part.get("told_hazard", false)) and not quest.hidden_hazards.is_empty():
+			if not quest.told.has("hazards"):
+				quest.told.append("hazards")
+			quest.hazards_reported = true
+
+
+## "How was the road?": the lead answers, stretch by stretch (Q9).
+func eff_answer_road(_arg: Variant) -> void:
+	_answerer = _lead()
+	_answer_text = DebriefLayers.road_answer(party, quest, members, data, conversation.rng, _answerer)
+
+
+## "Did anyone see it coming?": whoever saw it answers, or the most honest
+## of them (Q9). About a hidden hazard of the job, the answer tells it or
+## lies, as "Anything the slip didn't tell you?" does.
+func eff_answer_seen(_arg: Variant) -> void:
+	var said := DebriefLayers.seen_answer(party, members, data, conversation.rng, _survivors())
+	_answerer = _member(str(said["answerer"]))
+	_answer_text = str(said["text"])
+	if bool(said["of_the_job"]):
+		eff_tell("hazards")
+
+
 ## They name their price for the ticked pieces, and the haggle opens.
 func eff_open_price(_arg: Variant) -> void:
 	if party.bargain != null or party.loot_picks.is_empty():
@@ -839,6 +898,11 @@ func lookup_encounter_line() -> String:
 ## at the job." (Medicine.used_lines).
 func lookup_kit_used_line() -> String:
 	return " ".join(PackedStringArray(_kit_used()))
+
+
+## The answer to the last of Q9's questions.
+func lookup_answer_text() -> String:
+	return _answer_text
 
 
 func lookup_answerer_first() -> String:

@@ -1083,7 +1083,10 @@ func debrief(party_id: int) -> Dictionary:
 	party.loot_day = calendar.day
 
 	party.state = Party.State.DEBRIEFED
-	party.report = Debrief.build(quest, party, outcome, data, voices)
+	var sent: Array = []
+	for member_id: String in party.member_ids:
+		sent.append(find_adventurer(member_id))
+	party.report = Debrief.build(quest, party, outcome, data, voices, sent, "%d|debrief_parts:%d" % [rng_seed, party.id])
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
