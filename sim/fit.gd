@@ -98,6 +98,9 @@ static func breakdown(members: Array[Dictionary], quest: Dictionary, data: GameD
 	if extras.has("surprise"):
 		surprise = float(extras["surprise"])
 	var misfiled := float(misfiled_count) * tuning.get_float("fit.per_misfiled_member")
+	if Growth.misfiling_slows(tuning):
+		# Misfiling costs growth instead of fit (quest resolution Q8, FIT-5).
+		misfiled = 0.0
 
 	var limit := tuning.get_float("fit.cohesion_limit")
 	var cohesion := clampf(float(extras.get("cohesion", 0.0)) * tuning.get_float("fit.per_cohesion_point"), -limit, limit)

@@ -25,6 +25,8 @@ static func of(sim: Simulation) -> Dictionary:
 			"funds": adventurer.funds.duplicate(),
 			"xp": adventurer.xp,
 			"potential": sim.data.rank_letter(adventurer.potential),
+			# Where they stop while misfiled (quest resolution Q8).
+			"ceiling": sim.data.rank_letter(Growth.ceiling(adventurer, sim.data)),
 			"attributes": adventurer.attributes.duplicate(),
 			"kit_fit": adventurer.kit_fit(),
 			"alive": adventurer.alive,

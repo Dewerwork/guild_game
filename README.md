@@ -70,11 +70,12 @@ paperwork on the desk below.
 | 51. Quest resolution stage Q5: trouble on the way home (`docs/design/quest-resolution-build-brief.md`) | **Done**, with what can follow a party home and the lines it tells of it in draft (`data/return_trouble.json`). With `resolution.return` (and hidden hazards), something may follow a party home from the work. The chance comes from the length of the road, how far the road's danger is above the job's true rank, how the work went (a party that triumphed slips away, one that retreated is chased), whether the party carries what it went to fetch or loot worth 60 copper or more, and the pooled Stealth of those with a say. What follows is drawn from the job's own tags (beasts after the blood, the losing side of a negotiation sending men or someone to argue), the road's own encounters when the road outranks the job, and bandits when the party carries something worth taking. It becomes one more hidden hazard of the road home: seen coming or not, covered or not, pushed past or turned back from, like any other. The lead tells of it at the debrief. The balance tool's `return` rule set still meets every target in the brief's 6.4; with carrying worth 20 and each pooled point of Stealth 5 (the brief had 10 and 10), a party coming home with loot from a C job meets trouble more often than one coming home from an F job, and its Stealth check shows a stealthy party followed home far less (`docs/balance/q5-return.md`). With it off, every trace is as it was |
 | 52. Quest resolution stage Q6: medicine and the kit (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the healing items' words, where they are sold and the two monster remedies in draft. With `resolution.medicine` (and pooling), a party treats its own at the end of each layer, after harm and talents. First field treatment by its pooled Medicine: at 1 it dresses one hurt member (they heal in half the time at home), at 2 it eases one badly hurt member to hurt or heals one hurt member, and at 3 it does that for two, and once a quest a member who would die has a 25% chance to come home badly hurt instead. Then it uses one healing item (`kit.uses_per_layer`), chosen by its best at Medicine, or the most hurt if nobody has any, on the worst hurt first. The armoury lends healing items as it lends gear, one thing to a member: field dressings, splints and salve, the healing draught, a temple blessing (which saves the first life by itself), restorative tea and an antidote, each stronger with Medicine 1 or more in the party; what was used is gone from the armoury at arrival, and the rest comes back. A party pooling Survival 2 finds herbs on a wilderness road, to use or bring home, where they spoil after a week. The antidote works at arrival on a sickness the trip brought home. Healing no longer soaks: the surgeon's kit adds 1 to the party's Medicine instead, and field treatment replaces the medic's day off at home. Monster remedies (`data/remedies/`): once the guild holds a troll's blood or a wyvern's gall, the apothecary or the hedge mage offers to make a troll-blood salve (it grows back lost fingers, and leaves a mark) or a wyvern-gall tonic (it heals a badly hurt member, and may leave them shaken); a party reaches for one only when nothing ordinary would help. The debrief says what was used, on whom and where ("We used the last draught on Tamsin at the job"), and the dispatch record keeps it. The balance tool's `medicine` rule set still meets every target in the brief's 6.4 with the brief's values, and a fair party with a Medicine 2 member and two draughts brings home 0.01 members badly hurt from a bad job against 0.18 without (`docs/balance/q6-medicine.md`). With it off, every trace is as it was |
 | 53. Quest resolution stage Q7: what the desk knows of the roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/road_notes.json`). With `resolution.layers`, the desk keeps a note on each road it has heard of: the last words said of it, the day, and who said them. A debrief writes it from how the last stretch of road the party walked went (by its tier, or by what followed them home: "wolves in daylight"); a client asked "How was the road, coming in?" says what they heard of it on the way, at the cost of a question's patience; and a visiting tradesperson tells of a road they came by after their greeting. The tracking book gains a Roads page, each road heard of with its words in the clerk's hand and the day, and the dispatch form shows the road's last note under its name ("The Fenn road: wolves in daylight, heard day 12"). A road nobody has spoken of shows nothing, and no view holds a road's danger. Threats can raise a road's danger (`Simulation.road_raises`, `RoadNotes.raise`, and a road's own `raised_by`), from a day on; a raised road is met as it is, its last note stays until someone tells otherwise, a client or tradesperson who came by it says it is worse than it was, and a threat's own entries in `data/return_trouble.json` can follow a party home on the roads it raises. No threat raises one yet. With it off, every trace is as it was |
+| 54. Quest resolution stage Q8: misfiled growth (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the yard log's words in draft. With `resolution.misfiled`, someone filed in a class that does not suit them no longer costs a party fit; they grow at half instead. They rise only half the ranks from where they started to their potential, rounded down (Bram, an E with potential C, stops at D while he is filed a Barbarian); their growth speed is a step slower (fast to steady, steady to slow, slow to half of slow); and their attributes grow at half their chance, at a rank-up and in the yard. Experience earned past where they stop waits for them. Refiling them in the class that suits them, or retraining them into the class on file, gives all of it back at once. Jory's and Mirabel's yard logs say they have stopped coming on, beside the test readings and the Font, which already told. The F3 overlay shows where each person stops. The balance tool's `misfiled` rule set adds it to Q6's (`docs/balance/q8-misfiled.md`). With it off, every trace is as it was |
 
 2067 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 to Q7 are done, and Q8 (misfiled growth) is next.
+stage: Q1 to Q8 are done, and Q9 (three-part debriefs) is next.
 
 ## What you need
 
@@ -1427,7 +1428,7 @@ script again. No code needs changing.
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
-| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture) |
+| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
 | `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
 | `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
@@ -1504,7 +1505,7 @@ The other data files hold content:
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
-| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7) |
+| `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -1535,7 +1536,7 @@ The same options always give the same report.
 
 | Option | What it does |
 | --- | --- |
-| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home, and `medicine` (stage Q6) the party treating its own. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, one with trouble on the way home the Stealth check and a "Trouble on the way home" section, and one with medicine the medicine checks and a "Medicine and the kit" section |
+| `--rules today` | The rule sets to compare, by name, separated by commas. `today` is the game with every rule the brief adds turned off; each later stage adds its own (`RULE_SETS` in `tools/balance_sim.gd`): `layers` (stage Q2) turns on the three layers and the roll of 100, `pooling` (stage Q3) pooling as well, `hazards` (stage Q4) hidden hazards a party may see coming, and `return` (stage Q5) trouble on the way home, and `medicine` (stage Q6) the party treating its own, and `misfiled` (stage Q8) misfiled growth in place of the fit penalty. With more than one, the report opens with each against today, where each kind's trips went wrong (turned back on the road, failed at the work, or lost the loot on the way home), and whether it meets the brief's targets. A rule set with pooling also gets the field skill checks (below), one with hidden hazards the hazard checks and a "Hidden hazards" section, one with trouble on the way home the Stealth check and a "Trouble on the way home" section, and one with medicine the medicine checks and a "Medicine and the kit" section |
 | `--runs 200` | How many times each party goes out on each quest, each with its own roll |
 | `--ranks` | Lets anyone be played a rank below or above their own, skills unchanged, so more parties meet the rules exactly |
 | `--kit none,best,full` | The lent kit to compare: none, the one armoury item that helps most, or a helping item for everyone |
@@ -1555,6 +1556,10 @@ same way with `--rules today,layers,pooling --name q3-pooling`, and
 with `--rules today,pooling,hazards --name q4-hazards`, and
 `docs/balance/q5-return.md` trouble on the way home against hidden hazards
 and today, with `--rules today,hazards,return --name q5-return`.
+`docs/balance/q6-medicine.md` is medicine against today, with `--rules
+today,medicine --name q6-medicine`, and `docs/balance/q8-misfiled.md`
+misfiled growth against medicine and today, with `--rules
+today,medicine,misfiled --name q8-misfiled`.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -3193,7 +3198,9 @@ G6):
   simulation, which always uses the true rank. It shows in the file and on
   the hall tooltip. The Mark at the desk is the same F exam as one ordered from a file.
 - The class on file decides how they are drawn. If it is not their best class,
-  every party they join loses `fit.per_misfiled_member`.
+  every party they join loses `fit.per_misfiled_member`; with
+  `resolution.misfiled`, they cost no fit and grow at half instead (see
+  Growth and kit).
 - Everyone on the roster from day 1 is filed in the class that suits them,
   rated at their claim, and rates 1 in each of their class's tags, so they
   play exactly as before.
@@ -3298,6 +3305,13 @@ G6):
 - At `growth.xp_to_next` for their rank, their true rank rises by one, up to
   their potential; the surplus carries over. Someone whose sheet gives no
   potential stays as they are, so the six starting adventurers never grow.
+- With `resolution.misfiled`, someone filed in a class that is not their best
+  grows at half (stage Q8): they rise only half the ranks from the true rank
+  on their sheet to their potential, rounded down; their growth speed is a
+  step slower (fast to steady, steady to slow, slow to half of slow); and
+  each attribute grows at half its chance, at a rank-up and in training.
+  Experience past where they stop waits for them. Refiling them, or six
+  weeks retraining them into the class on file, gives it all back.
 - A rank-up raises each attribute by 1 with its sheet's growth chance, drawn
   with a generator of its own, and applies the sheet's `milestone_effects` for
   the new rank. Nothing writes to the shared sheet; changes live on the
@@ -5534,6 +5548,33 @@ Stage Q7, what the desk knows of the roads:
   `data/return_trouble.json` names its `source`, and joins what can follow
   a party home on a road that source raises, whatever the road's danger
   against the job's.
+
+Stage Q8, misfiled growth:
+
+- QR61. The fit penalty goes with `resolution.misfiled` (on in
+  `data/tuning.json`, off in the tests' fixture), not by setting
+  `fit.per_misfiled_member` to 0 as the brief says: it stays -5 in
+  `data/tuning.json` (0 in the fixture), and with the switch on `Fit`
+  counts no cost whatever it holds. So the balance tool's `today`, and a
+  game with the switch off, play as before.
+- QR62. Growth is counted from the true rank on their sheet, where they
+  started, not from the rank they are now: half the ranks from there to
+  their potential, rounded down, so someone with one rank to grow stops
+  where they are. It is read from `is_misfiled()` each time, so refiling
+  moves it at once. The F3 overlay shows it (`ceiling`).
+- QR63. Held at where they stop, they keep the experience that was over
+  when they reached it and gain no more until refiled; at their potential
+  it is cleared, as before. Refiled, they rise at the next debrief that
+  pays.
+- QR64. A step slower is the brief's ladder, slow going to half of slow.
+  An attribute's chance is its sheet's growth halved: at a rank-up the
+  draw is the same and is compared with the halved chance; in training it
+  is halved before the training factor and the Magic Room's, then rounded.
+- QR65. The yard log's sign (MIS-3): each log's `stalled` words follow a
+  misfiled trainee's line every week, but not after a strain or an
+  accident, nor in a week spent retraining toward the class on file, which
+  is the cure (the week that finishes it is no longer misfiled). The test
+  readings and the Font told already, and still do with the switch off.
 
 ## Writing conversations
 

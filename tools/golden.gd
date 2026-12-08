@@ -57,13 +57,14 @@ const SETTINGS := {
 	# resolution Q2); field skills and attributes are pooled (Q3); hidden
 	# hazards can be seen coming, and parties push on or turn back (Q4);
 	# something can follow a party home (Q5); parties treat their own, and
-	# healing items are lent (Q6).
+	# healing items are lent (Q6); misfiling costs growth, not fit (Q8).
 	"resolution.layers": true,
 	"roll.max_drops_tier": true,
 	"resolution.pooling": true,
 	"resolution.hazards": true,
 	"resolution.return": true,
 	"resolution.medicine": true,
+	"resolution.misfiled": true,
 	"sheet.field_min": -3,
 	"calendar.months_in_campaign": 2,
 }
@@ -108,7 +109,8 @@ static func settings_for(scale: bool) -> Dictionary:
 ## save_v14.save) were written with: these, before gossip, honesty, the
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
-## trouble on the way home and medicine and the kit, and with the
+## trouble on the way home, medicine and the kit and misfiled growth, and
+## with the
 ## examiner's visit, her seniority weights and the clerk's rent and food as
 ## they were before 3 December. They are real saves from older versions, so
 ## they cannot be written again.
@@ -131,6 +133,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("resolution.hazards")
 	settings.erase("resolution.return")
 	settings.erase("resolution.medicine")
+	settings.erase("resolution.misfiled")
 	settings.erase("sheet.field_min")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
