@@ -88,12 +88,29 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Soak on the two armoury shields, and on the armour and shields on the cast's sheets | Q2 | Proposed: shield 1, good armour 1, basic armour 1 against badly hurt only. The values are David's to approve |
 | Talent text that says "once per quest" (Tamsin's Shoulder to the Door, Edda's Last Rites) | Q2 | Harm talents now work once in each layer (B37); reword to match |
 | Sheets for the starting six: field skills, attributes, kit with armour | Q3 | They have none today; proposed by class (B36). The cast's own ratings are not changed (B35) |
-| `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees |
+| `heroic` on the cast; `at_risk` on quests | Q4 | Proposed, not set, until David agrees: the two tables below |
 | Return trouble table and lines | Q5 | From RET-3 |
 | Eight healing items, where they are sold | Q6 | |
 | Two monster remedies | Q6b | |
 | Road notes words | Q7 | |
 | Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
+
+Q4's proposals. Nobody in the cast reaches Courage and Empathy 75 together, so without `heroic` on a sheet nobody in the cast is heroic; generated adventurers can be.
+
+| Who | Courage, Empathy | Why heroic | Proposed |
+| --- | --- | --- | --- |
+| Tamsin Ferrow | 65, 85 | She held the mill's sluice gate for two hours the night of the flood | Yes |
+| Maren Voss | 85, 60 | She held the causeway at Gull Point against the barrow-dead | Yes |
+| Hob Garrity | 60, 75 | He carried his wounded corporal to the surgeon the night they held the north gate at Harrow Fort | Perhaps: it reads as loyalty to his own more than to strangers |
+| Bram Oxley | 50, 95 | He found the lost Hennet boy on the tops | Perhaps: the kindest of the cast, but not the bravest |
+
+| Quest | Who is at risk | Proposed |
+| --- | --- | --- |
+| q028 Escort to the Glass Monastery | The client's daughter, on a pass said to be hunted | Yes |
+| q031 Raiders at Highmoor | Farmers whose farms are burning one by one | Yes |
+| q038 The Masquerade Letters | The master the party guards | Yes |
+| q046 The Siege Golem | The town the golem is walking towards | Yes |
+| q048 The Pale Mother's Choir | People who walk out to the abbey and do not come home | Yes |
 
 ## 17. Decisions this brief takes
 

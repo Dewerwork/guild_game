@@ -168,6 +168,31 @@ static func force_margins(sim: Simulation, quest_id: String, member_ids: Array, 
 	force_layer_rolls(sim, rolls)
 
 
+## Fixes whether the next party sent sees the hidden hazards in each layer
+## (Hazards.meet), with hazards on: {"travel": bool, "main": bool, "return":
+## bool}, any of them, for every hazard in that layer. Call it after
+## force_layer_rolls or force_margins for the same party, if any: it joins
+## the rolls queued last.
+static func force_discovery(sim: Simulation, layers: Dictionary) -> void:
+	_last_layer_rolls(sim)["discover"] = layers.duplicate()
+
+
+## Fixes whether the next party sent pushes on from a hazard it saw and cannot
+## cover, in each layer: {"travel": bool, ...}; and, when it would turn back
+## and a heroic member goes on anyway, who follows: {member id: bool}. As
+## force_discovery, it joins the rolls queued last.
+static func force_push_on(sim: Simulation, layers: Dictionary, follow: Dictionary = {}) -> void:
+	var rolls := _last_layer_rolls(sim)
+	rolls["push"] = layers.duplicate()
+	rolls["follow"] = follow.duplicate()
+
+
+static func _last_layer_rolls(sim: Simulation) -> Dictionary:
+	if sim.forced_layer_rolls.is_empty():
+		sim.forced_layer_rolls.append({})
+	return sim.forced_layer_rolls[sim.forced_layer_rolls.size() - 1]
+
+
 ## A sim with one quest and the given adventurers. The quest's slip arrives on day 1.
 static func single_quest_sim(quest_fields: Dictionary, adventurer_list: Array, overrides: Dictionary = {},
 		extras: Dictionary = {}) -> Simulation:

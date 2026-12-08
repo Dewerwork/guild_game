@@ -1103,6 +1103,9 @@ func _validate_adventurers() -> Array[String]:
 				problems.append("Adventurer %s has %s outside 0 to 100." % [label, field])
 		if adventurer.has("holds_on") and int(adventurer["holds_on"]) <= 0:
 			problems.append("Adventurer %s has a holds_on of 0 or less." % label)
+		# Heroic (TMP-4): set by the writer; without it, from Courage and Empathy.
+		if adventurer.has("heroic") and not adventurer["heroic"] is bool:
+			problems.append("Adventurer %s's heroic should be true or false." % label)
 		# How they stand with named people on day 1 (see Relations).
 		for field: String in ["trust_in", "respect_for", "drawn_to_person", "compatibility"]:
 			var entries: Variant = adventurer.get(field, {})

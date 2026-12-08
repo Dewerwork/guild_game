@@ -30,7 +30,9 @@ extends RefCounted
 ## "reached_work": bool, "loot_lost": bool, "harm_tags": {id: the tags of the
 ## layer where their worst harm happened}, "fatigue": {id: fatigue gained on
 ## the road}, "road_id": String. The fit, roll and margin are the main
-## layer's, or the road's for a party that never reached the work.
+## layer's, or the road's for a party that never reached the work. With
+## hazards on also "held_back": {id: the layer where they turned back while
+## the rest went on} (Hazards).
 
 
 ## True when a quest with a distance resolves in three layers (Q2's switch).
@@ -138,6 +140,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		"soaked": 0,
 		"harm_layer": {},
 		"stack": _generator(ctx, "stack"),
+		"held_back": {},
 	}
 	var out := {
 		"spared": spared,
@@ -169,7 +172,8 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 			out["roll"] = travel["roll"]
 			out["margin"] = travel["margin"]
 			out["tier"] = _counted_as(travel_tier, tuning)
-			return _finish(out, ctx, state, members, day + days, bool(travel_tier["returns"]))
+			return _finish(out, ctx, state, members, day + days,
+				bool(travel_tier["returns"]) or not _held(state).is_empty())
 		travel["days"] = road_days(quest.distance_days, travel, data) + int(travel_tier["late_days"])
 		days += int(travel["days"])
 		_lore(travel, _with_a_say(ctx, state), data)
@@ -184,20 +188,22 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 	var returns := bool(main_tier["returns"])
 
 	# The road home.
-	if on_road and returns and _anyone_alive(state):
+	if on_road and returns and _anyone_going(state):
+		var held_before := _held(state).size()
 		var home := _road_layer(LayerFit.RETURN, ctx, road, state, _generator(ctx, "return"), tuning.tiers())
 		layers.append(home)
 		var home_tier: Dictionary = home["tier"]
 		home["days"] = road_days(quest.distance_days, home, data) + int(home_tier["late_days"])
 		if bool(home_tier["completed"]):
 			_lore(home, _with_a_say(ctx, state), data)
-		if str(home_tier["id"]) == RETREAT:
-			# The long way round.
+		if str(home_tier["id"]) == RETREAT or _held(state).size() > held_before:
+			# The long way round, for everyone or for those who would not go on.
 			home["days"] = int(home["days"]) + tuning.get_int("travel.return_retreat_days")
 		days += int(home["days"])
 		returns = bool(home_tier["returns"])
 		out["loot_lost"] = _worse_than_retreat(str(home_tier["id"]), tuning)
-		if quest.retrieve and not bool(home_tier["completed"]) and bool(main_tier["completed"]):
+		if quest.retrieve and not bool(home_tier["completed"]) and bool(main_tier["completed"]) \
+				and not bool(home_tier.get("hazard_turned_back", false)):
 			# The thing was got and lost again: the job is not done (LAY-8).
 			var failed := Outcome.tier_by_id(RETREAT, tuning).duplicate()
 			failed["lost_on_return"] = true
@@ -205,6 +211,8 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 	elif on_road:
 		days += quest.distance_days
 
+	# Whoever turned back comes home with the party, safe (TMP).
+	returns = returns or not _held(state).is_empty()
 	var knees := apply_trip_penalties(fates, members, quest)
 	var return_day := day + days + knees
 	if _anyone_hurt(state, members):
@@ -224,12 +232,16 @@ static func _main_layer(ctx: Dictionary, road: Dictionary, state: Dictionary, ou
 	var quest: Quest = ctx["quest"]
 	var talents: Dictionary = ctx["talents"]
 	var onboarding: Variant = ctx.get("onboarding")
+	var turned_back := _meet_hazards(LayerFit.MAIN, ctx, state)
 	var fit_terms := LayerFit.breakdown(LayerFit.MAIN, ctx, road, state)
 	var roll := int(ctx["main_roll"])
 	var margin := Outcome.margin(int(fit_terms["fit"]), roll)
 	var tier := Outcome.tier_after_roll(tuning.tiers(), margin, roll, tuning)
 	var result := {"tier": Onboarding.tier_of(onboarding, quest, tier, int(fit_terms["fit"])), "pressed_on_by": ""}
-	if not Onboarding.gentle(onboarding, quest):
+	if turned_back:
+		# A safe Retreat: nobody hurt, the quest back on the board (HAZ-3).
+		result["tier"] = _turned_back(Outcome.tier_by_id(RETREAT, tuning))
+	elif not Onboarding.gentle(onboarding, quest):
 		_press_on(result, _with_a_say(ctx, state), ctx)
 	var cap := float(talents["work_multiplier_cap"])
 	if cap >= 0.0 and float(result["tier"]["work_multiplier"]) > cap:
@@ -241,6 +253,7 @@ static func _main_layer(ctx: Dictionary, road: Dictionary, state: Dictionary, ou
 	out["pressed_on_by"] = result["pressed_on_by"]
 	out["work_days"] = Outcome.work_days(quest.work_days, result["tier"], tuning)
 	var layer := _layer_entry(LayerFit.MAIN, fit_terms, roll, margin, result["tier"])
+	layer["hazards"] = state.get("hazards", [])
 	_harm(layer, ctx, state, _generator(ctx, "main_harm"), LayerFit.tags_of(LayerFit.MAIN, quest, road)
 		+ LayerFit.hazards_of(LayerFit.MAIN, quest))
 	return layer
@@ -253,16 +266,27 @@ static func _road_layer(layer_name: String, ctx: Dictionary, road: Dictionary, s
 		rng: RandomNumberGenerator, tiers: Array) -> Dictionary:
 	var tuning := (ctx["data"] as GameData).tuning
 	var quest: Quest = ctx["quest"]
+	var turned_back := _meet_hazards(layer_name, ctx, state)
 	var fit_terms := LayerFit.breakdown(layer_name, ctx, road, state)
 	var forced: Dictionary = ctx.get("layer_rolls", {})
 	var roll := int(forced[layer_name]) if forced.has(layer_name) \
 		else rng.randi_range(tuning.get_int("roll.min"), tuning.get_int("roll.max"))
 	var margin := Outcome.margin(int(fit_terms["fit"]), roll)
 	var tier := Outcome.tier_after_roll(tiers, margin, roll, tuning)
+	if turned_back:
+		# Out: the first tier that never reaches the work. Home: the long
+		# way round. Either way, nobody hurt (HAZ-3).
+		tier = _turned_back(Outcome.tier_by_id(RETREAT, tuning))
+		if layer_name == LayerFit.TRAVEL:
+			for each: Dictionary in tiers:
+				if not bool(each.get("reaches_work", true)):
+					tier = _turned_back(each)
+					break
 	if Onboarding.no_deaths_now(ctx.get("onboarding")) and not bool(tier["returns"]):
 		tier = tier.duplicate()
 		tier["returns"] = true
 	var layer := _layer_entry(layer_name, fit_terms, roll, margin, tier)
+	layer["hazards"] = state.get("hazards", [])
 	_harm(layer, ctx, state, rng, LayerFit.tags_of(layer_name, quest, road) + LayerFit.hazards_of(layer_name, quest))
 	return layer
 
@@ -299,7 +323,7 @@ static func _harm(layer: Dictionary, ctx: Dictionary, state: Dictionary, rng: Ra
 	var living: Array[Adventurer] = []
 	var living_ids: Array[String] = []
 	for adventurer: Adventurer in _members(ctx):
-		if fates[adventurer.id] != Outcome.FATE_DEAD:
+		if fates[adventurer.id] != Outcome.FATE_DEAD and not _held(state).has(adventurer.id):
 			living.append(adventurer)
 			living_ids.append(adventurer.id)
 	var tier: Dictionary = layer["tier"]
@@ -359,6 +383,7 @@ static func _finish(out: Dictionary, ctx: Dictionary, state: Dictionary, members
 	out["expected_return_day"] = Outcome.expected_return_day(int(ctx["day"]), quest.distance_days, quest.work_days)
 	out["harm_tags"] = state["harm_layer"]
 	out["fatigue"] = state["fatigue"]
+	out["held_back"] = _held(state)
 	var spared: Array[Dictionary] = out["spared"]
 	for layer: Dictionary in out["layers"]:
 		spared.append_array(layer.get("spared", []))
@@ -386,7 +411,7 @@ static func _tire_one(state: Dictionary, members: Array[Adventurer], rng: Random
 	var living: Array[String] = []
 	var living_members: Array[Adventurer] = []
 	for adventurer: Adventurer in members:
-		if state["fates"][adventurer.id] != Outcome.FATE_DEAD:
+		if state["fates"][adventurer.id] != Outcome.FATE_DEAD and not _held(state).has(adventurer.id):
 			living.append(adventurer.id)
 			living_members.append(adventurer)
 	if living.is_empty():
@@ -424,14 +449,47 @@ static func _lore(layer: Dictionary, members: Array[Adventurer], data: GameData)
 				"who": FieldSkills.who(members, skill_name, int(pools[skill_name]), data)})
 
 
-## The members who have a say in pressing on: alive and on their feet (B48).
+## The members who have a say in pressing on: alive, on their feet (B48) and
+## still with the party.
 static func _with_a_say(ctx: Dictionary, state: Dictionary) -> Array[Adventurer]:
 	var out: Array[Adventurer] = []
+	var held_back := _held(state)
 	for adventurer: Adventurer in _members(ctx):
 		var fate := str(state["fates"][adventurer.id])
-		if fate != Outcome.FATE_DEAD and fate != Outcome.FATE_BADLY_HURT:
+		if fate != Outcome.FATE_DEAD and fate != Outcome.FATE_BADLY_HURT and not held_back.has(adventurer.id):
 			out.append(adventurer)
 	return out
+
+
+## With hazards on, the hazards waiting at the start of a layer (Hazards.meet).
+## True when the whole party turns back from one.
+static func _meet_hazards(layer_name: String, ctx: Dictionary, state: Dictionary) -> bool:
+	if not Hazards.on((ctx["data"] as GameData).tuning):
+		return false
+	return Hazards.meet(layer_name, ctx, state) == Hazards.TURNED_BACK
+
+
+## A tier the party took by turning back from a hazard: as given, with
+## nobody hurt.
+static func _turned_back(tier: Dictionary) -> Dictionary:
+	var out := tier.duplicate()
+	out["harm"] = "none"
+	out["hazard_turned_back"] = true
+	return out
+
+
+## Who turned back while the rest went on: {id: layer}.
+static func _held(state: Dictionary) -> Dictionary:
+	return state.get("held_back", {})
+
+
+## Anyone still alive and with the party, to walk the road home.
+static func _anyone_going(state: Dictionary) -> bool:
+	var held_back := _held(state)
+	for member_id: Variant in state["fates"]:
+		if state["fates"][member_id] != Outcome.FATE_DEAD and not held_back.has(member_id):
+			return true
+	return false
 
 
 ## A tier below Retreat in the main table: on the way home, the loot is lost.
@@ -477,7 +535,7 @@ static func _party_soak_left(state: Dictionary) -> int:
 	var total := 0
 	var pool: Dictionary = state["party_soak"]
 	for member_id: Variant in pool:
-		if state["fates"][member_id] != Outcome.FATE_DEAD:
+		if state["fates"][member_id] != Outcome.FATE_DEAD and not _held(state).has(member_id):
 			total += int(pool[member_id])
 	return total
 
@@ -487,7 +545,7 @@ static func _spend_party_soak(state: Dictionary, used: int) -> void:
 	for member_id: Variant in pool.keys():
 		if used <= 0:
 			return
-		if state["fates"][member_id] == Outcome.FATE_DEAD:
+		if state["fates"][member_id] == Outcome.FATE_DEAD or _held(state).has(member_id):
 			continue
 		var take := mini(used, int(pool[member_id]))
 		pool[member_id] = int(pool[member_id]) - take
@@ -518,7 +576,8 @@ static func fit(ctx: Dictionary) -> Dictionary:
 ## What the party brings as a whole that the people themselves decide:
 ## chemistry, talents for this quest, attributes, flawed kit, and how ready it
 ## is for hidden hazards (the best of a talent or an expert's field skill for
-## each tag, plus Wisdom). What the campaign decides, drills and rivals, is
+## each tag, plus Wisdom; none with hazards on, B10). What the campaign
+## decides, drills and rivals, is
 ## the caller's to add as "bonus" (Simulation._fit_extras). With pooling on,
 ## the attributes are the work's (ATR-4; LayerFit works out each layer's
 ## again from who is still on their feet), Persuasion eases the friction
@@ -530,14 +589,16 @@ static func party_extras(members: Array[Adventurer], quest: Quest, combined: Dic
 	if Pooling.on(tuning):
 		attribute_fit = Attributes.layer_fit(LayerFit.MAIN, members, quest.visible_tags, data)
 		friction_cut = FieldSkills.amount("friction", FieldSkills.pools(members, data), data)
-	var talent_relief: Dictionary = combined["hazard_relief"]
-	var field_relief := FieldSkills.relief(members, tuning)
-	var wisdom := Attributes.wisdom_relief(members, tuning)
 	var relief := {}
-	for tag: String in data.tags:
-		var percent := maxi(int(talent_relief.get(tag, 0)), int(field_relief.get(tag, 0))) + wisdom
-		if percent > 0:
-			relief[tag] = mini(100, percent)
+	if not Hazards.on(tuning):
+		# With hazards on, discovery takes relief's place (B10).
+		var talent_relief: Dictionary = combined["hazard_relief"]
+		var field_relief := FieldSkills.relief(members, tuning)
+		var wisdom := Attributes.wisdom_relief(members, tuning)
+		for tag: String in data.tags:
+			var percent := maxi(int(talent_relief.get(tag, 0)), int(field_relief.get(tag, 0))) + wisdom
+			if percent > 0:
+				relief[tag] = mini(100, percent)
 	var kit := 0
 	for adventurer: Adventurer in members:
 		kit += adventurer.kit_fit()
@@ -653,11 +714,21 @@ static func apply_trip_penalties(fates: Dictionary, members: Array[Adventurer], 
 
 ## A Retreat may become a Costly success if someone brave enough will not let
 ## the party turn back. The chance comes from the bravest member's courage,
-## drawn with a generator of the party's own; pressing on gets someone badly hurt.
+## drawn with a generator of the party's own; pressing on gets someone badly
+## hurt. With hazards on, a heroic member on a job with lives at stake
+## always presses on (B13).
 static func _press_on(out: Dictionary, members: Array[Adventurer], ctx: Dictionary) -> void:
 	if str(out["tier"]["id"]) != RETREAT or members.is_empty():
 		return
 	var tuning: Tuning = (ctx["data"] as GameData).tuning
+	if Hazards.on(tuning) and (ctx["quest"] as Quest).at_risk:
+		for adventurer: Adventurer in members:
+			if Hazards.is_heroic(adventurer, tuning):
+				var held := Outcome.tier_by_id("costly_success", tuning).duplicate()
+				held["harm"] = "one_badly_hurt"
+				out["tier"] = held
+				out["pressed_on_by"] = adventurer.id
+				return
 	var bravest := members[0]
 	for adventurer: Adventurer in members:
 		if adventurer.temperament("courage", tuning) > bravest.temperament("courage", tuning):

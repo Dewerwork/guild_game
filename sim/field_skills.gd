@@ -5,8 +5,10 @@ extends RefCounted
 ## With pooling on (quest resolution Q3, Pooling.on), the party pools each
 ## field skill (POL-2) in every layer, and data/field_skills.json says what
 ## each does (SKL-1): the tags it supports in which layers (FIT-7), the gaps
-## it softens (FIT-8), the hidden hazards it discovers (read from Q4), the
-## attributes a condition lowers it through (POL-4), and its own effects.
+## it softens (FIT-8), the hidden hazards it discovers and the tuning key for
+## what a pooled point of it adds to the chance (discover_points, with
+## hazards on: Hazards), the attributes a condition lowers it through
+## (POL-4), and its own effects.
 ## Each effect names the tuning key that says how much a pooled point does:
 ##   road_fit_per_point     fit on the road out and home (Survival, SKL-3)
 ##   speed                  less of each day on the road (Athletics, TIM-1)
@@ -196,6 +198,29 @@ static func _best_for(tag: Variant, field: String, layer: String, pools: Diction
 	return best
 
 
+## A skill that discovers hazards names, in discover_points, a tuning number
+## (points for each pooled point) or a list of three (points at a pooled 1, 2
+## and 3); one that discovers none names nothing.
+static func _discover_problems(label: String, def: Dictionary, data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var discovers: Array = def.get("discovers", [])
+	if not def.has("discover_points"):
+		if not discovers.is_empty():
+			problems.append("Field skill %s discovers hazards but has no discover_points." % label)
+		return problems
+	if discovers.is_empty():
+		problems.append("Field skill %s has discover_points but discovers nothing." % label)
+	var key: Variant = def["discover_points"]
+	var value: Variant = data.tuning.value(str(key)) if key is String and data.tuning.has(str(key)) else null
+	var number := value is int or value is float
+	var steps := value is Array and (value as Array).size() == 3 \
+		and (value as Array).all(func(step: Variant) -> bool: return step is int or step is float)
+	if not number and not steps:
+		problems.append("Field skill %s's discover_points should name a number or a list of three in tuning, not %s."
+			% [label, key])
+	return problems
+
+
 static func def_of(skill_name: String, data: GameData) -> Dictionary:
 	var def: Variant = data.field_skills.get(skill_name, {})
 	return def if def is Dictionary else {}
@@ -230,7 +255,7 @@ static func has_medic(members: Array[Adventurer], tuning: Tuning) -> bool:
 ## every amount a number in tuning, every rating from sheet.field_min to 3.
 static func validate(data: GameData) -> Array[String]:
 	var problems: Array[String] = []
-	var fields: Array[String] = ["supports", "softens", "discovers", "lowered_by"]
+	var fields: Array[String] = ["supports", "softens", "discovers", "discover_points", "lowered_by"]
 	fields.append_array(AMOUNTS)
 	fields.append_array(FLAGS)
 	var layers: Array[String] = [LayerFit.TRAVEL, LayerFit.MAIN, LayerFit.RETURN]
@@ -278,6 +303,7 @@ static func validate(data: GameData) -> Array[String]:
 		for effect: String in FLAGS:
 			if (def as Dictionary).has(effect) and not def[effect] is bool:
 				problems.append("Field skill %s's %s should be true or false." % [label, effect])
+		problems.append_array(_discover_problems(label, def, data))
 	var lowest := data.tuning.get_int("sheet.field_min")
 	for sheet: Dictionary in data.adventurers:
 		var scores: Variant = sheet.get("field_skills", {})

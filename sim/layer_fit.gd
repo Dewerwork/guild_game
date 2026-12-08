@@ -8,7 +8,9 @@ extends RefCounted
 ## and no ceiling (FIT-4). With pooling on (Q3) it pools the field skills and
 ## attributes of the members still on their feet: what the field skills add
 ## to covered tags and take off gaps, the layer's attributes, Persuasion's
-## steadying, and Survival on the road.
+## steadying, and Survival on the road. With hazards on (Q4) each hidden
+## hazard costs what Hazards says for whether it was seen and covered, and
+## anyone who turned back is no longer in the party.
 
 const TRAVEL := "travel"
 const MAIN := "main"
@@ -20,7 +22,9 @@ const RETURN := "return"
 ## distance). so_far: what earlier layers did, all optional: {"fates": {id:
 ## fate}, "fatigue": {id: fatigue gained}, "carried": {id: item id},
 ## "spent": {id: true} (consumables used up: read and written), "main_bonus":
-## what the road out's tier adds at the work (Swift's)}.
+## what the road out's tier adds at the work (Swift's), "held_back": {id:
+## layer} (who turned back while the rest went on), "hazards": the layer's
+## hazards as met (Hazards.meet; without it, as if unseen)}.
 ## Returns Fit.breakdown's keys, with "armoury" the gear's bonus, plus "layer",
 ## "base", "gear", "carried", "swift", "gear_used", "field" (Survival's fit on
 ## the road), "pools" ({field skill: pooled rating}, {} with pooling off),
@@ -32,13 +36,14 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 	var quest: Quest = ctx["quest"]
 	var fates: Dictionary = so_far.get("fates", {})
 	var fatigue: Dictionary = so_far.get("fatigue", {})
+	var held_back: Dictionary = so_far.get("held_back", {})
 	var members: Array[Dictionary] = []
 	var standing: Array[Adventurer] = []
 	var ranks: Array[int] = []
 	var carried_harm := 0.0
 	for adventurer: Adventurer in ctx.get("members", []):
 		var fate := str(fates.get(adventurer.id, Outcome.FATE_NONE))
-		if fate == Outcome.FATE_DEAD:
+		if fate == Outcome.FATE_DEAD or held_back.has(adventurer.id):
 			continue
 		ranks.append(adventurer.true_rank)
 		var member := Resolver.fit_member(adventurer, tuning, int(fatigue.get(adventurer.id, 0)))
@@ -78,6 +83,21 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 			if standing.any(func(adventurer: Adventurer) -> bool: return adventurer.skill(tag) >= 1):
 				covered.append(tag)
 		notes = FieldSkills.notes(layer, standing, tags, covered, pools, data)
+	var carried := {}
+	for member_id: Variant in so_far.get("carried", {}):
+		if not held_back.has(member_id):
+			carried[member_id] = so_far["carried"][member_id]
+	var spent: Dictionary = so_far.get("spent", {})
+	if Hazards.on(tuning):
+		var met: Array = so_far["hazards"] if so_far.has("hazards") \
+			else Hazards.unseen(layer, ctx, standing, pools, carried, fates, spent)
+		extras["surprise"] = Hazards.surprise(met)
+		if bool(tuning.value("gear.covers_visible_tags")):
+			var gear_cover: Array[String] = []
+			for tag: String in tags:
+				if not Hazards.gear_for(tag, carried, fates, spent, data).is_empty():
+					gear_cover.append(tag)
+			extras["gear_cover"] = gear_cover
 	var terms := Fit.breakdown(members, {
 		"true_rank": quest.true_rank,
 		"party_size": quest.party_size,
@@ -86,8 +106,7 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 		"work_days": quest.work_days,
 	}, data, extras)
 
-	var spent: Dictionary = so_far.get("spent", {})
-	var gear := Gear.layer_bonus(so_far.get("carried", {}), fates, tags, hazards, spent, data)
+	var gear := Gear.layer_bonus(carried, fates, tags, hazards, spent, data)
 	var base := tuning.get_float("fit.base")
 	var rank := float(terms["rank_gap"])
 	var misfiled := float(terms["misfiled"])

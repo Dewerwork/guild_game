@@ -166,7 +166,20 @@
   ],
   "resolution": {
     "layers": true,
-    "pooling": true
+    "pooling": true,
+    "hazards": true
+  },
+  "gear": {"covers_visible_tags": false},
+  "hazard": {
+    "covered_discover": 20,
+    "covered_discover_per_point": 10,
+    "perception_discover": [10, 40, 75],
+    "lore_per_point": 5,
+    "specialist_per_point": 15,
+    "discover_max": 95,
+    "undiscovered_covered": [-5, -3, -1],
+    "undiscovered_uncovered": -10,
+    "pushed_on": -5
   },
   "pool": {
     "min": -3,
@@ -309,7 +322,11 @@
     "undisciplined_at": 40,
     "long_job_days": 3,
     "empathy_norm": 50,
-    "honest_at": 50
+    "honest_at": 50,
+    "discipline_weight": 0.25,
+    "heroic_bonus": 20,
+    "heroic_courage": 75,
+    "heroic_empathy": 75
   },
   "work_requests": {
     "chance_percent": 15,
