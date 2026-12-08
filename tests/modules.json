@@ -66,7 +66,8 @@
         "test_resolver.gd", "test_balance_tool.gd", "test_layers.gd", "test_gear.gd", "test_roads.gd",
         "test_job_done_word.gd", "test_resolution_hidden.gd", "test_pooling.gd", "test_field_skill_effects.gd",
         "test_layer_attributes.gd", "test_discovery.gd", "test_push_on.gd", "test_return_trouble.gd",
-        "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd"]
+        "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd",
+        "test_misfiled_growth.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",

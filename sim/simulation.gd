@@ -8375,7 +8375,7 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			else:
 				var factor := tuning.get_float("training.attribute_factor_instructed" if not str(teacher["id"]).is_empty() \
 					else "training.attribute_factor")
-				var chance := roundi(float(_growth_of(adventurer, id)) * factor * slow)
+				var chance := roundi(Growth.attribute_chance(adventurer, id, tuning) * factor * slow)
 				out["chance"] = chance
 				if picker.randi_range(1, 100) <= chance:
 					adventurer.attributes[id] = score + 1
@@ -8416,13 +8416,6 @@ func _train_one(adventurer: Adventurer, week: int) -> Dictionary:
 			out["result"] = "accident_death" if bool(accident["died"]) else "accident"
 			out["condition"] = str(accident.get("condition", ""))
 	return out
-
-
-## The growth percent on their sheet for an attribute, or 0.
-func _growth_of(adventurer: Adventurer, attribute_name: String) -> int:
-	var scores: Variant = adventurer.sheet.get("attributes", {})
-	var entry: Variant = (scores as Dictionary).get(attribute_name, {}) if scores is Dictionary else {}
-	return int((entry as Dictionary).get("growth", 0)) if entry is Dictionary else 0
 
 
 ## What someone trains, left to themselves (TRN-2): usually their best
@@ -8510,7 +8503,8 @@ func _time_together() -> Dictionary:
 
 ## Jory's yard log line for someone's week (TRN-4), in his words, from what
 ## really happened (CON-1); kept on their file and on the board, and written
-## as trained_week.
+## as trained_week. Someone misfiled, whose growth is held back, has
+## "stopped coming on" (Q8, MIS-3), unless the week was spent retraining.
 func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> void:
 	var magic := str(week_out.get("room", "yard")) == "magic"
 	var words := data.report_lines("yard_log", _post_id("warden") if magic else _post_id("yard_master"))
@@ -8527,6 +8521,9 @@ func _log_training(adventurer: Adventurer, week_out: Dictionary, week: int) -> v
 	var line := str(words.get(key, "")).format(fill)
 	if str(week_out["instructor"]).is_empty() and not key in ["strained", "accident", "accident_death"]:
 		line += str(words.get("alone", ""))
+	if Growth.held_back(adventurer, tuning) and not key in ["strained", "accident", "accident_death", "class_progress"]:
+		# Misfiled, they have stopped coming on (quest resolution Q8, MIS-3).
+		line += str(words.get("stalled", ""))
 	var partner := find_adventurer(str(week_out.get("partner", "")))
 	if partner != null:
 		line += str(words.get("sparring", "")).format({"partner": HallTalk.short_name(partner.name)})

@@ -169,7 +169,8 @@
     "pooling": false,
     "hazards": false,
     "return": false,
-    "medicine": false
+    "medicine": false,
+    "misfiled": false
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {

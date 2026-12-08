@@ -33,7 +33,7 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | Key | Game | Brief fixture | Stage |
 | --- | --- | --- | --- |
 | `resolution.layers` | true | false | Q2 |
-| `resolution.pooling`, `resolution.hazards`, `resolution.return`, `resolution.medicine` | true | false | Q3 to Q6 |
+| `resolution.pooling`, `resolution.hazards`, `resolution.return`, `resolution.medicine`, `resolution.misfiled` | true | false | Q3 to Q6, Q8 |
 | `road.base`, `road.per_day`, `road.per_rank_short` | 95, 5, 10 (Q1 sets); Q2 chose 105, 5, 10 | same | Q2 |
 | `roads.default_by_distance` | three road ids | same | Q2 |
 | `tiers_travel` | 7.4; Q2 chose Swift from a margin of 30, adding 10 at the work | same | Q2 |
@@ -66,7 +66,7 @@ Every new key, its starting value, and the value the brief fixture holds so exis
 | `armour.max_soak_per_member` | 2 | same | Q2 |
 | `medicine.save_life_percent` | 25 | same | Q6 |
 | `herbs.survival_needed`, `herbs.spoil_days` | 2, 7 | same | Q6 |
-| `fit.per_misfiled_member` | 0 | −5 | Q8 |
+| `fit.per_misfiled_member` | −5, counted only with `resolution.misfiled` off: Q8 turns the penalty off with the switch rather than setting 0 here, so `today` and a game with the switch off play as before (QR61) | 0 | Q8 |
 | `fit.max_armoury_bonus` | 15, not applied with layers on (5.8) | 15, applied | Q2 |
 | `gear.covers_visible_tags` | false | false | Q4 |
 
@@ -88,6 +88,8 @@ Q6's values are the brief's (`docs/balance/q6-medicine.md`): with medicine on ev
 
 Q7 adds no rule that moves a dispatch, so it has no balance report: the road the resolver reads is the one it read before unless something has raised it, and nothing raises a road yet. The client's road question costs a question's patience, and the draws for what a client or tradesperson has heard come from generators of their own.
 
+Q8's values are the brief's (`docs/balance/q8-misfiled.md`, against medicine and today). The tool plays single dispatches, so it sees only the fit penalty going, not the halved growth between them. Three of the cast are misfiled as they come (Bram, Hal and Isaura), and every party that takes one of them gains back 5. A fair party completes 81.5% against medicine's 81.0% and today's 77.2%, with deaths unchanged at 1.0 per 100; a strong party 91.5% against 90.3%; a weak party 72.4% against 71.4%. Every target in 6.4 still holds, a fair party's completion 4.3 points over today's against the 5 allowed. The medicine rows match Q6's report exactly, so nothing else moved. The fit penalty is turned off with `resolution.misfiled` rather than by setting `fit.per_misfiled_member` to 0 as the brief says, so `today` keeps it (QR61).
+
 ## 16. Content to write
 
 Drafts by the session, marked `"draft": true`, for David to approve:
@@ -104,6 +106,7 @@ Drafts by the session, marked `"draft": true`, for David to approve:
 | Eight healing items, where they are sold | Q6 | Drafted in `data/items.json` and `data/traders.json`: names, descriptions and the debrief's `used_line` for each. There is no general store or temple trader, so the apothecary sells the dressings, splints, tea and antidote, and the enchanter the temple blessing; all only with `resolution.medicine`. The armoury starts with two dressings, splints and a tea |
 | Two monster remedies | Q6b | Drafted in `data/remedies/`, marked `"draft": true`: troll-blood salve (made by the apothecary from troll blood, a new beasts loot item; grows back lost fingers and leaves a mark, `troll_mark`, a new lasting condition) and wyvern-gall tonic (made by the hedge mage from wyvern gall, a new flying loot item; heals a badly hurt member, with a 25% chance of `shaken`) |
 | Road notes words | Q7 | Drafted in `data/road_notes.json`, marked `"draft": true`: what a party says of a road by the road out's tier and the road home's ("quiet", "hard going", "bad enough to turn a party back"), by the tag of what followed it home ("wolves in daylight", "snares laid across it") and for bandits after what it carried; what a client or tradesperson has heard, by the tag of one thing met on the road ("talk of wolves") or "worse than it was"; and the client's and tradesperson's line around them. Q9 replaces the debrief's with the party's own words |
+| Yard log signs of misfiled growth | Q8 | Drafted in `data/reports/yard_log.json`, each log's `stalled`: Jory's " Stopped coming on, though. Fights like they're wearing someone else's boots." and Mirabel's " They have stopped coming on. The work sits on them wrong.", added to a misfiled trainee's line |
 | Debrief layer lines and two new questions | Q9 | The biggest writing job here: about 15 banks of 4 to 6 lines |
 
 Q4's proposals. Nobody in the cast reaches Courage and Empathy 75 together, so without `heroic` on a sheet nobody in the cast is heroic; generated adventurers can be.

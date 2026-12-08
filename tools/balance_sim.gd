@@ -12,7 +12,7 @@ extends RefCounted
 ## The rule switches the stages add, in order (resolution.layers and the roll
 ## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
 const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
-	"resolution.return", "resolution.medicine"]
+	"resolution.return", "resolution.medicine", "resolution.misfiled"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule this brief adds turned off. Each stage adds its own name here.
 const RULE_SETS := {
@@ -23,6 +23,8 @@ const RULE_SETS := {
 	"return": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return"],
 	"medicine": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
 		"resolution.medicine"],
+	"misfiled": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
+		"resolution.medicine", "resolution.misfiled"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]

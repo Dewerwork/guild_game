@@ -14,6 +14,7 @@
     "capped": "{name}'s {focus} is as good as it gets. Nothing left for me to teach there.",
     "strained": "{name} came in worn out and pulled something: {condition}. Sent to Sister Thole.",
     "alone": " Worked alone, mind.",
+    "stalled": " Stopped coming on, though. Fights like they're wearing someone else's boots.",
     "sparring": " Spars with {partner}."
   },
   "mirabel_lune": {
@@ -31,6 +32,7 @@
     "accident": "The circle broke under {name}: {condition}. Sent to Sister Thole.",
     "accident_death": "The circle broke under {name}, and the wards did not hold. They died at the chalk.",
     "alone": " Without me, by their own choice.",
+    "stalled": " They have stopped coming on. The work sits on them wrong.",
     "sparring": ""
   }
 }

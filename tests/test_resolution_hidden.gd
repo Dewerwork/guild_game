@@ -10,7 +10,8 @@ const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
 const RandomPlayer := preload("res://tools/random_player.gd")
 const LAYERS := {"resolution.layers": true, "roll.max_drops_tier": true, "resolution.pooling": true,
-	"resolution.hazards": true, "resolution.return": true, "resolution.medicine": true, "sheet.field_min": -3,
+	"resolution.hazards": true, "resolution.return": true, "resolution.medicine": true, "resolution.misfiled": true,
+	"sheet.field_min": -3,
 	"tiers.4.death_chance_percent": 0,
 	"harm.stacked_death_percent": 0}
 ## Keys no view may hold, at any depth.

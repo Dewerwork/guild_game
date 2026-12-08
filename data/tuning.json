@@ -169,7 +169,8 @@
     "pooling": true,
     "hazards": true,
     "return": true,
-    "medicine": true
+    "medicine": true,
+    "misfiled": true
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {
