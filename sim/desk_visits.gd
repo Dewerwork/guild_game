@@ -581,7 +581,10 @@ static func open_trader_visit(sim: Simulation, trader: Market.Trader, draw: Rand
 	var key := Simulation.trade_key(trader.id)
 	var terms_talk := Conversation.new(sim.data.dialogs["trade_talk"], key, "%d|trade_talk:%s:%d" % [sim.rng_seed, trader.id, sim.calendar.day])
 	sim.conversations[key] = terms_talk
-	terms_talk.start(sim._trade_context(trader, terms_talk))
+	var talk := sim._trade_context(trader, terms_talk)
+	# What they heard of a road on the way, which the desk notes (Q7).
+	talk.road_talk = RoadNotes.from_trader(sim, trader)
+	terms_talk.start(talk)
 	sim._log("%s, the %s, came in to trade." % [trader.name, trader.trade])
 	# MED-8: with medicine on, what they can make from a part the guild holds.
 	Remedies.offer(sim, trader)

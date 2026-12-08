@@ -4,7 +4,7 @@
   "player": "clerk",
   "nodes": {
     "greeting": {
-      "say": [{"speaker": "trader", "text": "{greeting}"}],
+      "say": [{"speaker": "trader", "text": "{greeting}"}, {"speaker": "trader", "text": "{road_talk}"}],
       "next": "hub"
     },
     "hub": {

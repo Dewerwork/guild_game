@@ -55,10 +55,13 @@ static func carried_items(sim: Simulation, kit_pairing: Dictionary) -> Dictionar
 	return out
 
 
-## What the layers read that only the desk knows: who carries what, and any
-## rolls a test has fixed (Simulation.forced_layer_rolls).
+## What the layers read that only the desk knows: who carries what, the road
+## as it is today, with whatever has raised its danger (RoadNotes, RD-4), and
+## any rolls a test has fixed (Simulation.forced_layer_rolls).
 static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 	ctx["carried"] = party.carried
+	if Resolver.layers_on(sim.tuning):
+		ctx["road"] = Roads.for_quest(ctx["quest"], sim.data, RoadNotes.state(sim))
 	if not sim.forced_layer_rolls.is_empty():
 		ctx["layer_rolls"] = sim.forced_layer_rolls.pop_front()
 

@@ -11,12 +11,14 @@ extends RefCounted
 ## home, seen or not, pushed past or turned back from, like any other (RET-4).
 ##
 ## The encounter, as the road home keeps it ("encounter", 5.2): {} when
-## nothing followed, or {"tag", "from": FROM_QUEST, FROM_ROAD or FROM_LOOT,
+## nothing followed, or {"tag", "from": FROM_QUEST, FROM_ROAD, FROM_LOOT or
+## FROM_THREAT,
 ## "line" (what the party says of it at the debrief)}.
 
 const FROM_QUEST := "quest"
 const FROM_ROAD := "road"
 const FROM_LOOT := "loot"
+const FROM_THREAT := "threat"
 ## What return_trouble.json may hold.
 const FIELDS: Array[String] = ["about", "draft", "quest_tags", "road", "carrying", "threats"]
 
@@ -91,7 +93,9 @@ static func notable_loot(ctx: Dictionary, state: Dictionary, main_tier: Dictiona
 ## RET-3 and RD-6: everything that could follow the party home, each
 ## {"tag", "weight", "line", "from"}: what each of the quest's own tags (its
 ## visible tags and hidden hazards) can bring, the road's own encounters when
-## its danger is above the quest's true rank, and bandits when carrying.
+## its danger is above the quest's true rank, bandits when carrying, and
+## RET-5's hook: the threats table's entries for each threat raising the
+## road (its "source" among the road's "threats", Roads.raised_by).
 static func candidates(quest: Quest, road: Dictionary, carrying: bool, data: GameData) -> Array[Dictionary]:
 	var table: Dictionary = data.return_trouble
 	var out: Array[Dictionary] = []
@@ -110,6 +114,11 @@ static func candidates(quest: Quest, road: Dictionary, carrying: bool, data: Gam
 	if carrying:
 		for entry: Dictionary in table.get("carrying", []):
 			out.append(_option(entry, str(entry["line"]), FROM_LOOT))
+	var threats: Array = road.get("threats", [])
+	if not threats.is_empty():
+		for entry: Dictionary in table.get("threats", []):
+			if threats.has(str(entry.get("source", ""))):
+				out.append(_option(entry, str(entry["line"]), FROM_THREAT))
 	return out
 
 
@@ -206,4 +215,6 @@ static func _entry_problems(label: String, entries: Variant, data: GameData, may
 			problems.append("return_trouble.json's %s %s needs a weight above 0." % [label, one.get("tag", "")])
 		if str(one.get("line", "")).strip_edges().is_empty():
 			problems.append("return_trouble.json's %s %s has no line." % [label, one.get("tag", "")])
+		if label == "threats" and str(one.get("source", "")).strip_edges().is_empty():
+			problems.append("return_trouble.json's threats %s names no source (the threat raising the road)." % one.get("tag", ""))
 	return problems

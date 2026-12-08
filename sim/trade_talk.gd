@@ -11,13 +11,16 @@ extends RefCounted
 ## and the cases they are soft or hard on. Signing the bill is still the
 ## stamped action; agreeing terms only fixes what the bill will say.
 ##
+## After their greeting they say what they heard of a road on the way
+## (RoadNotes.from_trader), which the desk notes.
+##
 ## It holds no state between calls. The bill and the haggle live on the Trader.
 
 const SPEC := {
 	"public": ["bill_set", "price_named", "haggle_phase", "bargain_open", "haggled_today"],
 	"private": ["strength", "strike", "walked_off"],
 	"effects": ["open_price", "argue", "accept_price", "decline_price"],
-	"lookups": ["greeting", "rival", "price_words", "name"],
+	"lookups": ["greeting", "rival", "price_words", "name", "road_talk"],
 	"public_lookups": ["rival", "price_words"],
 	"speakers": ["clerk", "trader", "narrator"],
 	"end_reasons": ["left"],
@@ -35,6 +38,9 @@ var list_spend: int = 0
 var list_earn: int = 0
 ## Seed for the haggle's bar.
 var bargain_seed: String = ""
+## What they say of a road they came by, after their greeting (RoadNotes,
+## Q7): set when the visit opens, "" with the layers off.
+var road_talk: String = ""
 
 
 ## setting may hold "list_spend", "list_earn" and "bargain_seed".
@@ -182,6 +188,10 @@ func eff_decline_price(_arg: Variant) -> void:
 
 func lookup_greeting() -> String:
 	return trader.greeting
+
+
+func lookup_road_talk() -> String:
+	return road_talk
 
 
 func lookup_name() -> String:

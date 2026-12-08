@@ -1,5 +1,5 @@
 {
-  "about": "What can follow a party home (quest resolution Q5, RET-3). quest_tags: for each tag the quest had, what can follow, as a hidden hazard of the road home with its own tag, a weight in the draw and the line the party tells at the debrief. road: the line for each tag a road's own encounters can bring, when the road outranks the quest (RD-6). carrying: what a party carrying a retrieved thing or notable loot can meet. threats: entries an overarching threat adds as it advances (RET-5); none yet. Every line is a draft.",
+  "about": "What can follow a party home (quest resolution Q5, RET-3). quest_tags: for each tag the quest had, what can follow, as a hidden hazard of the road home with its own tag, a weight in the draw and the line the party tells at the debrief. road: the line for each tag a road's own encounters can bring, when the road outranks the quest (RD-6). carrying: what a party carrying a retrieved thing or notable loot can meet. threats: entries an overarching threat adds as it advances (RET-5), each with the source whose raise of a road (its raised_by, Q7) brings it onto that road's way home; none yet. Every line is a draft.",
   "draft": true,
   "quest_tags": {
     "beasts": [

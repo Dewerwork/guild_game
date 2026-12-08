@@ -67,6 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
+	"road_notes": "clerk", "road_raises": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
@@ -228,6 +229,12 @@ var beliefs := Beliefs.new()
 ## Times the clerk was caught out in a rumour this month (Gossip.check_caught),
 ## for the review.
 var marks_against: int = 0
+## What the desk last heard of each road: road id -> {"words", "heard_day",
+## "source", "from"} (RoadNotes, Q7).
+var road_notes: Dictionary = {}
+## What has raised each road's danger in the campaign: road id -> [{"source",
+## "by", "from_day"}] (RoadNotes.raise, RD-4). The clerk never sees it.
+var road_raises: Dictionary = {}
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -1057,6 +1064,7 @@ func debrief(party_id: int) -> Dictionary:
 		"hazards_reported": reported,
 	})
 	_remember_debrief(party, quest, outcome["result"] == "completed")
+	RoadNotes.after_debrief(self, party, quest)
 	var voices := _party_voices(party, completed)
 	voices.append_array(_grow(party, quest, completed))
 
@@ -1518,6 +1526,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_learn_from_lines(key, before)
 	var extra := {}
 	if ctx is Interview:
+		RoadNotes.from_client(self, ctx as Interview)
 		DeskVisits.settle_interview(self, (ctx as Interview).quest)
 	elif ctx is SignUp:
 		DeskVisits.settle_sign_up(self, (ctx as SignUp).applicant)
@@ -2097,7 +2106,7 @@ func _build_view() -> Dictionary:
 	for trader: Market.Trader in traders:
 		if trader.visiting:
 			trader_rows.append(trader_view(trader))
-	return {
+	var out := {
 		"day": calendar.day,
 		"month": calendar.month(),
 		"months_in_campaign": calendar.months_in_campaign,
@@ -2150,6 +2159,10 @@ func _build_view() -> Dictionary:
 			func(def: Dictionary) -> String: return str(def["rank"])),
 		"open_runs": _open_run_views(),
 	}
+	if Resolver.layers_on(tuning):
+		# The tracking book's Roads page: what the desk has heard of each road (Q7).
+		out["roads"] = RoadNotes.view(self)
+	return out
 
 
 ## Exams in the guild still open today, for the screen to go back to.
@@ -2780,6 +2793,9 @@ func quest_view(quest: Quest) -> Dictionary:
 		# The trip the slip describes: there, the work, and back.
 		"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
 	}
+	if Resolver.layers_on(tuning):
+		# The desk's last word on the road, under its name (Q7).
+		out["road_note"] = RoadNotes.quest_note(quest, self)
 	# What a debrief has told the clerk, piece by piece as they asked.
 	_add_told(out, quest)
 	return out
@@ -4842,7 +4858,7 @@ func _context_for(key: String) -> Object:
 		var quest: Quest = quests.get(key.trim_prefix("intake:"))
 		if quest == null:
 			return null
-		return Interview.new(data, quest, conversation)
+		return Interview.new(data, quest, conversation, RoadNotes.client_talk(self, quest))
 	if key.begins_with("sign_up:"):
 		var applicant := find_adventurer(key.trim_prefix("sign_up:"))
 		if applicant == null:

@@ -69,11 +69,12 @@ paperwork on the desk below.
 | 50. Quest resolution stage Q4: hidden hazards and pushing on (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the `pushed_on` event's lines in draft, and `heroic` for the cast and `at_risk` for the quests proposed for David, not set. With `resolution.hazards` (and pooling), at the start of each layer the party may see each hidden hazard waiting in it coming: covering its tag helps, and Perception, Lore, Animal handling and Locks and devices notice what their records in `data/field_skills.json` say they do, a pool below 0 taking points off. Each hazard then costs the layer a term by whether it was seen and whether the party covers it, by skill or, when nobody has the skill, by an item someone carries that helps it. One seen and not covered, the party's temperament decides: it pushes on at a smaller cost, or turns back, and the layer ends safely: Turned back on the road out, a safe Retreat at the work with the quest back on the board, the long way round on the road home. On a job with lives at stake (`at_risk`), a heroic member goes on whatever the rest decide, the others follow or hold back each by their own lean, and those who held back come home safe; a heroic member also always presses on from a Retreat there. Who went on and who held back is a new event, `pushed_on`, remembered and told, and the debrief has a line for it. The old relief for hidden hazards retires. The balance tool's `hazards` rule set, with Discipline taking a tenth off the lean and 3 given back to every layer's fit, meets every target in the brief's 6.4, and its three hazard checks show Nessa (Perception 2, Lore 3) bringing a party home hurt far less often from an Undead hazard, a cautious party that sees one it cannot cover turning back safe most of the time, and the same party lent a silvered blade going on and finishing (`docs/balance/q4-hazards.md`). With it off, every trace is as it was |
 | 51. Quest resolution stage Q5: trouble on the way home (`docs/design/quest-resolution-build-brief.md`) | **Done**, with what can follow a party home and the lines it tells of it in draft (`data/return_trouble.json`). With `resolution.return` (and hidden hazards), something may follow a party home from the work. The chance comes from the length of the road, how far the road's danger is above the job's true rank, how the work went (a party that triumphed slips away, one that retreated is chased), whether the party carries what it went to fetch or loot worth 60 copper or more, and the pooled Stealth of those with a say. What follows is drawn from the job's own tags (beasts after the blood, the losing side of a negotiation sending men or someone to argue), the road's own encounters when the road outranks the job, and bandits when the party carries something worth taking. It becomes one more hidden hazard of the road home: seen coming or not, covered or not, pushed past or turned back from, like any other. The lead tells of it at the debrief. The balance tool's `return` rule set still meets every target in the brief's 6.4; with carrying worth 20 and each pooled point of Stealth 5 (the brief had 10 and 10), a party coming home with loot from a C job meets trouble more often than one coming home from an F job, and its Stealth check shows a stealthy party followed home far less (`docs/balance/q5-return.md`). With it off, every trace is as it was |
 | 52. Quest resolution stage Q6: medicine and the kit (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the healing items' words, where they are sold and the two monster remedies in draft. With `resolution.medicine` (and pooling), a party treats its own at the end of each layer, after harm and talents. First field treatment by its pooled Medicine: at 1 it dresses one hurt member (they heal in half the time at home), at 2 it eases one badly hurt member to hurt or heals one hurt member, and at 3 it does that for two, and once a quest a member who would die has a 25% chance to come home badly hurt instead. Then it uses one healing item (`kit.uses_per_layer`), chosen by its best at Medicine, or the most hurt if nobody has any, on the worst hurt first. The armoury lends healing items as it lends gear, one thing to a member: field dressings, splints and salve, the healing draught, a temple blessing (which saves the first life by itself), restorative tea and an antidote, each stronger with Medicine 1 or more in the party; what was used is gone from the armoury at arrival, and the rest comes back. A party pooling Survival 2 finds herbs on a wilderness road, to use or bring home, where they spoil after a week. The antidote works at arrival on a sickness the trip brought home. Healing no longer soaks: the surgeon's kit adds 1 to the party's Medicine instead, and field treatment replaces the medic's day off at home. Monster remedies (`data/remedies/`): once the guild holds a troll's blood or a wyvern's gall, the apothecary or the hedge mage offers to make a troll-blood salve (it grows back lost fingers, and leaves a mark) or a wyvern-gall tonic (it heals a badly hurt member, and may leave them shaken); a party reaches for one only when nothing ordinary would help. The debrief says what was used, on whom and where ("We used the last draught on Tamsin at the job"), and the dispatch record keeps it. The balance tool's `medicine` rule set still meets every target in the brief's 6.4 with the brief's values, and a fair party with a Medicine 2 member and two draughts brings home 0.01 members badly hurt from a bad job against 0.18 without (`docs/balance/q6-medicine.md`). With it off, every trace is as it was |
+| 53. Quest resolution stage Q7: what the desk knows of the roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/road_notes.json`). With `resolution.layers`, the desk keeps a note on each road it has heard of: the last words said of it, the day, and who said them. A debrief writes it from how the last stretch of road the party walked went (by its tier, or by what followed them home: "wolves in daylight"); a client asked "How was the road, coming in?" says what they heard of it on the way, at the cost of a question's patience; and a visiting tradesperson tells of a road they came by after their greeting. The tracking book gains a Roads page, each road heard of with its words in the clerk's hand and the day, and the dispatch form shows the road's last note under its name ("The Fenn road: wolves in daylight, heard day 12"). A road nobody has spoken of shows nothing, and no view holds a road's danger. Threats can raise a road's danger (`Simulation.road_raises`, `RoadNotes.raise`, and a road's own `raised_by`), from a day on; a raised road is met as it is, its last note stays until someone tells otherwise, a client or tradesperson who came by it says it is worse than it was, and a threat's own entries in `data/return_trouble.json` can follow a party home on the roads it raises. No threat raises one yet. With it off, every trace is as it was |
 
-2050 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+2067 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built. Quest resolution
 (`docs/design/quest-resolution-build-brief.md`) is being built stage by
-stage: Q1 to Q6 are done, and Q7 (road notes) is next.
+stage: Q1 to Q7 are done, and Q8 (misfiled growth) is next.
 
 ## What you need
 
@@ -1454,9 +1455,10 @@ The other data files hold content:
 | --- | --- |
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
 | `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`, `encounters`) or is `true` (`herbs`, `medicine`, for a later stage). Checked by `FieldSkills.validate` |
-| `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet). Checked by `ReturnTrouble.validate` |
+| `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet), each with the `source` whose raise of a road (Q7) brings it onto that road's way home. Checked by `ReturnTrouble.validate` |
+| `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`). Checked by `RoadNotes.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause`, `season` and `threat`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
-| `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what can make it worse, for later) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
+| `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what makes it worse: `{"source", "by": ranks, "from_day"}` entries, which the campaign's own raises join; none yet) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/remedies/` | Monster remedies (stage Q6b), in draft, one file each named by its id: its `name` and `picture`, its shelf (`category`), the monster `part` it is made from (a loot item), the tradesperson who makes it (`maker`) and its `cost`, what it does without Medicine and with it (`effect`, `with_medicine`: `regrow` grows back one of the losses in `restores`), its `side_effect` (`{"condition" or "mark", "percent"}`, a mark being a lasting condition), `description` and `used_line`. Each is an item as well, a healing item worth its cost. A tradesperson offers to make one, beside their goods, when they visit with `resolution.medicine` and the guild holds the part. Checked by `Remedies.validate` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
@@ -1757,6 +1759,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    waits for arrival; the debrief's lines for what was used
   remedies.gd      Monster remedies: each an item, offered by its maker once the guild
                    holds its part
+  road_notes.gd    What the desk knows of the roads: the note on each road from
+                   debriefs, clients and tradespeople, the Roads page, and what raises
+                   a road's danger
   money.gd         Client payments, guild fees, desk budget, purse
   debrief.gd       A debrief's paperwork, its words for the truth, and a search's report
   trip_events.gd   What happened on the road and the return, written to the Journal at a debrief
@@ -1923,7 +1928,8 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  hazards and pushing on (test_discovery.gd, test_push_on.gd),
                  trouble on the way home (test_return_trouble.gd),
                  medicine and the kit (test_medicine.gd), monster remedies
-                 (test_remedies.gd),
+                 (test_remedies.gd), what the desk knows of the roads
+                 (test_road_notes.gd),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -2377,6 +2383,10 @@ Where the brief was silent:
   with a puff of smoke when one goes out.
 - The tracking book's spine says how many parties are away, in red once one
   is overdue. The day book's spine shows the day and today's last line.
+- With the road layers on, the tracking book's last page is Roads: each road
+  the desk has heard of, its last words in the clerk's hand, and the day and
+  who said them. The dispatch form writes the road's last note under its
+  name, also in the clerk's hand.
 - A refusal is written on a message slip on the desk; a click puts it aside.
 
 **The counter and the shelf (layout phase L2)**
@@ -5488,6 +5498,42 @@ Stage Q6, medicine and the kit:
   done when (11.6): a fair party with a Medicine 2 member and two draughts
   brings home 0.01 members badly hurt from a bad job against 0.18 without,
   a weak one 0.01 against 0.42.
+
+Stage Q7, what the desk knows of the roads:
+
+- QR55. The notes are the Simulation's (`road_notes`, the clerk's record,
+  and `road_raises`, the world's), saved as any other variable; an old save
+  has neither and starts with none, so no save step was needed. Everything
+  is gated on `resolution.layers`: with it off no road is walked, the
+  client has no road to be asked about, a tradesperson says nothing of one,
+  and the view has no Roads page and the slip no note.
+- QR56. The last word replaces any before it, whoever said it: a client's
+  hearsay today stands over a party's account from last week. The page
+  lists only roads with a note, by name; a road nobody has spoken of is
+  not on it.
+- QR57. A debrief's words come from the last stretch of road the party
+  walked: the road home (what followed them, by its tag, or bandits after
+  what they carried, or else the road home's tier), or else the road out
+  that turned them back. A party that never came home says nothing. Q9
+  gives the party its own words.
+- QR58. A client speaks of a road only when asked ("How was the road,
+  coming in?", once, a question's patience). What they heard is drawn by
+  weight from the road's own encounters, from a generator of the client's
+  own (`"%d|road_talk:<quest>"`), so asking again gives the same answer; a
+  road a threat has made worse is "worse than it was". It is the desk's
+  note, not a line on the slip.
+- QR59. A tradesperson tells of one road each visit, drawn from every road
+  by a generator of their own for the day (`"%d|road_talk:<trader>:<day>"`),
+  as a second line after their greeting. Neither draw moves any other.
+- QR60. A raise counts from its `from_day` (the day it was pushed) and may
+  be less than 0, bringing a road back down; the danger is held between F
+  and the top rank. The party meets the road as it is on the day it is
+  sent (`Journeys.add_context`). Without the campaign's state (the balance
+  tool, a view), every entry in a road's own `raised_by` counts, there
+  being no day to hold one back. RET-5's hook: a threat entry in
+  `data/return_trouble.json` names its `source`, and joins what can follow
+  a party home on a road that source raises, whatever the road's danger
+  against the job's.
 
 ## Writing conversations
 
