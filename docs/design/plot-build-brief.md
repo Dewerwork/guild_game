@@ -133,7 +133,7 @@ data/plots/<id>/ripples/<id>.json    one ripple each
 data/plots/<id>/finale.json          the finale
 ```
 
-- `PlotContent.read(villain_dir, plot_dir) -> {"villains", "plots", "problems"}`. A missing folder is no content. `GameData.load_default` reads `data/villains/` and `data/plots/`; `from_parts` takes `extras["villains"]` and `extras["plots"]` in their loaded shape, so tests hand in the fixture (`Helpers.plot_data(overrides)`, 15.1).
+- `PlotContent.read(villain_dir, plot_dir) -> {"villains", "plots", "problems"}`. A missing folder is no content. `GameData.load_default` reads `data/villains/` and `data/plots/`; `from_parts` takes `extras["villains"]` and `extras["plots"]` in their loaded shape, so tests may hand in content; the plot tests set the fixture on `data.villains` and `data.plots` (`PlotHelpers.plot_data(overrides)`, 15.1).
 - A loaded plot is the `plot.json` record with four keys added: `"facts"` (from `facts.json`), `"beats"` and `"ripples"` (each a list in file-name order) and `"finale"`. Plots are kept in id order.
 - Every file is one JSON object. A file that does not parse, or is not an object, is a problem naming its path.
 - The loaded records are made read-only all the way down (PB2).
@@ -476,12 +476,12 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 | F5 | Every plot folder has its three files | `data/plots/barrow_rising/ has no finale.json; every plot folder holds plot.json, facts.json and finale.json.` |
 | F6 | `facts.json` and `finale.json` name their own plot | `data/plots/barrow_rising/facts.json says it belongs to the plot "cold_harvest"; it sits in barrow_rising's folder.` |
 | F7 | Nothing else in a plot folder | `data/plots/barrow_rising/notes.txt is not a plot file; a plot folder holds plot.json, facts.json, finale.json, beats/ and ripples/.` |
-| F8 | Every needed field is there, of its kind | `Plot barrow_rising, beat hollin_graves needs window_days, a whole number of days from 1.` |
+| F8 | Every needed field is there, of its kind | `Plot barrow_rising, beat hollin_graves needs window_days, a whole number from 0.` |
 | F9 | No unknown field | `Plot barrow_rising, beat hollin_graves has an unknown field, windows; the fields are format, id, kind, entry, appear, window_days, route, variant_group, priority, requires, excludes, facts, slips, visit, draft, writer.` |
-| F10 | Ids are lower case letters, digits and underscores | `Plot barrow_rising: the route id "Hollin Dead" must be lower case letters, digits and underscores.` |
+| F10 | Ids are lower case letters, digits and underscores | `Plot barrow_rising, track risen_dead, route Hollin Dead: id "Hollin Dead" must be lower case letters, digits and underscores.` |
 | F11 | One villain, and plots only with one | `data/villains/ holds 2 villains; there is one villain (DES-2).` / `There are plots in data/plots/ but no villain in data/villains/.` |
-| F12 | Ids unique where they meet: facts in their scope; tracks, routes, stages, beats, ripples, parts, waves and results within a plot; slips within a beat; agents and lessons within the villain; scene lines within a scene | `Plot barrow_rising: the fact id cold_marks is used twice (beat hollin_graves and facts.json).` |
-| F13 | Enumerations hold their words (`kind`, `entry`, `lands`, `mode`, `layer`, `speaker`, `harm`, `agent_status`, `after_mode`, `conf`, loot `kind`, `attach.to`, surface names, band names) | `Plot barrow_rising, beat hollin_graves: entry is "seen"; it is posted, observed or ripple.` |
+| F12 | Ids unique where they meet: facts in their scope; tracks, routes, stages, beats, ripples, parts, waves and results within a plot; slips within a beat; agents and lessons within the villain; scene lines within a scene | `Plot barrow_rising: the fact id cold_marks is used twice (facts.json and beat hollin_graves).` |
+| F13 | Enumerations hold their words (`kind`, `entry`, `lands`, `mode`, `layer`, `speaker`, `harm`, `agent_status`, `after_mode`, `conf`, loot `kind`, `attach.to`, surface names, band names) | `Plot barrow_rising, beat hollin_graves: entry is "seen"; it is posted, observed or ripple, or "" for none.` |
 | F14 | Ranks are letters the game knows; money and days are whole numbers from 0 | `Plot barrow_rising, beat hollin_graves, slip graves: claimed_rank "E+" is not a rank; the ranks are F, E, D, C, B, A and S.` |
 
 **References resolve** (LOD-2, first bullet)
@@ -491,10 +491,10 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 | R1 | Facts are in scope (6.5): disruption, hazards' `revealed_by`, interview, recon, observations, loot, visit choices, chase results, ripples, parts, tells, `if_caught`, the hunt | `Plot barrow_rising, beat hollin_graves, slip graves: disruption names the fact binding_stones, which is not a fact of this plot or its villain.` |
 | R2 | Every flag read is set somewhere in all the content (a band, a visit choice, a let-go, a chase, a chase result, a recon's exposed flags, a finale result, a villain lesson's `sets`) | `Plot barrow_rising: route hollin_dead is blocked by the flag hollin_graves_salted, which nothing sets; a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson.` |
 | R3 | Tracks named in bands, nudges, chase results and parts are the plot's | `Plot barrow_rising, beat hollin_graves, slip graves: the ignored band changes the track bodies, which is not a track of this plot.` |
-| R4 | Routes named by beats and ripples are the plot's; a part's `by_route` keys are routes of its own track | `Plot barrow_rising, finale part graveyard_host: by_route names old_bones, which is not a route of its track, risen_dead.` |
+| R4 | Routes named by beats and ripples are the plot's; a part's `by_route` keys are routes of its own track | `Plot barrow_rising, finale, part graveyard_host: by_route names old_bones, which is not a route of its track, risen_dead.` |
 | R5 | Agents: a plot's `agents` are the villain's; a visitor is the villain or one of the plot's agents; a chase result's `agent_status` is for an agent visitor | `Plot barrow_rising, beat quiet_stranger: the visitor edda_quill is not the villain or one of this plot's agents.` |
-| R6 | Waves: each part's wave is one of the finale's | `Plot barrow_rising, finale part bone_circle: the wave second_wave is not one of the finale's waves.` |
-| R7 | Places: slips' and facts' places are in `data/places/`; parts' places lie in the home town | `Plot barrow_rising, finale part graveyard_host: the place country_round is not in the town; finale parts strike places in town.` |
+| R6 | Waves: each part's wave is one of the finale's | `Plot barrow_rising, finale, part bone_circle: the wave third_wave is not one of the finale's waves.` |
+| R7 | Places: slips' and facts' places are in `data/places/`; parts' places lie in the home town and are not wild (the country round it lies in the town in `data/places/`, but is not a place in town) | `Plot barrow_rising, finale, part graveyard_host: the place country_round is not in the town; finale parts strike places in town.` |
 | R8 | Lessons: `answers_lessons` are the villain's; a lesson's `after_results` are finale results of some plot | `Plot cold_harvest: answers_lessons names guard_the_stones, which is not one of the villain's lessons.` |
 | R9 | Clients are townsfolk ids, or a `{name, about}` block | `Plot barrow_rising, beat hollin_graves, slip bells: the client osric_pye is not in data/townsfolk/; give a townsperson's id, or {"name", "about"} for someone passing through.` |
 | R10 | Plots: `start.after` and `hunt.plot` name plots; a modifier's `result` is a result of the plot it follows | `Plot cold_harvest: a start modifier names the result town_lost, which is not a result of barrow_rising's finale.` |
@@ -508,30 +508,30 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 | S2 | The fallback comes last and nothing blocks it (PB6) | `Plot barrow_rising, track risen_dead: the fallback route, dead_livestock, must come last and be blocked by nothing.` |
 | S3 | The fallback can fill: growth, or a beat on it, or a ripple on it, that adds to its track | `Plot barrow_rising, track binding_power: the fallback route, old_bones, has no way to fill; give it growth, or a beat or ripple on it that adds to binding_power.` |
 | S4 | Stages: at least one; the first from 0; `from_pct` rising, up to 100 | `Plot barrow_rising: stage the_rising starts at 40, no later than the stage before it; each stage starts later than the last.` |
-| S5 | Track thresholds from 1; growth, gap and deadline from 0; percents 0 to 100 | `Plot barrow_rising, track risen_dead: threshold is 0; a track needs a threshold of at least 1.` |
-| S6 | Every key fact has at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple, an agent's `if_caught`, each source counted once (PB36) | `Plot barrow_rising: the key fact cold_marks can be found only one way (beat hollin_graves, slip graves, an observation); a key fact needs at least two.` |
+| S5 | Track thresholds from 1; growth, gap and deadline from 0; percents 0 to 100 | `Plot barrow_rising, track risen_dead: threshold should be a whole number from 1.` |
+| S6 | Every key fact has at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple, an agent's `if_caught`, each source counted once (PB36) | `Plot barrow_rising: the key fact cold_marks can be found only one way (beat drowned_bell, slip drowned_bell, the interview); a key fact needs at least two.` |
 | S7 | Every slip has all eight bands with their text: `turned_back` needs `travel`; `ignored` needs `aftermath` or `main`; every other band needs `main` | `Plot barrow_rising, beat hollin_graves, slip graves: the hollow band has no main text; every band but turned_back and ignored needs one.` |
-| S8 | Every finale part has text for all four results; every finale result has its text | `Plot barrow_rising, finale part bone_circle has no text for the result costly.` |
-| S9 | The last finale result covers every place the finale can take (PB33) | `Plot barrow_rising: the last finale result, town_broken, allows 1 place lost, but the finale can take 2; the last result must cover them all.` |
+| S8 | Every finale part has text for all four results; every finale result has its text | `Plot barrow_rising, finale, part bone_circle has no text for the result costly.` |
+| S9 | The last finale result covers every place the finale can take (PB33) | `Plot barrow_rising, finale: the last result, town_broken, allows 1 place lost, but the finale can take 2; the last result must cover them all.` |
 | S10 | Visits: every `next` resolves; a run of lines without choices does not loop; there is an exit, a let-go and at least one chase result; chase results best first | `Plot barrow_rising, beat quiet_stranger: the visit's chase has no results; a chase needs at least one.` |
-| S11 | Ripples: a route, a fact, and all three clarities for each surface used; the surface suits `attach.to` | `Plot barrow_rising, ripple cold_well: the gossip surface has no plain text; each surface needs faint, clear and plain.` |
+| S11 | Ripples: a route, a fact, and all three clarities for each surface used; the surface suits `attach.to` | `Plot barrow_rising, ripple cold_well, the gossip surface: plain should be words or an object, not empty.` |
 | S12 | Beats: a quest beat with `posted` or `observed` entry has slips and a window; a `ripple` entry beat and a visit have no slips; a visit beat has a visit; `appear.days` is a range; at most one anchor | `Plot barrow_rising, beat whispers_at_the_mill: a beat with ripple entry has no slips; its facts are found through ripples and visits.` |
 | S13 | Variant groups: priorities differ within a group (PB7) | `Plot barrow_rising: beats hollin_graves and mill_lights share the variant group first_sign and the priority 1; give them different priorities.` |
 | S14 | Slips: `visible_tags`, if given, are true tags that aren't hazards; party range 1 to the most a party may be, min no more than max | `Plot barrow_rising, beat hollin_graves, slip graves: undead is both a visible tag and a hazard.` |
 | S15 | The chain: exactly one first plot (no `start.after`, not the hunt), with no `requires` (PB8); no plot follows itself, directly or round a loop; the hunt follows nothing | `Plots barrow_rising and cold_harvest both start the game (no start.after); only one may.` / `Plots barrow_rising and cold_harvest follow each other round a loop.` |
 | S16 | Start modifiers each have a condition | `Plot cold_harvest: a start modifier has no result, flags or awareness to wait for; put its days in gap_days.` |
-| S17 | Awareness reaction levels are whole numbers from 1 to 100, each once; awareness changes and `awareness_at_least` are within -100 to 100 and 0 to 100 | `Villain vesper_marlow: two awareness reactions are at level 30.` |
+| S17 | Awareness reaction levels are whole numbers from 1 to 100, each once; awareness changes and `awareness_at_least` are within -100 to 100 and 0 to 100 | `Villain vesper_marlow: two awareness reactions are at level 2.` |
 | S18 | A fact that lands on the map has a place | `Plot barrow_rising, beat hollin_graves: the fact cold_marks lands on the map but has no place.` |
 
 ## 8. P1: warnings (LOD-3) and drafts
 
 `PlotChecks.warnings(data)` is added to `GameData.warnings()`.
 
-- **Waiting, one line per plot,** naming what is written and what it waits for, so the list stays short: `Waiting: plot barrow_rising has 4 quest slips (plot quests at the desk, P3), 2 ripples (P5), 1 visit (P6) and its finale (P7).` Each later stage takes its part out of this line as it lands. The table of what waits for what is `PlotChecks.WAITS`, a constant edited by each stage.
+- **Waiting, one line per plot,** naming what is written and what it waits for, so the list stays short: `Waiting: plot barrow_rising has 5 quest slips (plot quests at the desk, P3), 1 ripple (P5), 1 visit (P6) and its finale (P7).` Each later stage takes its part out of this line as it lands. The table of what waits for what is `PlotChecks.WAITS`, a constant edited by each stage.
 - **Waiting, outside the plot build,** one line per kind per plot: recon checks wait for custom quests (REC-6); band `standing` and `effects`, stage `effects` and `hall_mood` wait for world effects (P10, WB-6); finale `helpers` wait for open question 7.
 - **A fallback with no growth:** `Plot barrow_rising, track binding_power: the fallback route has no growth, so once its beats have run the plot may never reach its finale.`
 - **A shared family name** (9.1).
-- **Drafts:** one line for the villain and one per plot with any draft file: `Draft: plot barrow_rising (7 of its 9 files).` With nothing in `data/plots/`, `test_data.gd`'s count of 18 draft lines is unchanged.
+- **Drafts:** one line for the villain and one per plot with any draft file: `Draft: plot barrow_rising (10 of its 10 files).` With nothing in `data/plots/`, `test_data.gd`'s count of 18 draft lines is unchanged.
 
 `ui/main.gd` calls only `validate()` at start, as today; the warnings are read by tests and by whoever runs the checks.
 
@@ -541,9 +541,9 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 
 `PlotChecks` compares the villain's and each agent's `id`, `name` and `short_name`, case ignored, with every person the game already has: the cast (`data/cast/`), the starting six (`data/adventurers.json`), the staff (`data/staff/`, Wenna Coll included), the townsfolk (`data/townsfolk/`) and the other desks' clerks (`data/desks.json`).
 
-- A full name, short name or id that matches is a problem: `Villain vesper_marlow: the agent absalom_grieve is named "Edda Quill", which is the name of an adventurer (data/cast/edda_quill.json); a villain or agent needs a name of their own.`
+- A full name, short name or id that matches is a problem: `Villain vesper_marlow: the agent absalom_grieve is named "Bram Oxley", which is the name of an adventurer (data/cast/bram_oxley.json); a villain or agent needs a name of their own.`
 - The villain and agents must differ from each other too.
-- A shared family name (the last word of the full name) is a warning, since families are real in the town: `Villain vesper_marlow: the agent's family name, Grieve, is also a townsperson's (data/townsfolk/...); fine if they are kin, confusing if not.`
+- A shared family name (the last word of the full name) is a warning, since families are real in the town; the town's and the desks' lists of family names count too: `Villain vesper_marlow: the agent absalom_grieve's family name, Oxley, is also that of an adventurer (data/cast/bram_oxley.json); fine if they are kin, confusing if not.`
 
 ### 9.2 NAM-3: the quest field `threat`
 
@@ -571,7 +571,7 @@ New pages in `docs/content/`, in the style of `road.md`: a blank record, a field
 | `finale.md` | The finale |
 | `writing-a-plot.md` | The how-to: the folder layout; what each stage of the build plays today (P2: the plot runs unseen; nothing reaches the desk until P3); how the runner reads tracks, routes, the deadline, stages and beat days (12.3), with the tutorial slide; the eight bands; flags as the only link between beats; how to watch a plot in F3; ids that are specific (`hollin_graves_salted`, not `salted`), since the guard test fails on an id that matches a word the code uses; running the checks |
 
-The content README's table gains a row each, all pointing at `data/villains/` and `data/plots/<id>/`. `test_content_templates` checks each blank against `PlotContent`'s `FIELDS` and `OTHER_FIELDS` for its record.
+The content README's table gains a row each, all pointing at `data/villains/` and `data/plots/<id>/`. `test_content_templates` checks each blank against its shape in `PlotContent.SHAPES`, and that each blank, given its ids, names and words, passes the shape checks.
 
 ## 11. P2: the World tables
 
@@ -751,9 +751,9 @@ Played with no one at the desk, whatever the seed: `hollin_graves` appears on a 
 
 **`cold_harvest`**, the plot after: `start.after` `barrow_rising`, `gap_days` 14, two modifiers (after `town_broken`, 7 days sooner and 20% worse; with `hollin_left_alone` set, 3 days later); one track with a fallback, one stage, one beat, a finale of one part. It shows the gap, the modifiers, the worse start, and the chain.
 
-**Mutated copies.** `tests/test_plot_checks.gd` breaks the loaded fixture one way per row of section 7 (`Helpers.plot_content_with(change)`), so the fixture itself stays valid. One file pair on disk, `tests/fixtures/plot_formats/`, holds a newer and a missing format for F2 and F3.
+**Mutated copies.** `tests/test_plot_checks.gd` breaks the loaded fixture one way per row of section 7 (`PlotHelpers.plot_content_with(change, data)`), so the fixture itself stays valid. One file pair on disk, `tests/fixtures/plot_formats/`, holds a newer and a missing format for F2 and F3.
 
-The fixture is loaded only by tests (`Helpers.plot_data`), never by the game, so it changes no golden master.
+The fixture is loaded only by tests (`PlotHelpers.plot_data`), never by the game, so it changes no golden master.
 
 ## 15. Tests
 
@@ -761,9 +761,11 @@ All new scripts go in a `plots` module in `tests/modules.json`: sources `sim/plo
 
 ### 15.1 Helpers
 
-- `Helpers.plot_data(overrides := {})`: today's content plus the fixture, brief tuning with `plots.enabled` on and the overrides.
-- `Helpers.plot_content_with(change: Callable)`: a fresh fixture, changed, for one check.
-- `Helpers.plot_sim(seed, overrides := {})`: a simulation on `plot_data`, with `calendar.months_in_campaign` at 6 (the brief fixture's 1 would end the campaign on day 28), and `Helpers.play_days(sim, n)` with nobody sent.
+In `tests/plot_helpers.gd` (`PlotHelpers`), since `tests/helpers.gd` is in the module map's `run_everything` and a change to it would run every test.
+
+- `PlotHelpers.plot_data(overrides := {})`: today's content plus the fixture, brief tuning with `plots.enabled` on and the overrides.
+- `PlotHelpers.plot_content_with(change: Callable, data: GameData = null)`: a fresh fixture, changed, for one check, set on `data` (a test may share one). `copy_to_disk(name)` copies the fixture under `user://` for the file checks (F1, F4 to F7).
+- `PlotHelpers.plot_sim(seed, overrides := {})`: a simulation on `plot_data`, with `calendar.months_in_campaign` at 6 (the brief fixture's 1 would end the campaign on day 28), and `PlotHelpers.play_days(sim, n)` with nobody sent.
 
 ### 15.2 P1 (TST-1, TST-6)
 
@@ -777,7 +779,7 @@ All new scripts go in a `plots` module in `tests/modules.json`: sources `sim/plo
 
 ### 15.3 The runner (TST-7, the rules P2 runs)
 
-`test_plot_runner.gd`, on `Helpers.plot_sim`:
+`test_plot_runner.gd`, on `PlotHelpers.plot_sim`:
 
 - **Start:** the first plot starts on day 1; its tracks are at 0 and their routes chosen; a game with plot content added after day 1 starts it the next morning.
 - **Routes and the fallback:** the first unblocked route is active; setting a block moves to the next; with every other route blocked the fallback is active; each change writes `route_changed` with its why.

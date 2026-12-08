@@ -72,6 +72,7 @@ paperwork on the desk below.
 | 53. Quest resolution stage Q7: what the desk knows of the roads (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/road_notes.json`). With `resolution.layers`, the desk keeps a note on each road it has heard of: the last words said of it, the day, and who said them. A debrief writes it from how the last stretch of road the party walked went (by its tier, or by what followed them home: "wolves in daylight"); a client asked "How was the road, coming in?" says what they heard of it on the way, at the cost of a question's patience; and a visiting tradesperson tells of a road they came by after their greeting. The tracking book gains a Roads page, each road heard of with its words in the clerk's hand and the day, and the dispatch form shows the road's last note under its name ("The Fenn road: wolves in daylight, heard day 12"). A road nobody has spoken of shows nothing, and no view holds a road's danger. Threats can raise a road's danger (`Simulation.road_raises`, `RoadNotes.raise`, and a road's own `raised_by`), from a day on; a raised road is met as it is, its last note stays until someone tells otherwise, a client or tradesperson who came by it says it is worse than it was, and a threat's own entries in `data/return_trouble.json` can follow a party home on the roads it raises. No threat raises one yet. With it off, every trace is as it was |
 | 54. Quest resolution stage Q8: misfiled growth (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the yard log's words in draft. With `resolution.misfiled`, someone filed in a class that does not suit them no longer costs a party fit; they grow at half instead. They rise only half the ranks from where they started to their potential, rounded down (Bram, an E with potential C, stops at D while he is filed a Barbarian); their growth speed is a step slower (fast to steady, steady to slow, slow to half of slow); and their attributes grow at half their chance, at a rank-up and in the yard. Experience earned past where they stop waits for them. Refiling them in the class that suits them, or retraining them into the class on file, gives all of it back at once. Jory's and Mirabel's yard logs say they have stopped coming on, beside the test readings and the Font, which already told. The F3 overlay shows where each person stops. The balance tool's `misfiled` rule set adds it to Q6's and still meets every target in the brief's 6.4: with three of the cast misfiled and no longer costing fit, a fair party completes 81.5% against medicine's 81.0% (`docs/balance/q8-misfiled.md`). With it off, every trace is as it was |
 | 55. Quest resolution stage Q9: three-part debriefs (`docs/design/quest-resolution-build-brief.md`) | **Done**, with the words in draft (`data/reports/debrief_layers.json`). With `resolution.layers`, a debrief tells the trip in parts after the gist, one for each layer the party reached, each under its heading: "The way there", "The work" and "The way home". The lead tells each in words: the road by how it went; each hazard met, as noticing (and by whom) or as a surprise with its line; what the party chose before one it could not deal with, and whoever went on or held back says so in their own voice; the skill that made the difference, only when without it the layer would have gone otherwise, by whoever did most (and whose Athletics slowed the party); herbs found; who patched up whom; the kit that earned its keep, armour that took a blow and, at the end, what was never needed; and what followed them home, with how the fight went. The lead speaks of themselves as "I". A lead who would lie about the job leaves its hidden hazards out; one who tells them has told the clerk. The hub asks two new questions, once each: "How was the road?", which the lead answers stretch by stretch (or, lying about a job that failed, blames the road), and "Did anyone see it coming?", which whoever saw it answers, coloured by their honesty when it was the job's. No part names a fit, a roll, a rank or a road tier. That completes quest resolution: the balance tool's `all` rule set, every switch on, meets every target in the brief's 6.4 (`docs/balance/q9-all.md`). With the layers off, every trace is as it was |
+| 56. Plot stage P1: the villain and the plots, read and checked (`docs/design/plot-build-brief.md`) | **Done.** Nothing in the game changes: `data/` has no villain and no plots yet. The villain (`data/villains/`) and each plot (a folder in `data/plots/`: `plot.json`, `facts.json`, `beats/`, `ripples/`, `finale.json`) are read in the Campaign Workbench's exported shape, format 1, and checked when the game starts: every field, every id a record names, how the plot holds together (one fallback route per track, last and able to fill; stages rising; key facts with two ways to be found; all eight bands with their text; the chain of plots), and the villain's and agents' names against everyone in the game. `GameData.warnings()` lists what waits for later stages and the drafts. The quest field `threat` is retired. The templates are in `docs/content/` (`villain.md`, `plot.md`, `beat.md`, `ripple.md`, `finale.md`) with the how-to, `writing-a-plot.md`; the sample plot the tests use, in draft, is in `tests/fixtures/plot_content/`. |
 
 2103 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1529,6 +1530,7 @@ The other data files hold content:
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause` and `season`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. The old `threat` field is retired (plot stage P1): quests made from plots are given their `plot`, `beat` and `slip` by the game, and `Quest.validate` refuses any of the four in a quest file. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
 | `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what makes it worse: `{"source", "by": ranks, "from_day"}` entries, which the campaign's own raises join; none yet) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/remedies/` | Monster remedies (stage Q6b), in draft, one file each named by its id: its `name` and `picture`, its shelf (`category`), the monster `part` it is made from (a loot item), the tradesperson who makes it (`maker`) and its `cost`, what it does without Medicine and with it (`effect`, `with_medicine`: `regrow` grows back one of the losses in `restores`), its `side_effect` (`{"condition" or "mark", "percent"}`, a mark being a lasting condition), `description` and `used_line`. Each is an item as well, a healing item worth its cost. A tradesperson offers to make one, beside their goods, when they visit with `resolution.medicine` and the guild holds the part. Checked by `Remedies.validate` |
+| `data/villains/`, `data/plots/` | Not there yet. The one villain (`data/villains/<id>.json`) and the plots (a folder each: `data/plots/<id>/plot.json`, `facts.json`, `beats/`, `ripples/`, `finale.json`), as the Campaign Workbench exports them, format 1. Read by `PlotContent.read` and checked by `PlotChecks` whenever they are there; see `docs/content/writing-a-plot.md` |
 | `data/places/` | The places of the world, one file each named by its id: the town the guild stands in (Thornwick, marked `home`) and its twelve places in town, each with how many sit at a table there (`meets`) and what can be done there of an evening or a day out (`offers`, activity ids). Checked by `Places.validate` and `Activities.validate` |
 | `data/townsfolk/` | The town's 56 written people who are neither adventurers nor staff, one file each named by its id: each in town tied to someone the game knows, and 28 of them clients in the country, who need no tie, with what they are to the guild (`roles`: client, tradesperson, landlord or family), whether they live in town or the country (`reach`), and the household made around them. Checked by `Townsfolk.validate`; see `docs/content/townsperson.md` |
 | `data/town/` | What the town maker fills Thornwick with: `households.json` (the households around a townsperson, the ties for an adventurer with nobody in town, and the people the quests mention) and `names.json` (names for each people). Checked by `TownMaker.validate`; see `docs/content/household.md`. Also `activities.json`: what adventurers do with free time, one record per activity, with where and when, what it needs, how it is weighed, what it does every time and what may come of it. Checked by `Activities.validate`; see `docs/content/activity.md` |
@@ -1835,6 +1837,10 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    waits for arrival; the debrief's lines for what was used
   remedies.gd      Monster remedies: each an item, offered by its maker once the guild
                    holds its part
+  plot_content.gd  The villain and the plots: reading data/villains/ and data/plots/
+                   in the workbench's exported shape, each record's fields, and lookups
+  plot_checks.gd   The checks on the villain and the plots, their names against
+                   everyone in the game, and what waits for later stages
   road_notes.gd    What the desk knows of the roads: the note on each road from
                    debriefs, clients and tradespeople, the Roads page, and what raises
                    a road's danger
@@ -2009,7 +2015,10 @@ tests/           GUT tests for everything in sim/, a test that every variable
                  medicine and the kit (test_medicine.gd), monster remedies
                  (test_remedies.gd), what the desk knows of the roads
                  (test_road_notes.gd), debriefs in parts and their two
-                 questions (test_debrief_layers.gd),
+                 questions (test_debrief_layers.gd), the villain and the plots
+                 read and checked (test_plot_content.gd, test_plot_checks.gd,
+                 test_plot_names.gd, test_plot_warnings.gd, with plot_helpers.gd
+                 and the sample plot in tests/fixtures/plot_content/),
                  the guard that keeps what the layers decide off the screen
                  (test_resolution_hidden.gd), and tests/fixtures/ (the brief's
                  tuning, a small conversation graph for the engine's tests, and
@@ -5748,6 +5757,53 @@ Stage Q9, three-part debriefs:
   didn't tell you?" does.
 - QR72. B45's counts-as tier still names a trip turned back on the road for
   memories and relations; the debrief tells that road in its own words.
+
+### Plots
+
+`docs/design/plot-build-brief.md` takes its decisions as PB1 to PB40. Those
+of stage P1, in short:
+
+- **PB1.** Plot content is read and checked whatever the switch; a broken
+  hand edit is caught before anyone turns plots on.
+- **PB2.** The loaded villain and plots are read-only, all the way down.
+- **PB3.** One villain. A file of a newer format leaves its whole plot out,
+  and a newer villain file leaves out every plot.
+- **PB4.** A fact's scope is its plot and its villain: any of a plot's
+  content may name its own facts, its beats', the villain's and the
+  agents'. Fact ids are unique within that scope.
+- **PB5.** A band's changes to the villain's tracks are `tracks: {track:
+  change}`.
+- **PB6.** Each track has exactly one fallback route: the last, blocked by
+  nothing, and able to fill (its own growth, or a beat or ripple on it that
+  adds to its track).
+- **PB7.** Priorities differ within a variant group.
+- **PB8.** Exactly one plot starts the game: no `start.after`, not the
+  hunt, and no `start.requires`.
+- **PB30.** The villain and agents name a code-drawn `figure`, a key of
+  `GRIDS` in `ui/art/figures.gd`, in place of portraits and sprites.
+- **PB31.** A fact's `place` is a place id; a fact that lands on the map
+  must have one.
+- **PB32.** `deadline_day` 0 means no deadline.
+- **PB33.** The last finale result must cover every place the finale can
+  take. A finale part strikes a place in town: a district or building of
+  the home town, never the country round it.
+- **PB34.** Quest files never carry `plot`, `beat` or `slip`, and no longer
+  carry `threat`; the game sets the first three on quests made from slips.
+- **PB35.** `tells` are fact ids, checked; nothing reads them yet.
+- **PB36.** A key fact's ways to be found are counted once per source: one
+  slip's observation and its loot are two, two questions of one interview
+  are one.
+- **PB37.** The villain's and agents' names and ids are checked against
+  every person the game has: the cast, the starting six, the staff (Wenna
+  included), the townsfolk and the other desks' clerks. A shared family name
+  is only a warning.
+- **PB38.** The fields whose shapes come later (`standing`, `effects`,
+  `hall_mood`, `helpers`) are lists, read, and listed as waiting when not
+  empty.
+- **PB39.** What waits for a later stage is one warning line per plot.
+- A flag read anywhere must be set somewhere in the content: by a band, a
+  visit choice, a let-go, a chase or a chase result, a recon's exposed
+  flags, a finale result or a villain lesson.
 
 ## Writing conversations
 
