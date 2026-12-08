@@ -170,9 +170,10 @@ static func digests(sim: Simulation) -> Dictionary:
 
 ## Replays the action log on a fresh simulation and returns {"days": one
 ## digest a day of that day's action results and the view at its end, and
-## "digests": the replay's final snapshot digests}.
-static func trace(campaign: Dictionary, action_log: Array) -> Dictionary:
-	var sim := Simulation.new(data_for(campaign), int(campaign["sim_seed"]))
+## "digests": the replay's final snapshot digests}. data is the campaign's
+## own when not given.
+static func trace(campaign: Dictionary, action_log: Array, data: GameData = null) -> Dictionary:
+	var sim := Simulation.new(data if data != null else data_for(campaign), int(campaign["sim_seed"]))
 	var days: Array[String] = []
 	var day := HashingContext.new()
 	day.start(HashingContext.HASH_SHA256)

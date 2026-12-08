@@ -12,9 +12,12 @@ const PLOTS := FIXTURE + "/plots"
 const FORMATS := "res://tests/fixtures/plot_formats"
 
 
-## Today's content on the brief's tuning, with the sample villain and plots.
+## Today's content on the brief's tuning with plots.enabled on and the
+## overrides, with the sample villain and plots.
 static func plot_data(overrides: Dictionary = {}) -> GameData:
-	var data := H.content_data(overrides)
+	var settings := {"plots.enabled": true}
+	settings.merge(overrides, true)
+	var data := H.content_data(settings)
 	var doc := PlotContent.read(VILLAINS, PLOTS)
 	data.villains.assign(doc["villains"])
 	data.plots.assign(doc["plots"])
@@ -48,6 +51,74 @@ static func problems(data: GameData) -> Array[String]:
 	var out: Array[String] = data.plot_problems.duplicate()
 	out.append_array(PlotChecks.validate(data))
 	return out
+
+
+## A campaign on plot_data, six months long (the brief fixture's one month
+## would end it on day 28, before the first plot's finale).
+static func plot_sim(seed: int, overrides: Dictionary = {}) -> Simulation:
+	var settings := {"calendar.months_in_campaign": 6}
+	settings.merge(overrides, true)
+	return Simulation.new(plot_data(settings), seed)
+
+
+## Plays n days with nobody at the desk: each day ends as it is.
+static func play_days(sim: Simulation, n: int) -> void:
+	for i: int in range(n):
+		sim.end_day()
+
+
+## Plays until the morning of a day, with nobody at the desk.
+static func play_to(sim: Simulation, day: int) -> void:
+	while sim.calendar.day < day and not sim.campaign_over:
+		sim.end_day()
+
+
+## Plays until a check holds in the morning, at most a number of days; false
+## if it never did.
+static func play_until(sim: Simulation, check: Callable, most_days: int = 200) -> bool:
+	for i: int in range(most_days):
+		if check.call(sim):
+			return true
+		sim.end_day()
+	return bool(check.call(sim))
+
+
+## The events the plot runner wrote, of a type ("" for every type).
+static func plot_events(sim: Simulation, type: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for event: Dictionary in sim.events.events:
+		if (EventLog.TYPES[event["type"]] as Array).has("villain") and (type.is_empty() or event["type"] == type):
+			out.append(event)
+	return out
+
+
+## The running plot's state, or {}.
+static func running(sim: Simulation) -> Dictionary:
+	return (sim.plot_world as PlotWorld).running if sim.plot_world != null else {}
+
+
+## A value of the same kind with every leaf changed and one more entry: a
+## table or a list scrambled for the scramble tests.
+static func scrambled(value: Variant, rng: RandomNumberGenerator) -> Variant:
+	if value is Dictionary:
+		var out := {}
+		for key: Variant in value:
+			out[key] = scrambled(value[key], rng)
+		out["scrambled_%d" % rng.randi_range(1, 99)] = rng.randi_range(1, 9)
+		return out
+	if value is Array:
+		var out: Array = []
+		for each: Variant in value:
+			out.append(scrambled(each, rng))
+		out.append(rng.randi_range(1, 9))
+		return out
+	if value is String or value is StringName:
+		return "%s_x" % value
+	if value is bool:
+		return not value
+	if value is int or value is float:
+		return int(value) + rng.randi_range(1, 9)
+	return value
 
 
 ## A plot of fixture()'s by id.

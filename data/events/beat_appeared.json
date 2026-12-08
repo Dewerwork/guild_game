@@ -1,0 +1,16 @@
+{
+  "id": "beat_appeared",
+  "about": "A plot beat appears (RUN-8): the plot runner's, unseen. entry is how it comes in: posted, observed, or ripple. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "entry"
+  ]
+}

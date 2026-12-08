@@ -915,8 +915,9 @@ func refresh() -> void:
 		debug_overlay.show_debug(sim.debug_view(), file_dialog.adventurer_id if file_dialog.visible else "")
 
 
+## F3: hidden, today's page, the plot page when the data has plots, hidden.
 func toggle_debug() -> void:
-	debug_overlay.visible = not debug_overlay.visible
+	debug_overlay.turn_page(not (sim.debug_view()["plot"] as Dictionary).is_empty())
 	dispatch_form.debug_enabled = debug_overlay.visible
 	dispatch_form.refresh_debug()
 	refresh()

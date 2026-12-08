@@ -8,6 +8,7 @@ extends GutTest
 ## and where on the screen it showed.
 
 const Golden := preload("res://tools/golden.gd")
+const PlotHelpers := preload("res://tests/plot_helpers.gd")
 
 ## The days the replay stops at.
 const STOPS: Array[int] = [6, 13, 20, 27, 41, 55]
@@ -61,6 +62,8 @@ func _holders(sim: Simulation, cls: String) -> Array:
 				if trader.bargain != null:
 					bargains.append(trader.bargain)
 			return bargains
+		"PlotWorld":
+			return [sim.plot_world] if sim.plot_world != null else []
 	return []
 
 
@@ -102,6 +105,8 @@ func _other(sim: Simulation, how: String, was: Variant) -> Variant:
 			if some.is_empty() and (was as Array).is_empty():
 				some.append(tags[0])
 			return some
+		"table", "list":
+			return PlotHelpers.scrambled(was, _rng)
 	fail_test("no way to change a %s" % how)
 	return was
 
@@ -215,7 +220,8 @@ func test_changing_any_hidden_truth_changes_nothing_on_the_screen() -> void:
 func test_a_field_is_hidden_or_shown_never_both_and_each_exists() -> void:
 	var sim := Simulation.new(Golden.data(), 1)
 	var samples := {"Adventurer": sim.adventurers[0], "Quest": Quest.new(), "Party": Party.new(),
-		"Staff": sim.staff.values()[0], "Townsperson": Townsperson.new(), "Trader": sim.traders[0], "Bargain": Bargain.new()}
+		"Staff": sim.staff.values()[0], "Townsperson": Townsperson.new(), "Trader": sim.traders[0], "Bargain": Bargain.new(),
+		"PlotWorld": PlotWorld.new()}
 	for table: Dictionary in [Visibility.HIDDEN, Visibility.SHOWN]:
 		for cls: String in table:
 			assert_true(samples.has(cls), "%s is a class the test knows" % cls)

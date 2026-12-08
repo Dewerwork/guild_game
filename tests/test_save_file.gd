@@ -175,8 +175,8 @@ func _old_save_data() -> GameData:
 	return data
 
 
-## tests/fixtures/save_v1.save to save_v14.save were written by the game as
-## it was at format versions 1 to 14: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v15.save were written by the game as
+## it was at format versions 1 to 15: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -228,6 +228,7 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 			assert_eq(adventurer["advice"], {}, "version 12 had no advice")
 		assert_eq(game["kin_visits"], {}, "version 13 had nobody come about a death")
 		assert_eq(game["town_figures"], [], "version 14 kept no town's figure")
+		assert_false(game.has("plot_world") or game.has("fallen_places"), "version 15 had no plots")
 		var loaded := Simulation.from_save(_old_save_data(), game)
 		assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
 		if game.has("town") and version <= 10:

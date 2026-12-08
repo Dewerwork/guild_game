@@ -7,15 +7,16 @@ extends RefCounted
 ## as behaviour, with where and why. A field in neither is the clerk's own
 ## record, plain to anyone in the hall, or the desk's bookkeeping.
 ##
-## It covers people, quests, parties, the staff, the town, tradespeople and
-## haggles.
+## It covers people, quests, parties, the staff, the town, tradespeople,
+## haggles and the villain's plots.
 ## What kind of thing every variable is, hidden or not, is in each class's
 ## FIELD_KINDS (FieldKinds).
 
 ## Class -> {field: how the test may change it}: "percent" 0 to 100, "rank" a
 ## rank's number, "class" a class name, "ratings" tag -> 0 to 3, "scores"
 ## each score 3 to 20, "tags" some tags, "amount" a small number, "flag"
-## true or false, "debts" a debt owed.
+## true or false, "debts" a debt owed, "table" a dictionary and "list" a list
+## with every value in them changed and one more entry.
 const HIDDEN := {
 	"Adventurer": {
 		"class_best": "class",
@@ -83,6 +84,18 @@ const HIDDEN := {
 	"Bargain": {
 		"limit": "amount",
 		"strength": "word",
+	},
+	## Everything but the history of plots ended: the plot runs unseen (plot
+	## build brief, 11.6).
+	"PlotWorld": {
+		"flags": "table",
+		"running": "table",
+		"next": "table",
+		"awareness": "percent",
+		"reactions_fired": "list",
+		"lessons": "list",
+		"agents": "table",
+		"hunt": "word",
 	},
 }
 
