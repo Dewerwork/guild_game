@@ -207,8 +207,8 @@ Today the whole game is one screen: the hall in the top half, paperwork panels i
 ### The guild master's office
 
 - **GMO-1 [D]** The guild master's office is one of the doors.
-- **GMO-2 [D]** The guild master and the office are left for later. (Proposed: until then the door is there and shut, with a "Not to be disturbed" sign, and the month's summary stays a paper in the tray.)
-- **GMO-3 [P]** When it is built, it is where the clerk is reviewed (the month's summary, promotions, quota warnings, inquiries, dismissal) and where requests for room fixtures beyond the desk budget are made (RM-7). The guild master will be a hand-written character.
+- **GMO-2 [D]** The office is built, and the guild master is a hand-written character: Godric Stannard (decided 9 December 2026). An old adventurer who has run the hall for twenty years and come to know his ledgers better than his people. He first comes out of the office on the night of the first plot's finale (plot requirements, FIN-15), and is a staff record from then on.
+- **GMO-3 [P]** The office is where the clerk is reviewed (the month's summary, promotions, quota warnings, inquiries, dismissal) and where requests for room fixtures beyond the desk budget are made (RM-7). Until it is built, the door is there and shut, with a "Not to be disturbed" sign, and the month's summary stays a paper in the tray.
 
 ### Your room
 
