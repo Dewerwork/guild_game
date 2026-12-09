@@ -8,8 +8,8 @@ Rules from `docs/design/regional-map-requirements.md` (draft 2) apply: a 64 by 6
 
 ## In numbers
 
-- 86 places and 5 ways out of the region; 31 ways; 21 areas; 5 river crossings.
-- Places by distance: 13 within a day, 20 between one and three days, 53 beyond three days.
+- 87 places and 5 ways out of the region; 31 ways; 21 areas; 5 river crossings.
+- Places by distance: 13 within a day, 20 between one and three days, 54 beyond three days.
 - The old survey: 113 cells charted, 896 sketchy, 3,087 blank.
 - Every region name in the game's cast, quests, staff and tutorial is on the map.
 
@@ -81,6 +81,7 @@ Rules from `docs/design/regional-map-requirements.md` (draft 2) apply: a 64 by 6
 | the hill shrine | shrine | 9, 40 | 6.1 W |  | blank | A shrine in the western hills, served by the hill parishes. | Its roof came down after a storm; the old warding mechanism may still work (q017). |
 | the border office | fort | 12, 18 | 6.1 NW |  | blank | The border office on the edge of the Thornwood, where the treaty is kept. | Marshal Teague keeps the Thornwood treaty here (q045). |
 | Lower Wend | village | 16, 52 | 6.4 SW |  | blank | A mill village on the Wend, in the south-west. | Ferrow's Mill stands here on the Wend; Tamsin's family home, about six days' walk south-west of Thornwick. |
+| the Sandfall | landmark | 57, 23 | 6.6 E |  | blank | A dry basin of scree and blown sand high in the eastern mountains. Nothing grows. | The sand wyrm's ground until the dragon drives it out in the fifth month of the first plot (The Drive). Added 8 December. |
 | Keith's Contribution | cairn | 54, 17 | 6.7 NE |  | blank | A large cairn in the hills beside the toll road. | Added as a landmark so lost parties have something to recognise along the road. |
 | Farmborough Watch | tower | 22, 7 | 6.7 N |  | blank | A watchtower on the mountains' northern shoulder. |  |
 | Floodles Tree | landmark | 32, 5 | 6.8 N |  | blank | A great lone tree beside the north road, far out toward the march. |  |
