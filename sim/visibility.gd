@@ -96,6 +96,7 @@ const HIDDEN := {
 		"lessons": "list",
 		"agents": "table",
 		"hunt": "word",
+		"withdrawn": "list",
 	},
 }
 

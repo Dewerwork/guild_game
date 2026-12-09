@@ -9,14 +9,16 @@ extends RefCounted
 
 
 ## The desk's morning, in this order (each can draw on what the ones before
-## it did): those still waiting since yesterday tire, new slips come in
-## (unless the guide took them), applicants due today arrive, slips past
+## it did): those still waiting since yesterday tire, a plot's clients come
+## in (PlotDesk.receive), new slips come in (unless the guide took them, or
+## a plot keeps the day quiet), applicants due today arrive, slips past
 ## their deadline lapse, then the family of anyone whose death the clerk
 ## learned of yesterday (KinVisits), anyone saying goodbye, and anyone
 ## asking for work.
 static func open_desk(sim: Simulation) -> void:
 	tire_clients(sim)
 	tire_applicants(sim)
+	PlotDesk.receive(sim)
 	if not Onboarding.took_slips(sim.onboarding):
 		receive_slips(sim)
 	receive_applicants(sim)
@@ -35,6 +37,8 @@ static func close_desk(sim: Simulation) -> void:
 
 
 static func receive_slips(sim: Simulation) -> void:
+	if not PlotDesk.pool_day(sim):
+		return
 	var count := Repute.slips(sim, sim.rng.randi_range(sim.tuning.get_int("intake.min_slips_per_day"),
 		sim.tuning.get_int("intake.max_slips_per_day")))
 	for i: int in range(count):

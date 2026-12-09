@@ -286,6 +286,7 @@
   "interview": {
     "patience_min": 5,
     "patience_max": 8,
+    "patience_words": {"desperate": 10, "urgent": 8, "ordinary": 6, "brisk": 4},
     "patience_cost": {
       "question": 1,
       "haggle_small": 1,
@@ -1017,6 +1018,10 @@
   },
   "plots": {
     "enabled": true,
-    "most_worse_percent": 90
+    "most_worse_percent": 90,
+    "passing_days": 3
+  },
+  "quests": {
+    "going_rate": {"F": 100, "E": 200, "D": 400, "C": 800, "B": 1600, "A": 3200, "S": 6400}
   }
 }

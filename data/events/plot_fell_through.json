@@ -1,0 +1,16 @@
+{
+  "id": "plot_fell_through",
+  "about": "A plot job falls through at dispatch (plot P3 brief, 7.6; RES-5): the party will find it off when they get there. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "slip"
+  ]
+}

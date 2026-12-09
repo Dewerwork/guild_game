@@ -64,11 +64,15 @@ func _init(game_data: GameData, quest_value: Quest, talk: Conversation, road_val
 
 
 ## Draws the client's hidden temper, purse and beliefs when their slip arrives.
-static func draw_client(target: Quest, game_data: GameData, seed_text: String) -> void:
+static func draw_client(target: Quest, game_data: GameData, seed_text: String, patience: String = "") -> void:
 	var numbers := game_data.tuning
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_text.hash()
 	target.client_patience = rng.randi_range(numbers.get_int("interview.patience_min"), numbers.get_int("interview.patience_max"))
+	# A plot slip's client names their patience in words (INT-8; PB47). The
+	# draw is made all the same, so the rest are drawn as for anyone.
+	if not patience.is_empty():
+		target.client_patience = int((numbers.value("interview.patience_words") as Dictionary)[patience])
 	target.ceiling_percent = 100 + rng.randi_range(numbers.get_int("haggle.ceiling_percent_min"), numbers.get_int("haggle.ceiling_percent_max"))
 
 	# A rumour: one of the real hidden hazards, if they heard of it; otherwise

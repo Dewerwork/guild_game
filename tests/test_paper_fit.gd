@@ -738,6 +738,9 @@ func test_the_notices_at_their_longest() -> void:
 		"staff_line": H.long_text(200)})
 	await _check_paper(main.notice_dialog, "a death in town")
 	main.notice_dialog.close()
+	main.notice_dialog.show_notice({"type": PlotDesk.NOTICE, "title": H.long_text(60), "text": H.long_text(400)})
+	await _check_paper(main.notice_dialog, "word of a plot's job nobody took")
+	main.notice_dialog.close()
 	main.notice_dialog.show_notice(H.longest_story_notice(main.sim.data))
 	await _check_paper(main.notice_dialog, "the longest story scene")
 
