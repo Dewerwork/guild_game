@@ -243,7 +243,7 @@
   "hubs": ["sim/simulation.gd", "sim/game_data.gd", "sim/save_file.gd", "sim/adventurer.gd"],
   "tuning_files": ["tests/fixtures/tuning_brief.json", "data/tuning.json"],
   "run_everything": ["addons/*", "project.godot", ".gutconfig.json", "sim/tuning.gd", "tests/helpers.gd"],
-  "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json",
+  "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json", "data/region/*",
     "tools/bench.gd", "tools/record_golden.gd", "tools/balance.gd", "tools/record_resolver_cases.gd", "tools/relation_report.gd", "tools/screenshot.gd",
     "ui/fonts/*.txt"]
 }
