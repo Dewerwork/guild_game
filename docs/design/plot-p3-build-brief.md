@@ -265,17 +265,17 @@ When a slip resolves as ignored, its `debrief.ignored` line is said:
 
 ### 7.6 Falling through (RES-5)
 
-When the clerk dispatches a plot quest, before anything is stamped, it falls through when its `fell_through.requires` flags are all set (and there is at least one), or on its `chance`, drawn on the plot stream (`fell:<quest id>:<attempt>`). The job is called off before the party leaves (David, 9 December; PB54):
+At dispatch, before the trip is resolved, a plot quest falls through when its `fell_through.requires` flags are all set (and there is at least one), or on its `chance`, drawn on the plot stream (`fell:<quest id>:<attempt>`). The party finds out when it gets there (David, 9 December; PB54):
 
-- The party is not sent. Nothing is stamped, no kit is lent, and the members stay where they are.
-- Word comes to the desk at once: the `fell_through` ending, said in the talk view by whoever brings it (the client, or for a one-off client "a boy with a message from" them), and kept as a `plot_word` notice for the day. `dispatch` returns it in place of a party id.
+- The party goes out and comes back unhurt: it walks to the job and back in `distance_days` each way, with no layers resolved, no harm, no loot and no pay.
+- The debrief opens with the `fell_through` ending, as the drafts write it: the party telling the clerk why the job was off when they arrived.
 - The quest closes: status `EXPIRED` for the books, off the board, and the week's `expired` count, as a slip that lapsed (the requirements say it closes and leaves the board).
 - The client's view of the guild doesn't move: `Clients` and `Repute` are not told.
-- The `fell_through` band, if written, is applied there and then (8.3).
+- The `fell_through` band, if written, is applied at the debrief (8.3).
 
 ### 7.7 Tests
 
-`test_plot_desk.gd`: a posted beat's two slips at the desk on its morning, before ordinary clients, and not counted against the day's slips; a staff client and a one-off client; patience by word; the going rate; a plot quest saved and loaded at the desk, on the board and away; an observed beat posting the morning after a fact is learned; pool days and withdrawn quests, and their return after the plot; a turned-away slip ignored when its window closes, not before; the ignored line as a notice and as passing talk; falling through by chance and by flags, the party never sent and nothing stamped, the word at the desk, the client's view unchanged.
+`test_plot_desk.gd`: a posted beat's two slips at the desk on its morning, before ordinary clients, and not counted against the day's slips; a staff client and a one-off client; patience by word; the going rate; a plot quest saved and loaded at the desk, on the board and away; an observed beat posting the morning after a fact is learned; pool days and withdrawn quests, and their return after the plot; a turned-away slip ignored when its window closes, not before; the ignored line as a notice and as passing talk; falling through by chance and by flags, the party home unhurt after twice its distance, the `fell_through` ending in its debrief, the client's view unchanged.
 
 ## 8. Pull request 3: the result, the debrief and the case notes
 
@@ -294,7 +294,7 @@ At the debrief, from the main tier and the disruption condition:
 | Retreat, bad failure | `repelled` | `repelled` |
 | Disaster, wipe-out | `loud_failure` | `loud_failure` |
 | Turned back on the road | `turned_back` | `turned_back` |
-| Fell through (at dispatch, 7.6) | `fell_through` | `fell_through` |
+| Fell through (decided at dispatch, 7.6) | `fell_through` | `fell_through` |
 
 The condition holds when all three parts do (RES-4: an empty condition means every success disrupts):
 
@@ -321,7 +321,7 @@ A completed trip whose return was late (`late`) keeps its tier's band; the clien
 For a plot quest, `Debrief.build` writes its opening from the slip in place of the generic gist, spoken by the party's lead, in order:
 
 1. **A death first,** in the shared wording.
-2. **The ending:** `PlotContent.BAND_ENDING`, said with `PlotLines.say`. (A job that falls through has no debrief: its ending is said at dispatch, 7.6.) For `went_badly`, the entry for the party's temperament (below). A turned-back party with no written `turned_back` ending uses the shared lines, as an ordinary quest.
+2. **The ending:** `PlotContent.BAND_ENDING` (now with `fell_through`), said with `PlotLines.say`. For `went_badly`, the entry for the party's temperament (below). A turned-back party with no written `turned_back` ending uses the shared lines, as an ordinary quest.
 3. **The harm,** if anyone was hurt: the game's shared sentence with one of the slip's `harms`, drawn on `harm:<party id>`.
 4. **The concern:** `undone` in the disrupted bands, `unfinished` in the hollow ones, the only one when the slip has one; none after a failure (DEB-2).
 5. **What should happen next:** the `next` of the concern's name, or `failure` after any other ending.
@@ -535,7 +535,7 @@ Numbered on from the P1 and P2 brief.
 51. **PB51. An observed beat posts the morning after one of its facts is learned.** "Or a party returns from its place" (QST-4) is left out: before the regional map, every country job's place is `country_round`, so it would post every observed beat at once.
 52. **PB52. A plot quest that leaves unsent waits for its window to resolve as ignored.** One rule for every way a slip goes unanswered.
 53. **PB53. Repelled and turned back go back on the board, and the slip may be settled again;** every other band closes it. Each band applies when it comes.
-54. **PB54. A job that falls through is called off before the party leaves** (David, 9 December). Checked at dispatch; the party is not sent and nothing is stamped, and the clerk hears why at the desk.
+54. **PB54. A job that falls through costs the party the walk there and back, and nothing else** (David, 9 December). They find out when they arrive. Checked only at dispatch.
 55. **PB55. A party covers a disruption tag when `Hazards.strength` on the main layer is 1 or more,** as Q4 counts cover.
 56. **PB56. A party marked dead with the job not done settles as `loud_failure`.** The town heard something go badly wrong, and nobody came back to say otherwise.
 57. **PB57. Known plot facts are a clerk table in `PlotWorld`, not `ClerkKnowledge` entries.** Those hold event facts by id; plot facts have no event and need their own confidence and sources.
@@ -554,7 +554,7 @@ Numbered on from the P1 and P2 brief.
 ## 17. David's answers (9 December)
 
 1. **Patience numbers (PB47):** desperate 10, urgent 8, ordinary 6, brisk 4. Accepted.
-2. **A job that falls through (PB54):** called off before the party leaves, not a wasted walk. Section 7.6 is written that way. The drafts' "Fell through" endings are in the party's voice, coming back ("We didn't get to Morning Glory Ranch... when we arrived"), so they are reworded as word brought to the desk when the Drive is converted (section 18).
+2. **A job that falls through (PB54):** the party walks there and back for nothing, as proposed. The drafts' "Fell through" endings, written as the party coming back, stand as they are.
 3. **The custom quest's cost (10.2):** 20 copper a day for the whole party, not for each member.
 4. **Withdrawn quests (PB63):** they come back after the plot ends, whatever happened. Accepted.
 
@@ -571,7 +571,7 @@ The Drive's drafts are prose; the converter turns them into the files of section
 | The other interview questions | `interview.questions` (P4 reads them); "Opens after" as `after_nodes`; `*(He lies.)*` and **Press him.** as `lie`, `truth` and `gives_pressing` |
 | **Done**, **Driven off** | `endings.done`, `endings.driven_off` |
 | **Went badly** with `*Temperament: ...*` | `endings.went_badly`, one entry |
-| **Fell through** or **Turned back** | `endings.fell_through` or `endings.turned_back`; a job with a Fell through ending gets a `fell_through.chance` (proposed 10) unless the draft names the flag that causes it. A Fell through ending is reworded first, from the party coming back to word brought to the desk before anyone has left ("Reed sends word not to come: the watch has shut the lane on account of snakes."), since the job is called off at dispatch (17.2) |
+| **Fell through** or **Turned back** | `endings.fell_through` or `endings.turned_back`; a job with a Fell through ending gets a `fell_through.chance` (proposed 10) unless the draft names the flag that causes it. |
 | "Ways this job hurts people" | `harms` |
 | "What is wrong": one line, or "They only did the job" and "They got to the cause" | `concern.unfinished` alone (symptoms), or `unfinished` and `undone` |
 | "Answers when asked": the question, `*(Skill N.)*`, the answer and `*(Nobody in the party has it.)*` | an asked observation: `topic` the question without "Ask", `skill`, `level`, `line`, `unnoticed` |
