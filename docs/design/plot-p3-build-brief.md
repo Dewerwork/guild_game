@@ -59,7 +59,7 @@ All of section 3 of the P1 and P2 brief holds. In particular, and new for P3:
 | R22 | Observations have temperament versions `bold`, `cautious`, `chatty`, `reserved` (P1 shape) | Nothing says which scores those are | Bold is high courage, cautious low courage, chatty high sociability, reserved low sociability (PB46) |
 | R23 | Facts are clerk records (FCT-2) | `ClerkKnowledge.entries` hold event facts by id; plot facts have no event | Known plot facts are a clerk table of their own in `PlotWorld`, `known` (PB57) |
 | R24 | A party covers a tag (RES-3) | Q4 measures it: `Hazards.strength(tag, layer, standing, pools, ...)`, 0 for not at all | The disruption's tags are covered when that strength is 1 or more on the main layer (PB55) |
-| R25 | The debrief's questions gain the slip's topics (DEB-3) | The debrief's choices are a fixed graph (`data/dialog/debrief.json`) | "Tell me about the job" gains one choice per asked observation, built in code from the slip, as `HallTalk.topic_choices` builds a chat's topics (8.6) |
+| R25 | The debrief's questions gain the slip's topics (DEB-3) | The debrief's choices are a fixed graph (`data/dialog/debrief.json`) | "Tell me about the job" gains one choice per asked observation, built in code from the slip, as `HallTalk.topic_choices` builds a chat's topics (8.5) |
 | R26 | Custom quests exist (CAU-5, regional map M9) | Nothing | A first form: a place, a kind, a party (section 10) |
 | R27 | The campaign is seven months (RUN-14) | Six | Not in P3: set with the Drive's content, which needs it (PB66) |
 
@@ -89,7 +89,7 @@ The existing `plots.enabled`. Everything here runs only while a plot runs or has
 | A plot quest rebuilt on load | `_load_quest`: a `def_id` beginning `plot:` goes to `Quest.from_slip` | 2 |
 | Plot clients first | `DeskVisits.open_desk`: `PlotDesk.receive(sim)` before `receive_slips` | 2 |
 | The ordinary pool | `_refill_quest_pool` skips withdrawn quests; `receive_slips` skips days that are not pool days | 2 |
-| A plot quest leaving unsent | `expire_quests`, `tire_clients`, `settle_interview`: no change; the window decides (8.2) | 2 |
+| A plot quest leaving unsent | `expire_quests`, `tire_clients`, `settle_interview`: no change; the window decides (7.4) | 2 |
 | Falling through | `dispatch`: before `_resolve_party`, `PlotDesk.falls_through(sim, quest)` | 2 |
 | Facts at dispatch | `dispatch`: `PlotResults.note_dispatch(sim, quest, party)` | 3 |
 | The band and the debrief | `debrief`: `PlotResults.settle(sim, party, quest, outcome)` after `TripEvents.write`; `Debrief.build` takes the plot parts | 3 |
