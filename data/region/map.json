@@ -886,6 +886,16 @@
    "tags": []
   },
   {
+   "id": "the_sandfall",
+   "name": "the Sandfall",
+   "kind": "landmark",
+   "x": 57,
+   "y": 23,
+   "notes": "The sand wyrm's ground until the dragon drives it out in the fifth month of the first plot (The Drive).",
+   "survey_text": "A dry basin of scree and blown sand high in the eastern mountains. Nothing grows.",
+   "tags": []
+  },
+  {
    "id": "ashwell_mine",
    "name": "the Ashwell mine",
    "kind": "mine",
