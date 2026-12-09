@@ -54,8 +54,8 @@
           "turned_back": "We never reached the barrow ring. We lost the track on the downs and came home."
         },
         "harms": ["crushed against a stone by the cart", "struck down by one of the carters"],
-        "concern": {"hollow": "", "disrupted": "We set a watch on the last stones and broke the cart that came for them. Nobody will be moving stones off that ring for a while."},
-        "next": {"success": "The cart tracks go north. Someone should follow them and find where the other stones went.", "failure": "The ring has four stones left. If nobody goes back this week, it will have none."}
+        "concern": {"unfinished": "", "undone": "We set a watch on the last stones and broke the cart that came for them. Nobody will be moving stones off that ring for a while."},
+        "next": {"unfinished": "", "undone": "The cart tracks go north. Someone should follow them and find where the other stones went.", "failure": "The ring has four stones left. If nobody goes back this week, it will have none."}
       },
       "bands": {
         "disrupted": {

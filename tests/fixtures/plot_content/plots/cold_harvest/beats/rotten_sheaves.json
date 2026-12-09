@@ -54,8 +54,8 @@
           "turned_back": "We never reached the Thatcher farm. The north road was closed and we came home."
         },
         "harms": ["taken sick from the rot in the sheaves", "hurt by something in the stubble that we never saw clearly"],
-        "concern": {"hollow": "", "disrupted": "We found what was spoiling the sheaves and burned it out of the field. What she cut after that has kept."},
-        "next": {"success": "Her neighbours' fields should be looked at before the rest of the harvest comes in.", "failure": "She has a week of harvest left. Somebody has to go back before it is all lost."}
+        "concern": {"unfinished": "", "undone": "We found what was spoiling the sheaves and burned it out of the field. What she cut after that has kept."},
+        "next": {"unfinished": "", "undone": "Her neighbours' fields should be looked at before the rest of the harvest comes in.", "failure": "She has a week of harvest left. Somebody has to go back before it is all lost."}
       },
       "bands": {
         "disrupted": {

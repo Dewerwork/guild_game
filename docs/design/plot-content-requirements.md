@@ -208,7 +208,7 @@ Recon is a custom quest aimed at a posted slip (regional-map requirements, custo
 ### 9.5 The debrief
 
 - **DEB-1 [D]** A plot quest's debrief is built from parts in place of the generic gist (decided 8 December 2026; it replaces a block of text for the way there, the work and the way home in each band): which job and how it ended, from the slip's four endings; what it cost the party, said by the game from who was hurt, using one of the slip's harm phrases; what is wrong, if anything; the answers given when asked (DEB-3); and what should happen next. A death is said first.
-- **DEB-2 [D]** On a hollow result, the party says the slip's hollow concern, plainly, so the player is told a disruption condition exists.
+- **DEB-2 [D]** On a hollow result, the party says the slip's unfinished concern, plainly, so the player is told a disruption condition exists. What should happen next is written for each concern as well as for a failure.
 - **DEB-3** Observations:
   - the member with the highest rating in the observation's skill, at or above its level, is the one who noticed; nobody notices if no one qualifies;
   - **volunteered** lines are said with the gist;

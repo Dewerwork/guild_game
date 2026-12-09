@@ -74,8 +74,8 @@ Each slip becomes a quest at the desk (stage P3).
   "debrief": {
     "endings": {"done": "", "driven_off": "", "went_badly": "", "turned_back": ""},
     "harms": [],
-    "concern": {"hollow": "", "disrupted": ""},
-    "next": {"success": "", "failure": ""}
+    "concern": {"unfinished": "", "undone": ""},
+    "next": {"unfinished": "", "undone": "", "failure": ""}
   },
   "bands": {}
 }
@@ -91,7 +91,7 @@ Each slip becomes a quest at the desk (stage P3).
 | `deadline_days`, `distance_days` | Whole numbers from 0; `deadline_days` 0 for none |
 | `rumours` | `{tag: line}`, as a quest's |
 | `truth` | The job as it is: `rank`, `tags` (from `data/classes.json`), `visible_tags` (`[]` means the true tags that are not hazards; otherwise true tags that are not hazards), `road` (from `data/roads/`, or `""`), `return_tags`, `retrieve`, `work_days`, `party_min` and `party_max` (1 to the largest party, min no more than max), and `hazards`: `[{"tag", "layer": "main", "travel" or "return", "revealed_by": a fact}]`, each a true tag |
-| `disruption` | What undoes the villain's work: the `facts` the clerk knows, the `tags` the party covers, and the `item` brought home. What the party says when the condition was not met is the debrief's `concern.hollow` |
+| `disruption` | What undoes the villain's work: the `facts` the clerk knows, the `tags` the party covers, and the `item` brought home. What the party says when the condition was not met is the debrief's `concern.unfinished` |
 | `interview` | The client's `patience` and `questions`, each `{"id", "topic", "prompt", "cost", "after_mode": "any" or "all", "after_nodes", "after_facts", "answer", "warm", "pressing", "reveals", "conf", "lie", "truth", "truth_fact", "gives_pressing", "gives_fact"}`. `conf` is `hearsay`, `likely`, `reported`, `confirmed` or `""`. `after_nodes` names questions of this slip (stage P4) |
 | `recon` | `exposure` (a percentage), `exposed_flags`, `days` for each kind of recon, and `checks`: `[{"type", "fact", "skill", "level"}]` (stage P9) |
 | `observations` | `[{"fact", "skill", "level", "mode": "volunteered" or "asked", "topic", "line", "bold", "cautious", "chatty", "reserved"}]`; an asked one needs a `topic`. These are the answers the party gives when asked, part four of the debrief (stage P3) |
@@ -116,8 +116,8 @@ A band holds what the job changes. What the party says about it is the slip's `d
 | --- | --- |
 | `endings` | All four, each a line that names the job and says how it ended: `done` (the four bands in which the job was done; a costly one uses this too, since the cost is said in part two), `driven_off` (`repelled`), `went_badly` (`loud_failure`) and `turned_back` |
 | `harms` | Two or three short phrases for how this job hurts people, each able to follow "was": `"bitten on the hand by one of the rats"`. No full stop. The sentences around them ("Nobody's hurt.", how bad it is) are written once for the whole game, and a death is said first, before anything about the job |
-| `concern` | `disrupted`: what the party found and undid. `hollow`: said plainly when the job was done and the villain's work was not, so the player is told there was more to do (DEB-2). A slip with no disruption condition needs no `hollow` |
-| `next` | What the party thinks should happen now, and what it costs if nobody does it: `success` after a job done, `failure` after any other ending |
+| `concern` | `undone`: what the party found and dealt with. `unfinished`: said plainly when the job was done and the cause was not, so the player is told there was more to do (DEB-2). A slip with a disruption condition needs both: the hollow bands say `unfinished`, the disrupted bands `undone`. A slip with no condition has one, whichever is true of the job: `unfinished` when nothing at this job can reach the cause (pests driven into town by something days away), `undone` when every success undoes the villain's work |
+| `next` | What the party thinks should happen now, and what it costs if nobody does it. `unfinished` and `undone` each go with the concern of the same name, since a party that dealt with the cause and one that did not would not say the same thing. `failure` follows any other ending |
 
 How each part is written:
 

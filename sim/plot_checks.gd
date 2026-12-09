@@ -375,13 +375,27 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 			problems.append("%s: harm %d of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % [at, i + 1])
 	var disruption := _o(slip, "disruption")
 	var has_condition := not (_a(disruption, "facts").is_empty() and _a(disruption, "tags").is_empty() and _s(disruption, "item").is_empty())
-	if _s(_o(debrief, "concern"), "disrupted").is_empty():
-		problems.append("%s: the debrief's concern has no disrupted line; it says what the party found and undid." % at)
-	if has_condition and _s(_o(debrief, "concern"), "hollow").is_empty():
-		problems.append("%s: the debrief's concern has no hollow line, and the slip has a disruption condition; it says plainly what was left undone." % at)
-	for outcome: String in ["success", "failure"]:
-		if _s(_o(debrief, "next"), outcome).is_empty():
-			problems.append("%s: the debrief's next has no %s line; it says what the party thinks should happen now." % [at, outcome])
+	var concern := _o(debrief, "concern")
+	var next := _o(debrief, "next")
+	var said: Array[String] = []
+	for which: String in ["unfinished", "undone"]:
+		if not _s(concern, which).is_empty():
+			said.append(which)
+	if has_condition:
+		for which: String in ["unfinished", "undone"]:
+			if not said.has(which):
+				problems.append("%s: the debrief's concern has no %s line, and the slip has a disruption condition; it needs both: unfinished for a job done with the cause left, undone for the cause dealt with." % [at, which])
+	elif said.is_empty():
+		problems.append("%s: the debrief has no concern; with no disruption condition it needs one: unfinished if nothing at this job can reach the cause, undone if every success undoes the villain's work." % at)
+	elif said.size() == 2:
+		problems.append("%s: the debrief has both concerns, and the slip has no disruption condition to choose between them; write unfinished or undone, not both." % at)
+	for which: String in ["unfinished", "undone"]:
+		if said.has(which) and _s(next, which).is_empty():
+			problems.append("%s: the debrief's next has no %s line to go with that concern; it says what the party thinks should happen now." % [at, which])
+		elif not said.has(which) and not _s(next, which).is_empty() and not (has_condition or said.is_empty()):
+			problems.append("%s: the debrief's next has an %s line, and no %s concern to go with it; it would never be said." % [at, which, which])
+	if _s(next, "failure").is_empty():
+		problems.append("%s: the debrief's next has no failure line; it says what the party thinks should happen now." % at)
 	var bands := _o(slip, "bands")
 	for band_name: String in PlotContent.BANDS:
 		if not bands.get(band_name) is Dictionary:

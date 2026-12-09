@@ -6,6 +6,7 @@ const P := preload("res://tests/plot_helpers.gd")
 
 const BR := "Plot barrow_rising"
 const GRAVES := "Plot barrow_rising, beat hollin_graves, slip graves"
+const BELLS := "Plot barrow_rising, beat hollin_graves, slip bells"
 const FLAG_SOURCES := "a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson"
 
 var _data: GameData
@@ -33,6 +34,11 @@ func _beat(content: Dictionary, id: String) -> Dictionary:
 
 func _graves(content: Dictionary) -> Dictionary:
 	return P.slip_in(content, "barrow_rising", "hollin_graves", "graves")
+
+
+## The second slip of the same beat, which has no disruption condition.
+func _bells(content: Dictionary) -> Dictionary:
+	return P.slip_in(content, "barrow_rising", "hollin_graves", "bells")
 
 
 func _br(content: Dictionary) -> Dictionary:
@@ -408,10 +414,16 @@ func test_s7_every_slip_has_eight_bands_and_a_debrief_in_parts() -> void:
 		"%s: the debrief has 1 harms; it needs two or three ways this job hurts people." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["harms"][0] = "bitten by one of the dead.",
 		"%s: harm 1 of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % GRAVES)
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["concern"]["disrupted"] = "",
-		"%s: the debrief's concern has no disrupted line; it says what the party found and undid." % GRAVES)
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["concern"]["hollow"] = "",
-		"%s: the debrief's concern has no hollow line, and the slip has a disruption condition; it says plainly what was left undone." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["concern"]["undone"] = "",
+		"%s: the debrief's concern has no undone line, and the slip has a disruption condition; it needs both: unfinished for a job done with the cause left, undone for the cause dealt with." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["next"]["unfinished"] = "",
+		"%s: the debrief's next has no unfinished line to go with that concern; it says what the party thinks should happen now." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["debrief"]["concern"]["undone"] = "",
+		"%s: the debrief has no concern; with no disruption condition it needs one: unfinished if nothing at this job can reach the cause, undone if every success undoes the villain's work." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["debrief"]["concern"]["unfinished"] = "It is not over.",
+		"%s: the debrief has both concerns, and the slip has no disruption condition to choose between them; write unfinished or undone, not both." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["debrief"]["next"]["unfinished"] = "Go back.",
+		"%s: the debrief's next has an unfinished line, and no unfinished concern to go with it; it would never be said." % BELLS)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["next"]["failure"] = "",
 		"%s: the debrief's next has no failure line; it says what the party thinks should happen now." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["ignored"]["aftermath"] = "",

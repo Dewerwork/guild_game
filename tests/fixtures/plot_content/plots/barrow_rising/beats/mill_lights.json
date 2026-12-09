@@ -54,8 +54,8 @@
           "turned_back": "We never reached the Fenn mill. The road was under water and we turned back."
         },
         "harms": ["burned on the hands by a lantern that would not go out", "hurt when the mill floor gave way"],
-        "concern": {"hollow": "", "disrupted": "We found who was carrying the lights in the Fenn mill, and why, and it is finished. The mill is dark."},
-        "next": {"success": "The mill should be boarded up. It is not safe, lights or no lights.", "failure": "Somebody should watch the Fenn mill from the road before anyone goes in again."}
+        "concern": {"unfinished": "", "undone": "We found who was carrying the lights in the Fenn mill, and why, and it is finished. The mill is dark."},
+        "next": {"unfinished": "", "undone": "The mill should be boarded up. It is not safe, lights or no lights.", "failure": "Somebody should watch the Fenn mill from the road before anyone goes in again."}
       },
       "bands": {
         "disrupted": {
