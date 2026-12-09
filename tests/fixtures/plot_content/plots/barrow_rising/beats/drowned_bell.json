@@ -37,7 +37,7 @@
         "party_max": 4,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {
         "patience": 6,
         "questions": [
@@ -69,11 +69,19 @@
         "checks": []
       },
       "observations": [],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Hollin, the bell that rings under the millpond. It's dealt with, and the miller's boy has been paid for his trouble.",
+          "driven_off": "We're back from Hollin, the bell that rings under the millpond. We couldn't finish it. Whatever is in that pond drove us out of the water, and we did not go back in.",
+          "went_badly": "We're back from Hollin, the bell that rings under the millpond. It went badly. We drained half the millpond into the village street, and Hollin will remember us for it.",
+          "turned_back": "We never reached the millpond. The road turned us back short of Hollin."
+        },
+        "harms": ["dragged under the millpond and half drowned", "cut on the old mill wheel"],
+        "concern": {"unfinished": "", "undone": "We found the bell on the bed of the millpond, and what was ringing it, and brought the bell up. The pond is quiet."},
+        "next": {"unfinished": "", "undone": "The bell ought to go back to whichever church it came from. The boy says it is not Hollin's.", "failure": "That pond needs someone who can work under water. We could not."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They found the work behind the millpond and undid it before it was finished.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -84,9 +92,6 @@
           "loot": []
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the millpond, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -97,9 +102,6 @@
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the millpond, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -110,9 +112,6 @@
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the millpond, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -123,9 +122,6 @@
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the millpond drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -136,9 +132,6 @@
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the millpond loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -149,9 +142,6 @@
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the millpond: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -162,9 +152,6 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,

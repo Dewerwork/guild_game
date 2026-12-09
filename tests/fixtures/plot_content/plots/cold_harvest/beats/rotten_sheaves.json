@@ -37,7 +37,7 @@
         "party_max": 4,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {"patience": 6, "questions": []},
       "recon": {
         "exposure": 10,
@@ -46,11 +46,19 @@
         "checks": []
       },
       "observations": [],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Thatcher farm, the sheaves rotting in the stook. It's dealt with, and Mab Thatcher has paid.",
+          "driven_off": "We're back from the Thatcher farm, the sheaves rotting in the stook. We couldn't finish it. Whatever is in those fields at night drove us back to the farmhouse.",
+          "went_badly": "We're back from the Thatcher farm, the sheaves rotting in the stook. It went badly. We fired a field to clear it and the fire took her barn.",
+          "turned_back": "We never reached the Thatcher farm. The north road was closed and we came home."
+        },
+        "harms": ["taken sick from the rot in the sheaves", "hurt by something in the stubble that we never saw clearly"],
+        "concern": {"unfinished": "", "undone": "We found what was spoiling the sheaves and burned it out of the field. What she cut after that has kept."},
+        "next": {"unfinished": "", "undone": "Her neighbours' fields should be looked at before the rest of the harvest comes in.", "failure": "She has a week of harvest left. Somebody has to go back before it is all lost."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They found the work behind the Thatcher farm and undid it before it was finished.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -61,9 +69,6 @@
           "loot": []
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the Thatcher farm, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -74,9 +79,6 @@
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Thatcher farm, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -87,9 +89,6 @@
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Thatcher farm, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -100,9 +99,6 @@
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the Thatcher farm drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -113,9 +109,6 @@
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the Thatcher farm loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -126,9 +119,6 @@
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the Thatcher farm: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -139,9 +129,6 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {"blighted_fields": 1},
           "awareness": 0,

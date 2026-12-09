@@ -37,7 +37,7 @@
         "party_max": 4,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {"patience": 6, "questions": []},
       "recon": {
         "exposure": 10,
@@ -46,11 +46,19 @@
         "checks": [{"type": "watch", "fact": "binding_stone", "skill": "perception", "level": 2}]
       },
       "observations": [],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the barrow downs, the standing stones going missing. It's dealt with, and the shepherd has paid.",
+          "driven_off": "We're back from the barrow downs, the standing stones going missing. We couldn't finish it. Those who came for the stones were more than we were, and we let them take one.",
+          "went_badly": "We're back from the barrow downs, the standing stones going missing. It went badly. We broke one of the stones ourselves in the fight, and the shepherd saw it done.",
+          "turned_back": "We never reached the barrow ring. We lost the track on the downs and came home."
+        },
+        "harms": ["crushed against a stone by the cart", "struck down by one of the carters"],
+        "concern": {"unfinished": "", "undone": "We set a watch on the last stones and broke the cart that came for them. Nobody will be moving stones off that ring for a while."},
+        "next": {"unfinished": "", "undone": "The cart tracks go north. Someone should follow them and find where the other stones went.", "failure": "The ring has four stones left. If nobody goes back this week, it will have none."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They set a watch on the last stones and broke the cart that came for them.",
-          "return": "",
           "flags": ["standing_stones_guarded", "stones_broken"],
           "tracks": {},
           "awareness": 0,
@@ -61,9 +69,6 @@
           "loot": []
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the barrow ring, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -74,9 +79,6 @@
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the barrow ring, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -87,9 +89,6 @@
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the barrow ring, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -100,9 +99,6 @@
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the barrow ring drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -113,9 +109,6 @@
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the barrow ring loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -126,9 +119,6 @@
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the barrow ring: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -139,9 +129,6 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "",
-          "return": "",
           "flags": ["stones_all_taken"],
           "tracks": {"binding_power": 3},
           "awareness": 1,

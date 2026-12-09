@@ -37,7 +37,7 @@
         "party_max": 4,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {"patience": 6, "questions": []},
       "recon": {
         "exposure": 10,
@@ -46,11 +46,19 @@
         "checks": []
       },
       "observations": [],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the old Fenn mill, the lights at night. It's dealt with, and the carter has paid.",
+          "driven_off": "We're back from the old Fenn mill, the lights at night. We couldn't finish it. We were driven out of the mill on the first night and could not get back in.",
+          "went_badly": "We're back from the old Fenn mill, the lights at night. It went badly. The mill burned while we were inside it, and the fire was seen from the Fenn road.",
+          "turned_back": "We never reached the Fenn mill. The road was under water and we turned back."
+        },
+        "harms": ["burned on the hands by a lantern that would not go out", "hurt when the mill floor gave way"],
+        "concern": {"unfinished": "", "undone": "We found who was carrying the lights in the Fenn mill, and why, and it is finished. The mill is dark."},
+        "next": {"unfinished": "", "undone": "The mill should be boarded up. It is not safe, lights or no lights.", "failure": "Somebody should watch the Fenn mill from the road before anyone goes in again."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They found the work behind the Fenn mill and undid it before it was finished.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -61,9 +69,6 @@
           "loot": []
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the Fenn mill, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -74,9 +79,6 @@
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Fenn mill, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -87,9 +89,6 @@
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Fenn mill, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -100,9 +99,6 @@
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the Fenn mill drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -113,9 +109,6 @@
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the Fenn mill loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -126,9 +119,6 @@
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the Fenn mill: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -139,9 +129,6 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,

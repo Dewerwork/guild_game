@@ -32,6 +32,10 @@ const PLOT_FOLDERS: Array[String] = ["beats", "ripples"]
 ## The eight bands of a slip, in order (RES-1, RES-2).
 const BANDS: Array[String] = ["disrupted", "costly_disrupted", "hollow", "costly_hollow", "repelled", "loud_failure",
 	"turned_back", "ignored"]
+## The four ways a debrief can open (part one of a debrief), and the bands each speaks for.
+const ENDINGS: Array[String] = ["done", "driven_off", "went_badly", "turned_back"]
+const BAND_ENDING := {"disrupted": "done", "costly_disrupted": "done", "hollow": "done", "costly_hollow": "done",
+	"repelled": "driven_off", "loud_failure": "went_badly", "turned_back": "turned_back"}
 ## Where a ripple can surface (RIP-5), and what each must attach to (RIP-4).
 const SURFACES := {"debrief_line": "quest", "interview_question": "quest", "loot": "quest", "gossip": "hall",
 	"notice": "morning"}
@@ -89,11 +93,12 @@ const SHAPES := {
 	"slip": {"id": "id", "client": "client", "title": "name", "client_text": "text", "claimed_rank": "rank",
 		"party_asked": "int1", "place": "ref", "place_text": "text", "reward": "int0", "deadline_days": "int0",
 		"distance_days": "int0", "rumours": "lines", "truth": "shape:truth", "disruption": "shape:disruption",
-		"interview": "shape:interview", "recon": "shape:recon", "observations": "list:observation", "bands": "bands"},
+		"interview": "shape:interview", "recon": "shape:recon", "observations": "list:observation",
+		"debrief": "shape:debrief", "bands": "bands"},
 	"truth": {"rank": "rank", "tags": "refs", "visible_tags": "refs", "road": "ref", "return_tags": "refs",
 		"retrieve": "bool", "work_days": "int1", "party_min": "int1", "party_max": "int1", "hazards": "list:hazard"},
 	"hazard": {"tag": "id", "layer": "enum:main|travel|return", "revealed_by": "ref"},
-	"disruption": {"facts": "refs", "tags": "refs", "item": "text", "hint": "text"},
+	"disruption": {"facts": "refs", "tags": "refs", "item": "text"},
 	"interview": {"patience": "int0", "questions": "list:question"},
 	"question": {"id": "id", "topic": "text", "prompt": "name", "cost": "int0", "after_mode": "enum:any|all",
 		"after_nodes": "refs", "after_facts": "refs", "answer": "text", "warm": "text", "pressing": "text",
@@ -104,9 +109,12 @@ const SHAPES := {
 	"recon_check": {"type": "enum:scout|watch|ask_around|sample|follow", "fact": "id", "skill": "id", "level": "int0"},
 	"observation": {"fact": "id", "skill": "id", "level": "int0", "mode": "enum:volunteered|asked", "topic": "text",
 		"line": "name", "bold": "text", "cautious": "text", "chatty": "text", "reserved": "text"},
-	"band": {"travel": "text", "main": "text", "return": "text", "flags": "refs", "tracks": "changes",
-		"awareness": "change", "standing": "list", "world": "text", "effects": "list", "aftermath": "text",
-		"loot": "list:loot"},
+	"debrief": {"endings": "shape:endings", "harms": "texts", "concern": "shape:concern", "next": "shape:next"},
+	"endings": {"done": "text", "driven_off": "text", "went_badly": "text", "turned_back": "text"},
+	"concern": {"unfinished": "text", "undone": "text"},
+	"next": {"unfinished": "text", "undone": "text", "failure": "text"},
+	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list", "world": "text",
+		"effects": "list", "aftermath": "text", "loot": "list:loot"},
 	"loot": {"id": "id", "name": "name", "kind": "enum:normal|evidence|plot", "fact": "ref", "value": "int0"},
 	"visit": {"visitor": "id", "when": "shape:when", "scene": "list:line", "exit": "shape:exit"},
 	"when": {"awareness_at_least": "pct", "flags": "refs"},

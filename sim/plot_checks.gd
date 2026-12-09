@@ -360,19 +360,50 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 		_skill(data, at, "observation %d" % (i + 1), _s(observation, "skill"), problems)
 		if _s(observation, "mode") == "asked" and _s(observation, "topic").is_empty():
 			problems.append("%s: observation %d is asked about, so it needs a topic." % [at, i + 1])
+	var debrief := _o(slip, "debrief")
+	for ending: String in PlotContent.ENDINGS:
+		if _s(_o(debrief, "endings"), ending).is_empty():
+			problems.append("%s: the debrief has no %s ending; it needs all four: %s." % [at, ending, _and(Array(PlotContent.ENDINGS))])
+	var harms := _a(debrief, "harms")
+	if harms.size() < 2 or harms.size() > 3:
+		problems.append("%s: the debrief has %d harms; it needs two or three ways this job hurts people." % [at, harms.size()])
+	for i: int in harms.size():
+		var harm := str(harms[i]).strip_edges()
+		if harm.is_empty():
+			problems.append("%s: harm %d of the debrief is empty." % [at, i + 1])
+		elif harm.ends_with("."):
+			problems.append("%s: harm %d of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % [at, i + 1])
+	var disruption := _o(slip, "disruption")
+	var has_condition := not (_a(disruption, "facts").is_empty() and _a(disruption, "tags").is_empty() and _s(disruption, "item").is_empty())
+	var concern := _o(debrief, "concern")
+	var next := _o(debrief, "next")
+	var said: Array[String] = []
+	for which: String in ["unfinished", "undone"]:
+		if not _s(concern, which).is_empty():
+			said.append(which)
+	if has_condition:
+		for which: String in ["unfinished", "undone"]:
+			if not said.has(which):
+				problems.append("%s: the debrief's concern has no %s line, and the slip has a disruption condition; it needs both: unfinished for a job done with the cause left, undone for the cause dealt with." % [at, which])
+	elif said.is_empty():
+		problems.append("%s: the debrief has no concern; with no disruption condition it needs one: unfinished if nothing at this job can reach the cause, undone if every success undoes the villain's work." % at)
+	elif said.size() == 2:
+		problems.append("%s: the debrief has both concerns, and the slip has no disruption condition to choose between them; write unfinished or undone, not both." % at)
+	for which: String in ["unfinished", "undone"]:
+		if said.has(which) and _s(next, which).is_empty():
+			problems.append("%s: the debrief's next has no %s line to go with that concern; it says what the party thinks should happen now." % [at, which])
+		elif not said.has(which) and not _s(next, which).is_empty() and not (has_condition or said.is_empty()):
+			problems.append("%s: the debrief's next has an %s line, and no %s concern to go with it; it would never be said." % [at, which, which])
+	if _s(next, "failure").is_empty():
+		problems.append("%s: the debrief's next has no failure line; it says what the party thinks should happen now." % at)
 	var bands := _o(slip, "bands")
 	for band_name: String in PlotContent.BANDS:
 		if not bands.get(band_name) is Dictionary:
 			continue
 		var band: Dictionary = bands[band_name]
 		var band_at := "%s, the %s band" % [at, band_name]
-		var needs := "travel" if band_name == "turned_back" else "main"
-		if band_name == "ignored":
-			if _s(band, "aftermath").is_empty() and _s(band, "main").is_empty():
-				problems.append("%s: the ignored band has no aftermath or main text; it needs one." % at)
-		elif _s(band, needs).is_empty():
-			problems.append("%s: the %s band has no %s text; %s." % [at, band_name, needs,
-				"it needs one" if band_name == "turned_back" else "every band but turned_back and ignored needs one"])
+		if band_name == "ignored" and _s(band, "aftermath").is_empty():
+			problems.append("%s: the ignored band has no aftermath; it needs one." % at)
 		for track_id: Variant in _o(band, "tracks"):
 			if PlotContent.track(plot, str(track_id)).is_empty():
 				problems.append("%s: the %s band changes the track %s, which is not a track of this plot." % [at, band_name, track_id])

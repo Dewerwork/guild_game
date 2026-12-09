@@ -111,8 +111,7 @@
       "disruption": {
         "facts": ["from_below"],
         "tags": ["undead"],
-        "item": "",
-        "hint": "{name} says the graves were only the start of it."
+        "item": ""
       },
       "interview": {
         "patience": 6,
@@ -177,11 +176,19 @@
           "reserved": ""
         }
       ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Hollin, the opened graves in the churchyard. It's dealt with, and the sexton has paid.",
+          "driven_off": "We're back from Hollin, the opened graves in the churchyard. We couldn't finish it. What came up out of those graves was more than we could hold, and we left before dark on the second night.",
+          "went_badly": "We're back from Hollin, the opened graves in the churchyard. It went badly. We fought in the churchyard in front of half the village, and the sexton wants nothing more to do with us.",
+          "turned_back": "We never reached Hollin. The Fenn road was closed to us two days out, and we came home."
+        },
+        "harms": ["clawed by something that came up out of a grave", "caught under a falling headstone", "bitten on the arm by one of the dead"],
+        "concern": {"unfinished": "I don't think it's finished. We put down what was walking, but those graves were opened from below, and we never found what opened them.", "undone": "We salted every opened grave and sat up with them till dawn. Nothing rose, and nothing has since."},
+        "next": {"unfinished": "Somebody has to find what opened those graves from below, and soon. The sexton says the ground is sinking over three more.", "undone": "Someone should look at Hollin again in a month. If the graves stay shut, it's over.", "failure": "Hollin needs a party that can deal with the dead, and soon. The sexton says three more graves have sunk."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They salted the opened graves and sat up with them till dawn. Nothing rose.",
-          "return": "",
           "flags": ["hollin_graves_salted"],
           "tracks": {},
           "awareness": 0,
@@ -200,9 +207,6 @@
           ]
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the Hollin graves, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -213,9 +217,6 @@
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Hollin graves, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -226,9 +227,6 @@
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the Hollin graves, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -239,9 +237,6 @@
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the Hollin graves drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -252,9 +247,6 @@
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the Hollin graves loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -265,9 +257,6 @@
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the Hollin graves: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -278,9 +267,6 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "",
-          "return": "",
           "flags": ["hollin_left_alone"],
           "tracks": {"risen_dead": 2},
           "awareness": 1,
@@ -318,7 +304,7 @@
         "party_max": 3,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+      "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {
         "patience": 6,
         "questions": [
@@ -363,89 +349,79 @@
           "reserved": ""
         }
       ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from St Bride's, the bells that ring by themselves. It's dealt with, and Brother Anselm has paid.",
+          "driven_off": "We're back from St Bride's, the bells that ring by themselves. We couldn't finish it. Something in that tower did not want us on the stair, and we came down.",
+          "went_badly": "We're back from St Bride's, the bells that ring by themselves. It went badly. A bell came off its frame while we were under it, and the temple is not pleased with us.",
+          "turned_back": "We never got up the tower. The temple was shut to us for a vigil, and we came away."
+        },
+        "harms": ["thrown down the tower stair", "struck by a swinging bell"],
+        "concern": {"unfinished": "", "undone": "We sat the night in the bell tower, found what was pulling the ropes, and put a stop to it. The bells have been quiet since."},
+        "next": {"unfinished": "", "undone": "Brother Anselm should have someone sit one more night, to be sure.", "failure": "Somebody needs to go back up that tower before the frame gives way altogether."}
+      },
       "bands": {
         "disrupted": {
-          "travel": "",
-          "main": "They found the work behind the bell tower and undid it before it was finished.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "They found the work behind the bell tower and undid it before it was finished.",
           "loot": []
         },
         "costly_disrupted": {
-          "travel": "",
-          "main": "They undid the bell tower, and paid for it in blood on the way.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "They undid the bell tower, and paid for it in blood on the way.",
           "loot": []
         },
         "hollow": {
-          "travel": "",
-          "main": "They put down what they met at the bell tower, but whatever set it going was untouched.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "They put down what they met at the bell tower, but whatever set it going was untouched.",
           "loot": []
         },
         "costly_hollow": {
-          "travel": "",
-          "main": "They put down what they met at the bell tower, hurt, and none the wiser.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "They put down what they met at the bell tower, hurt, and none the wiser.",
           "loot": []
         },
         "repelled": {
-          "travel": "",
-          "main": "Whatever waited at the bell tower drove them off before they learned much.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "Whatever waited at the bell tower drove them off before they learned much.",
           "loot": []
         },
         "loud_failure": {
-          "travel": "",
-          "main": "They went at the bell tower loudly and badly, and half the county heard of it.",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "They went at the bell tower loudly and badly, and half the county heard of it.",
           "loot": []
         },
         "turned_back": {
-          "travel": "They never reached the bell tower: the road turned them back.",
-          "main": "",
-          "return": "",
           "flags": [],
           "tracks": {},
           "awareness": 0,
@@ -456,16 +432,13 @@
           "loot": []
         },
         "ignored": {
-          "travel": "",
-          "main": "No one came. The bells rang on through the week, and Brother Anselm stopped sleeping.",
-          "return": "",
           "flags": ["hollin_left_alone"],
           "tracks": {"risen_dead": 2},
           "awareness": 1,
           "standing": [],
           "world": "",
           "effects": [],
-          "aftermath": "",
+          "aftermath": "No one came. The bells rang on through the week, and Brother Anselm stopped sleeping.",
           "loot": []
         }
       }
