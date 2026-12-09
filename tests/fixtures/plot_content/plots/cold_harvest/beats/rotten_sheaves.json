@@ -20,10 +20,11 @@
       "claimed_rank": "E",
       "party_asked": 2,
       "place": "country_round",
+      "region_place": "",
       "place_text": "The Thatcher farm on the north road",
-      "reward": 80,
       "deadline_days": 8,
       "distance_days": 1,
+      "fell_through": {"chance": 0, "requires": []},
       "rumours": {},
       "truth": {
         "rank": "E",
@@ -38,7 +39,7 @@
         "hazards": []
       },
       "disruption": {"facts": [], "tags": [], "item": ""},
-      "interview": {"patience": 6, "questions": []},
+      "interview": {"patience": "ordinary", "questions": []},
       "recon": {
         "exposure": 10,
         "exposed_flags": [],
@@ -50,13 +51,35 @@
         "endings": {
           "done": "We're back from the Thatcher farm, the sheaves rotting in the stook. It's dealt with, and Mab Thatcher has paid.",
           "driven_off": "We're back from the Thatcher farm, the sheaves rotting in the stook. We couldn't finish it. Whatever is in those fields at night drove us back to the farmhouse.",
-          "went_badly": "We're back from the Thatcher farm, the sheaves rotting in the stook. It went badly. We fired a field to clear it and the fire took her barn.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the Thatcher farm, the sheaves rotting in the stook. It went badly. We fired a field to clear it and the fire took her barn."
+            }
+          ],
+          "fell_through": "",
           "turned_back": "We never reached the Thatcher farm. The north road was closed and we came home."
         },
-        "harms": ["taken sick from the rot in the sheaves", "hurt by something in the stubble that we never saw clearly"],
-        "concern": {"unfinished": "", "undone": "We found what was spoiling the sheaves and burned it out of the field. What she cut after that has kept."},
-        "next": {"unfinished": "", "undone": "Her neighbours' fields should be looked at before the rest of the harvest comes in.", "failure": "She has a week of harvest left. Somebody has to go back before it is all lost."}
+        "harms": [
+          "taken sick from the rot in the sheaves",
+          "hurt by something in the stubble that we never saw clearly"
+        ],
+        "concern": {
+          "unfinished": "",
+          "undone": "We found what was spoiling the sheaves and burned it out of the field. What she cut after that has kept."
+        },
+        "next": {
+          "unfinished": "",
+          "undone": "Her neighbours' fields should be looked at before the rest of the harvest comes in.",
+          "failure": "She has a week of harvest left. Somebody has to go back before it is all lost."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the north road: the sheaves rotted in the fields, and nobody came."
+        }
       },
+      "cause": {},
       "bands": {
         "disrupted": {
           "flags": [],
@@ -66,7 +89,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_disrupted": {
           "flags": [],
@@ -76,7 +101,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "hollow": {
           "flags": [],
@@ -86,7 +113,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_hollow": {
           "flags": [],
@@ -96,7 +125,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "repelled": {
           "flags": [],
@@ -106,7 +137,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "loud_failure": {
           "flags": [],
@@ -116,7 +149,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "turned_back": {
           "flags": [],
@@ -126,7 +161,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "ignored": {
           "flags": [],
@@ -136,7 +173,9 @@
           "world": "",
           "effects": [],
           "aftermath": "Nobody went, and the Thatcher fields lay black till spring.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         }
       }
     }

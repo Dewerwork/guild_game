@@ -12,7 +12,7 @@ const ID_PATTERN := "^[a-z0-9_]+$"
 ## What each part of a plot waits for until its stage is built (LOD-3). Each
 ## stage that lands takes its line out: [what, how it is counted, waits for].
 const WAITS: Array = [
-	["slips", "quest slip", "plot quests at the desk, P3"],
+	["questions", "interview question", "P4"],
 	["ripples", "ripple", "P5"],
 	["visits", "visit", "P6"],
 	["finale", "", "P7"],
@@ -115,6 +115,7 @@ static func _plot_problems(data: GameData, plot: Dictionary, flags_set: Dictiona
 				problems.append_array(_fact_problems("%s, %s" % [where, pair[0]], fact, data, flags_set))
 	for fact: Variant in _a(plot, "tells"):
 		_fact_ref(where, "tells", str(fact), facts, problems)
+	problems.append_array(_pool_problems(data, where, plot, flags_set))
 	# Tracks, routes and stages.
 	var routes := {}
 	_unique(where, "track", _a(plot, "tracks"), problems)
@@ -157,7 +158,126 @@ static func _plot_problems(data: GameData, plot: Dictionary, flags_set: Dictiona
 			problems.append_array(_ripple_problems(data, where, plot, ripple, facts, flags_set))
 	if plot.get("finale") is Dictionary:
 		problems.append_array(_finale_problems(data, where, plot, plot["finale"], facts, flags_set))
+	for site: Array in _line_sites(plot):
+		problems.append_array(_line_problems(site[0], site[1], site[2], flags_set))
 	return problems
+
+
+## The ordinary pool and the hall during a plot (S29 to S31; RUN-13, EFF-7).
+static func _pool_problems(data: GameData, where: String, plot: Dictionary, flags_set: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var ranges: Array = _a(plot, "pool").filter(func(days: Variant) -> bool: return days is Array and days.size() == 2)
+	for days: Array in ranges:
+		if _num(days[0]) > _num(days[1]):
+			problems.append("%s: pool range [%d, %d] runs backwards." % [where, _num(days[0]), _num(days[1])])
+		elif _num(days[0]) < 1:
+			problems.append("%s: pool range [%d, %d] starts on day %d; plot days start at 1." % [where, _num(days[0]),
+				_num(days[1]), _num(days[0])])
+	for i: int in ranges.size():
+		for j: int in range(i + 1, ranges.size()):
+			var a: Array = ranges[i]
+			var b: Array = ranges[j]
+			if _num(a[0]) <= _num(a[1]) and _num(b[0]) <= _num(b[1]) and _num(a[0]) <= _num(b[1]) and _num(b[0]) <= _num(a[1]):
+				problems.append("%s: pool ranges [%d, %d] and [%d, %d] overlap." % [where, _num(a[0]), _num(a[1]), _num(b[0]),
+					_num(b[1])])
+	for quest: Variant in _a(plot, "withdraws"):
+		if data.quest_def(str(quest)).is_empty():
+			problems.append("%s: withdraws %s, which is not a quest in data/quests/." % [where, quest])
+	for talk: Variant in _a(plot, "hall_days"):
+		var day := _n(talk, "day")
+		if day < 1:
+			problems.append("%s: hall talk on day %d; plot days start at 1." % [where, day])
+		if _s(talk, "who").strip_edges().is_empty():
+			problems.append("%s: hall talk on day %d has no who; say who is heard, as \"A carter, at the counter\"." % [where, day])
+		if PlotLines.is_blank(_line(talk, "text")):
+			problems.append("%s: hall talk on day %d has no line." % [where, day])
+		_flags_read(where, "hall talk on day %d requires" % day, _a(talk, "requires"), flags_set, problems)
+		_flags_read(where, "hall talk on day %d excludes" % day, _a(talk, "excludes"), flags_set, problems)
+	return problems
+
+
+## Every line of a plot with where it is: [where, label, line] (S19).
+static func _line_sites(plot: Dictionary) -> Array:
+	var out: Array = []
+	var where := "Plot %s" % _s(plot, "id")
+	for talk: Variant in _a(plot, "hall_days"):
+		out.append([where, "hall talk on day %d" % _n(talk, "day"), _line(talk, "text")])
+	for beat: Variant in _a(plot, "beats"):
+		for slip: Variant in _a(beat, "slips"):
+			var at := "%s, beat %s, slip %s" % [where, _s(beat, "id"), _s(slip, "id")]
+			out.append([at, "client_text", _line(slip, "client_text")])
+			for question: Variant in _a(_o(slip, "interview"), "questions"):
+				for field: String in ["answer", "warm", "pressing"]:
+					out.append([at, "question %s %s" % [_s(question, "id"), field], _line(question, field)])
+			for i: int in _a(slip, "observations").size():
+				var observation: Variant = _a(slip, "observations")[i]
+				for field: String in ["line", "unnoticed", "bold", "cautious", "chatty", "reserved"]:
+					out.append([at, "observation %d %s" % [i + 1, field], _line(observation, field)])
+			var debrief := _o(slip, "debrief")
+			_debrief_sites(out, at, "", _o(debrief, "endings"), _a(debrief, "harms"), {
+				"concern": _o(debrief, "concern"), "next": _o(debrief, "next")})
+			out.append([at, "the ignored line", _line(_o(debrief, "ignored"), "text")])
+			_hall_talk_sites(out, at, "the %s band's", _o(slip, "bands"))
+			var cause := _o(slip, "cause")
+			if not cause.is_empty():
+				_debrief_sites(out, at, "cause ", _o(cause, "endings"), _a(cause, "harms"), {"next": _o(cause, "next")})
+				_hall_talk_sites(out, at, "the cause's %s band's", _o(cause, "bands"))
+	var finale := _o(plot, "finale")
+	for part: Variant in _a(finale, "parts"):
+		for result: Variant in _o(part, "results"):
+			out.append([where + ", finale", "part %s's %s result" % [_s(part, "id"), result],
+				_line(_o(part, "results"), str(result))])
+	for wave: Variant in _a(finale, "waves"):
+		out.append([where + ", finale", "wave %s" % _s(wave, "id"), _line(wave, "text")])
+	for result: Variant in _a(finale, "results"):
+		out.append([where + ", finale", "result %s" % _s(result, "id"), _line(result, "text")])
+	return out
+
+
+static func _debrief_sites(out: Array, at: String, prefix: String, endings: Dictionary, harms: Array,
+		groups: Dictionary) -> void:
+	for ending: Variant in endings:
+		if endings[ending] is Array:
+			for entry: Variant in endings[ending]:
+				out.append([at, "%sending %s %s" % [prefix, ending, _s(entry, "temperament")], _line(entry, "text")])
+		else:
+			out.append([at, "%sending %s" % [prefix, ending], endings[ending]])
+	for i: int in harms.size():
+		out.append([at, "%sharm %d" % [prefix, i + 1], harms[i]])
+	for group: String in groups:
+		for field: Variant in groups[group]:
+			out.append([at, "%s%s %s" % [prefix, group, field], groups[group][field]])
+
+
+static func _hall_talk_sites(out: Array, at: String, label: String, bands: Dictionary) -> void:
+	for band: Variant in bands:
+		var talk := _a(bands[band], "hall_talk")
+		for i: int in talk.size():
+			out.append([at, (label % band) + " hall talk %d" % (i + 1), _line(talk[i], "text")])
+
+
+## A line's variants: each says something and is chosen by a flag (S19), and
+## the flags it reads are set somewhere (R12).
+static func _line_problems(where: String, label: String, line: Variant, flags_set: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	if not line is Dictionary:
+		return problems
+	for variant: Variant in _a(line, "variants"):
+		if not variant is Dictionary:
+			continue
+		if _a(variant, "requires").is_empty() and _a(variant, "excludes").is_empty():
+			problems.append("%s, %s: a variant needs requires or excludes; without either it would always be said." % [where, label])
+		if _s(variant, "text").strip_edges().is_empty():
+			problems.append("%s, %s: a variant has no text." % [where, label])
+	_flags_read(where, "%s has a variant that reads" % label, PlotLines.flags(line), flags_set, problems)
+	return problems
+
+
+## A line field of a record, as written (a string or an object), or "".
+static func _line(record: Variant, key: String) -> Variant:
+	if record is Dictionary and ((record as Dictionary).get(key) is String or (record as Dictionary).get(key) is Dictionary):
+		return record[key]
+	return ""
 
 
 ## Each plot fact list with where it is: [label, facts].
@@ -176,6 +296,9 @@ static func _fact_problems(where: String, fact: Dictionary, data: GameData, flag
 		problems.append("%s: the fact %s lands on the map but has no place." % [where, id])
 	if not place.is_empty() and data.place_def(place).is_empty():
 		problems.append("%s: the fact %s is at %s, which is not a place in data/places/." % [where, id, place])
+	var region_place := _s(fact, "region_place")
+	if not region_place.is_empty() and not PlotContent.region_places().has(region_place):
+		problems.append("%s: the fact %s's region_place %s is not a place on the region map." % [where, id, region_place])
 	var stale := _s(fact, "stale_after")
 	if not stale.is_empty():
 		_flags_read(where, "the fact %s goes stale after" % id, [stale], flags_set, problems)
@@ -282,23 +405,29 @@ static func _beat_problems(data: GameData, where: String, plot: Dictionary, beat
 	_unique(at, "slip", slips, problems)
 	for slip: Variant in slips:
 		if slip is Dictionary:
-			problems.append_array(_slip_problems(data, at, plot, slip, facts))
+			problems.append_array(_slip_problems(data, at, plot, slip, facts, flags_set))
 	if kind == "visit" and not visit.is_empty():
 		problems.append_array(_visit_problems(data, where, beat_id, plot, visit, facts))
 	return problems
 
 
 static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary, slip: Dictionary,
-		facts: Dictionary) -> Array[String]:
+		facts: Dictionary, flags_set: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
 	var at := "%s, slip %s" % [beat_where, _s(slip, "id")]
 	var client: Variant = slip.get("client")
-	if client is String and not (client as String).is_empty() and data.townsperson_def(client).is_empty():
-		problems.append("%s: the client %s is not in data/townsfolk/; give a townsperson's id, or {\"name\", \"about\"} for someone passing through." % [
+	if client is String and not (client as String).is_empty() and data.townsperson_def(client).is_empty() \
+			and data.staff_def(client).is_empty():
+		problems.append("%s: the client %s is not in data/townsfolk/ or data/staff/; give an id, or {\"name\", \"about\"} for someone seen only once." % [
 			at, client])
 	var place := _s(slip, "place")
 	if not place.is_empty() and data.place_def(place).is_empty():
 		problems.append("%s: the place %s is not in data/places/." % [at, place])
+	var region_place := _s(slip, "region_place")
+	if not region_place.is_empty() and not PlotContent.region_places().has(region_place):
+		problems.append("%s: region_place %s is not a place on the region map." % [at, region_place])
+	var fell := _o(slip, "fell_through")
+	_flags_read(at, "fell_through requires", _a(fell, "requires"), flags_set, problems)
 	var truth := _o(slip, "truth")
 	var road := _s(truth, "road")
 	if not road.is_empty() and data.road_def(road).is_empty():
@@ -360,26 +489,34 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 		_skill(data, at, "observation %d" % (i + 1), _s(observation, "skill"), problems)
 		if _s(observation, "mode") == "asked" and _s(observation, "topic").is_empty():
 			problems.append("%s: observation %d is asked about, so it needs a topic." % [at, i + 1])
+		if PlotLines.is_blank(_line(observation, "line")):
+			problems.append("%s: observation %d has no line." % [at, i + 1])
+		if PlotLines.is_blank(_line(observation, "unnoticed")):
+			problems.append("%s: the observation on %s has no unnoticed line; say what a party without %s would tell, without the clue." % [
+				at, _s(observation, "fact"), _s(observation, "skill")])
 	var debrief := _o(slip, "debrief")
-	for ending: String in PlotContent.ENDINGS:
-		if _s(_o(debrief, "endings"), ending).is_empty():
-			problems.append("%s: the debrief has no %s ending; it needs all four: %s." % [at, ending, _and(Array(PlotContent.ENDINGS))])
+	var endings := _o(debrief, "endings")
+	_ending_problems(at, "the debrief", endings, PlotContent.NEEDED_ENDINGS, problems)
+	if (_n(fell, "chance") > 0 or not _a(fell, "requires").is_empty()) and PlotLines.is_blank(_line(endings, "fell_through")):
+		problems.append("%s: it can fall through (%s) but has no fell_through ending." % [at,
+			"chance %d" % _n(fell, "chance") if _n(fell, "chance") > 0 else "when %s %s set" % [
+				_and(_a(fell, "requires")), "is" if _a(fell, "requires").size() == 1 else "are"]])
 	var harms := _a(debrief, "harms")
 	if harms.size() < 2 or harms.size() > 3:
 		problems.append("%s: the debrief has %d harms; it needs two or three ways this job hurts people." % [at, harms.size()])
-	for i: int in harms.size():
-		var harm := str(harms[i]).strip_edges()
-		if harm.is_empty():
-			problems.append("%s: harm %d of the debrief is empty." % [at, i + 1])
-		elif harm.ends_with("."):
-			problems.append("%s: harm %d of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % [at, i + 1])
+	_harm_problems(at, "the debrief", harms, problems)
+	var ignored := _o(debrief, "ignored")
+	if PlotLines.is_blank(_line(ignored, "text")):
+		problems.append("%s: the ignored line has no text; say what the player hears when nobody takes the job." % at)
+	if _s(ignored, "where") == "hall" and _s(ignored, "who").strip_edges().is_empty():
+		problems.append("%s: the ignored line is said in the hall and needs a who." % at)
 	var disruption := _o(slip, "disruption")
 	var has_condition := not (_a(disruption, "facts").is_empty() and _a(disruption, "tags").is_empty() and _s(disruption, "item").is_empty())
 	var concern := _o(debrief, "concern")
 	var next := _o(debrief, "next")
 	var said: Array[String] = []
 	for which: String in ["unfinished", "undone"]:
-		if not _s(concern, which).is_empty():
+		if not PlotLines.is_blank(_line(concern, which)):
 			said.append(which)
 	if has_condition:
 		for which: String in ["unfinished", "undone"]:
@@ -390,27 +527,125 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 	elif said.size() == 2:
 		problems.append("%s: the debrief has both concerns, and the slip has no disruption condition to choose between them; write unfinished or undone, not both." % at)
 	for which: String in ["unfinished", "undone"]:
-		if said.has(which) and _s(next, which).is_empty():
+		if said.has(which) and PlotLines.is_blank(_line(next, which)):
 			problems.append("%s: the debrief's next has no %s line to go with that concern; it says what the party thinks should happen now." % [at, which])
-		elif not said.has(which) and not _s(next, which).is_empty() and not (has_condition or said.is_empty()):
+		elif not said.has(which) and not PlotLines.is_blank(_line(next, which)) and not (has_condition or said.is_empty()):
 			problems.append("%s: the debrief's next has an %s line, and no %s concern to go with it; it would never be said." % [at, which, which])
-	if _s(next, "failure").is_empty():
+	if PlotLines.is_blank(_line(next, "failure")):
 		problems.append("%s: the debrief's next has no failure line; it says what the party thinks should happen now." % at)
 	var bands := _o(slip, "bands")
-	for band_name: String in PlotContent.BANDS:
+	var band_names: Array[String] = PlotContent.BANDS.duplicate()
+	band_names.append_array(PlotContent.OPTIONAL_BANDS)
+	for band_name: String in band_names:
 		if not bands.get(band_name) is Dictionary:
 			continue
-		var band: Dictionary = bands[band_name]
-		var band_at := "%s, the %s band" % [at, band_name]
-		if band_name == "ignored" and _s(band, "aftermath").is_empty():
+		if band_name == "ignored" and _s(bands[band_name], "aftermath").is_empty():
 			problems.append("%s: the ignored band has no aftermath; it needs one." % at)
-		for track_id: Variant in _o(band, "tracks"):
-			if PlotContent.track(plot, str(track_id)).is_empty():
-				problems.append("%s: the %s band changes the track %s, which is not a track of this plot." % [at, band_name, track_id])
-		for loot: Variant in _a(band, "loot"):
-			if not _s(loot, "fact").is_empty():
-				_fact_ref(band_at, "loot %s" % _s(loot, "id"), _s(loot, "fact"), facts, problems)
+		_band_problems(data, at, "the %s band" % band_name, bands[band_name], plot, facts, problems)
+	var cause := _o(slip, "cause")
+	if not cause.is_empty():
+		if not has_condition:
+			problems.append("%s: the slip has a cause but no disruption condition; a cause stays open only after a job comes back hollow, which needs a condition." % at)
+		_cause_problems(data, at, cause, plot, facts, flags_set, problems)
 	return problems
+
+
+## The endings a debrief needs, and its went_badly list (S21).
+static func _ending_problems(at: String, what: String, endings: Dictionary, needed: Array[String],
+		problems: Array[String]) -> void:
+	for ending: String in needed:
+		var value: Variant = endings.get(ending)
+		if (value is Array and (value as Array).is_empty()) or (not value is Array and PlotLines.is_blank(_line(endings, ending))):
+			problems.append("%s: %s has no %s ending; it needs %s." % [at, what, ending, _and(Array(needed))])
+	var seen := {}
+	for entry: Variant in _a(endings, "went_badly"):
+		var temperament := _s(entry, "temperament")
+		if int(seen.get(temperament, 0)) == 1:
+			problems.append("%s: went_badly names %s twice; each temperament once." % [at, temperament])
+		seen[temperament] = int(seen.get(temperament, 0)) + 1
+		if PlotLines.is_blank(_line(entry, "text")):
+			problems.append("%s: the went_badly ending for %s has no text." % [at, temperament])
+
+
+static func _harm_problems(at: String, what: String, harms: Array, problems: Array[String]) -> void:
+	for i: int in harms.size():
+		for text: String in PlotLines.texts(harms[i]):
+			var harm := text.strip_edges()
+			if harm.is_empty():
+				problems.append("%s: harm %d of %s is empty." % [at, i + 1, what])
+				break
+			elif harm.ends_with("."):
+				problems.append("%s: harm %d of %s ends in a full stop; it is dropped into a sentence, so leave the stop off." % [
+					at, i + 1, what])
+				break
+
+
+## A band's tracks, loot, agents and hall talk (S28).
+static func _band_problems(data: GameData, at: String, label: String, band: Dictionary, plot: Dictionary,
+		facts: Dictionary, problems: Array[String]) -> void:
+	for track_id: Variant in _o(band, "tracks"):
+		if PlotContent.track(plot, str(track_id)).is_empty():
+			problems.append("%s: %s changes the track %s, which is not a track of this plot." % [at, label, track_id])
+	for loot: Variant in _a(band, "loot"):
+		if not _s(loot, "fact").is_empty():
+			_fact_ref("%s, %s" % [at, label], "loot %s" % _s(loot, "id"), _s(loot, "fact"), facts, problems)
+	var villain_id := _s(PlotContent.villain(data), "id")
+	var statuses := _o(band, "agent_status")
+	for agent: Variant in statuses:
+		var status: Variant = statuses[agent]
+		if str(agent) == villain_id:
+			problems.append("%s: %s sets the status of the villain, %s; agent_status is for this plot's agents, and the villain is never caught (VIS-7)." % [
+				at, label, agent])
+		elif not _a(plot, "agents").has(agent):
+			problems.append("%s: %s sets the status of %s, who is not one of this plot's agents." % [at, label, agent])
+		if not status is String or not PlotContent.AGENT_STATUSES.has(status):
+			problems.append("%s: %s sets %s to %s; it is %s." % [at, label, agent, status if status is String else _shown(status),
+				_and(Array(PlotContent.AGENT_STATUSES), "or")])
+	for i: int in _a(band, "hall_talk").size():
+		var talk: Variant = _a(band, "hall_talk")[i]
+		if _s(talk, "who").strip_edges().is_empty():
+			problems.append("%s: %s's hall talk %d has no who." % [at, label, i + 1])
+		if PlotLines.is_blank(_line(talk, "text")):
+			problems.append("%s: %s's hall talk %d has no line." % [at, label, i + 1])
+
+
+## A cause is whole (S32; CAU-1).
+static func _cause_problems(data: GameData, at: String, cause: Dictionary, plot: Dictionary, facts: Dictionary,
+		flags_set: Dictionary, problems: Array[String]) -> void:
+	var place := _s(cause, "place")
+	if place.is_empty():
+		problems.append("%s: the cause has no place." % at)
+	elif data.place_def(place).is_empty():
+		problems.append("%s: the cause is at %s, which is not a place in data/places/." % [at, place])
+	var region_place := _s(cause, "region_place")
+	if not region_place.is_empty() and not PlotContent.region_places().has(region_place):
+		problems.append("%s: the cause's region_place %s is not a place on the region map." % [at, region_place])
+	var road := _s(cause, "road")
+	if not road.is_empty() and data.road_def(road).is_empty():
+		problems.append("%s: the cause's road %s is not in data/roads/." % [at, road])
+	_tags(data, at, "the cause", _a(cause, "tags"), problems)
+	_tags(data, at, "the cause's condition", _a(_o(cause, "condition"), "tags"), problems)
+	for fact: Variant in _a(_o(cause, "condition"), "facts"):
+		_fact_ref(at, "the cause's condition", str(fact), facts, problems)
+	for fact: Variant in _a(cause, "facts"):
+		_fact_ref(at, "the cause", str(fact), facts, problems)
+	_flags_read(at, "the cause closes on", _a(cause, "closes_on"), flags_set, problems)
+	var endings := _o(cause, "endings")
+	for ending: String in ["done", "driven_off", "went_badly"]:
+		var value: Variant = endings.get(ending)
+		if (value is Array and (value as Array).is_empty()) or (not value is Array and PlotLines.is_blank(_line(endings, ending))):
+			problems.append("%s: the cause has no %s ending." % [at, ending])
+	_ending_problems(at, "the cause", {"went_badly": _a(endings, "went_badly")}, [] as Array[String], problems)
+	var harms := _a(cause, "harms")
+	if harms.is_empty():
+		problems.append("%s: the cause has no harms; it needs at least one way dealing with it hurts people." % at)
+	_harm_problems(at, "the cause", harms, problems)
+	for which: String in ["done", "failure"]:
+		if PlotLines.is_blank(_line(_o(cause, "next"), which)):
+			problems.append("%s: the cause's next has no %s line." % [at, which])
+	for band_name: String in PlotContent.CAUSE_BANDS:
+		if _o(cause, "bands").get(band_name) is Dictionary:
+			_band_problems(data, at, "the cause's %s band" % band_name, _o(cause, "bands")[band_name], plot, facts, problems)
 
 
 static func _visit_problems(data: GameData, where: String, beat_id: String, plot: Dictionary, visit: Dictionary,
@@ -561,13 +796,13 @@ static func _finale_problems(data: GameData, where: String, plot: Dictionary, fi
 			_tags(data, part_at, "by_route %s" % route, _a(shape, "add_tags") + _a(shape, "remove_tags"), problems)
 		var results := _o(part, "results")
 		for result: String in ["won", "costly", "lost", "disaster"]:
-			if _s(results, result).is_empty():
+			if PlotLines.is_blank(_line(results, result)):
 				problems.append("%s has no text for the result %s." % [part_at, result])
 	var results := _a(finale, "results")
 	if results.is_empty():
 		problems.append("%s has no results; a finale needs at least one." % at)
 	for result: Variant in results:
-		if _s(result, "text").is_empty():
+		if PlotLines.is_blank(_line(result, "text")):
 			problems.append("%s, result %s has no text." % [at, _s(result, "id")])
 	if not results.is_empty() and _n(results.back(), "max_places_lost") < places.size():
 		problems.append("%s: the last result, %s, allows %d %s lost, but the finale can take %d; the last result must cover them all." % [
@@ -677,6 +912,12 @@ static func _ways(data: GameData) -> Dictionary:
 				for band: Variant in _o(slip, "bands").values():
 					for loot: Variant in _a(band, "loot"):
 						add.call(_s(loot, "fact"), at + ", loot")
+				var cause := _o(slip, "cause")
+				for fact: Variant in _a(cause, "facts"):
+					add.call(str(fact), at + ", its cause")
+				for band: Variant in _o(cause, "bands").values():
+					for loot: Variant in _a(band, "loot"):
+						add.call(_s(loot, "fact"), at + ", its cause's loot")
 			var visit := _o(beat, "visit")
 			for line: Variant in _a(visit, "scene"):
 				for choice: Variant in _a(line, "choices"):
@@ -808,15 +1049,19 @@ static func warnings(data: GameData) -> Array[String]:
 static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
-	var counts := {"slips": 0, "ripples": _a(plot, "ripples").size(), "visits": 0, "finale": 1}
+	var counts := {"questions": 0, "ripples": _a(plot, "ripples").size(), "visits": 0, "finale": 1}
 	var recon := 0
 	var effects := false
+	var silent: Array[String] = []
 	for beat: Variant in _a(plot, "beats"):
 		if _s(beat, "kind") == "visit":
 			counts["visits"] += 1
 		for slip: Variant in _a(beat, "slips"):
-			counts["slips"] += 1
+			counts["questions"] += _a(_o(slip, "interview"), "questions").size()
 			recon += _a(_o(slip, "recon"), "checks").size()
+			if not _a(slip, "observations").any(func(observation: Variant) -> bool: return _s(observation, "mode") == "asked"):
+				silent.append("Plot %s, beat %s, slip %s: the party has nothing to answer when asked." % [id, _s(beat, "id"),
+					_s(slip, "id")])
 			for band: Variant in _o(slip, "bands").values():
 				effects = effects or not _a(band, "standing").is_empty() or not _a(band, "effects").is_empty()
 	for stage: Variant in _a(plot, "stages"):
@@ -832,6 +1077,8 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 			waiting.append("%d %s%s (%s)" % [count, wait[1], "" if count == 1 else "s", wait[2]])
 	if not waiting.is_empty():
 		out.append("Waiting: plot %s has %s." % [id, _and(waiting)])
+	out.append_array(silent)
+	out.append_array(_clock_warnings(plot))
 	if recon > 0:
 		out.append("Waiting: plot %s has %s, which wait%s for custom quests (REC-6, P9)." % [id,
 			"1 recon check" if recon == 1 else "%d recon checks" % recon, "s" if recon == 1 else ""])
@@ -854,6 +1101,39 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	return out
 
 
+## A clock track (DES-4a; PB67): a track whose only route is its fallback.
+## It fills on the plot's night whatever is done, so nothing should change it.
+static func _clock_warnings(plot: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var id := _s(plot, "id")
+	for track: Variant in _a(plot, "tracks"):
+		var routes := _a(track, "routes")
+		if routes.size() != 1 or not routes[0] is Dictionary or not bool(routes[0].get("fallback", false)):
+			continue
+		var track_id := _s(track, "id")
+		var by: Array[String] = []
+		for beat: Variant in _a(plot, "beats"):
+			for slip: Variant in _a(beat, "slips"):
+				var bands := _o(slip, "bands")
+				for band: Variant in bands:
+					if _o(bands[band], "tracks").has(track_id):
+						by.append("the %s band of slip %s" % [band, _s(slip, "id")])
+				var cause_bands := _o(_o(slip, "cause"), "bands")
+				for band: Variant in cause_bands:
+					if _o(cause_bands[band], "tracks").has(track_id):
+						by.append("the cause's %s band of slip %s" % [band, _s(slip, "id")])
+			for result: Variant in _a(_o(_o(_o(beat, "visit"), "exit"), "chase"), "results"):
+				if _o(result, "tracks").has(track_id):
+					by.append("the chase of beat %s" % _s(beat, "id"))
+		for ripple: Variant in _a(plot, "ripples"):
+			if _o(ripple, "track_nudge").has(track_id):
+				by.append("ripple %s" % _s(ripple, "id"))
+		for what: String in by:
+			out.append("Plot %s, track %s is a clock (its only route is its fallback), and %s changes it; a clock fills on the plot's night whatever is done." % [
+				id, track_id, what])
+	return out
+
+
 # ---------------------------------------------------------------------------
 # Shapes
 
@@ -870,8 +1150,11 @@ static func _shape(where: String, record: Variant, shape: String, data: GameData
 			problems.append("%s needs %s, %s." % [where, field, _describe(fields[field])])
 		else:
 			_value(where, field, record[field], fields[field], data, problems)
+	var retired: Dictionary = PlotContent.RETIRED.get(shape, {})
 	for field: Variant in record:
-		if not fields.has(field) and not extras.has(str(field)):
+		if retired.has(field):
+			problems.append("%s: %s" % [where, retired[field]])
+		elif not fields.has(field) and not extras.has(str(field)):
 			var known: Array = fields.keys()
 			known.append_array(extras.filter(func(extra: String) -> bool: return not PlotContent.LOADED_KEYS.has(extra)))
 			problems.append("%s has an unknown field, %s; the fields are %s." % [where, field, ", ".join(PackedStringArray(known))])
@@ -937,6 +1220,17 @@ static func _value(where: String, field: String, value: Variant, spec: String, d
 		"texts":
 			if not value is Array or (value as Array).any(func(item: Variant) -> bool: return not item is String):
 				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+		"line":
+			if value is Dictionary:
+				_shape("%s, %s" % [where, field.replace("_", " ")], value, "variants", data, problems)
+			elif not value is String:
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+		"lines":
+			if not value is Array:
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+				return
+			for i: int in (value as Array).size():
+				_value(where, "%s %d" % [field, i + 1], value[i], "line", data, problems)
 		"int", "int0", "int1", "pct", "change":
 			var low: float = {"int": -INF, "int0": 0.0, "int1": 1.0, "pct": 0.0, "change": -100.0}[spec]
 			var high: float = {"int": INF, "int0": INF, "int1": INF, "pct": 100.0, "change": 100.0}[spec]
@@ -956,9 +1250,33 @@ static func _value(where: String, field: String, value: Variant, spec: String, d
 		"changes":
 			if not value is Dictionary or (value as Dictionary).values().any(func(n: Variant) -> bool: return not _is_whole(n)):
 				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
-		"lines":
+		"rumours":
 			if not value is Dictionary or (value as Dictionary).values().any(func(line: Variant) -> bool: return not line is String):
 				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+		"ranges":
+			if not value is Array or (value as Array).any(func(days: Variant) -> bool:
+					return not days is Array or (days as Array).size() != 2 or not _is_whole(days[0]) or not _is_whole(days[1])):
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+		"statuses":
+			if not value is Dictionary:
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+		"cause":
+			if not value is Dictionary:
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+			elif not (value as Dictionary).is_empty():
+				_shape(where + ", cause", value, "cause", data, problems)
+		"cause_bands":
+			if not value is Dictionary:
+				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
+				return
+			for band: String in PlotContent.CAUSE_BANDS:
+				if not (value as Dictionary).has(band):
+					problems.append("%s needs the %s band; a cause has two: done and failed." % [where, band])
+				else:
+					_shape("%s, the %s band" % [where, band], value[band], "band", data, problems)
+			for band: Variant in value:
+				if not PlotContent.CAUSE_BANDS.has(str(band)):
+					problems.append("%s has a band called %s; a cause's bands are done and failed." % [where, band])
 		"list":
 			if not value is Array:
 				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
@@ -983,8 +1301,11 @@ static func _value(where: String, field: String, value: Variant, spec: String, d
 				else:
 					_shape("%s, the %s band" % [where, band], value[band], "band", data, problems)
 			for band: Variant in value:
-				if not PlotContent.BANDS.has(str(band)):
-					problems.append("%s has a band called %s; the bands are %s." % [where, band, _and(Array(PlotContent.BANDS))])
+				if PlotContent.OPTIONAL_BANDS.has(str(band)):
+					_shape("%s, the %s band" % [where, band], value[band], "band", data, problems)
+				elif not PlotContent.BANDS.has(str(band)):
+					problems.append("%s has a band called %s; the bands are %s." % [where, band,
+						_and(Array(PlotContent.BANDS + PlotContent.OPTIONAL_BANDS))])
 		"surfaces":
 			if not value is Dictionary or (value as Dictionary).is_empty():
 				problems.append("%s: %s should be %s." % [where, field, _describe(spec)])
@@ -1018,7 +1339,9 @@ static func _describe(spec: String) -> String:
 		"refs": "a list of ids",
 		"name": "words, not empty",
 		"text": "words, or \"\"",
-		"texts": "a list of lines",
+		"texts": "a list of words",
+		"line": "words, or {\"text\", \"variants\"}",
+		"lines": "a list of lines, each words or {\"text\", \"variants\"}",
 		"int": "a whole number",
 		"int0": "a whole number from 0",
 		"int1": "a whole number from 1",
@@ -1028,11 +1351,15 @@ static func _describe(spec: String) -> String:
 		"rank": "a rank letter",
 		"range": "[first, last], whole numbers from 0, first no more than last",
 		"changes": "an object of track ids and whole numbers",
-		"lines": "an object of tags and lines",
+		"rumours": "an object of tags and lines",
+		"ranges": "a list of [first, last] days",
+		"statuses": "an object of agent ids and statuses",
+		"cause": "an object, or {} for none",
+		"cause_bands": "an object with the bands done and failed",
 		"list": "a list",
 		"content": "words or an object, not empty",
 		"client": "a townsperson's id, or {\"name\", \"about\"} for someone passing through",
-		"bands": "an object with all eight bands",
+		"bands": "an object with all eight bands, and fell_through if written",
 		"surfaces": "an object of one or more surfaces",
 		"visit": "an object, or {} for none",
 	}.get(spec, spec)
@@ -1075,6 +1402,8 @@ static func _flags_set(data: GameData) -> Dictionary:
 			for slip: Variant in _a(beat, "slips"):
 				note.call(_a(_o(slip, "recon"), "exposed_flags"))
 				for band: Variant in _o(slip, "bands").values():
+					note.call(_a(band, "flags"))
+				for band: Variant in _o(_o(slip, "cause"), "bands").values():
 					note.call(_a(band, "flags"))
 			var visit := _o(beat, "visit")
 			for line: Variant in _a(visit, "scene"):

@@ -105,3 +105,23 @@ func test_first_plot_is_empty_when_it_is_not_one() -> void:
 	var data := P.plot_content_with(func(content: Dictionary) -> void:
 		P.plot_in(content, "cold_harvest")["start"]["after"] = "")
 	assert_eq(PlotContent.first_plot(data), "", "two plots start the game")
+
+
+func test_a_line_says_its_first_variant_whose_flags_hold() -> void:
+	var line := {"text": "Plain.", "variants": [
+		{"requires": ["a", "b"], "excludes": [], "text": "Both."},
+		{"requires": ["a"], "excludes": ["c"], "text": "A, not C."},
+		{"requires": [], "excludes": ["a"], "text": "Not A."}]}
+	var world := PlotWorld.new()
+	assert_eq(PlotLines.say(line, null), "Not A.", "with no world, no flag is set")
+	world.flags["a"] = 1
+	assert_eq(PlotLines.say(line, world), "A, not C.")
+	world.flags["c"] = 2
+	assert_eq(PlotLines.say(line, world), "Plain.", "none holds: its text")
+	world.flags["b"] = 3
+	assert_eq(PlotLines.say(line, world), "Both.", "the first that holds")
+	assert_eq(PlotLines.say("Words.", world), "Words.", "a line may be words")
+	assert_eq(PlotLines.texts(line), ["Plain.", "Both.", "A, not C.", "Not A."] as Array[String])
+	assert_eq(PlotLines.flags(line), ["a", "b", "a", "c", "a"] as Array[String])
+	assert_true(PlotLines.is_blank({"text": " ", "variants": []}))
+	assert_false(PlotLines.is_blank("Words."))

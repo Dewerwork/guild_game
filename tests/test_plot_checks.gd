@@ -119,8 +119,8 @@ func test_f7_nothing_else_in_a_plot_folder() -> void:
 func test_f8_every_field_is_there_and_of_its_kind() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _beat(content, "hollin_graves").erase("window_days"),
 		"%s, beat hollin_graves needs window_days, a whole number from 0." % BR)
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["reward"] = "lots",
-		"%s: reward should be a whole number from 0." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["distance_days"] = "lots",
+		"%s: distance_days should be a whole number from 0." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["deadline_days"] = 2.5,
 		"%s: deadline_days should be a whole number from 0." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _br(content)["tracks"] = {},
@@ -133,7 +133,7 @@ func test_f9_no_unknown_field() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _beat(content, "hollin_graves")["windows"] = 3,
 		"%s, beat hollin_graves has an unknown field, windows; the fields are format, id, kind, entry, appear, window_days, route, variant_group, priority, requires, excludes, facts, slips, visit, draft, writer." % BR)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["draft"] = true,
-		"%s has an unknown field, draft; the fields are id, client, title, client_text, claimed_rank, party_asked, place, place_text, reward, deadline_days, distance_days, rumours, truth, disruption, interview, recon, observations, debrief, bands, writer." % GRAVES)
+		"%s has an unknown field, draft; the fields are id, client, title, client_text, claimed_rank, party_asked, place, region_place, place_text, deadline_days, distance_days, fell_through, rumours, truth, disruption, interview, recon, observations, debrief, cause, bands, writer." % GRAVES)
 
 
 func test_f10_ids_are_lower_case_words() -> void:
@@ -185,7 +185,7 @@ func test_f13_enumerations_hold_their_words() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _visit(content)["scene"][0]["speaker"] = "stranger",
 		"%s, beat quiet_stranger, visit, scene line door: speaker is \"stranger\"; it is visitor, clerk or narration." % BR)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["fled"] = _graves(content)["bands"]["hollow"],
-		"%s has a band called fled; the bands are disrupted, costly_disrupted, hollow, costly_hollow, repelled, loud_failure, turned_back and ignored." % GRAVES)
+		"%s has a band called fled; the bands are disrupted, costly_disrupted, hollow, costly_hollow, repelled, loud_failure, turned_back, ignored and fell_through." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void:
 		var ripple: Dictionary = _br(content)["ripples"][0]
 		ripple["surfaces"]["shout"] = ripple["surfaces"]["gossip"],
@@ -195,8 +195,8 @@ func test_f13_enumerations_hold_their_words() -> void:
 func test_f14_ranks_money_and_days() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["claimed_rank"] = "E+",
 		"%s: claimed_rank \"E+\" is not a rank; the ranks are F, E, D, C, B, A and S." % GRAVES)
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["reward"] = -5,
-		"%s: reward should be a whole number from 0." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["distance_days"] = -5,
+		"%s: distance_days should be a whole number from 0." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _br(content)["start"]["gap_days"] = -1,
 		"%s, start: gap_days should be a whole number from 0." % BR)
 
@@ -300,7 +300,7 @@ func test_r8_lessons() -> void:
 func test_r9_clients() -> void:
 	_assert_problem(func(content: Dictionary) -> void:
 		P.slip_in(content, "barrow_rising", "hollin_graves", "bells")["client"] = "osric_pye",
-		"%s, beat hollin_graves, slip bells: the client osric_pye is not in data/townsfolk/; give a townsperson's id, or {\"name\", \"about\"} for someone passing through." % BR)
+		"%s, beat hollin_graves, slip bells: the client osric_pye is not in data/townsfolk/ or data/staff/; give an id, or {\"name\", \"about\"} for someone seen only once." % BR)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["client"] = {"name": "Osric Pye"},
 		"%s: client should be a townsperson's id, or {\"name\", \"about\"} for someone passing through." % GRAVES)
 
@@ -409,7 +409,9 @@ func test_s6_key_facts_have_two_ways() -> void:
 
 func test_s7_every_slip_has_eight_bands_and_a_debrief_in_parts() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["endings"]["driven_off"] = "",
-		"%s: the debrief has no driven_off ending; it needs all four: done, driven_off, went_badly and turned_back." % GRAVES)
+		"%s: the debrief has no driven_off ending; it needs done, driven_off and went_badly." % GRAVES)
+	assert_eq(_problems(func(content: Dictionary) -> void: _graves(content)["debrief"]["endings"]["turned_back"] = ""),
+		[] as Array[String], "the turned_back ending is optional (DEB-1)")
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["harms"] = ["bitten by one of the dead"],
 		"%s: the debrief has 1 harms; it needs two or three ways this job hurts people." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["harms"][0] = "bitten by one of the dead.",
@@ -550,6 +552,186 @@ func test_s17_awareness() -> void:
 func test_s18_a_fact_on_the_map_has_a_place() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _beat(content, "hollin_graves")["facts"][5]["lands"] = "map",
 		"%s, beat hollin_graves: the fact cold_marks lands on the map but has no place." % BR)
+
+
+# ---------------------------------------------------------------------------
+# Draft 2 (plot P3 brief, 6.6)
+
+
+func _stones(content: Dictionary) -> Dictionary:
+	return P.slip_in(content, "barrow_rising", "standing_stones", "stones")
+
+
+func test_s19_a_line_is_words_or_text_with_variants() -> void:
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["endings"]["done"] = {"text": "Done.", "variants": [{"requires": [], "excludes": [], "text": "Done again."}]},
+		"%s, ending done: a variant needs requires or excludes; without either it would always be said." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["endings"]["done"] = {"text": "Done.", "variants": [{"requires": ["hollin_left_alone"], "excludes": [], "text": ""}]},
+		"%s, ending done: a variant has no text." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["client_text"] = 7,
+		"%s: client_text should be words, or {\"text\", \"variants\"}." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["client_text"] = {"text": "Help.", "variant": []},
+		"%s, client text needs variants, a list." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["harms"][0] = {"text": "bitten by one of the dead", "variants": [
+			{"requires": ["hollin_left_alone"], "excludes": [], "text": "bitten twice."}]},
+		"%s: harm 1 of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % GRAVES)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		_br(content)["finale"]["results"][0]["text"] = {"text": "Held.", "variants": [
+			{"requires": ["hollin_left_alone"], "excludes": [], "text": "Held, barely."}]}), [] as Array[String],
+		"a finale result may vary too")
+
+
+func test_r12_flags_read_by_the_new_fields_are_set() -> void:
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["endings"]["done"] = {"text": "Done.", "variants": [{"requires": ["bells_rung"], "excludes": [], "text": "Done again."}]},
+		"%s: ending done has a variant that reads the flag bells_rung, which nothing sets; %s." % [GRAVES, FLAG_SOURCES])
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["fell_through"]["requires"] = ["bells_rung"],
+		"%s: fell_through requires the flag bells_rung, which nothing sets; %s." % [BELLS, FLAG_SOURCES])
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["hall_days"][0]["excludes"] = ["bells_rung"],
+		"%s: hall talk on day 30 excludes the flag bells_rung, which nothing sets; %s." % [BR, FLAG_SOURCES])
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["closes_on"] = ["bells_rung"],
+		"%s, beat standing_stones, slip stones: the cause closes on the flag bells_rung, which nothing sets; %s." % [BR, FLAG_SOURCES])
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		_stones(content)["bands"]["disrupted"]["flags"] = ["stones_broken"]
+		_stones(content)["cause"]["bands"]["done"]["flags"] = ["standing_stones_guarded"]), [] as Array[String],
+		"a cause's band sets flags too")
+
+
+func test_s20_every_observation_has_an_unnoticed_line() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["observations"][0]["unnoticed"] = "",
+		"%s: the observation on cold_marks has no unnoticed line; say what a party without perception would tell, without the clue." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["observations"][0].erase("unnoticed"),
+		"%s, observation 1 needs unnoticed, words, or {\"text\", \"variants\"}." % GRAVES)
+
+
+func test_s21_went_badly_names_each_temperament_once() -> void:
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["endings"]["went_badly"] = [{"temperament": "low_discipline", "text": "Badly."},
+			{"temperament": "low_discipline", "text": "Badly again."}],
+		"%s: went_badly names low_discipline twice; each temperament once." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["endings"]["went_badly"] = [],
+		"%s: the debrief has no went_badly ending; it needs done, driven_off and went_badly." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["debrief"]["endings"]["went_badly"][0]["temperament"] = "rash",
+		"%s, debrief, endings, went_badly 1: temperament is \"rash\"; it is low_discipline, reckless, low_empathy or any." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["endings"]["went_badly"] = "Badly.",
+		"%s, debrief, endings: went_badly should be a list." % GRAVES)
+
+
+func test_s22_a_slip_that_can_fall_through_has_its_ending() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["debrief"]["endings"]["fell_through"] = "",
+		"%s: it can fall through (chance 10) but has no fell_through ending." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void:
+		P.slip_in(content, "barrow_rising", "mill_lights", "lights")["debrief"]["endings"]["fell_through"] = "",
+		"%s, beat mill_lights, slip lights: it can fall through (when hollin_graves_salted is set) but has no fell_through ending." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["fell_through"]["chance"] = 120,
+		"%s, fell through: chance should be a whole number from 0 to 100." % BELLS)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		_bells(content)["bands"]["fell_through"] = _bells(content)["bands"]["turned_back"].duplicate(true)), [] as Array[String],
+		"the ninth band, fell_through, may be written (PB44)")
+	_assert_problem(func(content: Dictionary) -> void:
+		_bells(content)["bands"]["fell_through"] = _bells(content)["bands"]["turned_back"].duplicate(true)
+		_bells(content)["bands"]["fell_through"]["tracks"] = {"lost_souls": 1},
+		"%s: the fell_through band changes the track lost_souls, which is not a track of this plot." % BELLS)
+
+
+func test_s23_the_ignored_line() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["debrief"]["ignored"]["who"] = "",
+		"%s: the ignored line is said in the hall and needs a who." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["ignored"]["text"] = "",
+		"%s: the ignored line has no text; say what the player hears when nobody takes the job." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["ignored"]["where"] = "board",
+		"%s, debrief, ignored: where is \"board\"; it is notice or hall." % GRAVES)
+
+
+func test_s24_patience_is_a_word() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["interview"]["patience"] = 6,
+		"%s, interview: patience is 6; it is desperate, urgent, ordinary or brisk." % GRAVES)
+
+
+func test_s25_the_reward_is_retired() -> void:
+	var problems := _problems(func(content: Dictionary) -> void: _graves(content)["reward"] = 120)
+	assert_has(problems, "%s: the slip has a reward, which is retired; a plot quest pays the going rate for its claimed rank." % GRAVES)
+	assert_false(problems.any(func(problem: String) -> bool: return problem.contains("unknown field, reward")),
+		"said once, as retired")
+
+
+func test_s26_a_client_is_a_townsperson_staff_or_seen_once() -> void:
+	assert_eq(_problems(func(content: Dictionary) -> void: _graves(content)["client"] = "thava_sorn"), [] as Array[String],
+		"a member of staff may be a client (QST-1)")
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["client"] = "osric_pye",
+		"%s: the client osric_pye is not in data/townsfolk/ or data/staff/; give an id, or {\"name\", \"about\"} for someone seen only once." % BELLS)
+
+
+func test_s27_region_places_are_on_the_region_map() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["region_place"] = "hollin_churchyard",
+		"%s: region_place hollin_churchyard is not a place on the region map." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _beat(content, "hollin_graves")["facts"][0]["region_place"] = "hollin_churchyard",
+		"%s, beat hollin_graves: the fact from_below's region_place hollin_churchyard is not a place on the region map." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["region_place"] = "the_downs",
+		"%s, beat standing_stones, slip stones: the cause's region_place the_downs is not a place on the region map." % BR)
+
+
+func test_s28_agent_status_names_this_plots_agents() -> void:
+	var drowned := func(content: Dictionary) -> Dictionary: return P.slip_in(content, "barrow_rising", "drowned_bell", "drowned_bell")
+	var at := "%s, beat drowned_bell, slip drowned_bell" % BR
+	_assert_problem(func(content: Dictionary) -> void:
+		drowned.call(content)["bands"]["disrupted"]["agent_status"] = {"absalom_grieve": "captured"},
+		"%s: the disrupted band sets absalom_grieve to captured; it is caught, dead, gone or active." % at)
+	_assert_problem(func(content: Dictionary) -> void:
+		drowned.call(content)["bands"]["disrupted"]["agent_status"] = {"osric_pye": "gone"},
+		"%s: the disrupted band sets the status of osric_pye, who is not one of this plot's agents." % at)
+	_assert_problem(func(content: Dictionary) -> void:
+		drowned.call(content)["bands"]["disrupted"]["agent_status"] = {"vesper_marlow": "caught"},
+		"%s: the disrupted band sets the status of the villain, vesper_marlow; agent_status is for this plot's agents, and the villain is never caught (VIS-7)." % at)
+
+
+func test_s29_pool_ranges() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["pool"] = [[40, 30]],
+		"%s: pool range [40, 30] runs backwards." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["pool"] = [[0, 5]],
+		"%s: pool range [0, 5] starts on day 0; plot days start at 1." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["pool"] = [[1, 10], [10, 20]],
+		"%s: pool ranges [1, 10] and [10, 20] overlap." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["pool"] = [[1, 10, 20]],
+		"%s: pool should be a list of [first, last] days." % BR)
+
+
+func test_s30_withdraws_names_quests() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["withdraws"] = ["q999"],
+		"%s: withdraws q999, which is not a quest in data/quests/." % BR)
+
+
+func test_s31_hall_days() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["hall_days"][0]["day"] = 0,
+		"%s: hall talk on day 0; plot days start at 1." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["hall_days"][0]["who"] = "",
+		"%s: hall talk on day 30 has no who; say who is heard, as \"A carter, at the counter\"." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _br(content)["hall_days"][0]["text"] = "",
+		"%s: hall talk on day 30 has no line." % BR)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["hollow"]["hall_talk"] = [{"who": "", "text": "Odd."}],
+		"%s: the hollow band's hall talk 1 has no who." % GRAVES)
+
+
+func test_s32_a_cause_is_whole() -> void:
+	var at := "%s, beat standing_stones, slip stones" % BR
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["endings"]["done"] = "",
+		"%s: the cause has no done ending." % at)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["next"]["failure"] = "",
+		"%s: the cause's next has no failure line." % at)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["place"] = "",
+		"%s: the cause has no place." % at)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["facts"] = ["stone_count"],
+		"%s: the cause names the fact stone_count, which is not a fact of this plot or its villain." % at)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["bands"].erase("failed"),
+		"%s, cause needs the failed band; a cause has two: done and failed." % at)
+	_assert_problem(func(content: Dictionary) -> void: _stones(content)["cause"]["harms"] = [],
+		"%s: the cause has no harms; it needs at least one way dealing with it hurts people." % at)
+	_assert_problem(func(content: Dictionary) -> void:
+		_bells(content)["cause"] = _stones(content)["cause"].duplicate(true),
+		"%s: the slip has a cause but no disruption condition; a cause stays open only after a job comes back hollow, which needs a condition." % BELLS)
 
 
 func after_all() -> void:
