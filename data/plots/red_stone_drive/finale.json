@@ -117,6 +117,7 @@
         "last_stone_lifted"
       ],
       "weakened_by": [
+        "orchard_stone_lifted",
         "barrow_milestone_stone_lifted",
         "east_gate_stone_lifted",
         "farmers_joy_stone_lifted",
