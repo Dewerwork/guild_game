@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "captains_riders",
+  "route": "collar_and_perch",
+  "progress": [
+    75,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 1,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "hall",
+    "tags": [],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "barr_hunts_a_necromancer",
+  "track_nudge": {},
+  "surfaces": {
+    "gossip": {
+      "faint": "Border riders came through for shoeing. Going south-east, in a hurry, and not saying why.",
+      "clear": "The border captain's riders say they are after a man in a tower who has been emptying graveyards.",
+      "plain": "Captain Barr's riders say there is a necromancer in the old signal tower, south-east, and that he has taken the dead of three villages out of the ground in the order they went into it. They were surprised nobody here had heard."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "The first mention of the necromancer, late, as somebody else's trouble."
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "format": 1,
+  "id": "week_on_west_watch",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      124,
+      132
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 8,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "horde_counted_from_west_watch",
+      "text": "Counted from West Watch in one week: goblin fires to the south-east, wolf packs moving on the barrow road by day, and heavy shapes wading the Ash at dusk. All of it is coming toward Thornwick, and none of it in a hurry.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": "Puts every arm of the horde still gathering on the strike slip."
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "man_west_watch",
+      "client": "constable_ferris",
+      "title": "A Week on West Watch",
+      "client_text": "The town's towers have stood empty since the militia stood down. I want West Watch manned for a week by people who can count, and a beacon laid ready on its roof. I want to know what is on the eastern roads, how much of it, and which way it faces. Do not engage. Count. If I wanted it fought I would not be asking for a week.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "place_text": "West Watch, the old tower east of the town, most of a day out",
+      "reward": 420,
+      "deadline_days": 8,
+      "distance_days": 1,
+      "rumours": {
+        "flying": "The last man to keep West Watch says the roof is sound and the stair is not, and that something large has been perching on the parapet."
+      },
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "wilderness",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 4,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "main",
+            "revealed_by": "dragon_turns_them_west"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": "",
+        "hint": ""
+      },
+      "interview": {
+        "patience": 5,
+        "questions": [
+          {
+            "id": "why_now",
+            "topic": "the watch",
+            "prompt": "Why now?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because the almshouse is full of farmers, the drovers will not drive, and I have a letter from the Mayor of Kell that I have read four times. Any one of those I could ignore. I have tried.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "eastern_farms_are_empty",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_guild",
+            "topic": "the watch",
+            "prompt": "Why not your own men?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have six, and a town that has started locking its doors at four in the afternoon. I will not put two of the six in a tower a day's walk off. You have people who are paid to be elsewhere.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_beacon",
+            "topic": "the tower",
+            "prompt": "What is the beacon for?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_now"
+            ],
+            "after_facts": [],
+            "answer": "For the night somebody has to light it. I would sooner lay a fire I never need than need a fire I never laid. If it is lit, I will chain the east gate, ring St Bride's, and send to you.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_expect",
+            "topic": "the tower",
+            "prompt": "What do you expect them to see?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_now"
+            ],
+            "after_facts": [],
+            "answer": "I expect them to see a great many animals sitting down. I should like to be told how many is a great many, and whether it is more on Friday than it was on Monday.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "beasts_keep_a_truce",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "do_not_engage",
+            "topic": "the tower",
+            "prompt": "And if something comes to the tower?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Then they shut the door. It is a good door. It was built for exactly that, by people who had more to fear than we have, or thought they had.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 5,
+        "exposed_flags": [],
+        "days": {
+          "scout": 1,
+          "watch": 2,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 2
+        },
+        "checks": [
+          {
+            "type": "watch",
+            "fact": "horde_counted_from_west_watch",
+            "skill": "perception",
+            "level": 1
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "horde_counted_from_west_watch",
+          "skill": "perception",
+          "level": 1,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "We kept a tally. Fires to the south-east, where the old ruins are: more each night. Wolves on the barrow road in daylight, by the dozen, going nowhere. And at dusk, down in the river, things wading upstream that were too big to be cattle. Every one of them a little nearer on Friday than on Monday.",
+          "bold": "",
+          "cautious": "I'll give you the tally as we kept it and you can make of it what you like. Fires south-east, more each night. Wolves on the barrow road by day. Something big in the river at dusk. All of it nearer by the end of the week.",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "drive_at_dark_of_moon",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the sky",
+          "line": "It came over the tower four nights of the seven. Each night it turned a little nearer the town. We marked the turning places on the parapet in chalk, and when you sight along the marks they end at the east gate.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "red_stone_in_dragon_collar",
+          "skill": "perception",
+          "level": 3,
+          "mode": "asked",
+          "topic": "the dragon",
+          "line": "It perched on the parapet above us on the fifth night. We lay under the trapdoor and looked up through the crack. Iron round its neck, and a red stone in the iron, and the stone was lit from inside.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "The tower stair had three treads gone. They mended it with the door of the privy.",
+          "main": "They kept West Watch seven days and a tally for every one of them. The beacon is laid on the roof under a tarred sheet, dry, with a tinderbox in a tin beside it. Nothing came to the door. A great deal came past it.",
+          "return": "They walked home down a barrow road lined on both sides, and nobody spoke until the gate.",
+          "flags": [
+            "west_watch_beacon_laid"
+          ],
+          "tracks": {},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Constable Ferris has the tally on his wall. He has put two boys in the tower in turns, with orders to light the beacon and run.",
+          "loot": []
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They kept the tower and the tally, and laid the beacon. On the fifth night something perched on the parapet, and the parapet was older than it looked. The stones came down through the roof on the people underneath.",
+          "return": "",
+          "flags": [
+            "west_watch_beacon_laid"
+          ],
+          "tracks": {},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Constable Ferris has the tally on his wall.",
+          "loot": []
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They kept West Watch seven days and brought back a tally. The beacon is laid.",
+          "return": "",
+          "flags": [
+            "west_watch_beacon_laid"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Constable Ferris has the tally on his wall.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They kept the tower and brought back a tally, and the stair took its price on the way down.",
+          "return": "",
+          "flags": [
+            "west_watch_beacon_laid"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Constable Ferris has the tally on his wall.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "They kept the tower four days. On the fourth night it perched on the parapet over their heads, and stayed till dawn, and in the morning they agreed without discussion that four days was a week.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Constable Ferris has a tally of four days, and no beacon.",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They were told to count. On the third night somebody loosed at the thing on the parapet. It took the roof off West Watch, and the beacon with it, and they came home across country in the dark with every beast on the barrow road awake.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1,
+            "dragon_bent": 1
+          },
+          "awareness": 2,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "West Watch has no roof. Constable Ferris says nothing for some time, and then asks which part of do not engage was unclear.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "The barrow road was closed to them at Gothda's Rest: not by the watch this time, but by what was lying across it. They went round by the fields, lost the day, and found the tower door barred from inside by a shepherd who would not open it.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Constable Ferris sent a boy to lay the beacon. The boy laid it, and ran home, and will not say what he saw from the roof.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That a great many beasts are loose and may come at the town, and that he would like to be the one who was ready.",
+        "hides": "He has seen what his own dog did, and believes it is deliberate. He will not say so to a clerk without proof."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The town begins to defend itself, and the clerk who has missed things gets a second look. A week in the old watchtower shows every arm of the horde that is still coming, and which way it faces.",
+    "notes": "Every success counts: the beacon is laid and the count is made. What the party sees from the tower puts the horde's arms on the clerk's strike slip even if the jobs that found them were never taken. The constable asks because he has read the chain book, or because he has had a letter from Kell; his answers stand either way.",
+    "stage": "late",
+    "loudness": "loud"
+  }
+}

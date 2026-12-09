@@ -15,7 +15,7 @@
     {
       "id": "gathered_horde",
       "name": "The horde gathered",
-      "threshold": 26,
+      "threshold": 58,
       "routes": [
         {
           "id": "sloe_laying",
@@ -39,7 +39,7 @@
           "id": "dragon_alone",
           "name": "No horde: Thrale gives up waiting and goes with the dragon alone",
           "blocked_by": [],
-          "growth": 4,
+          "growth": 5,
           "fallback": true
         }
       ]
@@ -47,7 +47,7 @@
     {
       "id": "dragon_bent",
       "name": "The dragon broken to the whistle",
-      "threshold": 18,
+      "threshold": 50,
       "routes": [
         {
           "id": "collar_and_perch",
@@ -60,9 +60,9 @@
         },
         {
           "id": "flown_from_the_wastes",
-          "name": "Flown rough from the Charmed Wastes, on the collar alone",
+          "name": "Flown rough and hard from the Charmed Wastes, on the collar alone",
           "blocked_by": [],
-          "growth": 1,
+          "growth": 3,
           "fallback": true
         }
       ]
@@ -74,35 +74,51 @@
       "name": "Strays",
       "from_pct": 0,
       "ripple_cap": 1,
-      "world": "Dogs slip their ropes and are found a day's walk east. Hunters bring in more than usual and say the game came to them.",
+      "world": "Months one and two. Dogs slip their ropes and are found a day's walk east. Hunters bring in more than usual and say the game came to them. Nobody is afraid yet.",
       "effects": [],
       "hall_mood": [
         "Good hunting east of the river this month. Too good, if you ask the old hands.",
-        "Somebody's dog has gone again. That's four on the one lane."
+        "Somebody's dog has gone again. That's four on the one lane.",
+        "I never saw a fox sit still for a man before. I'd not say I liked it."
       ]
     },
     {
       "id": "the_gathering",
       "name": "The gathering",
-      "from_pct": 35,
+      "from_pct": 25,
       "ripple_cap": 2,
-      "world": "Carters on the eastern roads travel by day and in company. Things lie up along the verges and watch them pass, and do not trouble to hide.",
+      "world": "Months two and three. Carters on the eastern roads travel by day and in company. Things lie up along the verges and watch them pass, and do not trouble to hide.",
       "effects": [],
       "hall_mood": [
         "Nobody's taking the barrow road alone, and nobody will say it's fear.",
-        "They're not hunting, that's what I can't get past. They're only waiting."
+        "They're not hunting, that's what I can't get past. They're only waiting.",
+        "Vane's sending his wine round by the toll road now. Costs him a day."
+      ]
+    },
+    {
+      "id": "the_roads_close",
+      "name": "The roads close",
+      "from_pct": 50,
+      "ripple_cap": 2,
+      "world": "Months four and five. The drovers will not drive east. St Aldo's is short of flour. The eastern farms begin to come in to the almshouse, and something flies the toll road at dusk.",
+      "effects": [],
+      "hall_mood": [
+        "Beef's up a third. Ask the drovers why, and watch them not tell you.",
+        "The almshouse has eleven families and four beds. The curate's sleeping in the bell tower.",
+        "My cousin at Kell says the stock goes into the church at night. Into the church."
       ]
     },
     {
       "id": "the_drive_begins",
       "name": "The drive begins",
-      "from_pct": 70,
+      "from_pct": 78,
       "ripple_cap": 3,
-      "world": "Stock breaks west every night. The eastern villages bar their doors at dusk, and something passes over the roofs and takes nothing.",
+      "world": "Month six. The east gate is chained at dusk. The shadow passes over Kell every night and turns a mile nearer town each time. Everyone knows the date of the dark of the moon, and nobody mentions it.",
       "effects": [],
       "hall_mood": [
-        "Kell's driven its cattle into the church. Into the church.",
-        "When's the dark of the moon? No reason. I only wondered."
+        "When's the dark of the moon? No reason. I only wondered.",
+        "Ferris has a beacon laid on West Watch. You don't lay a beacon for cattle.",
+        "If you've people east of the river, send for them. That's all I'll say."
       ]
     }
   ],
@@ -117,7 +133,7 @@
   "draft": true,
   "writer": {
     "purpose": "The first plot: a monster invasion with a hidden hand. It should read as bad luck with beasts until the clerk finds a stone.",
-    "notes": "Two tracks. The horde fills while Sloe lays stones; each of the three great stones (Marshle Conquest, Gallows Hill, the Black Bridge) is an arm of the horde that the finale loses if the stone is lifted. Stopping Sloe halves the growth and opens his chain book, and walking the book lifts every stone left and leaves Thrale with the dragon alone. The dragon cannot be killed or freed before the finale: wrecking the perch and burning the lures slow it and weaken it. There is no deadline, since the fallback here is what Thrale does when the horde is gone, not what she does when time runs out. Played by nobody, the night comes about day 70; played well, about day 100, with one part.",
+    "notes": "Two tracks. The horde fills while Sloe lays stones; each of the three great stones (Marshle Conquest, Gallows Hill, the Black Bridge) is an arm of the horde that the finale loses if the stone is lifted. Stopping Sloe halves the growth and opens his chain book, and walking the book lifts every stone left and leaves Thrale with the dragon alone. The dragon cannot be killed or freed before the finale: wrecking the perch and burning the lures slow it and weaken it. There is no deadline, since the fallback here is what Thrale does when the horde is gone, not what she does when time runs out. The plot runs six months. Played by nobody, the night comes about day 160 with every arm of the horde; played well, a week or two later, with the dragon alone.",
     "plan": "Hands on: Thrale alive and at large; the carcasses of the horde carted to the lime pits and gone within the week; the dragon dead in the market or free over the roofs, as the night went. Awareness carries."
   }
 }

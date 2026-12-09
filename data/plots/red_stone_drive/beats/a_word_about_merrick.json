@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "id": "a_word_about_merrick",
+  "kind": "visit",
+  "entry": "",
+  "appear": {
+    "days": [
+      6,
+      10
+    ],
+    "after_flag": "sloe_taken_alive",
+    "at_progress_pct": 0
+  },
+  "window_days": 0,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [
+    "sloe_taken_alive"
+  ],
+  "excludes": [],
+  "facts": [],
+  "slips": [],
+  "visit": {
+    "visitor": "avice_thrale",
+    "when": {
+      "awareness_at_least": 0,
+      "flags": [
+        "sloe_taken_alive"
+      ]
+    },
+    "scene": [
+      {
+        "id": "door",
+        "speaker": "narration",
+        "text": "The hall dogs go quiet first. Then a tall woman in a drover's coat is at the counter, with no bird on her fist this time, turning a coin over in her left hand.",
+        "choices": [],
+        "next": "counter"
+      },
+      {
+        "id": "counter",
+        "speaker": "visitor",
+        "text": "\"You've a young man in the watch house. Merrick. I'm not here to ask for him.\" She sets the coin down. It is old, and heavy, and stamped with a king nobody has reigned under for a century. \"That's for his keep. He'll not ask for anything, so he'll be given nothing. See he has a candle. He's afraid of the dark, and he'd sooner die than say so.\"",
+        "choices": [
+          {
+            "text": "Ask why she does not try to free him.",
+            "reveals": "",
+            "flags": [],
+            "next": "why_not"
+          },
+          {
+            "text": "Ask what he is to her.",
+            "reveals": "",
+            "flags": [],
+            "next": "what_to_her"
+          },
+          {
+            "text": "Look at the coin.",
+            "reveals": "paymaster_never_seen",
+            "flags": [],
+            "next": "the_coin"
+          }
+        ],
+        "next": ""
+      },
+      {
+        "id": "why_not",
+        "speaker": "visitor",
+        "text": "\"Because he is safer in your cells than anywhere east of them, this year. And because he has done his part.\" She looks at the door to the yard. \"I have not done mine.\"",
+        "choices": [],
+        "next": "last"
+      },
+      {
+        "id": "what_to_her",
+        "speaker": "visitor",
+        "text": "\"A fool I was sent to work with. He has never hurt a living thing on purpose, and that is the worst that can be said of him: he never once asked what it was all for.\" She almost smiles. \"I asked. I'd sooner I hadn't.\"",
+        "choices": [],
+        "next": "last"
+      },
+      {
+        "id": "the_coin",
+        "speaker": "narration",
+        "text": "It is the same coin the surveyor paid his tolls with. She watches you see that. \"We are paid from the one purse. I have never seen the hand that holds it, and nor has he. If you find it before I do, you might tell it that I kept my bargain.\"",
+        "choices": [],
+        "next": "last"
+      },
+      {
+        "id": "last",
+        "speaker": "visitor",
+        "text": "\"I told you to keep your people off the toll road. You'll not, I can see that. Then keep them off it on the night there's no moon.\" She is already turning. \"That one I mean as a kindness.\"",
+        "choices": [
+          {
+            "text": "Ask which night.",
+            "reveals": "drive_at_dark_of_moon",
+            "flags": [],
+            "next": ""
+          },
+          {
+            "text": "Let her go without a word.",
+            "reveals": "",
+            "flags": [],
+            "next": ""
+          }
+        ],
+        "next": ""
+      }
+    ],
+    "exit": {
+      "text": "She walks out through the yard, and every dog in it lies down as she passes, though her hands are empty and her lips do not move.",
+      "let_go": {
+        "text": "You let her go. The coin is still on the counter. It is cold, and stays cold.",
+        "flags": [
+          "thrale_paid_for_sloes_keep"
+        ]
+      },
+      "chase": {
+        "tests": [
+          {
+            "skill": "stealth",
+            "level": 2
+          },
+          {
+            "skill": "perception",
+            "level": 2
+          }
+        ],
+        "flags": [
+          "thrale_was_followed"
+        ],
+        "results": [
+          {
+            "min_margin": 3,
+            "text": "She was followed to the watch house, of all places. She stood across the lane from the cell window for the space of a hundred breaths, not hiding. Then she went out by the east gate at a walk. Your runner says there was a candle lit in the cell window when she left, and that she had waited for it.",
+            "harm": "",
+            "fact": "two_work_the_stones",
+            "item": "",
+            "flags": [],
+            "tracks": {},
+            "agent_status": ""
+          },
+          {
+            "min_margin": 0,
+            "text": "She was followed to the east gate, where the gate dogs lay down for her, and the watchman, who has kept that gate eleven years, stepped aside without knowing why he had. Your runner got no further than the dogs.",
+            "harm": "",
+            "fact": "thrale_silent_whistle",
+            "item": "",
+            "flags": [],
+            "tracks": {},
+            "agent_status": ""
+          },
+          {
+            "min_margin": -99,
+            "text": "Lost her in the yard itself. She went round the corner of the stable, and when your runner came round it there was a yard full of dogs lying down and nobody in it.",
+            "harm": "",
+            "fact": "",
+            "item": "",
+            "flags": [],
+            "tracks": {},
+            "agent_status": ""
+          }
+        ]
+      }
+    }
+  },
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale comes about the prisoner. Not to free him: to see that he is fed. It is the clearest look the clerk gets at what she is, and it tells them she has no intention of stopping.",
+    "notes": "Only if Sloe is in the cells. She is never caught. She leaves a coin on the counter for his keep, in old money.",
+    "stage": "middle",
+    "loudness": "quiet"
+  }
+}

@@ -230,7 +230,7 @@
             "last_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -6
+            "gathered_horde": -8
           },
           "awareness": 5,
           "standing": [],
@@ -255,7 +255,7 @@
             "last_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -6
+            "gathered_horde": -8
           },
           "awareness": 5,
           "standing": [],

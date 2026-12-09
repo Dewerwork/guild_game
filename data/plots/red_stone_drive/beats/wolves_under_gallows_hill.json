@@ -5,8 +5,8 @@
   "entry": "posted",
   "appear": {
     "days": [
-      24,
-      30
+      40,
+      48
     ],
     "after_flag": "",
     "at_progress_pct": 0
@@ -301,7 +301,7 @@
             "gallows_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],
@@ -333,7 +333,7 @@
             "gallows_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],

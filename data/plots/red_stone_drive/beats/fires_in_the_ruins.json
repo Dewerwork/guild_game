@@ -5,8 +5,8 @@
   "entry": "posted",
   "appear": {
     "days": [
-      16,
-      22
+      20,
+      26
     ],
     "after_flag": "",
     "at_progress_pct": 0
@@ -279,7 +279,7 @@
             "marshle_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],
@@ -304,7 +304,7 @@
             "marshle_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],

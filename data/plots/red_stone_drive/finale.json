@@ -20,13 +20,16 @@
         }
       ],
       "revealed_by": [
-        "goblins_camped_at_marshle"
+        "goblins_camped_at_marshle",
+        "horde_counted_from_west_watch"
       ],
       "removed_by": [
         "marshle_stone_lifted",
         "last_stone_lifted"
       ],
-      "weakened_by": [],
+      "weakened_by": [
+        "east_gate_chained"
+      ],
       "by_route": {
         "stones_in_the_ground": {
           "rank_shift": -1,
@@ -64,13 +67,16 @@
         }
       ],
       "revealed_by": [
-        "wolves_massed_on_gallows_hill"
+        "wolves_massed_on_gallows_hill",
+        "horde_counted_from_west_watch"
       ],
       "removed_by": [
         "gallows_stone_lifted",
         "last_stone_lifted"
       ],
-      "weakened_by": [],
+      "weakened_by": [
+        "east_gate_chained"
+      ],
       "by_route": {
         "stones_in_the_ground": {
           "rank_shift": -1,
@@ -91,6 +97,51 @@
       }
     },
     {
+      "id": "strays_down_the_line",
+      "name": "What came down the line of small stones",
+      "track": "gathered_horde",
+      "wave": "the_runners",
+      "place": "homes",
+      "rank": "D",
+      "tags": [
+        "beasts"
+      ],
+      "hazards": [],
+      "revealed_by": [
+        "beasts_line_the_barrow_road",
+        "small_stones_line_to_east_gate",
+        "town_cats_at_first_milestone",
+        "horde_counted_from_west_watch"
+      ],
+      "removed_by": [
+        "last_stone_lifted"
+      ],
+      "weakened_by": [
+        "barrow_milestone_stone_lifted",
+        "east_gate_stone_lifted",
+        "farmers_joy_stone_lifted",
+        "st_aldos_shrine_stone_lifted"
+      ],
+      "by_route": {
+        "stones_in_the_ground": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        },
+        "dragon_alone": {
+          "rank_shift": -1,
+          "add_tags": [],
+          "remove_tags": []
+        }
+      },
+      "results": {
+        "won": "Everything that has sat on the barrow road verges since spring comes through the east gate in one rush: foxes, boar, wolves in ones and twos, somebody's lost sheepdog. They are met in the lanes with hurdles and lanterns and turned, street by street, back the way they came.",
+        "costly": "The lanes are held, door by door. It is not one fight but forty small ones, in the dark, in people's kitchens. By morning the lanes are clear, and there is not a household east of the cross without something to mourn or mend.",
+        "lost": "They are in the lanes and they will not leave: under the carts, in the wash houses, on the stairs. The people of the east side spend the night on their roofs, and in the morning they do not come down.",
+        "disaster": "The lanes are lost house by house. People run for the temple with what they can carry, and not all of them reach it. By dawn the east side of Thornwick belongs to whatever is in it."
+      }
+    },
+    {
       "id": "bridge_trolls",
       "name": "The trolls of the Black Bridge",
       "track": "gathered_horde",
@@ -102,14 +153,17 @@
       ],
       "hazards": [],
       "revealed_by": [
-        "trolls_at_peace_black_bridge"
+        "trolls_at_peace_black_bridge",
+        "horde_counted_from_west_watch"
       ],
       "removed_by": [
         "black_bridge_stone_lifted",
         "last_stone_lifted",
         "sloe_caught_before_the_bridge"
       ],
-      "weakened_by": [],
+      "weakened_by": [
+        "west_watch_beacon_laid"
+      ],
       "by_route": {
         "stones_in_the_ground": {
           "rank_shift": -1,
@@ -135,7 +189,7 @@
       "track": "dragon_bent",
       "wave": "the_shadow",
       "place": "market_square",
-      "rank": "C",
+      "rank": "B",
       "tags": [
         "flying",
         "heavy_combat",
@@ -154,7 +208,8 @@
       "removed_by": [],
       "weakened_by": [
         "kestrel_perch_wrecked",
-        "thrale_lures_burned"
+        "thrale_lures_burned",
+        "collar_stone_cracked"
       ],
       "by_route": {},
       "results": {
@@ -211,7 +266,7 @@
     {
       "id": "thornwick_overrun",
       "name": "Thornwick overrun",
-      "max_places_lost": 4,
+      "max_places_lost": 5,
       "text": "Thornwick does not wake, because it did not sleep. Half the town is behind ropes. The temple is full, and the churchyard will not be big enough. Nobody has the hands to cart the carcasses anywhere. Within the week they are gone all the same, and some of the town's own dead with them.",
       "flags": [
         "thrale_fled_east",
@@ -224,6 +279,6 @@
   ],
   "draft": true,
   "writer": {
-    "notes": "Three arms of the horde and the dragon. Each arm is removed by its own stone or by walking the book, so the fallback night is the dragon alone. A won dragon part breaks the collar and frees it; a costly one kills it in the square. Every result ends with the carcasses gone from the lime pits: the first thing the clerk is given that points past monsters to someone collecting the dead."
+    "notes": "Three arms of the horde, the strays from the line of small stones, and the dragon. Each arm is removed by its own stone or by walking the book, so the fallback night is the dragon alone. A won dragon part breaks the collar and frees it; a costly one kills it in the square. Every result ends with the carcasses gone from the lime pits: the first thing the clerk is given that points past monsters to someone collecting the dead."
   }
 }

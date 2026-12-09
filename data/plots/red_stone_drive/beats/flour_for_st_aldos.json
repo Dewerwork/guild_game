@@ -1,0 +1,435 @@
+{
+  "format": 1,
+  "id": "flour_for_st_aldos",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      64,
+      72
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 10,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "st_aldos_crypt_presses_west",
+      "text": "The ghouls in the low crypt of St Aldo's have stopped prowling. They stand pressed against the west wall, all of them, as if listening.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": "The red stones call to the dead as well as the living. Nobody in this plot knows why that matters."
+      }
+    },
+    {
+      "id": "barrow_road_watched_not_attacked",
+      "text": "No wagon on the barrow road has been attacked. Every one has been followed, on both sides, from Newton's Barrow to the abbey gate.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "st_aldos_flour_wagon",
+      "client": "abbot_wyn",
+      "title": "Flour for St Aldo's",
+      "client_text": "No carter will bring flour up the barrow road, and forty brothers have eaten the last of the beans. I ask the guild to see one wagon through from Thornwick to our gate. The road is not attacked. It is watched, from both sides, the whole way, and my carters tell me they would sooner be attacked. We can pay in silver, and in prayers if those are any use to you.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "place_text": "St Aldo's on the barrow road, better than four days east",
+      "reward": 410,
+      "deadline_days": 12,
+      "distance_days": 4,
+      "rumours": {
+        "heavy_combat": "A tinker says there is an ogre sitting on the bank above the road at the abbey turning, and that it nodded to him."
+      },
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "wilderness",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "travel",
+            "revealed_by": "beasts_line_the_barrow_road"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "stones_under_the_waymarks"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says they were thickest round the little road shrine below the gate, and we drove straight past it."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "watched",
+            "topic": "the road",
+            "prompt": "What do you mean, watched?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A wagon leaves Newton's Barrow and something gets up out of the grass and walks beside it. Then another. By the abbey turning, my last carter had an escort of thirty, and not one came within a spear's length. He delivered the oats, went into the chapel, and has not come out.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "barrow_road_watched_not_attacked",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_long_food",
+            "topic": "the abbey",
+            "prompt": "How long can the brothers last?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "watched"
+            ],
+            "after_facts": [],
+            "answer": "A week on what we have. Longer on what is in the low crypt stores, but nobody goes into the low crypt, and you will have heard why.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "low_crypt",
+            "topic": "the abbey",
+            "prompt": "What of the low crypt?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_long_food"
+            ],
+            "after_facts": [],
+            "answer": "That is a separate grief, and an old one.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": true,
+            "truth": "The things in the low crypt have changed their habits. For a month they have not prowled. Brother Infirmarer listened at the grille and says they stand against the west wall, every one, as still as the brothers at prayer. The abbot finds this harder to bear than the prowling.",
+            "truth_fact": "st_aldos_crypt_presses_west",
+            "gives_pressing": true,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_shrine",
+            "topic": "the road",
+            "prompt": "Where are they thickest?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "watched"
+            ],
+            "after_facts": [],
+            "answer": "At the road shrine below our gate, where pilgrims leave a stone. Brother Porter says the grass round it is worn flat, as it is in a sheepfold.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "strangers",
+            "topic": "strangers",
+            "prompt": "Have you had visitors?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A surveyor, in the spring, who asked leave to mend the footing of the road shrine. I thought it a pious act. He would take no bread for it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_beasts",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "prayers",
+            "topic": "the abbey",
+            "prompt": "Why not wait it out?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because I have prayed about it for a month, and what I am given to understand is that I should send for the guild.",
+            "warm": "Because I am an old man with forty mouths to feed and the same fear as my carters. I would rather say that to you than to them.",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 15,
+        "exposed_flags": [],
+        "days": {
+          "scout": 2,
+          "watch": 3,
+          "ask_around": 0,
+          "sample": 3,
+          "follow": 3
+        },
+        "checks": [
+          {
+            "type": "scout",
+            "fact": "barrow_road_watched_not_attacked",
+            "skill": "survival",
+            "level": 0
+          },
+          {
+            "type": "sample",
+            "fact": "stones_under_the_waymarks",
+            "skill": "survival",
+            "level": 2
+          },
+          {
+            "type": "ask_around",
+            "fact": "st_aldos_crypt_presses_west",
+            "skill": "persuasion",
+            "level": 2
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "barrow_road_watched_not_attacked",
+          "skill": "survival",
+          "level": 0,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "They walked beside us for four days. Changed over at every milestone, like a relay of horses. Never closer than a spear, never further than a bowshot.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "st_aldos_crypt_presses_west",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the abbey",
+          "line": "The brother who keeps the crypt grille took me down. They're all against the west wall. Not scratching. Leaning. I've seen ghouls, and I have never seen them wait for anything.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": "The ghouls in the crypt are all at the west wall. Still. I did not like it."
+        },
+        {
+          "fact": "stones_under_the_waymarks",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the shrine",
+          "line": "The road shrine below the gate has new mortar in the footing. Good work. Whoever did it wasn't a monk: the monks' mortar is all thumbprints.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "From Newton's Barrow on they had company: wolves, a boar, things in the gorse that kept pace and kept their distance. At the abbey turning an ogre sat on the bank with its hands on its knees and watched the wagon go by.",
+          "main": "The wagon came to the abbey gate whole, and the brothers unloaded it singing. The party did not go in to be thanked. They went back down to the road shrine, chipped out the new mortar in its footing, and drew a red stone the size of an apple. They walked home with it in the empty flour bin, and for a day's march either side of St Aldo's the verges were bare.",
+          "return": "Nothing followed them home.",
+          "flags": [
+            "st_aldos_shrine_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "St Aldo's carters take the road again. Abbot Wyn sends silver, and a letter saying the low crypt has gone back to its old habits, for which he finds himself grateful.",
+          "loot": [
+            {
+              "id": "road_shrine_red_stone",
+              "name": "A red stone in a flour bin",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "From Newton's Barrow on they had company, keeping pace and keeping its distance.",
+          "main": "They got the wagon in, and they got the red stone out of the footing of the road shrine, and between the two the ogre at the turning stood up. It is a long four days home with wounded and an empty wagon. But the verges were bare behind them.",
+          "return": "",
+          "flags": [
+            "st_aldos_shrine_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "St Aldo's carters take the road again.",
+          "loot": [
+            {
+              "id": "road_shrine_red_stone",
+              "name": "A red stone in a flour bin",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "From Newton's Barrow on they had company. At the abbey turning an ogre sat on the bank and watched the wagon go by.",
+          "main": "The wagon came to the abbey gate whole. Forty brothers have flour for a month, and Abbot Wyn has paid in silver and blessed them at some length. They were walked home the way they were walked out: on both sides, from the shrine to Newton's Barrow.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "St Aldo's will want another wagon in a month, and no carter will take it.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "The flour reached St Aldo's. One of the escort got too near the verge on the third day, and the verge objected. Abbot Wyn has paid, and Brother Infirmarer did what he could.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "St Aldo's will want another wagon in a month.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "They got the wagon as far as the abbey turning. The ogre on the bank stood up, not angrily, and stepped down into the road, and stayed there. They turned the wagon. It took a long time to turn.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The flour is in the guild's cellar. St Aldo's is eating its seed corn.",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "On the second night somebody decided the watchers had watched long enough, and went out among them with a torch. The wagon burned. The horses are gone. The party came home on foot, and the brothers of St Aldo's saw the fire from their wall and knew what it was.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Abbot Wyn writes that he does not blame the guild. He underlines the word blame.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "The wagon broke an axle a day past Newton's Barrow, with thirty pairs of eyes on it. Nobody cared to spend a night mending it. They carried what flour they could and came home.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. The brothers of St Aldo's opened the low crypt stores, and lost two of their number doing it.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That the wild beasts of the Wastes have been stirred up by some sin of the county's, and are being patient with it.",
+        "hides": "What the things in the low crypt are doing. It frightens him more than the road."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The barrow road is closing. The monastery four days east cannot get a wagon through, and asks for an escort. The danger is on the way, not at the end of it.",
+    "notes": "An escort along the line of small stones. A party that knows where the stones lie lifts the one in the road shrine below the abbey. The thing the abbot will only say if asked is the plot's second quiet pointer at the villain's real trade: the ghouls in the low crypt have stopped prowling and stand against the west wall, listening.",
+    "stage": "middle",
+    "loudness": "quiet"
+  }
+}

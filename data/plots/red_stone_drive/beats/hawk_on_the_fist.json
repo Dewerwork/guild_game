@@ -9,7 +9,7 @@
       5
     ],
     "after_flag": "",
-    "at_progress_pct": 55
+    "at_progress_pct": 60
   },
   "window_days": 0,
   "route": "",
@@ -36,7 +36,7 @@
       {
         "id": "counter",
         "speaker": "visitor",
-        "text": "\"I'll not keep you. You're the one who sends them out.\" She says it as a thing she has checked. \"Keep your people off the toll road after dark, this next fortnight. I'd sooner not have them on my conscience. I've little enough room there.\"",
+        "text": "\"I'll not keep you. You're the one who sends them out.\" She says it as a thing she has checked. \"Keep your people off the toll road after dark, from now till the year turns. I'd sooner not have them on my conscience. I've little enough room there.\"",
         "choices": [
           {
             "text": "Ask what is on the toll road after dark.",

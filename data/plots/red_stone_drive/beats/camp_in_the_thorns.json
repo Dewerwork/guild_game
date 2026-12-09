@@ -1,0 +1,451 @@
+{
+  "format": 1,
+  "id": "camp_in_the_thorns",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      146,
+      154
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 8,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "barr_hunts_a_necromancer",
+      "text": "Captain Barr of the border watch is hunting a necromancer in the south-east. The dead of three villages are gone from their graves, and she says they were taken in order, like stock from a ledger.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": "The first time anyone names what is behind the stones. It is not yet joined to them."
+      }
+    },
+    {
+      "id": "thrale_camps_in_the_thorns",
+      "text": "The dragon's keeper camps in a stand of thorn on the Charmed Wastes, three days east. The dragon sleeps there by day, hooded.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "barr_shows_the_way",
+      "client": "ysolde_barr",
+      "title": "The Camp in the Thorns",
+      "client_text": "I am hunting a necromancer in the south-east, and I have found something else on the way: a camp in a stand of thorn on the Charmed Wastes, a woman, and a dragon that sleeps by day with its head in a hood. I have eleven riders and no wish to lose them to a thing that is not my quarry. It is nearer your town than mine. If the guild wants it, I will show the way, and then I am going back to my own business.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "place_text": "A stand of thorn on the Charmed Wastes, three days east by the barrow road",
+      "reward": 840,
+      "deadline_days": 8,
+      "distance_days": 3,
+      "rumours": {
+        "flying": "Captain Barr's riders say the dragon in the thorns wears a hood like a hawk's, and that the woman talks to it the whole day long."
+      },
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "heavy_combat",
+          "flying",
+          "arcane"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "arcane",
+            "layer": "main",
+            "revealed_by": "red_stone_in_dragon_collar"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "red_stone_in_dragon_collar"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says it never fought like a beast defending itself. It fought like a thing being made to, and we went for the wrong end of it."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "the_camp",
+            "topic": "the camp",
+            "prompt": "What did you see at the camp?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A hide tent. A cook fire, small and well kept. A post driven into the ground with an iron ring. And asleep beside the post, with a leather hood over its whole head, a dragon the length of two wagons. The woman sat against its shoulder, mending harness.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "thrale_camps_in_the_thorns",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_woman",
+            "topic": "the camp",
+            "prompt": "And the woman?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "the_camp"
+            ],
+            "after_facts": [],
+            "answer": "Tall, in a drover's coat. A glove on her right hand burned black. She saw my scouts. She did not move. She put one finger to her lips, and pointed at the dragon, and went on with her mending.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "thrale_scorched_glove",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "your_quarry",
+            "topic": "the captain",
+            "prompt": "Who is your quarry?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A necromancer. He has the old signal tower, south-east of here, and the dead of three villages are gone out of their graves. Not robbed. Taken in order, row by row, like stock counted out of a pen. That is mine. I would thank the guild to leave it to me until I ask.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "barr_hunts_a_necromancer",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_not_you",
+            "topic": "the captain",
+            "prompt": "Why not take the camp yourself?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "your_quarry"
+            ],
+            "after_facts": [],
+            "answer": "Because I have eleven riders, and I will need all eleven. And because whatever that woman is doing, she is doing it to Thornwick, and not to the border. I looked at which way her tent door faces.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "joined",
+            "topic": "the captain",
+            "prompt": "Are the two things joined?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [
+              "your_quarry"
+            ],
+            "after_facts": [],
+            "answer": "I do not know. I have asked myself. She is not raising anything that I saw, and there was nothing dead in that camp but supper. But she had bones stacked by the tent, clean ones, sorted by size, and I could not tell you what a falconer wants with a sorted stack of bones.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "bones_carted_from_the_mine",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "by_day",
+            "topic": "the camp",
+            "prompt": "When should it be done?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Noon. It sleeps hooded from first light to the middle of the afternoon. After that she walks it, and it is awake, and I would not.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 30,
+        "exposed_flags": [
+          "thrale_knows_the_camp_is_found"
+        ],
+        "days": {
+          "scout": 2,
+          "watch": 3,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 3
+        },
+        "checks": [
+          {
+            "type": "scout",
+            "fact": "thrale_camps_in_the_thorns",
+            "skill": "stealth",
+            "level": 1
+          },
+          {
+            "type": "watch",
+            "fact": "red_stone_in_dragon_collar",
+            "skill": "perception",
+            "level": 1
+          },
+          {
+            "type": "watch",
+            "fact": "thrale_silent_whistle",
+            "skill": "perception",
+            "level": 2
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "red_stone_in_dragon_collar",
+          "skill": "perception",
+          "level": 1,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "The stone in its collar was dark while it slept. The moment she whistled it lit, and the dragon came up off the ground like something pulled on a string. Its eyes were still shut.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "thrale_silent_whistle",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the woman",
+          "line": "She never shouted to it once. A little bone whistle, and you couldn't hear it. Captain Barr's horses heard it. They sat down.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "barr_hunts_a_necromancer",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the captain",
+          "line": "The captain talked the whole way out, about her necromancer. Three villages. She has the names of the dead in a book, in the order they were taken. She says he took them in the order they were buried.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "Captain Barr rode with them to the edge of the Wastes, pointed out a dark line on a rise, wished them luck, and turned south without looking back.",
+          "main": "They came into the thorns at noon. The woman was on her feet before they were through, and she did not reach for a weapon. She whistled. The stone at the dragon's throat lit, and it rose with its hood still on. They had been told about the stone. Two of them kept its head busy, and the third got in under the jaw with a mason's hammer and struck the collar once, square on the red. It did not break. It cracked, and the light in it went from steady to guttering. The dragon screamed. The woman was up on its shoulder in a moment, and they went east, low, flying like a cart with a bad wheel.",
+          "return": "They found a chip of the red stone in the turf where it had stood. It was still warm on the third day home.",
+          "flags": [
+            "collar_stone_cracked"
+          ],
+          "tracks": {
+            "dragon_bent": -2
+          },
+          "awareness": 4,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The shadow over Kell flies crooked now, and turns late, and sometimes has to be whistled round twice.",
+          "loot": [
+            {
+              "id": "chip_of_the_collar_stone",
+              "name": "A chip from the stone in the dragon's collar",
+              "kind": "plot",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            },
+            {
+              "id": "thrale_harness_and_tent",
+              "name": "A hide tent, mended harness, and a cook pot",
+              "kind": "normal",
+              "fact": "",
+              "value": 60
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "Captain Barr rode with them to the edge of the Wastes, and turned south.",
+          "main": "They went for the collar, as they had been told, and one of them reached it. The stone cracked. So did a good deal else: it is not possible to stand under a dragon's jaw for nothing. The woman took it east, flying badly. The party came home slowly.",
+          "return": "",
+          "flags": [
+            "collar_stone_cracked"
+          ],
+          "tracks": {
+            "dragon_bent": -2
+          },
+          "awareness": 4,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The shadow over Kell flies crooked now, and turns late.",
+          "loot": [
+            {
+              "id": "chip_of_the_collar_stone",
+              "name": "A chip from the stone in the dragon's collar",
+              "kind": "plot",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "Captain Barr rode with them to the edge of the Wastes, and turned south.",
+          "main": "They came into the thorns at noon and found the camp as the captain described it. The woman whistled, the dragon rose with its hood on, and for a little while they fought it as one fights a dragon, which is to say, at its head. Then she was on its shoulder and it was gone east, unmarked. They burned the tent and the harness. Captain Barr has been paid her finder's fee out of the reward, and has gone south.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The camp in the thorns is ash. There is another, somewhere, by the next night.",
+          "loot": [
+            {
+              "id": "thrale_harness_and_tent",
+              "name": "A hide tent, mended harness, and a cook pot",
+              "kind": "normal",
+              "fact": "",
+              "value": 60
+            }
+          ]
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They found the camp and fought the dragon at its head, and the dragon, hooded and half asleep, was still a dragon. The woman took it east unmarked. They burned what she left.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The camp in the thorns is ash. There is another by the next night.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "It was not asleep. It was hooded, and still, and awake, and the woman was not mending harness: she was waiting. She let them come halfway through the thorns before she whistled.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 3,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They went in at dusk, having lost half a day on the road, when the captain had said noon. It was awake and unhooded. They came out of the thorns on fire. Captain Barr's riders, a mile south, saw the smoke and did not turn back for it.",
+          "return": "",
+          "flags": [
+            "thrale_knows_the_camp_is_found"
+          ],
+          "tracks": {},
+          "awareness": 4,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Captain Barr sends a short note from the south. It says: noon.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "Captain Barr did not wait. They were a day late to the meeting place at Gallows Hill, and found a cairn of three stones with an arrow scratched on the top one, pointing east, and nothing else. They searched the Wastes two days for a stand of thorn among a hundred stands of thorn.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "dragon_bent": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Captain Barr waited two days at Gallows Hill, as she had said she would, and then rode south after her necromancer. She has not written.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That the woman and the dragon are a danger to Thornwick and none of her affair.",
+        "hides": "She suspects the falconer and her necromancer are joined, and does not want the guild in her hunt before she is ready."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The last chance at the dragon before the night. A captain of the border watch, hunting someone else entirely, has found Thrale's camp on the Charmed Wastes and offers to show the way.",
+    "notes": "The dragon cannot be killed here and Thrale cannot be caught: she is gone on its back in the first minute. What can be done is to go for the collar, which a party does only if the clerk knows about the stone in it. A cracked stone takes a rank off the dragon on the night. Captain Barr is the client of the ordinary job about the necromancer's tower (q040), and this is where her hunt and the clerk's first cross: she is the first person in the game to say the word necromancer about the south-east.",
+    "stage": "finale_runup",
+    "loudness": "loud"
+  }
+}

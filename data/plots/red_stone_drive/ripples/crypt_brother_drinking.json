@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "id": "crypt_brother_drinking",
+  "route": "sloe_laying",
+  "progress": [
+    35,
+    100
+  ],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 1,
+  "cooldown_days": 7,
+  "attach": {
+    "to": "hall",
+    "tags": [],
+    "place": "",
+    "road": "",
+    "client": ""
+  },
+  "fact": "st_aldos_crypt_presses_west",
+  "track_nudge": {},
+  "surfaces": {
+    "gossip": {
+      "faint": "There's a lay brother from St Aldo's drinking at the Mow who won't go back. Says the abbey's too quiet.",
+      "clear": "The St Aldo's man says it's the crypt that's too quiet. The things under the abbey have stopped walking about.",
+      "plain": "The brother from St Aldo's says the ghouls in the low crypt stand at the west wall all day and all night, every one, like a congregation. He says they are listening to something, and that it is west of the abbey and not far."
+    }
+  },
+  "draft": true,
+  "writer": {
+    "notes": "The stones call the dead too. For a clerk who never sent the flour."
+  }
+}

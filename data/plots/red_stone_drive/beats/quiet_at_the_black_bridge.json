@@ -5,8 +5,8 @@
   "entry": "posted",
   "appear": {
     "days": [
-      38,
-      46
+      72,
+      82
     ],
     "after_flag": "",
     "at_progress_pct": 0
@@ -275,7 +275,7 @@
             "black_bridge_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],
@@ -300,7 +300,7 @@
             "black_bridge_stone_lifted"
           ],
           "tracks": {
-            "gathered_horde": -4
+            "gathered_horde": -5
           },
           "awareness": 2,
           "standing": [],

@@ -5,11 +5,11 @@
   "entry": "posted",
   "appear": {
     "days": [
-      0,
-      3
+      130,
+      138
     ],
     "after_flag": "",
-    "at_progress_pct": 65
+    "at_progress_pct": 0
   },
   "window_days": 8,
   "route": "",
@@ -226,7 +226,7 @@
             "thrale_lures_burned"
           ],
           "tracks": {
-            "dragon_bent": -3
+            "dragon_bent": -2
           },
           "awareness": 3,
           "standing": [],
@@ -251,7 +251,7 @@
             "thrale_lures_burned"
           ],
           "tracks": {
-            "dragon_bent": -3
+            "dragon_bent": -2
           },
           "awareness": 3,
           "standing": [],

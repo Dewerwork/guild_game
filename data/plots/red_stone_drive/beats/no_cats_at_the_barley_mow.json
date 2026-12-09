@@ -1,0 +1,373 @@
+{
+  "format": 1,
+  "id": "no_cats_at_the_barley_mow",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      44,
+      50
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "town_cats_at_first_milestone",
+      "text": "Every cat from the east side of Thornwick sits at the first milestone outside the east gate from dusk to dawn, in rows.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "east_gate_stone_lifted",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "barley_mow_cats",
+      "client": "dunstan_hale",
+      "title": "No Cats at the Barley Mow",
+      "client_text": "I keep six cats for the cellar and I have none. Nor has the baker, nor the chandler, nor anybody on my side of the market. I have rats in the malt for the first time in twenty years. Find where the cats of this town have gone, and fetch mine back. Mine are the grey ones, and the one with half a tail is called Bishop.",
+      "claimed_rank": "F",
+      "party_asked": 1,
+      "place": "barley_mow",
+      "place_text": "The Barley Mow, and wherever its cats have gone",
+      "reward": 80,
+      "deadline_days": 5,
+      "distance_days": 0,
+      "rumours": {
+        "beasts": "The gate watch say they have never seen so many cats on the barrow road. They thought it was a joke someone was playing on them."
+      },
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 1,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [
+          "stones_under_the_waymarks"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says a cat doesn't sit out in the rain for nothing, and we never looked at what they were sitting on."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "how_long",
+            "topic": "the cats",
+            "prompt": "How long have they been gone?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nine nights. They come home at first light, eat like wolves, sleep all day in the malt loft, and are gone again at dusk. I do not count that as having cats. I count it as feeding them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_go",
+            "topic": "the cats",
+            "prompt": "Do you know where they go?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_long"
+            ],
+            "after_facts": [],
+            "answer": "East. Out the gate, the watch says, in ones and twos like men going to a cockfight. I have a house to keep and I have not followed them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "town_cats_at_first_milestone",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whose_else",
+            "topic": "the cats",
+            "prompt": "Whose cats besides yours?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_long"
+            ],
+            "after_facts": [],
+            "answer": "The baker's. The chandler's. Hesper Dunn's big tom, that has not left her counter in six years. Everything east of the market cross. West of the cross they have cats to spare and will not lend them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "anything_nine_nights",
+            "topic": "strangers",
+            "prompt": "Did anything happen nine nights ago?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I keep an inn. Something happens every night. There was a young man with a surveyor's chain who took the small room, paid in advance, and left before breakfast by the east gate. He tipped the girl, which is how I remember him.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_beasts",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_rats",
+            "topic": "the inn",
+            "prompt": "How bad are the rats?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They are in the malt. I brew with that malt. I will say no more, and I will thank you to say nothing at all.",
+            "warm": "",
+            "pressing": "Bad enough that I have come to the guild about cats. Let that be the measure of it.",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 1,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 2
+        },
+        "checks": [
+          {
+            "type": "follow",
+            "fact": "town_cats_at_first_milestone",
+            "skill": "stealth",
+            "level": 0
+          },
+          {
+            "type": "ask_around",
+            "fact": "surveyor_before_the_beasts",
+            "skill": "persuasion",
+            "level": 1
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "town_cats_at_first_milestone",
+          "skill": "perception",
+          "level": 0,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "They're at the first milestone on the barrow road. Sixty cats, in rows, in the rain, looking at a stone. The gate watch have been taking bets on it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "stones_under_the_waymarks",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the milestone",
+          "line": "The turf at the foot of the milestone's been cut and laid back. Same as you'd lay a grave. It's fresh.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They followed the cats out of the east gate to the first milestone of the barrow road, where sixty of them sat in rows in the rain. They cut the turf at its foot and took out a red stone the size of a hazelnut. They carried it back in a mustard pot, with sixty cats behind them in a column, and the cats peeled off street by street as they came through the town.",
+          "return": "",
+          "flags": [
+            "east_gate_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The Barley Mow has its cats back, and Bishop has the cellar. Dunstan Hale pays in coin and says nothing further, which from him is warm.",
+          "loot": [
+            {
+              "id": "east_gate_red_stone",
+              "name": "A red stone the size of a hazelnut, in a mustard pot",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They dug a red stone out from under the first milestone, and learned that sixty cats can be an obstacle. It is in a mustard pot. The cats have gone home. The scratches are many, shallow, and undignified.",
+          "return": "",
+          "flags": [
+            "east_gate_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The Barley Mow has its cats back.",
+          "loot": [
+            {
+              "id": "east_gate_red_stone",
+              "name": "A red stone the size of a hazelnut, in a mustard pot",
+              "kind": "evidence",
+              "fact": "bone_in_the_red_stone",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They found the cats at the first milestone outside the east gate, picked out the grey ones, and carried all six home in a sack, Bishop complaining the whole way. Dunstan Hale has paid and shut them in the cellar. They will be out of the cellar window by dusk.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Dunstan Hale nails the cellar window shut. The cats find the coal chute.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They fetched the six grey cats home in a sack, and the sack fought back. Dunstan Hale has paid. The cats will be gone again by dusk.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Dunstan Hale nails the cellar window shut.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "They found them. Sixty cats at a milestone in the rain. They tried to pick up a grey one, and the other fifty-nine turned their heads all together. They put the grey one down.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They tried to drive the cats home through the east gate with a handbell. Sixty cats went through the gatehouse, the watch room, and the watch's supper, and the constable has asked what the guild thinks it is for.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "There is a notice on the east gate, in Constable Ferris's hand, concerning handbells.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "The watch would not open the east gate after dusk, and after dusk is when the cats are out. They tried again at dawn, when there was nothing to follow.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. Dunstan Hale bought a terrier. The terrier is at the milestone too.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That some fool is feeding the town's cats outside the walls.",
+        "hides": "The state of his malt."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The line has reached the town. The last small stone is under the first milestone outside the east gate, and the nearest hunting things to answer it are Thornwick's own cats.",
+    "notes": "In town, lowest rank, and funny until the clerk thinks about it. Whoever laid that stone did it within sight of the gatehouse. If the surveyor has already called at the guild, he laid it on his way out.",
+    "stage": "early",
+    "loudness": "quiet"
+  }
+}

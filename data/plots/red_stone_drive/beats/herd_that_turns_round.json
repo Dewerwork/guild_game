@@ -1,0 +1,394 @@
+{
+  "format": 1,
+  "id": "herd_that_turns_round",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      88,
+      96
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 10,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "stock_will_not_go_east",
+      "text": "Cattle driven east from Thornwick stop at Gothda's Rest, turn, and walk home. No dog or drover can change their minds.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "larch_kell_drive",
+      "client": "ned_larch",
+      "title": "The Herd That Turns Round",
+      "client_text": "Two hundred head for Kell market, and they will not go past Gothda's Rest. They stop, they turn, and they walk home, and no dog or drover can change their minds. I have the high pass shut against me on one side and this on the other. Get one herd through to Kell, and tell me what they smell that I cannot.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "place_text": "The toll road from Gothda's Rest to Kell, two and a half days east",
+      "reward": 400,
+      "deadline_days": 10,
+      "distance_days": 3,
+      "rumours": {
+        "flying": "The drovers say the herd bull looks up before he turns. Every time. They have stopped mentioning it to the master."
+      },
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "wilderness",
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "travel",
+            "revealed_by": "dragon_turns_them_west"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": "",
+        "hint": ""
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "how_turn",
+            "topic": "the herd",
+            "prompt": "How do they turn?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "All at once, like a shoal. The bull stops, lifts his head, and comes round, and two hundred head come round behind him. I have driven cattle forty years. A herd that balks, scatters. This does not balk. It changes its mind.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "stock_will_not_go_east",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_time",
+            "topic": "the herd",
+            "prompt": "What time of day?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_turn"
+            ],
+            "after_facts": [],
+            "answer": "Dusk. Always within an hour of dusk. Drive them at noon and they go sweet as milk till the light fails, and then you are a day from home with a herd facing the wrong way.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_dogs",
+            "topic": "the herd",
+            "prompt": "What do the dogs do?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "how_turn"
+            ],
+            "after_facts": [],
+            "answer": "Lie down. Good dogs, that would face a bull. They lie flat with their ears back the minute before the herd turns, as if somebody had whistled them down. Nobody has.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "looks_up",
+            "topic": "the herd",
+            "prompt": "Does the bull look at anything?",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_time"
+            ],
+            "after_facts": [],
+            "answer": "The men say up. I say a bull does not look up, there is nothing in the sky a bull cares for. But I was not there, and they were.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "dragon_turns_them_west",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "high_pass",
+            "topic": "the drovers",
+            "prompt": "What of the high pass?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Shut, by a thing with a man's face and a lion's hunger, and that is another slip on your board. I do not ask the guild to open both roads this month. I ask for one.",
+            "warm": "You've heard, then. Shut. I have men who have driven that pass since they were boys sitting at home whittling. One road, that's all I ask. I'd take either.",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "other_herds",
+            "topic": "the drovers",
+            "prompt": "Has any herd got through?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Mine have not. A Kell man brought forty head west last week with no trouble at all. They went like the devil was behind them. He was pleased with the time he made.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 10,
+        "exposed_flags": [],
+        "days": {
+          "scout": 1,
+          "watch": 2,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 3
+        },
+        "checks": [
+          {
+            "type": "watch",
+            "fact": "dragon_turns_them_west",
+            "skill": "perception",
+            "level": 1
+          },
+          {
+            "type": "ask_around",
+            "fact": "stock_will_not_go_east",
+            "skill": "persuasion",
+            "level": 0
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "dragon_turns_them_west",
+          "skill": "perception",
+          "level": 1,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "Second dusk out, something came down the road from the east, low, the height of an elm. Not fast. The herd came round like a door shutting. It never touched one of them. It only wanted them facing the other way.",
+          "bold": "It's a dragon. Young, flying low down the road at dusk, turning stock. Nobody's said the word yet so I will. A dragon.",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "wings_over_gallows_hill",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where it came from",
+          "line": "It came from the south-east, from over the Wastes, and went back the same way when it had turned us. Same line both nights.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "thrale_silent_whistle",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "the dogs",
+          "line": "The dogs went flat a breath before it showed. They weren't afraid of it. They were told. I know a dog that's been whistled down.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "The first dusk they were caught in the open, and spent the night bringing the herd back from a mile behind them.",
+          "main": "They learned the trick of it on the second day: drive hard from first light, and have the herd penned behind walls before dusk. At Gothda's Rest they used the shrine yard, and after that a farmer's fold. Each dusk it came down the road, low, and the penned herd milled and bawled and had nowhere to turn. On the third day they drove two hundred head into Kell market.",
+          "return": "Coming home without cattle, nothing troubled them. It passed over once, high, and did not look down.",
+          "flags": [],
+          "tracks": {},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Ned Larch has one herd through and the trick of doing it. The drovers' guild is building pens a day apart along the toll road, and cursing the cost.",
+          "loot": []
+        },
+        "costly_disrupted": {
+          "travel": "The first dusk they were caught in the open.",
+          "main": "They got the herd to Kell by penning it at dusk, but on the second night the fold wall went down under two hundred frightened cattle, and those who were inside the fold remember it. Ned Larch has his herd at market.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The drovers' guild is building pens along the toll road.",
+          "loot": []
+        },
+        "hollow": {
+          "travel": "",
+          "main": "They got the herd to Kell by driving it at noon and holding it at dusk with every hand on the ropes. Ned Larch has paid.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The drovers' guild is building pens along the toll road.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They got the herd to Kell, and were trampled for it at the second dusk. Ned Larch has paid, and looked at his boots while he did it.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The drovers' guild is building pens along the toll road.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "Three dusks, three turnings. On the third the herd did not stop at Gothda's Rest on its way home, but kept on to its own pasture at a trot, with the party running behind. The cattle are safe, and in the wrong town.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "dragon_bent": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They tried to hold the herd in the open at dusk with fire. Two hundred head went through the fire, through the party, and through the hedges of four farms. Ned Larch is still counting what came home.",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "dragon_bent": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The drovers' guild has voted, nineteen to four, to send nothing east until spring.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They never got the herd past Gothda's Rest. It turned on the first dusk and again on the second, and on the third morning the drovers would not rope up.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [
+            "drovers_quit_the_east_roads"
+          ],
+          "tracks": {
+            "dragon_bent": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. The drovers' guild sends nothing east. Kell market is held with forty beasts, and the price of beef in Thornwick is up by a third.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "A scent on the wind out of the Wastes: wolf, or something dead.",
+        "hides": "Nothing. He is a plain man with a herd on his hands."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The dragon has started work. Thrale is flying it along the toll road at dusk, and cattle know it before men do: a herd for Kell market turns round at Gothda's Rest and walks home.",
+    "notes": "Nothing here can be undone, so every success counts the same: the job is to get one herd through and say why it would not go. It is the clerk's first plain account of the dragon driving stock, a month before Kell asks for help. Ned Larch also has the high pass shut against him by the manticore of the ordinary job (q041), and says so.",
+    "stage": "middle",
+    "loudness": "loud"
+  }
+}

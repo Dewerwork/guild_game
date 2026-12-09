@@ -5,11 +5,11 @@
   "entry": "posted",
   "appear": {
     "days": [
-      0,
-      4
+      86,
+      94
     ],
     "after_flag": "",
-    "at_progress_pct": 40
+    "at_progress_pct": 0
   },
   "window_days": 16,
   "route": "collar_and_perch",
@@ -253,7 +253,7 @@
             "kestrel_perch_wrecked"
           ],
           "tracks": {
-            "dragon_bent": -4
+            "dragon_bent": -3
           },
           "awareness": 3,
           "standing": [],
@@ -285,7 +285,7 @@
             "kestrel_perch_wrecked"
           ],
           "tracks": {
-            "dragon_bent": -4
+            "dragon_bent": -3
           },
           "awareness": 3,
           "standing": [],

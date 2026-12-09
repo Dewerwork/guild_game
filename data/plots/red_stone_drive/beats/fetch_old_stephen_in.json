@@ -1,0 +1,392 @@
+{
+  "format": 1,
+  "id": "fetch_old_stephen_in",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      114,
+      122
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 7,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "beasts_at_farmers_joy",
+      "text": "The boundary cairn at Farmer's Joy, north-east of town, has beasts lying round it in daylight, within sight of the walls.",
+      "kind": "supporting",
+      "lands": "both",
+      "place": "country_round",
+      "stale_after": "farmers_joy_stone_lifted",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "eastern_farms_are_empty",
+      "text": "Eleven families from the farms east and north-east of Thornwick are sleeping in the temple almshouse. They left stock, harvest and doors standing open.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "marrable_smallholding",
+      "client": "brother_cuthbert",
+      "title": "Fetch Old Stephen In",
+      "client_text": "The almshouse has eleven families from the eastern farms and beds for four. They have all come in but one. Old Stephen Marrable at Steve's Place will not leave his pigs, and his daughter has been on my chapel steps since Tuesday. It is a short walk. I would go myself, but I am told the lane is, that there are, I should be very grateful if the guild would go.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "place_text": "Steve's Place, a smallholding half an hour's walk north-east, past Farmer's Joy",
+      "reward": 120,
+      "deadline_days": 5,
+      "distance_days": 0,
+      "rumours": {
+        "beasts": "The gate watch can see things lying round the cairn at Farmer's Joy from the wall. They have stopped pointing them out to each other."
+      },
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "negotiation",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 1,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": "beasts_at_farmers_joy"
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "stones_under_the_waymarks"
+        ],
+        "tags": [],
+        "item": "",
+        "hint": "{name} says the old man kept pointing at the cairn and saying it never used to hum."
+      },
+      "interview": {
+        "patience": 6,
+        "questions": [
+          {
+            "id": "why_stay",
+            "topic": "Stephen",
+            "prompt": "Why will he not come in?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He has eight pigs and a sow in farrow, and he says the almshouse has no sty. That is true. He also says that he was born in that house and he will not be put out of it by a lot of foxes. I am afraid that is also true.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "eastern_farms_are_empty",
+            "conf": "reported",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_daughter",
+            "topic": "Stephen",
+            "prompt": "What does his daughter say?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_stay"
+            ],
+            "after_facts": [],
+            "answer": "That he is eighty-one, and deaf in one ear, and has not noticed that the foxes have stopped being foxes. She brought the children in on Monday. She went back for him Tuesday and he would not open the door to her.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_lane",
+            "topic": "the lane",
+            "prompt": "What is in the lane?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have not been. I am told they sit round the old cairn at Farmer's Joy, where the lane turns. In daylight. The families who came in walked through them. Nobody was touched. One of the children patted something.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "beasts_at_farmers_joy",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "the_others",
+            "topic": "the families",
+            "prompt": "Why did the others come in?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_stay"
+            ],
+            "after_facts": [],
+            "answer": "Because it is one thing to be watched for a night and another to be watched for a month. Goodwife Ames told me she could bear the wolves. What she could not bear was her own dog going out to sit with them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "room",
+            "topic": "the almshouse",
+            "prompt": "Is there room for him?",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "There is not room for those I have. There will be room for him. I will give him my own bed, and I have told the bishop's secretary so in a letter I rather regret.",
+            "warm": "No. I will give him mine. I sleep badly in any case, and lately I have been sleeping in the bell tower, where I can see the east road. Please don't tell Brother Anselm.",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 1,
+          "ask_around": 0,
+          "sample": 1,
+          "follow": 2
+        },
+        "checks": [
+          {
+            "type": "scout",
+            "fact": "beasts_at_farmers_joy",
+            "skill": "survival",
+            "level": 0
+          },
+          {
+            "type": "sample",
+            "fact": "stones_under_the_waymarks",
+            "skill": "survival",
+            "level": 2
+          }
+        ]
+      },
+      "observations": [
+        {
+          "fact": "beasts_at_farmers_joy",
+          "skill": "survival",
+          "level": 0,
+          "mode": "volunteered",
+          "topic": "",
+          "line": "Round the cairn, where the lane turns. Twenty or so, in broad day, a quarter mile from the wall. They let us by. One of them was somebody's sheepdog.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "stones_under_the_waymarks",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "the old man",
+          "line": "The old man kept saying the cairn hums. He's deaf in one ear. He put his good ear to it and showed me. It does.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "Deaf as a post on the left, and he hears that cairn through his boots. Made me kneel and listen. I'll tell you this for nothing: it hums. Like a hive, a long way down.",
+          "reserved": ""
+        }
+      ],
+      "bands": {
+        "disrupted": {
+          "travel": "",
+          "main": "They did not argue with him. They asked him about the cairn, and he took them out to it himself, with a stick, through twenty animals that moved aside for him as for a bishop. He showed them where the stones had been disturbed. They had the red stone out in a quarter of an hour. Stephen Marrable watched the foxes go back to being foxes, and said that he would stay where he was, thank you, and that they might tell his daughter the sow had eleven.",
+          "return": "",
+          "flags": [
+            "farmers_joy_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Stephen Marrable's daughter takes the children home. Two more families follow her out within the week, and Brother Cuthbert gets his bed back.",
+          "loot": [
+            {
+              "id": "farmers_joy_red_stone",
+              "name": "A red stone wrapped in an old man's neckerchief",
+              "kind": "evidence",
+              "fact": "red_stones_one_cutter",
+              "value": 0
+            }
+          ]
+        },
+        "costly_disrupted": {
+          "travel": "",
+          "main": "They had the red stone out of the cairn with the old man standing by, and the sheepdog that had sat there a week went for the hand that held it. The stone is wrapped in a neckerchief. The lane is clear. Stephen Marrable dressed the bite himself, with pig salve, and would not be thanked.",
+          "return": "",
+          "flags": [
+            "farmers_joy_stone_lifted"
+          ],
+          "tracks": {
+            "gathered_horde": -2
+          },
+          "awareness": 1,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Stephen Marrable's daughter takes the children home.",
+          "loot": [
+            {
+              "id": "farmers_joy_red_stone",
+              "name": "A red stone wrapped in an old man's neckerchief",
+              "kind": "evidence",
+              "fact": "red_stones_one_cutter",
+              "value": 0
+            }
+          ]
+        },
+        "hollow": {
+          "travel": "",
+          "main": "It took the whole afternoon and the promise of a sty. They brought Stephen Marrable in at dusk on a handcart, with the sow beside him and eight pigs following on, through twenty animals that turned their heads to watch him pass. His daughter met him at the gate. He would not speak to her until the sow was settled.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The almshouse has a sty now, built against the chapel wall. Brother Cuthbert has given up his bed and is sleeping in the bell tower.",
+          "loot": []
+        },
+        "costly_hollow": {
+          "travel": "",
+          "main": "They brought him in, and the pigs with him, and one of the pigs took fright at the cairn and had to be fetched out from among the watchers, which the watchers resented. Stephen Marrable is in the almshouse and has counted his pigs twice.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The almshouse has a sty now.",
+          "loot": []
+        },
+        "repelled": {
+          "travel": "",
+          "main": "He would not come. He spoke to them through the door, civilly, and then through the window, less so, and at last he let out the sow. They are not proud of how fast they left a smallholding on account of a pig.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "loud_failure": {
+          "travel": "",
+          "main": "They tried to carry him out. He is eighty-one, and he broke his hip on his own doorstep in the struggle. He is in the infirmary, his pigs are loose in the lane, and his daughter has asked the clerk what kind of people the guild sends.",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Stephen Marrable does not walk again. Sister Thole says so in front of the party, on purpose.",
+          "loot": []
+        },
+        "turned_back": {
+          "travel": "They got as far as the turn in the lane at Farmer's Joy. Nothing stopped them. They stopped by themselves, a quarter mile from the town wall, in daylight, and could not afterwards say which of them turned first.",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": []
+        },
+        "ignored": {
+          "travel": "",
+          "main": "",
+          "return": "",
+          "flags": [],
+          "tracks": {
+            "gathered_horde": 1
+          },
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Nobody went. On the Friday, Stephen Marrable's daughter walked out to fetch him herself. Neither has come in. Brother Cuthbert has the children.",
+          "loot": []
+        }
+      },
+      "writer": {
+        "believes": "That an old man's stubbornness is the whole of the difficulty.",
+        "hides": "He is too frightened to walk the lane himself, and knows it, and it shames him."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The cost in people. The eastern farms are emptying into the almshouse, and one old man half an hour's walk from the walls will not leave his pigs. The beasts are at the boundary cairn at Farmer's Joy now, in daylight.",
+    "notes": "Low rank and close to home, in the fifth month, so the clerk's newest adventurers meet the plot too. The ignored result is the harshest in the plot and is meant to be.",
+    "stage": "late",
+    "loudness": "quiet"
+  }
+}
