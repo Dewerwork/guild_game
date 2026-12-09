@@ -127,7 +127,7 @@ func test_f9_no_unknown_field() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _beat(content, "hollin_graves")["windows"] = 3,
 		"%s, beat hollin_graves has an unknown field, windows; the fields are format, id, kind, entry, appear, window_days, route, variant_group, priority, requires, excludes, facts, slips, visit, draft, writer." % BR)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["draft"] = true,
-		"%s has an unknown field, draft; the fields are id, client, title, client_text, claimed_rank, party_asked, place, place_text, reward, deadline_days, distance_days, rumours, truth, disruption, interview, recon, observations, bands, writer." % GRAVES)
+		"%s has an unknown field, draft; the fields are id, client, title, client_text, claimed_rank, party_asked, place, place_text, reward, deadline_days, distance_days, rumours, truth, disruption, interview, recon, observations, debrief, bands, writer." % GRAVES)
 
 
 func test_f10_ids_are_lower_case_words() -> void:
@@ -401,13 +401,21 @@ func test_s6_key_facts_have_two_ways() -> void:
 		"%s: the key fact cold_marks can be found only one way (beat drowned_bell, slip drowned_bell, the interview); a key fact needs at least two." % BR)
 
 
-func test_s7_every_slip_has_eight_bands_with_their_text() -> void:
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["hollow"]["main"] = "",
-		"%s: the hollow band has no main text; every band but turned_back and ignored needs one." % GRAVES)
-	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["turned_back"]["travel"] = "",
-		"%s: the turned_back band has no travel text; it needs one." % GRAVES)
+func test_s7_every_slip_has_eight_bands_and_a_debrief_in_parts() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["endings"]["driven_off"] = "",
+		"%s: the debrief has no driven_off ending; it needs all four: done, driven_off, went_badly and turned_back." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["harms"] = ["bitten by one of the dead"],
+		"%s: the debrief has 1 harms; it needs two or three ways this job hurts people." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["harms"][0] = "bitten by one of the dead.",
+		"%s: harm 1 of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["concern"]["disrupted"] = "",
+		"%s: the debrief's concern has no disrupted line; it says what the party found and undid." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["concern"]["hollow"] = "",
+		"%s: the debrief's concern has no hollow line, and the slip has a disruption condition; it says plainly what was left undone." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["debrief"]["next"]["failure"] = "",
+		"%s: the debrief's next has no failure line; it says what the party thinks should happen now." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"]["ignored"]["aftermath"] = "",
-		"%s: the ignored band has no aftermath or main text; it needs one." % GRAVES)
+		"%s: the ignored band has no aftermath; it needs one." % GRAVES)
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["bands"].erase("hollow"),
 		"%s needs the hollow band; a slip has all eight: disrupted, costly_disrupted, hollow, costly_hollow, repelled, loud_failure, turned_back and ignored." % GRAVES)
 

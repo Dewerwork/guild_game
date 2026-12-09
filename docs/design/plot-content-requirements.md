@@ -74,7 +74,7 @@ data/plots/<id>/finale.json          the finale
   - every reference resolves: facts (in scope), flags (set somewhere), tracks, routes, agents, waves, places, lessons, clients, places in town;
   - each track has exactly one fallback route, and that fallback can fill (passive growth or beats);
   - every key fact has at least two ways to be found;
-  - every quest slip has text for all eight bands, every finale part for all four results, every finale result its text;
+  - every quest slip has all eight bands and a debrief in parts (four endings, two or three harms, its concern and what should happen next), every finale part text for all four results, every finale result its text;
   - visit scenes have no broken `next`, and every visit has an exit and at least one chase result;
   - ripples have a route, a fact and all three clarity levels for each surface they use.
 - **LOD-3 [P]** Content that names a system not built yet (a recon check before custom quests exist, a road before roads exist) loads, and is listed by `GameData.warnings()` with what it waits for, as staff beats with `waits_for` are today.
@@ -207,8 +207,8 @@ Recon is a custom quest aimed at a posted slip (regional-map requirements, custo
 
 ### 9.5 The debrief
 
-- **DEB-1** A plot quest's debrief gives the band's written text in place of the generic gist: the way there, the work, the way home, for the layers the party reached.
-- **DEB-2 [D]** On a hollow result, the party says the slip's "unfinished business" line, so the player is told a disruption condition exists. `{name}` is filled with a member of the party.
+- **DEB-1 [D]** A plot quest's debrief is built from parts in place of the generic gist (decided 8 December 2026; it replaces a block of text for the way there, the work and the way home in each band): which job and how it ended, from the slip's four endings; what it cost the party, said by the game from who was hurt, using one of the slip's harm phrases; what is wrong, if anything; the answers given when asked (DEB-3); and what should happen next. A death is said first.
+- **DEB-2 [D]** On a hollow result, the party says the slip's hollow concern, plainly, so the player is told a disruption condition exists.
 - **DEB-3** Observations:
   - the member with the highest rating in the observation's skill, at or above its level, is the one who noticed; nobody notices if no one qualifies;
   - **volunteered** lines are said with the gist;
@@ -300,7 +300,7 @@ Recon is a custom quest aimed at a posted slip (regional-map requirements, custo
 In the paperwork style, with no computer-interface elements (UI direction, 3 December 2026).
 
 - **SCR-1** The question sheet shows the slip's open questions, with patience costs over 1 marked.
-- **SCR-2** The debrief shows the written text, the unfinished-business line, volunteered lines, and the ask-about topics among the debrief's questions.
+- **SCR-2** The debrief shows its parts in order, volunteered lines, and the ask-about topics among the debrief's questions.
 - **SCR-3** Case notes (FCT-5), and later the field notes and the clerk's map, show facts with confidence, source and age.
 - **SCR-4** The visit uses the talk split view; the chase choice is a slip on the counter naming who is in the hall.
 - **SCR-5** The strike slip is a form with one line per known part and a party written against each.

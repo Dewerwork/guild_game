@@ -360,19 +360,36 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 		_skill(data, at, "observation %d" % (i + 1), _s(observation, "skill"), problems)
 		if _s(observation, "mode") == "asked" and _s(observation, "topic").is_empty():
 			problems.append("%s: observation %d is asked about, so it needs a topic." % [at, i + 1])
+	var debrief := _o(slip, "debrief")
+	for ending: String in PlotContent.ENDINGS:
+		if _s(_o(debrief, "endings"), ending).is_empty():
+			problems.append("%s: the debrief has no %s ending; it needs all four: %s." % [at, ending, _and(Array(PlotContent.ENDINGS))])
+	var harms := _a(debrief, "harms")
+	if harms.size() < 2 or harms.size() > 3:
+		problems.append("%s: the debrief has %d harms; it needs two or three ways this job hurts people." % [at, harms.size()])
+	for i: int in harms.size():
+		var harm := str(harms[i]).strip_edges()
+		if harm.is_empty():
+			problems.append("%s: harm %d of the debrief is empty." % [at, i + 1])
+		elif harm.ends_with("."):
+			problems.append("%s: harm %d of the debrief ends in a full stop; it is dropped into a sentence, so leave the stop off." % [at, i + 1])
+	var disruption := _o(slip, "disruption")
+	var has_condition := not (_a(disruption, "facts").is_empty() and _a(disruption, "tags").is_empty() and _s(disruption, "item").is_empty())
+	if _s(_o(debrief, "concern"), "disrupted").is_empty():
+		problems.append("%s: the debrief's concern has no disrupted line; it says what the party found and undid." % at)
+	if has_condition and _s(_o(debrief, "concern"), "hollow").is_empty():
+		problems.append("%s: the debrief's concern has no hollow line, and the slip has a disruption condition; it says plainly what was left undone." % at)
+	for outcome: String in ["success", "failure"]:
+		if _s(_o(debrief, "next"), outcome).is_empty():
+			problems.append("%s: the debrief's next has no %s line; it says what the party thinks should happen now." % [at, outcome])
 	var bands := _o(slip, "bands")
 	for band_name: String in PlotContent.BANDS:
 		if not bands.get(band_name) is Dictionary:
 			continue
 		var band: Dictionary = bands[band_name]
 		var band_at := "%s, the %s band" % [at, band_name]
-		var needs := "travel" if band_name == "turned_back" else "main"
-		if band_name == "ignored":
-			if _s(band, "aftermath").is_empty() and _s(band, "main").is_empty():
-				problems.append("%s: the ignored band has no aftermath or main text; it needs one." % at)
-		elif _s(band, needs).is_empty():
-			problems.append("%s: the %s band has no %s text; %s." % [at, band_name, needs,
-				"it needs one" if band_name == "turned_back" else "every band but turned_back and ignored needs one"])
+		if band_name == "ignored" and _s(band, "aftermath").is_empty():
+			problems.append("%s: the ignored band has no aftermath; it needs one." % at)
 		for track_id: Variant in _o(band, "tracks"):
 			if PlotContent.track(plot, str(track_id)).is_empty():
 				problems.append("%s: the %s band changes the track %s, which is not a track of this plot." % [at, band_name, track_id])

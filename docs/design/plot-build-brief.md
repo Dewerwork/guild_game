@@ -333,7 +333,7 @@ Each slip becomes a quest in P3 (QST-1). P1 checks every field; P2 reads only th
     "party_max": 4,
     "hazards": [{"tag": "undead", "layer": "main", "revealed_by": "from_below"}]
   },
-  "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+  "disruption": {"facts": [], "tags": [], "item": ""},
   "interview": {"patience": 6, "questions": []},
   "recon": {"exposure": 0, "exposed_flags": [], "days": {"scout": 0, "watch": 1, "ask_around": 0, "sample": 1, "follow": 2}, "checks": []},
   "observations": [],
@@ -352,7 +352,7 @@ Each slip becomes a quest in P3 (QST-1). P1 checks every field; P2 reads only th
 | `deadline_days`, `distance_days` | Whole numbers; `deadline_days` 0 for none (WB-1) |
 | `rumours` | Tag to line, as quests (WB-2) |
 | `truth` | True rank, tags, road (a road id from `data/roads/`), return tags, retrieve, work days, party size range, hazards. `visible_tags` empty means derived: the true tags that aren't hazards (WB-4). A hazard's `layer` is `main`, `travel` or `return`; its `revealed_by` is a fact |
-| `disruption` | The condition (RES-3): facts the clerk knows, tags the party covers, the item brought home. `hint` is the "unfinished business" line said on a hollow result (DEB-2), with `{name}` |
+| `disruption` | The condition (RES-3): facts the clerk knows, tags the party covers, the item brought home. What the party says on a hollow result (DEB-2) is the slip's `debrief.concern.hollow` (changed 8 December 2026; see `docs/content/beat.md`) |
 | `interview` | P4. The slip's `patience` and its questions, each as the workbench writes them: `id`, `topic`, `prompt`, `cost`, `after_mode` (`any` or `all`), `after_nodes`, `after_facts`, `answer`, `warm`, `pressing`, `reveals`, `conf`, `lie`, `truth`, `truth_fact`, `gives_pressing`, `gives_fact` |
 | `recon` | P9. `exposure` (percent), `exposed_flags`, `days` per type (whole days, 0 the same day; WB-5), `checks` (`type`, `fact`, `skill`, `level`) |
 | `observations` | P3. Each `fact`, `skill`, `level`, `mode` (`volunteered` or `asked`), `topic`, `line`, and temperament lines `bold`, `cautious`, `chatty`, `reserved` |
@@ -510,7 +510,7 @@ A visit beat's `visit` (section 10; P6 plays it, P1 checks it):
 | S4 | Stages: at least one; the first from 0; `from_pct` rising, up to 100 | `Plot barrow_rising: stage the_rising starts at 40, no later than the stage before it; each stage starts later than the last.` |
 | S5 | Track thresholds from 1; growth, gap and deadline from 0; percents 0 to 100 | `Plot barrow_rising, track risen_dead: threshold should be a whole number from 1.` |
 | S6 | Every key fact has at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple, an agent's `if_caught`, each source counted once (PB36) | `Plot barrow_rising: the key fact cold_marks can be found only one way (beat drowned_bell, slip drowned_bell, the interview); a key fact needs at least two.` |
-| S7 | Every slip has all eight bands with their text: `turned_back` needs `travel`; `ignored` needs `aftermath` or `main`; every other band needs `main` | `Plot barrow_rising, beat hollin_graves, slip graves: the hollow band has no main text; every band but turned_back and ignored needs one.` |
+| S7 | Every slip has all eight bands and a debrief in parts (changed 8 December 2026): four endings, two or three harms without a full stop, a disrupted concern, a hollow concern when there is a disruption condition, and both next lines; `ignored` needs an `aftermath` | `Plot barrow_rising, beat hollin_graves, slip graves: the debrief has no driven_off ending; it needs all four: done, driven_off, went_badly and turned_back.` |
 | S8 | Every finale part has text for all four results; every finale result has its text | `Plot barrow_rising, finale, part bone_circle has no text for the result costly.` |
 | S9 | The last finale result covers every place the finale can take (PB33) | `Plot barrow_rising, finale: the last result, town_broken, allows 1 place lost, but the finale can take 2; the last result must cover them all.` |
 | S10 | Visits: every `next` resolves; a run of lines without choices does not loop; there is an exit, a let-go and at least one chase result; chase results best first | `Plot barrow_rising, beat quiet_stranger: the visit's chase has no results; a chase needs at least one.` |
@@ -909,7 +909,7 @@ Don't wait on it: P1 and P2 are built and tested against the hand-written fixtur
 - **WB-5.** Recon days as whole days.
 - **WB-8.** The workbench warns of a beat day inside the tutorial week; the game slides it anyway (PB10), and the writer should see the real days.
 - **WB-9.** The sample agent renamed (14 uses Absalom Grieve; any name will do that clashes with nobody), and names checked against the game's people when a game path is set (9.1).
-- **Also needed, from this brief:** bands' `tracks` (PB5); `ret` written as `return`; `hint` kept as the unfinished-business line; slip fields flattened as in 6.7 (the workbench's `slip.description` as `client_text`, `slip.rank` as `claimed_rank`, `slip.party` as `party_asked`, `client.who` as `client`, `client.patience` as `interview.patience`); facts' `place`, `stale_after` and `warns_days`; beats' `kind`, `appear` (the workbench's "day 6-10" as `"days": [6, 10]`, and its flag or progress anchors), `window_days` as a number; visits in the shape of 6.8; villain and agents' `figure`; awareness as percentages (reaction levels, band changes, `awareness_at_least`); finale results' `max_places_lost`.
+- **Also needed, from this brief:** bands' `tracks` (PB5); the slip's `debrief` in parts in place of the bands' `travel`, `main` and `ret` texts and the `hint` (changed 8 December 2026); slip fields flattened as in 6.7 (the workbench's `slip.description` as `client_text`, `slip.rank` as `claimed_rank`, `slip.party` as `party_asked`, `client.who` as `client`, `client.patience` as `interview.patience`); facts' `place`, `stale_after` and `warns_days`; beats' `kind`, `appear` (the workbench's "day 6-10" as `"days": [6, 10]`, and its flag or progress anchors), `window_days` as a number; visits in the shape of 6.8; villain and agents' `figure`; awareness as percentages (reaction levels, band changes, `awareness_at_least`); finale results' `max_places_lost`.
 - **Not yet:** WB-6 (structured effects; the export writes `[]`) and WB-7 (replaced by `figure`).
 
 ## 20. Pull requests
@@ -938,7 +938,7 @@ Ahead of both (S1; David, 8 December): **the slow fixture recorded again,** a sm
 Q9 is merged, so P3 writes a plot quest's band text into the three-part debrief:
 
 - `Debrief.build` calls `DebriefLayers.parts(party, quest, members, data, seed)`, which returns one part per layer the party reached, each `{"layer", "heading", "lines": [{"who", "text"}], "told_hazard"}`, with headings from `data/reports/debrief_layers.json`.
-- For a quest made from a slip, the band's `travel`, `main` and `return` texts become the first line of their parts (DEB-1), spoken by the party's lead; the hollow band's `hint` (DEB-2) ends the main part, with `{name}` filled.
+- For a quest made from a slip, the debrief is built from the slip's `debrief` (DEB-1, changed 8 December 2026), spoken by the party's lead: the ending for the band (`PlotContent.BAND_ENDING`), then what it cost the party in the game's shared wording with one of the slip's `harms`, then the `concern` for a job done (`disrupted`, or `hollow` per DEB-2), then `next`. A death is said first.
 - With `resolution.layers` off, a trip has no parts; P3 then writes the band's `main` text in place of the generic gist.
 - Volunteered observations (DEB-3) join the main part; asked ones join the debrief's questions as today.
 

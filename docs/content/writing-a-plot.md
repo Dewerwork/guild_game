@@ -25,7 +25,7 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | --- | --- |
 | P1 (built) | The files are read and checked. Nothing plays |
 | P2 (built) | The plot runs unseen: tracks fill, routes change, beats appear, windows close, the finale is set and a stand-in night ends it, and the next plot starts. Only the F3 inspector shows it |
-| P3 | Plot quests at the desk: slips posted, sent, and debriefed with their band's text |
+| P3 | Plot quests at the desk: slips posted, sent, and debriefed in parts from the slip's `debrief` |
 | P4 | The written interview |
 | P5 | Ripples |
 | P6 | Visits and chases |
@@ -73,6 +73,8 @@ Every slip says what follows each way its job can end:
 | `ignored` | Nobody went before the window closed |
 
 A band's `tracks` moves the villain's tracks (below 0 sets it back), its `flags` are set, and its `awareness` is added to how aware the villain is of the guild (a percentage). `ignored` is the band that plays first: from P2, a slip nobody takes is resolved as ignored when its beat's window closes.
+
+A band holds what the job changes, not what the party says about it. The words are the slip's `debrief`, written in parts so that it fits whoever went and whatever happened to them: four endings, two or three ways the job hurts people, what is wrong, and what should happen next. `docs/content/beat.md` has the fields and how to write them.
 
 ## Ids
 

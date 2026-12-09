@@ -67,10 +67,16 @@ Each slip becomes a quest at the desk (stage P3).
   "rumours": {},
   "truth": {"rank": "E", "tags": [], "visible_tags": [], "road": "", "return_tags": [], "retrieve": false,
     "work_days": 1, "party_min": 1, "party_max": 4, "hazards": []},
-  "disruption": {"facts": [], "tags": [], "item": "", "hint": ""},
+  "disruption": {"facts": [], "tags": [], "item": ""},
   "interview": {"patience": 6, "questions": []},
   "recon": {"exposure": 0, "exposed_flags": [], "days": {"scout": 0, "watch": 0, "ask_around": 0, "sample": 0, "follow": 0}, "checks": []},
   "observations": [],
+  "debrief": {
+    "endings": {"done": "", "driven_off": "", "went_badly": "", "turned_back": ""},
+    "harms": [],
+    "concern": {"hollow": "", "disrupted": ""},
+    "next": {"success": "", "failure": ""}
+  },
   "bands": {}
 }
 ```
@@ -85,30 +91,58 @@ Each slip becomes a quest at the desk (stage P3).
 | `deadline_days`, `distance_days` | Whole numbers from 0; `deadline_days` 0 for none |
 | `rumours` | `{tag: line}`, as a quest's |
 | `truth` | The job as it is: `rank`, `tags` (from `data/classes.json`), `visible_tags` (`[]` means the true tags that are not hazards; otherwise true tags that are not hazards), `road` (from `data/roads/`, or `""`), `return_tags`, `retrieve`, `work_days`, `party_min` and `party_max` (1 to the largest party, min no more than max), and `hazards`: `[{"tag", "layer": "main", "travel" or "return", "revealed_by": a fact}]`, each a true tag |
-| `disruption` | What undoes the villain's work: the `facts` the clerk knows, the `tags` the party covers, the `item` brought home, and the `hint` said on a hollow result, with `{name}` |
+| `disruption` | What undoes the villain's work: the `facts` the clerk knows, the `tags` the party covers, and the `item` brought home. What the party says when the condition was not met is the debrief's `concern.hollow` |
 | `interview` | The client's `patience` and `questions`, each `{"id", "topic", "prompt", "cost", "after_mode": "any" or "all", "after_nodes", "after_facts", "answer", "warm", "pressing", "reveals", "conf", "lie", "truth", "truth_fact", "gives_pressing", "gives_fact"}`. `conf` is `hearsay`, `likely`, `reported`, `confirmed` or `""`. `after_nodes` names questions of this slip (stage P4) |
 | `recon` | `exposure` (a percentage), `exposed_flags`, `days` for each kind of recon, and `checks`: `[{"type", "fact", "skill", "level"}]` (stage P9) |
-| `observations` | `[{"fact", "skill", "level", "mode": "volunteered" or "asked", "topic", "line", "bold", "cautious", "chatty", "reserved"}]`; an asked one needs a `topic` (stage P3) |
+| `observations` | `[{"fact", "skill", "level", "mode": "volunteered" or "asked", "topic", "line", "bold", "cautious", "chatty", "reserved"}]`; an asked one needs a `topic`. These are the answers the party gives when asked, part four of the debrief (stage P3) |
+| `debrief` | What the party says when it comes back, in parts, below (stage P3) |
 | `bands` | All eight, below |
 
 Skills are field skills (`data/field_skills.json`) or attributes.
+
+### The debrief, in parts
+
+A band holds what the job changes. What the party says about it is the slip's `debrief`, and it is not one fixed speech: the game fills in what really happened to the people who went, and the writer writes only what is particular to the job (decided 8 December 2026).
+
+| Part | From | Field |
+| --- | --- | --- |
+| 1. Which job, and how it ended | Written here, one line for each way it can end | `endings` |
+| 2. What it cost the party | The game, from who was hurt and how badly, using one of this slip's phrases | `harms` |
+| 3. What is wrong, if anything | Written here | `concern` |
+| 4. Answers when asked | Written here, for whoever in the party could notice | the slip's `observations` |
+| 5. What should happen next | Written here | `next` |
+
+| Field | What it is |
+| --- | --- |
+| `endings` | All four, each a line that names the job and says how it ended: `done` (the four bands in which the job was done; a costly one uses this too, since the cost is said in part two), `driven_off` (`repelled`), `went_badly` (`loud_failure`) and `turned_back` |
+| `harms` | Two or three short phrases for how this job hurts people, each able to follow "was": `"bitten on the hand by one of the rats"`. No full stop. The sentences around them ("Nobody's hurt.", how bad it is) are written once for the whole game, and a death is said first, before anything about the job |
+| `concern` | `disrupted`: what the party found and undid. `hollow`: said plainly when the job was done and the villain's work was not, so the player is told there was more to do (DEB-2). A slip with no disruption condition needs no `hollow` |
+| `next` | What the party thinks should happen now, and what it costs if nobody does it: `success` after a job done, `failure` after any other ending |
+
+How each part is written:
+
+1. Open with which job it was and how it ended: done or not, paid or not. The clerk has other jobs out; say which this is.
+2. If something is wrong, say so plainly. No hinting.
+3. Describe what they saw the way a tired person would: what it looked like, how big, what it did to them.
+4. They are reporting to the person who sent them. Direct, with no performance.
+
+The rules for interviews, debriefs and hall talk, with an approved sample of each, are in the project document `claude/plot-writing-rules.md`.
 
 ### The eight bands
 
 How the job ends: `disrupted`, `costly_disrupted`, `hollow`, `costly_hollow`, `repelled`, `loud_failure`, `turned_back` and `ignored` (nobody went before the window closed). Each:
 
 ```json
-{"travel": "", "main": "", "return": "", "flags": [], "tracks": {}, "awareness": 0, "standing": [], "world": "", "effects": [], "aftermath": "", "loot": []}
+{"flags": [], "tracks": {}, "awareness": 0, "standing": [], "world": "", "effects": [], "aftermath": "", "loot": []}
 ```
 
 | Field | What it is |
 | --- | --- |
-| `travel`, `main`, `return` | The debrief's text for each part of the job reached. `turned_back` needs `travel`; `ignored` needs `aftermath` or `main`; every other band needs `main` |
 | `flags` | World flags the band sets |
 | `tracks` | `{track id: change}`, whole numbers, below 0 to set the villain back |
 | `awareness` | Percentage points added to the villain's awareness, -100 to 100 |
 | `standing`, `effects` | Wait for world effects: `[]` for now |
-| `world`, `aftermath` | Prose for the writer and the inspector |
+| `world`, `aftermath` | Prose for the writer and the inspector. `ignored` needs an `aftermath`: nobody went, so there is no debrief |
 | `loot` | `[{"id", "name", "kind": "normal", "evidence" or "plot", "fact", "value"}]` |
 
 ## A visit
@@ -138,7 +172,8 @@ A visit beat's `visit`: who comes to the desk, the scene, and how it ends (stage
 `PlotChecks` (`sim/plot_checks.gd`), for example:
 
 - `Plot barrow_rising, beat hollin_graves: entry is "seen"; it is posted, observed or ripple, or "" for none.`
-- `Plot barrow_rising, beat hollin_graves, slip graves: the hollow band has no main text; every band but turned_back and ignored needs one.`
+- `Plot barrow_rising, beat hollin_graves, slip graves: the debrief has no driven_off ending; it needs all four: done, driven_off, went_badly and turned_back.`
+- `Plot barrow_rising, beat hollin_graves, slip graves: the debrief has 1 harms; it needs two or three ways this job hurts people.`
 - `Plot barrow_rising, beat hollin_graves, slip graves: undead is both a visible tag and a hazard.`
 - `Plot barrow_rising: beats hollin_graves and mill_lights share the variant group first_sign and the priority 1; give them different priorities.`
 - `Plot barrow_rising, beat quiet_stranger: scene line door goes on to porch, which is not a line of the scene.`
