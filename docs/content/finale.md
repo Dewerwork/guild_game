@@ -33,10 +33,10 @@ A part, a wave and a result:
 | --- | --- | --- |
 | `format` | yes | `1` |
 | `plot` | yes | The folder's plot id |
-| `parts` | yes | What strikes, at least one. Each comes from a `track` of this plot, in a `wave` of this finale, at a `place` in town (a district or building of the home town, not the country round it), with a `rank`, `tags` and `hazards` (`[{"tag", "revealed_by": a fact}]`). `revealed_by` facts put it on the strike slip; `removed_by` flags take it out; `weakened_by` flags take a rank off; `by_route` changes it by the route its track used (`{route: {"rank_shift", "add_tags", "remove_tags"}}`, routes of its own track). `results` has the text for each way it can go |
+| `parts` | yes | What strikes, at least one. Each comes from a `track` of this plot, in a `wave` of this finale, at a `place` in town (a district or building of the home town, not the country round it), with a `rank`, `tags` and `hazards` (`[{"tag", "revealed_by": a fact}]`). `revealed_by` facts put it on the strike slip; `removed_by` flags take it out; `weakened_by` flags take a rank off; `by_route` changes it by the route its track used (`{route: {"rank_shift", "add_tags", "remove_tags"}}`, routes of its own track). `results` has the text for each way it can go, each a [line](beat.md#lines-and-their-variants) |
 | `waves` | yes | In order, at least one |
 | `helpers` | yes | Who may help on the night; waits for the waves (stage P7). `[]` for now |
-| `results` | yes | In order, best first: the first whose `max_places_lost` is not below the places lost is the night's result. The last must cover every place the finale can take. Each has its `text`, sets its `flags`, and adds `awareness` (-100 to 100) |
+| `results` | yes | In order, best first: the first whose `max_places_lost` is not below the places lost is the night's result. The last must cover every place the finale can take. Each has its `text` (a line), sets its `flags`, and adds `awareness` (-100 to 100) |
 | `draft` | no | `true` while it awaits approval |
 | `writer` | no | The workbench's notes |
 

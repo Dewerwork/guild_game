@@ -157,7 +157,8 @@
     },
     "plots": {
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",
-      "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "sim/plot_world.gd", "sim/plots.gd", "tests/plot_helpers.gd",
+      "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "sim/plot_lines.gd", "sim/plot_world.gd", "sim/plots.gd",
+        "tests/plot_helpers.gd", "data/region/map.json",
         "tests/fixtures/plot_content/*", "tests/fixtures/plot_formats/*", "data/events/plot_*.json", "data/events/beat_*.json",
         "data/events/route_changed.json", "data/events/stage_changed.json", "data/events/finale_set.json",
         "data/events/place_fell.json"],
@@ -243,7 +244,7 @@
   "hubs": ["sim/simulation.gd", "sim/game_data.gd", "sim/save_file.gd", "sim/adventurer.gd"],
   "tuning_files": ["tests/fixtures/tuning_brief.json", "data/tuning.json"],
   "run_everything": ["addons/*", "project.godot", ".gutconfig.json", "sim/tuning.gd", "tests/helpers.gd"],
-  "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json", "data/region/*",
+  "ignore": ["docs/*", "*.md", "*.uid", "*.import", ".gitignore", ".gitattributes", "tests/test_times.json",
     "tools/bench.gd", "tools/record_golden.gd", "tools/balance.gd", "tools/record_resolver_cases.gd", "tools/relation_report.gd", "tools/screenshot.gd",
     "ui/fonts/*.txt"]
 }

@@ -29,13 +29,32 @@ const FORMAT := 1
 ## The files in every plot folder, beside its beats/ and ripples/ folders.
 const PLOT_FILES: Array[String] = ["plot.json", "facts.json", "finale.json"]
 const PLOT_FOLDERS: Array[String] = ["beats", "ripples"]
-## The eight bands of a slip, in order (RES-1, RES-2).
+## The eight bands every slip has, in order (RES-1, RES-2), and the ninth it
+## may have (PB44).
 const BANDS: Array[String] = ["disrupted", "costly_disrupted", "hollow", "costly_hollow", "repelled", "loud_failure",
 	"turned_back", "ignored"]
-## The four ways a debrief can open (part one of a debrief), and the bands each speaks for.
-const ENDINGS: Array[String] = ["done", "driven_off", "went_badly", "turned_back"]
+const OPTIONAL_BANDS: Array[String] = ["fell_through"]
+## The ways a debrief can open (part one of a debrief), and the bands each
+## speaks for. A slip needs NEEDED_ENDINGS; fell_through only when it can fall
+## through (RES-5), and turned_back is optional (DEB-1).
+const ENDINGS: Array[String] = ["done", "driven_off", "went_badly", "fell_through", "turned_back"]
+const NEEDED_ENDINGS: Array[String] = ["done", "driven_off", "went_badly"]
 const BAND_ENDING := {"disrupted": "done", "costly_disrupted": "done", "hollow": "done", "costly_hollow": "done",
-	"repelled": "driven_off", "loud_failure": "went_badly", "turned_back": "turned_back"}
+	"repelled": "driven_off", "loud_failure": "went_badly", "turned_back": "turned_back", "fell_through": "fell_through"}
+## The temperaments a went_badly ending can be written for (DEB-7).
+const TEMPERAMENTS: Array[String] = ["low_discipline", "reckless", "low_empathy", "any"]
+## The patience a slip's client names (INT-8; PB47).
+const PATIENCE: Array[String] = ["desperate", "urgent", "ordinary", "brisk"]
+## What a band may set an agent to (RUN-11). The villain is never caught (VIS-7; PB65).
+const AGENT_STATUSES: Array[String] = ["caught", "dead", "gone", "active"]
+## The two bands of a cause (CAU-1).
+const CAUSE_BANDS: Array[String] = ["done", "failed"]
+## Fields a record used to have, each with what the checks say when one is
+## still there (PB48).
+const RETIRED := {"slip": {"reward": "the slip has a reward, which is retired; a plot quest pays the going rate for its claimed rank."}}
+## Where the region map's places are (FCT-4a): a slip's, a fact's and a
+## cause's region_place names one.
+const REGION_MAP := "res://data/region/map.json"
 ## Where a ripple can surface (RIP-5), and what each must attach to (RIP-4).
 const SURFACES := {"debrief_line": "quest", "interview_question": "quest", "loot": "quest", "gossip": "hall",
 	"notice": "morning"}
@@ -48,18 +67,24 @@ const RECORD_EXTRAS: Array[String] = ["writer"]
 ##   ref      an id, or "" for none
 ##   refs     a list of ids
 ##   name     words, not empty;  text: words, or ""
-##   texts    a list of lines
+##   texts    a list of words
+##   line     a line: words, or {"text", "variants"} (PlotLines; VAR-1)
+##   lines    a list of lines
 ##   int, int0, int1    a whole number; from 0; from 1
 ##   pct      a whole number from 0 to 100;  change: from -100 to 100
 ##   bool, rank (a rank letter), range ([first, last], whole numbers from 0)
 ##   changes  {track id: a whole number}
-##   lines    {tag: a line} (a slip's rumours)
+##   rumours  {tag: words} (a slip's rumours)
+##   ranges   a list of ranges (a plot's pool days)
+##   statuses {agent id: a status} (a band's agent_status)
 ##   list     a list, reserved for a later stage
 ##   content  words, or an object, not empty (a ripple's clarity)
 ##   client   a townsperson's id, or {"name", "about"}
 ##   enum:a|b one of these words ("" among them when it may be empty)
 ##   shape:x  an object of shape x;  list:x  a list of them;  map:x  {key: x}
-##   bands    all eight bands, each of shape band
+##   bands    all eight bands, and fell_through if written, each of shape band
+##   cause    an object of shape cause, or {} for none
+##   cause_bands  {"done", "failed"}, each of shape band
 ##   surfaces {surface: clarity}, at least one
 ##   visit    an object of shape visit, or {} for none
 const SHAPES := {
@@ -75,9 +100,11 @@ const SHAPES := {
 		"text": "text"},
 	"hunt": {"needs": "refs", "plot": "ref"},
 	"fact": {"id": "id", "text": "name", "kind": "enum:key|supporting|thread", "lands": "enum:map|notes|both",
-		"place": "ref", "stale_after": "ref", "warns_days": "int0"},
+		"place": "ref", "region_place": "ref", "stale_after": "ref", "warns_days": "int0"},
 	"plot": {"format": "int1", "id": "id", "name": "name", "start": "shape:start", "deadline_day": "int0",
-		"tracks": "list:track", "stages": "list:stage", "tells": "refs", "agents": "refs"},
+		"tracks": "list:track", "stages": "list:stage", "tells": "refs", "agents": "refs", "pool": "ranges",
+		"withdraws": "refs", "hall_days": "list:hall_day"},
+	"hall_day": {"day": "int0", "who": "text", "text": "line", "requires": "refs", "excludes": "refs"},
 	"start": {"after": "ref", "gap_days": "int0", "requires": "refs", "excludes": "refs", "answers_lessons": "refs",
 		"modifiers": "list:modifier"},
 	"modifier": {"result": "ref", "flags": "refs", "awareness_at_least": "pct", "days": "int", "worse_percent": "pct"},
@@ -90,31 +117,45 @@ const SHAPES := {
 		"appear": "shape:appear", "window_days": "int0", "route": "ref", "variant_group": "ref", "priority": "int",
 		"requires": "refs", "excludes": "refs", "facts": "list:fact", "slips": "list:slip", "visit": "visit"},
 	"appear": {"days": "range", "after_flag": "ref", "at_progress_pct": "pct"},
-	"slip": {"id": "id", "client": "client", "title": "name", "client_text": "text", "claimed_rank": "rank",
-		"party_asked": "int1", "place": "ref", "place_text": "text", "reward": "int0", "deadline_days": "int0",
-		"distance_days": "int0", "rumours": "lines", "truth": "shape:truth", "disruption": "shape:disruption",
-		"interview": "shape:interview", "recon": "shape:recon", "observations": "list:observation",
-		"debrief": "shape:debrief", "bands": "bands"},
+	"slip": {"id": "id", "client": "client", "title": "name", "client_text": "line", "claimed_rank": "rank",
+		"party_asked": "int1", "place": "ref", "region_place": "ref", "place_text": "text", "deadline_days": "int0",
+		"distance_days": "int0", "fell_through": "shape:fell_through", "rumours": "rumours", "truth": "shape:truth",
+		"disruption": "shape:disruption", "interview": "shape:interview", "recon": "shape:recon",
+		"observations": "list:observation", "debrief": "shape:debrief", "cause": "cause", "bands": "bands"},
+	"fell_through": {"chance": "pct", "requires": "refs"},
 	"truth": {"rank": "rank", "tags": "refs", "visible_tags": "refs", "road": "ref", "return_tags": "refs",
 		"retrieve": "bool", "work_days": "int1", "party_min": "int1", "party_max": "int1", "hazards": "list:hazard"},
 	"hazard": {"tag": "id", "layer": "enum:main|travel|return", "revealed_by": "ref"},
 	"disruption": {"facts": "refs", "tags": "refs", "item": "text"},
-	"interview": {"patience": "int0", "questions": "list:question"},
+	"interview": {"patience": "enum:desperate|urgent|ordinary|brisk", "questions": "list:question"},
 	"question": {"id": "id", "topic": "text", "prompt": "name", "cost": "int0", "after_mode": "enum:any|all",
-		"after_nodes": "refs", "after_facts": "refs", "answer": "text", "warm": "text", "pressing": "text",
+		"after_nodes": "refs", "after_facts": "refs", "answer": "line", "warm": "line", "pressing": "line",
 		"reveals": "ref", "conf": "enum:hearsay|likely|reported|confirmed|", "lie": "bool", "truth": "text",
 		"truth_fact": "ref", "gives_pressing": "bool", "gives_fact": "ref"},
 	"recon": {"exposure": "pct", "exposed_flags": "refs", "days": "shape:recon_days", "checks": "list:recon_check"},
 	"recon_days": {"scout": "int0", "watch": "int0", "ask_around": "int0", "sample": "int0", "follow": "int0"},
 	"recon_check": {"type": "enum:scout|watch|ask_around|sample|follow", "fact": "id", "skill": "id", "level": "int0"},
 	"observation": {"fact": "id", "skill": "id", "level": "int0", "mode": "enum:volunteered|asked", "topic": "text",
-		"line": "name", "bold": "text", "cautious": "text", "chatty": "text", "reserved": "text"},
-	"debrief": {"endings": "shape:endings", "harms": "texts", "concern": "shape:concern", "next": "shape:next"},
-	"endings": {"done": "text", "driven_off": "text", "went_badly": "text", "turned_back": "text"},
-	"concern": {"unfinished": "text", "undone": "text"},
-	"next": {"unfinished": "text", "undone": "text", "failure": "text"},
+		"line": "line", "unnoticed": "line", "bold": "line", "cautious": "line", "chatty": "line", "reserved": "line"},
+	"debrief": {"endings": "shape:endings", "harms": "lines", "concern": "shape:concern", "next": "shape:next",
+		"ignored": "shape:ignored"},
+	"endings": {"done": "line", "driven_off": "line", "went_badly": "list:bad_ending", "fell_through": "line",
+		"turned_back": "line"},
+	"bad_ending": {"temperament": "enum:low_discipline|reckless|low_empathy|any", "text": "line"},
+	"concern": {"unfinished": "line", "undone": "line"},
+	"next": {"unfinished": "line", "undone": "line", "failure": "line"},
+	"ignored": {"where": "enum:notice|hall", "who": "text", "text": "line"},
+	"cause": {"place": "ref", "region_place": "ref", "rank": "rank", "tags": "refs", "distance_days": "int0",
+		"road": "ref", "condition": "shape:disruption", "facts": "refs", "closes_on": "refs",
+		"endings": "shape:cause_endings", "harms": "lines", "next": "shape:cause_next", "bands": "cause_bands"},
+	"cause_endings": {"done": "line", "driven_off": "line", "went_badly": "list:bad_ending"},
+	"cause_next": {"done": "line", "failure": "line"},
 	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list", "world": "text",
-		"effects": "list", "aftermath": "text", "loot": "list:loot"},
+		"effects": "list", "aftermath": "text", "loot": "list:loot", "hall_talk": "list:hall_line",
+		"agent_status": "statuses"},
+	"hall_line": {"who": "text", "text": "line"},
+	"variants": {"text": "text", "variants": "list:variant"},
+	"variant": {"requires": "refs", "excludes": "refs", "text": "text"},
 	"loot": {"id": "id", "name": "name", "kind": "enum:normal|evidence|plot", "fact": "ref", "value": "int0"},
 	"visit": {"visitor": "id", "when": "shape:when", "scene": "list:line", "exit": "shape:exit"},
 	"when": {"awareness_at_least": "pct", "flags": "refs"},
@@ -139,9 +180,9 @@ const SHAPES := {
 		"weakened_by": "refs", "by_route": "map:route_shape", "results": "shape:part_results"},
 	"part_hazard": {"tag": "id", "revealed_by": "ref"},
 	"route_shape": {"rank_shift": "int", "add_tags": "refs", "remove_tags": "refs"},
-	"part_results": {"won": "text", "costly": "text", "lost": "text", "disaster": "text"},
-	"wave": {"id": "id", "name": "name", "text": "text"},
-	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "text", "flags": "refs",
+	"part_results": {"won": "line", "costly": "line", "lost": "line", "disaster": "line"},
+	"wave": {"id": "id", "name": "name", "text": "line"},
+	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "line", "flags": "refs",
 		"awareness": "change"},
 }
 ## What each shape is called in a message when it is one of a list.
@@ -151,13 +192,16 @@ const LABELS := {
 	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
 	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
-	"result": "result",
+	"result": "result", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
+	"variant": "variant",
 }
 ## The keys a loaded plot gains beside its plot.json fields.
 const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "finale"]
 ## The shape of each file.
 const FILE_SHAPES := {"villain": "villain", "plot.json": "plot", "facts.json": "facts_file", "finale.json": "finale",
 	"beats": "beat", "ripples": "ripple"}
+
+static var _region_places := {}
 
 
 ## Reads the villain and the plots: {"villains", "plots", "problems"}.
@@ -383,3 +427,18 @@ static func beat(plot_record: Dictionary, id: String) -> Dictionary:
 		if one is Dictionary and str((one as Dictionary).get("id", "")) == id:
 			return one
 	return {}
+
+
+## The ids of the region map's places (FCT-4a): id -> true. Read once; {}
+## when there is no map. Nothing else of the map is read before stage M1.
+static func region_places(path: String = REGION_MAP) -> Dictionary:
+	if _region_places.has(path):
+		return _region_places[path]
+	var out := {}
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if doc is Dictionary and (doc as Dictionary).get("places") is Array:
+		for place: Variant in doc["places"]:
+			if place is Dictionary:
+				out[str((place as Dictionary).get("id", ""))] = true
+	_region_places[path] = out
+	return out

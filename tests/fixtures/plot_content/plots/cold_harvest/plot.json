@@ -19,9 +19,7 @@
       "id": "blighted_fields",
       "name": "The blighted fields",
       "threshold": 6,
-      "routes": [
-        {"id": "rotting_barns", "name": "Rotting barns", "blocked_by": [], "growth": 1, "fallback": true}
-      ]
+      "routes": [{"id": "rotting_barns", "name": "Rotting barns", "blocked_by": [], "growth": 1, "fallback": true}]
     }
   ],
   "stages": [
@@ -37,6 +35,9 @@
   ],
   "tells": [],
   "agents": [],
+  "pool": [],
+  "withdraws": [],
+  "hall_days": [],
   "draft": true,
   "writer": {"purpose": "The plot after the sample, for the chain.", "notes": "", "plan": ""}
 }

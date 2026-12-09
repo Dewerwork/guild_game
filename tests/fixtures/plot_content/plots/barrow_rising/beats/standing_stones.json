@@ -20,10 +20,11 @@
       "claimed_rank": "D",
       "party_asked": 2,
       "place": "country_round",
+      "region_place": "barrow_on_gallows_hill",
       "place_text": "The barrow ring on the downs",
-      "reward": 150,
       "deadline_days": 8,
       "distance_days": 2,
+      "fell_through": {"chance": 0, "requires": []},
       "rumours": {},
       "truth": {
         "rank": "D",
@@ -37,8 +38,8 @@
         "party_max": 4,
         "hazards": []
       },
-      "disruption": {"facts": [], "tags": [], "item": ""},
-      "interview": {"patience": 6, "questions": []},
+      "disruption": {"facts": ["binding_stone"], "tags": ["undead"], "item": ""},
+      "interview": {"patience": "ordinary", "questions": []},
       "recon": {
         "exposure": 10,
         "exposed_flags": [],
@@ -50,12 +51,82 @@
         "endings": {
           "done": "We're back from the barrow downs, the standing stones going missing. It's dealt with, and the shepherd has paid.",
           "driven_off": "We're back from the barrow downs, the standing stones going missing. We couldn't finish it. Those who came for the stones were more than we were, and we let them take one.",
-          "went_badly": "We're back from the barrow downs, the standing stones going missing. It went badly. We broke one of the stones ourselves in the fight, and the shepherd saw it done.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the barrow downs, the standing stones going missing. It went badly. We broke one of the stones ourselves in the fight, and the shepherd saw it done."
+            }
+          ],
+          "fell_through": "",
           "turned_back": "We never reached the barrow ring. We lost the track on the downs and came home."
         },
         "harms": ["crushed against a stone by the cart", "struck down by one of the carters"],
-        "concern": {"unfinished": "", "undone": "We set a watch on the last stones and broke the cart that came for them. Nobody will be moving stones off that ring for a while."},
-        "next": {"unfinished": "", "undone": "The cart tracks go north. Someone should follow them and find where the other stones went.", "failure": "The ring has four stones left. If nobody goes back this week, it will have none."}
+        "concern": {
+          "unfinished": "We kept the shepherd's stones where they stand, but someone has been taking them to the barrow on the hill, and we never got there.",
+          "undone": "We set a watch on the last stones and broke the cart that came for them. Nobody will be moving stones off that ring for a while."
+        },
+        "next": {
+          "unfinished": "Somebody should go up to the barrow on the hill and see what the stones were taken for.",
+          "undone": "The cart tracks go north. Someone should follow them and find where the other stones went.",
+          "failure": "The ring has four stones left. If nobody goes back this week, it will have none."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the downs: two more of the standing stones went in the night, and the shepherd has moved his flock."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "barrow_on_gallows_hill",
+        "rank": "C",
+        "tags": ["undead"],
+        "distance_days": 2,
+        "road": "barrow_road",
+        "condition": {"facts": ["binding_stone"], "tags": ["undead"], "item": ""},
+        "facts": ["binding_stone"],
+        "closes_on": ["stones_all_taken"],
+        "endings": {
+          "done": "We're back from the barrow on the hill. The stones that were taken are there, set in a ring round the mound, and we've pulled them down.",
+          "driven_off": "We're back from the barrow on the hill. We couldn't get near the ring; what keeps it drove us off the mound.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the barrow on the hill. It went badly. We broke into the mound and woke what was in it."
+            }
+          ]
+        },
+        "harms": ["thrown down the barrow's side", "struck by one of the stones as it fell"],
+        "next": {
+          "done": "The barrow is quiet. Someone should look in on the shepherd's stones in a month.",
+          "failure": "Somebody stronger has to go up to that barrow before the ring is finished."
+        },
+        "bands": {
+          "done": {
+            "flags": ["standing_stones_guarded"],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "They pulled the stolen stones down off the barrow.",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "The ring on the barrow still stands.",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
       },
       "bands": {
         "disrupted": {
@@ -66,7 +137,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_disrupted": {
           "flags": [],
@@ -76,7 +149,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "hollow": {
           "flags": [],
@@ -86,7 +161,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_hollow": {
           "flags": [],
@@ -96,7 +173,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "repelled": {
           "flags": [],
@@ -106,7 +185,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "loud_failure": {
           "flags": [],
@@ -116,7 +197,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "turned_back": {
           "flags": [],
@@ -126,7 +209,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "ignored": {
           "flags": ["stones_all_taken"],
@@ -136,7 +221,9 @@
           "world": "",
           "effects": [],
           "aftermath": "Nobody went. By the month's end the ring was bare grass.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         }
       }
     }

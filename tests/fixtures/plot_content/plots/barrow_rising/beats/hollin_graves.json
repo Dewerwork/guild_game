@@ -17,6 +17,7 @@
       "kind": "key",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -27,6 +28,7 @@
       "kind": "key",
       "lands": "both",
       "place": "country_round",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -37,6 +39,7 @@
       "kind": "supporting",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -47,6 +50,7 @@
       "kind": "supporting",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -57,6 +61,7 @@
       "kind": "thread",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -67,6 +72,7 @@
       "kind": "key",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -77,6 +83,7 @@
       "kind": "key",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -91,10 +98,11 @@
       "claimed_rank": "E",
       "party_asked": 2,
       "place": "country_round",
+      "region_place": "hollin",
       "place_text": "Hollin churchyard, past the Fenn mill",
-      "reward": 120,
       "deadline_days": 8,
       "distance_days": 1,
+      "fell_through": {"chance": 0, "requires": []},
       "rumours": {"undead": "Folk in Hollin swear they heard digging under the ground, not on it."},
       "truth": {
         "rank": "D",
@@ -108,13 +116,9 @@
         "party_max": 4,
         "hazards": [{"tag": "undead", "layer": "main", "revealed_by": "from_below"}]
       },
-      "disruption": {
-        "facts": ["from_below"],
-        "tags": ["undead"],
-        "item": ""
-      },
+      "disruption": {"facts": ["from_below"], "tags": ["undead"], "item": ""},
       "interview": {
-        "patience": 6,
+        "patience": "ordinary",
         "questions": [
           {
             "id": "what_seen",
@@ -170,6 +174,33 @@
           "mode": "volunteered",
           "topic": "",
           "line": "There was frost round every grave, and it's midsummer.",
+          "unnoticed": "The grass round the graves was wet, as if from a hard frost. We took it for dew.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "nothing_taken",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what was in the graves",
+          "line": "Nothing was taken. The rings were still on their fingers and the shrouds were whole.",
+          "unnoticed": "We didn't look closely at what was in them. We had enough to do keeping them in.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "plague_year_only",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "which graves were opened",
+          "line": "Every one of them was dug in the plague year. The stones all have the same few months on them.",
+          "unnoticed": "Old graves, all of them. I couldn't tell you more than that.",
           "bold": "",
           "cautious": "",
           "chatty": "",
@@ -180,13 +211,40 @@
         "endings": {
           "done": "We're back from Hollin, the opened graves in the churchyard. It's dealt with, and the sexton has paid.",
           "driven_off": "We're back from Hollin, the opened graves in the churchyard. We couldn't finish it. What came up out of those graves was more than we could hold, and we left before dark on the second night.",
-          "went_badly": "We're back from Hollin, the opened graves in the churchyard. It went badly. We fought in the churchyard in front of half the village, and the sexton wants nothing more to do with us.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Hollin, the opened graves in the churchyard. It went badly. We went in at night without waiting for the sexton, and fought in the churchyard in front of half the village."
+            },
+            {
+              "temperament": "any",
+              "text": "We're back from Hollin, the opened graves in the churchyard. It went badly. We fought in the churchyard in front of half the village, and the sexton wants nothing more to do with us."
+            }
+          ],
+          "fell_through": "",
           "turned_back": "We never reached Hollin. The Fenn road was closed to us two days out, and we came home."
         },
-        "harms": ["clawed by something that came up out of a grave", "caught under a falling headstone", "bitten on the arm by one of the dead"],
-        "concern": {"unfinished": "I don't think it's finished. We put down what was walking, but those graves were opened from below, and we never found what opened them.", "undone": "We salted every opened grave and sat up with them till dawn. Nothing rose, and nothing has since."},
-        "next": {"unfinished": "Somebody has to find what opened those graves from below, and soon. The sexton says the ground is sinking over three more.", "undone": "Someone should look at Hollin again in a month. If the graves stay shut, it's over.", "failure": "Hollin needs a party that can deal with the dead, and soon. The sexton says three more graves have sunk."}
+        "harms": [
+          "clawed by something that came up out of a grave",
+          "caught under a falling headstone",
+          "bitten on the arm by one of the dead"
+        ],
+        "concern": {
+          "unfinished": "I don't think it's finished. We put down what was walking, but those graves were opened from below, and we never found what opened them.",
+          "undone": "We salted every opened grave and sat up with them till dawn. Nothing rose, and nothing has since."
+        },
+        "next": {
+          "unfinished": "Somebody has to find what opened those graves from below, and soon. The sexton says the ground is sinking over three more.",
+          "undone": "Someone should look at Hollin again in a month. If the graves stay shut, it's over.",
+          "failure": "Hollin needs a party that can deal with the dead, and soon. The sexton says three more graves have sunk."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Hollin: three more graves stood open by the week's end, and the sexton has left the village."
+        }
       },
+      "cause": {},
       "bands": {
         "disrupted": {
           "flags": ["hollin_graves_salted"],
@@ -204,7 +262,9 @@
               "fact": "binding_stone",
               "value": 0
             }
-          ]
+          ],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_disrupted": {
           "flags": [],
@@ -214,7 +274,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "hollow": {
           "flags": [],
@@ -224,7 +286,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_hollow": {
           "flags": [],
@@ -234,7 +298,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "repelled": {
           "flags": [],
@@ -244,7 +310,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "loud_failure": {
           "flags": [],
@@ -254,7 +322,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "turned_back": {
           "flags": [],
@@ -264,7 +334,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "ignored": {
           "flags": ["hollin_left_alone"],
@@ -274,23 +346,26 @@
           "world": "",
           "effects": [],
           "aftermath": "Nobody went. Three more graves stood open by the week's end, and the sexton left the village.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         }
       },
       "writer": {"believes": "Grave robbers.", "hides": "He took money to look away last spring."}
     },
     {
       "id": "bells",
-      "client": "brother_anselm",
+      "client": "jory_brask",
       "title": "The Bells of St Bride's",
       "client_text": "The bells ring by themselves after midnight. Brother Anselm asks for someone to sit a night in the tower.",
       "claimed_rank": "F",
       "party_asked": 1,
       "place": "temple",
+      "region_place": "",
       "place_text": "The bell tower of St Bride's",
-      "reward": 60,
       "deadline_days": 8,
       "distance_days": 0,
+      "fell_through": {"chance": 10, "requires": []},
       "rumours": {},
       "truth": {
         "rank": "E",
@@ -306,7 +381,7 @@
       },
       "disruption": {"facts": [], "tags": [], "item": ""},
       "interview": {
-        "patience": 6,
+        "patience": "ordinary",
         "questions": [
           {
             "id": "who_rings",
@@ -343,6 +418,7 @@
           "mode": "asked",
           "topic": "the bells",
           "line": "Bells used to be rung to keep the dead down, not to call them up.",
+          "unnoticed": "The bells are old. That's all I know of bells.",
           "bold": "",
           "cautious": "",
           "chatty": "",
@@ -353,13 +429,32 @@
         "endings": {
           "done": "We're back from St Bride's, the bells that ring by themselves. It's dealt with, and Brother Anselm has paid.",
           "driven_off": "We're back from St Bride's, the bells that ring by themselves. We couldn't finish it. Something in that tower did not want us on the stair, and we came down.",
-          "went_badly": "We're back from St Bride's, the bells that ring by themselves. It went badly. A bell came off its frame while we were under it, and the temple is not pleased with us.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from St Bride's, the bells that ring by themselves. It went badly. A bell came off its frame while we were under it, and the temple is not pleased with us."
+            }
+          ],
+          "fell_through": "We went to St Bride's and the tower was locked. Brother Anselm had sent for the temple's own people the day before, and they didn't want us.",
           "turned_back": "We never got up the tower. The temple was shut to us for a vigil, and we came away."
         },
         "harms": ["thrown down the tower stair", "struck by a swinging bell"],
-        "concern": {"unfinished": "", "undone": "We sat the night in the bell tower, found what was pulling the ropes, and put a stop to it. The bells have been quiet since."},
-        "next": {"unfinished": "", "undone": "Brother Anselm should have someone sit one more night, to be sure.", "failure": "Somebody needs to go back up that tower before the frame gives way altogether."}
+        "concern": {
+          "unfinished": "",
+          "undone": "We sat the night in the bell tower, found what was pulling the ropes, and put a stop to it. The bells have been quiet since."
+        },
+        "next": {
+          "unfinished": "",
+          "undone": "Brother Anselm should have someone sit one more night, to be sure.",
+          "failure": "Somebody needs to go back up that tower before the frame gives way altogether."
+        },
+        "ignored": {
+          "where": "hall",
+          "who": "A woman from Temple Row, at the counter",
+          "text": "The bells at St Bride's rang all week, and nobody went up. Brother Anselm has stopped sleeping."
+        }
       },
+      "cause": {},
       "bands": {
         "disrupted": {
           "flags": [],
@@ -369,7 +464,9 @@
           "world": "",
           "effects": [],
           "aftermath": "They found the work behind the bell tower and undid it before it was finished.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_disrupted": {
           "flags": [],
@@ -379,7 +476,9 @@
           "world": "",
           "effects": [],
           "aftermath": "They undid the bell tower, and paid for it in blood on the way.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "hollow": {
           "flags": [],
@@ -389,7 +488,9 @@
           "world": "",
           "effects": [],
           "aftermath": "They put down what they met at the bell tower, but whatever set it going was untouched.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_hollow": {
           "flags": [],
@@ -399,7 +500,9 @@
           "world": "",
           "effects": [],
           "aftermath": "They put down what they met at the bell tower, hurt, and none the wiser.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "repelled": {
           "flags": [],
@@ -409,7 +512,9 @@
           "world": "",
           "effects": [],
           "aftermath": "Whatever waited at the bell tower drove them off before they learned much.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "loud_failure": {
           "flags": [],
@@ -419,7 +524,9 @@
           "world": "",
           "effects": [],
           "aftermath": "They went at the bell tower loudly and badly, and half the county heard of it.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "turned_back": {
           "flags": [],
@@ -429,7 +536,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "ignored": {
           "flags": ["hollin_left_alone"],
@@ -439,7 +548,9 @@
           "world": "",
           "effects": [],
           "aftermath": "No one came. The bells rang on through the week, and Brother Anselm stopped sleeping.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         }
       }
     }

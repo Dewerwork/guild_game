@@ -66,6 +66,35 @@ func test_the_plot_pages_blanks_pass_the_shape_checks() -> void:
 		assert_eq(problems, [] as Array[String], "%s.md's blank, with its ids, names and words" % kind)
 
 
+## Every JSON block of a page that parses as an object.
+func _blocks(kind: String) -> Array[Dictionary]:
+	var text := FileAccess.get_file_as_string(DIR.path_join("%s.md" % kind))
+	var out: Array[Dictionary] = []
+	var start := text.find("```json")
+	while start >= 0:
+		var end := text.find("```", start + 7)
+		var parsed: Variant = JSON.parse_string(text.substr(start + 7, end - start - 7))
+		if parsed is Dictionary:
+			out.append(parsed)
+		start = text.find("```json", end + 3)
+	return out
+
+
+func test_the_slip_cause_and_band_blanks_have_their_shapes_fields() -> void:
+	var found := {}
+	for block: Dictionary in _blocks("beat"):
+		var shape := "slip" if block.has("client") else "cause" if block.has("closes_on") else "band" if block.has("aftermath") else ""
+		if shape.is_empty():
+			continue
+		found[shape] = true
+		assert_eq(block.keys(), PlotContent.SHAPES[shape].keys(), "beat.md's %s blank has the %s fields in order" % [shape, shape])
+	assert_eq(found.keys().size(), 3, "beat.md has a slip, a cause and a band")
+	var slip: Dictionary = _blocks("beat").filter(func(block: Dictionary) -> bool: return block.has("client"))[0]
+	for field: String in ["debrief", "interview"]:
+		assert_eq(slip[field].keys(), PlotContent.SHAPES[field].keys(), "the slip's %s" % field)
+	assert_eq(slip["debrief"]["endings"].keys(), PlotContent.SHAPES["endings"].keys(), "the slip's endings")
+
+
 func test_the_how_to_is_there_and_the_threat_page_is_retired() -> void:
 	assert_string_contains(FileAccess.get_file_as_string(DIR.path_join("README.md")), "One record per file, named by its id")
 	assert_false(FileAccess.file_exists(DIR.path_join("threat.md")), "threats are plots now (NAM-3)")

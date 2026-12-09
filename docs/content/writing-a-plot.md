@@ -25,7 +25,7 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | --- | --- |
 | P1 (built) | The files are read and checked. Nothing plays |
 | P2 (built) | The plot runs unseen: tracks fill, routes change, beats appear, windows close, the finale is set and a stand-in night ends it, and the next plot starts. Only the F3 inspector shows it |
-| P3 | Plot quests at the desk: slips posted, sent, and debriefed in parts from the slip's `debrief` |
+| P3 (part 1 built: the files) | Plot quests at the desk. A posted beat's slips walk in as clients before the ordinary intake, an observed beat's once the clerk learns one of its facts; the client is whoever the slip names, with the slip's patience, and pays the going rate for the rank they claim. A party's result picks the band, which sets flags, moves tracks and awareness and sets agents' status; a job can fall through; a slip nobody took is told as a notice or in the hall. The debrief is the slip's own, its asked observations join the debrief's questions, and what the party noticed goes into the clerk's case notes. Bands and the plot's set days carry hall talk; the ordinary intake keeps to the plot's `pool` days; a cause left open can be reached with a request of the guild's own. Part 1 reads and checks the fields; the rest follow |
 | P4 | The written interview |
 | P5 | Ripples |
 | P6 | Visits and chases |
@@ -57,7 +57,19 @@ Beats never name each other. They talk through **world flags**: a band sets a fl
 
 Flags are set by a band, a visit choice, a let-go, a chase or one of its results, a recon that is seen, a finale result, or a villain lesson.
 
-## The eight bands
+## Lines that change
+
+Any line a writer writes for a plot (a slip's `client_text`, an ending, a harm, a concern, a next, an observation, the ignored line, hall talk, an interview answer, a finale result) may be words, or words with variants:
+
+```json
+{"text": "I've come about the graves at Hollin.", "variants": [
+  {"requires": ["hollin_left_alone"], "excludes": [], "text": "I came before, about the graves. Nobody went. Now there are more."}
+]}
+```
+
+The first variant whose `requires` flags are all set and whose `excludes` flags are all unset is said; when none holds, `text` is. A variant needs a `text` and at least one flag, and its flags must be set somewhere, like any flag read. Whole beats still switch with `requires` and `excludes` on the beat; a variant is for a line that changes inside a beat that plays either way.
+
+## The bands
 
 Every slip says what follows each way its job can end:
 
@@ -71,10 +83,11 @@ Every slip says what follows each way its job can end:
 | `loud_failure` | Failed, and everyone heard |
 | `turned_back` | Never got there: the road turned them back |
 | `ignored` | Nobody went before the window closed |
+| `fell_through` | Optional: the job was off when the party got there. Without it, falling through changes nothing in the plot |
 
 A band's `tracks` moves the villain's tracks (below 0 sets it back), its `flags` are set, and its `awareness` is added to how aware the villain is of the guild (a percentage). `ignored` is the band that plays first: from P2, a slip nobody takes is resolved as ignored when its beat's window closes.
 
-A band holds what the job changes, not what the party says about it. The words are the slip's `debrief`, written in parts so that it fits whoever went and whatever happened to them: four endings, two or three ways the job hurts people, what is wrong, and what should happen next. `docs/content/beat.md` has the fields and how to write them.
+A band holds what the job changes, not what the party says about it. The words are the slip's `debrief`, written in parts so that it fits whoever went and whatever happened to them: its endings (the bad one by the party's temperament), two or three ways the job hurts people, what is wrong, and what should happen next. `docs/content/beat.md` has the fields and how to write them.
 
 ## Ids
 

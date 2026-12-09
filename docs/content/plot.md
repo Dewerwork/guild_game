@@ -27,18 +27,22 @@ Nothing else goes in the folder. The workbench exports it; [writing-a-plot.md](w
   "stages": [],
   "tells": [],
   "agents": [],
+  "pool": [],
+  "withdraws": [],
+  "hall_days": [],
   "draft": true,
   "writer": {"purpose": "", "notes": "", "plan": ""}
 }
 ```
 
-A track, a route, a stage and a start modifier:
+A track, a route, a stage, a start modifier and a day's hall talk:
 
 ```json
 {"id": "", "name": "", "threshold": 1, "routes": []}
 {"id": "", "name": "", "blocked_by": [], "growth": 0, "fallback": false}
 {"id": "", "name": "", "from_pct": 0, "ripple_cap": 1, "world": "", "effects": [], "hall_mood": []}
 {"result": "", "flags": [], "awareness_at_least": 0, "days": 0, "worse_percent": 0}
+{"day": 1, "who": "", "text": "", "requires": [], "excludes": []}
 ```
 
 ## Fields
@@ -55,10 +59,13 @@ A track, a route, a stage and a start modifier:
 | `start.modifiers` | yes | Each waits for the `result` of the plot before, for `flags` all set, and for awareness of at least `awareness_at_least` (a percentage), all that it names; when they hold, `days` is added to the gap (below 0 is sooner) and the plot starts `worse_percent` further on. Each needs at least one thing to wait for |
 | `deadline_day` | yes | The plot day after which every track turns to its fallback route; `0` for none |
 | `tracks` | yes | What the villain needs, each with a `threshold` (from 1) and its `routes` in order |
-| `routes` | yes | Each route is `blocked_by` any of its flags; the first route not blocked is the one the villain is using. `growth` is added to the track each week the route is in use. Exactly one route of a track is the `fallback`: the last, blocked by nothing, with a way to fill (its own growth, or a beat or ripple on it that adds to the track) |
+| `routes` | yes | Each route is `blocked_by` any of its flags; the first route not blocked is the one the villain is using. `growth` is added to the track each week the route is in use. Exactly one route of a track is the `fallback`: the last, blocked by nothing, with a way to fill (its own growth, or a beat or ripple on it that adds to the track). A track whose only route is its fallback, with growth that fills it on the plot's night, is a **clock** (DES-4a): the night comes on that day whatever the clerk does. Nothing should change a clock, and the checks warn when a band, ripple or chase does |
 | `stages` | yes | In order, the first from 0, each `from_pct` (a percentage of progress) later than the last. `ripple_cap` is for ripples (stage P5); `world` is prose for the writer and the inspector; `effects` and `hall_mood` wait for world effects |
 | `tells` | yes | Fact ids (this plot's or the villain's) that are this plot's signature signs |
 | `agents` | yes | The villain's agents this plot uses |
+| `pool` | yes | The plot days on which the ordinary intake runs while this plot runs (RUN-13): `[[first, last], ...]`, from day 1, first no more than last, not overlapping. `[]` means every day. Plot clients come whatever the day |
+| `withdraws` | yes | Quest ids from `data/quests/` held back while this plot runs, because they retell its events; they come back at the first month's refill after it ends |
+| `hall_days` | yes | Hall talk for set plot days (EFF-7): each a `day` from 1, `who` is heard ("A carter, at the counter"), the `text` (a [line](beat.md#lines-and-their-variants)), and `requires` and `excludes` flags |
 | `draft` | no | `true` while the plot awaits approval |
 | `writer` | no | The workbench's notes. The rules never read it |
 
@@ -73,7 +80,7 @@ A track, a route, a stage and a start modifier:
 ### A fact
 
 ```json
-{"id": "", "text": "", "kind": "supporting", "lands": "notes", "place": "", "stale_after": "", "warns_days": 0, "writer": {"unlocks": ""}}
+{"id": "", "text": "", "kind": "supporting", "lands": "notes", "place": "", "region_place": "", "stale_after": "", "warns_days": 0, "writer": {"unlocks": ""}}
 ```
 
 | Field | What it is |
@@ -83,6 +90,7 @@ A track, a route, a stage and a start modifier:
 | `kind` | `key`, `supporting` or `thread`. A key fact needs at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple or an agent caught, each counted once |
 | `lands` | `notes`, `map` or `both`. `map` and `both` need a `place` |
 | `place` | A place id from `data/places/`, or `""` |
+| `region_place` | A place id from the region map (`data/region/map.json`), or `""`. The case notes group facts by it first, then by `place` |
 | `stale_after` | A flag; once set, the fact is marked stale. Or `""` |
 | `warns_days` | For a fact that warns of the finale night, the days' warning it gives; 0 for none |
 | `writer.unlocks` | The workbench's note of what the fact opens up |
@@ -96,4 +104,7 @@ A track, a route, a stage and a start modifier:
 - `Plot barrow_rising: route hollin_dead is blocked by the flag hollin_graves_salted, which nothing sets; a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson.`
 - `Plot barrow_rising: stage the_rising starts at 40, no later than the stage before it; each stage starts later than the last.`
 - `Plots barrow_rising and cold_harvest both start the game (no start.after); only one may.`
+- `Plot barrow_rising: pool range [40, 30] runs backwards.`
+- `Plot barrow_rising: withdraws q999, which is not a quest in data/quests/.`
+- `Plot barrow_rising: hall talk on day 0; plot days start at 1.`
 - `Plot barrow_rising: the key fact cold_marks can be found only one way (beat drowned_bell, slip drowned_bell, the interview); a key fact needs at least two.`

@@ -2,14 +2,7 @@
   "format": 1,
   "id": "barrow_rising",
   "name": "The Barrow Rising",
-  "start": {
-    "after": "",
-    "gap_days": 0,
-    "requires": [],
-    "excludes": [],
-    "answers_lessons": [],
-    "modifiers": []
-  },
+  "start": {"after": "", "gap_days": 0, "requires": [], "excludes": [], "answers_lessons": [], "modifiers": []},
   "deadline_day": 56,
   "tracks": [
     {
@@ -39,13 +32,7 @@
           "growth": 0,
           "fallback": false
         },
-        {
-          "id": "old_bones",
-          "name": "Old bones from the barrows",
-          "blocked_by": [],
-          "growth": 1,
-          "fallback": true
-        }
+        {"id": "old_bones", "name": "Old bones from the barrows", "blocked_by": [], "growth": 1, "fallback": true}
       ]
     }
   ],
@@ -80,6 +67,33 @@
   ],
   "tells": ["cold_marks", "black_candle_stubs"],
   "agents": ["absalom_grieve"],
+  "pool": [[1, 5], [20, 40]],
+  "withdraws": ["q029"],
+  "hall_days": [
+    {
+      "day": 30,
+      "who": "A carter, at the counter",
+      "text": "They say the Fenn road is quiet at night now. Too quiet. Nobody drives it.",
+      "requires": [],
+      "excludes": []
+    },
+    {
+      "day": 31,
+      "who": "A shepherd from the downs, at the counter",
+      "text": {
+        "text": "There's a stone gone off the downs again.",
+        "variants": [
+          {
+            "requires": ["stones_all_taken"],
+            "excludes": [],
+            "text": "There's not a standing stone left on the downs."
+          }
+        ]
+      },
+      "requires": [],
+      "excludes": ["standing_stones_guarded"]
+    }
+  ],
   "draft": true,
   "writer": {"purpose": "The sample plot, for tests.", "notes": "", "plan": ""}
 }

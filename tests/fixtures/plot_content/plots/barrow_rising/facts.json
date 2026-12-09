@@ -9,6 +9,7 @@
       "kind": "supporting",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 3,
       "writer": {"unlocks": ""}
@@ -19,6 +20,7 @@
       "kind": "supporting",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}
@@ -29,6 +31,7 @@
       "kind": "supporting",
       "lands": "notes",
       "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {"unlocks": ""}

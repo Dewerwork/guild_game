@@ -20,10 +20,11 @@
       "claimed_rank": "F",
       "party_asked": 2,
       "place": "country_round",
+      "region_place": "",
       "place_text": "The old Fenn mill",
-      "reward": 50,
       "deadline_days": 8,
       "distance_days": 1,
+      "fell_through": {"chance": 0, "requires": ["hollin_graves_salted"]},
       "rumours": {},
       "truth": {
         "rank": "E",
@@ -38,7 +39,7 @@
         "hazards": []
       },
       "disruption": {"facts": [], "tags": [], "item": ""},
-      "interview": {"patience": 6, "questions": []},
+      "interview": {"patience": "ordinary", "questions": []},
       "recon": {
         "exposure": 10,
         "exposed_flags": [],
@@ -50,13 +51,32 @@
         "endings": {
           "done": "We're back from the old Fenn mill, the lights at night. It's dealt with, and the carter has paid.",
           "driven_off": "We're back from the old Fenn mill, the lights at night. We couldn't finish it. We were driven out of the mill on the first night and could not get back in.",
-          "went_badly": "We're back from the old Fenn mill, the lights at night. It went badly. The mill burned while we were inside it, and the fire was seen from the Fenn road.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the old Fenn mill, the lights at night. It went badly. The mill burned while we were inside it, and the fire was seen from the Fenn road."
+            }
+          ],
+          "fell_through": "We went out to the Fenn mill and it was dark. The carter says the lights stopped the week Hollin's graves were salted. Nothing to do.",
           "turned_back": "We never reached the Fenn mill. The road was under water and we turned back."
         },
         "harms": ["burned on the hands by a lantern that would not go out", "hurt when the mill floor gave way"],
-        "concern": {"unfinished": "", "undone": "We found who was carrying the lights in the Fenn mill, and why, and it is finished. The mill is dark."},
-        "next": {"unfinished": "", "undone": "The mill should be boarded up. It is not safe, lights or no lights.", "failure": "Somebody should watch the Fenn mill from the road before anyone goes in again."}
+        "concern": {
+          "unfinished": "",
+          "undone": "We found who was carrying the lights in the Fenn mill, and why, and it is finished. The mill is dark."
+        },
+        "next": {
+          "unfinished": "",
+          "undone": "The mill should be boarded up. It is not safe, lights or no lights.",
+          "failure": "Somebody should watch the Fenn mill from the road before anyone goes in again."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Fenn road: the lights at the old mill burned all week, and the carters have stopped stopping there."
+        }
       },
+      "cause": {},
       "bands": {
         "disrupted": {
           "flags": [],
@@ -66,7 +86,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_disrupted": {
           "flags": [],
@@ -76,7 +98,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "hollow": {
           "flags": [],
@@ -86,7 +110,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "costly_hollow": {
           "flags": [],
@@ -96,7 +122,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "repelled": {
           "flags": [],
@@ -106,7 +134,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "loud_failure": {
           "flags": [],
@@ -116,7 +146,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "turned_back": {
           "flags": [],
@@ -126,7 +158,9 @@
           "world": "",
           "effects": [],
           "aftermath": "",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         },
         "ignored": {
           "flags": [],
@@ -136,7 +170,9 @@
           "world": "",
           "effects": [],
           "aftermath": "Nobody went, and the lights at the mill went out on their own.",
-          "loot": []
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
         }
       }
     }
