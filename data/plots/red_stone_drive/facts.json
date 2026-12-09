@@ -28,7 +28,7 @@
     },
     {
       "id": "surveyor_before_the_beasts",
-      "text": "A surveyor with a chain and pleasant manners was at each place a week or two before the beasts came.",
+      "text": "A surveyor with a measuring chain and pleasant manners was at each place a week or two before the beasts came.",
       "kind": "key",
       "lands": "notes",
       "place": "",
@@ -63,8 +63,8 @@
       }
     },
     {
-      "id": "chain_book_lists_every_stone",
-      "text": "The surveyor's chain book lists every stone he laid, by waymark, bearing and date: nineteen in all, three in red ink.",
+      "id": "survey_book_lists_every_stone",
+      "text": "The surveyor's survey book lists every stone he laid, by waymark, bearing and date: nineteen in all, three in red ink.",
       "kind": "key",
       "lands": "notes",
       "place": "",

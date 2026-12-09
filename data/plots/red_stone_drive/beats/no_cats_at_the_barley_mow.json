@@ -141,7 +141,7 @@
             "after_mode": "any",
             "after_nodes": [],
             "after_facts": [],
-            "answer": "I keep an inn. Something happens every night. There was a young man with a surveyor's chain who took the small room, paid in advance, and left before breakfast by the east gate. He tipped the girl, which is how I remember him.",
+            "answer": "I keep an inn. Something happens every night. There was a young man with a surveyor's measuring chain who took the small room, paid in advance, and left before breakfast by the east gate. He tipped the girl, which is how I remember him.",
             "warm": "",
             "pressing": "",
             "reveals": "surveyor_before_the_beasts",

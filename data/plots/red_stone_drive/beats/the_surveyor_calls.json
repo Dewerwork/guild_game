@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "id": "the_chainman_calls",
+  "id": "the_surveyor_calls",
   "kind": "visit",
   "entry": "",
   "appear": {
@@ -22,7 +22,7 @@
   "facts": [
     {
       "id": "sloe_named_his_waymarks",
-      "text": "The surveyor named the waymarks he has re-chained: the boundary stone at Marshle Conquest, the cairn under Gallows Hill, and next the east footing of the Black Bridge.",
+      "text": "The surveyor named the waymarks he has re-measured: the boundary stone at Marshle Conquest, the cairn under Gallows Hill, and next the east footing of the Black Bridge.",
       "kind": "thread",
       "lands": "notes",
       "place": "",
@@ -44,14 +44,14 @@
       {
         "id": "door",
         "speaker": "narration",
-        "text": "A young man in a good road-coat comes in with a surveyor's staff under his arm and forty feet of chain looped at his belt. He waits his turn, and thanks the person ahead of him for no reason at all.",
+        "text": "A young man in a good road-coat comes in with a surveyor's staff under his arm and forty feet of measuring chain looped at his belt. He waits his turn, and thanks the person ahead of him for no reason at all.",
         "choices": [],
         "next": "counter"
       },
       {
         "id": "counter",
         "speaker": "visitor",
-        "text": "\"Merrick Sloe. I'm re-chaining the old survey east of the river, and I'm told nobody knows the roads like the guild's desk. Might I ask which of the old waymarks are still standing? It would save my boots.\"",
+        "text": "\"Merrick Sloe. I'm re-measuring the old survey east of the river, and I'm told nobody knows the roads like the guild's desk. Might I ask which of the old waymarks are still standing? It would save my boots.\"",
         "choices": [
           {
             "text": "Ask who he is surveying for.",
@@ -156,10 +156,10 @@
         "results": [
           {
             "min_margin": 3,
-            "text": "He was taken outside the east gate, on his knees at the first milestone of the barrow road, with a trowel in one hand and a red stone in the other. He did not struggle. He asked that the lead box under his coat stay shut, and that somebody feed the dog. In his bag was a chain book, every page ruled and dated.",
+            "text": "He was taken outside the east gate, on his knees at the first milestone of the barrow road, with a trowel in one hand and a red stone in the other. He did not struggle. He asked that the lead box under his coat stay shut, and that somebody feed the dog. In his bag was a survey book, every page ruled and dated.",
             "harm": "",
-            "fact": "chain_book_lists_every_stone",
-            "item": "The surveyor's chain book",
+            "fact": "survey_book_lists_every_stone",
+            "item": "The surveyor's survey book",
             "flags": [
               "sloe_stopped",
               "sloe_taken_alive",

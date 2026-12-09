@@ -51,7 +51,7 @@
       "facts": [
         {
           "id": "sloe_chain_never_wet",
-          "text": "The surveyor's chain is bright and dry. A chain that had measured a mile of the Charmed Wastes would be neither.",
+          "text": "The surveyor's measuring chain is bright and dry. A chain that had measured a mile of the Charmed Wastes would be neither.",
           "kind": "supporting",
           "lands": "notes",
           "place": "",
@@ -159,7 +159,7 @@
       "returns": false,
       "writer": {
         "purpose": "The gem-layer. The one agent who can be caught or killed in the first plot.",
-        "notes": "Young, agreeable, exact. A surveyor's manners and a surveyor's cover: he is 're-chaining the old survey', which lets him kneel at any waymark with a trowel. He has never asked himself what the animals are for. Agreeable is the word everyone uses and nobody can say why."
+        "notes": "Young, agreeable, exact. A surveyor's manners and a surveyor's cover: he is 're-measuring the old survey', which lets him kneel at any waymark with a trowel. He has never asked himself what the animals are for. Agreeable is the word everyone uses and nobody can say why."
       }
     },
     {

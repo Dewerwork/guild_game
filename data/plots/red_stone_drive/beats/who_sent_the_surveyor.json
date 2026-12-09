@@ -149,7 +149,7 @@
             "after_mode": "any",
             "after_nodes": [],
             "after_facts": [],
-            "answer": "At the Kell toll gate, going east, eight days ago. Before that the low road. Before that Gallows Hill. He doubles back. A man chaining a survey works along a line. This one works round a circle.",
+            "answer": "At the Kell toll gate, going east, eight days ago. Before that the low road. Before that Gallows Hill. He doubles back. A man measuring land works along a line. This one works round a circle.",
             "warm": "",
             "pressing": "I am paying you to find that out. Kell, eight days ago. He doubles back on himself, which no surveyor does.",
             "reveals": "",
@@ -255,7 +255,7 @@
       "bands": {
         "disrupted": {
           "travel": "They picked him up at Kell and followed him two days without his seeming to mind.",
-          "main": "They did not ask him his business. They waited until he knelt at a milestone with a trowel, and took him with the red stone still in his hand. He was agreeable about it. He asked only that the lead box stay shut, and when they had looked inside they agreed with him. In his bag was a chain book, every page ruled and dated.",
+          "main": "They did not ask him his business. They waited until he knelt at a milestone with a trowel, and took him with the red stone still in his hand. He was agreeable about it. He asked only that the lead box stay shut, and when they had looked inside they agreed with him. In his bag was a survey book, every page ruled and dated.",
           "return": "He walked the three days back with his hands tied, complimenting the road.",
           "flags": [
             "sloe_stopped",
@@ -271,10 +271,10 @@
           "aftermath": "Merrick Sloe is in the watch house cells behind the garrison. Constable Ferris has the lead box in the strong room, and has stopped keeping a dog.",
           "loot": [
             {
-              "id": "sloe_chain_book",
-              "name": "The surveyor's chain book",
+              "id": "sloe_survey_book",
+              "name": "The surveyor's survey book",
               "kind": "plot",
-              "fact": "chain_book_lists_every_stone",
+              "fact": "survey_book_lists_every_stone",
               "value": 0
             },
             {
@@ -285,7 +285,7 @@
               "value": 0
             },
             {
-              "id": "note_in_the_chain_book",
+              "id": "note_in_the_survey_book",
               "name": "A folded note in a woman's hand: weights of meat, and 'upper gallery, Kestrel'",
               "kind": "evidence",
               "fact": "kestrel_dragon_is_kept",
@@ -295,7 +295,7 @@
         },
         "costly_disrupted": {
           "travel": "They picked him up at Kell and followed him two days.",
-          "main": "They took him at a milestone with the stone in his hand, and he got the lead box open before they had his arms. What came out of the gorse was not only wolves. When it was over the party was bloodied, the box was shut, and Merrick Sloe was under what was left of a boar, still looking agreeable. They brought back his chain book.",
+          "main": "They took him at a milestone with the stone in his hand, and he got the lead box open before they had his arms. What came out of the gorse was not only wolves. When it was over the party was bloodied, the box was shut, and Merrick Sloe was under what was left of a boar, still looking agreeable. They brought back his survey book.",
           "return": "",
           "flags": [
             "sloe_stopped",
@@ -311,14 +311,14 @@
           "aftermath": "The surveyor is buried at Kell, at the guild's expense. Nobody came for him.",
           "loot": [
             {
-              "id": "sloe_chain_book",
-              "name": "The surveyor's chain book, bloodied",
+              "id": "sloe_survey_book",
+              "name": "The surveyor's survey book, bloodied",
               "kind": "plot",
-              "fact": "chain_book_lists_every_stone",
+              "fact": "survey_book_lists_every_stone",
               "value": 0
             },
             {
-              "id": "note_in_the_chain_book",
+              "id": "note_in_the_survey_book",
               "name": "A folded note in a woman's hand: weights of meat, and 'upper gallery, Kestrel'",
               "kind": "evidence",
               "fact": "kestrel_dragon_is_kept",
@@ -358,7 +358,7 @@
         },
         "repelled": {
           "travel": "",
-          "main": "He saw them before they saw him. They followed his chain marks into the Charmed Wastes and found the chain itself, laid out on the turf in an arrow pointing back the way they had come, and something large waiting at the end of it.",
+          "main": "He saw them before they saw him. They followed his tracks into the Charmed Wastes and found the chain itself, laid out on the turf in an arrow pointing back the way they had come, and something large waiting at the end of it.",
           "return": "",
           "flags": [],
           "tracks": {},
@@ -425,7 +425,7 @@
   "draft": true,
   "writer": {
     "purpose": "The one job that can take Sloe before the finale. It arrives as a banker's curiosity about land, which is how a clerk who has noticed nothing meets it.",
-    "notes": "A party that only asks his business is shown a commission and bought supper: hollow. A party briefed that he was at each place before the beasts waits for him to kneel at a milestone. Taken alive, he is in the watch house cells for questioning; taken at a cost, he opens the lead box and dies under what comes. Either way the chain book comes home and the walk of the book opens.",
+    "notes": "A party that only asks his business is shown a commission and bought supper: hollow. A party briefed that he was at each place before the beasts waits for him to kneel at a milestone. Taken alive, he is in the watch house cells for questioning; taken at a cost, he opens the lead box and dies under what comes. Either way the survey book comes home and the walk of the book opens.",
     "stage": "middle",
     "loudness": "quiet"
   }

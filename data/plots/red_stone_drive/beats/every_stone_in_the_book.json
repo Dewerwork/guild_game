@@ -35,7 +35,7 @@
   ],
   "slips": [
     {
-      "id": "walk_the_chain_book",
+      "id": "walk_the_survey_book",
       "client": "constable_ferris",
       "title": "Every Stone in the Book",
       "client_text": "The surveyor's book lists nineteen places. I have six men and a town to keep. The watch will pay the guild to walk the book, lift what is under each mark, and bring it in sealed. Lead bags are provided. Do not open them on the road.",
@@ -84,7 +84,7 @@
             "answer": "Nineteen entries. Three in red ink: the ruins in the marsh, the cairn under Gallows Hill, the Black Bridge. The rest are small. Milestones, a shrine, the footing of a watchtower. Bearing, date and weight for each.",
             "warm": "",
             "pressing": "",
-            "reveals": "chain_book_lists_every_stone",
+            "reveals": "survey_book_lists_every_stone",
             "conf": "reported",
             "lie": false,
             "truth": "",
@@ -350,7 +350,7 @@
           "main": "",
           "return": "",
           "flags": [
-            "chain_book_lost"
+            "survey_book_lost"
           ],
           "tracks": {
             "gathered_horde": 1
