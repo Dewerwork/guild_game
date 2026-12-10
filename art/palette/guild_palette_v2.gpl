@@ -1,0 +1,165 @@
+GIMP Palette
+Name: Guild game v2
+Columns: 6
+#
+ 23  20  31	outline
+ 42  36  51	ink
+ 31  26  36	eyes
+ 30  31  39	cgrey_0
+ 56  58  69	cgrey_1
+ 84  88 104	cgrey_2
+112 118 140	cgrey_3
+146 153 175	cgrey_4
+189 195 209	cgrey_5
+ 45  42  46	wgrey_0
+ 77  70  67	wgrey_1
+116 105  93	wgrey_2
+155 141 121	wgrey_3
+192 176 152	wgrey_4
+228 215 191	wgrey_5
+ 32  25  30	wood_0
+ 60  38  33	wood_1
+ 97  56  37	wood_2
+136  82  44	wood_3
+172 114  68	wood_4
+210 162 118	wood_5
+ 32  24  30	leather_0
+ 62  35  31	leather_1
+103  55  34	leather_2
+138  80  51	leather_3
+183 135 104	leather_4
+ 41  44  52	steel_0
+ 71  77  85	steel_1
+107 115 126	steel_2
+142 154 166	steel_3
+178 193 204	steel_4
+220 234 238	steel_5
+ 59  45  35	gold_0
+104  72  36	gold_1
+161 120  38	gold_2
+203 155  52	gold_3
+246 205 111	gold_4
+ 40  24  35	red_0
+ 92  30  41	red_1
+151  40  43	red_2
+210 116 108	red_3
+ 40  26  31	rust_0
+ 92  38  28	rust_1
+151  68  34	rust_2
+210 142 102	rust_3
+ 40  34  32	mustard_0
+ 92  69  32	mustard_1
+151 122  40	mustard_2
+210 185 108	mustard_3
+ 29  41  40	green_0
+ 49  92  60	green_1
+ 76 151  82	green_2
+145 208 138	green_3
+ 28  41  49	teal_0
+ 46  92  94	teal_1
+ 70 151 139	teal_2
+140 208 182	teal_3
+ 27  32  49	blue_0
+ 41  59  94	blue_1
+ 61 104 151	blue_2
+132 185 204	blue_3
+ 35  31  49	violet_0
+ 73  54  94	violet_1
+126  83 151	violet_2
+200 149 204	violet_3
+ 40  31  43	rose_0
+ 92  54  74	rose_1
+151  83 107	rose_2
+210 149 160	rose_3
+ 86  81  82	cream_0
+145 134 119	cream_1
+198 186 158	cream_2
+242 231 204	cream_3
+ 27  28  34	charcoal_0
+ 53  53  63	charcoal_1
+ 82  82  95	charcoal_2
+133 129 138	charcoal_3
+ 91  70  71	skin1_deep
+148 119 104	skin1_shade
+205 171 139	skin1_main
+251 226 196	skin1_light
+ 86  62  62	skin2_deep
+138 101  85	skin2_shade
+191 146 111	skin2_main
+237 202 169	skin2_light
+ 77  51  52	skin3_deep
+119  77  63	skin3_shade
+163 111  79	skin3_main
+207 168 136	skin3_light
+ 66  41  43	skin4_deep
+ 96  55  43	skin4_shade
+130  79  50	skin4_main
+171 133 104	skin4_light
+ 60  35  38	skin5_deep
+ 83  42  33	skin5_shade
+112  61  36	skin5_main
+151 113  87	skin5_light
+ 54  31  35	skin6_deep
+ 71  33  29	skin6_shade
+ 93  46  30	skin6_main
+131  96  77	skin6_light
+ 19  19  28	hair_black_0
+ 34  34  45	hair_black_1
+ 55  54  71	hair_black_2
+105  99 110	hair_black_3
+ 31  24  26	hair_brown_0
+ 64  40  31	hair_brown_1
+104  66  42	hair_brown_2
+154 120  94	hair_brown_3
+ 42  24  27	hair_auburn_0
+ 86  35  25	hair_auburn_1
+134  57  30	hair_auburn_2
+187 123  93	hair_auburn_3
+ 83  68  53	hair_blond_0
+139 107  62	hair_blond_1
+192 155  78	hair_blond_2
+239 209 143	hair_blond_3
+ 70  72  80	hair_grey_0
+118 121 128	hair_grey_1
+167 172 179	hair_grey_2
+218 222 222	hair_grey_3
+ 49  24  28	hair_red_0
+100  28  23	hair_red_1
+155  46  26	hair_red_2
+210 120  95	hair_red_3
+115 118 127	hair_white_0
+164 169 175	hair_white_1
+203 210 216	hair_white_2
+239 244 242	hair_white_3
+ 25  35  32	leaf_0
+ 40  70  39	leaf_1
+ 66 117  48	leaf_2
+ 97 158  71	leaf_3
+158 204 127	leaf_4
+ 26  33  45	sky_0
+ 42  58  77	sky_1
+ 60  89 118	sky_2
+ 78 123 162	sky_3
+111 161 202	sky_4
+166 208 238	sky_5
+122  28  28	fire_0
+201  67  31	fire_1
+239 138  42	fire_2
+251 201  90	fire_3
+255 243 196	fire_4
+ 63  50  49	cork_0
+112  79  58	cork_1
+160 118  74	cork_2
+206 173 131	cork_3
+ 51  23  38	blood_0
+111   9  23	blood_1
+170  77  74	blood_2
+ 45  84  92	arcane_0
+ 59 182 174	arcane_1
+145 249 236	arcane_2
+ 42  76  50	nature_0
+ 76 173  57	nature_1
+171 245 137	nature_2
+ 38  29  52	shadow_0
+ 96  47 121	shadow_1
+194 124 193	shadow_2

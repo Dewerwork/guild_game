@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_u41am"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/flicker_light.gd" id="2_fjbeq"]
+
+[node name="Candle" type="Node3D" unique_id=267044438]
+script = ExtResource("1_u41am")
+prop_name = "candle"
+
+[node name="Flame" type="Node3D" parent="." unique_id=1530175092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+script = ExtResource("2_fjbeq")
+energy = 0.7
+light_range = 2.4
+flicker = 0.3
+speed = 7.0
