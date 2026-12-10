@@ -26,6 +26,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
   "deadline_days": null,
   "rumours": {},
   "place": "",
+  "region_place": "hollin",
   "cause": "",
   "season": ""
 }
@@ -45,7 +46,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | `visible_tags` | yes | Tags the slip shows, from `data/classes.json` |
 | `hidden_hazards` | yes | Tags the slip does not show. Never also visible |
 | `party_size` | yes | How many the job really needs. Hidden |
-| `distance_days` | yes | Days each way |
+| `distance_days` | yes | Days each way. With the region map on (`region.enabled`), a quest placed on the map takes its distance from the map instead, and a job at a town place has none; this number is the distance with the map off |
 | `road` | no | The road taken there and back, a road id from `data/roads/` ([road.md](road.md)). Leave `""` for the default for its distance |
 | `road_tags`, `return_tags` | no | Tags to ask of the party on the way out, or home, in place of the road's own |
 | `road_hazards` | no | Hidden hazards on the road: `[{"tag", "layer": "travel" or "return"}]` |
@@ -56,12 +57,14 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | `reward` | yes | The client's fee in copper |
 | `deadline_days` | yes | Days until it lapses, or `null` for none |
 | `rumours` | no | Tag -> a line the client lets slip about a hidden hazard |
-| `place` | no | A place id from `data/places/`, or `""`. Nothing reads it yet |
+| `place` | no | For a job in town: a place id from `data/places/`, or `""`. With the map on, a job in town has no travel |
+| `region_place` | no | For a job outside the walls: the id of a place on the region map (`data/region/map.json`; `docs/design/region-gazetteer.md` lists them), or `""`. Name one of `place` and `region_place`, not both. With the map on, the quest's distance is the shortest way there from the guild, in summer, rounded to whole days |
 | `cause` | no | Leave `""`: there are no causes yet |
 | `season` | no | `spring`, `summer`, `autumn`, `winter`, or `""` for any. Nothing reads it yet |
 
 ## What checks it
 
+- `Region.validate` (`sim/region.gd`), for example: `Quest q049 is set at atlantis, which is not a place on the region map.` With the map on, `Quest.validate` also checks the deadline leaves time for the trip at the map's distance and the work.
 - `Quest.validate` (`sim/quest.gd`), for example: `Quest q049 has season monsoon; a season is one of spring, summer, autumn, winter, or "" for any.`
 - `Quest.validate` refuses any other patience word: `Quest q049: patience is "calm"; it is desperate, urgent, ordinary or brisk.`
 - `Quest.validate` also refuses the retired field `threat`, and `plot`, `beat` and `slip`, which the game sets on quests made from plots (see [writing-a-plot.md](writing-a-plot.md)): `Quest q001 has a threat field, which is retired; take it out.`

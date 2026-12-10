@@ -93,6 +93,7 @@ paperwork on the desk below.
 | 74. Plot stage P9: recon (`docs/design/plot-p9-build-brief.md`) | **Done.** The request of the guild's own has a second part: a plot job on the board and a kind of recon (scout, watch, ask around, bring back a sample, follow; `Recon`). The request lands on the desk and is sent as any slip, the desk budget paying `custom.fee_per_day` a day out: an F-rank job with no tags, at the job's distance and on its road, its kind's `days` at the place (at least one). A party that gets there learns each of the slip's checks of that kind their pooled skill reaches (level 0 always), at reported, noticed by the one best at it; and is seen on the slip's `exposure`, less `plots.recon_stealth_percent` (10) a point of pooled Stealth, which sets its `exposed_flags` and adds `plots.recon_spotted_awareness` (1). The debrief says where they went, what they found or that there was nothing more, and that they were seen. It counts toward the quota as go and look does. The waiting warning for recon checks is gone; one new event, `plot_recon`. Stand-in: a recon back the same day takes a day. The party's words are drafts for David. Not yet run: the tests are written and wait for David's word. |
 | 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
 | 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
+| 77. The regional map, stage M1: the true map (`docs/design/regional-map-build-brief.md`) | **Done.** `data/region/map.json` is loaded and checked (`Region`): each cell's terrain, what the old survey shows of it, its area and danger, the quickest way through it and any river crossing, with the writers' notes dropped as it is read. Crossing a cell takes its terrain's days, or its way's when quicker, a road a fifth faster than open ground, a lake never crossed, a river waded slowly away from a bridge or ford (`Routes`, tuning `region`). The campaign starts in spring; the seasons change the ground as the requirements' section 15.1 proposes (fords run deep in spring, winter closes the high pass), for the stages that walk trips. Every quest is placed: 37 on the map (`region_place`), 11 at a town place. With `region.enabled` (on), a placed quest's distance is the shortest way from the guild in summer, so country jobs are 1 to 10 days out where their slips said 1 to 3, and a job in town has no travel; plot slips, requests of the guild's own and recon at a region place go by the map too. Until stage M3 a trip's danger and tags still come from its road record. The golden masters are recorded again with the map on; the third everyday campaign plays with player seed 8 in place of 21, since with the longer trips no campaign ran a party exam or heard a lie, and the guards that every room and every kind of belief is covered failed. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -960,6 +961,12 @@ chemistry, talents, discipline, drills, rivals, party size, conditions,
 fatigue and the kit from the armoury. A roll of 1 to 100 is taken from it;
 what is left, the margin, picks the tier, best first. A roll of 100 drops a
 tier. None of these numbers is ever shown outside F3.
+
+**Where the job is.** Every quest is placed on the region map
+(`data/region/map.json`), or at a place in town. With `region.enabled`, its
+distance is the shortest way there from the guild, so a job at Westcombe is
+three days out and one at the glass monastery nine; a job in town has no
+travel at all.
 
 **Three layers.** A quest with a distance is walked on a road
 (`data/roads/`), and decided in three layers, each with its own fit, roll,
@@ -1859,6 +1866,11 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    danger, what the party carries, and the harm taken so far
   roads.gd         The road a quest's party takes, what its danger costs, and the checks on
                    data/roads/ and the travel tiers
+  region.gd        The true map, read once from data/region/map.json: each cell's terrain,
+                   survey state, area, way and crossing, the places, ways and areas, and
+                   the checks on the file; writers' notes are dropped as it is read
+  routes.gd        What crossing a cell costs, in a season and for a party, the shortest
+                   way between two cells, and a quest's distance from the map
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
   journeys.gd      What the desk keeps of a trip in layers: who carries what, where a party
@@ -5946,9 +5958,10 @@ part, the shape of draft 2:
   `ordinary`, `brisk`: 10, 8, 6 and 4); ordinary quests in P4.
 - **PB48.** The slip's `reward` is retired; the game pays the going rate
   for the claimed rank. A slip that still has one is told so, once.
-- The region map is read for its place ids only, by the checks
-  (`PlotContent.region_places`), until the map's own stage M1 loads it; a
-  change to `data/region/map.json` now runs the plot tests.
+- The region map was read for its place ids only, by the checks
+  (`PlotContent.region_places`), until the map's own stage M1 loaded it
+  (`Region`); a change to `data/region/map.json` runs the plot tests and
+  the region's.
 - A `cause` is allowed only on a slip with a disruption condition, since it
   opens only when the slip comes back hollow; it needs a place, every
   ending, at least one harm and both `next` lines, and its two bands are
@@ -6439,6 +6452,61 @@ Rules the brief left open, for the clerk's map and field notes:
 - A marker's line under it is the field notes' own: how sure, from whom,
   how long ago.
 - The map page reads "The old survey: ..." under a place's name.
+
+### The regional map
+
+`docs/design/regional-map-build-brief.md` turns the regional map
+requirements into nine stages, M1 to M9. Stage M1 is built.
+
+**M1, the true map.** `Region.map()` reads `data/region/map.json` once.
+Each cell has its terrain (`terrain`), what the old survey shows of it on
+day one (`survey`), its area (`area`, with the area's danger rank), the
+quickest way through it (`way`, `ways_at`) and any river crossing
+(`crossing`). Places keep their name, kind, cell, area and survey line;
+ways their kind and cells; areas their kind, danger and survey line.
+Writers' notes are dropped as the file is read. `PlotContent.region_map()`
+reads through it. What the file gets wrong is reported by
+`GameData.validate()`, and so is a data road that is not a way on the map
+or a quest placed somewhere the map does not have.
+
+`Routes` says what a step costs: a cell's terrain days
+(`region.terrain_days`, in cells of open ground: plains and farmland 1,
+forest and hills 1.5, ruins 1.25, deep forest and marsh 2, mountains 2.5, a
+river waded away from a crossing 3, a lake never), or its way's when that
+is quicker (`region.way_days`: road 0.8, path 0.9, trail 1), times the
+season's factor, a quarter day each, and 1.414 times that for a diagonal. A
+diagonal step never slips between two water cells unless a way runs on
+across it, and a route can always end on its destination (the drowned
+chapel is reached from the shore). `Routes.shortest` finds the quickest way
+between two cells; `Routes.from_guild` the days to every cell, worked out
+once.
+
+The seasons follow the months (`Calendar.season_on`): the campaign starts
+in spring, as the window in the clerk's room shows. Each season's entry in
+`region.seasons` holds factors on crossing days, points on the follow
+chance and steps of danger, each by terrain, way kind or crossing kind, and
+the kinds of place it closes: in spring the fords take twice as long, in
+winter the high pass is closed. Nothing walks a trip day by day until stage
+M3, so for now the seasons are read by the tests and wait for it.
+
+A quest file names its `region_place`, or for a job in town its `place`.
+With `region.enabled` (on in the game, off in the tests' fixture), a
+placed quest's `distance_days` is the shortest way from the guild in
+summer for no party in particular, rounded, at least 1, and a job at a town
+place has none (`Routes.distance_days`). The file's number stays as the
+distance with the map off. Plot slips, requests of the guild's own and
+recon go by their region place the same way; one with no region place
+keeps the distance written. Everything that reads a quest's distance (the
+slip, the posting form, the expected return, the road's fit, the fee for a
+request) reads the map's. The longer trips stand (RGN-6): no deadline falls
+short of its trip and its work, and the checks keep it so.
+
+Rules the brief left open, for M1:
+
+- A quest names `place` or `region_place`, never both.
+- The guild's cell may not be water.
+- Requests of the guild's own at a town place keep the distance of the
+  first slip set there, as before.
 
 ## Writing conversations
 

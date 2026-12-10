@@ -1,0 +1,236 @@
+{
+ "format": "guild-region-map",
+ "version": 2,
+ "size": 8,
+ "cell_days": 0.25,
+ "seed": "test",
+ "highlands": "none",
+ "main_river": false,
+ "params": {},
+ "guild": {
+  "x": 1,
+  "y": 1
+ },
+ "terrain_keys": {
+  "p": "plains",
+  "a": "farmland",
+  "f": "forest",
+  "d": "deep_forest",
+  "h": "hills",
+  "m": "mountains",
+  "s": "marsh",
+  "r": "river",
+  "l": "lake",
+  "u": "ruins"
+ },
+ "rows": [
+  "pppppppp",
+  "pppphppp",
+  "ppllpmmm",
+  "ppllpmmm",
+  "pppprppp",
+  "pppprppp",
+  "pppprppp",
+  "ffffrsss"
+ ],
+ "edited_rows": [
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000"
+ ],
+ "survey_keys": {
+  "c": "charted",
+  "s": "sketchy",
+  "b": "blank"
+ },
+ "survey_rows": [
+  "cccsssbb",
+  "cccsssbb",
+  "cccsssbb",
+  "ssssssbb",
+  "ssssbbbb",
+  "bbbbbbbb",
+  "bbbbbbbb",
+  "bbbbbbbb"
+ ],
+ "areas": [
+  {
+   "id": "grey_peaks",
+   "name": "the Grey Peaks",
+   "kind": "mountains",
+   "danger": "C",
+   "notes": "A secret for writers.",
+   "survey_text": "High and bare.",
+   "key": "0"
+  }
+ ],
+ "area_rows": [
+  "........",
+  "........",
+  ".....000",
+  ".....000",
+  "........",
+  "........",
+  "........",
+  "........"
+ ],
+ "places": [
+  {
+   "id": "test_village",
+   "name": "Testby",
+   "kind": "village",
+   "x": 6,
+   "y": 6,
+   "notes": "The headman hides a writers' secret.",
+   "survey_text": "A village east of the river.",
+   "tags": [
+    "mill"
+   ]
+  },
+  {
+   "id": "old_stone",
+   "name": "the old stone",
+   "kind": "landmark",
+   "x": 0,
+   "y": 7,
+   "notes": "",
+   "survey_text": "A standing stone.",
+   "tags": []
+  },
+  {
+   "id": "the_gap",
+   "name": "the Gap",
+   "kind": "pass",
+   "x": 4,
+   "y": 1,
+   "notes": "",
+   "survey_text": "A pass.",
+   "tags": []
+  },
+  {
+   "id": "sunk_chapel",
+   "name": "the sunk chapel",
+   "kind": "chapel",
+   "x": 3,
+   "y": 3,
+   "notes": "",
+   "survey_text": "Under the lake.",
+   "tags": []
+  },
+  {
+   "id": "way_out",
+   "name": "the far road",
+   "kind": "exit",
+   "x": 7,
+   "y": 0,
+   "notes": "",
+   "survey_text": "The road goes on.",
+   "tags": []
+  }
+ ],
+ "ways": [
+  {
+   "id": "top_road",
+   "name": "the top road",
+   "kind": "road",
+   "about": "Writers only.",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "bridge_path",
+   "name": "the bridge path",
+   "kind": "path",
+   "about": "",
+   "cells": [
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "ford_trail",
+   "name": "the ford trail",
+   "kind": "trail",
+   "about": "",
+   "cells": [
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     6
+    ]
+   ]
+  }
+ ],
+ "crossings": [
+  {
+   "x": 4,
+   "y": 5,
+   "kind": "bridge",
+   "ways": [
+    "bridge_path"
+   ]
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "kind": "ford",
+   "ways": [
+    "ford_trail"
+   ]
+  }
+ ]
+}

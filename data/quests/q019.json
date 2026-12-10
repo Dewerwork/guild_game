@@ -19,6 +19,7 @@
   "deadline_days": 12,
   "rumours": {"flying": "The last courier said the gulls were the size of men. He'd been drinking, mind."},
   "place": "",
+  "region_place": "abbey_at_corrow",
   "cause": "",
   "season": ""
 }

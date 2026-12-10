@@ -651,22 +651,16 @@ static func region_places(path: String = REGION_MAP) -> Dictionary:
 
 ## What the plots read of the region map (FCT-4a; plot P11 brief, 6.1): the
 ## guild's cell, {"x", "y"}, and each place by id, {"name", "x", "y",
-## "survey": what the old survey says of it (RGN-3)}. Read once; no places
-## when there is no map. The rest of the map waits for its own stages (M1).
+## "survey": what the old survey says of it (RGN-3)}. Read once, through
+## Region (regional map MB1); no places when there is no map.
 static func region_map(path: String = REGION_MAP) -> Dictionary:
 	if _region_maps.has(path):
 		return _region_maps[path]
-	var out := {"guild": {"x": 0, "y": 0}, "places": {}}
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if doc is Dictionary:
-		var guild: Variant = (doc as Dictionary).get("guild")
-		if guild is Dictionary:
-			out["guild"] = {"x": int((guild as Dictionary).get("x", 0)), "y": int((guild as Dictionary).get("y", 0))}
-		if (doc as Dictionary).get("places") is Array:
-			for place: Variant in doc["places"]:
-				if place is Dictionary:
-					var record := place as Dictionary
-					out["places"][str(record.get("id", ""))] = {"name": str(record.get("name", "")),
-						"x": int(record.get("x", 0)), "y": int(record.get("y", 0)), "survey": str(record.get("survey_text", ""))}
+	var region := Region.map(path)
+	var out := {"guild": {"x": region.guild.x, "y": region.guild.y}, "places": {}}
+	for id: Variant in region.places:
+		var place: Dictionary = region.places[id]
+		out["places"][str(id)] = {"name": str(place["name"]), "x": int(place["x"]), "y": int(place["y"]),
+			"survey": str(place["survey"])}
 	_region_maps[path] = out
 	return out

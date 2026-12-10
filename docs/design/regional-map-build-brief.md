@@ -1,0 +1,254 @@
+# Regional Map Build Brief
+
+10 December 2026. For Claude Code sessions working in `Dewerwork/guild_game`, and for David.
+
+This brief turns `regional-map-requirements.md` (draft 2, 8 December) into work: the true map, routes, navigation, the clerk's map, markers, discovery on the road, seeding the world and custom missions (stages M1 to M9, ORD-1). It was checked against the code after plot stage P11. David asked for the region map system to be built (10 December): where this brief takes a side, it says so, and he can overrule any of it afterwards. Its decisions are numbered MB1 onwards (section 13).
+
+Stages M1 to M4 are set out in full. M5 to M9 are set out as far as the requirements and the code allow today; each gets a short pass of its own against the code as it stands when its turn comes, as plot stages P3 to P11 did.
+
+---
+
+## 1. What this delivers
+
+- **M1 The true map.** `data/region/map.json` is loaded and checked. Every cell has its terrain, survey state, area and danger; places, ways and crossings sit on it; seasons change it. Every quest is placed: on a place of the map, or at a town place. A quest's trip length comes from the shortest way there on the map, not from its file.
+- **M2 Routes and dispatch.** The dispatch form shows the map, with the route there and the route home, their days and the desk's own guess at their danger. The clerk can move a route through waypoints. A party can argue for a way of its own, and one draw decides which way it really goes.
+- **M3 Navigation.** The whole trip is walked at dispatch, cell by cell, with the Guide and the Walker: wrong turns, being lost without knowing it, the day's end, doubt and giving up, arriving at the wrong place. The road's danger and tags come from the cells crossed. The tracking book says where a party should be; a search looks there.
+- **M4 The clerk's map.** The map hangs behind the desk and rolls out on it: the old survey, filled in from what parties walked; the pencil line of each trip; the lie of the land; the clerk's own notes; layers to filter.
+- **M5 to M9.** Markers from debriefs and reports, then from conversation; things seen on the road; causes that grow on the true map; custom missions.
+
+## 2. Where to start
+
+- `regional-map-requirements.md`, all of it; `docs/content/region-map.md` (the file's format and the loader's rules); `region-gazetteer.md` (every place, way and area).
+- `quest-resolution-build-brief.md` section 5.3 (roads) and section 7 (layers); `sim/roads.gd`, `sim/resolver.gd`, `sim/layer_fit.gd`, `sim/journeys.gd`, `sim/search.gd`.
+- `plot-p11-build-brief.md` (the clerk's map as plot facts, `sim/clerk_map.gd`), `sim/plot_content.gd` (`region_map`), `sim/causes.gd`, `sim/recon.gd`.
+
+## 3. House rules
+
+As the plot stages:
+
+- **Thin `Simulation`.** New rules live in new files: `sim/region.gd`, `sim/routes.gd`, `sim/navigation.gd`, `sim/map_notes.gd` and so on. `simulation.gd` gains calls, not bodies.
+- **No content ids in code.** Terrain, way and place kinds are words the map's format defines; place ids live only in data.
+- **Each stage has a switch, off in the tests' fixed tuning** (`tests/fixtures/tuning_brief.json`) and on in `data/tuning.json`, so the resolver's cases and every test that does not ask for the map play exactly as before. A stage switched on in `Golden.SETTINGS` records the golden masters again in the same commit, and says so (ORD-3). The save fixtures play with it off (`Golden.old_save_settings`).
+- **Determinism (PRN-6).** Every draw a stage adds comes from a generator of its own, seeded from the simulation's seed, the party id and a key (`Resolver._generator`), so adding a rule never moves another rule's draw.
+- **The scramble test.** Writers' notes (`notes`, `about`) and anything the true map holds that the clerk has not learned are never in a view.
+
+## 4. What the code does differently, and how this brief settles it
+
+| # | Requirement | What the code has | How this brief settles it |
+| --- | --- | --- | --- |
+| R1 | "The guild starts with an old survey map" (MAP-6); the map file is the source of truth (RGN-1, RGN-5) | `PlotContent.region_map()` reads the guild's cell and each place's cell and survey line; nothing else | `Region` loads all of it once; `PlotContent.region_map()` reads through it (MB1) |
+| R2 | "Quest distance comes from the map" (ORD-1 M1, RGN-5, RGN-6) | `distance_days` in each quest file, read everywhere | A placed quest's `distance_days` is set from the map when it is made, so everything that reads it reads the map (MB6). The file's number stays as the distance with the map switched off |
+| R3 | Quests take places from the map at M1 (P11 brief, R77) | Quest files have `place`, always `""`; plot slips have `region_place` | Quest files gain `region_place`, as slips have; a town job names its town `place` instead (MB4, section 6.5) |
+| R4 | "Town quests have no travel (distance 0)" (REG-8) | Eleven town jobs (rats in the brewery, the vault beneath the Exchange) are one or two days out | With the map on, a quest at a town place has distance 0 (MB5) |
+| R5 | Seasons (REG-7, section 15.1, waiting on David) | `Calendar.SEASONS` names them; nothing follows them. The clerk's room shows spring for months 1 to 3, summer 4 to 6, autumn 7 | The campaign starts in spring, as the window shows; section 15.1's table is taken as proposed (MB2, MB3) |
+| R6 | "The travel tier Lost is removed" (CHG-1) | The built table has no Lost tier: Swift, Smooth, Hard going, Turned back, Turned back hurt, Ambushed, Disaster on the road | Nothing to do |
+| R7 | "The eight data roads are drawn onto it as ways" (ORD-1 M1) | All eight road ids in `data/roads/` are ways on the map already | A check keeps it so (MB8). Until M3 the road's record still gives its danger and tags |
+| R8 | The road's danger and tags from the cells crossed (CHG-2) | `Roads.for_quest` reads the road's record | At M3, with navigation on, `Roads.for_quest` builds the road from the trip (section 8.6) |
+| R9 | "Close enough to find the site" (ARR-2; open question 1) | Nothing | Two cells, as proposed (MB30) |
+| R10 | A member hurt adds doubt (DBT-2) | Navigation runs before the layers (CHG-4), so nobody is hurt yet | Members who set out hurt count; hurts on the way do not, in version 1 (MB28) |
+| R11 | "Finds something else" at the wrong place (ARR-3) | Nothing is on the true map but plot causes until M8 | A wrong place finds nothing until M8 seeds the map (MB32) |
+
+## 5. Files
+
+- **M1 new:** `sim/region.gd` (`Region`), `sim/routes.gd` (`Routes`), `tests/test_region.gd`, `tests/test_routes.gd`, `tests/fixtures/region/*.json` (small maps for the tests).
+- **M1 changed:** `sim/quest.gd` (`region_place`; distance from the map; checks), `sim/calendar.gd` (seasons), `sim/plot_content.gd` (`region_map` through `Region`), `sim/plot_desk.gd`, `sim/causes.gd`, `sim/recon.gd` (a slip's or a request's distance from the map), `sim/game_data.gd` (`Region.validate`), `data/quests/*.json` (each placed), `data/tuning.json` and `tests/fixtures/tuning_brief.json` (`region`), `tools/golden.gd`, the golden masters, `tests/modules.json`, the README, `docs/content/quest.md`, `docs/content/region-map.md`.
+- **M2:** `sim/routes.gd` (party costs, the clerk's plan, the party's own route), `sim/route_plans.gd` (`RoutePlans`: plans on the desk, the argument, the draw), `ui/map/map_view.gd` (`MapView`, the paper map drawn, shared with M4), `ui/desk/dispatch_form.gd`, `sim/party.gd`, `tests/test_route_plans.gd`.
+- **M3:** `sim/navigation.gd` (`Navigation`), `sim/roads.gd` (`from_trip`), `sim/resolver.gd`, `sim/layer_fit.gd`, `sim/journeys.gd`, `sim/search.gd`, `data/reports/debrief_layers.json`, `tests/test_navigation.gd`.
+- **M4:** `sim/map_notes.gd` (`MapNotes`: the survey filled in, pencil lines, the clerk's notes), `ui/map/*`, `ui/views/desk_view.gd` (the map on the wall), `tests/test_map_notes.gd`.
+
+## 6. M1: the true map
+
+### 6.1 The region (MB1)
+
+`Region.map(path := "res://data/region/map.json") -> Region` reads the file once and keeps it. Its cells are kept in packed arrays, indexed `y * size + x`:
+
+- `terrain(cell)`: `plains`, `farmland`, `forest`, `deep_forest`, `hills`, `mountains`, `marsh`, `river`, `lake` or `ruins` (the file's `terrain_keys`).
+- `survey(cell)`: `charted`, `sketchy` or `blank`, as the old survey has it on day one (MAP-6).
+- `area(cell)`: the area's index, or -1. Each area: `{"id", "name", "kind", "danger", "survey"}`. Its `notes` are not kept.
+- `way(cell)`: the quickest way kind through the cell (`road`, then `path`, then `trail`), or `""`; `ways_at(cell)`: the ids of every way through it. Each way: `{"id", "name", "kind", "cells"}`. Its `about` is not kept.
+- `crossing(cell)`: `bridge`, `ford` or `""`.
+- `places`: id to `{"name", "kind", "x", "y", "survey", "area"}`; `places_at(cell)`. Their `notes` and `tags` are not kept.
+- `guild`: the guild's cell.
+
+Writers' notes are dropped as the file is read, so no view can reach them (the scramble test). `PlotContent.region_map()` and `region_places()` keep their shapes and read through `Region`.
+
+### 6.2 What a cell costs to cross (MB2)
+
+A step into a cell takes its crossing days: the cell's terrain cost, or its way's cost when it holds a way, whichever is lower (REG-4), times the season's factor (6.3), times `cell_days` (0.25, from the map), times 1.414 for a diagonal step. Tuning, in multiples of a cell of open ground:
+
+| `region.terrain_days` | | `region.way_days` | |
+| --- | --- | --- | --- |
+| plains, farmland | 1 | road | 0.8 |
+| forest, hills | 1.5 | path | 0.9 |
+| ruins | 1.25 | trail | 1 |
+| deep forest, marsh | 2 | | |
+| mountains | 2.5 | | |
+| river | 3 (wading, away from a crossing) | | |
+| lake | 0: cannot be crossed | | |
+
+A bridge or a ford is a river cell on a way, so it costs the way's cost. A route may always end on its destination, whatever the cell (the drowned chapel sits in the lake: a party goes to the shore above it). On open ground a day is four cells (DAY-1); on a road, five.
+
+### 6.3 Seasons (MB3)
+
+`Calendar.season_on(day)`: months 1 to 3 of the campaign are spring, 4 to 6 summer, 7 to 9 autumn, 10 to 12 winter, and round again; the same rule the window in the clerk's room already shows. The campaign is seven months, so it runs from spring into autumn, and winter's rules are there for a longer one.
+
+Each season's entry in `region.seasons` holds `days` (factors on crossing time), `follow` (points on the follow chance, M3), `danger` (ranks added) and `closed` (place kinds whose cells cannot be crossed). A key in `days`, `follow` and `danger` is a terrain, a way kind or a crossing kind; a cell takes every factor that names its terrain, its way kind or its crossing. Section 15.1's table, as proposed:
+
+| Season | `days` | `follow` | `danger` | `closed` |
+| --- | --- | --- | --- | --- |
+| spring | ford 2, marsh 1.25 | marsh −5 | river +1, ford +1 | |
+| summer | | | | |
+| autumn | marsh 1.25 | forest −5, deep forest −5 | | |
+| winter | hills 1.25, mountains 1.5, plains 1.1, forest 1.1, road 1.1 | every terrain but river and lake −10; ways 0 | hills +1, mountains +1, deep forest +1 | pass |
+
+The slip and the clerk's map never show a season's effect (REG-7). A trip is worked out with the season of each day it crosses (SEA-2) from M3; until then a quest's distance is reckoned in summer, the baseline (MB6).
+
+### 6.4 Danger (MB7)
+
+A cell's danger is its area's rank, or F outside any area, plus the season's steps, held at S. M3 adds what raises a road (`RoadNotes.raise`, world effects) to the cells of the way it names, and M8 adds the causes around a cell (REG-5).
+
+### 6.5 Places for quests (MB4, MB5)
+
+A quest file names `region_place` (a place on the map) or, for a job in town, its town `place` (`data/places/`). The places, from the writers' notes on the map and the clients' homes:
+
+| Quest | Placed at | Quest | Placed at |
+| --- | --- | --- | --- |
+| q001 goats on the chapel roof | upper_hennet (Hob's goats) | q025 | smugglers_cove |
+| q002 | hennet_bridge | q026 | fallow_ford |
+| q003 foxes in the hen house | brindle (Ada Wick, on the Brindle road) | q027 | st_aldos |
+| q004 the lockbox | town: homes | q028 | glass_monastery |
+| q005 | mossback_hollow | q029 | high_pasture |
+| q006 rats in the brewery | town: barley_mow | q030 | sallow (Sela Brann's alehouse) |
+| q007 the ghost in the privy | town: homes (Mill Lane) | q031 | highmoor |
+| q008 the cheese cart | brindle (the fair) | q032 the sealed library | town: reading_room |
+| q009 wasps in the bell tower | town: temple | q033 | barrow_on_gallows_hill |
+| q010 | westcombe | q034 | black_bridge |
+| q011 beavers at the mill weir | town: tallow_mill | q035 the orchard | town: country_round (the Pike orchard) |
+| q012 the cooper | town: lower_quay | q036 | drowned_chapel |
+| q013 | lady_ambrys_house | q037 the basilisk trail | cairn_on_the_old_salt_road |
+| q014 the mill cellar | town: tallow_mill | q038 | lord_ashcombes_house |
+| q015 spiders in the weaving shed | town: tanners_row | q039 the hill giant's toll | kell (the mayor of Kell) |
+| q016 | wardens_cairn | q040 | old_signal_tower |
+| q017 | hill_shrine | q041 | high_pass |
+| q018 the boar of Ashen Wood | mossback_hollow (in Ashen Wood) | q042 the vault | town: market_square |
+| q019 | abbey_at_corrow | q043 | holloway_house |
+| q020 | marsh_end | q044 | kestrel_mine |
+| q021 the peddler's mule | forgotten_rook (the wood south of town) | q045 | border_office |
+| q022 | pellow | q046 the siege golem | south_watch (the old works on the town's south side) |
+| q023 | lord_fennicks_tomb | q047 | coldwater |
+| q024 | calder_crag | q048 | ruined_abbey |
+
+Eleven town jobs lose their road: with the map on they are worked in town, as plot jobs in town are (REG-8). q046's castle yard is not on the map; the nearest works of the kind are South Watch, which David may move.
+
+### 6.6 Distance from the map (MB6)
+
+`Routes.distance_days(data, region_place, place, written)`: with `region.enabled`, a region place's distance is the shortest way from the guild in summer with no party's skills, rounded half up, at least 1; a town place's is 0; a quest with neither keeps `written`. Ordinary quests (`Quest.from_def`), plot slips (`PlotDesk`), requests of the guild's own (`Causes`) and recon (`Recon`) all go through it, so the slip, the interview, the expected return, the fit's road terms and the fee all read the map. The distances are worked out once per map from the guild (one search over the whole grid) and kept.
+
+The map makes trips longer (RGN-6): with this brief's costs, the 36 country quests come to 1 to 10 days out, where their files say 1 to 3. No deadline falls short of its trip and its work at the map's distances; a check keeps it so.
+
+### 6.7 Checks (MB8)
+
+`Region.validate()`, from `GameData.validate()`, as `docs/content/region-map.md` asks: each row is `size` long and uses known letters; every place and way cell is on the grid; every key in `area_rows` belongs to an area; ids are unique; place kinds, way kinds, crossing kinds and danger ranks are known; each way's cells run step by step with no gaps; every crossing is a river cell on the ways it names; every `exit` is on the edge; the guild's cell is on the grid and not water. Then: every road in `data/roads/` is a way on the map; every quest's `region_place` is a place on the map; with the map on, a quest's deadline is no shorter than its trip there and its work.
+
+### 6.8 Tests
+
+`tests/test_region.gd`: the real map loads with the guild at 32, 32, its counts (92 places, 31 ways, 21 areas, 5 crossings), terrain, survey, areas, ways and crossings at known cells, no writers' notes kept, and no problems; a small fixture map with each problem the checks name. `tests/test_routes.gd`: on a fixture, roads are quicker than open ground, a lake is never crossed, a river is crossed at a bridge rather than waded, diagonals cost more, the destination is always reached; spring doubles a ford, winter closes a pass; the season of each day; quest distances from the real map with the switch on and the file's with it off; a town job at 0; slips, requests and recon from the map.
+
+## 7. M2: routes and dispatch
+
+### 7.1 What a party pays off the ways (MB10)
+
+Off the ways, a cell's terrain cost is multiplied by `1 − route.per_survival × pooled Survival − route.per_wilderness × Wilderness strength`, held between `route.cross_least` (0.6) and `route.cross_most` (1.3) (RTE-4). Wilderness strength is the party's members' ratings in the `wilderness` tag (`Fit.skill_of`) pooled the way field skills are (best plus half the rest, held at ±3). Ways cost every party the same.
+
+### 7.2 The clerk's plan (MB11)
+
+At dispatch the desk plans the route there and the route home on what the clerk's map shows: the survey's terrain and ways on charted and sketchy cells, and `route.blank_days` (1.5) for a blank cell, with no ways on it; no season and no party. The first plan is the shortest (RTE-2); home is the shortest way back. The clerk can lay either through waypoints (RTE-3): each leg is the shortest between its points. The form shows each route's days and the desk's guess at its danger, in words (MB12), from the terrain the survey shows (`route.estimate_by_terrain`) and the road notes and markers the desk has (MAP-8), never the true danger.
+
+### 7.3 The party's own route and the argument (MB13)
+
+A party plans on the same survey with its own costs (7.1). A cautious party (mean Courage below `temperament.low`) pays `route.cautious_off_way` (1.25) more off the ways and on blank cells. When its route out is shorter than the clerk's by `route.argue_days` (half a day) or more, or the party is cautious and its route leaves the ways for fewer cells, its most skilled member in Survival argues for it at the counter when the job is offered (RTE-5). The clerk can take their route, keep their own, or change the party.
+
+### 7.4 Which route they take (MB14)
+
+One draw on the party's own generator (`"route"`) at dispatch, when the two routes differ: the party keeps to the clerk's route with `route.keep_base` (60) plus `route.keep_per_trust` for each point of mean trust in the clerk above 50, plus `route.keep_per_discipline` for Discipline, less `route.keep_per_ambition` for Ambition, less `route.keep_per_day_saved` for each day their own would save, held between 5 and 95 (RTE-6). A party whose route the clerk took takes it. The party stores the plan shown (`route_out`, `route_back`, the clerk's record) and the route taken (`taken_out`, `taken_back`, hidden), and whether they agreed to the clerk's (RTE-7).
+
+### 7.5 The map at dispatch
+
+`MapView` draws the clerk's map on paper: blank cells bare, sketchy cells in faint wash, charted cells inked; terrain as hatching; ways as lines; places as small marks with their names; the quest's place ringed. On the dispatch form it shows the route there in ink and the route home dashed, with the days of each written beside them. Clicking a cell adds a waypoint to the route there (with Shift, the route home); clicking a waypoint again takes it out. No computer-interface elements (MAP-9).
+
+## 8. M3: navigation
+
+### 8.1 The walk (NAV-1 to NAV-4)
+
+`Navigation.walk(ctx) -> trip`, at dispatch, before the layers (CHG-4), on the party's generator `"nav"`. Out along the route taken: the Guide offers the next cell of the plan from the party's true position (when lost, the first step of the shortest way from where it really is to the site); the Walker takes it with the follow chance of NAV-3 (tuning `nav.*`), halved while lost; otherwise it drifts to a neighbour of where it really is, toward where it believes the site lies: the cell straight ahead or one to either side, the sides weighted more for a party with less Survival (`nav.drift_side_weight`), never back, never into a cell that cannot be crossed (MB20). A step takes the cell's crossing days in the season of that day, for this party (7.1), less `road.speed_per_athletics` per point of pooled Athletics (NAV-2, CHG-3).
+
+### 8.2 Lost, the day's end, doubt (NAV-5 to NAV-7, DAY-1 to DAY-5, DBT)
+
+The believed position moves along the plan; the true position moves where the party really steps. A way cell or a landmark (a place of kind landmark, crag, cairn, pass, bridge or ford, RGN-4) sets the believed position right at once (NAV-7). A day ends when the day's steps reach one day; a lost party then rolls to notice at its follow chance for the worst ground crossed that day, before halving; noticing costs `nav.bearings_days` and the Guide plans again from where it really is. Doubt adds up as DBT-2 has it (tuning `doubt.*`, MB27, MB28) and is weighed at each day's end against a limit raised by Courage, Ambition and Discipline (DBT-3); a heroic member on a job where lives hang ignores it. Past it, the party turns for home the next morning (DBT-4).
+
+### 8.3 Arriving (ARR-1 to ARR-3)
+
+When the believed position reaches the site, the party thinks it has arrived. Within `arrive.found_within_cells` (2) of the site, it finds it. Otherwise it realizes with `arrive.realize_base` plus points for pooled Perception, Survival and Lore, plus `arrive.per_note` for each thing the clerk learned of the place at the desk (MB31); realizing costs `nav.bearings_days` and the walk goes on. Not realizing, it finds nothing, comes home, and says so honestly: no lie marker (MB32).
+
+### 8.4 Home
+
+From the site, or from wherever it turned, the party walks home on the route home, or on the shortest way from where it is when it did not reach the site. Home is found when the true position reaches the guild. A walk that runs past `nav.most_days` turns, and one that cannot get home in `nav.most_days` more arrives anyway, so no trip runs forever (MB33).
+
+### 8.5 The trip
+
+`{"cells": [[x, y, day], ...], "out_days", "back_days", "reached": "site" | "wrong_place" | "turned_back", "wrong_cell", "lost_times", "noticed_times", "planned_out_days", "planned_back_days"}`, `day` the fraction of days from setting out. It is stored on the party, hidden (DAY-5).
+
+### 8.6 The road from the trip (CHG-2, CHG-3, CHG-4)
+
+With `nav.enabled`, `Roads.for_quest` builds the road from the trip: the danger out is the highest danger among the cells crossed on the way out, on the day each was crossed, and the same back; the tags are the terrain's (`region.terrain_tags`) where at least `region.tag_min_cells` off-way cells of it were crossed; the encounters come from the terrain crossed, weighted by cells (`region.terrain_encounters`); a road the campaign has raised raises the cells of its way. The travel layer's days are the days walked out, the road home's the days walked back, with the tiers' late days added; the fit's road terms count the days walked. A trip that turned back on doubt, or reached the wrong place, rolls the road out on the cells it crossed and never reaches the work; the main tier is "Turned back" or "Found nothing there", both counting as a retreat, with the debrief saying which.
+
+### 8.7 Where the desk thinks they are, and searches
+
+The tracking book shows where the party should be on the clerk's route that day, by the nearest place the survey names (FIX-3, ROD-4). The party keeps the true cell where its trip went worst (the most dangerous cell of the layer whose harm was worst). A search sent after it looks along the clerk's route; when that cell is more than `search.off_route_cells` (3) from the route, the search finds no trace (ROD-5, MB34).
+
+## 9. M4: the clerk's map
+
+- **Survey filled in (MAP-6).** `MapNotes` keeps the survey state of every cell, starting from the file's. After a debrief, each cell the party crossed becomes charted and each cell beside it at least sketchy (MB40). A place becomes known when its cell is charted or sketchy, or when the clerk learns of it.
+- **Pencil lines (MAP-7).** After a debrief the party's trip is drawn in pencil, kept by party id, with the planned route faint beside it.
+- **The lie of the land (MAP-5).** A layer shading each cell by crossing days on the survey, with rivers, fords, bridges and passes marked.
+- **The clerk's notes (MAP-3).** A note at a cell: a line in the clerk's hand, with its day.
+- **Layers (MAP-4).** Terrain, ways, the lie of the land, the danger guess, plot markers (from `ClerkMap`), open quests' places, parties away at where they should be, pencil lines, the clerk's notes.
+- **Where it is (MAP-9).** The map hangs on the wall behind the desk in the hall view; clicking it rolls it out on the desk, opened the way the files are. The dispatch form's map is the same drawing.
+
+## 10. M5 to M9, in outline
+
+- **M5 Markers from debriefs and reports.** `ClerkMap`'s markers widen from plot facts to sightings and road notes: each marker `{"x", "y", "text", "confidence", "origins", "first_day", "heard_day", "seen_day", "struck", "raised_by_hand", "heading"}`, kept by `MapNotes`. A debrief's road note becomes a Reported marker on the stretch it names; two independent reports confirm (MRK-1, SRC-1). The clerk can raise a level by hand, drawn in the clerk's own ink (MRK-4, MB50), and strike a marker (MRK-5). Markers fade with age (MRK-6), and the tracking book's Roads page goes (CHG-5).
+- **M6 Markers from conversation.** Every sighting carries an origin id, copied when it passes in gossip (SRC-2). Map facts become conversation topics ("Anything on the north road?"), giving Hearsay and, from two origins, Likely.
+- **M7 On the road.** Whatever the true map holds near the trip on the day it is passed can be noticed (ROD-1, ROD-2, FIX-2), from closeness, size and the party's Survival, Perception, Wilderness and Stealth. The debrief hints ("we saw something on the way home") and asking gives the detail and the marker (ROD-3).
+- **M8 Seeding the world.** Causes sit on the true map with a reporting mode, stages, a size and a path; unnoticed causes grow (SEE-6) or end (SEE-7); a pacing rule keeps more work than the quota needs (SEE-9). The plot runner places its beats on the map (SEE-8). The wrong place can then hold something else (ARR-3).
+- **M9 Custom missions.** Investigate and resolve, built on the request of the guild's own; then scout, patrol and escort (CUS-1 to CUS-8).
+
+## 11. Tuning
+
+`region.enabled` (M1), `route.enabled` (M2), `nav.enabled` (M3), `map.enabled` (M4), each off in the tests' fixed tuning. The rest as sections 6 to 9 give them. `region.*`: `terrain_days`, `way_days`, `seasons`, `terrain_tags`, `terrain_encounters`, `tag_min_cells`. `route.*`: `per_survival` 0.05, `per_wilderness` 0.03, `cross_least` 0.6, `cross_most` 1.3, `blank_days` 1.5, `cautious_off_way` 1.25, `argue_days` 0.5, `keep_base` 60, `keep_per_trust` 0.5, `keep_per_discipline` 0.4, `keep_per_ambition` 0.4, `keep_per_day_saved` 10, `estimate_by_terrain`. `nav.*`, `arrive.*` and `doubt.*` as the requirements' section 15, with doubt set against the balance tool.
+
+## 12. Stand-ins
+
+- **Until M3**, a trip's danger and tags come from the quest's road record, and its days from the slip's distance.
+- **Until M4**, the map is drawn only at dispatch; the tracking book writes plot markers out as P11 left it.
+- **Until M8**, nothing but plot causes is on the true map: a wrong place finds nothing, and the road holds no surprises beyond its danger.
+- **Waypoints are clicked**, not dragged (RTE-3's proposal), until play shows dragging is needed.
+
+## 13. Decisions this brief takes
+
+- **MB1.** `Region` reads the whole map once and drops writers' notes as it reads. `PlotContent.region_map()` reads through it.
+- **MB2.** Crossing costs as section 6.2: terrain in multiples of open ground, ways quicker (road 0.8), a river waded at 3 away from a crossing, a lake never crossed, diagonals 1.414; the destination always reachable.
+- **MB3.** The campaign starts in spring (months 1 to 3), as the clerk's window already shows; section 15.1's seasons are taken as proposed.
+- **MB4.** Quests name `region_place`, or a town `place` for a job in town, placed as section 6.5's table.
+- **MB5.** With the map on, a job at a town place has no travel (REG-8).
+- **MB6.** A placed quest's distance is the shortest way from the guild in summer for no party in particular, rounded half up, at least 1; the file's number stays as the distance with the map off. Plot slips, requests and recon take theirs from their region place the same way; one with no region place keeps the distance written, even at a town place.
+- **MB7.** A cell's danger is its area's rank (F outside any area) plus the season's steps.
+- **MB8.** The map is checked as `region-map.md` asks, and every data road is a way on it.
+- **MB10 to MB14.** Routes as section 7.
+- **MB20, MB27, MB28, MB30 to MB34.** Navigation as section 8: drift ahead or aside, never back; doubt's points as DBT-2 with numbers set against the balance tool; hurts on the way do not add doubt in version 1; near is two cells; the clerk's notes on the place help a party know it; a wrong place finds nothing until M8; no walk runs forever; a search looks along the clerk's route.
+- **MB40.** A debriefed trip charts the cells crossed and sketches those beside them.
+- **MB50.** Hand-raised levels in the clerk's own ink.
+
+## 14. Done when
+
+Each stage: its tests and the tests it touches pass, its switch is on in `data/tuning.json` and in `Golden.SETTINGS` with the golden masters recorded again, the balance tool's report is run at M1 and M3 (ORD-2), and the README and content pages say what it built.

@@ -155,6 +155,12 @@
         "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
     },
+    "region": {
+      "about": "The true map (regional map M1): the region read and checked, crossing costs, seasons, routes, and quest distances from the map",
+      "sources": ["sim/region.gd", "sim/routes.gd", "data/region/map.json", "tests/fixtures/region/*"],
+      "tuning": ["region", "calendar"],
+      "tests": ["test_region.gd", "test_routes.gd"]
+    },
     "plots": {
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",
       "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "sim/plot_lines.gd", "sim/plot_world.gd", "sim/plots.gd", "sim/plot_desk.gd", "sim/plot_results.gd", "sim/case_notes.gd", "sim/plot_interview.gd", "sim/ripples.gd", "sim/plot_visits.gd", "sim/visit_talk.gd", "sim/plot_finale.gd", "sim/finale_talk.gd", "sim/villain_arc.gd", "sim/recon.gd", "sim/world_effects.gd", "sim/clerk_map.gd", "sim/causes.gd",

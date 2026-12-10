@@ -18,6 +18,7 @@
   "deadline_days": 6,
   "rumours": {"arcane": "My master's mirror cracked the night the first letter came. Nobody touched it."},
   "place": "",
+  "region_place": "lord_ashcombes_house",
   "cause": "",
   "season": ""
 }

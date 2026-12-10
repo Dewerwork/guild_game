@@ -18,6 +18,7 @@
   "deadline_days": null,
   "rumours": {"undead": "That's old Mossop's coat on the scarecrow. I could have sworn he was buried in it."},
   "place": "",
+  "region_place": "westcombe",
   "cause": "",
   "season": ""
 }

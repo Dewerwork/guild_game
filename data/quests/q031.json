@@ -18,6 +18,7 @@
   "deadline_days": 10,
   "rumours": {"beasts": "Some say the raiders keep wolves. Others say the wolves keep them."},
   "place": "",
+  "region_place": "highmoor",
   "cause": "",
   "season": ""
 }

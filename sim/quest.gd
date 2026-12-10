@@ -12,8 +12,11 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## The other fields a quest file may have: its client (the id of a
 ## townsperson who is a client, or for a client passing through, the block
 ## {"name", "about"}), the client's rumours (tag -> line), and the place it is set, the cause
-## behind it and the season it comes in, each "" for none. Nothing reads the
-## last three yet. (The old "threat" is retired: quests made from plots are
+## behind it and the season it comes in, each "" for none. The place is a
+## town place, for a job in town; a job outside the walls names its
+## region_place instead, a place on the region map (regional map M1, MB4),
+## and with the map on its distance comes from the map (Routes.distance_days).
+## Nothing reads the cause or the season yet. (The old "threat" is retired: quests made from plots are
 ## given their plot, beat and slip by the game, never in a file; see RETIRED.) Then the road (quest resolution
 ## 5.3): the road taken there and back (a road id, which a quest with a
 ## distance may leave out for the default), road_tags and return_tags (to
@@ -23,7 +26,7 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## Then at_risk: true when someone's life hangs on the job (TMP-4). Last,
 ## patience: how badly the client needs the help, one of the words in
 ## interview.patience_words, "ordinary" when left out (INT-8; PB83).
-const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "road", "road_tags",
+const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "region_place", "cause", "season", "road", "road_tags",
 	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience"]
 ## The words a client names their patience by (INT-8), as plot slips do;
 ## interview.patience_words gives each its number.
@@ -49,7 +52,11 @@ var visible_tags: Array[String] = []
 var hidden_hazards: Array[String] = []
 ## The party the job really needs. Hidden until a debrief; the client only hints.
 var party_size: int = 0
+## Days out to the work: the file's, or with the map on, the map's (M1).
 var distance_days: int = 0
+## The place on the region map the job is at, or "" for a job in town or one
+## not placed (regional map M1).
+var region_place: String = ""
 var work_days: int = 0
 ## The road there and back, a road id, or "" for the default by distance (Roads).
 var road: String = ""
@@ -145,7 +152,8 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	quest.visible_tags.assign(def["visible_tags"])
 	quest.hidden_hazards.assign(def["hidden_hazards"])
 	quest.party_size = int(def["party_size"])
-	quest.distance_days = int(def["distance_days"])
+	quest.region_place = str(def.get("region_place", ""))
+	quest.distance_days = Routes.distance_days(data, quest.region_place, str(def.get("place", "")), int(def["distance_days"]))
 	quest.work_days = int(def["work_days"])
 	quest.road = str(def.get("road", ""))
 	for key: String in ["road_tags", "return_tags"]:
@@ -216,7 +224,9 @@ static func from_slip(plot_id: String, beat_id: String, slip: Dictionary, data: 
 			if not hazard_tags.has(str(tag)):
 				quest.visible_tags.append(str(tag))
 	quest.party_size = int(slip["party_asked"])
-	quest.distance_days = int(slip["distance_days"])
+	quest.region_place = str(slip.get("region_place", ""))
+	# A slip in town keeps the distance its writer gave (MB6).
+	quest.distance_days = Routes.distance_days(data, quest.region_place, "", int(slip["distance_days"]))
 	quest.work_days = int(truth["work_days"])
 	quest.road = str(truth["road"])
 	if not (truth["return_tags"] as Array).is_empty():
@@ -315,8 +325,8 @@ func status_name() -> String:
 const FIELD_KINDS := {
 	"id": "meta", "def_id": "meta", "title": "content", "client_text": "content", "claimed_rank": "content",
 	"true_rank": "content", "visible_tags": "content", "hidden_hazards": "content", "party_size": "content",
-	"distance_days": "content", "work_days": "content", "reward": "content", "deadline_days": "content",
-	"road": "content", "road_tag_overrides": "content", "road_hazards": "content", "retrieve": "content",
+	"distance_days": "content", "region_place": "content", "work_days": "content", "reward": "content",
+	"deadline_days": "content", "road": "content", "road_tag_overrides": "content", "road_hazards": "content", "retrieve": "content",
 	"at_risk": "content",
 	"arrived_day": "then", "status": "now", "player_rating": "clerk", "debriefed": "clerk", "debriefed_day": "then",
 	"hazards_reported": "clerk", "told": "clerk", "attempts": "derived", "client_name": "content",
@@ -342,6 +352,7 @@ const SAVE_SKIP := {
 	"hidden_hazards": SaveState.FROM_DATA,
 	"party_size": SaveState.FROM_DATA,
 	"distance_days": SaveState.FROM_DATA,
+	"region_place": SaveState.FROM_DATA,
 	"work_days": SaveState.FROM_DATA,
 	"reward": SaveState.FROM_DATA,
 	"deadline_days": SaveState.FROM_DATA,
@@ -384,6 +395,10 @@ static func validate(data: GameData) -> Array[String]:
 		var place := str(quest.get("place", ""))
 		if not place.is_empty() and data.place_def(place).is_empty():
 			problems.append("Quest %s is set at %s, which is not a place." % [label, place])
+		var region_place := str(quest.get("region_place", ""))
+		if not place.is_empty() and not region_place.is_empty():
+			problems.append("Quest %s names both a town place and a region place; a job is in town or outside it, not both." % label)
+		problems.append_array(_validate_trip(quest, label, data))
 		var season := str(quest.get("season", ""))
 		if not season.is_empty() and not Calendar.SEASONS.has(season):
 			problems.append("Quest %s has season %s; a season is one of %s, or \"\" for any." % [label, season,
@@ -426,6 +441,20 @@ static func validate(data: GameData) -> Array[String]:
 
 ## The road fields: a road that exists, known tags, and road hazards on the
 ## way out or the way home.
+## With the map on, a deadline must leave time for the trip there, at the
+## map's distance, and the work (regional map MB8).
+static func _validate_trip(quest: Dictionary, label: String, data: GameData) -> Array[String]:
+	var deadline: Variant = quest.get("deadline_days")
+	if not Routes.on(data.tuning) or deadline == null or int(deadline) <= 0:
+		return []
+	var distance := Routes.distance_days(data, str(quest.get("region_place", "")), str(quest.get("place", "")),
+		int(quest.get("distance_days", 0)))
+	if int(deadline) < distance + int(quest.get("work_days", 0)):
+		return ["Quest %s's deadline of %d days is shorter than the trip there on the region map (%d days) and the work (%d)." % [
+			label, int(deadline), distance, int(quest.get("work_days", 0))]]
+	return []
+
+
 static func _validate_road(quest: Dictionary, label: String, data: GameData) -> Array[String]:
 	var problems: Array[String] = []
 	var road_id := str(quest.get("road", ""))

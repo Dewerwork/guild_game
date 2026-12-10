@@ -218,7 +218,8 @@ static func is_request(def_id: String) -> bool:
 ## A request as a quest (10.2): with an open cause at its place when it was
 ## written, the cause's rank, tags (hidden, as the clerk cannot know them),
 ## distance and road; without one, an F-rank job at the distance of a slip
-## set there. One day's work. Nobody pays.
+## set there. With the map on, the distance is the map's to a place on it
+## (regional map MB6). One day's work. Nobody pays.
 static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Quest:
 	if Recon.is_recon(entry):
 		return Recon.quest_for(data, quest_id, entry)
@@ -235,7 +236,10 @@ static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Qu
 	quest.true_rank = data.rank_value(str(written.get("rank", PLAIN_RANK)))
 	for tag: Variant in written.get("tags", []):
 		quest.hidden_hazards.append(str(tag))
-	quest.distance_days = int(written["distance_days"]) if not written.is_empty() else distance_to(data, place)
+	var region_place := place if Region.map().has_place(place) else str(written.get("region_place", ""))
+	quest.region_place = region_place
+	quest.distance_days = Routes.distance_days(data, region_place, "",
+		int(written["distance_days"]) if not written.is_empty() else distance_to(data, place))
 	quest.road = str(written.get("road", ""))
 	quest.work_days = 1
 	quest.party_size = 1

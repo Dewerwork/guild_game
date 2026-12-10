@@ -1042,5 +1042,16 @@
   },
   "custom": {
     "fee_per_day": 20
+  },
+  "region": {
+    "enabled": true,
+    "terrain_days": {"plains": 1.0, "farmland": 1.0, "forest": 1.5, "deep_forest": 2.0, "hills": 1.5, "mountains": 2.5, "marsh": 2.0, "river": 3.0, "lake": 0, "ruins": 1.25},
+    "way_days": {"road": 0.8, "path": 0.9, "trail": 1.0},
+    "seasons": {
+      "spring": {"days": {"ford": 2.0, "marsh": 1.25}, "follow": {"marsh": -5}, "danger": {"river": 1, "ford": 1}, "closed": []},
+      "summer": {"days": {}, "follow": {}, "danger": {}, "closed": []},
+      "autumn": {"days": {"marsh": 1.25}, "follow": {"forest": -5, "deep_forest": -5}, "danger": {}, "closed": []},
+      "winter": {"days": {"hills": 1.25, "mountains": 1.5, "plains": 1.1, "forest": 1.1, "road": 1.1}, "follow": {"plains": -10, "farmland": -10, "forest": -10, "deep_forest": -10, "hills": -10, "mountains": -10, "marsh": -10, "ruins": -10}, "danger": {"hills": 1, "mountains": 1, "deep_forest": 1}, "closed": ["pass"]}
+    }
   }
 }

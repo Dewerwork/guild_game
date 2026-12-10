@@ -17,7 +17,7 @@
   "reward": 200,
   "deadline_days": 10,
   "rumours": {"undead": "The miller's first wife drowned in the millrace. My mother says she hears her in the cellar."},
-  "place": "",
+  "place": "tallow_mill",
   "cause": "",
   "season": ""
 }

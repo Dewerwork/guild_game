@@ -17,6 +17,7 @@
   "reward": 200,
   "deadline_days": null,
   "place": "",
+  "region_place": "marsh_end",
   "cause": "",
   "season": ""
 }
