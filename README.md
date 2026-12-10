@@ -85,6 +85,7 @@ paperwork on the desk below.
 | 66. The Drive: answers only one result can give | **Done, in draft.** An observation may name the bands it waits for (`bands`, `[]` for any party that reached the job): only a party whose trip settled one of them has it to tell, and the checks name a band the slip doesn't have. The salt road job's three answers about what Sloe said, which only a party that took him can give, are in the game now (`observation_bands` in the sidecar, with a band or a group such as `took_him`; it replaces `skip_observations`). With them the order of the night has its second way and is a key fact; Sloe's gate drawings and the five survey crosses still have one way each and stay supporting. The files gain the field, so the workbench's export needs it too. |
 | 67. Plot stage P4, part 1: patience by need (`docs/design/plot-p4-build-brief.md`) | **Done**, with the words approved by David. Every ordinary quest names how badly its client needs the help (`patience`: desperate, urgent, ordinary or brisk; INT-8), as plot slips have since P3, and with `interview.named_patience` (on) the client's patience is that word's number from `interview.patience_words` in place of the draw from 5 to 8. A quest with no word is ordinary. The draw is still made, so everything drawn after it is as before; the client's view of the guild still moves it, and a night's wait still takes one. The onboarding week keeps its curated patience. The golden masters did not move: the tests' own tuning leaves the switch off. |
 | 68. Plot stage P4, part 2: the client's questions at the desk (`docs/design/plot-p4-build-brief.md`) | **Done.** With a plot, a plot client's own questions are on the question sheet at the intake, under "About the job", with the tone dial in its head (`PlotInterview`); an ordinary client's sheet, view and talk are as before (the intake's hub offers topics only while a client has some). The sheet prints a question's prompt; asked, it is narrated as "You ask what he saw.", worded by the dial, and the client answers with the line written for the mood, or the plain answer. A question is asked once, and opens once the questions or facts it waits on are asked or known, a fact counting however the clerk learned it. It costs its patience, one more pressed and one less asked plainly of a disciplined client, and one costing 2 or more says "(long)"; a client whose patience runs out on a question walks out after answering it. Being pressed moves only patience. An answer that reveals a fact writes it in the case notes as heard from the client at the desk ("Osric Pye, at the desk"), at the question's confidence, and it counts at dispatch like any fact. The random player asks up to three of a plot client's questions in a random tone. Checks S33 to S35, and the waiting warning no longer counts interview questions. Lies are said as any answer until part 3. The golden masters did not move. |
+| 69. Plot stage P4, part 3: lies and the truth (`docs/design/plot-p4-build-brief.md`) | **Done, and with it stage P4.** With a plot, a question its writer marked as a lie is answered with the lie, which teaches nothing. The client gives the truth instead when asked pressingly a question that `gives_pressing`, or in any tone once the clerk knows the fact it `gives_fact`, and the truth writes its `truth_fact` in the case notes as heard. Pressing is the dial alone: a question is asked once, so a lie heard warmly or plainly stands. A client's lie shows as a chat's does, read against `interview.liar_charisma` (12): nothing before the clerk's first promotion, the shifty aside ("(Jory Brask answers a little too quickly.)") from rank 1, italics from rank 4. It is not kept in the client's memory or put to them later. A `truth` is a line. Checks S36 and S37, and a warning for a pressing line that a lie which gives way pressed would never say. The Drive is converted again: its four lies give the truth pressed, and no longer copy it into their pressing line. The golden masters did not move. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1477,7 +1478,7 @@ script again. No code needs changing.
 | `clerk` | The clerk's rank at the start (`start_rank`), and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, or the days her visits end (`visit_end_days`, which wins when not empty), how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
-| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
+| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, how often a client knows the truth, and the charisma a plot client's lie is read against (`liar_charisma`) |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `leave` | The liking at which someone follows a partner or kin who has left the guild |
@@ -6115,6 +6116,35 @@ Rules the brief left open, in its second part:
   questions in a loop, not those that wait on one.
 - A client walking out on a question is settled as on any other: the
   intake's own `walk_out` lines, and the quest marked walked out.
+
+Those of its third part, lies and the truth:
+
+- **PB76.** A client's lie is written, not weighed: `honesty.enabled`
+  doesn't change it.
+- **PB77.** The truth comes to pressing when `gives_pressing` is set, and in
+  any tone once the clerk knows `gives_fact`; `truth_fact` is what the
+  truth teaches.
+- **PB78.** Pressing is the dial alone (David, 10 December). There is no
+  follow-up after an answer: a question is asked once, in the tone the dial
+  is set to.
+- **PB79.** The clerk reads every client's lie against
+  `interview.liar_charisma` (12), so from the first promotion (David, 10
+  December: for now).
+- **PB80.** A client's lie is marked as a chat's, with the shared shifty
+  aside, and is not kept as a belief or put to them later.
+- **PB81.** `truth` is a line, as every answer is.
+- **PB82.** A lie that gives way when pressed never says its `pressing`
+  line; the checks warn of one, and the converter writes it empty.
+
+Rules the brief left open, in its third part:
+
+- S36 also refuses a lie with no `truth`, in its own words: "the client
+  lies, but has no truth to give".
+- S37 names the fields a question that isn't a lie sets (`truth_fact`,
+  `gives_pressing`, `gives_fact`), and asks for the truth by name when it is
+  the `truth`.
+- The shifty aside is drawn with the conversation's own random numbers, so
+  a replay draws the same.
 
 ## Writing conversations
 

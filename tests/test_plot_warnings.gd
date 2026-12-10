@@ -58,6 +58,15 @@ func test_a_slip_with_nothing_asked_of_it() -> void:
 		"Plot barrow_rising, beat hollin_graves, slip graves: the party has nothing to answer when asked.")
 
 
+func test_a_lie_that_gives_way_pressed_with_a_pressing_line() -> void:
+	# Plot P4 brief, 8.1 (PB82): pressed, the client gives the truth.
+	assert_false(_warnings(func(_content: Dictionary) -> void: pass).any(func(warning: String) -> bool:
+		return warning.contains("never said")), "not without one")
+	var warnings := _warnings(func(content: Dictionary) -> void:
+		P.slip_in(content, "barrow_rising", "hollin_graves", "bells")["interview"]["questions"][0]["pressing"] = "I said no one.")
+	assert_has(warnings, "Plot barrow_rising, beat hollin_graves, slip bells, question who_rings: the pressing line is never said; pressed, the client gives the truth.")
+
+
 func test_a_clock_track_that_something_changes() -> void:
 	var clock := "Plot barrow_rising, track risen_dead is a clock (its only route is its fallback), and %s changes it; a clock fills on the plot's night whatever is done."
 	var warnings := _warnings(func(content: Dictionary) -> void:

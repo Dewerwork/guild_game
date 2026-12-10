@@ -735,7 +735,7 @@ Nothing here gets a field in this work. Each is listed with the stage it waits f
 | A **rank shift on a flag** (Sloe's field book) | finale | P7; stand-in P-16 |
 | **Agent awareness reactions** as world effects with a hall line (Thrale's burning) | 9.6, VIL-6 | P10 (EFF) and VIL-6's structure; stand-in in the villain's reactions, inspector only |
 | A **dated world flag** (the old grounds emptied in week 18) | plan, 9.1 | No stage owns it; stand-in P-15 |
-| **Interview questions** played: gated, lies, pressing | all 87 | P4 (the data goes in now; `PlotChecks.WAITS` warns) |
+| **Interview questions** played: gated, lies, pressing | all 87 | P4, built: played at the desk, and each of the four lies gives the truth when pressed |
 | **Work in place of a job a result removes** | month 6 notes | New writing, then nothing new in the template: a variant beat with `requires` |
 | **Second wordings for a cleared side** (w50 to w55, finale reports: the flour, the rolls, Sloe in the cells) | waves fix 3, finale | Writing only; variants hold them (P3). The finale's are in the draft; the waves' second wordings aren't written |
 | **An adventurer asking for a slip** (Dunmore and Wendle) and his own line in the party | month 6, 5 | Requests for work (built) reading a plot beat: a later plot stage, not named in the requirements |

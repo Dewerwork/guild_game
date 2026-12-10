@@ -219,7 +219,15 @@ static func read_score(sim: Simulation) -> int:
 ## or "" when the clerk cannot read them (a read score below their charisma).
 ## Charisma is hidden; this is the one place it shows, and only on a lie.
 static func mark_for(sim: Simulation, liar: Adventurer) -> String:
-	if liar == null or read_score(sim) < liar.attribute("charisma", sim.tuning):
+	if liar == null:
+		return ""
+	return mark_at(sim, liar.attribute("charisma", sim.tuning))
+
+
+## How a lie shows from a liar of this charisma (mark_for). A plot client's
+## lie is read against interview.liar_charisma (plot P4 brief, 8.3; PB79).
+static func mark_at(sim: Simulation, charisma: int) -> String:
+	if read_score(sim) < charisma:
 		return ""
 	if sim.clerk_rank >= sim.tuning.get_int("clerk.italics_from_rank"):
 		return "italics"

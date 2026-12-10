@@ -135,7 +135,7 @@ const SHAPES := {
 	"interview": {"patience": "enum:desperate|urgent|ordinary|brisk", "questions": "list:question"},
 	"question": {"id": "id", "topic": "text", "prompt": "name", "cost": "int0", "after_mode": "enum:any|all",
 		"after_nodes": "refs", "after_facts": "refs", "answer": "line", "warm": "line", "pressing": "line",
-		"reveals": "ref", "conf": "enum:hearsay|likely|reported|confirmed|", "lie": "bool", "truth": "text",
+		"reveals": "ref", "conf": "enum:hearsay|likely|reported|confirmed|", "lie": "bool", "truth": "line",
 		"truth_fact": "ref", "gives_pressing": "bool", "gives_fact": "ref"},
 	"recon": {"exposure": "pct", "exposed_flags": "refs", "days": "shape:recon_days", "checks": "list:recon_check"},
 	"recon_days": {"scout": "int0", "watch": "int0", "ask_around": "int0", "sample": "int0", "follow": "int0"},

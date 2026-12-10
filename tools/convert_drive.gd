@@ -260,9 +260,11 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 		if not str(question["after"]).is_empty():
 			record["after_nodes"] = [_slug(_topic(str(question["after"])))]
 		if question["lies"]:
+			# The draft's "Press him." is the truth, said when asked pressingly;
+			# the lie's own pressing line would never be said (PB82).
 			record["lie"] = true
 			record["truth"] = question["press"]
-			record["pressing"] = question["press"]
+			record["pressing"] = ""
 			record["gives_pressing"] = true
 		questions.append(record)
 	for topic: String in asked:

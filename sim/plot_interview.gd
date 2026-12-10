@@ -12,6 +12,13 @@ extends RefCounted
 ## for the mood, or the plain answer (PB74); an answer that reveals a fact
 ## writes it in the case notes, heard from the client at the desk (PB75).
 ##
+## A question may be a lie, which the writer decided (PB76). The truth comes
+## instead when the clerk asks pressingly a question that gives_pressing, or
+## knows the fact it gives_fact (INT-5; PB77), and teaches its truth_fact;
+## pressing is the dial alone, and a question is asked once (PB78). Otherwise
+## the lie is said, teaching nothing, and marked as the clerk can read it
+## against interview.liar_charisma, as a chat's lie is (PB79, PB80).
+##
 ## What was asked is kept as the conversation's flags, slip_asked:<id> (PB71),
 ## so Quest gains nothing and a client kept overnight remembers.
 ##
@@ -23,6 +30,13 @@ extends RefCounted
 const TOPIC := "slip"
 ## The flag a question asked sets on its conversation.
 const ASKED := "slip_asked:"
+## The client's side of the transcript.
+const CLIENT := "client"
+## The approach a client who gives_pressing gives way to.
+const PRESSING := "pressing"
+## The kind of the shared lines (data/lines/generic.json) that mark a lie the
+## clerk reads.
+const SHIFTY := "shifty"
 
 
 ## The questions a quest carries (PB88): a plot slip's, or none.
@@ -71,7 +85,7 @@ static func offers(sim: Simulation, quest: Quest, conversation: Conversation, to
 
 ## Asks a question in an approach: spends the patience, marks it asked, and
 ## gives the lines said: the narration, then the client's answer. Learns the
-## fact the answer reveals.
+## fact the answer teaches.
 static func ask(sim: Simulation, quest: Quest, conversation: Conversation, topic_id: String,
 		approach: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -83,9 +97,20 @@ static func ask(sim: Simulation, quest: Quest, conversation: Conversation, topic
 	var def := _topic_def(sim)
 	out.append({"speaker": "narrator" if bool(def.get("narrated", false)) else conversation.graph.player,
 		"text": _narration(def, conversation, question, approach)})
-	out.append({"speaker": "client", "text": PlotLines.say(_answer_line(question, approach), sim.plot_world)})
-	learn(sim, quest, str(question.get("reveals", "")), str(question.get("conf", "")))
+	out.append(_reply(sim, quest, conversation, question, approach))
 	return out
+
+
+## Whether a lying client gives the truth (INT-5; PB77, PB78): asked
+## pressingly when the question gives_pressing, or in any approach once the
+## clerk knows its gives_fact, at any confidence and from any source.
+static func gives_truth(sim: Simulation, quest: Quest, question: Dictionary, approach: String) -> bool:
+	if approach == PRESSING and bool(question.get("gives_pressing", false)):
+		return true
+	var fact := str(question.get("gives_fact", ""))
+	var names := Quest.slip_of(quest.def_id)
+	return not fact.is_empty() and not names.is_empty() \
+		and CaseNotes.knows(sim, CaseNotes.key_for(sim.data, names[0], fact))
 
 
 ## What a question costs in an approach (INT-3; PB72): its cost, plus the
@@ -140,6 +165,41 @@ static func learn(sim: Simulation, quest: Quest, fact_id: String, confidence: St
 static func source(sim: Simulation, quest: Quest) -> String:
 	var id := client_id(sim, quest)
 	return id if not id.is_empty() else "quest:" + quest.id
+
+
+## The client's answer, learning what it teaches. A lie that gives way says
+## its truth and teaches truth_fact; one that holds is said as a lie, "lie"
+## in the transcript's hidden part and the mark the clerk can read, and
+## teaches nothing (CON-2). Any other answer teaches what it reveals.
+static func _reply(sim: Simulation, quest: Quest, conversation: Conversation, question: Dictionary,
+		approach: String) -> Dictionary:
+	var conf := str(question.get("conf", ""))
+	if not bool(question.get("lie", false)):
+		learn(sim, quest, str(question.get("reveals", "")), conf)
+		return {"speaker": CLIENT, "text": PlotLines.say(_answer_line(question, approach), sim.plot_world)}
+	if gives_truth(sim, quest, question, approach):
+		learn(sim, quest, str(question.get("truth_fact", "")), conf)
+		return {"speaker": CLIENT, "text": PlotLines.say(question.get("truth", ""), sim.plot_world)}
+	var line := {"speaker": CLIENT, "text": PlotLines.say(_answer_line(question, approach), sim.plot_world), "lie": true}
+	var mark := Honesty.mark_at(sim, sim.tuning.get_int("interview.liar_charisma"))
+	if not mark.is_empty():
+		line["mark"] = mark
+	if mark == "aside":
+		line["aside"] = _shifty(sim, quest, conversation)
+	return line
+
+
+## The shared aside on a lie the clerk reads (PB80): one of the shifty lines,
+## with the client's name.
+static func _shifty(sim: Simulation, quest: Quest, conversation: Conversation) -> String:
+	var texts: Array = []
+	for line: Variant in sim.data.lines_generic.get("lines", []):
+		if line is Dictionary and str((line as Dictionary).get("kind", "")) == SHIFTY:
+			var text: Variant = (line as Dictionary).get("text", [])
+			texts.append_array(text if text is Array else [text])
+	if texts.is_empty():
+		return ""
+	return LineBank.fill(str(texts[conversation.rng.randi_range(0, texts.size() - 1)]), {"name": quest.client_name})
 
 
 static func _gate_open(sim: Simulation, quest: Quest, conversation: Conversation, question: Dictionary) -> bool:

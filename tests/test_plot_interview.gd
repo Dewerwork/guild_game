@@ -4,8 +4,10 @@ extends GutTest
 ## with the dial; gates on questions asked and facts known; each asked once;
 ## the cost in each approach; the narration and the answer for the mood; the
 ## fact heard, its source and how sure; the fact counting at dispatch and
-## bringing an observed beat; and a client walking out on a question (INT-1
-## to INT-4, INT-6, SCR-1, FCT-3, RES-3, QST-4, VAR-1).
+## bringing an observed beat; a client walking out on a question; and a
+## client's lie, marked as the clerk can read it, and the truth it gives way
+## to, pressed or faced with what the clerk knows (8.1 to 8.3; INT-1 to INT-6,
+## SCR-1, FCT-3, RES-3, QST-4, VAR-1).
 
 const H := preload("res://tests/helpers.gd")
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
@@ -17,6 +19,14 @@ const STONES := "plot:barrow_rising:standing_stones:stones"
 const DROWNED := "plot:barrow_rising:drowned_bell:drowned_bell"
 const FROM_BELOW := "barrow_rising/from_below"
 const SEEN := "The earth was heaped outward, sir, as if pushed up from beneath."
+const HAND := "barrow_rising/hand_sigil"
+const PLAGUE_YEAR := "barrow_rising/plague_year_only"
+## Jory Brask on the bells, lying and giving way.
+const NO_ONE := "No one, I swear it. The door is barred from inside."
+const ASH := "Nobody I could name. But the first morning there was a hand drawn in ash on the lychgate, fingers spread. I scrubbed it off before the village was up. I'd sooner nobody had seen it."
+## And on the graves.
+const ROBBERS := "Robbers, digging for rings. Same as any churchyard."
+const PLAGUE := "Nobody dug them, and you've heard as much already. It was only the plague-year graves. Every one from that summer opened, and not one either side of it."
 
 
 func _sim_with(change: Callable = func(_content: Dictionary) -> void: pass, overrides: Dictionary = {}) -> Simulation:
@@ -27,6 +37,11 @@ func _sim_with(change: Callable = func(_content: Dictionary) -> void: pass, over
 
 static func _graves(content: Dictionary) -> Dictionary:
 	return PlotHelpers.slip_in(content, PLOT, "hollin_graves", "graves")
+
+
+## The yardmaster's questions about the bells, to change.
+static func _asked_of_bells(content: Dictionary) -> Array:
+	return PlotHelpers.slip_in(content, PLOT, "hollin_graves", "bells")["interview"]["questions"]
 
 
 ## The sexton's questions, to change.
@@ -328,6 +343,124 @@ func test_an_observed_beat_comes_the_morning_after_its_fact_is_heard() -> void:
 	assert_false(sim.intake.has(DROWNED), "not the day it is heard")
 	sim.end_day()
 	assert_true(sim.intake.has(DROWNED), "the morning after")
+
+
+# --- Lies (8.1 to 8.3) ----------------------------------------------------------------------
+
+
+func test_a_lie_that_gives_way_pressed_is_told_warmly_or_plainly_and_the_truth_pressed() -> void:
+	# INT-5, PB77, PB78: pressing is the dial alone; the truth teaches truth_fact,
+	# and the lie nothing.
+	var sim := _sim_with(func(content: Dictionary) -> void:
+		for approach: String in ["warm", "businesslike"]:
+			var again: Dictionary = _asked_of_bells(content)[0].duplicate(true)
+			again["id"] = approach
+			_asked_of_bells(content).append(again))
+	var key := _see(sim, BELLS)
+	for approach: String in ["warm", "businesslike"]:
+		var before := _lines(sim, key)
+		assert_true(sim.ask(key, "slip:" + approach, approach)["ok"])
+		assert_eq(_said_since(sim, key, before)[1], ["client", NO_ONE], "asked %s, the lie" % approach)
+		assert_true(bool((sim.conversations[key] as Conversation).transcript.back().get("lie", false)), "said as a lie")
+	assert_false(CaseNotes.knows(sim, HAND), "a lie teaches nothing")
+	var before := _lines(sim, key)
+	sim.ask(key, "slip:who_rings", "pressing")
+	assert_eq(_said_since(sim, key, before), [["narrator", "You ask who could be ringing them, and don't look away."],
+		["client", ASH]], "pressed, the truth")
+	assert_false((sim.conversations[key] as Conversation).transcript.back().has("lie"), "the truth is no lie")
+	var entry: Dictionary = _known(sim)[HAND]
+	assert_eq([str(entry["how"]), str(entry["from"]), str(entry["confidence"])], [CaseNotes.HEARD, "jory_brask", "hearsay"],
+		"heard from him, at the question's confidence")
+
+
+func test_a_lie_that_holds_is_told_pressed_in_its_pressing_line_where_one_is_written() -> void:
+	# INT-5, PB74: without gives_pressing, pressing gets the lie, in the tone's words.
+	var sim := _sim_with(func(content: Dictionary) -> void:
+		_asked_of_bells(content).append(_question("plain_lie", {"lie": true, "truth": "The truth.",
+			"gives_fact": "cold_marks"}))
+		_asked_of_bells(content).append(_question("hard_lie", {"lie": true, "truth": "The truth.",
+			"gives_fact": "cold_marks", "pressing": "I said no one, didn't I?"})))
+	var key := _see(sim, BELLS)
+	var before := _lines(sim, key)
+	sim.ask(key, "slip:plain_lie", "pressing")
+	sim.ask(key, "slip:hard_lie", "pressing")
+	assert_eq(_said_since(sim, key, before), [["narrator", "You ask about the plain_lie, and don't look away."],
+		["client", "That's the plain_lie."], ["narrator", "You ask about the hard_lie, and don't look away."],
+		["client", "I said no one, didn't I?"]])
+	var transcript := (sim.conversations[key] as Conversation).transcript
+	assert_true(bool(transcript[-1].get("lie", false)) and bool(transcript[-3].get("lie", false)), "both said as lies")
+
+
+func test_a_clerk_who_knows_the_fact_gets_the_truth_in_any_tone() -> void:
+	# INT-5, PB77, PB78: asked before the sexton is heard, the yardmaster lies,
+	# and the question is gone; a clerk who knows the graves were opened from
+	# below gets the truth asked warmly.
+	var sim := _sim_with(func(content: Dictionary) -> void:
+		var again: Dictionary = _asked_of_bells(content)[1].duplicate(true)
+		again["id"] = "what_opened_later"
+		_asked_of_bells(content).append(again))
+	var key := _see(sim)
+	var bells_key := Simulation.intake_key(BELLS)
+	sim.see_client(BELLS)
+	var before := _lines(sim, bells_key)
+	sim.ask(bells_key, "slip:what_opened", "warm")
+	assert_eq(_said_since(sim, bells_key, before)[1], ["client", ROBBERS], "not knowing, the lie")
+	assert_false(CaseNotes.knows(sim, PLAGUE_YEAR))
+	sim.ask(key, "slip:what_seen", "warm")
+	assert_true(CaseNotes.knows(sim, FROM_BELOW))
+	assert_does_not_have(_ids(_questions(sim, bells_key)), "slip:what_opened", "a question answered with a lie is gone")
+	before = _lines(sim, bells_key)
+	sim.ask(bells_key, "slip:what_opened_later", "warm")
+	assert_eq(_said_since(sim, bells_key, before)[1], ["client", PLAGUE], "knowing, the truth, asked warmly")
+	assert_eq(str(_known(sim)[PLAGUE_YEAR]["confidence"]), "likely")
+
+
+func test_a_clients_lie_shows_as_the_clerks_rank_allows() -> void:
+	# PB79, PB80: read against interview.liar_charisma, 12, as a chat's lie is:
+	# nothing before the first promotion, the shifty aside from rank 1, italics
+	# from rank 4.
+	var lying := func(content: Dictionary) -> void:
+		PlotHelpers.slip_in(content, PLOT, "hollin_graves", "bells")["interview"]["patience"] = "desperate"
+		for id: String in ["at_0", "at_1", "at_4"]:
+			_asked_of_bells(content).append(_question(id, {"lie": true, "truth": "The truth.", "gives_pressing": true}))
+	var sim := _sim_with(lying)
+	var key := _see(sim, BELLS)
+	var asides: Array = []
+	for line: Dictionary in sim.data.lines_generic["lines"]:
+		if line["kind"] == "shifty":
+			for text: String in line["text"]:
+				asides.append(text.replace("{name}", "Jory Brask"))
+	var shown := {}
+	for rank: int in [0, 1, 4]:
+		sim.clerk_rank = rank
+		sim.ask(key, "slip:at_%d" % rank, "warm")
+		var line: Dictionary = (sim.conversation_view(key)["transcript"] as Array).back()
+		shown[rank] = [str(line.get("mark", "")), str(line.get("aside", ""))]
+		assert_false(line.has("lie"), "a line's lie is never in a view")
+	assert_eq(shown[0], ["", ""], "rank 0 reads no one")
+	assert_eq(shown[1][0], "aside")
+	assert_has(asides, shown[1][1], "the shifty aside, with his name")
+	assert_eq(shown[4], ["italics", ""])
+
+	var hard_to_read := _sim_with(lying, {"interview.liar_charisma": 13})
+	key = _see(hard_to_read, BELLS)
+	hard_to_read.clerk_rank = 1
+	hard_to_read.ask(key, "slip:at_1", "warm")
+	var unread: Dictionary = (hard_to_read.conversation_view(key)["transcript"] as Array).back()
+	assert_false(unread.has("mark"), "a read score under interview.liar_charisma reads nothing")
+	assert_true(bool((hard_to_read.conversations[key] as Conversation).transcript.back()["lie"]), "still a lie")
+
+
+func test_a_client_kept_overnight_remembers_what_was_asked() -> void:
+	# PB71: the flags are the conversation's; a lie told yesterday stands.
+	var sim := _sim_with()
+	var key := _see(sim, BELLS)
+	sim.ask(key, "slip:who_rings", "warm")
+	sim.end_day()
+	assert_true(sim.intake.has(BELLS), "still waiting")
+	sim.see_client(BELLS)
+	assert_eq(_ids(_questions(sim, key)), ["slip:what_opened"], "what was asked is not asked again")
+	assert_has((sim.conversations[key] as Conversation).flags, "slip_asked:who_rings")
 
 
 # --- Helpers for sending -----------------------------------------------------------------
