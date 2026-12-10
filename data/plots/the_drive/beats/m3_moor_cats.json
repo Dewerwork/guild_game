@@ -1,0 +1,418 @@
+{
+  "format": 1,
+  "id": "m3_moor_cats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      73,
+      73
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m3_moor_cats",
+      "client": {
+        "name": "Dickon Rudge",
+        "about": "woodward of Lonely Musclewood"
+      },
+      "title": "The cats in Lonely Musclewood Woodland",
+      "client_text": "I've had to shut Lonely Musclewood. The small wood outside the north wall, where forty families gather their fuel, by right, since before there was a wall. There are moor cats in it. Five of them, tawny, as tall as a mastiff, tufted ears and a stump of a tail. I'm asking the guild to put them out, so I can open my gate. Dickon Rudge. I'm woodward.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "",
+      "place_text": "Lonely Musclewood Woodland",
+      "deadline_days": 7,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_they_are_so_close_to_town",
+            "topic": "why they are so close to town",
+            "prompt": "Ask why they are so close to town.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That's the question. A moor cat lives on the high tops and you never see it. I'd never laid eyes on one until last week. A cat that size wants ten miles to itself, and there are five of them in a wood you can cross in a quarter of an hour. It isn't right. It's not how a wood works.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_they_ve_done",
+            "topic": "what they've done",
+            "prompt": "Ask what they've done.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Monday one followed a boy gathering kindling and kept him up an oak three hours. Sam Ostler, eight. Yesterday one came down on Widow Hask from a branch and clawed her across the back for her bundle of sticks. I think it took the bundle for something alive. She'll mend. If she'd been carrying a child on her back, I'd be telling you something else.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_boy",
+            "topic": "about the boy",
+            "prompt": "Ask about the boy.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_they_ve_done"
+            ],
+            "after_facts": [],
+            "answer": "He says it didn't chase him. It walked behind him the whole way, at his pace, and when he ran it trotted. He went up the oak and it sat underneath looking at him till his father came with a pitchfork. He hasn't said much since.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_depends_on_the_wood",
+            "topic": "who depends on the wood",
+            "prompt": "Ask who depends on the wood.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Every household on the north side that can't afford a cartload of logs. Forty families, I'd say. They gather what's fallen, by right, and it's what they cook on. A week the gate's been shut. I've had old women at my door asking how they're to boil water, and I've no answer for them, and I'm the woodward.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_cats_are_eating",
+            "topic": "what the cats are eating",
+            "prompt": "Ask what the cats are eating.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That's what frightens me, if you want it plain. There's nothing in that wood to feed one moor cat, let alone five. They've had the rabbits and the washerwomen's dog. What's left is whatever walks in through my gate.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the cats",
+          "line": "Tawny, long in the leg, with ears like a lynx. Heavier than a big dog. Every one was thin, and two had been raked across the back by something with a great deal more reach than a cat. Four cuts, side by side, each as wide as my thumb.",
+          "unnoticed": "Big cats, and thin. Quick in the trees.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "how they were living",
+          "line": "All five in one hollow oak, piled in together. I've hunted cats. A cat that size would kill another for coming within a mile. These were sleeping in a heap, like kittens. They were too frightened to fight each other.",
+          "unnoticed": "In a hollow oak, all together.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where they came from",
+          "line": "North-west. We followed the way the two survivors ran, and it's the way they came: over the wall and straight up toward the Brindle tops. Then they stopped at the first rise, both of them, and turned along it. They wouldn't go back up.",
+          "unnoticed": "North, over the wall. We didn't follow far.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Lonely Musclewood, the moor cats in the woodward's wood. It's clear. We killed three and the other two went north over the wall. Rudge has opened the gate, and he's paid.",
+          "driven_off": "We're back from Lonely Musclewood, the moor cats in the woodward's wood. We couldn't find them to fight them. They stayed in the trees above us for two days, and the only time one came down, it was behind us. Rudge has kept the gate shut.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Lonely Musclewood, the moor cats in the woodward's wood. It went badly. We drove the wood from the north end to flush them out, and flushed them straight over the wall into the lanes. One got into a wash house. The watch killed it. A woman was badly clawed before they did."
+            }
+          ],
+          "fell_through": "We didn't get into the wood. Rudge had already let a party of north-side men in with billhooks that morning, against his own orders, and he wouldn't open the gate again until they were all accounted for. One wasn't, by dark.",
+          "turned_back": ""
+        },
+        "harms": [
+          "clawed across the back from above",
+          "bitten in the shoulder and dragged",
+          "hurt falling from a tree"
+        ],
+        "concern": {
+          "unfinished": "They'll be back, or others will. Those cats didn't choose that wood. They were pushed off the Brindle tops, the same as the dogs at Hennet.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Rudge should keep one man with a bow at that gate for a month. And somebody should find out what's on the Brindle tops, because it has now sent dogs to Hennet and cats to our own wall.",
+          "undone": "",
+          "failure": "It wants people who can climb and people who can shoot, both. And it wants them before the north side goes into that wood regardless, because they will. They've nothing to cook on."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Lonely Musclewood is still shut. On the north side they're burning their own fence posts to cook."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [
+            "musclewood_shut"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "musclewood_shut"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [
+            "musclewood_shut"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "An old man by the fire, to nobody",
+              "text": "...came down off the Brindle tops on Thursday. Two of the four that shepherd up there. Walked into Hennet without a sheep between them and sat down in the inn. One of them hasn't said a word since. The other says only that they come at noon, when you'd think it was safe, and that he'd sooner starve than go back up."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [
+            "musclewood_shut"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Lonely Musclewood is still shut. On the north side they're burning their own fence posts to cook.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [
+            "musclewood_shut"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a woodward; a small official who takes his post seriously, a little pompous, kind underneath; his wood and the people who rely on it; habit, \"by right\", and the rules of the wood."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The owlbears have taken the Brindle tops. Besides the wild dogs, the tops had moor cats, and those have been pushed all the way down into the small wood beside the town, where the north side's poor cut their kindling.",
+    "notes": "From the-drive-month-3-draft.md, section 5.",
+    "stage": "",
+    "loudness": ""
+  }
+}

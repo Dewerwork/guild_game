@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w23_roof_goats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      74,
+      74
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w23_roof_goats",
+      "client": "prue_hatchard",
+      "title": "The goats on the roof",
+      "client_text": "You know who I am, so I'll not bother with that. I'm asking as a client. There are goats on my roof, the house in the lanes. You'll have heard about them by now; half the street has. Wild hill goats, shaggy and grey, with horns like a pair of scythes. Six of them, and they're eating the thatch. One went through next door's roof Tuesday and landed in the Hollands' kitchen. I'd like them off. I'll pay the going rate, and it won't come off your rent.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "Prue Hatchard's roof, in the lanes",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "how_goats_got_onto_a_roof",
+            "topic": "how goats got onto a roof",
+            "prompt": "Ask how goats got onto a roof.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Up the wood stack, onto the wash house, onto the ridge. They go along the ridges from house to house. They haven't set a foot on the ground in three days. Mr Holland says they're afraid of it. Mr Holland says a great many things, but he may be right this time.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_damage_is",
+            "topic": "what the damage is",
+            "prompt": "Ask what the damage is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A third of my thatch. It'll rain this week. Then it's in my back bedroom, and a landlady with a wet house puts her rents up to pay the thatcher. Yours included. So you've an interest, haven't you?",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the goats",
+          "line": "Wild, never handled. But they stood for the rope. And every time a shadow crossed the roof, a pigeon, a cloud, all six went flat against the thatch.",
+          "unnoticed": "They came quieter than I thought goats would.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Mistress Hatchard's, the goats on the roof. They're down. We roped them one at a time off the ridge and walked them out of the north gate. She's paid the going rate. She says to tell you your rent's safe.",
+          "driven_off": "We're back from Mistress Hatchard's, the goats. We got two down. The other four went along the ridges to the next street, and they're somebody else's goats now.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Mistress Hatchard's. It went badly. One of us went up after them, and the roof went. Right through into her back bedroom."
+            }
+          ],
+          "fell_through": "We didn't do it. Mr Holland had shot one off his own roof before we came. It fell through hers.",
+          "turned_back": ""
+        },
+        "harms": [
+          "butted off the ridge by a billy goat",
+          "gone through the thatch to the waist"
+        ],
+        "concern": {
+          "unfinished": "Hill goats live on ledges. They've come down off the high ground and gone up the nearest thing to a crag they could find. That's three things now that have done that.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "She'll want a thatcher before the rain. And you might ask her about the rent.",
+          "undone": "",
+          "failure": "Four goats are still on the ridges, a street over. Somebody there will hire us, or somebody there will shoot."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the lanes: nobody came about the goats on Prue Hatchard's roof. Four goats are still on the ridges, a street over."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the lanes: nobody came about the goats on Prue Hatchard's roof. Four goats are still on the ridges, a street over.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Prue Hatchard, already in the game; the clerk's own landlady; sociable, firm, a little amused at being a client; her roof, and the rent; habit, talks to the clerk as her lodger."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 23.",
+    "stage": "",
+    "loudness": ""
+  }
+}

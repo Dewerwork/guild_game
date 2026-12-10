@@ -1,0 +1,292 @@
+{
+  "format": 1,
+  "id": "w54_gate_bar",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      161,
+      161
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 2,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w54_gate_bar",
+      "client": "doran_kettle",
+      "title": "The bar for the east gate",
+      "client_text": "Thirty years I've undercut Brannoc Pike, and now the constable has us making a gate bar together. Doran Kettle, bottom of Anvil Row. Iron-bound oak, sixteen feet, and brackets to take it. The old bar on the east gate is rotten through. I've the iron, Pike has the oak and the big hearth. It weighs nine hundredweight. I need six people to carry it down and hang it, and the gate has to stand open two hours while we do.",
+      "claimed_rank": "F",
+      "party_asked": 4,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The east gate, with a new bar",
+      "deadline_days": 2,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 4,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "about_working_with_pike",
+            "topic": "about working with Pike",
+            "prompt": "Ask about working with Pike.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He's called me a tinker to my face. Yesterday he sent his girl down to ask what size rivet I wanted. I told her. That's as far as it's gone. We don't talk. We just make the bar. It's a good bar, mind. I'll give him that. Not to his face.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_two_hours_open_matters",
+            "topic": "why two hours open matters",
+            "prompt": "Ask why two hours open matters.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "You tell me. I've stood in that gate this week. There's nothing on the barrow road. Nothing. All the same, I'd like six people beside me who can do more than carry.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "east_gate_given_up_first",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the two smiths",
+          "line": "When the bar went home in the brackets, Pike put his hand on it, and then Kettle did. Pike said, 'It'll hold.' Kettle said, 'What it's made for.' That's all either of them said all day. They walked back up the row together.",
+          "unnoticed": "They worked well enough together. Neither of them said much.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east gate, Kettle's bar. It's hung. Nine hundredweight, carried the length of the town, and seated in the brackets inside the two hours. The gate's shut and barred. Kettle paid half. Pike paid the other half, and neither would let the other pay it all.",
+          "driven_off": "We're back from the east gate. The bar's too long by a hand. They measured the old one, and the old one had shrunk. It's back at the forge. The gate is shut on the old bar tonight.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the east gate. It went badly. We dropped it, on the gate stair. Nine hundredweight. The bar's sound. The stair isn't, and one of the carrying party is under Sister Thole."
+            }
+          ],
+          "fell_through": "We didn't carry it. The constable changed his mind about opening the gate for two hours. He says it can be hung from inside, with the gate shut. Kettle says it can't. They were still at it at dusk.",
+          "turned_back": ""
+        },
+        "harms": [
+          "foot crushed under the bar",
+          "back wrenched on the gate stair"
+        ],
+        "concern": {
+          "unfinished": "The gate stood open for two hours, and I stood in it. There's nothing on that road. Nothing on the verges. No bird over it. And from the gate you can see as far as Gothda's Rest, and you can see them there. Sitting.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "That's one gate. The others should be looked at by the same two, today, while they're still willing to work together.",
+          "undone": "",
+          "failure": "The east gate is on a rotten bar. The constable said it's the gate he'd give up first. Somebody should ask him whether he still means that."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east gate: nobody came about the new bar. The east gate is on a rotten bar."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "east_gate_barred"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "east_gate_barred"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "east_gate_barred"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "east_gate_barred"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east gate: nobody came about the new bar. The east gate is on a rotten bar.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Doran Kettle, already in the game; cheaper than the Pikes, and says so; sociable, a bit proud, grudging about Pike; habit, has to mention the Pikes."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 54.",
+    "stage": "",
+    "loudness": ""
+  }
+}

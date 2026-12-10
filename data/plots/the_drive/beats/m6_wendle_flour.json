@@ -1,0 +1,469 @@
+{
+  "format": 1,
+  "id": "m6_wendle_flour",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      146,
+      146
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "openshaw_stone_lifted"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_wendle_flour",
+      "client": {
+        "name": "Jem Sturt",
+        "about": "who carries between Wendle and the town"
+      },
+      "title": "Flour for Wendle",
+      "client_text": "Afternoon. Jem Sturt. I carry between Wendle and the town, twelve years now, and Wendle's shut in. Seventy-four people, nine days of flour. I need a load taken in by the river way with guards on it, because I was followed coming out. Four nights back everything that was at the Openshaw ranch came up off the downs and went by a mile south of Wendle. It's lying now at Wayward's Lee, right across the drove road.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "wendle",
+      "place_text": "Wendle, by the river way",
+      "deadline_days": 9,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "flying",
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "river_way",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_went_by",
+            "topic": "what went by",
+            "prompt": "Ask what went by.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I only heard it. The whole hamlet lay on its floors and listened. Wings, low, a good many. Something heavy on four feet stopped at the well and drank a long time. And a noise like a wet sheet cracking on a line, over and over. The wheelwright looked out. He says it was the biggest of them walking, with its wings half open. Wouldn't fly, he says.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_well",
+            "topic": "about the well",
+            "prompt": "Ask about the well.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_went_by"
+            ],
+            "after_facts": [],
+            "answer": "In the morning the bucket was bitten clean off the chain, and there were prints in the mud round the well as wide as a cartwheel. A cat's paws, only the size of that. And under them, the wheelwright swears, older, a man's boot. Small, very neat, walking round the hamlet and not into it. He showed me. Somebody walked that way first.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_routed_round_villages",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_followed_him",
+            "topic": "what followed him",
+            "prompt": "Ask what followed him.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A gryphon. Eagle in front, lion behind, wings as wide as this hall. It stayed over me from Wendle to the Eastern Watch, very high, then turned back. Never came down. It was seeing where I went. I've had sheepdogs do that to me. Never a bird.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_wendle_is",
+            "topic": "how Wendle is",
+            "prompt": "Ask how Wendle is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Shutters nailed, every soul alive. Those things don't come into the hamlet. But nobody dares the fields, and the fields are where the food is. The ranch family's still in the wheelwright's loft. He never laid in flour for five extra, and he won't hear of them going.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_is_worst_off",
+            "topic": "who is worst off",
+            "prompt": "Ask who is worst off.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Old Mistress Hay. Eighty-one, alone at the end of the lane, the nearest house to the downs. Won't move into the middle with everyone else. Says she has a deer in the wash house to think of. There's a dwarf of yours walks out to her every month. If he's in your hall he'll have heard. I wouldn't want to be the one telling him he can't go.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_they_don_t_all_come_out",
+            "topic": "why they don't all come out",
+            "prompt": "Ask why they don't all come out.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Seventy-four people, old ones and babies, two days round by the river way, with that overhead? In their houses they're safe. On the road they're a herd.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_it_will_cost",
+            "topic": "what it will cost",
+            "prompt": "Ask what it will cost.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Flour, salt and lamp oil, one wagon: four pounds. Wendle collected two pounds six. I'll stand the rest, and my team works for nothing. They're my customers. What I can't stand is the guards. That's you.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "gryphons_hunt_the_westdowns",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what is at Wayward's Lee",
+          "line": "We looked from the bank above. Four gryphons on the rock over the cave. The manticore inside, with only his face showing, and it's a man's face, as broad as a shield. The wyvern on the grass in front with her calf, and the calf has grown. Every one of them is turned toward the cave mouth. There's a drovers' hearthstone just inside it.",
+          "unnoticed": "Gryphons on the rock, and worse in the cave. We didn't stay to look.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_routed_round_villages",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Wendle",
+          "line": "Nobody hurt. They've a rota for the well. The wheelwright has the Openshaw girl in his loft with a slate, writing down what flies over and when. She says they go out at dusk and come back at first light, and they never cross the hamlet. They go round it. She says something that hungry doesn't go round a village unless somebody meant it to.",
+          "unnoticed": "Nobody hurt. Shut in, but managing.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Mistress Hay",
+          "line": "She's in her own house with the door open, and the deer is still in the wash house. She asked whether Corporal Pike had sent us. She gave us a jar of plum jam for him. She said to tell him the Hay family has given one son to a thing out of the sky, and it isn't giving anything else.",
+          "unnoticed": "In her own house, and staying there. She sent jam for Corporal Pike.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "salt_road_kept_clear",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the river way",
+          "line": "Clear, but for what's overhead. And west of the Eastern Watch there's nothing wrong at all. Rabbits. Larks. It's the first direction I've walked in a month where the country looked as it should.",
+          "unnoticed": "Clear enough, apart from the birds overhead.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Wendle, Jem Sturt's flour. It's delivered. One wagon by the river way, two days there, and Wendle has bread for a month. Sturt paid us what Wendle had collected. He's stayed there with his team.",
+          "driven_off": "We're back from the river way, Jem Sturt's flour. We didn't get it in. Two gryphons came down on the team at the Eastern Watch turning. We cut the horses loose and saved them. The wagon is in a ditch with the flour in it, a day short of Wendle.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the drove road, Jem Sturt's flour. It went badly. We took the drove road to save a day, past Wayward's Lee. Sturt told us not to. The manticore came out of the cave in broad daylight. We lost the wagon and the team, and Sturt has lost his living."
+            }
+          ],
+          "fell_through": "We didn't leave. There isn't a wagon of flour to be bought in Thornwick. The millers are holding what they have, and the constable has backed them. Sturt has gone to argue with the Exchange.",
+          "turned_back": ""
+        },
+        "harms": [
+          "lifted off the wagon by a gryphon and dropped",
+          "hit in the thigh by a manticore's spike",
+          "kicked by a horse in the traces"
+        ],
+        "concern": {
+          "unfinished": "Wendle will eat, and it's still shut in. Everything from the Openshaw ranch is lying at Wayward's Lee. That's less than a day from our south-west gate. A month ago it was two and a half.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Wendle will want another load inside the month, by the same road. And somebody should look at that hearthstone, though I can't think who could get to it.",
+          "undone": "",
+          "failure": "Wendle has nine days, less what we've lost. It wants pack horses by the river way, moving at night, and nothing on wheels."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Jem Sturt took the flour to Wendle himself by the river way, with his own team and no guard. Nobody has heard from Wendle since."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, standing at the back wall, to the clerk's runner",
+              "text": "...Wendle. A day and three-quarters. I know the road. I ask to be put on it. I know what's overhead, and I know what I asked of the Clerk when I signed. I'm asking anyway. Tell the Clerk I'll go if ordered. Tell the Clerk I'll go if not ordered. That's the first time I've said the second part to anyone."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Jem Sturt took the flour to Wendle himself by the river way, with his own team and no guard. Nobody has heard from Wendle since.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a carrier; cheerful in spite of it, matter-of-fact, generous; his customers at Wendle; habit, prices everything to the penny and then waives his part."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The south-west horde has been walked from the open downs to Wayward's Lee, the drovers' cave. On the way it passed a mile south of Wendle, as Sloe planned. It now lies across the drove road between Wendle and the town. Nobody in Wendle has been touched, and nobody can reach the fields.",
+    "notes": "From the-drive-month-6-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

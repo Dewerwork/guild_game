@@ -1,0 +1,564 @@
+{
+  "format": 1,
+  "id": "m3_bankers_surveyor",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      66,
+      66
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "sloe_cleared_openshaw_home_paddock",
+      "text": "Sloe told Openshaw to move his stock off the home paddock for a month.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "openshaws_ranch",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "sloe_knelt_at_openshaw_boundary_stone",
+      "text": "Sloe knelt a long time at the home paddock's corner boundary stone.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "openshaws_ranch",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m3_bankers_surveyor",
+      "client": "aurelian_gold",
+      "title": "The banker's surveyor",
+      "client_text": "What I'm about to ask stays between the two of us. I require somebody to ride to a tenant's ranch in the Westdowns, find out exactly what my surveyor has been telling him, and report it to me and to nobody else. I am Aurelian Gold, of the Exchange. The surveyor is a Mr Merrick Sloe. I engaged him four months ago to measure the farms the bank holds mortgages on east of the river. His work is excellent.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "openshaws_ranch",
+      "place_text": "Openshaw's Ranch on the Westdowns",
+      "deadline_days": 9,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "negotiation",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "hill_path",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "sloe_cleared_openshaw_home_paddock"
+        ],
+        "tags": [
+          "negotiation"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "who_the_tenant_is",
+            "topic": "who the tenant is",
+            "prompt": "Ask who the tenant is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Jack Openshaw. Three hundred head of cattle and sixty horses on the downs, two and a half days out, and he has never missed a payment. He rode in yesterday to ask me why his land is being sold. It is not. He says my surveyor told him so. He's not a man who frightens. He laughed at Mr Sloe to his face. Then he lay awake for a week. Then he came to me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_sloe_told_him",
+            "topic": "what Sloe told him",
+            "prompt": "Ask what Sloe told him.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That the downs were being measured for sale, and that he would do well to move his stock off the home paddock for a month while it was done. That is curious in two respects. The Westdowns are not east of the river. And I gave Mr Sloe no instruction to go there.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_cleared_openshaw_home_paddock",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_it_has_happened_before",
+            "topic": "whether it has happened before",
+            "prompt": "Ask whether it has happened before.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. Mr Sloe's work has never once been questioned. I should not otherwise have engaged him to begin with.",
+            "warm": "",
+            "pressing": "...Once. A shepherd named Gallow walked three days from Gallows Hill last month to put the same question. I took it for a misunderstanding, and I said so, and I did not write it down. A man may be misunderstood once. I'm told a shepherd at Brindle has since written to me on the subject. The letter has not arrived. You will understand why I did not lead with that.",
+            "reveals": "",
+            "conf": "likely",
+            "lie": true,
+            "truth": "...Once. A shepherd named Gallow walked three days from Gallows Hill last month to put the same question. I took it for a misunderstanding, and I said so, and I did not write it down. A man may be misunderstood once. I'm told a shepherd at Brindle has since written to me on the subject. The letter has not arrived. You will understand why I did not lead with that.",
+            "truth_fact": "surveyor_before_the_trouble",
+            "gives_pressing": true,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_sloe_is_like",
+            "topic": "what Sloe is like",
+            "prompt": "Ask what Sloe is like.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Agreeable. He has dined at my table twice. He delivers on the day he names, and his figures are the cleanest I have seen. Everyone likes him. And now that I ask, nobody can tell me where he was last week.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_named",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_sloe_lodges",
+            "topic": "where Sloe lodges",
+            "prompt": "Ask where Sloe lodges.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_sloe_is_like"
+            ],
+            "after_facts": [],
+            "answer": "At the Barley Mow, the small room at the back. A quarter paid in advance. My clerk tells me Hale has given him his own key to the yard gate, so that he need not wake the house. I did not know the Barley Mow gave out keys. Hale has never given me one.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_out_at_night",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_is_afraid_of",
+            "topic": "what he is afraid of",
+            "prompt": "Ask what he is afraid of.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Afraid is not a word I'd use. I suspect he is working for someone besides me. A buyer, who wants that land cheap and empty and is using my name to empty it. I have vouched for that young man to half this town. If I have been made a fool of, I intend to be the first to know.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "sloe_cleared_openshaw_home_paddock",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "exactly what Sloe said",
+          "line": "That the downs were being measured for sale, that it would take a month, and that the stock should be moved off the home paddock. Openshaw asked who was buying. Sloe said he wasn't at liberty to say. Then he said a thing Openshaw has turned over ever since. He said, 'I'd move your family too, if they were mine.'",
+          "unnoticed": "That the land was for sale. Openshaw didn't believe him, and didn't care to talk about it to us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_knelt_at_openshaw_boundary_stone",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what Sloe did there",
+          "line": "He walked the paddock wall with his measuring chain, and then he knelt at the corner boundary stone for a good while with his back to the house. One of the hands thought he was praying. He left before dark and wouldn't stay to eat.",
+          "unnoticed": "Walked the wall with his chain, they said, and left before dark.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the dogs",
+          "line": "Six cattle dogs, working animals. Every night since he came they've gone out and lain down against that boundary stone. They don't bark and they don't sleep. Openshaw's youngest carried one back to the house and it walked straight out again.",
+          "unnoticed": "The dogs won't leave the corner of the paddock. Openshaw says it's the weather.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "gryphons_hunt_the_westdowns",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what else they saw",
+          "line": "Openshaw's girl pointed out two birds to us, very high, circling over the downs to the west. I took them for eagles. She said eagles don't carry off a calf, and that she'd watched one of them do it on Monday.",
+          "unnoticed": "Birds over the downs. Eagles, I took them for.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Openshaw's Ranch, Mr Gold's question about his surveyor. We have what Sloe said, word for word, from Jack Openshaw and two of his hands. Mr Gold has paid, and asked us to say nothing to anyone.",
+          "driven_off": "We're back from Openshaw's Ranch, Mr Gold's question about his surveyor. We got nothing. Openshaw took us for the buyer's men and had his hands see us off his land. He wouldn't hear the bank's name.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Openshaw's Ranch, Mr Gold's question about his surveyor. It went badly. We told Openshaw the bank suspects its own surveyor. He rode into Thornwick ahead of us and said so at the bar of the Barley Mow, where Sloe lodges. Mr Gold is not paying, and the whole town knows he asked."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Openshaw's Ranch. We lost the drove road where it comes out onto the downs. There should be a marker stone there, and there isn't. We walked a day in the wrong direction before we found a farm to ask at."
+        },
+        "harms": [
+          "thrown by one of Openshaw's horses",
+          "bitten by a ranch dog",
+          "kicked in the stable yard"
+        ],
+        "concern": {
+          "unfinished": "There's something starting at that ranch. Openshaw's dogs sit by the boundary stone of the home paddock all night and won't be called off it, and his horses won't go into that corner of the field. He puts it down to the weather.",
+          "undone": "The boundary stone of the home paddock had been lifted and set back. We asked Openshaw's leave and had it up. There was a red stone under it, the size of a goose egg, in a pocket of clay. We took it away. His dogs came off that wall within the hour. And Openshaw watched Sloe kneel at that stone for a quarter of an hour, the day he came."
+        },
+        "next": {
+          "unfinished": "Mr Gold has his answer. But I'd go back and lift that boundary stone. And I'd tell Openshaw to do what Sloe said and move his family, whatever the reason was.",
+          "undone": "That stone goes to the Magic Room, and Mr Gold should see it before he pays his surveyor another penny. Sloe put it there. Openshaw saw him.",
+          "failure": "Somebody Openshaw trusts needs to go out there, and soon. Whatever Sloe did at that paddock, he did it a fortnight ago."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Mr Gold sent his own clerk out to Openshaw's Ranch. The man came back in two days and has said nothing to anyone."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "openshaws_ranch",
+        "rank": "D",
+        "tags": [
+          "negotiation",
+          "flying"
+        ],
+        "distance_days": 3,
+        "road": "hill_path",
+        "condition": {
+          "facts": [
+            "sloe_cleared_openshaw_home_paddock"
+          ],
+          "tags": [
+            "negotiation"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "sloe_knelt_at_openshaw_boundary_stone"
+        ],
+        "closes_on": [
+          "openshaw_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the home paddock at Openshaw's Ranch. The boundary stone of the home paddock had been lifted and set back. We asked Openshaw's leave and had it up. There was a red stone under it, the size of a goose egg, in a pocket of clay. We took it away. His dogs came off that wall within the hour. And Openshaw watched Sloe kneel at that stone for a quarter of an hour, the day he came.",
+          "driven_off": "We're back from Openshaw's Ranch, Mr Gold's question about his surveyor. We got nothing. Openshaw took us for the buyer's men and had his hands see us off his land. He wouldn't hear the bank's name.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Openshaw's Ranch, Mr Gold's question about his surveyor. It went badly. We told Openshaw the bank suspects its own surveyor. He rode into Thornwick ahead of us and said so at the bar of the Barley Mow, where Sloe lodges. Mr Gold is not paying, and the whole town knows he asked."
+            }
+          ]
+        },
+        "harms": [
+          "thrown by one of Openshaw's horses",
+          "bitten by a ranch dog",
+          "kicked in the stable yard"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room, and Mr Gold should see it before he pays his surveyor another penny. Sloe put it there. Openshaw saw him.",
+          "failure": "Somebody Openshaw trusts needs to go out there, and soon. Whatever Sloe did at that paddock, he did it a fortnight ago."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "openshaw_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_bankers",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "openshaw_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_bankers",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "openshaw_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_bankers",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The potboy at the Barley Mow, to a friend",
+              "text": "...Mr Sloe, in the small room. Paid a quarter in advance and never a complaint. But I do the beds. Nine nights out of the last fourteen, that bed hasn't been slept in. And his boots are always clean when he comes in, whatever the weather. I think he stops and cleans them at the gate."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Mr Gold sent his own clerk out to Openshaw's Ranch. The man came back in two days and has said nothing to anyone.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Aurelian Gold, already in the game; a banker; formal, exact, cold, used to being obeyed; his name and his judgement, which are the same thing to him; habit, never says a thing twice."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Sloe has buried the fifth large stone under the boundary stone of the Openshaws' home paddock. As he did with Ned Gallow, he told the family their land was being surveyed for sale, to get them and their stock away from it. Jack Openshaw rode to town to complain. For the first time, the man who hired Sloe has a reason to wonder about him.",
+    "notes": "From the-drive-month-3-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

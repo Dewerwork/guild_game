@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w31_cellar_goblin",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      94,
+      94
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 3,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w31_cellar_goblin",
+      "client": "dunstan_hale",
+      "title": "The one in the cellar",
+      "client_text": "Can you keep a thing quiet? Good. Something's been at my small beer three nights, and this morning I found it asleep in the drip tray. A marsh goblin, grey-green and wet, no bigger than a child of six. I've shut the cellar door on it. It needs taking out of my house quietly. Not killed in it, and not seen. Dunstan Hale, of the Barley Mow, as you know.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "barley_mow",
+      "region_place": "",
+      "place_text": "The cellar of the Barley Mow",
+      "deadline_days": 2,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "whether_it_s_dangerous",
+            "topic": "whether it's dangerous",
+            "prompt": "Ask whether it's dangerous.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It's drunk. It woke when I lifted the lamp and it said one word. 'Big.' It keeps saying it. 'Big, big,' with its arms up over its head, like this. Then it cried. Then it went back to sleep. I've had worse in that cellar, mind, and some of them paid.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_he_came_to_the_guild",
+            "topic": "why he came to the guild",
+            "prompt": "Ask why he came to the guild.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because the watch would hang it up by the low gate for the street to look at, and I know this town. There's a temper on the south side this week I don't like. Coin on the nail, same as always. I give credit to nobody. Not even you.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what it said",
+          "line": "It had six words. 'Big.' 'Stone house.' 'Ate.' And a name, I think, that it said over and over when we put it down on the bank. It kept looking back at the marsh, and then it wouldn't go that way. It went upriver.",
+          "unnoticed": "It wouldn't talk to us. It cried, mostly.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Barley Mow, the goblin in the cellar. It's out of the town. We carried it through the yard in a malt sack before light and let it go on the river bank. Hale has paid, and stood us breakfast.",
+          "driven_off": "We're back from the Barley Mow, the goblin. It's gone down the cellar drain, where we can't follow. Hale has put a barrel on the grating.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the Barley Mow. It went badly. It got past us on the stairs and into the public bar. There were eleven men in there from the south side."
+            }
+          ],
+          "fell_through": "We didn't do it. Hale's potboy had opened the cellar to fetch a cask. It went by him like a rat. Nobody knows where it is.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hand by a small goblin",
+          "hurt in a fall on the cellar steps"
+        ],
+        "concern": {
+          "unfinished": "It's a child. It walked two days out of the marsh, by itself, and hid in the first dark place that had something to drink. It wasn't raiding.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Hale is right about the south side. Somebody should deal with the goblins in that culvert before the street does.",
+          "undone": "",
+          "failure": "If the south-side men find it, there'll be a crowd by noon. It wants finding first."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Barley Mow: nobody came about the goblin in the cellar. If the south-side men find it, there'll be a crowd by noon."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Barley Mow: nobody came about the goblin in the cellar. If the south-side men find it, there'll be a crowd by noon.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Dunstan Hale, already in the game; sociable, knows everyone, forgets nothing, gives credit to nobody; his house's name and the mood on the south side; habit, low voice, and a question first."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 31.",
+    "stage": "",
+    "loudness": ""
+  }
+}

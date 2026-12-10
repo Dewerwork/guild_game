@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w09_pike",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      29,
+      29
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w09_pike",
+      "client": "brother_teague",
+      "title": "The pike at the quay steps",
+      "client_text": "Dickie Farr is eleven. On Thursday a pike took him by the arm off the bottom step of the Lower Quay, and three of us pulled him back. Eight feet of it, green and gold, with a jaw like a gin trap. It has had every duck on the quay, and a spaniel. I'd like it out of the water before the boys swim again. They will swim. Brother Teague. I teach the dock boys, when they'll sit still.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "lower_quay",
+      "region_place": "",
+      "place_text": "The steps of the Lower Quay",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "about_the_boy",
+            "topic": "about the boy",
+            "prompt": "Ask about the boy.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Forty holes, wrist to elbow, in two rows. Sister Thole says he'll keep the arm. He asked me whether it will be gone in three days, when the boys swim. I said I would ask.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_it_has_always_been_there",
+            "topic": "whether it has always been there",
+            "prompt": "Ask whether it has always been there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. A pike that size keeps one deep pool of its own, far up the river, and never leaves it. I'm told there are three more under the Tallow weir. Old fish, each from its own pool. Something has turned them all out together.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "troll_finger_in_the_pike",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what was in it",
+          "line": "Hilde Vorn opened it on the quay. Ducks. The spaniel's collar. And a finger. Grey, as long as my hand, with a nail like a roof slate. I don't know what has a finger like that. She said she did, and that it doesn't live near here.",
+          "unnoticed": "Ducks, mostly, and a dog's collar. And something else Hilde kept, and wouldn't say what.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Lower Quay, the pike at the steps. It's dead. We took it on a chain and a butcher's hook with a duck on it, and it needed four of us to land. Hilde Vorn has bought it. Brother Teague paid from the dock boys' collection.",
+          "driven_off": "We're back from the Lower Quay, the pike. It broke two lines and a boat hook, and now it won't come near a bait.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Lower Quay. It went badly. We went out in a skiff with spears. It turned the skiff over at the foot of the steps, with the boys watching, and one of them jumped in to help us."
+            }
+          ],
+          "fell_through": "We didn't do it. The harbour reeve won't have chains and hooks off the quay on a market day.",
+          "turned_back": ""
+        },
+        "harms": [
+          "arm raked open by the pike's teeth",
+          "half drowned when the skiff went over"
+        ],
+        "concern": {
+          "unfinished": "That fish came down from deep water, days up the Ash. It didn't leave by choice, and there are others behind it.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "There are three more under the weir, the brother says. And somebody should ask Hilde Vorn about that finger.",
+          "undone": "",
+          "failure": "The quay steps want roping off. The boys will be in the water in three days whatever anybody tells them."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Lower Quay: nobody came about the pike at the quay steps. The boys will be in the water in three days whatever anybody tells them."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Lower Quay: nobody came about the pike at the quay steps. The boys will be in the water in three days whatever anybody tells them.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Brother Teague, already in the game; seventy-three, calm, unhurried, a teacher of breathing and the staff; the dock boys; habit, a slow breath before he answers, and short plain sentences."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 9.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "format": 1,
+  "id": "m6_salt_road",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      156,
+      156
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 2,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "sloe_taken_with_book"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_salt_road",
+      "client": "wat_tully",
+      "title": "The salt road",
+      "client_text": "You'll think me soft. I'd like a guard for my wife and three children two days west on the old salt road, as far as the carriers' halt, and they leave tomorrow. Wat Tully, ostler at the Barley Mow. Mr Sloe paid his bill this morning and rode out of the west gate. Before he went he gave me a year's wages in gold and told me to have my family past the second milestone on the salt road before the dark of the moon. That's eight days. I believe him.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "cairn_on_the_old_salt_road",
+      "place_text": "The old salt road, west",
+      "deadline_days": 8,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "wilderness",
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "river_way",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [
+          "sloe_rode_west"
+        ],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "exactly_what_sloe_said",
+            "topic": "exactly what Sloe said",
+            "prompt": "Ask exactly what Sloe said.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He came out to the yard to say goodbye to the cat. Put the purse in my hand. I said I couldn't take it. He said, 'Wat, I have been a great deal of trouble to this town, and you are the only one I can pay back.' Then the milestone. Then, 'Go west. Only west. I've seen to that road myself.'",
+            "warm": "",
+            "pressing": "",
+            "reveals": "night_is_the_dark_of_the_moon",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_he_believes_him",
+            "topic": "why he believes him",
+            "prompt": "Ask why he believes him.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He's the only guest in four years who knew my children's names. And I groom his horse. I know what's been on its legs. Marsh clay. Red dust off the Wastes. River mud. Chalk from the downs. Every road with something wrong on it. I never put it together till this morning. Soft, and slow with it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_knew_before_today",
+            "topic": "whether he knew before today",
+            "prompt": "Ask whether he knew before today.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_he_believes_him"
+            ],
+            "after_facts": [],
+            "answer": "No. How would I? I groom horses.",
+            "warm": "",
+            "pressing": "...I knew something. A month back he asked me to wake him if the horses ever went mad in the night. Said he'd want to know. The night they did, the night something went round the town, I woke him. He went up on the stable roof and stood there a quarter of an hour, looking at the sky. Then he came down and thanked me, and gave me a shilling. I never told a soul. He'd been good to me. That's the truth, and you'll think me worse than soft.",
+            "reveals": "",
+            "conf": "likely",
+            "lie": true,
+            "truth": "...I knew something. A month back he asked me to wake him if the horses ever went mad in the night. Said he'd want to know. The night they did, the night something went round the town, I woke him. He went up on the stable roof and stood there a quarter of an hour, looking at the sky. Then he came down and thanked me, and gave me a shilling. I never told a soul. He'd been good to me. That's the truth, and you'll think me worse than soft.",
+            "truth_fact": "something_circled_the_town",
+            "gives_pressing": true,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_has_told_anyone",
+            "topic": "whether he has told anyone",
+            "prompt": "Ask whether he has told anyone.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Mr Hale. He says he isn't leaving sixty barrels on any man's word. And my sister, and she told the street. There's nine families want to walk with mine now. Forty people. That's why I can't put mine on a cart and go quietly.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_is_going_himself",
+            "topic": "whether he is going himself",
+            "prompt": "Ask whether he is going himself.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. Thirty-one horses in my stable, every farmer's that's come inside the walls. Somebody has to see to them. Mr Sloe asked me that too. When I said I'd stay, he said, 'Yes. I thought you would.' He looked as if I'd struck him.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_sloe_is_now",
+            "topic": "where Sloe is now",
+            "prompt": "Ask where Sloe is now.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A day ahead, on a hired cob, at a walk. He's a poor horseman. You'd come up with him by the halt, if you wanted. I don't know that I want you to. I don't know what I want. I'll pay you out of the purse. It's his money. I'd like it spent getting people away from whatever he's done.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_rode_west",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "salt_road_kept_clear",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the road",
+          "line": "Larks. Rabbits on the verge, and they ran when they saw us, as rabbits should. I'd forgotten they do that. One of Tully's girls asked me why the animals out here weren't all looking at something.",
+          "unnoticed": "Quiet. A pleasant walk, if you didn't know.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "salt_road_kept_clear",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Tully's family",
+          "line": "His wife carried the stable cat in a basket the whole two days. Tully had put it in the cart without telling her. She said she'd known he wasn't coming when she found it.",
+          "unnoticed": "They got there. His wife carried a cat in a basket the whole way.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the salt road, Wat Tully's family. They're at the carriers' halt, two days west, all forty-three who set out. Tully's wife paid us from the purse.",
+          "driven_off": "We're back from the salt road, Wat Tully's family. We lost half of them. Nothing happened. It was a fine day, with larks. A day out they said it couldn't be so bad if the road was this quiet, and they wanted their own beds. They turned round. Tully's wife went on with two other families and no guard.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the west gate, Wat Tully's family. It went badly. We were an hour down the road when the constable's men overtook us and turned the whole column. He says a town that sees forty walk out will see four hundred by nightfall. Tully's family is back at the Barley Mow, and there's a guard on the west gate."
+            }
+          ],
+          "fell_through": "We didn't leave. Tully's wife wouldn't go without him, and he wouldn't leave the horses. They were still arguing in the yard at noon.",
+          "turned_back": ""
+        },
+        "harms": [
+          "kicked by a cart horse at the ford",
+          "struck in the face when the crowd at the west gate turned",
+          "hurt when a cart went over on the hill"
+        ],
+        "concern": {
+          "unfinished": "That road is the only one out of this town with nothing on it. No wolf in the verge. Nothing overhead. Not a milestone has been dug at. He kept it clean on purpose, so there'd be one way out. And he's on it, a day ahead of us, and we've let him ride away.",
+          "undone": "We came up with Sloe at the carriers' halt. He was sitting on the mounting block with his bag between his feet, like a man waiting for a coach. He didn't run. He held out his hands for the rope. He's in the constable's cell. He has laid every stone he was given, and taking him stops none of it. But he talks."
+        },
+        "next": {
+          "unfinished": "If you want him, it wants two riders today, not forty people on foot. And whatever he is, the watch should hear what he told Tully: the dark of the moon.",
+          "undone": "The constable should hear every word tonight. We have the night and where it starts. And somebody must decide what to tell the town, because the west gate will be full by morning whatever is said.",
+          "failure": "Tully's family should go, with a guard or without one. I'd send my own."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Wat Tully's wife took the children west on the old salt road this morning, with nine other families and no guard."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "town_knows_the_date",
+            "sloe_in_the_cells",
+            "town_knows_the_order"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {
+            "merrick_sloe": "caught"
+          }
+        },
+        "costly_disrupted": {
+          "flags": [
+            "town_knows_the_date",
+            "sloe_in_the_cells",
+            "town_knows_the_order"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {
+            "merrick_sloe": "caught"
+          }
+        },
+        "hollow": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Salter Bramwell, the salt merchant, not lowering his voice",
+              "text": "...the only road I've had a wagon come in by this month. Three from Saltmarch on Thursday without a scratch, and the drivers asking me what all the long faces were about. I've doubled the price of salt. I'm ashamed of it, and I shall do it again on Monday."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Wat Tully's wife took the children west on the old salt road this morning, with nine other families and no guard.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "an ostler; honest, embarrassed, near tears and annoyed with himself for it; his family, and the horses he won't leave; habit, \"you'll think me soft\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Day 156. Sloe has laid his last stone and sent word that all is ready. He has paid his bill at the Barley Mow and ridden out of the west gate, by the one road he never touched. Before he left he told one person to get his family out, and when.",
+    "notes": "From the-drive-month-6-draft.md, section 5.",
+    "stage": "",
+    "loudness": ""
+  }
+}

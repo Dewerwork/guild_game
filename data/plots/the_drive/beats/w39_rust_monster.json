@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w39_rust_monster",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      124,
+      124
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 3,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w39_rust_monster",
+      "client": "jory_brask",
+      "title": "The rust monster in the yard stores",
+      "client_text": "Clerk. Brask. It's the yard, and I'll be quick, because Thava Sorn's watching me from the gate. There's a rust monster in the stores. Built like a big armadillo, the size of a hound, with two long feelers on its head. It's eaten the edges off every practice sword, the hinges off the store door, and half the nails out of the dummy racks. Exam week. I want two people for a day. There's no fee. It's our own house.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "guild_hall",
+      "region_place": "",
+      "place_text": "The guild's yard stores",
+      "deadline_days": 2,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "why_the_hall_s_own_people_should_do_it_for_nothing",
+            "topic": "why the hall's own people should do it for nothing",
+            "prompt": "Ask why the hall's own people should do it for nothing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because if you hire it out, the whole town hears the guild pays somebody to catch its vermin. Put two of ours on it and call it training. I'll stand them supper. Good supper.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_has_come_in",
+            "topic": "what else has come in",
+            "prompt": "Ask what else has come in.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Bats in the bell cote. A grass snake in the armoury, which the lads have named. And something's been sleeping in the hay loft I haven't caught yet. Bigger than a cat. It leaves when I come up the ladder. I'm not fast up a ladder these days.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what Brask said",
+          "line": "He said he's kept that yard nine years and never had more than a mouse. He said, 'Rust monsters live under the ground. It came up from the quarry, the quarry got it from the wood, the wood got it from somewhere further off. Somebody's sweeping.' Then he said he wasn't paid to think and went to see about supper.",
+          "unnoticed": "He stood us supper. He didn't say much else.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "Yard's clear. We walked the rust monster out of the quarry gate with a bucket of old horseshoes, one shoe at a time. Brask stood us supper. He says to tell you the thing in the hay loft was a fox, and he's let it stay, because it kills rats.",
+          "driven_off": "We couldn't get it out. It's gone under the yard flags into the old drain, and it's eating the grate. Brask won't have the flags up in exam week.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "It went badly. One of us went at it with a good sword. It touched the blade with its feelers and the blade fell away to red dust. Then it went into the armoury. Thava Sorn watched from the gate."
+            }
+          ],
+          "fell_through": "We didn't do it. Brask had the candidates do it, as a test. Two lost their swords to it, and one has withdrawn from the exam.",
+          "turned_back": ""
+        },
+        "harms": [
+          "struck by a falling rack in the stores",
+          "cut on a rusted hinge, and the cut has festered"
+        ],
+        "concern": {
+          "unfinished": "It's in our own yard now. Everything we've been sent out to deal with for four months, in small, inside our own wall.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The fox should stay. And somebody should write down what Brask said, because he's right.",
+          "undone": "",
+          "failure": "It wants the flags up. That'll have to wait until the examiner has gone, and by then there'll be no grate in that drain."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the yard: nobody came about the rust monster in the stores. That'll have to wait until the examiner has gone, and by then there'll be no grate in that drain."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the yard: nobody came about the rust monster in the stores. That'll have to wait until the examiner has gone, and by then there'll be no grate in that drain.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Jory Brask, staff, already in the game; sociable, fearless, gruff, a man who says he isn't paid to think; his yard's name in exam week; habit, quick, and an eye on the gate."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 39.",
+    "stage": "",
+    "loudness": ""
+  }
+}

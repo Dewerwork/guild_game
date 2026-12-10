@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w11_mill_lane_rats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      32,
+      32
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w11_mill_lane_rats",
+      "client": "ruth_callow",
+      "title": "Rats in Mill Lane",
+      "client_text": "Forty shillings a night. That's what doing nothing costs, and I've done the sum twice. River rats, brown and wet and the size of a rabbit, up from the weir into every cellar on Mill Lane and into the Tallow Mill's grain store. Three hundred sacks in that store. They spoil six a night. I want them cleared. Ruth Callow. My father is the miller.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "tallow_mill",
+      "region_place": "",
+      "place_text": "The cellars of Mill Lane",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_her_father_hasn_t_come",
+            "topic": "why her father hasn't come",
+            "prompt": "Ask why her father hasn't come.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He's paid your price for the lampreys and he says the river owes him one. He says it's a simple job and he'll do it himself with a terrier. He's fifty-six and his knees are worse than he says, and it's my name on the books. So here I am, and he doesn't know.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anything_about_them_is_odd",
+            "topic": "whether anything about them is odd",
+            "prompt": "Ask whether anything about them is odd.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They're carrying their young. In their mouths, up the lane, in daylight, past every cat on the street. And the cats let them by. I watched our own tom get up and move out of the way. I put that down in the book as well. I don't know under what heading.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the river bank",
+          "line": "We walked a mile up it. Every rat hole in the bank is empty. No kingfisher, no moorhen, not a ring on the water. The only thing moving in the Ash is what's coming downstream.",
+          "unnoticed": "Quiet. We didn't go far along it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Mill Lane, the rats. Fourteen cellars and the grain store, three days with terriers and traps. Ruth Callow has paid. Her father watched from the mill door and didn't say it was simple.",
+          "driven_off": "We're back from Mill Lane, the rats. We cleared the cellars. We couldn't clear the store. They're in among three hundred sacks, and we'd have to move every one.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Mill Lane. It went badly. We flooded the lower store from the race to drown them out. It drowned them. It also wet eighty sacks of flour."
+            }
+          ],
+          "fell_through": "We didn't do it. Amos Weir stood in the lane and said nobody goes in his store without him, and he was busy.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the calf by a rat",
+          "hurt in a fall down cellar steps"
+        ],
+        "concern": {
+          "unfinished": "They haven't come to raid. They've moved house, young and all. They don't mean to go back to the river.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The store wants a cat that isn't afraid of them, if there is one. And that's three things out of the Ash in a week.",
+          "undone": "",
+          "failure": "Six sacks a night. The miller will be asking the town to pay more for bread by the week's end."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Mill Lane: nobody came about the rats in the cellars. The miller will be asking the town to pay more for bread by the week's end."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Mill Lane: nobody came about the rats in the cellars. The miller will be asking the town to pay more for bread by the week's end.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Ruth Callow, already in the game; thirty, sharp, a bookkeeper, half-exasperated with her father; the sums, and her father's stubbornness; habit, gives the arithmetic."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 11.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "format": 1,
+  "id": "w33_coppice",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      97,
+      97
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w33_coppice",
+      "client": "wilf_carden",
+      "title": "Carden's coppice",
+      "client_text": "You'll remember my dog. I'm back, and I'm sorry for it. There's goblins in my coppice by Forgotten Rook. Sixty, or more. Marsh goblins, grey-green, child-sized. They've made a camp in the cave and they're burning my poles for firewood. Seasoned ash. Two hundred poles gone in a week. That's the cooper's whole order for next year. I'd like them moved off.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "forgotten_rook",
+      "place_text": "Wilf Carden's coppice by Forgotten Rook",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_they_chose_the_cave",
+            "topic": "why they chose the cave",
+            "prompt": "Ask why they chose the cave.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It's a hole in a bank with one way in. I'd choose it, if I was frightened. They've piled my poles across the mouth like a fence. They keep a fire going there all night, and two of them sit up beside it watching the south.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_dog",
+            "topic": "about the dog",
+            "prompt": "Ask about the dog.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Bess won't go within a mile of it. She sits at the edge of the wood and whines. She was right about that cave the last time. So I listen to her now. She's got more sense than I have.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the camp",
+          "line": "No war gear. Cooking pots made of eel-catchers' buckets. A great many young. They'd scratched a picture on the cave wall with charcoal. A big figure sitting down, and little ones going into its mouth.",
+          "unnoticed": "A poor sort of camp. More young than fighters.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Forgotten Rook, the goblins in Carden's coppice. They've left the cave. We showed them fire and steel at the mouth and left the back way open, and they took it. Carden has what's left of his poles. He's paid.",
+          "driven_off": "We're back from Forgotten Rook, the goblins. There are more than sixty, and that cave is a fort. We stood outside it for a day.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Forgotten Rook. It went badly. Their fire got into the stacked poles while we were pressing them. The coppice has burned. Carden watched forty years of it go."
+            }
+          ],
+          "fell_through": "We didn't reach the cave. We lost the path in Lunennora Wood again. There are small fires all through that wood at night now, and you can't tell which is which.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hit in the face by a slung stone",
+          "burned on the hands and arms"
+        ],
+        "concern": {
+          "unfinished": "That's goblins at South Watch, goblins at Forgotten Rook and goblins under the south side. All inside a day of the town, and every camp keeping watch to the south.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "They went north, toward the town. They've nowhere else. Somebody should go and look at what's sitting in those marsh ruins.",
+          "undone": "",
+          "failure": "Carden's losing thirty poles a night. It can be done without a fight, I think, by somebody patient."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Forgotten Rook: nobody came about the goblins in Wilf Carden's coppice. Carden's losing thirty poles a night."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Forgotten Rook: nobody came about the goblins in Wilf Carden's coppice. Carden's losing thirty poles a night.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Wilf Carden again; slow, awkward, apologetic to be back; the coppice, and Bess's judgement, which he trusts over his own; habit, understatement."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 33.",
+    "stage": "",
+    "loudness": ""
+  }
+}

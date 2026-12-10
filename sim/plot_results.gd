@@ -586,8 +586,11 @@ static func up_today(sim: Simulation, index: int) -> bool:
 
 
 ## The finale's night: the coming night, or as many days later as the
-## warning facts the clerk knows give (FIN-1).
+## warning facts the clerk knows give (FIN-1). A plot with a clock has its
+## night on the clock's day, the day it fills; a warning fact only warns.
 static func finale_night(sim: Simulation, plot: Dictionary) -> int:
+	if (plot["tracks"] as Array).any(func(track: Dictionary) -> bool: return PlotContent.is_clock(track)):
+		return sim.calendar.day
 	var warnings := CaseNotes.warnings_known(sim, plot)
 	return sim.calendar.day + (int(warnings[0]["warns_days"]) if not warnings.is_empty() else 0)
 

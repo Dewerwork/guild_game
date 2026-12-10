@@ -1,0 +1,293 @@
+{
+  "format": 1,
+  "id": "w24_feverwort",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      76,
+      76
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w24_feverwort",
+      "client": "hesper_dunn",
+      "title": "The feverwort banks",
+      "client_text": "I need a guard for two days on the feverwort banks north of Musclewood, starting tomorrow. Mistress Dunn, apothecary, on the market. My gatherer has been put up a tree twice this week by dogs that aren't there. Blink dogs, she says. Yellow-brown, the size of a wolfhound, and they vanish and come back three yards to one side. I'd not believe it from anyone else. I have eleven children with the spotted fever on my book and four doses left. I've measured them twice.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "",
+      "place_text": "The feverwort banks north of Musclewood",
+      "deadline_days": 4,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 0,
+        "requires": [
+          "musclewood_shut"
+        ]
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "arcane"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "arcane",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "about_the_dogs",
+            "topic": "about the dogs",
+            "prompt": "Ask about the dogs.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A great many, she says, lying all along the bank. They didn't chase her. She walked into the middle of them before she saw any, because they weren't there and then they were, all round her. Then they got up. She says they looked more frightened than she was. She went up the tree regardless. So would I.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_she_can_t_buy_it_elsewhere",
+            "topic": "why she can't buy it elsewhere",
+            "prompt": "Ask why she can't buy it elsewhere.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "From Hollin, in a week, at four times the price, if the road's open. A child with that fever doesn't have a week. And you'll forgive me, but my own dog was taken off my step by an eagle this month, and I'm not in a patient temper about animals.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the banks",
+          "line": "Trampled. Half the feverwort trodden flat. Dog tracks that start and stop in the middle of nowhere, cat tracks, and goat. And nothing on that bank was looking at us. They were all looking north, the way they'd come.",
+          "unnoticed": "Trodden about. A lot of animals have been through.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the banks, Mistress Dunn's feverwort. Two days' picking, six sacks, and her gatherer never left the ground. The blink dogs kept their distance once they'd had a look at us. Mistress Dunn has paid. She checked the weight of the sacks first.",
+          "driven_off": "We're back from the banks, the feverwort. We got one sack. Then the dogs began blinking in and out round the gatherer, closer each time, and she couldn't work. We brought her home.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the banks. It went badly. One came out of nothing in front of the gatherer, and she ran. They went after what ran. We got to her. She won't use that leg again."
+            }
+          ],
+          "fell_through": "We didn't go. The woodward has Musclewood shut for the moor cats and won't open the north gate of it, and there's no other way round to the banks that isn't a day's walk.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten in the calf by a blink dog",
+          "hurt in a fall down the bank"
+        ],
+        "concern": {
+          "unfinished": "Those dogs weren't hunting her. They were waiting, and frightened. Blink dogs live up on the high moors, and you'd go your whole life without seeing one. They're lying along the edge of that wood because the cats got into it first. Things are queuing to get in beside our wall.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Six sacks sees her through the season. She should dry it all now. I don't think anyone will be picking there next month.",
+          "undone": "",
+          "failure": "She has four doses and eleven children. Somebody has to go back, or somebody has to ride to Hollin today."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the market: nobody came about the feverwort banks north of Musclewood. She has four doses and eleven children."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the market: nobody came about the feverwort banks north of Musclewood. She has four doses and eleven children.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Hesper Dunn, already in the game; precise, impatient, \"measures twice, and charges for both\"; the sick children on her book; habit, exact quantities."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 24.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w15_bench_wolf",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      40,
+      40
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w15_bench_wolf",
+      "client": "brother_anselm",
+      "title": "The dog under the bench",
+      "client_text": "Is this the clerk? Good. Brother Anselm, of the almshouse behind the temple. I should like a wolf removed from under the bench in our yard before it remembers what it is. The others tell me it is a large grey dog. I am blind, and I have a nose. It is a wolf. It has been there six nights, and the old women are feeding it porridge.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "temple",
+      "region_place": "",
+      "place_text": "The almshouse yard behind the temple",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "how_he_knows",
+            "topic": "how he knows",
+            "prompt": "Ask how he knows.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A dog smells of people. This smells of rain and old meat. It does not bark. It does not beg. When Widow Pease puts the bowl down it waits until she has gone. And when the temple bell rings it presses itself against the wall, and I can hear it shaking. A large grey dog. Really.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_others_want_to_keep_it",
+            "topic": "why the others want to keep it",
+            "prompt": "Ask why the others want to keep it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because it is thin, and it has a hurt foot, and it came to them. There are eleven of us in the almshouse, and the youngest is seventy. Nothing has needed any of us for a long time. I do understand. I should still like it gone.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the wolf",
+          "line": "Old. One forefoot burned on the pad, and the burn gone bad. It kept looking up. Not at us. At the sky over the east wall. It did that the whole time we had it on the rope.",
+          "unnoticed": "Old and lame. It kept looking up at the sky.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the almshouse, Brother Anselm's wolf. It's out of the town. An old dog wolf, lame, grey in the muzzle. We walked it out of the north gate on a rope, and it went. The brother paid. The old women aren't speaking to him.",
+          "driven_off": "We're back from the almshouse, the wolf. We couldn't take it. Three of the old women stood in front of the bench and wouldn't be moved, and I'll not lay hands on a woman of eighty.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from the almshouse. It went badly. We cornered it. It did remember what it is. Widow Pease put her arm in the way."
+            }
+          ],
+          "fell_through": "We didn't do it. When we got there the bench was empty. It had gone in the night, over a wall I'd not have thought it could climb.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hand by a cornered wolf",
+          "struck with a walking stick by one of the almshouse women"
+        ],
+        "concern": {
+          "unfinished": "A wolf doesn't walk into a walled town and lie down in a yard full of people. Not unless every other place it knows is worse.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should sit with those old women a while. And that's the second wolf I've seen with a burn.",
+          "undone": "",
+          "failure": "It can't stay. It's quiet now because it's weak. They're feeding it up."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the almshouse: nobody came about the wolf under the bench. It's quiet now because it's weak."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the almshouse: nobody came about the wolf under the bench. It's quiet now because it's weak.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Brother Anselm, already in the game; blind, eighty-one, exact, corrects people, dry; the old women's safety, and being taken seriously by them; habit, \"I am blind, and I have a nose\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 15.",
+    "stage": "",
+    "loudness": ""
+  }
+}

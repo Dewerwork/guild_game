@@ -1,0 +1,291 @@
+{
+  "format": 1,
+  "id": "w44_steves_hole",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      137,
+      137
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w44_steves_hole",
+      "client": "steve_harl",
+      "title": "The hole at Steve's Place",
+      "client_text": "My cows are in a hole. My bottom field fell in Tuesday night. Thirty feet across and as deep as my barn, and six of my cows are down in it, alive. And there are things coming out of the sides of the hole. Grubs. White, blind, as long as my arm, with black jaws. They're eating my turnips from underneath. I want my cows out, and I want those burned. You had the hyenas off my fold. Steve Harl.",
+      "claimed_rank": "E",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "steves_place",
+      "place_text": "The hole in Steve Harl's bottom field",
+      "deadline_days": 2,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "what_made_the_hole",
+            "topic": "what made the hole",
+            "prompt": "Ask what made the hole.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The grubs, I'd say. The sides are full of their holes, like a cheese. Hundreds, all going the same way, east to west, so many the ground just gave. I never saw one before in my life. My father never did.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The cows have no water down there. And every hour another yard of the edge goes in. My house is eighty yards from it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the grubs",
+          "line": "Soft, white, and no eyes at all. They die in the sun in a quarter of an hour. They came up into daylight anyway. Whatever's down there with them, the sun was better.",
+          "unnoticed": "White things, and they bite. They don't last long in the sun.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Steve's Place, the hole in the bottom field. Five cows are out, on a ramp we dug. One had a broken leg, and we killed her. We burned the grubs out with pitch. Harl has paid.",
+          "driven_off": "We're back from Steve's Place, the hole. We got two cows up. Then the edge went, and took the ramp with it.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Steve's Place. It went badly. The side came in while we were down there with the cows. We dug each other out. We didn't dig the cows out."
+            }
+          ],
+          "fell_through": "We didn't get there. The lane to Steve's Place has sunk across its whole width. A cart can't pass, and I'd not have trusted it on foot.",
+          "turned_back": ""
+        },
+        "harms": [
+          "buried to the chest when the edge gave way",
+          "bitten on the forearm by a grub, and the bite has gone black"
+        ],
+        "concern": {
+          "unfinished": "Those grubs live far down. Deeper than a well. Something has driven them up and west, the same as the moles. Whatever it is, it's under the ground, and it's big.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Harl should move out of that house until the edge stops falling. And somebody should ask the Briar Glen miners whether they've ever seen such a thing.",
+          "undone": "",
+          "failure": "Those cows have a day without water. It wants timber for a proper ramp, and a dozen people."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The bottom field at Steve's Place fell in further in the night and took the cows with it. Steve Harl has brought his wife into town."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The bottom field at Steve's Place fell in further in the night and took the cows with it. Steve Harl has brought his wife into town.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Steve Harl again; slow, tired, decent, and now frightened; his house and his cows; habit, says what he saw and leaves it there."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 44.",
+    "stage": "",
+    "loudness": ""
+  }
+}

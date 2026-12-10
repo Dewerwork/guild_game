@@ -1,0 +1,418 @@
+{
+  "format": 1,
+  "id": "m4_surveyors_chain",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      106,
+      106
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m4_surveyors_chain",
+      "client": "constable_ferris",
+      "title": "Carrying the surveyor's chain",
+      "client_text": "Easy money, this, and I'm bringing it to you first. Three days carrying a surveyor's chain round the town walls. Constable Ferris, of the watch. I've foxes under my east gate, goblins in the south culvert and cats over the north wall, so I've hired a surveyor to go round the walls and gates and tell me where the holes are. Mr Sloe, who does the Exchange's work. He wants two people who know the ground outside the walls. Your people. Not mine. I've six men.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "thornwick",
+      "region_place": "",
+      "place_text": "The gates of the town, with the surveyor",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "why_a_surveyor",
+            "topic": "why a surveyor",
+            "prompt": "Ask why a surveyor.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because those walls were last looked at in my grandfather's time and nobody knows what state they're in. Me included. If I have to hold a gate, I'd like to know which gate will hold.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_this_surveyor",
+            "topic": "why this surveyor",
+            "prompt": "Ask why this surveyor.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Mr Gold vouches for him. Best figures in the county, they say. And he asked half what I expected to pay. Said he thought of it as a public service. I don't often meet that, in my line. I took it before he changed his mind.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_named",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_sloe_will_look_at",
+            "topic": "what Sloe will look at",
+            "prompt": "Ask what Sloe will look at.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Every gate, every culvert, and the ground for a hundred yards outside each. He was particular about the hundred yards. Says you can't judge a gate without knowing what can come at it. Sounds right to me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_sloe_has_asked_him_anything",
+            "topic": "whether Sloe has asked him anything",
+            "prompt": "Ask whether Sloe has asked him anything.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_sloe_will_look_at"
+            ],
+            "after_facts": [],
+            "answer": "Nothing to speak of. Measurements. Where the old drains run. A surveyor's questions.",
+            "warm": "",
+            "pressing": "...He asked which gate I'd give up first, if I had to give one up. Fair question, for a man drawing up defences. I told him. The east. Widest, and the road runs straight at it. And he asked for a copy of the drawings, for his own records, which is usual, I'm told. So he has one. There. Don't go putting that in your book. I've six men, and I don't need the Exchange asking how I keep my papers.",
+            "reveals": "",
+            "conf": "likely",
+            "lie": true,
+            "truth": "...He asked which gate I'd give up first, if I had to give one up. Fair question, for a man drawing up defences. I told him. The east. Widest, and the road runs straight at it. And he asked for a copy of the drawings, for his own records, which is usual, I'm told. So he has one. There. Don't go putting that in your book. I've six men, and I don't need the Exchange asking how I keep my papers.",
+            "truth_fact": "east_gate_given_up_first",
+            "gives_pressing": true,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_hurry_is",
+            "topic": "what the hurry is",
+            "prompt": "Ask what the hurry is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Who said there was a hurry? There isn't. Only I've been constable eleven years and I've never had the country come in under my gates before. I'd sooner have the drawings and not need them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "sloe_asked_about_the_clerk",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what he is like",
+          "line": "Kind. He shared his food. He knew both our names inside the first hour and used them. He never once raised his voice or lost his temper. And he asked about you. By name. He asked how many parties you have out, and which roads they're on. He made it sound like politeness.",
+          "unnoticed": "Pleasant. He shared his food and paid for supper.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_has_the_gate_drawings",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what he measured",
+          "line": "Not the walls, much. He spent an hour on the walls and three days on the ground outside the gates. Every milestone, every boundary stone, every cairn within sight of the town. He made two drawings of each gate. One he gave to the constable. One he rolled up and put inside his coat.",
+          "unnoticed": "The ground outside the gates, mostly. A great deal of measuring.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_asked_about_the_clerk",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what he asked them",
+          "line": "Which gate the guild would be sent to first, if there was trouble. I said I didn't know. He said, 'No. I don't suppose they tell you.' Then he bought us both supper.",
+          "unnoticed": "Nothing much. Polite talk.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_has_a_wife",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "whether he spoke about himself",
+          "line": "Once. I asked him if he had a family. He said he had a wife. He said had. Then he said has. Then he looked at the sky and asked me whether I thought it would rain.",
+          "unnoticed": "Not a word. He's a quiet man about himself.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the wall survey, three days carrying the surveyor's chain. It's finished. The constable has his drawings, and we've been paid. I want to tell you about the surveyor.",
+          "driven_off": "We're back from the wall survey. We didn't finish it. Sloe thanked us at the end of the first day and told the constable he'd manage better alone. He was very civil about it. We haven't been paid for the other two days.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the wall survey. It went badly. One of us told Sloe to his face that people were asking questions about him. He smiled and said he quite understood. Then he went to the constable. The watch has told the guild its help isn't wanted on the walls."
+            }
+          ],
+          "fell_through": "We didn't do the job. The constable changed his mind that morning and sent two of his own men with the surveyor. He said he'd thought better of the cost.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten by a fox under the east gate",
+          "hurt in a fall from the wall walk",
+          "cut on old ironwork in the south culvert"
+        ],
+        "concern": {
+          "unfinished": "There's something wrong about him, and I can't prove it. I spent three days with the man, and I liked him, and I came away uneasy.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "I'd have somebody look at every milestone outside the gates, a week after he's been past it. And I'd ask Mr Gold whether his surveyor is married.",
+          "undone": "",
+          "failure": "Somebody should still find out what he's drawing. He has a plan of every gate in this town inside his coat."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The constable sent two of his own men to carry Mr Sloe's chain round the walls. The survey is finished, and Mr Sloe was very pleased with it."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "One of the gate watch, off duty",
+              "text": "...at every gate this week, with his chain and his little book. Nicest man you could meet. He stood the whole east gate watch a drink on Thursday and asked us how late we keep the gate open in summer. I said he ought to be constable. He laughed. He said he didn't think he'd be staying in Thornwick past the autumn."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The constable sent two of his own men to carry Mr Sloe's chain round the walls. The survey is finished, and Mr Sloe was very pleased with it.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Constable Ferris, already in the game; not quite honest; brash, pleased with a bargain, defensive about his manpower; habit, \"I've six men\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "With pests coming under every gate, the watch has hired the best surveyor in town to go over the walls. Sloe does the work properly, and keeps a copy. He has asked for two people who know the country to walk with him. For three days the clerk's own adventurers work beside him.",
+    "notes": "From the-drive-month-4-draft.md, section 6.",
+    "stage": "",
+    "loudness": ""
+  }
+}

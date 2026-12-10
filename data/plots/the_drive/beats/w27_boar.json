@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w27_boar",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      87,
+      87
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w27_boar",
+      "client": "tilly_brook",
+      "title": "The boar in the drying meadow",
+      "client_text": "There's wild boar in our drying meadow, and Gran says it's a judgment, but Gran says that about most things. I'm Tilly Brook. I take in washing on Mill Lane. Fourteen of them, with young. Black, bristly, each as heavy as two men, with tusks like pruning hooks. They've rooted the whole meadow up and pulled forty sheets off my lines into the mud. And they're not my sheets. They're the Barley Mow's. Mr Hale's very fair, but forty sheets is forty sheets. Could you get them out?",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "thornwick",
+      "region_place": "",
+      "place_text": "The drying meadow by Mill Lane",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "whether_they_are_dangerous",
+            "topic": "whether they are dangerous",
+            "prompt": "Ask whether they are dangerous.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The old sow put Jenny Cobb over the hedge Tuesday and broke her collarbone. Jenny only went to fetch her basket. There's nine of us dry on that meadow, and none of us can work. Gran won't go out the back at all now. I've had to bring a pot in for her.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_came_from",
+            "topic": "where they came from",
+            "prompt": "Ask where they came from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Across the river in the night. They swam it. Gran saw them from the privy window. She says there was a stag and two foxes swimming with them, all in a row, and none of them minding the others. I said, Gran, that's a story. She said she's eighty and she's never told a story in her life, which is a story.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the boar",
+          "line": "They'd rooted that meadow to bare earth in three nights. They were eating the roots of the grass. There was fat on none of them. The young were the size they'd be at half the age.",
+          "unnoticed": "Hungry and bad-tempered. That's boar for you.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the drying meadow, Tilly Brook's boar. They're over the river again. It took two days with hurdles and dogs. Three we had to kill. She's paid, and Hilde Vorn has paid her for the three.",
+          "driven_off": "We're back from the drying meadow, the boar. The old sow won't be driven. She stood in front of the young and came at everything, dogs and all.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the drying meadow. It went badly. We ran them with dogs, and they ran up Mill Lane. Fourteen boar, in a lane ten feet wide, at washing time."
+            }
+          ],
+          "fell_through": "We didn't do it. The watch had the meadow gate shut and a man on it. The miller had complained about pigs near his weir.",
+          "turned_back": ""
+        },
+        "harms": [
+          "opened from knee to hip by a boar's tusk",
+          "thrown over a hedge by the sow"
+        ],
+        "concern": {
+          "unfinished": "Boar, a stag and foxes swam a river together and never looked at each other. That's the same thing the hares and the ponies had. They're past being afraid of anything but whatever's behind them.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "They're across, and they'll swim back. The meadow wants a fence along the water, if anyone will pay for one.",
+          "undone": "",
+          "failure": "Nine women earn their living on that meadow. It wants a boar spear, and somebody who's used one."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Mill Lane: nobody came about the boar in the drying meadow. Nine women earn their living on that meadow."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Mill Lane: nobody came about the boar in the drying meadow. Nine women earn their living on that meadow.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Tilly Brook, already in the game; seventeen, cheerful, chatty, looks after her grandmother; the sheets that aren't hers, and Gran; habit, \"Gran says\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 27.",
+    "stage": "",
+    "loudness": ""
+  }
+}

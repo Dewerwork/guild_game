@@ -1,0 +1,448 @@
+{
+  "format": 1,
+  "id": "m6_hennet_children",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      143,
+      143
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "statue_stone_lifted"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_hennet_children",
+      "client": "hob_fenner",
+      "title": "The children of Upper Hennet",
+      "client_text": "I want the children brought down from Upper Hennet. Eleven of them, and the old ones, past nineteen owlbears and over the bridge into this town. It's Hob Fenner again. They've lain six days across the only road down from my village. Bear's body, owl's face and beak, and when one stands up it's a yard taller than my door. People keep telling me what it means. I don't care what it means.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "upper_hennet",
+      "place_text": "Upper Hennet, above the bridge",
+      "deadline_days": 4,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "beasts",
+          "wilderness"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "what_the_owlbears_do",
+            "topic": "what the owlbears do",
+            "prompt": "Ask what the owlbears do.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Lie there all day, facing an old stone gatepost in Arlo Benn's bottom field. At dusk four or five get up, walk into the village and take what's in the pens. They've had every goat in Upper Hennet. Two hundred and thirty. Last night there were no goats left, and one went to the tanner's house. It didn't break the door. It tried the latch.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "creatures_ring_a_marker",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_whole_village_doesn_t_leave",
+            "topic": "why the whole village doesn't leave",
+            "prompt": "Ask why the whole village doesn't leave.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Stone houses, oak doors. A thing that size can't get in if you sit quiet. My neighbours can sit quiet. A child of four can't, not for a week. That's why it's the children.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_he_got_down",
+            "topic": "how he got down",
+            "prompt": "Ask how he got down.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Over the top and round by the shallows, wading the Ash up to my chest. Half a day longer, and no taking a child that way. It's a quarter mile of road from our last house to the first house in Hennet. That quarter mile is where they're lying.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "owlbears_on_the_hennet_slope",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_hennet_below",
+            "topic": "about Hennet, below",
+            "prompt": "Ask about Hennet, below.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Shut tight. The carters have drawn their wagons across the top of the street. They've the bridge at their backs, so they can get out and we can't. They've been decent about it. They shout up to us at noon to ask who's still alive.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_gatepost",
+            "topic": "about the gatepost",
+            "prompt": "Ask about the gatepost.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_the_owlbears_do"
+            ],
+            "after_facts": [],
+            "answer": "It's a gatepost. There's been no gate on it since my father's day. Arlo says a man was at it a week before they came. Measuring chain, kneeling. Arlo thought the Exchange was valuing his field and he was pleased about it. Arlo's always pleased.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_trouble",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_thinks_it_means",
+            "topic": "what he thinks it means",
+            "prompt": "Ask what he thinks it means.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I think owlbears have come down a hill. My wife thinks it's the end of the world. One of us is right. I want the children in Thornwick either way.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "owlbears_sleep_by_day",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the owlbears",
+          "line": "Fat. They've eaten two hundred goats and they look it. Several have the feathers burned off along the back, in a stripe, healed over. They sleep from mid-morning until the light goes, and they sleep hard. We walked seventeen people past them at forty yards and not one of them opened an eye.",
+          "unnoticed": "Fat, and they sleep hard in the day. Thank God.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the gatepost",
+          "line": "We couldn't get nearer than eighty yards. But the turf at its foot has been cut in a square and laid back. You can see the lines from the road. The grass in the square is a different green.",
+          "unnoticed": "An old gatepost. We couldn't get near it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "owlbears_try_latches",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the tanner's door",
+          "line": "Four grooves in the oak beside the latch, each as deep as my thumb. And the latch is bent upward. It had the right idea. The tanner has nailed a plank across the inside. His wife asked us whether owlbears learn.",
+          "unnoticed": "Scratched about the latch. The tanner's nailed it shut.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "owlbears_on_the_hennet_slope",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the ground below the slope",
+          "line": "Trodden. There's a beaten track from the gatepost down toward the river, to the shallows where Fenner waded. They haven't used it yet. I think something walked it first, to see whether they could.",
+          "unnoticed": "Trodden down toward the river. Goats, I'd think, before they were eaten.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Upper Hennet, Hob Fenner's children. We brought them down. Eleven children and six old people, along the road at noon while the owlbears slept, and over the bridge. They're in the temple hall. Fenner has paid, and he's gone back up.",
+          "driven_off": "We're back from Upper Hennet, Hob Fenner's children. We couldn't bring them down. We had them as far as the last house when four of the owlbears got up and came onto the road. We took everyone back inside. They're still up there.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Upper Hennet, Hob Fenner's children. It went badly. We were halfway along the road when a baby cried. Every head on that slope came up. We ran the children on to Hennet, and the carters pulled a wagon aside for us. Two of the old people couldn't run, and we couldn't carry them and the children both."
+            }
+          ],
+          "fell_through": "We didn't get to Upper Hennet. The Hennet carters wouldn't let us through their wagons. They say anything that goes up that road stirs the slope, and they're the ones who live under it.",
+          "turned_back": ""
+        },
+        "harms": [
+          "clawed across the back by an owlbear",
+          "caught in the arm by an owlbear's beak",
+          "half drowned wading the Ash at the shallows"
+        ],
+        "concern": {
+          "unfinished": "The children are out, and Upper Hennet is still shut in. It's the same as every other place we've been sent: a ring of them lying round one stone thing. Only this one is a day from our north-west gate.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should take flour up by the shallows inside the week. Thirty people can sit quiet, but not on nothing. And the watch should know what's lying a day from the Hennet road gate.",
+          "undone": "",
+          "failure": "It has to be done at noon, and nobody under six can be awake for it. Fenner says the Benn baby can be given poppy. A week ago I wouldn't have agreed to that."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The owlbears still lie across the road below Upper Hennet. The carters at Hennet shout up the hill at noon, and fewer voices answer."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "hennet_children_brought_down"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "hennet_children_brought_down"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "hennet_children_brought_down"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "hennet_children_brought_down"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A toll-keeper from the Hennet bridge",
+              "text": "...for nothing. Nobody has crossed that bridge without paying since my grandfather's day. Now both families are standing on it with pikes, taking no toll, and speaking to each other. My aunt has lived through two floods and a fever year. She says that's the worst sign she ever saw."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The owlbears still lie across the road below Upper Hennet. The carters at Hennet shout up the hill at noon, and fewer voices answer.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Hob Fenner again; blunt, no patience for omens, and now he's frightened and won't say so; the children; habit, waves away what it means."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Sloe has laid a stage stone at the foot of an old gatepost on the slope between Upper Hennet and Hennet. The owlbears from the Broken Statue have walked to it. They lie across the only road down from the goat farms. They have eaten every goat and have started trying doors.",
+    "notes": "From the-drive-month-6-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

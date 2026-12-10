@@ -1,0 +1,420 @@
+{
+  "format": 1,
+  "id": "m4_south_goblins",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      95,
+      95
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m4_south_goblins",
+      "client": "walt_pyne",
+      "title": "The goblins on the south side",
+      "client_text": "I've had goblins in my bakehouse four times this week, and they need finding and putting out of the town before somebody's hurt. Pyne, Walt Pyne. I bake on the south side, by the low gate. Marsh goblins. The size of a child of ten, grey-green, wet skin, teeth filed to points. Thursday I came down at three to light the oven and there was one asleep against it. Fourteen houses on my street have had them in.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The south side, by the low gate",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "heavy_combat",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_they_take",
+            "topic": "what they take",
+            "prompt": "Ask what they take.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Food. Only food. My bread, my dripping, and they left the till open with the money in it. Next door they took a ham and left the silver spoons on the table. Did you ever hear of a goblin that walks past silver? I hadn't.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_one_by_the_oven",
+            "topic": "about the one by the oven",
+            "prompt": "Ask about the one by the oven.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_they_take"
+            ],
+            "after_facts": [],
+            "answer": "Curled up like a cat, thin as a rake, with its arms round one of my loaves. It woke when I came in and it didn't go for me. It put its hands over its head and screamed. Then out through the coal chute. I've thought about that scream more than I'd like. I've never heard a thing so frightened. And I've heard my own children with the croup.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_has_been_hurt",
+            "topic": "whether anyone has been hurt",
+            "prompt": "Ask whether anyone has been hurt.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A watchman got a knife in the thigh Tuesday, cornering one in a yard. And the men on my street have started going about at night with billhooks. There's children on that street the same size as those goblins. In the dark. You see what I'm saying. Somebody's going to make a mistake.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_are_hiding",
+            "topic": "where they are hiding",
+            "prompt": "Ask where they are hiding.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nobody knows. They come up at night and they're gone by light. I think it's the old culvert that runs under the south wall down to the river. My cellar backs onto it, and I hear them through the bricks. It's more than a few. It sounds like a schoolroom.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_watch_hasn_t_dealt_with_it",
+            "topic": "why the watch hasn't dealt with it",
+            "prompt": "Ask why the watch hasn't dealt with it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The constable has six men, and he's told me so three times. He says goblins in a drain are guild work. I said I pay my rates to the watch. He said then I can pay the guild as well. So here I am, paying.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the goblins",
+          "line": "Small, grey-green, and starved. You could have closed a hand round their arms. Half of them were young. They had no weapons worth the name: a few knives, some sharpened spoons. They weren't a war band. They were what's left of one.",
+          "unnoticed": "Small, and a lot of them young. Not much of a fight in them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what one of them said",
+          "line": "We caught one that had some words. It said they went to the stone house in the marsh because a warm thing there sang to them, and for a while nobody was hungry and nobody fought. Then the big one came down the road from the hills. It sat on the warm thing and it started eating them. It ate forty the first day.",
+          "unnoticed": "We caught one that could talk, after a fashion. I couldn't follow it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "why they came here",
+          "line": "It said they can't go home. Home is the forest, and the way to the forest goes past the stone house. It said the town has walls, and the big one doesn't come inside walls. It asked whether we would let them stay if they only took bread.",
+          "unnoticed": "They want to stay. That much was plain.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the south side, the goblins in Walt Pyne's street. They're out of the town. There were thirty-one in the old culvert, and we drove them out through the river grating and blocked it behind them. Pyne has paid, and so have two of his neighbours.",
+          "driven_off": "We're back from the south side, the goblins in Walt Pyne's street. We couldn't clear the culvert. It's a hundred yards of drain, too low to stand in, with thirty of them at the far end and nowhere to swing a blade. We came out.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from the south side, the goblins in Walt Pyne's street. It went badly. We smoked the culvert to drive them out. They came up through every cellar on the street at once. The men with billhooks were waiting. Eleven goblins are dead in the road, and a boy of nine who was mistaken for one."
+            }
+          ],
+          "fell_through": "We didn't do the job. The south-side men had gone down the culvert themselves that afternoon. Three came out. The watch has closed the street, and the constable won't let anyone else down until morning.",
+          "turned_back": ""
+        },
+        "harms": [
+          "stabbed in the leg by a goblin in the dark",
+          "bitten on the hand and the bite has festered",
+          "half drowned when the culvert flooded"
+        ],
+        "concern": {
+          "unfinished": "More will come. Those goblins didn't come to rob the town. They ran here. Something is eating them out at the old ruins in the marsh.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "They're outside the grating now, on the river bank, with nowhere to go. Somebody should decide what's to be done with them before the south side decides. And somebody has to go to the ruins at Marshle Conquest.",
+          "undone": "",
+          "failure": "The street will do it themselves, tonight or tomorrow, and it will be a slaughter, and not only of goblins. It wants people who can work in a drain, and it wants them today."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Men from Walt Pyne's street went down the south culvert after dark with lanterns and billhooks. The watch has the street shut, and nobody will say how many came out."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Kell carter, cheerfully",
+              "text": "...gone. Just like that. Got up on Tuesday morning, left his boulder in the road, and walked off west across the fields. Five weeks he sat there eating our beef. The mayor's had the boulder rolled into the ditch and declared a holiday. Nobody's asked where he went. I think nobody wants to know."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Men from Walt Pyne's street went down the south culvert after dark with lanterns and billhooks. The watch has the street shut, and nobody will say how many came out.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a decent baker, up since three; talks a lot when frightened; fairness, and the children on his street; habit, thinks in loaves and ovens."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The hill giant from the Kell road has been turned toward Marshle Conquest, and it is eating the goblins who gathered there. The survivors have fled the marsh. The boldest have got inside the town, where there is food.",
+    "notes": "From the-drive-month-4-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

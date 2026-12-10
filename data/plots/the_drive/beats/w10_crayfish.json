@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w10_crayfish",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      30,
+      30
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w10_crayfish",
+      "client": "mags_dray",
+      "title": "Crayfish on the slipway",
+      "client_text": "I think this hall is a waste of good money, and I'm here anyway, so you can stop looking pleased. Mags Dray, fish stall, Lower Quay. You have my Hal on your books. It's crayfish. River crayfish, brown, as long as a boot, with a claw that'll take a finger off at the joint. Thousands. They come up the slipway every night and all over the drying nets. Eleven nets cut to ribbons. A net is six weeks' work.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "lower_quay",
+      "region_place": "",
+      "place_text": "The slipway on the Lower Quay",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_they_want_with_the_nets",
+            "topic": "what they want with the nets",
+            "prompt": "Ask what they want with the nets.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nothing! That's it. They climb. Up the slip, up the nets, up the quay wall. Anything to be out of the water. In the morning they're lying in heaps at the top, dead and dried out. I never saw anything so set on killing itself. Don't tell Hal I said that. He'll think it's about him.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_has_been_hurt",
+            "topic": "whether anyone has been hurt",
+            "prompt": "Ask whether anyone has been hurt.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Old Pell lost the top of his thumb pulling one off a net. He's mended nets on that quay since before I was born. He won't mend another. Now, what are you charging, and don't say it's the posted rate as if that settles it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the river",
+          "line": "At night it smells like a butcher's drain. Sweet. There's fat on the surface in the morning, yellow, like the scum on a stock pot. Ox fat, Mags says. She'd know.",
+          "unnoticed": "It smells bad at night. Worse than a river ought.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Lower Quay, the crayfish on the slipway. Forty barrels of them, shovelled, and a tarred board across the foot of the slip. Mags Dray paid. She counted it out twice.",
+          "driven_off": "We're back from the Lower Quay, the crayfish. We cleared the slip three nights running. There's as many tonight.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Lower Quay. It went badly. We lit tar on the slipway to turn them. The net shed caught. Every net on the quay was in it."
+            }
+          ],
+          "fell_through": "We didn't start. Mags Dray named a price, and it was half ours, and she'd not move from it. Hal stood there the whole time looking at his boots.",
+          "turned_back": ""
+        },
+        "harms": [
+          "finger crushed in a crayfish claw",
+          "hurt in a fall on the weeded slipway"
+        ],
+        "concern": {
+          "unfinished": "Things that live in that river are climbing out of it to die. Whatever's wrong is upstream, and it's coming down with the water.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The board will hold while it's tarred. Somebody should ask the carters what's being butchered up the Ash.",
+          "undone": "",
+          "failure": "The quay has four whole nets left. It wants the slip boarded before tonight."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Lower Quay: nobody came about the crayfish on the slipway. The quay has four whole nets left."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Lower Quay: nobody came about the crayfish on the slipway. The quay has four whole nets left.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Mags Dray, already in the game; loud, combative, sociable, thinks the guild is a waste of her son; the quay's nets, and Hal, whom she won't mention by name for long; habit, argues with the clerk while hiring them."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 10.",
+    "stage": "",
+    "loudness": ""
+  }
+}

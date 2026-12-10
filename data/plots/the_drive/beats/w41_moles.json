@@ -1,0 +1,299 @@
+{
+  "format": 1,
+  "id": "w41_moles",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      134,
+      134
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w41_moles",
+      "client": "joan_tully",
+      "title": "Moles in the east cellars",
+      "client_text": "Moles now. You had the foxes out of my yard in the spring. Moles the size of a terrier, black and blind, with hands like coal shovels, and they're coming up through the cellar floors in the east lanes. Three houses on my lane have had the flags lifted from underneath. One came up under my hen house and the whole thing went down the hole. Eleven hens left in the world. Eleven. They're in my kitchen again. I want it stopped.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The cellars of the east lanes",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_they_do_when_they_come_up",
+            "topic": "what they do when they come up",
+            "prompt": "Ask what they do when they come up.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Walk west. Above ground, in daylight, blind as stones, bumping along the walls. Did you ever hear of a mole walking anywhere? One went the length of the lane Tuesday with the children following it, and out by the top end.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_is_hurt",
+            "topic": "whether anyone is hurt",
+            "prompt": "Ask whether anyone is hurt.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Old Mr Dunn went through his own cellar floor up to the hip. And they bite. The Marlow boy picked one up. That child will pick up anything. Anything.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the moles",
+          "line": "Their runs all come in from under the east wall, and deep. Deeper than a mole digs. And the earth they throw up has sand in it. Dry sand. There isn't any sand under this town.",
+          "unnoticed": "Big moles, and a great many holes. They come up from under the wall.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east lanes, Joan Tully's moles. Twenty-three killed, and the cellar floors relaid on rubble in four houses. She's paid in eggs, and a little coin.",
+          "driven_off": "We're back from the east lanes, the moles. We can kill what comes up. We can't stop it coming up. There were two new holes this morning.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the east lanes. It went badly. We flooded a run from the pump to drown them. The run went under four houses. One front wall has dropped a foot."
+            }
+          ],
+          "fell_through": "We didn't do it. The mason had the lane shut. He says nobody's to dig or pour anything until he knows what's holding those houses up.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten to the bone on the hand",
+          "gone through a cellar floor to the thigh"
+        ],
+        "concern": {
+          "unfinished": "Something has gone through the ground east of here and turned out everything that lives in it. I didn't know there was anything that could frighten a mole.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The mason should look at every house on the east side. And somebody should ask where sand comes from.",
+          "undone": "",
+          "failure": "Those cellar floors are open. It wants rubble and lime in every hole, and it wants a mason, not us."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east lanes: nobody came about the moles in the cellars. Those cellar floors are open."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "east_cellars_cleared"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "east_cellars_cleared"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "east_cellars_cleared"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "east_cellars_cleared"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east lanes: nobody came about the moles in the cellars. Those cellar floors are open.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Joan Tully again; angry, clipped, counting; what's left of her living; habit, says the number twice."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 41.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "format": 1,
+  "id": "w46_tallow_mill_rats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      149,
+      149
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w46_tallow_mill_rats",
+      "client": "amos_weir",
+      "title": "Rats in the Tallow Mill",
+      "client_text": "It's a simple job, and your price is too high, and I'll say so now to save us both. I've rats in the flour store at the Tallow Mill. Field rats, town rats, river rats, every kind, a thousand or two, in three hundred sacks. That's every sack of flour on the east side of this town, since the constable had it all brought to me to be counted. I want them out. Weir. You know me.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "tallow_mill",
+      "region_place": "",
+      "place_text": "The flour store at the Tallow Mill",
+      "deadline_days": 7,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 4,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_all_the_flour_is_in_one_place",
+            "topic": "why all the flour is in one place",
+            "prompt": "Ask why all the flour is in one place.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because the constable's frightened of a run on bread, with four hundred country people inside the walls. He wants it where he can count it. I told him a miller keeps flour in three places for a reason. He's the constable. He knows best. Write that down, I'd like it on paper.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happens_if_it_isn_t_done",
+            "topic": "what happens if it isn't done",
+            "prompt": "Ask what happens if it isn't done.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They foul ten sacks a day. The town has flour for five weeks. A week of this and it has four. He was right about one thing, mind. When that gets about, there'll be a run.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_else_has_looked_at_it",
+            "topic": "whether anyone else has looked at it",
+            "prompt": "Ask whether anyone else has looked at it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nobody. It's a simple job. Why would I pay two people to look at a simple job?",
+            "warm": "",
+            "pressing": "...Tuesday. The rat-man from the market. Said he'd do it for half your price, then he looked at the floor and gave me my shilling back. Said they're coming up from the weir, under the mill, and nobody clears that store till the floor's stopped. There. Now you know what I know, and it's cost you nothing.",
+            "reveals": "",
+            "conf": "likely",
+            "lie": true,
+            "truth": "...Tuesday. The rat-man from the market. Said he'd do it for half your price, then he looked at the floor and gave me my shilling back. Said they're coming up from the weir, under the mill, and nobody clears that store till the floor's stopped. There. Now you know what I know, and it's cost you nothing.",
+            "truth_fact": "creatures_pass_toward_town",
+            "gives_pressing": true,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the rats",
+          "line": "Marsh rats, river rats, field rats, all in together. Rats from four sides of the country, in the one store. I've killed each of those kinds this year, on a different side of town each time. They've all arrived.",
+          "unnoticed": "Rats. More kinds than I'd have thought. From everywhere, by the look.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Tallow Mill, the rats in the flour store. It's cleared. Four days, every sack moved and restacked on trestles, and a terrier left in there. Two hundred and seventy sacks are sound. Weir paid. He said it wasn't simple.",
+          "driven_off": "We're back from the Tallow Mill, the rats. For every one we kill, three come up through the floor. The mill stands on the weir, and they come in from the water.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Tallow Mill. It went badly. We put down poison between the sacks. Weir says he can't tell now which flour it's got into. The constable has condemned sixty sacks."
+            }
+          ],
+          "fell_through": "We didn't do it. Weir wouldn't agree a price. He was still arguing when his daughter came down the lane and hired us herself. By then it was dark.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hands by rats",
+          "back wrenched shifting sacks"
+        ],
+        "concern": {
+          "unfinished": "Everything the town has to eat is in one building, and everything from outside the walls is trying to get into it. That was the constable's idea.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "That flour should be split between three stores again, whatever the constable says. Ruth Callow knows how much is where.",
+          "undone": "",
+          "failure": "Ten sacks a day. Somebody had better tell the constable what five weeks of flour looks like when it's four."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Tallow Mill: nobody came about the rats in the flour store. Ten sacks a day."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "flour_on_trestles"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "flour_on_trestles"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "flour_on_trestles"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "flour_on_trestles"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Tallow Mill: nobody came about the rats in the flour store. Ten sacks a day.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Weir again; calls every job simple and every price too high; and this time he's right that it's the constable's fault; habit, \"it's a simple job\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 46.",
+    "stage": "",
+    "loudness": ""
+  }
+}

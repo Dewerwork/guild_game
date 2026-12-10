@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w36_otters",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      121,
+      121
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w36_otters",
+      "client": {
+        "name": "Ben Mallow",
+        "about": "foreman at Fielddale Camp"
+      },
+      "title": "Otters at Fielddale Camp",
+      "client_text": "Twenty of my men walked off the job yesterday, and I can't say I blame them. There's otters in the tents at Fielddale Camp, a day north-east, where the farm hands sleep. River otters, as long as a man's leg, teeth like a terrier's. Forty of them came up from the Ash Monday night and they get into the bedrolls with the men still in them. Nine bitten when they rolled over. Get them out and I'll get my men back. Ben Mallow. Foreman.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "fielddale_camp",
+      "place_text": "The tents at Fielddale Camp",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_otters_would_get_into_a_bedroll",
+            "topic": "why otters would get into a bedroll",
+            "prompt": "Ask why otters would get into a bedroll.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "One of the old hands says for the warmth. Rubbish. An otter will sleep in a frozen bank. They want to be in with something. They push right in against your back and lie there shaking. I had one do it to me. I didn't sleep either.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_they_left_the_river",
+            "topic": "why they left the river",
+            "prompt": "Ask why they left the river.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Sent a boy down to look. He says there's a wide bend a few miles up where the water's gone thick and brown and the bank's trodden to slop. He didn't go nearer. Says there were big grey stones standing in the river that weren't there last month. Good lad. I told him not to go back.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "trolls_at_the_ash_bend",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the otters",
+          "line": "They wouldn't go back in the water. We tipped them out on the bank below the weir and they ran inland. An otter that won't go into a river. I don't know what to tell you.",
+          "unnoticed": "They ran off inland when we let them go. Glad to see the back of them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Fielddale Camp, the otters. We netted thirty-four and carried them down below the town weir in sacks. The camp has slept two nights. Mallow has paid, and eight of his hands have come back.",
+          "driven_off": "We're back from Fielddale Camp, the otters. We clear the tents and they're back in by midnight. They want those bedrolls more than they're afraid of us.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from Fielddale Camp. It went badly. We put dogs through the tents at night. In the dark, the men thought the dogs were the otters. There are three hands hurt, and it wasn't otters that did it."
+            }
+          ],
+          "fell_through": "We didn't get there. The camp was half empty when we arrived, and Mallow had gone to the farms to beg the hands back.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten through the hand by an otter",
+          "struck with a tent mallet in the dark"
+        ],
+        "concern": {
+          "unfinished": "Those weren't stones in the river. I'd want somebody to go and look at that bend before anyone at Fielddale celebrates the Black Bridge being clear.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The camp should move back from the river, to the far side of the farms. And somebody should count those grey stones.",
+          "undone": "",
+          "failure": "Six farms aren't getting their hay in. It wants the tents floored and laced, and that's a week's work."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Fielddale Camp: nobody came about the otters in the tents. Six farms aren't getting their hay in."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Fielddale Camp: nobody came about the otters in the tents. Six farms aren't getting their hay in.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a gruff foreman, short-tempered, on his men's side; the haymaking; habit, blunt orders even to the clerk."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 36.",
+    "stage": "",
+    "loudness": ""
+  }
+}

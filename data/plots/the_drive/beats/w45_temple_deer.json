@@ -1,0 +1,291 @@
+{
+  "format": 1,
+  "id": "w45_temple_deer",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      148,
+      148
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w45_temple_deer",
+      "client": "brother_cuthbert",
+      "title": "The deer in the temple yard",
+      "client_text": "I'm sorry to trouble you again. I need somebody to stand between forty deer and the men at my yard gate. Brother Cuthbert, St Bride's. Forty red deer came in at the north gate on Sunday during the office, walked up the street and lay down among the graves. Six are inside, in the nave. They won't be driven. The town is short of meat, and the men at the gate with knives say it's a gift from heaven. I say it's sanctuary.",
+      "claimed_rank": "F",
+      "party_asked": 4,
+      "place": "temple",
+      "region_place": "",
+      "place_text": "The yard of St Bride's",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_he_calls_it_sanctuary",
+            "topic": "why he calls it sanctuary",
+            "prompt": "Ask why he calls it sanctuary.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because they came to the altar and lay down. I don't know what else to call it. A hind is lying against the font, and she lets the children touch her. I've read the canons through twice. They don't say it must be a man. Forgive me. I'm sure I'm wrong about something. I don't think it's this.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_men_at_the_gate_say",
+            "topic": "what the men at the gate say",
+            "prompt": "Ask what the men at the gate say.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That there are four hundred extra mouths inside the walls, and the bakers are short, and I'm keeping forty carcasses for the sake of a sermon. They aren't wicked men. Two of them sing in my choir. One of them is the tenor.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "animals_go_west",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the deer",
+          "line": "They went where we led them. Through the streets, forty of them, with their heads down. At the west gate they stopped. They looked out at the river way for a long time before they'd go through. Then they went, all together, and they ran.",
+          "unnoticed": "They came quiet enough, once they were moving.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the temple yard, Brother Cuthbert's deer. They're out of the town. We walked them down to the west gate at dawn, through the empty streets, and out onto the river meadow. Nobody was cut. He paid from the poor box and then put it back from his own pocket.",
+          "driven_off": "We're back from the temple yard, the deer. We held the gate a day and a night. There are more men now, and we're four.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the temple yard. It went badly. The men came over the wall behind us. They killed eleven deer among the graves. The rest ran through the nave. Brother Cuthbert is scrubbing the floor himself and won't be helped."
+            }
+          ],
+          "fell_through": "We didn't do it. The constable had already ruled. The deer are the town's, and they're to be butchered at the shambles in an orderly way. The curate has locked himself in the tower.",
+          "turned_back": ""
+        },
+        "harms": [
+          "cut on the arm in the crowd at the gate",
+          "kicked by a stag in the nave"
+        ],
+        "concern": {
+          "unfinished": "Wild deer walked into a town full of people and lay down in a graveyard. There's nowhere left outside the walls that they'd sooner be.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "He'll have made enemies in his own choir. And the town is short of meat, and that's true whatever he says.",
+          "undone": "",
+          "failure": "Somebody will be hurt at that gate tonight. It wants the constable, and he should have come already."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from St Bride's: nobody came about the deer in the temple yard. Somebody will be hurt at that gate tonight."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from St Bride's: nobody came about the deer in the temple yard. Somebody will be hurt at that gate tonight.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Cuthbert again; earnest, anxious, and for once immovable; the deer as sanctuary, and his choir; habit, \"forgive me\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 45.",
+    "stage": "",
+    "loudness": ""
+  }
+}

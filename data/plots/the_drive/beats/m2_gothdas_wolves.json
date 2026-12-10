@@ -1,0 +1,403 @@
+{
+  "format": 1,
+  "id": "m2_gothdas_wolves",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      40,
+      40
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m2_gothdas_wolves",
+      "client": {
+        "name": "Peg Sorrel",
+        "about": "who keeps the shrine at Gothda's Rest"
+      },
+      "title": "The wolves at Gothda's Rest",
+      "client_text": "St Gothda's feast is in nine days, and there are forty wolves round my shrine. Two hundred pilgrims walk out to me from Thornwick for it, old people and children on shoulders, God help them. Please, will you clear them before then, and before somebody's killed? Peg Sorrel. I keep the shrine at Gothda's Rest, on the barrow road, most of a day east.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "gothdas_rest",
+      "place_text": "The shrine at Gothda's Rest",
+      "deadline_days": 8,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "about_the_wolves",
+            "topic": "about the wolves",
+            "prompt": "Ask about the wolves.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Not a pack. Three or four packs, all mixed. Gaunt, hair coming off in patches, and bold. They pulled down a pilgrim's mule in my yard Sunday while the poor man was at his prayers. Yesterday they kept a carter's boy up the yew tree from noon till dark. I sat under it and read him the psalms. It was all I could think to do.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_they_are_so_bold",
+            "topic": "why they are so bold",
+            "prompt": "Ask why they are so bold.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They're starving. You can see the hip bones on every one. And they fight among themselves over scraps, which a pack doesn't. These are strangers to each other. I watched two of them tear a third apart over a mule's hoof, and I prayed for it, the one underneath, which I don't suppose the saint expects of me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_came_from",
+            "topic": "where they came from",
+            "prompt": "Ask where they came from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "East, off the Charmed Wastes. Never in thirty years have they come this side of Newton's Barrow. The hunters say Huge Covert's so full of game there's no room in it for a wolf to lie down, so they've been pushed straight through and out onto my road.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_wolves_do_at_night",
+            "topic": "what the wolves do at night",
+            "prompt": "Ask what the wolves do at night.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Howl, all of them, all facing the same way. East, back toward the Wastes. It isn't a hunting howl. I know that one. This is a dog shut out of the house.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_any_have_come_inside",
+            "topic": "whether any have come inside",
+            "prompt": "Ask whether any have come inside.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "about_the_wolves"
+            ],
+            "after_facts": [],
+            "answer": "One. I found it under the altar Tuesday morning. A piece bitten out of its haunch you could have set a loaf in. Too far gone to lift its head. I let it lie there. It was dead by evening. What bites a wolf like that? You'd tell me if you knew.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the wolves",
+          "line": "Grey hill wolves, and big ones, or they were. They're wrecks. Hair gone in patches, ribs and hips showing, half of them lame. They didn't fight like a pack. Each one fought for itself, and when one went down the others fell on it.",
+          "unnoticed": "Starved, and fighting each other as much as us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what drove them out",
+          "line": "I went two miles east along the road with the light. The wolf tracks all run one way, west. And lying over the top of them are footprints as long as my forearm, bare, with five toes. Ogres. More than one. They've come down onto the Wastes and taken it.",
+          "unnoticed": "Something east of there. We didn't go far along the road.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "medicine",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the bites",
+          "line": "Three of the ones we killed had old wounds. Not from other wolves. A whole mouthful gone from the flank, healed over ragged. Something picked those wolves up and bit them, and they got away.",
+          "unnoticed": "Old wounds on some of them. I couldn't say what from.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Gothda's Rest, the wolves round the shrine. The road is clear. We killed fourteen and drove the rest south into the edge of the covert. Peg Sorrel has paid, and blessed us whether we wanted it or not.",
+          "driven_off": "We're back from Gothda's Rest, the wolves round the shrine. We couldn't clear them. There were nearer sixty than forty, and they don't run from a shout or a blade. They've nothing left to lose. We got Sorrel inside the shrine and barred the door, and came for more people.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Gothda's Rest, the wolves round the shrine. It went badly. We lit the gorse to drive them, and the fire took the shrine's hay barn and the pilgrims' shelter beside it. The wolves ran straight down the barrow road toward town, the whole lot of them."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the shrine. Half a mile short of it there were forty wolves lying across the barrow road, and they didn't get up for us. We weren't enough. We came back to say so."
+        },
+        "harms": [
+          "pulled down by two wolves and bitten in the shoulder",
+          "bitten through the forearm",
+          "thrown by a frightened mule"
+        ],
+        "concern": {
+          "unfinished": "It won't hold. Those wolves were driven off the Wastes, and whatever drove them is still out there. More will come down that road.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The feast is in nine days, and I wouldn't walk two hundred pilgrims out there on the strength of what we did. Somebody needs to go on east to Gallows Hill and see how many ogres are on the Wastes.",
+          "undone": "",
+          "failure": "It wants six people before the next market carts go out. And somebody should tell the temple to hold the feast inside the walls this year."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "St Gothda's feast is to be held inside the walls this year. Peg Sorrel has barred herself into the shrine, and the wolves are lying in her yard."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter, shaking the rain off his coat",
+              "text": "...at West Watch as well. The old tower. A dozen wolves lying in the doorway out of the rain, and they didn't get up for my cart. I've driven past that tower twice a week for eleven years and never seen so much as a fox. I asked the gate watch about it. He said they've had orders to count them and not to do anything else."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "St Gothda's feast is to be held inside the walls this year. Peg Sorrel has barred herself into the shrine, and the wolves are lying in her yard.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a shrine keeper; warm, devout, talks to the saint in passing; frightened for the pilgrims, not herself; habit, \"God help them\" and blessings."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The ogres at Gallows Hill have taken the Charmed Wastes. The wolf packs that lived there were driven west through Huge Covert, which is already full, and out the far side onto the barrow road. They are starving, they don't know each other, and they are most of a day from the town.",
+    "notes": "From the-drive-month-2-draft.md, section 5.",
+    "stage": "",
+    "loudness": ""
+  }
+}

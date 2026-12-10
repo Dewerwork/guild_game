@@ -1,0 +1,299 @@
+{
+  "format": 1,
+  "id": "w52_bread_line",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      157,
+      157
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 3,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w52_bread_line",
+      "client": "walt_pyne",
+      "title": "The bread line",
+      "client_text": "I need two people at my door from four in the morning, and two to walk my flour up from the mill. Walt Pyne, by the low gate. You'll remember the goblins. The constable has every baker on half flour. I bake two hundred loaves, and there are four hundred people at my door by five. Yesterday they had my shutters off. A woman was trodden on. I'm not afraid of my neighbours. I'm afraid of what they do when there's four hundred of them.",
+      "claimed_rank": "F",
+      "party_asked": 4,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "Walt Pyne's bakery by the low gate",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "who_is_in_the_line",
+            "topic": "who is in the line",
+            "prompt": "Ask who is in the line.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "My own street. And the country people from the temple hall, who've nowhere to bake. My street says town bread is for the town. I've known those women thirty years. I didn't know they had that in them. I'm not sure they did, till this week.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_s_doing_about_it",
+            "topic": "what he's doing about it",
+            "prompt": "Ask what he's doing about it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "One loaf a household, town or country, and I mark the door with chalk. My wife says I'll be ruined. I say I'll be ruined regardless, and I'd as soon it was for something.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "night_is_the_dark_of_the_moon",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what the line talks about",
+          "line": "A date. Somebody at the Barley Mow was told to have his family out before the dark of the moon. It's gone through the line like a cold. Half of them laugh at it. The other half were counting days on their fingers.",
+          "unnoticed": "Bread, mostly, and who's had more than their share.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Pyne's bakery, the bread line. Three mornings, and nobody hurt. One loaf a household, and it held. The flour came up from the mill each night without trouble. He's paid in bread, which is worth more than coin this week.",
+          "driven_off": "We're back from Pyne's bakery. We held the door two mornings. On the third there were six hundred, and Pyne shut up shop sooner than see it.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from Pyne's bakery. It went badly. The flour cart was stopped in Mill Lane by people from his own street. They took the sacks. One of us drew steel on a woman with a baby on her hip. Nobody was cut. That's all I can say for it."
+            }
+          ],
+          "fell_through": "We didn't stand the door. The constable had put a watchman on every bakery and said the guild wasn't needed. The watchman at Pyne's is his nephew.",
+          "turned_back": ""
+        },
+        "harms": [
+          "struck in the face in the crush at the door",
+          "knocked down and trodden in the line"
+        ],
+        "concern": {
+          "unfinished": "Nothing has come over the wall yet, and the town is already turning on itself. It's been shut in for a week.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Every bakery should do what Pyne does. Somebody with authority should say so, and it isn't us.",
+          "undone": "",
+          "failure": "He'll not open tomorrow. That's two hundred loaves the south side doesn't have."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the low gate: nobody came about the bread line at Walt Pyne's. He'll not open tomorrow."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "town_knows_the_date"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the low gate: nobody came about the bread line at Walt Pyne's. He'll not open tomorrow.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Walt Pyne again; decent, voluble, now exhausted; fairness, and his neighbours turning; habit, thinks in loaves."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 52.",
+    "stage": "",
+    "loudness": ""
+  }
+}

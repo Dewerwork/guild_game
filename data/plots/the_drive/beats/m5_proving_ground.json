@@ -1,0 +1,443 @@
+{
+  "format": 1,
+  "id": "m5_proving_ground",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      120,
+      120
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m5_proving_ground",
+      "client": "thava_sorn",
+      "title": "The proving ground",
+      "client_text": "Clerk. Your proving ground is full of bats. Clear it. I'm Thava Sorn, examiner for the Chapter at Carrow, and I'm two days late. Cave bats, wings like a goose's, teeth that go through a glove, several thousand of them in the quarry face and the exam sheds. I can't put a candidate on that ground. I'm here seven days with twenty-one seats. Every day it isn't cleared, three of your people don't sit.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "old_quarry_and_proving_ground",
+      "place_text": "The proving ground at the old quarry",
+      "deadline_days": 7,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "why_she_is_late",
+            "topic": "why she is late",
+            "prompt": "Ask why she is late.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The toll road is held. I came through it regardless. I don't recommend it. Things lying along both verges from Kell to a day from your gate. They let me pass. I counted trolls standing in the Ash, a day nearer you than the Black Bridge. I didn't stop to ask them why.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "trolls_at_the_ash_bend",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_saw_on_the_road",
+            "topic": "what she saw on the road",
+            "prompt": "Ask what she saw on the road.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_she_is_late"
+            ],
+            "after_facts": [],
+            "answer": "A man on his knees at a milestone, a day out of Kell, with a measuring chain. Things lying on the verges all round him. None of them looked at him. They looked at me. He stood up and raised his hat as I passed. I didn't raise mine. I don't for a man who's comfortable where nobody else is.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_buries_stones_at_markers",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_she_doesn_t_clear_it_herself",
+            "topic": "why she doesn't clear it herself",
+            "prompt": "Ask why she doesn't clear it herself.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I examine. I don't sweep.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_the_bats_came_from",
+            "topic": "where the bats came from",
+            "prompt": "Ask where the bats came from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Your people can tell me that when they've done it. South, I'd say. They came in at dusk Tuesday in a column that took a quarter of an hour to pass over.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_is_on_the_ground",
+            "topic": "what else is on the ground",
+            "prompt": "Ask what else is on the ground.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Everything small. The quarry pool is solid with frogs. Adders under every plank in the sheds. I killed four before breakfast. Whatever lives between here and the marsh has moved into your quarry. The bats are the part that bites.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happens_to_the_lost_seats",
+            "topic": "what happens to the lost seats",
+            "prompt": "Ask what happens to the lost seats.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They're lost. The Chapter doesn't send me twice in a season. Not examined this week, they wait three months. That's your concern, and theirs.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the bats",
+          "line": "Brown, with a body the size of a rat and wings as wide as my arms. They don't attack. They panic, and there are thousands of them in a space the size of this hall. You can't breathe for them. Their teeth go through leather.",
+          "unnoticed": "Thousands of them, and they bite. That's all there is to say about bats.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where they came from",
+          "line": "Forgotten Rook. We followed them back at dawn. It's the only cave of any size south of here. And we looked at it from the bank and came away quietly.",
+          "unnoticed": "South, I'd say. We didn't follow them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what is at Forgotten Rook",
+          "line": "The hill giant from the marsh, sitting in front of the cave mouth with his back to it. Wolves. A boar. All lying still, the same as at the ruins. He was two days from town when he sat at Marshle Conquest. Forgotten Rook is a day and a quarter.",
+          "unnoticed": "We didn't go that far.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the proving ground, the examiner's bats. It's cleared. We smoked the sheds and netted the quarry face over two nights. Thava Sorn has looked at it and says it will do. She held the first exams this afternoon.",
+          "driven_off": "We're back from the proving ground, the examiner's bats. We couldn't clear it. We smoke them out, and at dusk they come back in. There are too many, and they've nowhere else to go. Thava Sorn has cancelled today's three seats.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the proving ground, the examiner's bats. It went badly. We lit smoke fires in the sheds, and one shed caught. The exam ground has lost its stores and both sheds. Thava Sorn watched it burn, and said she'd see us in three months."
+            }
+          ],
+          "fell_through": "We didn't get onto the proving ground. Thava Sorn had gone out there at dawn by herself. She wouldn't have anyone on the ground until she'd finished. She didn't say what she was doing. She came back at noon with a sack, and said it still wants clearing.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the face and hands by bats",
+          "bitten on the ankle by an adder in the sheds",
+          "hurt in a fall from the quarry face"
+        ],
+        "concern": {
+          "unfinished": "It'll fill up again. Those bats came from the cave at Forgotten Rook, and they left it because something else has moved in.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should go and count what's at Forgotten Rook. And somebody should tell the woodcutter who works that wood to stay at home.",
+          "undone": "",
+          "failure": "Thava Sorn leaves in a week whether she has examined anyone or not. It wants nets, and enough people to hold them across the whole quarry face at dusk."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "No exams were held in the quarry this week. The examiner has gone back to Carrow, and the candidates wait another three months."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two adventurers waiting on the bench",
+              "text": "...in off the toll road with blood on her to the elbow, and not hers. Rode straight to the stable, saw to the horse herself, and came in and asked for the list. Somebody asked her what happened on the road. She said, 'Nothing I was examined on.' I'd sooner sit the exam than ask her twice."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "No exams were held in the quarry this week. The examiner has gone back to Carrow, and the candidates wait another three months.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [
+            "old_grounds_emptied"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Thava Sorn, staff examiner, already in the game; terse, fearless, exact; the exams and nothing else; habit, short flat sentences."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The south-east horde has been walked from Marshle Conquest to Forgotten Rook. The cave there had a great colony of bats. They have been driven out, and they have settled in the nearest shelter: the old quarry where the guild holds its exams. The visiting examiner has just arrived, late.",
+    "notes": "From the-drive-month-5-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

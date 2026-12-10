@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w30_root_store",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      92,
+      92
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w30_root_store",
+      "client": {
+        "name": "Bet Harrow",
+        "about": "who keeps bees below South Watch"
+      },
+      "title": "The root store by South Watch",
+      "client_text": "There are forty goblins in the old tower at South Watch, and they're paying me for my turnips in eel traps. I'd still like them moved on. Bet Harrow. I keep bees and a root store below South Watch, a day south. They're marsh goblins. Grey-green, wet skin, the size of a child of ten. Every night they open my clamp and take turnips. Half my winter roots, gone in a week.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "south_watch",
+      "place_text": "The old tower at South Watch",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_they_haven_t_touched_her",
+            "topic": "why they haven't touched her",
+            "prompt": "Ask why they haven't touched her.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I don't know. I sat up with a billhook. One came within a yard of me, took four turnips, and bobbed its head. Bobbed, like a child that's been taught to. And in the morning there were three eel traps on my step. Good ones, with Jem Tarrant's mark burned in. Now where would a goblin come by those?",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_wants_done_with_them",
+            "topic": "what she wants done with them",
+            "prompt": "Ask what she wants done with them.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Moved on. I'll not have forty of anything living off my turnips. But I'll say this for them. They're paying for what they take, in the only coin they have, which is more than the tax man does. So moved on, and not harmed, if it can be done.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the tower",
+          "line": "They'd blocked the south windows. Only the south ones, with stones and mud. The side that faces the marsh. They didn't want to see it, or they didn't want it seeing them.",
+          "unnoticed": "Dark inside. They'd stopped up some of the windows.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from South Watch, the goblins in the tower. They've gone. We didn't have to fight. We walked in at noon and they went out the other side, carrying their young. Bet Harrow has paid. She kept the eel traps.",
+          "driven_off": "We're back from South Watch, the goblins. They've barred the tower door from inside. It's a watchtower. It was built for that.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from South Watch. It went badly. We fired the door. The tower drew like a chimney. I don't know how many were on the upper floors."
+            }
+          ],
+          "fell_through": "We didn't get there. We met them on the low road, coming north. All forty, walking toward the town in daylight with their hands held open.",
+          "turned_back": ""
+        },
+        "harms": [
+          "cut on the forearm by a goblin knife",
+          "stung all over, after a hive went over"
+        ],
+        "concern": {
+          "unfinished": "Goblins don't pay for turnips. These are so frightened of something that they're trying to be good neighbours.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "They've gone north, toward us. The low gate watch should be told. And somebody should ask Jem Tarrant how goblins came by his traps.",
+          "undone": "",
+          "failure": "She has half a clamp of roots left. It wants somebody who can talk to them. I think they'd listen."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from South Watch: nobody came about the goblins in the old tower. She has half a clamp of roots left."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from South Watch: nobody came about the goblins in the old tower. She has half a clamp of roots left.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "fair-minded, unflappable, dry; her winter roots, and her sense of what's fair; habit, weighs both sides out loud."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 30.",
+    "stage": "",
+    "loudness": ""
+  }
+}

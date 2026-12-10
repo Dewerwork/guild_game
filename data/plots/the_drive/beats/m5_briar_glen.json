@@ -1,0 +1,455 @@
+{
+  "format": 1,
+  "id": "m5_briar_glen",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      128,
+      128
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m5_briar_glen",
+      "client": {
+        "name": "Silas Crane",
+        "about": "agent for the Briar Glen Company"
+      },
+      "title": "The men under Briar Glen",
+      "client_text": "Fourteen men, and the props over them won't hold a fortnight. That's what I've got. Two galleries fell in at the Briar Glen lead mine three days ago, five days east of here on foot. I've changed horses four times to get here. The men are behind the fall, alive, with water off the rock and air through the old adit, and nothing to eat. We can hear them knocking. I need people who can dig and who can fight, there inside ten days. Silas Crane, agent for the Briar Glen Company. I'm authorised to pay what the guild asks. In writing. I have it here.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "briar_glen_co_lead_mine",
+      "place_text": "The Briar Glen lead mine",
+      "deadline_days": 10,
+      "distance_days": 5,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "wilderness",
+          "traps",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "old_mine_track",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 4,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "why_people_who_can_fight",
+            "topic": "why people who can fight",
+            "prompt": "Ask why people who can fight.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because our rescue gang dug twenty yards toward them, and then the floor dropped out from under the gang into a tunnel that is on no plan of ours. Round, twelve feet across, as smooth inside as a pipe. It runs east to west under the whole hill, through solid rock as if the rock were cheese. There's sand in the bottom of it. Dry sand, in a lead mine.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happened_to_the_rescue_gang",
+            "topic": "what happened to the rescue gang",
+            "prompt": "Ask what happened to the rescue gang.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Six men went down into it on ropes to look for a way round the fall. Four came back. They say the tunnel was warm, and that it breathed. In and out, slowly. A draught you could feel on your face. The other two walked west along it with a lamp to see where it went. We haven't seen the lamp since.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_two_who_walked_west",
+            "topic": "about the two who walked west",
+            "prompt": "Ask about the two who walked west.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_happened_to_the_rescue_gang"
+            ],
+            "after_facts": [],
+            "answer": "Jem Hollis and his brother. Steady men. The others watched their lamp go along the tunnel until it was small. Then it stopped, and didn't move for a long while, as if they'd sat down. Then it went out. Nobody heard a thing. I've had to put that in my report exactly so, and I've no idea what the Company will make of it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_galleries_fell",
+            "topic": "why the galleries fell",
+            "prompt": "Ask why the galleries fell.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That tunnel runs eight feet beneath them, and it wasn't there a week ago. Thursday the night shift felt the whole hill shake, for about as long as it takes to say a prayer. Then the roof came in.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_company_wants",
+            "topic": "what the Company wants",
+            "prompt": "Ask what the Company wants.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The fourteen out alive. That's the whole of it. Half of them have worked that seam since they were boys. I know their wives. I've been to see two of them since. I'd like not to have to see the rest.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_has_happened_up_there",
+            "topic": "what else has happened up there",
+            "prompt": "Ask what else has happened up there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A month ago most of the night shift walked off. They said something was burning out the caves on the hill above. I docked them for it. I'd give a good deal to have listened.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the round tunnel",
+          "line": "Twelve feet across and dead straight. The walls are ground smooth, with grooves running round them, like the inside of a screw thread. It's hot. And in the sand on the floor we found a thing like a plate of horn, curved, as big as a cartwheel and as thick as my wrist. I think it's a scale.",
+          "unnoticed": "Round and hot, with sand in the bottom. Nobody I know could dig a thing like that.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what the miners said",
+          "line": "The men behind the fall heard it go by. They said it took a long time. They said it sounded like a millstone, grinding, and that the rock was hot to touch for a day afterward. One of them is certain it stopped just beneath them for a while, as if it were listening.",
+          "unnoticed": "They're glad to be out. They don't want to talk about it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sand_wyrm_from_the_sandfall",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where the tunnel leads",
+          "line": "East, it comes down out of the high mountains. The old hands say there's a dry basin up there, full of sand, that nobody goes to. West, it runs under the Charmed Wastes. We walked a quarter mile along it that way. The toll road has sunk above it. There's a trench across the road you could lose a wagon in.",
+          "unnoticed": "East and west, a long way both ways. We didn't follow it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Briar Glen lead mine, the men behind the fall. We got them out. Nine of the fourteen were alive. We dug through from the side gallery in two days. Crane has paid what he said he would.",
+          "driven_off": "We're back from the Briar Glen lead mine, the men behind the fall. We couldn't reach them. The roof kept coming down as fast as we cleared it. The knocking stopped on our third day there.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Briar Glen lead mine, the men behind the fall. It went badly. We tried to come at them from below, along the round tunnel. It isn't empty. We lost the way back to the ropes. The fall came down again behind us, on the men we'd come to fetch."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the mine. The toll road is held on both sides from a day out of town to Kell. We tried the barrow road and that's worse. Five days is too far with that between."
+        },
+        "harms": [
+          "crushed under a second fall of rock",
+          "burned by something in the round tunnel",
+          "hurt in a fall down the shaft"
+        ],
+        "concern": {
+          "unfinished": "We got the men out, and that's the end of what we could do. But something went under that hill that eats rock, and it's heading west. Toward us.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody has to find out where that tunnel comes up. A thing that size, going west under the Wastes, is going toward Gallows Hill, and after Gallows Hill there's only Kell and us.",
+          "undone": "",
+          "failure": "There's nobody left to fetch. Crane should close that mine. And the roads east of Kell want marking, because they've sunk."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The knocking under Briar Glen stopped on the fourth day. The Company has closed the lead mine and sent its agent to see the wives."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "wyrm_scale",
+              "name": "A scale like a cartwheel of horn",
+              "kind": "plot",
+              "fact": "sand_wyrm_from_the_sandfall",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "wyrm_scale",
+              "name": "A scale like a cartwheel of horn",
+              "kind": "plot",
+              "fact": "sand_wyrm_from_the_sandfall",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "wyrm_scale",
+              "name": "A scale like a cartwheel of horn",
+              "kind": "plot",
+              "fact": "sand_wyrm_from_the_sandfall",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "wyrm_scale",
+              "name": "A scale like a cartwheel of horn",
+              "kind": "plot",
+              "fact": "sand_wyrm_from_the_sandfall",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter who came in by the fields",
+              "text": "...in two places, east of Kell. The road just drops. A trench straight across it, as deep as a house, and the bottom of it sand. Dry sand. I had to unhitch and lead the horse round through a beet field. A farmer's boy told me his father's well went dry the same night, and there's a crack across their yard you could put your arm in."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The knocking under Briar Glen stopped on the fourth day. The Company has closed the lead mine and sent its agent to see the wives.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a mine agent; urgent, exact, a man who writes reports and is holding to that; the trapped men, whom he knows; habit, gives the time left before anything else."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale's dragon has driven the sand wyrm out of the Sandfall, the high basin where it has lived longer than the mine has existed. It has gone down into the ground and west, toward the east horde. Its tunnel passes under the Briar Glen lead mine.",
+    "notes": "From the-drive-month-5-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

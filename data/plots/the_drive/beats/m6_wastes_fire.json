@@ -1,0 +1,428 @@
+{
+  "format": 1,
+  "id": "m6_wastes_fire",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      159,
+      159
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 1,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_wastes_fire",
+      "client": "ned_gallow",
+      "title": "The fire on the Wastes",
+      "client_text": "There's a dragon a day east of here and the watch won't believe me. Ned Gallow. I had the grazing under Gallows Hill. I walked in off the Wastes last night with a dog and two ewes, which is what's left of two hundred and forty. North of the barrow road there's a woman camped in a hollow with a dragon. Dark red, as long as four carts, asleep with its chin on the ground like a hound. The sergeant said he'd six men and no time for shepherds. I want somebody to go and look, so I'm believed. I can pay eleven shillings.",
+      "claimed_rank": "D",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "newtons_barrow",
+      "place_text": "Thrale's camp on the Charmed Wastes",
+      "deadline_days": 3,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "wilderness",
+          "flying",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_near_he_got",
+            "topic": "how near he got",
+            "prompt": "Ask how near he got.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Near enough to smell it. Hot iron and old meat. I came over the lip of the hollow at dusk and there it was, forty yards off. I couldn't move. My dog lay down and wet herself. I'm not ashamed to say I nearly did.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_woman",
+            "topic": "about the woman",
+            "prompt": "Ask about the woman.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Tall. Grey in her hair. A drover's long coat. Sitting on a saddle on the ground, mending a strap. She looked up at me, then went back to the strap. That was all. I've been looked at harder by a cow.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_said",
+            "topic": "what she said",
+            "prompt": "Ask what she said.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nothing to me. The dragon had opened one eye. She said, 'No. Leave him.' The way I'd tell the dog about a hen. It shut the eye. I walked backward up out of that hollow and then I ran four miles.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_camp",
+            "topic": "about the camp",
+            "prompt": "Ask about the camp.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "about_the_woman"
+            ],
+            "after_facts": [],
+            "answer": "A small tent. A fire with a pot on it. And stones set out on a patch she'd swept bare. Five little heaps in a ring, a flat stone in the middle, a stick laid by it. I took it for a child's game. I've thought about it all night. I don't think that now.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "thrale_camp_on_the_wastes",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because she'd packed. Everything but the tent and the pot rolled and strapped. Somebody stopping doesn't pack. And because that thing burned the ogres out onto my grazing in the spring. I know that now. I said so then. I said so to the sergeant Tuesday. I'd like one person in this town to say, Ned, you were right.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "dragon_hide_raw_under_collar",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the dragon",
+          "line": "Young. Forty feet, dark red, and thin. Its ribs show. There's an iron collar on its neck with a red stone in it the size of my fist, and the hide underneath is rubbed raw. When she walks away from it, it watches her like a dog that's been beaten and still wants to please. It isn't hers because it likes her.",
+          "unnoticed": "Young, red, forty feet. Thin. It watched her all the time.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "night_order_east_first",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the stones on the ground",
+          "line": "Five heaps in a ring and a flat stone in the middle. She walked it twice while we watched. She starts at the east heap at the hour the sun goes down. Then north, then west, then south, and she counts under her breath between each. About an hour apiece, by the count. At the end she puts her hand on the flat stone. The flat stone is us.",
+          "unnoticed": "Some little heaps of stones in a ring. She walked round them. I couldn't tell you why.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "thrale_camp_on_the_wastes",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "whether she saw them",
+          "line": "On the second morning she said, without turning round, 'You can come down. He's fed.' We didn't. She said, 'Then go home and tell them. It won't change which night it is.' I asked her which night. She said, 'When there's no moon. I'd have thought you had worked that out.'",
+          "unnoticed": "She knew we were there. She didn't seem to mind.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "thrale_not_paid",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what she is like",
+          "line": "Not angry. Not pleased. I asked her why. She said, 'Mr Sloe thinks he is being paid. Nobody is paying me.' I asked what she wanted, then. She said, 'You'll understand it afterward. Most do.' And she went back to her strap.",
+          "unnoticed": "Calm. She didn't say much to us, and we didn't ask.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Wastes, Ned Gallow's dragon. He was right in every word. We found the hollow and watched it for a night and a morning. We came away unharmed, though I can't say unseen. Gallow has been told. We didn't take his eleven shillings.",
+          "driven_off": "We're back from the Wastes, Ned Gallow's dragon. We found the hollow and got no chance to watch it. The dragon lifted its head as we came over the lip. She didn't look round. She said one word, and it laid fire across the grass between us and her, and kept it there until we had gone.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Wastes, Ned Gallow's dragon. It went badly. One of us loosed an arrow at her. It was a clean shot. The dragon had a wing over her before it landed. Then it came up out of the hollow. We lost the horses and everything on them, and we ran until the gorse stopped burning."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the Wastes. The barrow road is shut at Gothda's Rest by ogres, sitting, and the road beyond them is heaved up in a ridge. We tried north, round the Barrow, and there are trolls in the fields at Farmer's Joy. There is no way east out of this town any longer."
+        },
+        "harms": [
+          "burned across the back and shoulders",
+          "thrown from a bolting horse",
+          "knocked flat by the dragon's wing"
+        ],
+        "concern": {
+          "unfinished": "She's the one who does it. He put them in place and she will drive them. She's a day's walk east, she's packed, and she is waiting for the dark of the moon. That's three nights from now.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The constable has to hear this within the hour. Three nights. East first, then round by the north, about an hour between each. Everybody outside the walls should be inside them by then. And somebody should tell Ned Gallow he was right.",
+          "undone": "",
+          "failure": "Nobody should go back there. But what Gallow saw should be believed without us. There's a dragon a day to the east, and it's packed to move."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Ned Gallow sat at the end of the hall bench all yesterday with his dog, telling anyone who would listen about the woman on the Wastes. Nobody listened."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "town_knows_the_order",
+            "archers_on_the_roofs"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "town_knows_the_order",
+            "archers_on_the_roofs"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "town_knows_the_order",
+            "archers_on_the_roofs"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "town_knows_the_order",
+            "archers_on_the_roofs"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "thrale_shot_at"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Ned Gallow, at the end of the bench, to his dog",
+              "text": "...said so in the spring. Said so when the wolves went. Said so to the sergeant on Tuesday. Two hundred and forty sheep it cost me to be right. I'll tell you, Fly, it wasn't worth the money."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Ned Gallow sat at the end of the hall bench all yesterday with his dog, telling anyone who would listen about the woman on the Wastes. Nobody listened.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Ned Gallow again; bitter, vindicated, worn out; being believed at last; habit, \"I said so\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale has moved the dragon to a hollow on the Charmed Wastes, a day's walk east of the town and a short flight. She has had Sloe's word that everything is in place. She is waiting for the dark of the moon. A shepherd walked into her camp by accident and was let go.",
+    "notes": "From the-drive-month-6-draft.md, section 6.",
+    "stage": "",
+    "loudness": ""
+  }
+}

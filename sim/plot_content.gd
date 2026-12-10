@@ -209,6 +209,13 @@ const FILE_SHAPES := {"villain": "villain", "plot.json": "plot", "facts.json": "
 static var _region_places := {}
 
 
+## Whether a track is a clock (DES-4a; PB67): its only route is its fallback.
+## A clock grows each morning, not each week, and fixes the plot's night.
+static func is_clock(track: Dictionary) -> bool:
+	var routes: Array = track.get("routes", [])
+	return routes.size() == 1 and routes[0] is Dictionary and bool((routes[0] as Dictionary).get("fallback", false))
+
+
 ## Reads the villain and the plots: {"villains", "plots", "problems"}.
 ## problems is what reading found (a file that is not JSON, a format this
 ## game does not read, a file not named by its id, a plot folder missing a

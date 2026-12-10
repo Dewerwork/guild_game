@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w25_stallion",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      85,
+      85
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w25_stallion",
+      "client": "pascoe",
+      "title": "The stallion in the market",
+      "client_text": "Market business. Thirty wild ponies in the cattle corner, a stallion that won't let anyone near, a broken shop front, and four hundred people due in that square tomorrow. The ponies need to be out of the market before then. Pascoe, market reeve. They're downs ponies, dun and shaggy, no higher than my chest. They came in at the west gate at dawn, before the watch could shut it, and packed themselves into the corner. The stallion goes for anyone who comes near, teeth and heels.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "market_square",
+      "region_place": "",
+      "place_text": "The cattle corner of the market",
+      "deadline_days": 1,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_they_came_into_a_town",
+            "topic": "why they came into a town",
+            "prompt": "Ask why they came into a town.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "You tell me. A downs pony won't come within a mile of a man. The gate watch says they came down the river way at a flat gallop, lathered white, and when they got inside the walls they stopped dead. As though this was where they'd been going all along. I've written that in the market book, for what it's worth.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_shop_front",
+            "topic": "about the shop front",
+            "prompt": "Ask about the shop front.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Cedric Vane's. The stallion put his feet through it. Vane wants the stallion shot and forty silver for his window. I told him the first was the guild's business and the second was his. He's writing to the Exchange. He writes to the Exchange about most things.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the ponies",
+          "line": "Three of the mares have cuts along the back. Four lines, side by side. And they wouldn't go out from under the market arcade. We had to lead the stallion along the wall, under the eaves, the whole way to the gate.",
+          "unnoticed": "Scratched, some of them. And they didn't like the open.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the market, the ponies in the cattle corner. They're out. We roped the stallion, and the mares followed him through the west gate like ducks. The reeve has paid from the market purse.",
+          "driven_off": "We're back from the market, the ponies. We can't get a rope on him. He's quicker than he looks, and he doesn't tire.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the market. It went badly. The herd broke out of the corner through the stalls. Thirty ponies went the length of the market at a gallop with the stalls half set."
+            }
+          ],
+          "fell_through": "We didn't do it. Cedric Vane had paid two butchers to do it his way before we came. One of them has a broken hip.",
+          "turned_back": ""
+        },
+        "harms": [
+          "kicked in the ribs by the stallion",
+          "bitten on the shoulder and shaken"
+        ],
+        "concern": {
+          "unfinished": "Wild ponies ran into a walled town and stopped, because it was the first place with a roof over it. They were run here. From above.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "They're on the river meadow now. They'll try the gate again tonight. The watch should know.",
+          "undone": "",
+          "failure": "Market day is tomorrow. Either the corner is roped off with something that will hold a horse, or there's no market."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the market: nobody came about the wild ponies in the cattle corner. Either the corner is roped off with something that will hold a horse, or there's no market."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the market: nobody came about the wild ponies in the cattle corner. Either the corner is roped off with something that will hold a horse, or there's no market.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "an official, harried and put-upon; market day and his own standing; habit, sets the business out in order, as if minuting it."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 25.",
+    "stage": "",
+    "loudness": ""
+  }
+}

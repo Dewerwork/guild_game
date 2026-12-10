@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "id": "w08_vultures",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      21,
+      21
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w08_vultures",
+      "client": "hilde_vorn",
+      "title": "Vultures at the butcher's yard",
+      "client_text": "Vultures. The big ones off the Wastes, with a body like a sheep and wings as wide as my stall. Forty of them, on my roof, my yard, my hanging racks. They stripped a boar to the bone this morning while I was sharpening a knife, and they opened my delivery boy's scalp for a parcel of liver. Clear my yard. Hilde Vorn. You know where I am.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "market_square",
+      "region_place": "",
+      "place_text": "Hilde Vorn's butcher's yard",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "why_they_came_to_her",
+            "topic": "why they came to her",
+            "prompt": "Ask why they came to her.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A vulture goes where the dead things are. So I asked myself why forty would leave the Wastes, with all that country to pick over. I've one answer. There's nothing lying dead out there. Something's eating all of it. Bones too.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_it_is_costing",
+            "topic": "what it is costing",
+            "prompt": "Ask what it is costing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Six pounds of meat spoiled a day, and nobody will cross the yard to buy. And the boy's mother wants paying for his head, which she'll get.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the vultures",
+          "line": "She opened two on her block while we watched. Good feather, and nothing in them. Not a scrap. She said, 'These have flown a long way to starve at my door.'",
+          "unnoticed": "Big birds, and hungry. She cut two open. I didn't look.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Hilde Vorn's yard, the vultures. It's netted over from wall to wall, and what was inside the net is dead. She's paid. She gave us a price for the birds as well.",
+          "driven_off": "We're back from Hilde Vorn's yard, the vultures. We can clear the yard. We can't keep it clear. They sit on the Exchange roof and wait for us to go.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Hilde Vorn's yard. It went badly. We put poisoned offal on the roof. The vultures came down dying all over the market, and two dogs and a pig have eaten them."
+            }
+          ],
+          "fell_through": "We didn't do the job. She'd hung three dead vultures off her yard wall that morning to warn the rest off. It hadn't. She was up a ladder hanging a fourth and told us to come back tomorrow.",
+          "turned_back": ""
+        },
+        "harms": [
+          "scalp laid open by a vulture's beak",
+          "cut on a meat hook in the yard"
+        ],
+        "concern": {
+          "unfinished": "Hilde Vorn has the only carrion for three days' walk to the east. She said she never thought to hear herself say that, and I believe her.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The net wants leaving up. And she says to tell you she'll pay for word of what's eating the Wastes clean, because it's bad for trade.",
+          "undone": "",
+          "failure": "It needs the whole yard roofed with net, and that's a carpenter's job as well as ours."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the market: nobody came about the vultures in Hilde Vorn's yard. It needs the whole yard roofed with net, and that's a carpenter's job as well as ours."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the market: nobody came about the vultures in Hilde Vorn's yard. It needs the whole yard roofed with net, and that's a carpenter's job as well as ours.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Hilde Vorn, already in the game; blunt, nothing about a carcass surprises her, so this does; her trade; habit, thinks in pounds of meat."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 8.",
+    "stage": "",
+    "loudness": ""
+  }
+}

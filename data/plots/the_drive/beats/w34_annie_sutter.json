@@ -1,0 +1,295 @@
+{
+  "format": 1,
+  "id": "w34_annie_sutter",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      99,
+      99
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w34_annie_sutter",
+      "client": {
+        "name": "Meg Sutter",
+        "about": "of the south side, by the low gate"
+      },
+      "title": "Annie Sutter",
+      "client_text": "Please. My girl's been gone since noon. Annie. She's seven. She's in a yellow frock. The street says the goblins have had her, and the men are getting their billhooks to go down the culvert at dusk. I want her found before that. I don't care what's done to the goblins. I want her found first. Meg Sutter. South side. By the low gate. She's seven.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The culvert by the low gate",
+      "deadline_days": 1,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 15,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "where_she_was_last_seen",
+            "topic": "where she was last seen",
+            "prompt": "Ask where she was last seen.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "At the back door, with the heel of a loaf. She's been taking bread out, these three days. I thought it was for a dog. I asked her, and she said, 'It's not a dog, Mam.' I didn't ask what it was. I was busy. I was busy.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_long_until_dusk",
+            "topic": "how long until dusk",
+            "prompt": "Ask how long until dusk.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Three hours. Walt Pyne's trying to hold them back, and he's one baker. Her father's with them. He's sharpened the hook twice. He doesn't know what else to do with his hands.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what the girl said",
+          "line": "She said its name is something like Pip, and it's her size, and it's hungry. She said it told her a big man sat down in its house and ate its mam. She asked us if that was true. I said I didn't know. I do know.",
+          "unnoticed": "She wouldn't say much to us. She wanted her mother.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the south side, Meg Sutter's girl. We found her. She was at the river grating, on the town side, passing crusts through the bars. She's home. Not a mark on her. The men have put their billhooks down, for tonight.",
+          "driven_off": "We're back from the south side, the Sutter girl. We haven't found her. We've searched the bank and the yards. The men went down the culvert at dusk, and we couldn't stop them.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the south side. It went badly. The street found her before we did. She's safe. She was at the grating with a goblin her own size. She saw what they did to it."
+            }
+          ],
+          "fell_through": "We didn't search. She walked in at her own back door while her mother was at your desk. She won't say where she'd been.",
+          "turned_back": ""
+        },
+        "harms": [
+          "struck with a billhook handle in the crowd",
+          "hurt in a fall on the river bank"
+        ],
+        "concern": {
+          "unfinished": "There's a street of frightened men on one side of that grating and a hundred frightened goblins on the other, and a child of seven was the only one talking to both.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody has to decide what happens to the goblins at that grating before the south side decides. And somebody has to go to Marshle Conquest.",
+          "undone": "",
+          "failure": "There's a child missing and an hour of light. Everybody you have should be on that bank."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Annie Sutter walked in at her own back door after dark. By then the men had been down the south culvert with their billhooks, and the river grating is quiet this morning."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "goblin_peace"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Annie Sutter walked in at her own back door after dark. By then the men had been down the south culvert with their billhooks, and the river grating is quiet this morning.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a mother whose child is missing; fast, broken sentences, one thing only; habit, keeps saying her daughter's age."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 34.",
+    "stage": "",
+    "loudness": ""
+  }
+}

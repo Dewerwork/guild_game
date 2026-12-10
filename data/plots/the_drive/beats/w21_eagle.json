@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "id": "w21_eagle",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      71,
+      71
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w21_eagle",
+      "client": "brother_cuthbert",
+      "title": "The eagle on St Bride's",
+      "client_text": "Forgive me, are you free? There's an eagle in my bell tower. I'm Brother Cuthbert, curate of St Bride's. A mountain eagle, brown and gold, with wings as wide as the chapel doors standing open. It has built on the bell frame. It has taken four cats and Mistress Dunn's lapdog from the lanes, and yesterday it came down on a baby's cradle in a yard and was beaten off with a broom. I'd like it gone. I can't ring the bell. I rang it once, and it came at me.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "temple",
+      "region_place": "",
+      "place_text": "The bell tower of St Bride's",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_an_eagle_would_nest_in_a_town",
+            "topic": "why an eagle would nest in a town",
+            "prompt": "Ask why an eagle would nest in a town.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I asked the sexton. He says they nest on crags no man can reach, and die sooner than leave them. He says this one has no mate and no eggs. It has built a nest and sits in it alone. Forgive me. I find that rather sad, and I'm not supposed to be finding things sad about it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_wants_done",
+            "topic": "what he wants done",
+            "prompt": "Ask what he wants done.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I should not like it killed in the chapel, if there is another way. But there are forty cradles on the north side. If there is no other way, I shall ask forgiveness afterward. I'm used to it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "high_creatures_climb",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the nest",
+          "line": "Sticks, and a child's bonnet, and a great deal of wool. Brindle wool, with the red mark on it. And half its tail feathers were burned off short. It could hardly steer.",
+          "unnoticed": "Sticks and wool, and a baby's bonnet. A sorry sort of nest.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from St Bride's, the eagle in the tower. It's gone. We took the nest down while it was hunting and netted the louvres. It circled the tower an hour and went east. Brother Cuthbert has paid, and rung the bell.",
+          "driven_off": "We're back from St Bride's, the eagle. We couldn't get up the tower. It holds the top of the ladder, and there's room for one man at a time.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from St Bride's. It went badly. We shot it on the frame. It fell into the bell and hung there. The bell rang for a quarter of an hour, and the whole north side came out to see who had died."
+            }
+          ],
+          "fell_through": "We didn't go up. The sexton had locked the tower and taken the key home. He says the eagle is a sign, and not ours to touch.",
+          "turned_back": ""
+        },
+        "harms": [
+          "laid open to the bone by the eagle's talons",
+          "hurt in a fall on the tower stair"
+        ],
+        "concern": {
+          "unfinished": "An eagle doesn't leave its crag. That one was put off it. It came to the highest stone thing it could find, and that was our bell tower.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The louvres should stay netted. And that's a burn on a bird. Whatever is burning things, it can reach an eagle on a crag.",
+          "undone": "",
+          "failure": "The north side should keep its babies indoors. It hunts at first light."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from St Bride's: nobody came about the eagle in the bell tower. The north side should keep its babies indoors."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from St Bride's: nobody came about the eagle in the bell tower. The north side should keep its babies indoors.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Brother Cuthbert, already in the game; earnest, anxious, apologetic, frightened of wasps and now of this; the north side's babies, and doing right; habit, \"forgive me\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 21.",
+    "stage": "",
+    "loudness": ""
+  }
+}

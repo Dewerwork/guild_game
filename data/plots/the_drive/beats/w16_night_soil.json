@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w16_night_soil",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      42,
+      42
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w16_night_soil",
+      "client": {
+        "name": "Hugh Dace",
+        "about": "the night-soil man for the east side"
+      },
+      "title": "The night-soil round",
+      "client_text": "Nobody thanks me for what I do, so I'll not expect it now. I'm the night-soil man for the east side. Hugh Dace. For a week I've been followed on my round by wolves. Six or seven, grey, long in the leg, behind my cart from the east gate to the tip and back. Last night one came up alongside and looked in at me. I'm not going out again by myself. I'll pay for company on my round.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The night-soil round on the east side",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 5,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_they_want",
+            "topic": "what they want",
+            "prompt": "Ask what they want.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I thought it was the horse. They never try for him. They walk behind, in the light of my lantern. I stop, they stop. I think it's the light. I think they'd sooner be near a man with a lantern than out in the dark with whatever else is there. A wolf. Wanting my company. Nobody else does.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happens_if_he_stops_the_round",
+            "topic": "what happens if he stops the round",
+            "prompt": "Ask what happens if he stops the round.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Two hundred privies. Three nights and they're over. Then it's in the lanes, and then it's fever. I've seen it. That's how my father went. So yes, it matters, though nobody thanks me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "dragon_empties_the_dens",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what they saw from the tip",
+          "line": "East, a long way off, a red light low down against the hills. It moved. Dace says it's a heath fire. It went along the ridge faster than a fire goes, and then it went up.",
+          "unnoticed": "A fire on the hills to the east, Dace said. I didn't see much of it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east side, Hugh Dace's round. We walked it with him five nights. The wolves kept thirty yards off and never came closer. He's paid, and he's hired a boy with a second lantern.",
+          "driven_off": "We're back from the east side, Dace's round. We did two nights. On the third there were twenty of them, and Dace turned the cart round at the gate.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the east side. It went badly. One of us shot at them. They scattered into the dark, and the horse went with them, cart and all. It's in the ditch. The round hasn't been done in three nights."
+            }
+          ],
+          "fell_through": "We didn't go. The watch won't open the east gate after dark now, for Dace or for us.",
+          "turned_back": ""
+        },
+        "harms": [
+          "thrown from the cart when the horse bolted",
+          "bitten on the calf by a wolf"
+        ],
+        "concern": {
+          "unfinished": "Dace is right. They aren't following him to eat him. They're keeping close to people because they're afraid of the dark out there. I've never known a wolf afraid of the dark.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The east gate should open for him at night, whatever the watch says. And somebody should ask what goes along a ridge and then goes up.",
+          "undone": "",
+          "failure": "Two hundred privies, and two nights left before they're over. It wants doing, wolves or not."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east side: nobody came about the wolves following the night-soil round. Two hundred privies, and two nights left before they're over."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east side: nobody came about the wolves following the night-soil round. Two hundred privies, and two nights left before they're over.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "resentful, sardonic about his trade, proud of it underneath; the east side's health; habit, \"nobody thanks me\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 16.",
+    "stage": "",
+    "loudness": ""
+  }
+}

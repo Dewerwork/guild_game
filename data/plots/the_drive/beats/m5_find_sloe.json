@@ -1,0 +1,475 @@
+{
+  "format": 1,
+  "id": "m5_find_sloe",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      138,
+      138
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m5_find_sloe",
+      "client": "aurelian_gold",
+      "title": "Find Mr Sloe",
+      "client_text": "I need my surveyor found and brought to me. Quietly, and before the watch hears of it. You'll recall I asked you once about Mr Sloe, and asked for discretion. Discretion is no longer enough. Jack Openshaw came to me Tuesday on a borrowed horse and told me what happened at his ranch, and who knelt at his boundary stone beforehand. Mr Sloe is somewhere on the roads east of the town. He has been for six days.",
+      "claimed_rank": "D",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "newtons_barrow",
+      "place_text": "The roads east of the town, after Mr Sloe",
+      "deadline_days": 8,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "wilderness",
+          "negotiation",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "sloe_buries_stones_at_markers"
+        ],
+        "tags": [
+          "wilderness"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_he_has_found",
+            "topic": "what he has found",
+            "prompt": "Ask what he has found.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I went through his accounts. His survey is perfect. His expenses are impossible. He has been away nine nights in fourteen for four months and claimed for no lodging, no stabling and no food outside this town. He has bought no ink and no paper. And I have a carrier's receipt, which he left in a coat I had cleaned for him as a courtesy. Three parcels, collected at Kell. 'Small, very heavy, sewn in lead.'",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_parcels_from_kell",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_receipt",
+            "topic": "about the receipt",
+            "prompt": "Ask about the receipt.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_he_has_found"
+            ],
+            "after_facts": [],
+            "answer": "Three dates, at the carriers' inn at Kell, signed by the innkeeper. In the margin the carrier has written, in his own hand, 'Gentleman says it is survey weights.' Survey weights. I have been a banker for forty years, and I have never once known a surveyor need a weight sewn in lead. I should have asked. I didn't. I liked him.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_parcels_from_kell",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_he_wants_it_kept_from_the_watch",
+            "topic": "why he wants it kept from the watch",
+            "prompt": "Ask why he wants it kept from the watch.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because I recommended him to the constable, and the constable gave him a plan of every gate in the town. Because if I am wrong, I have ruined an honest man. And because if I am right, I want one hour with him before he is in a cell and no longer obliged to be polite to me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_sloe_might_be",
+            "topic": "where Sloe might be",
+            "prompt": "Ask where Sloe might be.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Openshaw says he kneels at stones. Boundary stones, milestones, cairns. The constable tells me he took a particular interest in the ground outside each gate. Look for a man with a measuring chain at a milestone, on a road that has something wrong with it. I understand that is most of them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_buries_stones_at_markers",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_sloe_is_like_when_crossed",
+            "topic": "what Sloe is like when crossed",
+            "prompt": "Ask what Sloe is like when crossed.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have never seen him crossed. I have never seen him anything but agreeable. I have thought about that a good deal this week. I cannot name one other man of whom I could say it. Not one.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_will_do_with_him",
+            "topic": "what he will do with him",
+            "prompt": "Ask what he will do with him.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Ask him who is paying him. I assumed a buyer. I no longer think anybody wants that land. I think somebody wants it empty. I cannot think of one honest reason for that. I have tried.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "scarle_promises_the_dead_back",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what Sloe said",
+          "line": "He was no trouble at all. He walked back with his hands tied and remarked on the weather. On the second night I asked him why. He said somebody had promised to give him back his wife. He said it the way a man tells you his wages. He said he was nearly done, and that he was sorry about it, but that he'd have been sorrier not to.",
+          "unnoticed": "Not much. He was polite the whole way, and remarked on the weather.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_stone_ledger",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the book",
+          "line": "It's a surveyor's field book, ruled by hand. Three small stones first, marked 'trial'. One of those says 'Forgotten Rook, lost'. Then five large, at the ruins, Gallows Hill, the bridge, the statue and the ranch. Then fifteen small, three on each of five roads, each a day nearer the town than the last. Five are ticked. Five more he was carrying.",
+          "unnoticed": "A surveyor's book. Lists and figures. I couldn't make much of it, but Mr Gold will.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "thrale_named",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "whether he is working alone",
+          "line": "No. He said, 'I only lay the table.' He said there's a woman, and that she's the one who believes in it. He said she won't stop because he has. He said, 'Avice thinks it's right. I only thought it was worth it.' Then he asked whether anybody had fed the stable cat at the Barley Mow.",
+          "unnoticed": "He wouldn't say. He asked after the cat at the Barley Mow.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "scarle_keeps_count",
+          "skill": "persuasion",
+          "level": 3,
+          "mode": "asked",
+          "topic": "who is paying him",
+          "line": "He's never met him. The stones come by carrier, with a letter he burns. He asked the man once, in a letter, what the bone in each stone was. He got a number back. He said, 'He keeps count, you see.' That was the only time I saw him look frightened.",
+          "unnoticed": "He wouldn't say. He changed the subject very pleasantly.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the barrow road, Mr Gold's surveyor. We found Sloe and we brought him to the Exchange, as we were asked. Mr Gold has paid.",
+          "driven_off": "We're back from the barrow road, Mr Gold's surveyor. We found him and we lost him. He saw us coming from a quarter mile. He walked off the road into Huge Covert, in among the ogres. He took a small lead box out of his coat and opened it and held it in front of him like a lantern, and they let him through. We couldn't follow.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back, and it went badly. We found Sloe in town, at the Barley Mow, and one of us accused him in the public bar. He said he was sorry we thought so. He paid his bill, he went upstairs, and he left by the window. His room is empty. Mr Gold says the whole town now knows the bank was fooled, and the man it wanted is gone."
+            }
+          ],
+          "fell_through": "We didn't find him. We walked four roads in six days. Twice we found a milestone with the turf newly cut and still damp. He was hours ahead of us each time.",
+          "turned_back": ""
+        },
+        "harms": [
+          "struck by an ogre at the edge of the covert",
+          "bitten by a wolf on the barrow road",
+          "hurt in a fall, following him across country at night"
+        ],
+        "concern": {
+          "unfinished": "We brought him in, and Mr Gold has let him go. Sloe answered every question. He had a commission, a seal, and a reason for every night away. Mr Gold apologised to him. I watched Sloe walk out of the Exchange, and he thanked us for our trouble.",
+          "undone": "We took him on his knees at a milestone on the barrow road, with a trowel in one hand and a red stone in the other. He didn't run. He said, 'Oh. Well.' In his bag there were nine more stones sewn in lead, and a book. It lists every stone he has laid, with the place and the date. Twenty-three entries. The last ones he hadn't laid yet, and they are inside sight of our gates."
+        },
+        "next": {
+          "unfinished": "Mr Gold was wrong to let him go, and I think he knows it. Somebody should follow Sloe and see what he does at the next milestone. He has one more set of stones to lay.",
+          "undone": "The book says where every stone is. Somebody should go to each one. And the constable should hear all of this today: that there's a woman with a dragon who doesn't need the stones to finish it.",
+          "failure": "He's still out there with a bag of stones. Every milestone between the old grounds and our gates should be looked at. And Mr Gold had better tell the constable himself."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Mr Gold has asked the constable to find his surveyor. The constable says Mr Sloe eats his breakfast at the Barley Mow most mornings and has done nothing he can be charged with."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "sloe_taken_with_book"
+          ],
+          "tracks": {},
+          "awareness": 10,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "sloe_field_book",
+              "name": "Sloe's field book",
+              "kind": "plot",
+              "fact": "sloe_stone_ledger",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {
+            "merrick_sloe": "caught"
+          }
+        },
+        "costly_disrupted": {
+          "flags": [
+            "sloe_taken_with_book"
+          ],
+          "tracks": {},
+          "awareness": 10,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "sloe_field_book",
+              "name": "Sloe's field book",
+              "kind": "plot",
+              "fact": "sloe_stone_ledger",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {
+            "merrick_sloe": "caught"
+          }
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "sloe_fled"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "The ostler at the Barley Mow, feeding a cat on the step",
+              "text": "...four months, the small room, and never a cross word. He'd save the fat off his plate for this one. I asked him once what brought him to Thornwick. He said, 'Work.' I said he must like it, the hours he kept. He said no. He said he didn't like it at all, but it was the only work going that paid in what he wanted."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Mr Gold has asked the constable to find his surveyor. The constable says Mr Sloe eats his breakfast at the Barley Mow most mornings and has done nothing he can be charged with.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Aurelian Gold again; still formal, but shaken, and the sentences are shorter; his judgement, which was wrong; habit, never says a thing twice, and now he does."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Jack Openshaw has ridden to town and told the banker what he saw. Aurelian Gold has gone through his surveyor's accounts and found what does not fit. Sloe is out on his circuit, checking the stage stones and about to lay the next set. This is the one job in the plot that can take him.",
+    "notes": "From the-drive-month-5-draft.md, section 6.",
+    "stage": "",
+    "loudness": ""
+  }
+}

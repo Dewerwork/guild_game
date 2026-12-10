@@ -1,0 +1,518 @@
+{
+  "format": 1,
+  "id": "m4_openshaws_ranch",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      101,
+      101
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "openshaw_stone_lifted"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m4_openshaws_ranch",
+      "client": "kit_openshaw",
+      "title": "Openshaw's Ranch",
+      "client_text": "I want somebody to go and fetch my father. Jack Openshaw, of Openshaw's Ranch, two and a half days south-west. There are gryphons on our home paddock. Four of them. Heads like eagles, wings wider than our barn. They've killed most of the herd. Six days ago he sent my mother and my brothers and me to Wendle with one wagon, and stayed behind with four of the hands to get the horses out. He hasn't come. I'm Kit.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "openshaws_ranch",
+      "place_text": "Openshaw's Ranch on the Westdowns",
+      "deadline_days": 6,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "flying",
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "hill_path",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "sloe_knelt_at_openshaw_boundary_stone"
+        ],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "how_it_began",
+            "topic": "how it began",
+            "prompt": "Ask how it began.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "With the dogs. A month ago they started sleeping against the boundary stone of the home paddock and nothing would shift them. Then calves started going, one at a time. Father said thieves. Then I saw a gryphon take one in daylight, and he believed me. By then there were four and they'd stopped leaving.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_family_has_lost",
+            "topic": "what the family has lost",
+            "prompt": "Ask what the family has lost.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Three hundred cattle, less whatever's still alive. Sixty horses. My grandfather built that ranch. We have one wagon and what we stood up in. My mother sold her ring in Wendle for our keep. That's all of it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_her_father_stayed",
+            "topic": "why her father stayed",
+            "prompt": "Ask why her father stayed.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The horses. He bred that line himself and he said he wouldn't leave them to be eaten in their stalls. And he's stubborn. A man came in the spring and told him to move us off the land, and Father laughed at him. I think he stayed partly because he couldn't stand that the man was right.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_man_who_came",
+            "topic": "about the man who came",
+            "prompt": "Ask about the man who came.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "why_her_father_stayed"
+            ],
+            "after_facts": [],
+            "answer": "A surveyor. Polite. He measured the paddock wall and knelt a long time at the boundary stone. Before he left he said to Father, 'I'd move your family too, if they were mine.' Quietly. I was at the gate. He looked at me when he said it. I thought he looked sorry.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_knelt_at_openshaw_boundary_stone",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_is_there_now",
+            "topic": "what else is there now",
+            "prompt": "Ask what else is there now.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I don't know. The last night, before we left, something came down the drove road from the west in the dark. Four legs, as big as a plough horse. It had a face. It looked in at the kitchen window. My little brother saw it. He hasn't spoken since.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what is on the ranch",
+          "line": "Four gryphons on the barn roof and the paddock wall. The manticore from the high pass, with its burned flank, lying in the yard. And a wyvern the size of a hay barn on the ground by the corner stone, with a calf under her wing. I've seen each of those things kill the others' kind. They were lying within a stone's throw of each other like cattle in a field.",
+          "unnoticed": "Gryphons, the thing with the man's face, a wyvern. All lying about together, as quiet as you like.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Jack Openshaw",
+          "line": "He'd held out five days on turnips and rainwater. He lost the horses on the first night. He told us he opened the stable doors and they wouldn't run. They walked out and stood in the paddock. He watched it from the cellar grating. He hasn't said much else.",
+          "unnoticed": "Five days in a cellar. He doesn't say much.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "surveyor_before_the_trouble",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what he said about the surveyor",
+          "line": "He said, 'That man knew.' He said it three times on the way to Wendle. And he asked us whether the bank had sent him, and when I said I didn't know, he said he'd be riding to Thornwick to ask Mr Gold himself, as soon as he could sit a horse.",
+          "unnoticed": "He wants to see Mr Gold. That's all he'd tell us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the country round the ranch",
+          "line": "Empty. Not a deer, not a hare, for five miles. It's all run east. The grass is trampled flat in one direction, like wheat after a storm.",
+          "unnoticed": "Empty.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Openshaw's Ranch, Kit Openshaw's father. We found him alive. He and two of his hands were in the root cellar under the house, and had been for five days. We brought the three of them out at night. The other two hands are dead. He's at Wendle with his family.",
+          "driven_off": "We're back from Openshaw's Ranch, Kit Openshaw's father. We couldn't get to the house. There is far more on that ranch than four gryphons. We watched from the ridge for a day and saw no sign of anyone living. We've told her that.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Openshaw's Ranch, Kit Openshaw's father. It went badly. We found him in the root cellar, alive, and we tried to bring him out by day. We were seen crossing the yard. He's dead, and one of his hands with him. We got the last man out."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the ranch. The drove road onto the downs has no marker stone, and the downs are full of running deer. We couldn't hold a line across them. We got as far as Wendle and stopped."
+        },
+        "harms": [
+          "taken off the ground by a gryphon and dropped",
+          "hit in the back by a manticore's spike",
+          "stung by the wyvern calf"
+        ],
+        "concern": {
+          "unfinished": "The ranch is lost. There are four gryphons, a manticore, and a wyvern with her calf, all on the one paddock, and none of them is fighting the others. They've eaten three hundred cattle between them. When that's gone they'll look for more.",
+          "undone": "Everything on that ranch lies in a ring round the paddock's corner boundary stone. Openshaw told us the surveyor knelt there. We went to it at night, on our bellies, with him to show us the place, and dug. There was a red stone under it in clay, the size of a goose egg. Within an hour of our boxing it the gryphons were screaming at the manticore. By morning they had all gone, each a different way."
+        },
+        "next": {
+          "unfinished": "Wendle is a day's walk from that ranch, and it's where the Openshaws are. Somebody has to go back for what's under that boundary stone before those things get hungry again.",
+          "undone": "That's the fourth of these stones. They should be laid side by side in the Magic Room. And somebody should be asking where the surveyor is tonight.",
+          "failure": "If Openshaw is alive, he's in a cellar with no food. It has to be done at night, by people who can keep quiet. And Wendle should be told what's a day to the south of it."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Jack Openshaw walked into Wendle on his own last night, after a week in his root cellar with one of his hands. The other three are dead, and so is every horse he had."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "openshaws_ranch",
+        "rank": "B",
+        "tags": [
+          "flying",
+          "beasts",
+          "heavy_combat"
+        ],
+        "distance_days": 3,
+        "road": "hill_path",
+        "condition": {
+          "facts": [
+            "sloe_knelt_at_openshaw_boundary_stone"
+          ],
+          "tags": [],
+          "item": ""
+        },
+        "facts": [
+          "sloe_knelt_at_openshaw_boundary_stone"
+        ],
+        "closes_on": [
+          "openshaw_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the home paddock at Openshaw's Ranch. Everything on that ranch lies in a ring round the paddock's corner boundary stone. Openshaw told us the surveyor knelt there. We went to it at night, on our bellies, with him to show us the place, and dug. There was a red stone under it in clay, the size of a goose egg. Within an hour of our boxing it the gryphons were screaming at the manticore. By morning they had all gone, each a different way.",
+          "driven_off": "We're back from Openshaw's Ranch, Kit Openshaw's father. We couldn't get to the house. There is far more on that ranch than four gryphons. We watched from the ridge for a day and saw no sign of anyone living. We've told her that.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Openshaw's Ranch, Kit Openshaw's father. It went badly. We found him in the root cellar, alive, and we tried to bring him out by day. We were seen crossing the yard. He's dead, and one of his hands with him. We got the last man out."
+            }
+          ]
+        },
+        "harms": [
+          "taken off the ground by a gryphon and dropped",
+          "hit in the back by a manticore's spike",
+          "stung by the wyvern calf"
+        ],
+        "next": {
+          "done": "That's the fourth of these stones. They should be laid side by side in the Magic Room. And somebody should be asking where the surveyor is tonight.",
+          "failure": "If Openshaw is alive, he's in a cellar with no food. It has to be done at night, by people who can keep quiet. And Wendle should be told what's a day to the south of it."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "openshaw_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_openshaws",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "openshaw_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_openshaws",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "openshaw_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_openshaws",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carrier who runs between Wendle and the town",
+              "text": "...in the wheelwright's loft, all five of them. Mistress Openshaw sold her wedding ring for their keep, and the wheelwright won't take it, so now they're arguing about that. The little boy doesn't speak. The girl walked to Thornwick by herself to hire the guild. Seventeen, and she walked it alone, through all those deer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Jack Openshaw walked into Wendle on his own last night, after a week in his root cellar with one of his hands. The other three are dead, and so is every horse he had.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "seventeen, walked to town alone; holding herself together by keeping it short; her father; habit, says what she wants and then stops."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "This is the south-west gathering ground. The stone under the boundary stone of the home paddock has drawn the gryphons. Thrale has now driven the manticore on from the pass and the wyverns down from the pasture, and all of them have come here. The Openshaws stayed too long.",
+    "notes": "From the-drive-month-4-draft.md, section 5.",
+    "stage": "",
+    "loudness": ""
+  }
+}

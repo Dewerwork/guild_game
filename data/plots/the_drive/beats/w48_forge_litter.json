@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w48_forge_litter",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      151,
+      151
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w48_forge_litter",
+      "client": "hesta_pike",
+      "title": "The litter under the forge",
+      "client_text": "There's a she-wolf with five pups under our coal store, and Father's given me three days before he kills them. I want them taken out alive, somewhere they can go. Hello. Hesta Pike. Dunmore's niece. I help at the forge on Anvil Row. I've three shillings, and I can bake. Anything you like.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "anvil_row",
+      "region_place": "",
+      "place_text": "The coal store under the Pike forge",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_her_father_will_wait",
+            "topic": "why her father will wait",
+            "prompt": "Ask why her father will wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He won't, past the third day. He says a forge is no place for it, and he's right. But he's been leaving the scraps bucket by the coal store door, and he thinks I haven't seen. So I've three days, and perhaps a bit after if I don't say anything.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_a_wolf_would_whelp_in_a_forge",
+            "topic": "why a wolf would whelp in a forge",
+            "prompt": "Ask why a wolf would whelp in a forge.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It's the warmest wall in the town. And it's the middle. She went past every yard on the east side to get to it. I think she wanted to be as far from every gate as she could get. I would, if I had five of them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "animals_go_west",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "where she went",
+          "line": "West. Out of the gate and straight down the river way, with the whelps in her mouth, one at a time, in relays. Hesta watched until the last one. She said, 'That's where I'd go.'",
+          "unnoticed": "Out of the gate, carrying them one at a time. Hesta watched her go.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Anvil Row, Hesta Pike's wolf. She's out, with all five. We carried the whelps in a coal basket and she walked behind it, out by the west gate. Hesta paid three shillings and a pie. Her father carried the basket as far as the corner.",
+          "driven_off": "We're back from Anvil Row, the wolf. She won't leave the litter, and she won't let us near it. We'd have to kill her to move them.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Anvil Row. It went badly. She went for the one who reached in. We had to kill her. There are five whelps in the Pike kitchen with their eyes shut, and Hesta isn't speaking to any of us."
+            }
+          ],
+          "fell_through": "We didn't do it. Brannoc Pike had done it at dawn, before Hesta was up. He wouldn't look at us.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the forearm by the she-wolf",
+          "hurt in a fall over the coal"
+        ],
+        "concern": {
+          "unfinished": "A wolf had her young in the middle of a town, behind a smith's fire, because it was the furthest she could get from the country. I don't know what you do with that.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Hesta should tell her uncle, when he's back from wherever he is. And that's wolves, deer and foxes, all let go, all gone west.",
+          "undone": "",
+          "failure": "She has until the third day. It might be done with meat, and patience, and one person the wolf has seen before. That's Hesta."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Anvil Row: nobody came about the she-wolf under the forge. She has until the third day."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Anvil Row: nobody came about the she-wolf under the forge. She has until the third day.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Hesta Pike, already in the game; nineteen, warm, earnest, persuasive; the wolf and her pups, and her father's soft side; habit, offers what she can bake."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 48.",
+    "stage": "",
+    "loudness": ""
+  }
+}
