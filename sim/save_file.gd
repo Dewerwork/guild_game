@@ -361,7 +361,11 @@ static func missing(game: Dictionary, data: GameData) -> Array[String]:
 				out.append("the condition %s, which %s has" % [cond.get("id", ""), id])
 	var quests: Dictionary = game.get("quests", {})
 	for key: Variant in quests:
-		if data.quest_def(str((quests[key] as Dictionary).get("def_id", ""))).is_empty():
+		var def_id := str((quests[key] as Dictionary).get("def_id", ""))
+		# A plot job is its slip; a request of the guild's own is the save's own.
+		if Causes.is_request(def_id) or (Quest.is_plot_def(def_id) and not PlotDesk.slip_for(data, def_id).is_empty()):
+			continue
+		if data.quest_def(def_id).is_empty():
 			out.append("the quest %s" % (quests[key] as Dictionary).get("def_id", key))
 	var staff: Dictionary = game.get("staff", {})
 	for key: Variant in staff:

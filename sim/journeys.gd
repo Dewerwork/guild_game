@@ -155,6 +155,9 @@ static func word_from_clients(sim: Simulation) -> void:
 		var quest: Quest = sim.quests[party.quest_id]
 		if not [Quest.Status.AWAY, Quest.Status.POSTED].has(quest.status) or _another_away(sim, party):
 			continue
+		# A request of the guild's own has no client to send word.
+		if Causes.is_request(quest.def_id):
+			continue
 		party.word_paid = true
 		party.quest_settled = true
 		sim.board.erase(quest.id)

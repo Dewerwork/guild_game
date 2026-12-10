@@ -48,6 +48,7 @@ static func morning(sim: Simulation) -> void:
 		world.next = {}
 		_start(sim, str(next["plot"]), int(next["worse_percent"]))
 	if world.running.is_empty():
+		Causes.morning(sim)
 		return
 	var plot := PlotContent.plot(sim.data, str(world.running["plot"]))
 	_close_windows(sim, plot)
@@ -59,6 +60,7 @@ static func morning(sim: Simulation) -> void:
 		_anchor_and_draw(sim, plot)
 		_appear(sim, plot)
 	PlotResults.morning(sim)
+	Causes.morning(sim)
 
 
 ## At each week's end (12.4): each track's route in use adds its growth.
@@ -456,6 +458,7 @@ static func loaded(sim: Simulation, saved_game: Dictionary) -> void:
 		SaveState.read(world, saved_game["plot_world"])
 		sim.plot_world = world
 		PlotDesk.after_load(sim)
+	Causes.after_load(sim)
 	sim.fallen_places = (saved_game.get("fallen_places", {}) as Dictionary).duplicate(true)
 
 

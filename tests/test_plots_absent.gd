@@ -26,3 +26,4 @@ func test_golden_campaign_0_with_plots_on_and_no_plots_plays_as_recorded() -> vo
 	var view := sim.view()
 	assert_false(view.has("case_notes"), "no Case notes page")
 	assert_false(view.has("passing"), "no passing talk")
+	assert_false(view.has("custom"), "no form for a request of the guild's own")

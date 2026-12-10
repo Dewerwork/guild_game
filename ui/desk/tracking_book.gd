@@ -24,11 +24,14 @@ extends "res://ui/paper/paper.gd"
 ## Once the clerk has learned something of a plot, a Case notes page follows
 ## (plot P3 brief, 9.3): each fact in the clerk's hand, grouped by place, with
 ## how sure it is, who it came from and how long ago. A fact gone stale is
-## struck through.
+## struck through. From it the clerk may write a request of the guild's own
+## (10.2): a place the notes or a slip have named, and what to do there.
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
 signal search_requested(party_id: int)
+## The form for a request of the guild's own is asked for (plot P3 brief, 10.2).
+signal request_form_requested
 
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const StampHolder := preload("res://ui/desk/stamp_holder.gd")
@@ -97,7 +100,7 @@ func show_view(view: Dictionary) -> void:
 	if view.has("roads"):
 		_roads_page(view["roads"])
 	if not (view.get("case_notes", []) as Array).is_empty():
-		_case_notes_page(view["case_notes"])
+		_case_notes_page(view["case_notes"], view.get("custom", {}))
 	_settle()
 
 
@@ -123,9 +126,14 @@ func _roads_page(roads: Array) -> void:
 
 
 ## The Case notes page: what the clerk has learned, place by place.
-func _case_notes_page(places: Array) -> void:
+func _case_notes_page(places: Array, form: Dictionary) -> void:
 	start_page()
 	add_section("Case notes")
+	if not (form.get("places", []) as Array).is_empty() and not campaign_over:
+		var request := UiKit.button("A request of the guild's own", "RequestForm")
+		request.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		request.pressed.connect(func() -> void: request_form_requested.emit())
+		add_block(request)
 	for i: int in range(places.size()):
 		var place: Dictionary = places[i]
 		var group := UiKit.vbox(1)

@@ -53,6 +53,7 @@ const ANYTHING_ELSE := "Did anyone notice anything else?"
 ## A party is sent on a plot quest: the plot facts the clerk knows now, which
 ## the clerk briefs them with (RES-3), and one attempt more.
 static func note_dispatch(sim: Simulation, quest: Quest, party: Party) -> void:
+	Causes.note_dispatch(sim, quest)
 	if sim.plot_world == null or not Quest.is_plot_def(quest.def_id):
 		return
 	var world: PlotWorld = sim.plot_world
@@ -88,10 +89,19 @@ static func band_for(sim: Simulation, party: Party, quest: Quest) -> String:
 ## item brought home (RES-4: an empty condition always holds).
 static func condition_holds(sim: Simulation, party: Party, quest: Quest, slip: Dictionary) -> bool:
 	var disruption: Dictionary = slip["disruption"]
-	var plot_id := Quest.slip_of(quest.def_id)[0]
 	var entry: Dictionary = (sim.plot_world as PlotWorld).quests.get(quest.id, {})
 	var known: Array = (entry.get("facts_at_dispatch", {}) as Dictionary).get(str(party.id), [])
-	for fact_id: Variant in disruption["facts"]:
+	var item_home := quest.retrieve and not party.loot_lost
+	return condition_met(sim, party, disruption, known, Quest.slip_of(quest.def_id)[0], item_home)
+
+
+## Whether a condition holds for a party (a slip's disruption or a cause's;
+## RES-3, RES-4, CAU-2): every fact among those known when they were sent,
+## every tag covered on the main layer (PB55), and, when it names an item,
+## has_item. An empty condition always holds.
+static func condition_met(sim: Simulation, party: Party, condition: Dictionary, known: Array, plot_id: String,
+		has_item: bool) -> bool:
+	for fact_id: Variant in condition["facts"]:
 		if not known.has(CaseNotes.key_for(sim.data, plot_id, str(fact_id))):
 			return false
 	var members: Array[Adventurer] = []
@@ -100,12 +110,10 @@ static func condition_holds(sim: Simulation, party: Party, quest: Quest, slip: D
 		if adventurer != null:
 			members.append(adventurer)
 	var pools := FieldSkills.pools(members, sim.data)
-	for tag: Variant in disruption["tags"]:
+	for tag: Variant in condition["tags"]:
 		if Hazards.strength(str(tag), MAIN_LAYER, members, pools, sim.data) < 1:
 			return false
-	if not str(disruption["item"]).is_empty() and (not quest.retrieve or party.loot_lost):
-		return false
-	return true
+	return str(condition["item"]).is_empty() or has_item
 
 
 # ---------------------------------------------------------------------------
@@ -120,11 +128,29 @@ static func apply_band(sim: Simulation, plot: Dictionary, beat: Dictionary, slip
 		with_tracks: bool = true) -> void:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
-	var day := sim.calendar.day
 	var band: Dictionary = slip["bands"][band_id]
+	var changed := apply_effects(sim, plot, beat, band, with_tracks)
+	if not (DISRUPTED + HOLLOW).has(band_id) and band_id != PlotDesk.FELL_THROUGH:
+		_tie_morale(sim, slip)
+	if not running.is_empty() and str(running["plot"]) == str(plot["id"]):
+		running["beats"][beat["id"]]["slips"][slip["id"]] = {"band": band_id, "day": sim.calendar.day}
+	Plots._event(sim, "beat_resolved", {"plot": plot["id"], "beat": beat["id"], "slip": slip["id"], "band": band_id,
+		"flags": (band["flags"] as Array).duplicate(), "tracks": changed, "awareness": int(band["awareness"])})
+	Causes.after_band(sim, plot, beat, slip, band_id)
+
+
+## What any band does to the world, a slip's or a cause's: its flags, its
+## track changes (only while its plot runs, and not when with_tracks is
+## false; on the beat's route when the track is the route's, else on the
+## track's route in use), its awareness, its agents' status and its hall talk
+## as passing talk from tomorrow. The tracks changed, by how much.
+static func apply_effects(sim: Simulation, plot: Dictionary, beat: Dictionary, band: Dictionary,
+		with_tracks: bool = true) -> Dictionary:
+	var world: PlotWorld = sim.plot_world
+	var running := world.running
 	var this_plot := not running.is_empty() and str(running["plot"]) == str(plot["id"])
 	for flag: Variant in band["flags"]:
-		Plots._set_flag(world, str(flag), day)
+		Plots._set_flag(world, str(flag), sim.calendar.day)
 	var changed := {}
 	if with_tracks and this_plot:
 		for track_id: Variant in band["tracks"]:
@@ -139,12 +165,7 @@ static func apply_band(sim: Simulation, plot: Dictionary, beat: Dictionary, slip
 		world.agents[str(agent)] = str(band["agent_status"][agent])
 	for talk: Dictionary in band["hall_talk"]:
 		add_passing(sim, str(talk["who"]), PlotLines.say(talk["text"], world))
-	if not (DISRUPTED + HOLLOW).has(band_id) and band_id != PlotDesk.FELL_THROUGH:
-		_tie_morale(sim, slip)
-	if this_plot:
-		running["beats"][beat["id"]]["slips"][slip["id"]] = {"band": band_id, "day": day}
-	Plots._event(sim, "beat_resolved", {"plot": plot["id"], "beat": beat["id"], "slip": slip["id"], "band": band_id,
-		"flags": (band["flags"] as Array).duplicate(), "tracks": changed, "awareness": int(band["awareness"])})
+	return changed
 
 
 ## A party's band applied, once for each party sent, whichever way word of
@@ -167,14 +188,17 @@ static func _apply_once(sim: Simulation, party: Party, quest: Quest, band_id: St
 	return true
 
 
-## Early in a debrief: a band that closes the slip (PB53) keeps it off the
-## board it would have gone back on, and the debrief says so.
-static func close_slip(sim: Simulation, quest: Quest, band_id: String, outcome: Dictionary) -> void:
+## Early in a debrief: the party's band (band_for), and a band that closes
+## the slip (PB53) keeps it off the board it would have gone back on, and
+## the debrief says so. The band, or "" for a quest that is not a plot's.
+static func close_slip(sim: Simulation, party: Party, quest: Quest, outcome: Dictionary) -> String:
+	var band_id := band_for(sim, party, quest)
 	if band_id.is_empty() or REOPENS.has(band_id) or str(outcome["result"]) != "back_on_board":
-		return
+		return band_id
 	sim.board.erase(quest.id)
 	quest.status = Quest.Status.FAILED
 	outcome["result"] = CLOSED
+	return band_id
 
 
 ## At the debrief, once the lead is known and before the loot is drawn: the
@@ -184,7 +208,7 @@ static func close_slip(sim: Simulation, quest: Quest, band_id: String, outcome: 
 ## stores}, or {} for a quest that is not a plot's.
 static func settle(sim: Simulation, party: Party, quest: Quest, outcome: Dictionary, band_id: String) -> Dictionary:
 	if band_id.is_empty():
-		return {}
+		return Causes.settle(sim, party, quest, outcome)
 	var applied := _apply_once(sim, party, quest, band_id)
 	var slip := PlotDesk.slip_for(sim.data, quest.def_id)
 	var names := Quest.slip_of(quest.def_id)
@@ -225,6 +249,7 @@ static func settle_by_word(sim: Simulation, party: Party, quest: Quest) -> void:
 ## A party marked dead with the job not done settles as loud_failure (PB56),
 ## and the slip leaves the board it went back on.
 static func marked_dead(sim: Simulation, party: Party, quest: Quest) -> void:
+	Causes.marked_dead(sim, party, quest)
 	if sim.plot_world == null or party.is_search() or PlotDesk.slip_for(sim.data, quest.def_id).is_empty():
 		return
 	if not _apply_once(sim, party, quest, LOUD_FAILURE):
@@ -355,7 +380,11 @@ static func fits(tuning: Tuning, member: Adventurer, temperament: String) -> boo
 ## harm phrases, drawn on the plot stream: "Hal Dray was bitten on the arm
 ## by one of the dead." "" when nobody came back hurt.
 static func harm_line(sim: Simulation, party: Party, slip: Dictionary, outcome: Dictionary, plot_id: String) -> String:
-	var harms: Array = slip["debrief"]["harms"]
+	return harm_words(sim, party, slip["debrief"]["harms"], outcome, plot_id)
+
+
+## The harm line from a list of harm phrases (a slip's or a cause's).
+static func harm_words(sim: Simulation, party: Party, harms: Array, outcome: Dictionary, plot_id: String) -> String:
 	var hurt: Array = []
 	for injury: Dictionary in outcome.get("injuries", []):
 		if not hurt.has(str(injury["name"])):
@@ -464,6 +493,14 @@ static func heard(sim: Simulation, party: Party) -> void:
 
 # ---------------------------------------------------------------------------
 # Passing talk (8.7; PB59)
+
+
+## The plots' keys of view(), only once a plot has started (PB61): the
+## tracking book's Case notes page, the strangers' talk at the counter end of
+## the hall, and the form for a request of the guild's own ({} until the
+## case notes have a line; 10.2).
+static func views(sim: Simulation) -> Dictionary:
+	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim)}
 
 
 ## A stranger's line, heard in the hall from tomorrow for plots.passing_days

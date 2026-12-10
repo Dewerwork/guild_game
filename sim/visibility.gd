@@ -98,6 +98,7 @@ const HIDDEN := {
 		"hunt": "word",
 		"withdrawn": "list",
 		"quests": "table",
+		"causes": "table",
 	},
 }
 

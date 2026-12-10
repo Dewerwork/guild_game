@@ -9,6 +9,7 @@ extends GutTest
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const H := preload("res://tests/helpers.gd")
 const GRAVES := "plot:barrow_rising:hollin_graves:graves"
+const STONES := "plot:barrow_rising:standing_stones:stones"
 
 ## Seed 1's days: day 28 has stolen_stones just blocked, the stage just
 ## turned and the drowned bell's window open; day 57 has the finale set.
@@ -167,3 +168,27 @@ func test_a_plot_quest_at_the_desk_away_and_debriefed_shows_nothing_hidden() -> 
 	assert_true(sim.debrief(party_id)["ok"])
 	leaks.append_array(_leaks(sim, "debriefed"))
 	assert_eq(leaks, [] as Array[String], "the screen can tell a hidden truth of a plot quest")
+
+
+func test_a_request_with_a_cause_behind_it_shows_nothing_hidden() -> void:
+	# Plot P3 brief, 13: scrambling the causes changes no view, with a request
+	# of the guild's own on the desk and away (CAU-4).
+	_rng.seed = 20261211
+	var sim := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(sim, func(s: Simulation) -> bool: return s.intake.has(STONES), 60))
+	var plot := PlotContent.plot(sim.data, "barrow_rising")
+	var beat := PlotContent.beat(plot, "standing_stones")
+	Causes.after_band(sim, plot, beat, beat["slips"][0], "hollow")
+	CaseNotes.learn(sim, "barrow_rising/binding_stone", CaseNotes.NOTICED, "someone", "reported")
+	var written := sim.write_request("barrow_on_gallows_hill", Causes.DEAL)
+	assert_true(written["ok"])
+	var leaks := _leaks(sim, "a request on the desk")
+	var party_id := 0
+	for adventurer: Adventurer in sim.adventurers:
+		if party_id == 0 and adventurer.is_offered(sim.knowledge):
+			var sent := H.send(sim, str(written["quest_id"]), [adventurer.id])
+			if sent["ok"]:
+				party_id = int(sent["party_id"])
+	assert_gt(party_id, 0, "someone went")
+	leaks.append_array(_leaks(sim, "a request away"))
+	assert_eq(leaks, [] as Array[String], "the screen can tell where a cause is")
