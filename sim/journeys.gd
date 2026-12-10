@@ -55,6 +55,41 @@ static func carried_items(sim: Simulation, kit_pairing: Dictionary) -> Dictionar
 	return out
 
 
+## A party sent on a quest, its outcome decided now and in secret
+## (Simulation.dispatch): the context gathered, the main roll drawn, and what
+## Resolver.resolve gives copied onto it.
+static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventurer], kit: Array[String],
+		carried: Dictionary) -> Party:
+	var party := Party.new()
+	party.id = sim._next_party_id
+	sim._next_party_id += 1
+	party.quest_id = quest.id
+	for adventurer: Adventurer in members:
+		party.member_ids.append(adventurer.id)
+	party.kit = kit.duplicate()
+	party.carried = carried
+	party.depart_day = sim.calendar.day
+	party.talents = Talents.combine(members, sim.data)
+	var ctx := sim._resolve_context(quest, members, kit, party.talents, party.id)
+	ctx["main_roll"] = sim._next_roll()
+	add_context(sim, ctx, party)
+	var result := Resolver.resolve(ctx)
+	party.fit = result["fit"]
+	party.roll = int(result["roll"])
+	party.margin = int(result["margin"])
+	party.tier = result["tier"]
+	party.pressed_on_by = str(result["pressed_on_by"])
+	party.work_days = int(result["work_days"])
+	party.fates = result["fates"]
+	party.spared.assign(result["spared"])
+	party.soaked = int(result["soaked"])
+	party.returns = bool(result["returns"])
+	party.return_day = int(result["return_day"])
+	party.expected_return_day = int(result["expected_return_day"])
+	copy_result(sim, party, quest, result)
+	return party
+
+
 ## What the layers read that only the desk knows: who carries what, the road
 ## as it is today, with whatever has raised its danger (RoadNotes, RD-4), and
 ## any rolls a test has fixed (Simulation.forced_layer_rolls).

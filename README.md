@@ -94,6 +94,7 @@ paperwork on the desk below.
 | 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
 | 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
 | 77. The regional map, stage M1: the true map (`docs/design/regional-map-build-brief.md`) | **Done.** `data/region/map.json` is loaded and checked (`Region`): each cell's terrain, what the old survey shows of it, its area and danger, the quickest way through it and any river crossing, with the writers' notes dropped as it is read. Crossing a cell takes its terrain's days, or its way's when quicker, a road a fifth faster than open ground, a lake never crossed, a river waded slowly away from a bridge or ford (`Routes`, tuning `region`). The campaign starts in spring; the seasons change the ground as the requirements' section 15.1 proposes (fords run deep in spring, winter closes the high pass), for the stages that walk trips. Every quest is placed: 37 on the map (`region_place`), 11 at a town place. With `region.enabled` (on), a placed quest's distance is the shortest way from the guild in summer, so country jobs are 1 to 10 days out where their slips said 1 to 3, and a job in town has no travel; plot slips, requests of the guild's own and recon at a region place go by the map too. Until stage M3 a trip's danger and tags still come from its road record. The golden masters are recorded again with the map on; the third everyday campaign plays with player seed 8 in place of 21, since with the longer trips no campaign ran a party exam or heard a lie, and the guards that every room and every kind of belief is covered failed. |
+| 78. The regional map, stage M2: routes and dispatch (`docs/design/regional-map-build-brief.md`) | **Done.** The dispatch form has a page, "The way there and home", with the clerk's map drawn on paper (`MapView`): what the survey shows, framed on the country around the job, the route there in ink and the route home dashed, the days of each, and the desk's guess at each route's danger in words, from the terrain the survey shows and the road notes the desk has. The desk plans on what the clerk's map shows, never the true map: a blank cell costs a day and a half of open ground, with no ways on it. Clicking the map lays waypoints, Shift for the way home (`plan_route`). A party plans its own route on the same map, quicker off the ways for Survival and the wilderness tag, slower for a cautious party; when its own would save half a day or more, or a cautious party's would keep to the ways more, the member with the most Survival argues for it at the counter, and the clerk can take their way. At dispatch a party that prefers its own route keeps to the clerk's on one draw of its own, more often for trust, Discipline and a small saving, less for Ambition and a large one (`RoutePlans`, tuning `route`). The party keeps the route planned and the route taken; until stage M3 walks it, the route taken changes nothing about the trip. The golden masters are recorded again with `route.enabled` on; the random player takes a party's way half the times one argues. The two arguing lines (`route_shorter`, `route_safer` in the default voice) are a draft for David. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1677,7 +1678,12 @@ today,medicine --name q6-medicine`, and `docs/balance/q8-misfiled.md`
 misfiled growth against medicine and today, with `--rules
 today,medicine,misfiled --name q8-misfiled`. `docs/balance/q9-all.md` is
 every rule against today, with `--rules today,all --name q9-all`, the check
-that quest resolution is done.
+that quest resolution is done. `docs/balance/m1-region.md` is the regional
+map's stage M1 against every rule and today, with `--rules today,all,map
+--runs 200 --kit none,best,full --cohesion 0,20,-20 --seed 1 --name
+m1-region`: with every quest's distance from the map, a fair party completes
+76.5% against every rule's 81.5%, and is away 5.4 days against 3.8, the
+longer trips the map gives.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -1871,11 +1877,15 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    the checks on the file; writers' notes are dropped as it is read
   routes.gd        What crossing a cell costs, in a season and for a party, the shortest
                    way between two cells, and a quest's distance from the map
+  route_plans.gd   The routes planned at dispatch, on what the clerk's map shows: the
+                   clerk's, through waypoints, the party's own and its argument, the draw
+                   for which one the party takes, the danger guess, and the map the form draws
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
-  journeys.gd      What the desk keeps of a trip in layers: who carries what, where a party
-                   is, the road a slip names, the client's word of a job done by a party
-                   nobody has seen since, and what Deception and Lore bring home
+  journeys.gd      A party sent, its outcome decided at dispatch, and what the desk keeps of
+                   a trip in layers: who carries what, where a party is, the road a slip
+                   names, the client's word of a job done by a party nobody has seen
+                   since, and what Deception and Lore bring home
   pooling.gd       A party's rating in a field skill or an attribute: the highest member's
                    plus half of everyone else's, held between a floor and a ceiling
   hazards.gd       Hidden hazards a party may see coming at the start of a layer, what each
@@ -1980,7 +1990,8 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    stamp_holder.gd (a lasting paper with its marks), quest_slip.gd
                    (a posted quest's slip, on the board, in the tray or in hand),
                    dispatch_form.gd (the dispatch form at the counter, with kit
-                   beside each name and a tick or a cross for each answer),
+                   beside each name, a tick or a cross for each answer, and
+                   the way there and home on the clerk's map),
                    search_order.gd (the search order, at the counter), roster.gd
                    (the roster on a clipboard beside either, to tick people
                    over from), send_chit.gd
@@ -1990,6 +2001,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (Mirabel's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
+  map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
+                   terrain hatching, ways, places, and routes in ink and pencil;
+                   a click lays a waypoint)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
                    column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
@@ -6456,7 +6470,7 @@ Rules the brief left open, for the clerk's map and field notes:
 ### The regional map
 
 `docs/design/regional-map-build-brief.md` turns the regional map
-requirements into nine stages, M1 to M9. Stage M1 is built.
+requirements into nine stages, M1 to M9. Stages M1 and M2 are built.
 
 **M1, the true map.** `Region.map()` reads `data/region/map.json` once.
 Each cell has its terrain (`terrain`), what the old survey shows of it on
@@ -6507,6 +6521,52 @@ Rules the brief left open, for M1:
 - The guild's cell may not be water.
 - Requests of the guild's own at a town place keep the distance of the
   first slip set there, as before.
+
+**M2, routes and dispatch.** With `route.enabled` (on in the game, off in
+the tests' fixture), a job on the map has a page on the dispatch form, "The
+way there and home". `RoutePlans` plans on the clerk's map, never the true
+one: the survey's terrain and ways on charted and sketchy cells, and
+`route.blank_days` of open ground for a blank cell, with no ways on it, in no
+season (`Routes.NO_SEASON`, a costs table with `survey` and `blank`). The
+first plan there and the plan home are the shortest. The clerk can lay
+either through waypoints, up to eight (`plan_route(quest_id, out_points,
+back_points, theirs)`, replayed like every action); each leg is the shortest
+between its points. Below the map, each route's days and the desk's guess at
+its danger, in words: the worst terrain the survey shows on it
+(`route.estimate_by_terrain`, from "quiet country" to "deadly country"),
+whether some of it is unmapped, and the road notes the desk has for a way it
+follows. Never the true danger.
+
+The party plans on the same map with costs of its own: off the ways a cell
+costs `1 − route.per_survival × Survival − route.per_wilderness ×
+wilderness`, both pooled, held between `route.cross_least` and
+`route.cross_most`; a cautious party (mean Courage below `temperament.low`)
+pays `route.cautious_off_way` more off the ways. Weighed over the trip there
+and home on its own reckoning, its route is quicker or safer (cautious, and
+off the ways for fewer cells). When it saves `route.argue_days` or more, or is
+safer, the member with the most Survival argues for it when the job is
+offered, with a `route_shorter` or `route_safer` line, and the form draws
+their way in pencil with a button to take it. At dispatch a party that
+prefers its own (saves `route.prefer_days` or more, or safer) and was not
+given it keeps to the clerk's on one draw of its own generator (`"route"`):
+`route.keep_base`, plus `keep_per_trust` for each point of mean trust above
+where trust starts, plus `keep_per_discipline` for Discipline above the
+middle, less `keep_per_ambition` for Ambition, less `keep_per_day_saved` for
+each day saved, held between `keep_least` and `keep_most`. The party keeps the
+route planned (`route_out`, `route_back`, `route_days`, `route_theirs`) and,
+hidden, the route taken (`taken_out`, `taken_back`, `route_kept`). Until M3
+walks it, the route taken changes nothing about how the trip goes.
+
+Rules the brief left open, for M2:
+
+- Routes that differ by less than `route.prefer_days` over the trip there and
+  home are the same route to a party: no argument and no draw. On the map as
+  drawn, most skilled parties have nothing to argue; the arguments come
+  mostly from cautious parties keeping to the roads.
+- A waypoint on a cell nobody can cross (a lake) is refused.
+- A plan lasts until the party is sent or the day ends.
+- The map frames the known country around the routes and the job, so a job
+  close by is drawn large; the whole map shows when nothing is known.
 
 ## Writing conversations
 
@@ -6671,7 +6731,7 @@ Ferrow's is the model. The JSON holds:
 | `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes` | Their lines in the hall |
 | `facts` | Their backstory, as facts (below) |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `will_go` (saying yes to a job offered at the counter), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `will_go` (saying yes to a job offered at the counter), `route_shorter` and `route_safer` (arguing at the counter for the party's own route, quicker or keeping to the roads, regional map M2), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |

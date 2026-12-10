@@ -19,6 +19,8 @@ const TERRAINS: Array[String] = ["plains", "farmland", "forest", "deep_forest", 
 	"river", "lake", "ruins"]
 ## What the old survey can show of a cell (MAP-6).
 const SURVEY: Array[String] = ["charted", "sketchy", "blank"]
+## A blank cell's index in SURVEY.
+const BLANK := 2
 ## The kinds of way, quickest first.
 const WAY_KINDS: Array[String] = ["road", "path", "trail"]
 ## Where a way crosses a river.
@@ -124,7 +126,13 @@ func terrain_index(at: int) -> int:
 ## What the old survey shows of a cell on day one: charted, sketchy or blank.
 func survey(cell: Vector2i) -> String:
 	var at := index(cell)
-	return SURVEY[_survey[at]] if at >= 0 else SURVEY[2]
+	return SURVEY[_survey[at]] if at >= 0 else SURVEY[BLANK]
+
+
+## What the old survey shows of every cell, as SURVEY indexes by cell index:
+## a copy, for the clerk's map to fill in (M2, M4).
+func survey_states() -> PackedByteArray:
+	return _survey.duplicate()
 
 
 ## The area a cell is in, or {}.
@@ -237,7 +245,7 @@ func _read(at: String) -> void:
 	_area.resize(cells)
 	_area.fill(-1)
 	_way.resize(cells)
-	_survey.fill(2)
+	_survey.fill(BLANK)
 	_read_areas(file)
 	_read_letters(file, "rows", "terrain_keys", TERRAINS, _terrain, "terrain")
 	_read_letters(file, "survey_rows", "survey_keys", SURVEY, _survey, "survey")

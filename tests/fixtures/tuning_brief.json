@@ -1053,5 +1053,24 @@
       "autumn": {"days": {"marsh": 1.25}, "follow": {"forest": -5, "deep_forest": -5}, "danger": {}, "closed": []},
       "winter": {"days": {"hills": 1.25, "mountains": 1.5, "plains": 1.1, "forest": 1.1, "road": 1.1}, "follow": {"plains": -10, "farmland": -10, "forest": -10, "deep_forest": -10, "hills": -10, "mountains": -10, "marsh": -10, "ruins": -10}, "danger": {"hills": 1, "mountains": 1, "deep_forest": 1}, "closed": ["pass"]}
     }
+  },
+  "route": {
+    "enabled": false,
+    "per_survival": 0.05,
+    "per_wilderness": 0.03,
+    "cross_least": 0.6,
+    "cross_most": 1.3,
+    "blank_days": 1.5,
+    "cautious_off_way": 1.25,
+    "argue_days": 0.5,
+    "prefer_days": 0.25,
+    "keep_base": 60,
+    "keep_per_trust": 0.5,
+    "keep_per_discipline": 0.4,
+    "keep_per_ambition": 0.4,
+    "keep_per_day_saved": 10,
+    "keep_least": 5,
+    "keep_most": 95,
+    "estimate_by_terrain": {"plains": "F", "farmland": "F", "forest": "E", "deep_forest": "D", "hills": "E", "mountains": "D", "marsh": "D", "river": "E", "lake": "E", "ruins": "D"}
   }
 }

@@ -43,6 +43,16 @@
       "Aye, I'll take it.",
       "When do we leave?"
     ],
+    "route_shorter": [
+      "We'd sooner go across country. It's quicker than the way you've drawn.",
+      "There's a shorter way than that. We'll cut across, if it's all the same to you.",
+      "That way goes round the long side. We know a straighter one."
+    ],
+    "route_safer": [
+      "We'd sooner keep to the road. Your way leaves it for too long.",
+      "I'll not go off the road where there's no need. We'll take the long way round.",
+      "Keep us on the road, if you can. I don't like the look of that open country."
+    ],
     "grown": [
       "I'm getting the hang of this.",
       "That felt easier than it should have.",

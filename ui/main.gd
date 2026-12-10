@@ -332,6 +332,7 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
+	dispatch_form.route_for = sim.route_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -692,6 +693,7 @@ func _build() -> void:
 	dispatch_form.offer_requested.connect(_on_offer)
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.put_away_requested.connect(put_away_form)
+	dispatch_form.route_requested.connect(_on_route)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
@@ -1105,6 +1107,9 @@ func _on_offer(quest_id: String, member_ids: Array, kit_uids: Array) -> void:
 		refresh()
 		return
 	dispatch_form.show_answers(result["answers"])
+	# What they say for their own way, if they would rather take it (M2).
+	var argued: Dictionary = result.get("route", {})
+	dispatch_form.show_route_argument(argued)
 	refresh()
 	_offer_round += 1
 	var round := _offer_round
@@ -1123,6 +1128,24 @@ func _on_offer(quest_id: String, member_ids: Array, kit_uids: Array) -> void:
 		talk_view.bubbles.say({"speaker": str(answer["id"]), "name": name_said, "text": line, "index": said},
 			false, talk_view.head_x(str(answer["id"])), true)
 		said += 1
+	if not argued.is_empty() and not str(argued.get("line", "")).is_empty() and bool(result["all_agree"]):
+		if said > 0 and not hall.skip_moves and is_inside_tree():
+			await get_tree().create_timer(ANSWER_GAP).timeout
+			if round != _offer_round:
+				return
+		talk_view.bring_forward(str(argued["by"]))
+		talk_view.bubbles.say({"speaker": str(argued["by"]), "name": _name_of(str(argued["by"])), "text": str(argued["line"]),
+			"index": said}, false, talk_view.head_x(str(argued["by"])), true)
+
+
+## The clerk's waypoints on the dispatch form's map, or their own way taken
+## (regional map M2). Free.
+func _on_route(quest_id: String, out_points: Array, back_points: Array, theirs: bool) -> void:
+	var result := sim.plan_route(quest_id, out_points, back_points, theirs)
+	if not result["ok"]:
+		dispatch_form.show_error(str(result["error"]))
+	dispatch_form.refresh_routes()
+	refresh()
 
 
 ## Opens the dispatch form for a slip, from the tray or the board: the slip

@@ -53,7 +53,7 @@ const FIELD_KINDS := {
 	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
 	"knowledge": "holds", "beliefs": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
 	"hall_exchanges": "temporary", "telling": "temporary", "exchange_bank": "content", "overheard": "clerk",
-	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
+	"request_kinds": "now", "request_people": "now", "farewells_pending": "now", "route_plans": "temporary",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
 	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
 	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
@@ -128,7 +128,7 @@ const SAVE_OBJECTS := {
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
-	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
+	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -146,7 +146,7 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request",
+	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -284,6 +284,8 @@ var offers: Dictionary = {}
 var offer_answers: Dictionary = {}
 ## "day|quest|member" for each refusal already taken to heart today (DSP-9).
 var refusals_noted: Dictionary = {}
+## Quest id -> the clerk's work on its routes today (regional map M2; RoutePlans.plan).
+var route_plans: Dictionary = {}
 ## What the clerk saw on looking in today (WAT-4), by "day|room|id": the
 ## same words all day.
 var observations: Dictionary = {}
@@ -803,6 +805,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
 	parties.append(party)
 	PlotResults.note_dispatch(self, quest, party)
+	RoutePlans.note_dispatch(self, quest, party, members)
 	_curse_carriers(pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)
@@ -907,7 +910,19 @@ func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Diction
 		all_agree = all_agree and bool(answer["agrees"])
 	offers[quest_id] = {"day": calendar.day, "members": _sorted_ids(ids), "kit": _sorted_uids(uids),
 		"answers": answers.duplicate(true), "all_agree": all_agree}
-	return _done({"answers": answers.duplicate(true), "all_agree": all_agree})
+	return _done(RoutePlans.with_argument(self, quest, members, {"answers": answers.duplicate(true), "all_agree": all_agree}))
+
+
+## Lays the clerk's waypoints on a posted quest's routes, or takes the party's own (RoutePlans.plan_action).
+func plan_route(quest_id: String, out_points: Array, back_points: Array, theirs: bool) -> Dictionary:
+	_record("plan_route", [quest_id, out_points.duplicate(true), back_points.duplicate(true), theirs])
+	var why := CAMPAIGN_OVER if campaign_over else RoutePlans.plan_action(self, quest_id, out_points, back_points, theirs)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
+## A posted quest's routes for the dispatch form (RoutePlans.screen).
+func route_view(quest_id: String, member_ids: Array) -> Dictionary:
+	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
 
 
 ## One member's answer to an offer: kept from earlier today in the same
@@ -1932,6 +1947,7 @@ func end_day() -> Dictionary:
 	offers.clear()
 	offer_answers.clear()
 	refusals_noted.clear()
+	route_plans.clear()
 	FinishedTalks.forget(self)
 	day_log.clear()
 	day_log.append_array(_carried_log)
@@ -5125,34 +5141,7 @@ func quested_with(adventurer_id: String) -> Array:
 
 
 func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {}) -> Party:
-	var party := Party.new()
-	party.id = _next_party_id
-	_next_party_id += 1
-	party.quest_id = quest.id
-	for adventurer: Adventurer in members:
-		party.member_ids.append(adventurer.id)
-	party.kit = kit.duplicate()
-	party.carried = carried
-	party.depart_day = calendar.day
-	party.talents = Talents.combine(members, data)
-	var ctx := _resolve_context(quest, members, kit, party.talents, party.id)
-	ctx["main_roll"] = _next_roll()
-	Journeys.add_context(self, ctx, party)
-	var result := Resolver.resolve(ctx)
-	party.fit = result["fit"]
-	party.roll = int(result["roll"])
-	party.margin = int(result["margin"])
-	party.tier = result["tier"]
-	party.pressed_on_by = str(result["pressed_on_by"])
-	party.work_days = int(result["work_days"])
-	party.fates = result["fates"]
-	party.spared.assign(result["spared"])
-	party.soaked = int(result["soaked"])
-	party.returns = bool(result["returns"])
-	party.return_day = int(result["return_day"])
-	party.expected_return_day = int(result["expected_return_day"])
-	Journeys.copy_result(self, party, quest, result)
-	return party
+	return Journeys.resolve_party(self, quest, members, kit, carried)
 
 
 ## Everything Resolver.resolve may read about a party setting out, but the

@@ -67,6 +67,18 @@ var road_fatigue: Dictionary = {}
 ## what waited for arrival (an antidote, a remedy) added then. The dispatch record of what was used (MED-9). Empty
 ## with medicine off.
 var medicine: Dictionary = {}
+## The routes (regional map M2): the plan the clerk gave them there and home,
+## as cells [[x, y], ...], and its days on the desk's reckoning {"out",
+## "back"}; whether that plan was the party's own, taken at the counter; the
+## routes they really take, and whether they kept to the plan. Empty with
+## routes off, or for a job with no place on the map.
+var route_out: Array = []
+var route_back: Array = []
+var route_days: Dictionary = {}
+var route_theirs: bool = false
+var taken_out: Array = []
+var taken_back: Array = []
+var route_kept: bool = true
 ## The day word comes from the client that the job is done, for a party that
 ## did it and never came home (LAY-9), or 0.
 var word_day: int = 0
@@ -201,7 +213,8 @@ const FIELD_KINDS := {
 	"overruled_ids": "clerk", "overrule_fit": "then", "cleared_ids": "clerk", "above_file_by": "then",
 	"layers": "then", "road_id": "now", "carried": "now", "reached_work": "then", "loot_lost": "then",
 	"harm_tags": "then", "road_fatigue": "then", "word_day": "now", "word_paid": "now",
-	"medicine": "then",
+	"medicine": "then", "route_out": "clerk", "route_back": "clerk", "route_days": "clerk", "route_theirs": "clerk",
+	"taken_out": "then", "taken_back": "then", "route_kept": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

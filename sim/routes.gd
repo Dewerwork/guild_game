@@ -11,12 +11,17 @@ extends RefCounted
 ## unless both ends of the step are on a way (the bridges).
 ##
 ## A cost table (table()) is worked out once for a season and a party and
-## passed to the searches. Static functions only.
+## passed to the searches. A plan on the clerk's map (RoutePlans, M2) has no
+## season, and its table holds what the map shows: a blank cell costs the
+## same whatever is really there, with no way through it. Static functions
+## only.
 
 ## How much longer a diagonal step is.
 const DIAGONAL := 1.41421356
 ## The season a quest's distance is reckoned in: the baseline (15.1).
 const BASELINE := "summer"
+## No season: the ground as the map shows it, unchanged.
+const NO_SEASON := ""
 ## The eight neighbours of a cell, straight steps first.
 const STEPS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
@@ -37,7 +42,7 @@ static func on(tuning: Tuning) -> bool:
 ## each empty when the season changes nothing.
 static func season_rules(tuning: Tuning, season: String) -> Dictionary:
 	var path := "region.seasons.%s" % season
-	var rules: Variant = tuning.value(path) if tuning.has(path) else {}
+	var rules: Variant = tuning.value(path) if season != NO_SEASON and tuning.has(path) else {}
 	var out := {"days": {}, "follow": {}, "danger": {}, "closed": []}
 	if rules is Dictionary:
 		for key: String in out:
@@ -50,7 +55,9 @@ static func season_rules(tuning: Tuning, season: String) -> Dictionary:
 ## days per terrain index (0 for none), "way": days per way kind index,
 ## "crossing": factor per crossing kind, "closed": {cell index: true},
 ## "least": the least days a step can take}. party may hold "off_way", a
-## factor on terrain away from the ways (M2).
+## factor on terrain away from the ways (M2). A plan on the clerk's map adds
+## "survey" (what the map shows of each cell, Region.SURVEY indexes) and
+## "blank" (what a blank cell costs, in multiples of open ground).
 static func table(region: Region, tuning: Tuning, season: String = BASELINE, party: Dictionary = {}) -> Dictionary:
 	var rules := season_rules(tuning, season)
 	var factors: Dictionary = rules["days"]
@@ -83,6 +90,8 @@ static func table(region: Region, tuning: Tuning, season: String = BASELINE, par
 static func cell_days(region: Region, at: int, costs: Dictionary) -> float:
 	if (costs["closed"] as Dictionary).has(at):
 		return 0.0
+	if _blank(at, costs):
+		return float(costs["blank"]) * region.cell_days
 	var terrain_days: float = (costs["terrain"] as PackedFloat64Array)[region.terrain_index(at)]
 	var days := terrain_days
 	var way := region.way_at(at)
@@ -109,7 +118,7 @@ static func step_days(region: Region, from: Vector2i, to: Vector2i, costs: Dicti
 			return 0.0
 		days = region.cell_days
 	if from.x != to.x and from.y != to.y:
-		if _squeezed(region, from, to):
+		if _squeezed(region, from, to, costs):
 			return 0.0
 		days *= DIAGONAL
 	return days
@@ -245,7 +254,7 @@ static func _all_from(region: Region, from: Vector2i, costs: Dictionary) -> Pack
 			var days := step_days(region, cell, next, costs)
 			if days <= 0.0:
 				# A place on a cell nobody can cross is still reached: from its edge.
-				if not region.places_at(next).is_empty() and not _squeezed(region, cell, next):
+				if not region.places_at(next).is_empty() and not _squeezed(region, cell, next, costs):
 					days = region.cell_days * (DIAGONAL if step.x != 0 and step.y != 0 else 1.0)
 					if best[at] + days < best[next_at]:
 						best[next_at] = best[at] + days
@@ -258,11 +267,17 @@ static func _all_from(region: Region, from: Vector2i, costs: Dictionary) -> Pack
 
 
 ## True when a diagonal step slips between two water cells, and is not a way
-## running on (both ends on a way).
-static func _squeezed(region: Region, from: Vector2i, to: Vector2i) -> bool:
-	if not WATER.has(region.terrain(Vector2i(to.x, from.y))) or not WATER.has(region.terrain(Vector2i(from.x, to.y))):
-		return false
+## running on (both ends on a way). On the clerk's map, only water it shows.
+static func _squeezed(region: Region, from: Vector2i, to: Vector2i, costs: Dictionary = {}) -> bool:
+	for side: Vector2i in [Vector2i(to.x, from.y), Vector2i(from.x, to.y)]:
+		if not WATER.has(region.terrain(side)) or _blank(region.index(side), costs):
+			return false
 	return region.way(from).is_empty() or region.way(to).is_empty()
+
+
+## True when a plan on the clerk's map has a cell blank.
+static func _blank(at: int, costs: Dictionary) -> bool:
+	return costs.has("survey") and at >= 0 and (costs["survey"] as PackedByteArray)[at] == Region.BLANK
 
 
 ## The least days left from a cell to the goal: the octile distance at the

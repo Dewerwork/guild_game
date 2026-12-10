@@ -754,6 +754,9 @@ func _plots(sim: Simulation) -> void:
 func _send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array) -> void:
 	var offered := sim.offer(quest_id, member_ids, kit_uids)
 	if offered["ok"] and offered["all_agree"]:
+		# A party that argues for its own route gets it half the time (regional map M2).
+		if not (offered.get("route", {}) as Dictionary).is_empty() and rng.randf() < 0.5:
+			sim.plan_route(quest_id, [], [], true)
 		sim.dispatch(quest_id, member_ids, kit_uids)
 
 

@@ -67,8 +67,10 @@ const SETTINGS := {
 	"resolution.misfiled": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
-	# (regional map M1).
+	# (regional map M1); routes are planned at dispatch, and a party may take
+	# its own (M2).
 	"region.enabled": true,
+	"route.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -139,6 +141,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("resolution.misfiled")
 	settings.erase("sheet.field_min")
 	settings.erase("region.enabled")
+	settings.erase("route.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
