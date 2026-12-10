@@ -1,0 +1,467 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/hall3d.gd" id="1_oecix"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_lighting.gd" id="2_cwjxj"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/whole_hall.gd" id="3_wglm1"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/guild_hall.tscn" id="4_7fxpr"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_mark.gd" id="5_bovmp"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/stand_in.gd" id="6_lggk8"]
+
+[sub_resource type="Resource" id="Resource_ed8a2"]
+script = ExtResource("2_cwjxj")
+sun_energy = 2.6
+sun_colour = "fire_4"
+sun_height = 22.0
+sun_from = 30.0
+window_colour = "sky_4"
+window_fill_energy = 0.7
+shaft_colour = "fire_4"
+shaft_strength = 0.16
+ambient_colour = "cgrey_3"
+ambient_energy = 1.1
+bounce_colour = "cream_2"
+bounce_energy = 0.8
+exposure = 1.2
+hearth = 0.5
+candles = 0.3
+
+[sub_resource type="Resource" id="Resource_5rvbm"]
+script = ExtResource("2_cwjxj")
+sun_energy = 2.8
+sun_height = 38.0
+sun_from = 12.0
+window_brightness = 1.1
+window_fill_colour = "sky_5"
+window_fill_energy = 0.9
+ambient_colour = "cgrey_4"
+ambient_energy = 1.2
+bounce_energy = 1.0
+exposure = 1.2
+hearth = 0.6
+candles = 0.4
+
+[sub_resource type="Resource" id="Resource_spygk"]
+script = ExtResource("2_cwjxj")
+sun_energy = 2.4
+sun_colour = "fire_2"
+sun_height = 12.0
+sun_from = -35.0
+window_colour = "fire_3"
+window_brightness = 0.9
+window_fill_colour = "rose_2"
+window_fill_energy = 0.6
+shaft_colour = "fire_3"
+shaft_strength = 0.16
+ambient_colour = "blue_2"
+ambient_energy = 0.9
+bounce_colour = "fire_3"
+bounce_energy = 0.55
+exposure = 1.2
+hearth = 1.3
+candles = 1.1
+
+[sub_resource type="Resource" id="Resource_xl2yj"]
+script = ExtResource("2_cwjxj")
+sun_energy = 0.0
+sun_colour = "sky_4"
+sun_height = 30.0
+sun_from = 0.0
+window_colour = "sky_1"
+window_brightness = 0.7
+window_fill_colour = "blue_1"
+window_fill_energy = 0.15
+shaft_colour = "sky_4"
+shaft_strength = 0.0
+dust_motes = false
+ambient_colour = "blue_1"
+ambient_energy = 1.0
+bounce_colour = "fire_2"
+bounce_energy = 0.35
+exposure = 1.2
+hearth = 1.8
+candles = 1.4
+
+[node name="Hall3DGuildHall" type="Node3D" unique_id=1591602114]
+script = ExtResource("1_oecix")
+morning = SubResource("Resource_ed8a2")
+day = SubResource("Resource_5rvbm")
+evening = SubResource("Resource_spygk")
+night = SubResource("Resource_xl2yj")
+camera_position = Vector3(0, 1.32, 0.05)
+camera_fov = 48.0
+lens_shift = Vector2(0.25, 0.22)
+excluded_ramps = PackedStringArray()
+marks_file = "res://prototype/hall3d/hall3d_guild_hall_marks.json"
+
+[node name="Room" type="Node3D" parent="." unique_id=1109244992]
+script = ExtResource("3_wglm1")
+
+[node name="GuildHall" parent="Room" unique_id=1232425894 instance=ExtResource("4_7fxpr")]
+transform = Transform3D(-0.77, 0, -6.731554e-08, 0, 0.77, 0, 6.731554e-08, 0, -0.77, 1.5553997, -0.12319999, -2.7335002)
+show_front_wall = true
+show_right_wall = true
+show_roof = true
+show_trusses = true
+
+[node name="Lights" type="Node3D" parent="." unique_id=1190377324]
+
+[node name="Sun" type="DirectionalLight3D" parent="Lights" unique_id=323282109]
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.6
+directional_shadow_mode = 1
+directional_shadow_max_distance = 20.0
+
+[node name="Bounce" type="OmniLight3D" parent="Lights" unique_id=1942520244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.1)
+light_specular = 0.0
+omni_range = 12.0
+omni_attenuation = 0.7
+
+[node name="Marks" type="Node3D" parent="." unique_id=1018758852]
+
+[node name="Table1" type="Node3D" parent="Marks" unique_id=73973553]
+
+[node name="Table1Far1" type="Marker3D" parent="Marks/Table1" unique_id=551643549]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.05, 0, -4.9)
+script = ExtResource("5_bovmp")
+id = "table1_far_1"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Far2" type="Marker3D" parent="Marks/Table1" unique_id=1715511895]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.55, 0, -4.9)
+script = ExtResource("5_bovmp")
+id = "table1_far_2"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Far3" type="Marker3D" parent="Marks/Table1" unique_id=203236514]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.05, 0, -4.9)
+script = ExtResource("5_bovmp")
+id = "table1_far_3"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Near1" type="Marker3D" parent="Marks/Table1" unique_id=652558620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, -3.5)
+script = ExtResource("5_bovmp")
+id = "table1_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table1Near2" type="Marker3D" parent="Marks/Table1" unique_id=99630757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -3.5)
+script = ExtResource("5_bovmp")
+id = "table1_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table1Near3" type="Marker3D" parent="Marks/Table1" unique_id=887549841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0, -3.5)
+script = ExtResource("5_bovmp")
+id = "table1_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table2" type="Node3D" parent="Marks" unique_id=1720249737]
+
+[node name="Table2Far1" type="Marker3D" parent="Marks/Table2" unique_id=1127735983]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -2.65)
+script = ExtResource("5_bovmp")
+id = "table2_far_1"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Far2" type="Marker3D" parent="Marks/Table2" unique_id=1003272855]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.5, 0, -2.65)
+script = ExtResource("5_bovmp")
+id = "table2_far_2"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Far3" type="Marker3D" parent="Marks/Table2" unique_id=1758332523]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 0, -2.65)
+script = ExtResource("5_bovmp")
+id = "table2_far_3"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Near1" type="Marker3D" parent="Marks/Table2" unique_id=1866509797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1.25)
+script = ExtResource("5_bovmp")
+id = "table2_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table2Near2" type="Marker3D" parent="Marks/Table2" unique_id=1900223262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -1.25)
+script = ExtResource("5_bovmp")
+id = "table2_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table2Near3" type="Marker3D" parent="Marks/Table2" unique_id=2049486363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1.25)
+script = ExtResource("5_bovmp")
+id = "table2_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table3" type="Node3D" parent="Marks" unique_id=1852623231]
+
+[node name="Table3Left1" type="Marker3D" parent="Marks/Table3" unique_id=867692034]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.7, 0, -3.9)
+script = ExtResource("5_bovmp")
+id = "table3_left_1"
+pose = "sit"
+facing = "right"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Left2" type="Marker3D" parent="Marks/Table3" unique_id=323354696]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.7, 0, -4.4)
+script = ExtResource("5_bovmp")
+id = "table3_left_2"
+pose = "sit"
+facing = "right"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Left3" type="Marker3D" parent="Marks/Table3" unique_id=2116069768]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.7, 0, -4.9)
+script = ExtResource("5_bovmp")
+id = "table3_left_3"
+pose = "sit"
+facing = "right"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Right1" type="Marker3D" parent="Marks/Table3" unique_id=423176132]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.3, 0, -3.9)
+script = ExtResource("5_bovmp")
+id = "table3_right_1"
+pose = "sit"
+facing = "left"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Table3Right2" type="Marker3D" parent="Marks/Table3" unique_id=825858047]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.3, 0, -4.4)
+script = ExtResource("5_bovmp")
+id = "table3_right_2"
+pose = "sit"
+facing = "left"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Table3Right3" type="Marker3D" parent="Marks/Table3" unique_id=931154883]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.3, 0, -4.9)
+script = ExtResource("5_bovmp")
+id = "table3_right_3"
+pose = "sit"
+facing = "left"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Walls" type="Node3D" parent="Marks" unique_id=1020874515]
+
+[node name="WallLeft1" type="Marker3D" parent="Marks/Walls" unique_id=647747257]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.5, 0, -2.1)
+script = ExtResource("5_bovmp")
+id = "wall_left_1"
+pose = "lean"
+facing = "right"
+group = "walls"
+
+[node name="WallLeft2" type="Marker3D" parent="Marks/Walls" unique_id=1839227608]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.5, 0, -4.45)
+script = ExtResource("5_bovmp")
+id = "wall_left_2"
+pose = "lean"
+facing = "right"
+group = "walls"
+
+[node name="WallBack1" type="Marker3D" parent="Marks/Walls" unique_id=1527770443]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.4, 0, -5.85)
+script = ExtResource("5_bovmp")
+id = "wall_back_1"
+group = "walls"
+layer = "back"
+
+[node name="WallBack2" type="Marker3D" parent="Marks/Walls" unique_id=1102496906]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.3, 0, -5.85)
+script = ExtResource("5_bovmp")
+id = "wall_back_2"
+group = "walls"
+layer = "back"
+
+[node name="WallRack" type="Marker3D" parent="Marks/Walls" unique_id=80601327]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.65, 0, -5.35)
+script = ExtResource("5_bovmp")
+id = "wall_rack"
+facing = "right"
+group = "walls"
+
+[node name="WallHearth" type="Marker3D" parent="Marks/Walls" unique_id=1915020432]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.5, 0, -3.1)
+script = ExtResource("5_bovmp")
+id = "wall_hearth"
+facing = "right"
+group = "walls"
+
+[node name="Counter" type="Node3D" parent="Marks" unique_id=547066447]
+
+[node name="CounterTalk" type="Marker3D" parent="Marks/Counter" unique_id=1955544481]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.5, 0, -1.85)
+script = ExtResource("5_bovmp")
+id = "counter_talk"
+use = "talk"
+group = "counter"
+layer = "counter"
+
+[node name="CounterQueue1" type="Marker3D" parent="Marks/Counter" unique_id=998830341]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.15, 0, -2.55)
+script = ExtResource("5_bovmp")
+id = "counter_queue_1"
+use = "queue"
+group = "counter"
+layer = "counter"
+
+[node name="CounterQueue2" type="Marker3D" parent="Marks/Counter" unique_id=1175639462]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3, 0, -3.2)
+script = ExtResource("5_bovmp")
+id = "counter_queue_2"
+use = "queue"
+group = "counter"
+
+[node name="CounterQueue3" type="Marker3D" parent="Marks/Counter" unique_id=456292946]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.45, 0, -3.85)
+script = ExtResource("5_bovmp")
+id = "counter_queue_3"
+use = "queue"
+group = "counter"
+
+[node name="CounterQueue4" type="Marker3D" parent="Marks/Counter" unique_id=497573246]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 0, -4.5)
+script = ExtResource("5_bovmp")
+id = "counter_queue_4"
+use = "queue"
+group = "counter"
+
+[node name="CounterWait1" type="Marker3D" parent="Marks/Counter" unique_id=803382136]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -1.2, 0, -2.5)
+script = ExtResource("5_bovmp")
+id = "counter_wait_1"
+facing = "front_right"
+use = "wait"
+group = "counter"
+layer = "counter"
+
+[node name="CounterWait2" type="Marker3D" parent="Marks/Counter" unique_id=840606578]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -1.75, 0, -3.2)
+script = ExtResource("5_bovmp")
+id = "counter_wait_2"
+facing = "front_right"
+use = "wait"
+group = "counter"
+
+[node name="Door" type="Node3D" parent="Marks" unique_id=1342656688]
+
+[node name="Door" type="Marker3D" parent="Marks/Door" unique_id=869541760]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.55, 0, -5.65)
+script = ExtResource("5_bovmp")
+id = "door"
+use = "door"
+group = "door"
+layer = "back"
+
+[node name="Board" type="Node3D" parent="Marks" unique_id=67954377]
+
+[node name="Board" type="Marker3D" parent="Marks/Board" unique_id=2027740970]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.7, 0, 0)
+script = ExtResource("5_bovmp")
+id = "board"
+use = "board"
+group = "board"
+
+[node name="StandIns" type="Node3D" parent="." unique_id=296851836]
+
+[node name="Seated1" type="Node3D" parent="StandIns" unique_id=1421835724]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.7, 0, -4.4)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Table3/Table3Left2")
+pose = "sit"
+
+[node name="Seated2" type="Node3D" parent="StandIns" unique_id=784560208]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.3, 0, -4.9)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Table3/Table3Right3")
+pose = "sit"
+cloth = "blue"
+skin = "skin4"
+
+[node name="Seated3" type="Node3D" parent="StandIns" unique_id=1627897757]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.05, 0, -4.9)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Table1/Table1Far1")
+pose = "sit"
+cloth = "green"
+skin = "skin1"
+
+[node name="InQueue" type="Node3D" parent="StandIns" unique_id=857258048]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.15, 0, -2.55)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Counter/CounterQueue1")
+cloth = "mustard"
+skin = "skin3"
+
+[node name="AtCounter" type="Node3D" parent="StandIns" unique_id=31053982]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.5, 0, -1.85)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Counter/CounterTalk")
+cloth = "violet"
+skin = "skin5"
+
+[node name="AtDoor" type="Node3D" parent="StandIns" unique_id=728864329]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.55, 0, -5.65)
+script = ExtResource("6_lggk8")
+mark = NodePath("../../Marks/Door/Door")
+cloth = "teal"
+skin = "skin6"

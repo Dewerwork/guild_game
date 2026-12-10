@@ -1,8 +1,10 @@
 @tool
 extends Node3D
 ## The guild hall in 3D, seen from the clerk's desk: a stand-alone look test,
-## not part of the game. Every prop is a placeholder until a generated model
-## is dropped into models/ (see docs/prototype/hall3d-readme.md).
+## not part of the game. In hall3d.tscn every prop is a placeholder until a
+## generated model is dropped into models/; hall3d_guild_hall.tscn shows the
+## whole guild hall model in guild_hall/ instead (see
+## docs/prototype/hall3d-readme.md).
 ##
 ## This root holds everything to tune: the time of day and its four light
 ## setups, the desk camera, the style filter, and the editing helpers. The
@@ -145,7 +147,9 @@ const TIMES: Array[String] = ["morning", "day", "evening", "night"]
 		Hall3DMark.show_in_editor = value
 		for mark: Hall3DMark in MarksExport.marks_in(self):
 			mark._redraw()
-## Writes every mark's place on the 640 by 360 picture to hall3d_marks.json.
+## Where Export marks writes the marks (each scene has its own file).
+@export_file("*.json") var marks_file := MarksExport.PATH
+## Writes every mark's place on the 640 by 360 picture to the marks file.
 @export_tool_button("Export marks", "Save") var export_marks_button := export_marks
 ## Reads the palette and every model in models/ again.
 @export_tool_button("Reload models and palette", "Reload") var reload_button := reload
@@ -201,11 +205,11 @@ func setup() -> Hall3DLighting:
 
 
 func export_marks() -> void:
-	var error := MarksExport.write(self, desk_camera())
+	var error := MarksExport.write(self, desk_camera(), marks_file)
 	if error == OK:
-		print("Hall 3D: wrote %d marks to %s" % [MarksExport.marks_in(self).size(), MarksExport.PATH])
+		print("Hall 3D: wrote %d marks to %s" % [MarksExport.marks_in(self).size(), marks_file])
 	else:
-		push_error("Hall 3D: could not write %s (%s)" % [MarksExport.PATH, error_string(error)])
+		push_error("Hall 3D: could not write %s (%s)" % [marks_file, error_string(error)])
 
 
 func reload() -> void:
