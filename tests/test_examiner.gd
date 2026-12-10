@@ -227,3 +227,21 @@ func test_someone_ambitious_asks_to_be_put_forward_while_nominations_are_open() 
 	var mine: Array = sim.view()["examiner"]["nominations"]
 	assert_eq(mine.size(), 1)
 	assert_eq(mine[0]["by"], "self")
+
+
+## The game's own tuning (The Drive's records, P-3): her second visit moves to
+## days 120 to 126, when the proving ground job has her arrive, and there is
+## none in the week of the Drive's night (day 164). With visit_end_days empty
+## she comes at the end of every third month, as the brief's tuning has it.
+func test_the_game_lists_her_visits_for_the_drive() -> void:
+	var game := Tuning.from_file("res://data/tuning.json")
+	var visits := []
+	for month: int in range(1, 8):
+		var visit := Exams.visit_in_month(game, 28, month)
+		if not visit.is_empty():
+			visits.append([visit["month"], visit["start_day"], visit["end_day"], visit["notice_day"]])
+	assert_eq(visits, [[3, 78, 84, 50], [5, 120, 126, 92]])
+	assert_eq(game.get_int("calendar.months_in_campaign"), 7, "seven months, with the Drive's night on day 164 (PB66)")
+	var listless := game.with_overrides({"examiner.visit_end_days": []})
+	assert_eq(Exams.visit_in_month(listless, 28, 6)["start_day"], 162)
+	assert_true(Exams.visit_in_month(listless, 28, 5).is_empty())
