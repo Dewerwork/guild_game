@@ -104,6 +104,28 @@ static func passed_band(band_name: String) -> bool:
 
 
 ## Checks exams.json. Returns the problems found.
+## The examiner's visit falling in a month (EXM-19): the examiner.visit_days
+## days ending on a day of examiner.visit_end_days in that month, or, when
+## that list is empty, the last of every examiner.months_between-th month.
+## {} if the month has none. The Drive moves the second visit to days 120 to
+## 126 (its records, P-3), so the game lists its end days.
+static func visit_in_month(tuning: Tuning, days_in_month: int, month: int) -> Dictionary:
+	var end_day := month * days_in_month
+	var ends: Array = tuning.get_list("examiner.visit_end_days") if tuning.has("examiner.visit_end_days") else []
+	if not ends.is_empty():
+		var here := ends.filter(func(day: Variant) -> bool: return ceili(float(day) / days_in_month) == month)
+		if here.is_empty():
+			return {}
+		end_day = int(here[0])
+	else:
+		var between := tuning.get_int("examiner.months_between")
+		if between <= 0 or month % between != 0:
+			return {}
+	var start_day := end_day - tuning.get_int("examiner.visit_days") + 1
+	return {"month": month, "start_day": start_day, "end_day": end_day, "close_day": start_day - 1,
+		"notice_day": maxi(1, start_day - tuning.get_int("examiner.notice_days"))}
+
+
 static func validate(data: GameData) -> Array[String]:
 	var problems: Array[String] = []
 	var ranks_seen := {}

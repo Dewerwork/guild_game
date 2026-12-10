@@ -3,7 +3,7 @@
     "days_in_month": 28,
     "days_per_week": 7,
     "slots_per_day": 8,
-    "months_in_campaign": 6
+    "months_in_campaign": 7
   },
   "slot_costs": {
     "post_quest": 1,
@@ -650,6 +650,7 @@
   },
   "examiner": {
     "months_between": 3,
+    "visit_end_days": [84, 126],
     "visit_days": 7,
     "notice_days": 28,
     "seats_per_day": 3,

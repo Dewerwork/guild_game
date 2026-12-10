@@ -7084,17 +7084,10 @@ func run_view(run: TestRun) -> Dictionary:
 # --- The visiting examiner -----------------------------------------------------
 
 
-## The visit falling in this month, worked out from the calendar: the last
-## examiner.visit_days days of every examiner.months_between-th month
-## (EXM-19). Returns {} if this month has none.
+## The visit falling in this month, worked out from the calendar (EXM-19;
+## Exams.visit_in_month). Returns {} if this month has none.
 func _visit_in_month(month: int) -> Dictionary:
-	var between := tuning.get_int("examiner.months_between")
-	if between <= 0 or month % between != 0:
-		return {}
-	var end_day := month * calendar.days_in_month
-	var start_day := end_day - tuning.get_int("examiner.visit_days") + 1
-	return {"month": month, "start_day": start_day, "end_day": end_day, "close_day": start_day - 1,
-		"notice_day": maxi(1, start_day - tuning.get_int("examiner.notice_days"))}
+	return Exams.visit_in_month(tuning, calendar.days_in_month, month)
 
 
 ## The visit announced and not yet over, or {}.
