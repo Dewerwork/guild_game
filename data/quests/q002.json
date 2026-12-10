@@ -3,6 +3,7 @@
   "title": "The Toll Bridge Squabble",
   "client": "marta_clew",
   "client_text": "Two families both claim the toll on the Hennet bridge, and now neither lets anyone cross. Somebody sensible needs to talk them round before market day.",
+  "patience": "ordinary",
   "claimed_rank": "F",
   "true_rank": "F",
   "visible_tags": ["negotiation"],

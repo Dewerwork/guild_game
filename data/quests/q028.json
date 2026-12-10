@@ -3,6 +3,7 @@
   "title": "Escort to the Glass Monastery",
   "client": "gideon_halloran",
   "client_text": "Escort my daughter to the Glass Monastery. The pass is said to be hunted by harpies, though the last caravan saw nothing worse than crows.",
+  "patience": "ordinary",
   "claimed_rank": "D",
   "true_rank": "E",
   "visible_tags": ["wilderness", "flying"],

@@ -3,6 +3,7 @@
   "title": "Smoke over Coldwater",
   "client": "agatha_penn",
   "client_text": "Something with wings has been seen over the Coldwater hills, and there has been smoke for a week. It has not burned anything yet. That worries me more than if it had.",
+  "patience": "ordinary",
   "claimed_rank": "C",
   "true_rank": "C",
   "visible_tags": ["flying", "wilderness"],

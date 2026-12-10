@@ -3,6 +3,7 @@
   "title": "The Siege Golem",
   "client": "constable_ferris",
   "client_text": "Someone has woken the old siege golem in the castle yard, and it is walking towards the town. Slowly, but it is walking.",
+  "patience": "urgent",
   "claimed_rank": "C",
   "true_rank": "C",
   "visible_tags": ["arcane", "heavy_combat"],

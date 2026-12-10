@@ -50,7 +50,12 @@ static func receive_slips(sim: Simulation) -> void:
 		var quest_id := Quest.instance_id(def_id, sim.calendar.month())
 		var quest := Quest.from_def(sim.data.quest_def(def_id), sim.data, sim.calendar.day, quest_id)
 		var key := Simulation.intake_key(quest_id)
-		Interview.draw_client(quest, sim.data, "%d|quest:%s" % [sim.rng_seed, quest_id])
+		# The client names their patience by how badly they need the help
+		# (INT-8; PB83): the quest's word, ordinary when it gives none.
+		var patience := ""
+		if bool(sim.tuning.value("interview.named_patience")):
+			patience = str(sim.data.quest_def(def_id).get("patience", "ordinary"))
+		Interview.draw_client(quest, sim.data, "%d|quest:%s" % [sim.rng_seed, quest_id], patience)
 		Clients.at_intake(sim, quest)
 		sim.quests[quest_id] = quest
 		sim.conversations[key] = Conversation.new(sim.data.dialogs["quest_intake"], key, "%d|%s" % [sim.rng_seed, key], quest.client_patience)

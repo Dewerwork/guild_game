@@ -3,6 +3,7 @@
   "title": "The Boar of Ashen Wood",
   "client": "walt_ashby",
   "client_text": "A boar with tusks like sickles has ripped up three fields. The hunters went after it twice. They have stopped going.",
+  "patience": "urgent",
   "claimed_rank": "E",
   "true_rank": "D",
   "visible_tags": ["beasts", "wilderness"],

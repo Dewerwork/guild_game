@@ -3,6 +3,7 @@
   "title": "Feathers from Calder Crag",
   "client": {"name": "Kit Sorrel", "about": "agent for a city fletcher"},
   "client_text": "A fletcher in the city pays well for griffin feathers. The old nest on Calder Crag has been empty for years, mostly.",
+  "patience": "brisk",
   "claimed_rank": "E",
   "true_rank": "E",
   "visible_tags": ["flying", "wilderness"],

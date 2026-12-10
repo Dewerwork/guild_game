@@ -3,6 +3,7 @@
   "title": "The Bandit Who Writes Letters",
   "client": "ellis_marr",
   "client_text": "A bandit on the north road leaves polite notes asking for tolls. So far he has only taken hats. Make him stop before he takes something that matters.",
+  "patience": "ordinary",
   "claimed_rank": "E",
   "true_rank": "E",
   "visible_tags": ["negotiation", "heavy_combat"],

@@ -3,6 +3,7 @@
   "title": "Manticore over the Pass",
   "client": "ned_larch",
   "client_text": "A manticore has closed the high pass. The drover who saw it was drunk, but he swears it had a man's face and a tail full of spikes.",
+  "patience": "ordinary",
   "claimed_rank": "C",
   "true_rank": "D",
   "visible_tags": ["flying", "beasts"],

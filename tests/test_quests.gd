@@ -110,6 +110,8 @@ func test_every_quest_file_has_where_why_and_when_and_all_are_valid() -> void:
 		for field: String in ["place", "cause", "season"]:
 			assert_true(quest.has(field), "%s has %s" % [quest["id"], field])
 		assert_false(quest.has("threat"), "%s has no threat: threats are plots now (NAM-3)" % quest["id"])
+		assert_true(["desperate", "urgent", "ordinary", "brisk"].has(str(quest.get("patience", ""))),
+			"%s names its client's patience (INT-8; PB85)" % quest["id"])
 	assert_eq(Quest.validate(data), [] as Array[String])
 
 
@@ -123,6 +125,9 @@ func test_a_quests_place_season_and_cause_are_checked_and_threat_is_retired() ->
 	assert_has(problems, "Quest q9 has a threat field, which is retired; take it out. Quests made from plots are given their plot, beat and slip by the game.")
 	assert_has(problems, "Quest q9 names a plot; plot, beat and slip are set by the game on quests made from plot slips, and never written in a quest file.")
 	assert_has(problems, "Quest q9 has an unknown field, colour.")
+	var calm := H.quest("q7", {"client": {"name": "A client", "about": "from the mill"}, "patience": "calm"})
+	assert_has(Quest.validate(H.custom_data([calm], [])),
+		"Quest q7: patience is \"calm\"; it is desperate, urgent, ordinary or brisk.", "a patience word is one of the four (INT-8)")
 	var good := H.quest("q8", {"client": {"name": "A client", "about": "from the mill"}, "place": "thornwick",
 		"season": "autumn", "cause": ""})
 	assert_eq(Quest.validate(H.custom_data([good], [])), [] as Array[String])

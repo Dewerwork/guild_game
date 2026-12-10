@@ -3,6 +3,7 @@
   "title": "The Peddler's Stolen Mule",
   "client": {"name": "Fenwick Tull", "about": "travelling peddler"},
   "client_text": "Thieves took my mule and every pot I own. I heard them laughing in the woods, three at least. I am fairly sure one of them was the cobbler's boy.",
+  "patience": "urgent",
   "claimed_rank": "E",
   "true_rank": "F",
   "visible_tags": ["wilderness", "negotiation"],

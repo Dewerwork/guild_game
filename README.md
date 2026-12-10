@@ -83,6 +83,7 @@ paperwork on the desk below.
 | 64. The Drive, step 2, the rest: months two to six and wave jobs 5 to 55 (`docs/design/the-drive-records.md`) | **Done, in draft.** All 87 of The Drive's jobs are in the game: the 28 major signs of months two to six and the 51 wave jobs after wave one, converted from the drafts (all ten now copied whole into `docs/plots/the_drive/drafts/`) with their numbers, clients, facts, flags, conditions and causes from the records into the sidecar. The flags the plot turns on are all set now: the nine red stones, the old grounds emptied by the proving ground, Sloe taken with his book (caught, his field book as evidence) or fled, Sloe in the cells, the town knowing the date and the order, and the town's own jobs that weaken the finale's parts; nothing is left out of the finale, beats or causes any more. The plot's hall talk for days 161 to 163 is read from month six, the Hennet child's line only once the children were brought down. Three answers in the salt road job can only be given by a party that took Sloe, and an observation can't yet ask for a band, so they are left out and printed; three key facts have one way each so far (Sloe's gate drawings, the five survey crosses, the order of the night) and are written as supporting. **The clock now fills on its day.** A clock track (PB67) grows each morning, not each week, and a plot with a clock has its night on the day the clock fills, with a warning fact only warning (FIN-1): a weekly growth could only fill on a week's end, so the Drive's night could never be day 164. A test plays to day 164 and finds the night set for that night, and the month-one smoke test (`test_drive_played.gd`) has the random player ask a debrief's plot questions. The seven-month campaign (PB66) and the examiner's moved visit (P-3) follow in row 65. |
 | 65. The Drive, step 2, last: seven months and the examiner (`docs/design/the-drive-records.md`, PB66 and P-3) | **Done.** The campaign lasts seven months (`calendar.months_in_campaign` 7), so The Drive's night on day 164 comes with two weeks to spare. The visiting examiner's second visit moves from days 162 to 168 to days 120 to 126, when the proving ground job has Thava Sorn arrive: `examiner.visit_end_days` lists the days her visits end (84 and 126), and with the list empty she comes at the end of every `months_between`-th month as before. The golden masters did not move: the tests' own tuning leaves the list empty, so she keeps the every-third-month days there (the year at scale runs twelve months). |
 | 66. The Drive: answers only one result can give | **Done, in draft.** An observation may name the bands it waits for (`bands`, `[]` for any party that reached the job): only a party whose trip settled one of them has it to tell, and the checks name a band the slip doesn't have. The salt road job's three answers about what Sloe said, which only a party that took him can give, are in the game now (`observation_bands` in the sidecar, with a band or a group such as `took_him`; it replaces `skip_observations`). With them the order of the night has its second way and is a key fact; Sloe's gate drawings and the five survey crosses still have one way each and stay supporting. The files gain the field, so the workbench's export needs it too. |
+| 67. Plot stage P4, part 1: patience by need (`docs/design/plot-p4-build-brief.md`) | **Done**, with the words approved by David. Every ordinary quest names how badly its client needs the help (`patience`: desperate, urgent, ordinary or brisk; INT-8), as plot slips have since P3, and with `interview.named_patience` (on) the client's patience is that word's number from `interview.patience_words` in place of the draw from 5 to 8. A quest with no word is ordinary. The draw is still made, so everything drawn after it is as before; the client's view of the guild still moves it, and a night's wait still takes one. The onboarding week keeps its curated patience. The golden masters did not move: the tests' own tuning leaves the switch off. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1475,7 +1476,7 @@ script again. No code needs changing.
 | `clerk` | The clerk's rank at the start (`start_rank`), and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, or the days her visits end (`visit_end_days`, which wins when not empty), how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
-| `interview` | Clients' patience and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
+| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, and how often a client knows the truth |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `leave` | The liking at which someone follows a partner or kin who has left the guild |
@@ -6063,6 +6064,19 @@ Those of its fourth part, causes and the first custom quest:
   cause as `failed`; the request never goes back on the board.
 - `cause_opened` and `cause_closed` are about no one, as the runner's
   other events are.
+
+`docs/design/plot-p4-build-brief.md` goes on from PB69. Those of its first
+part, patience by need:
+
+- **PB83.** Every ordinary quest names its patience, read behind
+  `interview.named_patience` (on in the game, off in the tests' tuning); a
+  file without one is ordinary. The draw is still made.
+- **PB84.** The onboarding week keeps its curated patience, the most there
+  is, and its files gain no field.
+- **PB85.** The 48 words are set by need, from the client's own words:
+  desperate when lives are at stake now, urgent when harm is spreading or a
+  living has stopped, brisk for errands, officials and those after money,
+  ordinary otherwise.
 
 ## Writing conversations
 

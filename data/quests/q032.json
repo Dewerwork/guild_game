@@ -3,6 +3,7 @@
   "title": "The Sealed Library",
   "client": "ambrose_quell",
   "client_text": "The college wants its old library unsealed. The wards were set by a master who died in a temper. We have tried twice, and the second team are still recovering.",
+  "patience": "brisk",
   "claimed_rank": "D",
   "true_rank": "C",
   "visible_tags": ["arcane", "traps"],

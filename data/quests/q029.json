@@ -3,6 +3,7 @@
   "title": "The Wyvern Calf",
   "client": "eda_rook",
   "client_text": "A young wyvern has been taking sheep from the high pasture. It is small, the shepherd says, no bigger than a pony. He did not say where its mother is.",
+  "patience": "urgent",
   "claimed_rank": "D",
   "true_rank": "C",
   "visible_tags": ["flying", "beasts"],

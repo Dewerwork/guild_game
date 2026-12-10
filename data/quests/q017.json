@@ -3,6 +3,7 @@
   "title": "The Collapsed Hill Shrine",
   "client": "father_colm",
   "client_text": "The roof of the hill shrine came down after the storm. The offerings are still inside, and so is the old warding mechanism, which may still work.",
+  "patience": "ordinary",
   "claimed_rank": "E",
   "true_rank": "E",
   "visible_tags": ["traps", "wilderness"],

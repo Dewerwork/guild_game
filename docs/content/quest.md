@@ -12,6 +12,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
   "title": "",
   "client": "",
   "client_text": "",
+  "patience": "ordinary",
   "claimed_rank": "F",
   "true_rank": "F",
   "visible_tags": [],
@@ -38,6 +39,7 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 | `title` | yes | The words on the slip |
 | `client` | yes | Who brings it: the id of a townsperson with the role `client` (see [townsperson.md](townsperson.md)), whose record says how the desk knows them, such as `"hob_fenner"`. For a client passing through, who will never be seen again (an heir, a peddler), a block instead: `{"name": "Fenwick Tull", "about": "travelling peddler"}` |
 | `client_text` | yes | What the client says, in their own voice |
+| `patience` | no | How badly the client needs the help, which sets how long they will talk: `desperate` when lives are at stake now, `urgent` when harm is spreading or a living has stopped, `brisk` for errands, officials and those after money, and `ordinary` otherwise (the default) |
 | `claimed_rank` | yes | The rank the client says it is, F to S |
 | `true_rank` | yes | The rank it really is. Hidden until a debrief tells it |
 | `visible_tags` | yes | Tags the slip shows, from `data/classes.json` |
@@ -61,5 +63,6 @@ A job a client brings to the desk. The slip shows what the client says; the trut
 ## What checks it
 
 - `Quest.validate` (`sim/quest.gd`), for example: `Quest q049 has season monsoon; a season is one of spring, summer, autumn, winter, or "" for any.`
+- `Quest.validate` refuses any other patience word: `Quest q049: patience is "calm"; it is desperate, urgent, ordinary or brisk.`
 - `Quest.validate` also refuses the retired field `threat`, and `plot`, `beat` and `slip`, which the game sets on quests made from plots (see [writing-a-plot.md](writing-a-plot.md)): `Quest q001 has a threat field, which is retired; take it out.`
 - `GameData.validate`: the file is named by its id.

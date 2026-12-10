@@ -3,6 +3,7 @@
   "title": "Ghouls in the Low Crypt",
   "client": "abbot_wyn",
   "client_text": "Ghouls have got into the low crypt beneath St Aldo's. The old monks set traps against grave robbers, and those still work too, which does not help.",
+  "patience": "urgent",
   "claimed_rank": "D",
   "true_rank": "D",
   "visible_tags": ["undead", "traps"],

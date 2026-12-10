@@ -3,6 +3,7 @@
   "title": "The Thornwood Treaty",
   "client": "marshal_teague",
   "client_text": "Ride to the elves of Thornwood and renew the border treaty. They have shot at our last two envoys, but only near the boots.",
+  "patience": "brisk",
   "claimed_rank": "C",
   "true_rank": "D",
   "visible_tags": ["negotiation", "wilderness"],
