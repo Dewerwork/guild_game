@@ -27,6 +27,9 @@ extends Control
 ## or "trader"; at is the centre of what was clicked, on screen.
 signal person_clicked(kind: String, id: String, at: Vector2)
 signal overheard_requested(day: int, index: int)
+## A stranger's line at the counter end of the hall (plot P3 brief, 8.7), by
+## its index in the view's passing.
+signal passing_requested(index: int)
 ## Watch supper at a table (R6; PTY-2): those sitting at it.
 signal supper_requested(member_ids: Array)
 ## Whoever was called to the talking spot is there.
@@ -373,6 +376,7 @@ func show_view(view: Dictionary) -> void:
 	_show_kin(kin, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 	_show_overheard(view.get("overheard", []))
+	_show_passing(view.get("passing", []))
 	_show_suppers(view.get("hall_groups", []), bool(view.get("drills_enabled", false)) and not view["campaign_over"])
 	_snap.clear()
 	show_words()
@@ -1073,6 +1077,36 @@ func _show_overheard(audible: Array) -> void:
 		var day := int(row["day"])
 		var index := int(row["index"])
 		mark.pressed.connect(func() -> void: overheard_requested.emit(day, index))
+		_bubbles.add_child(mark)
+
+
+## A mark at the counter end of the hall for each stranger's line up today
+## (plot P3 brief, 8.7): someone passing through says something at the
+## counter, heard as a table's talk is. Gone once heard.
+func _show_passing(lines: Array) -> void:
+	for i: int in range(lines.size()):
+		var row: Dictionary = lines[i]
+		var mark := UiKit.button("...", "Passing_%d" % int(row["index"]))
+		mark.focus_mode = Control.FOCUS_NONE
+		var box := UiKit.style(Color(1, 1, 1, 0.92), Color(UiKit.INK, 0.8), 0)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(9)
+		box.content_margin_left = 7
+		box.content_margin_right = 7
+		box.content_margin_top = 0
+		box.content_margin_bottom = 2
+		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			mark.add_theme_stylebox_override(state, box)
+		mark.add_theme_font_override("font", UiKit.bold_font())
+		mark.add_theme_font_size_override("font_size", UiKit.fs(13))
+		mark.add_theme_color_override("font_color", UiKit.INK)
+		mark.add_theme_color_override("font_hover_color", UiKit.INK)
+		mark.tooltip_text = "Listen in"
+		# Past the last place at the counter, above the bell: one under another.
+		mark.position = Vector2(COUNTER_RIGHT + 12.0,
+			COUNTER_FEET_Y * S - (Figures.HEIGHT + 1) * HallPerson.NEAR + 20.0 + 46.0 * i)
+		var index := int(row["index"])
+		mark.pressed.connect(func() -> void: passing_requested.emit(index))
 		_bubbles.add_child(mark)
 
 

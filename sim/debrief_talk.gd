@@ -32,9 +32,9 @@ const SPEC := {
 		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit", "told_in_parts",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
-		"walked_off"],
+		"walked_off", "plot_job"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
-		"accept_price", "decline_price", "parts", "answer_road", "answer_seen"],
+		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer"],
 	"lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words",
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
@@ -371,6 +371,12 @@ func pred_told_in_parts(arg: Variant) -> bool:
 
 
 ## The road turned them back before the work (quest resolution 7.5).
+## A plot job told in its own parts (plot P3 brief, 8.4): its opening
+## stands in for the gist, and says a death first.
+func pred_plot_job(arg: Variant) -> bool:
+	return (not str(party.report.get("plot_opening", "")).is_empty()) == bool(arg)
+
+
 func pred_never_got_there(arg: Variant) -> bool:
 	return (not party.reached_work) == bool(arg)
 
@@ -711,6 +717,45 @@ func eff_parts(_arg: Variant) -> void:
 			quest.hazards_reported = true
 
 
+## What the party noticed and tells unasked, at the end of a plot job's
+## opening (plot P3 brief, 8.5): each said by whoever noticed it, or the
+## lead's vaguer words when nobody did.
+func eff_plot_observed(_arg: Variant) -> void:
+	for said: Dictionary in party.report.get("plot_observations", []):
+		if bool(said["asked"]):
+			continue
+		_voice = _name_of(_member(str(said["who"])))
+		conversation.say("voice", str(said["text"]), self)
+		said["told"] = true
+	_voice = ""
+
+
+## The clerk asks about one of the things the party noticed (8.5): whoever
+## noticed it answers; nobody did, the lead says what little they saw.
+func eff_plot_answer(arg: Variant) -> void:
+	var said: Dictionary = (party.report.get("plot_observations", []) as Array)[int(arg)]
+	_answerer = _member(str(said["who"]))
+	if _answerer == null:
+		_answerer = _lead()
+	_answer_text = str(said["text"])
+	said["told"] = true
+
+
+## The questions about the job a plot slip adds (8.5; DEB-3): one for each
+## thing the party noticed that waits to be asked, each once.
+func more_choices(node_id: String) -> Array:
+	var out: Array = []
+	if node_id != "job":
+		return out
+	var observations: Array = party.report.get("plot_observations", [])
+	for i: int in range(observations.size()):
+		var said: Dictionary = observations[i]
+		if bool(said["asked"]):
+			out.append({"id": "plot_ask_%d" % i, "text": str(said["question"]), "once": true,
+				"effects": [{"plot_answer": i}], "next": "plot_answer"})
+	return out
+
+
 ## "How was the road?": the lead answers, stretch by stretch (Q9).
 func eff_answer_road(_arg: Variant) -> void:
 	_answerer = _lead()
@@ -797,7 +842,7 @@ func lookup_price_words() -> String:
 
 
 ## The road they took, as a sentence starts it: "The Fenn road".
-## A plot job's own opening, in the party's words (plot P3 brief, 7.6), or "".
+## A plot job's own opening, in the party's words (plot P3 brief, 8.4), or "".
 func lookup_plot_opening() -> String:
 	return str(party.report.get("plot_opening", ""))
 

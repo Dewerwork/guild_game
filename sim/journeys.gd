@@ -175,6 +175,8 @@ static func word_from_clients(sim: Simulation) -> void:
 			week.earnings += fee
 			week.completed += 1
 			quest.status = Quest.Status.COMPLETED
+		# A plot job's band, from the client's word (plot P3 brief, 8.3).
+		PlotResults.settle_by_word(sim, party, quest)
 		var people := {EventLog.CLERK: "got_word"}
 		for member_id: String in party.member_ids:
 			people[member_id] = "not_seen_since"

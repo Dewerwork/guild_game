@@ -146,7 +146,7 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff", "pay_living", "buy_furnishing",
+	"talk_staff", "pay_living", "buy_furnishing", "hear_passing",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -799,6 +799,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	var party := PlotDesk.walk_for_nothing(self, quest, members, kit_items, Journeys.carried_items(self, pairing)) \
 		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
 	parties.append(party)
+	PlotResults.note_dispatch(self, quest, party)
 	_curse_carriers(pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)
@@ -1034,6 +1035,9 @@ func debrief(party_id: int) -> Dictionary:
 			quest.status = Quest.Status.POSTED
 			board.append(quest.id)
 			outcome["result"] = "back_on_board"
+	# A plot quest's band, and whether it closes the slip (plot P3 brief, 8.2, 8.3).
+	var plot_band := PlotResults.band_for(self, party, quest)
+	PlotResults.close_slip(self, quest, plot_band, outcome)
 	# A party the road turned back never saw the job, so tells nothing of it (B47).
 	quest.debriefed = quest.debriefed or party.reached_work
 	quest.debriefed_day = calendar.day if party.reached_work else quest.debriefed_day
@@ -1095,10 +1099,12 @@ func debrief(party_id: int) -> Dictionary:
 	var seller := DebriefTalk.most(survivors, "ambition", tuning)
 	party.lead_id = lead.id if lead != null else ""
 	party.seller_id = seller.id if seller != null else ""
+	var plot_parts := PlotResults.settle(self, party, quest, outcome, plot_band)
 	var deception := Journeys.deception(party, data)
 	if not party.quest_settled and not party.loot_lost:
 		party.loot = Loot.roll(quest, party.tier, survivors.size(), data, "%d|loot:%d" % [rng_seed, party.id],
 			int(deception["chance"]))
+	PlotResults.add_loot(self, party, plot_parts)
 	party.loot_wear = Loot.roll_wear(party.loot.size(), tuning, "%d|wear:%d" % [rng_seed, party.id], bool(deception["better"]))
 	party.loot_said = DebriefTalk.claimed_wear(party.loot_wear, seller, tuning)
 	party.loot_picks.assign(range(party.loot.size()))
@@ -1110,11 +1116,14 @@ func debrief(party_id: int) -> Dictionary:
 	for member_id: String in party.member_ids:
 		sent.append(find_adventurer(member_id))
 	party.report = Debrief.build(quest, party, outcome, data, voices, sent, "%d|debrief_parts:%d" % [rng_seed, party.id])
-	party.report.merge(PlotDesk.debriefed(self, party, quest))
+	for part: String in ["plot_opening", "plot_observations"]:
+		if plot_parts.has(part):
+			party.report[part] = plot_parts[part]
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
 	minutes_talk.start(_debrief_context(party, minutes_talk))
+	PlotResults.heard(self, party)
 	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
 	_log("Debriefed the party back from \"%s\": %s." % [quest.title, party.outcome_name().to_lower()])
 	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
@@ -1501,6 +1510,18 @@ static func overheard_key(day: int, index: int) -> String:
 	return "overheard:%d:%d" % [day, index]
 
 
+## Hears a stranger's line at the counter end of the hall (plot P3 brief,
+## 8.7): one of view()["passing"], by its index. Free, and not stamped. Heard
+## once, and noted as overheard (PlotResults.hear).
+func hear_passing(index: int) -> Dictionary:
+	_record("hear_passing", [index])
+	if campaign_over:
+		return _refuse(CAMPAIGN_OVER)
+	if not PlotResults.up_today(self, index):
+		return _refuse("There is nothing to hear there now.")
+	return _done({"conversation": conversation_view(PlotResults.hear(self, index))})
+
+
 ## What the clerk knows that bears on a line said in a conversation, or
 ## overheard: earlier conversations, the debrief, what is on file, newest
 ## first. A read, like view(): nothing changes and it is not recorded. Never
@@ -1576,6 +1597,8 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		StaffStory.check(self)
 	elif ctx is DebriefTalk or ctx is TradeTalk:
 		_settle_bargain(key)
+		if ctx is DebriefTalk:
+			PlotResults.heard(self, (ctx as DebriefTalk).party)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 
@@ -1860,6 +1883,8 @@ func mark_dead(party_id: int) -> Dictionary:
 	else:
 		quest.status = Quest.Status.POSTED
 		board.append(quest.id)
+	# Nobody came back to say otherwise (plot P3 brief, 8.3; PB56).
+	PlotResults.marked_dead(self, party, quest)
 	_log("Marked the party sent to \"%s\" as dead. %s came off the roster." % [
 		quest.title, _join_names(_names_of(party.member_ids))])
 	return _done()
@@ -2189,6 +2214,11 @@ func _build_view() -> Dictionary:
 	if Resolver.layers_on(tuning):
 		# The tracking book's Roads page: what the desk has heard of each road (Q7).
 		out["roads"] = RoadNotes.view(self)
+	if plot_world != null:
+		# Only once a plot has started (PB61): the tracking book's Case notes
+		# page, and the strangers' talk at the counter end of the hall.
+		out["case_notes"] = CaseNotes.view(self)
+		out["passing"] = PlotResults.passing_view(self)
 	return out
 
 
@@ -2540,6 +2570,8 @@ func sign_up_form_view(applicant: Adventurer) -> Dictionary:
 func conversation_view(key: String) -> Dictionary:
 	if key.begins_with("overheard:"):
 		return _overheard_view(key)
+	if key.begins_with(PlotResults.PASSING):
+		return PlotResults.passing_conversation(self, key)
 	var conversation: Conversation = conversations.get(key)
 	if conversation == null:
 		return {}
@@ -9762,6 +9794,7 @@ func appraise(item_uid: int) -> Dictionary:
 	entry["appraised"] = true
 	var item := data.item_def(str(entry["item"]))
 	var words := _appraisal_words(item)
+	CaseNotes.appraised(self, item)
 	_log("%s appraised %s: %s" % [_name("warden"), str(item.get("name", "")).to_lower(), words])
 	return _done({"uid": item_uid, "words": words, "cursed": bool(item.get("cursed", false))})
 

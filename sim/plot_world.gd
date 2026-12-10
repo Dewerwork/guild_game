@@ -14,7 +14,7 @@ extends RefCounted
 const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
-	"withdrawn": "now",
+	"withdrawn": "now", "quests": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -57,6 +57,11 @@ var passing: Array = []
 ## The quests from data/quests/ held back from the intake while the plot
 ## that withdrew them runs (RUN-13; PB63).
 var withdrawn: Array = []
+## Each plot quest sent (8.1, 8.3): quest id -> {"facts_at_dispatch": {party
+## id: [fact keys the clerk knew when they were sent]}, "attempts": times
+## sent, "bands": {party id: the band their trip settled}}. A party's band
+## is applied once, whichever way word of it comes.
+var quests: Dictionary = {}
 
 
 ## A world for a villain: every agent unseen.
