@@ -4,7 +4,7 @@
 
 This brief turns stage P4 of `plot-content-requirements.md` (draft 2, 9 December) into work: the client's side of discovery. A plot client's own questions join the posting interview, asked warmly, in a businesslike way or pressingly; their answers teach the clerk facts; a few clients lie, and pressing them or knowing better gets the truth. It also brings in INT-8 for every quest: ordinary clients name their patience by how badly they need the help, as plot clients have since P3.
 
-It was checked against the code at `b225785` (pull request #87 merged). It follows the P3 brief (`plot-p3-build-brief.md`) in form, and its decisions continue that brief's numbering from PB69 (section 15). Requirement ids in brackets, such as (INT-5), point at the requirements. Where this brief takes a side on something the requirements leave open, it says so and lists it in section 15, so David can overrule it before the build starts. Section 16 asks him five questions; each has a default, so nothing waits on the answers.
+It was checked against the code at `b225785` (pull request #87 merged). It follows the P3 brief (`plot-p3-build-brief.md`) in form, and its decisions continue that brief's numbering from PB69 (section 15). Requirement ids in brackets, such as (INT-5), point at the requirements. Where this brief takes a side on something the requirements leave open, it says so and lists it in section 15, so David can overrule it before the build starts. Section 16 holds his answers to its five questions (10 December).
 
 **Why now.** The Drive is in the game with 296 interview questions on its 87 jobs: 46 teach a fact, 32 open only after another (every major sign has at least one, INT-9), and four are lies (Aurelian Gold, Constable Ferris, Wat Tully, Amos Weir). Every one of its twelve disruption conditions names a fact a client can tell the clerk before the party goes. Until the questions are played, only one of the twelve can be met at dispatch (the Openshaw boundary stone, through an earlier job's observation): the other eleven always come back hollow, and the clerk's only chance is the custom quest afterwards.
 
@@ -19,7 +19,7 @@ When the three pull requests here are merged:
 - **How the clerk asks matters.** The tone dial, already on the sheet for chats in the hall, turns for a plot client too: warm, businesslike or pressing. Each question costs its patience, more when pressed; an answer written for the mood is said in place of the plain one (INT-3, INT-4).
 - **Answers teach facts.** An answer that reveals a fact writes it in the case notes, at the question's confidence, as heard from the client at the desk (INT-6). The clerk who asks the right questions briefs the party with what undoes the villain's work, and the job comes back disrupted, not hollow.
 - **Some clients lie.** A lie is said as written and teaches nothing. From the clerk's first promotion it can show, as a chat's lies do: an aside, then italics (INT-5).
-- **Pressing gets the truth where the writer allows it.** Asked pressingly, or pressed after the answer with "Is that the whole of it?", a client who gives way tells the truth, and its fact goes in the notes. A client faced with something the clerk already knows gives way too. A client with nothing more to say holds to what they said, and the press has cost patience for nothing.
+- **Pressing gets the truth where the writer allows it.** Asked pressingly, a client who gives way tells the truth, and its fact goes in the notes. A client faced with something the clerk already knows gives way too, however they are asked. The clerk chooses how to ask before the question, not after the answer: a question is asked once, so a lie heard warmly stands.
 - **Nothing else changes without plots.** With no files in `data/plots/`, an intake plays as today; with `interview.named_patience` off, as the tests' tuning has it, so does patience.
 
 ## 2. Where to start
@@ -28,7 +28,6 @@ When the three pull requests here are merged:
 - **Read first:**
   - `plot-content-requirements.md` (draft 2): sections 8 (facts), 9.1 and 9.2 (the interview), 9.7 (variants), 15 (SCR-1) and 18.
   - `plot-p3-build-brief.md`: sections 3, 5, 9 (facts and the case notes), 16 (PB41 to PB68) and 18 (what the converter writes).
-  - `dialog-direction-2026-12-04.md`, section 3.3 (one answer, then follow-ups).
   - `docs/content/beat.md` (the `interview` row), `quest.md` and `writing-a-plot.md`.
   - One Drive job with a gated question and a lie, end to end: the banker's surveyor in `docs/plots/the_drive/drafts/the-drive-month-3-draft.md` (Aurelian Gold), against `data/plots/the_drive/beats/m3_bankers_surveyor.json`.
   - In `sim/`: `interview.gd` (`draw_client`, the context), `conversation.gd` (`choices`, `ask`, `has_topics`, `_choice_defs`), `hall_talk.gd` (`topic_choices`, `clerk_line`, `as_lie`: the model for a context with topics), `honesty.gd` (`mark_for`, `read_score`), `simulation.gd` (`ask`, `choose`, `conversation_view`, `_context_for`, `take_approach`, `approach_def`), `desk_visits.gd` (`receive_slips`, `tire_clients`, `settle_interview`), `clients.gd` (`at_intake`), `onboarding.gd` (its intake), `plot_desk.gd` (`_post`), `case_notes.gd` (`learn`, `from_words`), `plot_content.gd` (`SHAPES`), `plot_checks.gd` (the question checks, `WAITS`, `_line_sites`), `quest.gd` (`OTHER_FIELDS`, `validate`).
@@ -42,13 +41,13 @@ When the three pull requests here are merged:
 
 All of section 3 of the P1 and P2 brief, and of the P3 brief, holds. In particular, and new for P4:
 
-1. **No content id in code** (CON-1). The four patience words, the three approaches, the question fields and the topic kinds `slip` and `press` are the shape's own words and may be in code; no plot, beat, slip, question, fact or person id may.
-2. **Quest and Party gain no saved variable** (PB49). What P4 keeps about an interview lives on its `Conversation`, which is saved already: which questions were asked, and which were answered truly, as the conversation's flags (PB71). No save version change.
+1. **No content id in code** (CON-1). The four patience words, the three approaches, the question fields and the topic kind `slip` are the shape's own words and may be in code; no plot, beat, slip, question, fact or person id may.
+2. **Quest and Party gain no saved variable** (PB49). What P4 keeps about an interview lives on its `Conversation`, which is saved already: which questions were asked, as the conversation's flags (PB71). No save version change.
 3. **Nothing new is offered to the player without a plot** (PB61). The intake's hub has topics only while the client has a question to offer (PB69), so an ordinary client's sheet, the dial, and the random player's draws in the golden campaigns are as today.
-4. **New randomness comes from the conversation's own generator,** as every talk's does: which narration line, which press line, which hold. The plot stream is not drawn on.
+4. **New randomness comes from the conversation's own generator,** as every talk's does: which narration line. The plot stream is not drawn on.
 5. **The screen reads only the view functions.** The slip's questions reach the sheet as topic choices in `conversation_view`; nothing is added to `view()`.
 6. **The intake keeps its graph.** The greeting, the stock questions, the rating, the fee and haggling are untouched (INT-1).
-7. The README's status table and "Rules the brief left open" are kept in each pull request. New lines and content are marked as drafts for David.
+7. The README's status table and "Rules the brief left open" are kept in each pull request. The lines and patience words here are approved (section 16); anything else new is marked as a draft for David.
 
 ## 4. What the code does differently from the requirements, and how this brief settles it
 
@@ -59,12 +58,12 @@ Numbered on from the P3 brief's R27.
 | R28 | The question sheet gains the slip's questions (INT-1) | The intake is a fixed graph (`quest_intake.json`) whose hub has choices and no topics. Choices built in code exist (`more_choices`, used by P3's debrief) but take no approach | The slip's questions are topics of the intake's hub, asked through `Simulation.ask` in an approach (7.1; PB69) |
 | R29 | The mood is the existing approach (INT-4) | Approaches exist only for chats in the hall: `Simulation.ask` refuses any key but `adventurer:`, and the tone dial shows when a conversation has topics | `ask` takes an intake key whose client has questions, and the dial shows for them (7.1) |
 | R30 | A lie uses the lie system as built: markers by the clerk's rank, resistance by charisma (INT-5) | `Honesty.choose` weighs an adventurer's trust, loyalty and temperament; `Honesty.mark_for` reads an adventurer's charisma. Townsfolk, staff and one-off clients have no attributes | The slip's lie is written, not weighed (PB76). Its mark is read as a chat's, against `interview.liar_charisma` (8.3; PB79) |
-| R31 | The client gives the truth when the mood is pressing (INT-5) | The drafts write it as a follow-up: the lie, then **Press him.** The sheet has no follow-ups yet (the dialog direction, 3.3, plans them) | Both: asked pressingly, or pressed after the answer, the press offered after every answer so it never gives a lie away (8.2; PB78) |
+| R31 | The client gives the truth when the mood is pressing (INT-5) | The drafts write it as a follow-up: the lie, then **Press him.** The sheet has no follow-ups yet (the dialog direction, 3.3, plans them) | The dial alone: the drafts' **Press him.** is asking pressingly, and there is no follow-up after the answer (8.2; PB78; David, 10 December) |
 | R32 | An answer records its fact at the question's confidence (INT-6) | `CaseNotes.learn` knows `noticed` and `appraised`, from adventurers and the Magic Room | A third way, `heard`, from the client (7.5; PB75) |
 | R33 | Every quest names its patience (INT-8) | Ordinary patience is drawn from 5 to 8; quest files have no `patience` | A `patience` word on each quest file, read behind `interview.named_patience` (section 6; PB83) |
 | R34 | The workbench's `truth`, `truth_fact`, `gives_pressing` and `gives_fact` (P1 brief, 6.7) | Read by nothing, and nothing says what `gives_fact` does. The converter writes the truth into both `truth` and `pressing` | Settled field by field in 8.1. `truth` becomes a line (PB81); the converter writes `pressing` empty for a lie (PB82) |
 | R35 | A question's `topic` and `prompt` | The Drive's `prompt` is a direction ("Ask about the horse.") and its `topic` follows "ask" ("about the horse"); the fixture's are a question ("What did you see?") and a subject ("the graves") | The Drive's shape: the sheet shows `prompt`, and the transcript says "You ask {topic}." (PB70). The fixture is rewritten (section 10) |
-| R36 | Questions are asked, and open after others (INT-2) | `Conversation.ask` keeps no record of the topics raised; only `choose` fills `asked` | Asked, pressed and true are the conversation's flags (PB71) |
+| R36 | Questions are asked, and open after others (INT-2) | `Conversation.ask` keeps no record of the topics raised; only `choose` fills `asked` | What was asked is kept as the conversation's flags (PB71) |
 | R37 | Each question costs its patience cost (INT-3) | A chat's approach spends an adventurer's daily patience (`Simulation.take_approach`); an intake spends its conversation's | The same arithmetic on the conversation's patience, the approach's rules read on the client's temperament (7.4; PB72, PB73) |
 
 ## 5. Shared pieces
@@ -82,10 +81,10 @@ Numbered on from the P3 brief's R27.
 | `sim/desk_visits.gd`, `sim/quest.gd` | | 1 | The word read from the quest file; the field checked |
 | `sim/plot_content.gd`, `sim/plot_checks.gd` | | 2, 3 | `truth` a line; checks S33 to S37; a warning; `WAITS` |
 | `data/dialog/quest_intake.json` | | 2 | The hub's `"topics": "offered"` |
-| `data/talk/topics.json` | | 2, 3 | Two entries, `slip` and `press` (section 9) |
+| `data/talk/topics.json` | | 2 | One entry, `slip` (section 9) |
 | `data/quests/*.json` | | 1 | `patience` on all 48 (Appendix A) |
 | `ui/talk/question_sheet.gd`, `ui/main.gd` | | 2 | "(long)" after a question that costs 2 or more; the intake refreshed after an ask |
-| `tools/random_player.gd` | | 2, 3 | Asks a plot client's questions, and presses |
+| `tools/random_player.gd` | | 2 | Asks a plot client's questions, in a random approach |
 | `tools/convert_drive.gd`, `data/plots/the_drive/` | | 3 | `pressing` empty for a lie; the Drive written again |
 
 `Interview` holding the simulation follows `HallTalk`: `Simulation`'s declarations never name `Interview` (it is made in `_context_for`, inside a function body), so no declaration loop forms. `test_declaration_loops.gd` must still pass; if it doesn't, `Interview` takes the parts it needs instead, as that test's notes describe.
@@ -127,7 +126,7 @@ The client's view of the guild still moves it (`Clients.at_intake`), and a clien
 
 ### 6.3 The words
 
-Appendix A proposes a word for each of the 48, read from the client's own words: **desperate** when lives are at stake now, **urgent** when harm is spreading or a living has stopped, **brisk** for errands, officials and those after money, and **ordinary** otherwise (PB85). That gives three desperate, fifteen urgent, sixteen ordinary and fourteen brisk: 6.3 points of patience on average, against the draw's 6.5. Quest files have no `draft` field, so the pull request's description marks the words as content for David.
+Appendix A proposes a word for each of the 48, read from the client's own words: **desperate** when lives are at stake now, **urgent** when harm is spreading or a living has stopped, **brisk** for errands, officials and those after money, and **ordinary** otherwise (PB85). That gives three desperate, fifteen urgent, sixteen ordinary and fourteen brisk: 6.3 points of patience on average, against the draw's 6.5. David approved them (10 December).
 
 ### 6.4 Tests
 
@@ -143,7 +142,7 @@ The intake's hub gains `"topics": "offered"`. `Conversation.has_topics(ctx)` is 
 
 - `topic_choices()`: `PlotInterview.choices(sim, quest, conversation)`, or `[]` for a quest that is not a plot quest;
 - `offers(topic_id)`: whether a topic is one of them;
-- `clerk_line(topic_id, approach)`: `""` for a slip question, whose narration comes with the answer (PB70); for a press, one of the `press` entry's lines;
+- `clerk_line(topic_id, approach)`: `""`, since a slip question's narration comes with the answer (PB70);
 - `answer(topic_id, approach)`: `PlotInterview.ask(...)`, the lines said in reply;
 - `talked_out()`: patience at 0, so the graph's `walk_out` follows.
 
@@ -160,10 +159,7 @@ The intake's hub gains `"topics": "offered"`. `Conversation.has_topics(ctx)` is 
 
 Questions not yet open are not shown, and nothing hints that they exist.
 
-`PlotInterview.choices` gives, in order:
-
-1. the press, when one is offered (8.2): `{"id": "press:<question id>", "text": the press entry's label, "topic": true}`, with no heading, so the sheet prints it first;
-2. each open question, in the slip's order: `{"id": "slip:<question id>", "text": its prompt, "heading": the slip entry's heading, "topic": true, "long": cost of 2 or more}`.
+`PlotInterview.choices` gives each open question, in the slip's order: `{"id": "slip:<question id>", "text": its prompt, "heading": the slip entry's heading, "topic": true, "long": cost of 2 or more}`.
 
 Ids are the question's id within its quest; nothing names the plot, beat or slip.
 
@@ -172,7 +168,7 @@ Ids are the question's id within its quest; nothing names the plot, beat or slip
 `PlotInterview.ask(sim, quest, conversation, "slip:<id>", approach)`:
 
 1. **Patience** (7.4).
-2. **Mark it asked:** the flag `slip_asked:<id>`; and `slip_last:<id>`, replacing any earlier `slip_last:`, names the question a press would follow (8.2).
+2. **Mark it asked:** the flag `slip_asked:<id>`. It is not offered again.
 3. **The clerk's side:** one line of narration, drawn on the conversation's generator from the `slip` entry's lines for the approach, with `{topic}` the question's `topic`: "You ask about the horse." (PB70).
 4. **The answer** (a lie is section 8): the line written for the mood, `warm` or `pressing`, when there is one; otherwise `answer` (PB74). Said by the client with `PlotLines.say`, against the plot's flags (VAR-1).
 5. **The fact:** when `reveals` names one, it is learned (7.5).
@@ -230,8 +226,8 @@ New checks, numbered on from S32. Each has a failing fixture in `tests/test_plot
 | `lie` | `answer`, and the `warm` and `pressing` lines if written, are a lie |
 | `truth` | The true answer, a line (PB81) |
 | `truth_fact` | The fact the truth teaches, at `conf` |
-| `gives_pressing` | Asked or pressed pressingly, the client gives the truth |
-| `gives_fact` | Asked or pressed when the clerk already knows this fact, at any confidence, the client gives the truth whatever the approach: they can't keep the lie up against what the clerk knows |
+| `gives_pressing` | Asked pressingly, the client gives the truth |
+| `gives_fact` | Asked when the clerk already knows this fact, at any confidence, the client gives the truth whatever the approach: they can't keep the lie up against what the clerk knows |
 
 A lie must have a way to its truth, and teaches nothing itself (CON-2). The checks:
 
@@ -248,19 +244,12 @@ A lie must have a way to its truth, and teaches nothing itself (CON-2). The chec
 
 In `PlotInterview.ask`, step 4 for a lie:
 
-- **The truth,** when the approach is pressing and `gives_pressing` is set, or when the clerk knows `gives_fact`: `truth` is said, `truth_fact` is learned at `conf` (7.5), and the flag `slip_true:<id>` is set.
+- **The truth,** when the approach is pressing and `gives_pressing` is set, or when the clerk knows `gives_fact`: `truth` is said, and `truth_fact` is learned at `conf` (7.5).
 - **Otherwise the lie:** the line for the mood, or `answer`, said as a lie (8.3).
 
-**The press** (PB78). After a slip question asked in any approach but pressing, unless its truth has already come out, the sheet offers `press:<id>` for the question named by `slip_last:`, until another question is asked. Each question can be pressed once. It costs what asking that question pressingly would (7.4), whatever the dial says, and the flag `slip_pressed:<id>` is set. The clerk says one of the `press` entry's lines ("Is that the whole of it?"), and:
+**Pressing is the dial alone** (PB78; David, 10 December). There is no follow-up after an answer. A question is asked once, in the approach the dial is set to, so a lie heard warmly or plainly stands for that client, and the drafts' **Press him.** is asking pressingly. A clerk who doubts a client presses from the start and pays the patience for it. A clerk who learns the `gives_fact` fact only after asking can't go back to the question: the truth's own fact must come some other way.
 
-- for a lie that gives way (as above): the truth, its fact, and `slip_true:<id>`;
-- for a lie that doesn't: one of the `press` entry's `holds` ("That's all I know."), said as a lie;
-- for a true answer with a `pressing` line: that line, and its fact if it reveals one;
-- for a true answer without one: a hold, plainly.
-
-The press is offered after true answers as well as lies, so the offer never gives a lie away: what tells the clerk is the mark, the client's own words, and the facts the clerk already has. Pressing a client who has nothing more to give costs patience, which is the price of doubting them.
-
-The flags are the conversation's, so a client kept waiting overnight remembers what was asked and what they gave away. The transcript is let go at the day's end, as today (INT-7).
+The flags are the conversation's, so a client kept waiting overnight remembers what was asked. The transcript is let go at the day's end, as today (INT-7).
 
 ### 8.3 The mark (PB79, PB80)
 
@@ -272,15 +261,15 @@ A client's lie is not kept in `Beliefs` (`Honesty.keep_lie`) and is never put to
 
 ### 8.4 The random player
 
-`random_player.gd`'s `_interview` asks, when the view has slip topics, up to three of them in a random approach (PR 2), and presses at random when a press is offered (PR 3). With no topics it draws nothing new, so the golden campaigns, which play with plots off, are unchanged.
+`random_player.gd`'s `_interview` asks, when the view has slip topics, up to three of them in a random approach (PR 2), so once lies land it meets them both pressed and not. With no topics it draws nothing new, so the golden campaigns, which play with plots off, are unchanged.
 
 ### 8.5 Tests
 
-`test_plot_interview.gd` adds: a lie said with no mark at rank 0, the aside (the shifty line with the client's name) at rank 1 and italics at rank 4, and no mark when the read score is under `interview.liar_charisma`; with `gives_pressing`, the truth and its fact, asked pressingly and through the press; without it, the hold, as a lie; `gives_fact` known, the truth to a warm question; the press offered after a true answer too, once a question, and gone after the next question; pressing a true answer with and without a `pressing` line; the press's cost whatever the dial; a client kept overnight keeps their flags. `test_plot_checks.gd`: S36, S37 and the warning. `test_drive_played.gd`: the month-one smoke test has the random player ask the plot clients' questions; and a seeded run that asks every question of `m1_rook` before dispatch, with a party that covers beasts, comes back with the condition met. The converter's own test (or its `--check`): the four lies with `pressing` empty.
+`test_plot_interview.gd` adds: a lie said with no mark at rank 0, the aside (the shifty line with the client's name) at rank 1 and italics at rank 4, and no mark when the read score is under `interview.liar_charisma`; with `gives_pressing`, the truth and its fact asked pressingly, and the lie asked warmly or plainly; without it, the lie asked pressingly, its `pressing` line where one is written; `gives_fact` known, the truth to a warm question; a question that was answered with a lie not offered again; a true answer asked pressingly, with and without a `pressing` line; a client kept overnight keeps their flags. `test_plot_checks.gd`: S36, S37 and the warning. `test_drive_played.gd`: the month-one smoke test has the random player ask the plot clients' questions; and a seeded run that asks every question of `m1_rook` before dispatch, with a party that covers beasts, comes back with the condition met. The converter's own test (or its `--check`): the four lies with `pressing` empty.
 
 ## 9. Lines
 
-New shared lines in `data/talk/topics.json`, beside the chat's topics. `HallTalk` names the topics it offers one by one, so a chat never shows these. Drafts, for David (section 16, question 4):
+One new entry of shared lines in `data/talk/topics.json`, beside the chat's topics. `HallTalk` names the topics it offers one by one, so a chat never shows it. Approved by David (10 December):
 
 ```json
 "slip": {
@@ -292,19 +281,11 @@ New shared lines in `data/talk/topics.json`, beside the chat's topics. `HallTalk
     "businesslike": ["You ask {topic}."],
     "pressing": ["You ask {topic}, and don't look away."]
   }
-},
-"press": {
-  "heading": "",
-  "label": "Is that the whole of it?",
-  "ask": {"pressing": ["Is that the whole of it?", "I think there's more to it than that."]},
-  "holds": ["That's all I know.", "I've told you what I know.", "There's no more to it than that."]
 }
 ```
 
 - **The narration** is the clerk's side of a slip question, said by the narrator, as "{client_name} walks out." is. The Drive writes its topics about the client in the third person ("what she will do if he is dead"), which the clerk can't say to her face; "You ask, gently, what she will do if he is dead." can (PB70).
-- **The press** is the clerk's own words, said by the clerk.
-- **The holds** are the client's, plain, and fit a true answer and a lie alike, on the fourth hearing as on the first.
-- A writer may give a question a `pressing` line of its own; the holds are for those without one.
+- A writer may give a question a `pressing` line of its own; asked pressingly, a question without one has its plain `answer` (PB74).
 
 `test_lines.gd`, or a test of the topics, checks that `{topic}` and `{prompt}` are the only placeholders.
 
@@ -324,7 +305,7 @@ The P2 and P3 tests keep their days: nothing above moves a beat or a band.
 
 ## 11. World state, saving and events
 
-- **No new World state.** What an interview keeps is on its `Conversation`: the flags `slip_asked:<id>`, `slip_last:<id>`, `slip_pressed:<id>` and `slip_true:<id>`, saved and loaded as every conversation's flags are. Facts heard are `PlotWorld.known` entries, as in P3.
+- **No new World state.** What an interview keeps is on its `Conversation`: the flags `slip_asked:<id>`, saved and loaded as every conversation's flags are. Facts heard are `PlotWorld.known` entries, as in P3.
 - **No save version change.** A save made before P4 has no such flags, and its plot clients' sheets open fresh.
 - **No new event types** (PB87). A fact heard writes `plot_fact_learned` with `how` `heard`, as P3's facts do. `test_event_types` keeps its count.
 - **Scramble (TST-5):** `test_plot_scramble.gd` adds a plot client mid-interview. Which questions are open rests on what was asked and what the clerk knows, both the clerk's own, so scrambling hidden state changes no sheet. A line's `lie` field is never in a view.
@@ -343,7 +324,7 @@ The P2 and P3 tests keep their days: nothing above moves a beat or a band.
 | Key | Game | Brief fixture | PR |
 | --- | --- | --- | --- |
 | `interview.named_patience` | true | false | 1 |
-| `interview.liar_charisma` | 12 | 12 | 3 |
+| `interview.liar_charisma` | 12 (David, 10 December: for now) | 12 | 3 |
 
 The `interview` section is already in the `tuning` of the `conversation` module; the `plots` module takes it too, and `clerk` (the read scores and the ranks for the marks) in pull request 3. No key is retired: `interview.patience_min` and `patience_max` stay for the onboarding week and the switch off.
 
@@ -351,7 +332,7 @@ The `interview` section is already in the `tuning` of the `conversation` module;
 
 In the paperwork style (UI direction, 3 December).
 
-- **The question sheet at the intake:** for a plot client, the dial in its head, the slip's open questions printed under "About the job", "(long)" after a long one, and the press first when it is offered; the intake's own lines in the clerk's hand at the foot. For anyone else, as today.
+- **The question sheet at the intake:** for a plot client, the dial in its head, the slip's open questions printed under "About the job", "(long)" after a long one; the intake's own lines in the clerk's hand at the foot. For anyone else, as today.
 - **The transcript:** the narration as the narrator's lines are shown; a lie the clerk can read in italics or with its aside, as in a chat.
 - **The case notes:** a fact heard reads "Anne Fairlie, at the desk".
 - Nothing marks a plot client, a question still to open, or a lie the clerk can't read.
@@ -362,58 +343,56 @@ Numbered on from the P3 brief.
 
 69. **PB69. A plot client's questions are topics of the intake's hub, asked in an approach; the hub has topics only while a client offers some** (`"topics": "offered"`). The dial is how the game already asks in a mood (INT-4), and an ordinary client's talk stays as it is.
 70. **PB70. The clerk's side of a slip question is one line of narration made from its `topic`, worded by the approach; the sheet shows its `prompt`.** The Drive's topics speak of the client in the third person and can't be said to them.
-71. **PB71. What was asked, pressed and given away are the conversation's flags** (`slip_asked:`, `slip_last:`, `slip_pressed:`, `slip_true:`). Quest gains no saved variable (PB49), and a client who waits overnight remembers.
-72. **PB72. A question's cost is moved by the approach as a chat's is, never below 1 unless it is free; only patience moves.** A client has no bond with the clerk for liking and trust to move.
+71. **PB71. What was asked is kept as the conversation's flags** (`slip_asked:`). Quest gains no saved variable (PB49), and a client who waits overnight remembers.
+72. **PB72. A question's cost is moved by the approach as a chat's is, never below 1 unless it is free; only patience moves.** A client has no bond with the clerk for liking and trust to move, and being pressed costs them nothing more: no memory of it, and no change to their view of the guild (David, 10 December).
 73. **PB73. Someone seen only once has the default temperament** for the approach's rules.
 74. **PB74. A mood line replaces `answer`, never adds to it; businesslike is the plain answer.**
 75. **PB75. An answer teaches its fact as `heard`, from the client, at the question's `conf`; a one-off client's source is `quest:<id>`.** Two strangers are two sources.
 76. **PB76. A client's lie is written, not weighed.** The writer decided this client lies. Honesty weighs an adventurer's trust and loyalty, which a client doesn't have with the clerk, and `honesty.enabled` doesn't change a written lie.
 77. **PB77. The truth comes to pressing when `gives_pressing` is set, and in any approach once the clerk knows `gives_fact`; `truth_fact` is what the truth teaches.** INT-5, read field by field.
-78. **PB78. Pressing is also a follow-up, "Is that the whole of it?", offered once after any slip question not asked pressingly, unless its truth is out, until the next question.** It is offered after true answers too, so it never gives a lie away, and it costs patience, so doubting a client has a price. It is the drafts' "Press him." and the dialog direction's follow-ups (3.3).
-79. **PB79. The clerk reads every client's lie against `interview.liar_charisma` (12).** Clients have no attributes, and a number on each client would be a field no writer could see the use of.
+78. **PB78. Pressing is the dial alone** (David, 10 December). There is no follow-up after an answer: a question is asked once, in the approach the dial is set to, and the drafts' "Press him." is asking pressingly. A clerk who doubts a client presses from the start and pays its patience.
+79. **PB79. The clerk reads every client's lie against `interview.liar_charisma` (12), so from the first promotion** (David, 10 December: for now). Clients have no attributes, and a number on each client would be a field no writer could see the use of.
 80. **PB80. A client's lie is marked as a chat's, with the shared shifty aside,** and is not kept as a belief or put to them later.
 81. **PB81. `truth` is a line,** as every answer is (VAR-1). A string is already a line, so no file changes.
 82. **PB82. A lie that gives way when pressed never says its `pressing` line;** the checks warn of one, and the converter writes it empty.
 83. **PB83. Every ordinary quest names its patience, read behind `interview.named_patience`; a file without one is ordinary.** On in the game and off in the tests' tuning, as the quest resolution stages were, so neither golden master moves. The draw is still made.
 84. **PB84. The onboarding week keeps its curated patience,** the most there is, and its files gain no field.
-85. **PB85. The 48 words are set by need, from the client's own words** (Appendix A): desperate when lives are at stake now, urgent when harm is spreading or a living has stopped, brisk for errands, officials and those after money, ordinary otherwise.
+85. **PB85. The 48 words are set by need, from the client's own words** (Appendix A; approved by David, 10 December): desperate when lives are at stake now, urgent when harm is spreading or a living has stopped, brisk for errands, officials and those after money, ordinary otherwise.
 86. **PB86. A question costing 2 or more is marked "(long)" on the sheet.** Patience shows only as a mood; a number would show it.
 87. **PB87. P4 writes no new events.** A fact heard writes `plot_fact_learned`; a lie or a truth is in the transcript only.
 88. **PB88. A quest's questions come through one function, `PlotInterview.questions`,** which P5 extends with a ripple's question on an ordinary client's sheet (RIP-5).
 
-## 16. Questions for David
+## 16. David's answers (10 December)
 
-Each has a default, taken above, so the build need not wait.
-
-1. **Pressing as a follow-up (PB78).** The default offers "Is that the whole of it?" after every answer not given pressingly, so the player can press after hearing a lie, as the drafts' "Press him." reads. The alternative is the dial alone: press from the start, or never. Is the follow-up right?
-2. **How readable clients are (PB79).** At 12, every client's lie shows from the clerk's first promotion. At 14 they would show from the second; at 18, only to a Director.
-3. **The 48 patience words** (Appendix A).
-4. **The new lines** (section 9): three narrations, two press lines and three holds.
-5. **Should pressing a client cost more than patience?** Pressing an adventurer lowers their liking, and they remember it. The default here moves only patience (PB72). A pressed townsperson could instead remember it and think a little less of the guild (`Repute`), which would make pressing someone in town a choice with a cost beyond the moment.
+1. **Pressing (PB78):** the dial alone. The brief had proposed a follow-up, "Is that the whole of it?", after each answer; it is gone, with its lines, the client's replies to it and the flags it needed.
+2. **How readable clients are (PB79):** `interview.liar_charisma` stays at 12, so every client's lie can be read from the clerk's first promotion, for now.
+3. **The 48 patience words** (Appendix A): accepted.
+4. **The new lines** (section 9): accepted. The three narrations stand; the press lines and replies went with answer 1.
+5. **Should pressing a client cost more than patience?** No (PB72). A pressed client doesn't remember it, and their view of the guild doesn't move.
 
 ## 17. Pull requests
 
 Three, into `claude/pensive-gauss-91me3q`, each leaving the game playable, every test passing headless, and both golden masters unchanged.
 
 1. **Every client names their patience.** The field and its check, the template, the 48 words, `interview.named_patience`, `DeskVisits.receive_slips`; the tests of 6.4. README: a status row ("Patience by need", INT-8), PB83 to PB85, the tuning table. May be built beside pull request 2.
-2. **The slip's questions at the desk.** `PlotInterview` (open questions, choices, asking, facts heard); `Interview` as a context with topics; `Conversation`'s offered topics; `Simulation.ask` at the intake; `CaseNotes.HEARD`; the sheet's "(long)"; the `slip` lines; S33 to S35 and `WAITS`; the templates; the fixture; the random player asking; the tests of 7.8. README: a status row ("Plot stage P4, part 1"), PB69 to PB75 and PB86 to PB88.
-3. **Lies and pressing.** Lies, the truth, the press and its lines, `Honesty.mark_at`, `interview.liar_charisma`; `truth` a line, S36, S37 and the warning; the converter and the Drive written again; the random player pressing; the tests of 8.5; the full run with `--all --slow`. README: a status row ("Plot stage P4: done"), PB76 to PB82, the tuning table.
+2. **The slip's questions at the desk.** `PlotInterview` (open questions, choices, asking, facts heard); `Interview` as a context with topics; `Conversation`'s offered topics; `Simulation.ask` at the intake; `CaseNotes.HEARD`; the sheet's "(long)"; the `slip` lines; S33 to S35 and `WAITS`; the templates; the fixture; the random player asking, in a random approach; the tests of 7.8. README: a status row ("Plot stage P4, part 1"), PB69 to PB75 and PB86 to PB88.
+3. **Lies and pressing.** Lies and the truth, `Honesty.mark_at`, `interview.liar_charisma`; `truth` a line, S36, S37 and the warning; the converter and the Drive written again; the tests of 8.5; the full run with `--all --slow`. README: a status row ("Plot stage P4: done"), PB76 to PB82, the tuning table.
 
 ## 18. Not in this brief
 
-Ripples and their interview question (P5). Visits and chases (P6). Recon (P9), for what no client could tell. A client's lie kept in their memory and put to them later, or their view moved by being pressed (question 5). Spoken clerk lines for each question in place of the narration, which is writing for David to ask for if he wants it. Typed questions (conversation stage 7).
+Ripples and their interview question (P5). Visits and chases (P6). Recon (P9), for what no client could tell. A client's lie kept in their memory and put to them later, or their view moved by being pressed (David, 10 December: no). Follow-ups after a client's answer, which the dialog direction plans (3.3), and which the interview leaves for now (PB78). Spoken clerk lines for each question in place of the narration, which is writing for David to ask for if he wants it. Typed questions (conversation stage 7).
 
 ## 19. Done when
 
 - Every test passes headless, read from the totals, and both golden fixtures are unchanged.
 - With no files in `data/plots/` and `interview.named_patience` off, the game plays exactly as today.
-- With the fixture: the Hollin sexton's sheet shows his open questions under "About the job"; asking what he saw writes "The graves were opened from below, not dug from above." in the case notes, as heard from Osric Pye at the desk, and opens the next question. Jory Brask lies about the bells, and the lie shows as an aside once the clerk is promoted; pressed, he tells the truth, and the hand drawn in ash goes in the notes. Asked the long question, the standing stones' shepherd tells of the binding stone, and a party sent after that, covering undead, comes back disrupted, not hollow.
-- In the game, with the Drive: Anne Fairlie, desperate, has the patience for all six of her questions, her list opening once she is asked whether anyone else is missing, and the Brindle road job can be sent knowing what undoes it. Aurelian Gold, brisk, has patience for a few of his six, says it has never happened before until he is pressed and tells of the shepherd from Gallows Hill, and the clerk must choose whether to ask what Sloe told him, which undoes the job, or where Sloe lodges.
+- With the fixture: the Hollin sexton's sheet shows his open questions under "About the job"; asking what he saw writes "The graves were opened from below, not dug from above." in the case notes, as heard from Osric Pye at the desk, and opens the next question. Jory Brask lies about the bells, and the lie shows as an aside once the clerk is promoted; asked pressingly, he tells the truth, and the hand drawn in ash goes in the notes. Asked the long question, the standing stones' shepherd tells of the binding stone, and a party sent after that, covering undead, comes back disrupted, not hollow.
+- In the game, with the Drive: Anne Fairlie, desperate, has the patience for all six of her questions, her list opening once she is asked whether anyone else is missing, and the Brindle road job can be sent knowing what undoes it. Aurelian Gold, brisk, has patience for a few of his six, says it has never happened before unless he is asked pressingly, when he tells of the shepherd from Gallows Hill, and the clerk must choose whether to ask what Sloe told him, which undoes the job, or where Sloe lodges.
 - Every ordinary client's patience reads as their need: the client from the Pale Mother's Choir has time for every question, the valet at the masquerade for few.
 
 ## Appendix A. Patience for the 48 ordinary quests (PB85)
 
-Drafts, for David. The five the Drive withdraws while it runs (RUN-13) are marked with an asterisk.
+Approved by David (10 December). The five the Drive withdraws while it runs (RUN-13) are marked with an asterisk.
 
 | Quest | Title | Patience | From what the client says |
 | --- | --- | --- | --- |
