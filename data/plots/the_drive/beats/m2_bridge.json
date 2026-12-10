@@ -228,7 +228,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "creatures_starving_and_bitten",
@@ -241,7 +242,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "new_mortar_under_east_arch",
@@ -254,7 +256,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "creatures_pass_toward_town",
@@ -267,7 +270,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         }
       ],
       "debrief": {

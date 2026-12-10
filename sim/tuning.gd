@@ -91,7 +91,8 @@ func with_overrides(overrides: Dictionary) -> Tuning:
 	return Tuning.new(copy)
 
 
-## Every dotted path that leads to a single value, such as "fit.base".
+## Every dotted path that leads to a single value, such as "fit.base". A
+## list of plain values is one value, whatever its length.
 func leaf_paths() -> Array[String]:
 	var out: Array[String] = []
 	_collect_paths(_root, "", out)
@@ -102,6 +103,8 @@ static func _collect_paths(node: Variant, prefix: String, out: Array[String]) ->
 	if node is Dictionary:
 		for key: Variant in node:
 			_collect_paths(node[key], _join(prefix, str(key)), out)
+	elif node is Array and (node as Array).all(func(item: Variant) -> bool: return not (item is Dictionary or item is Array)):
+		out.append(prefix)
 	elif node is Array:
 		for i: int in range((node as Array).size()):
 			_collect_paths(node[i], _join(prefix, str(i)), out)

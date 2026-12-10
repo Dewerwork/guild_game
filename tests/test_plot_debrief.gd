@@ -301,6 +301,22 @@ func test_a_party_that_never_reached_the_job_noticed_nothing() -> void:
 	assert_eq(report.get("plot_observations", []), [])
 
 
+func test_an_observation_that_names_bands_is_had_only_from_one_of_them() -> void:
+	# The Drive's salt road: what Sloe said, only a party that took him heard.
+	# The sample's graves disrupt on every success here.
+	for case: Array in [[["hollow", "costly_hollow"], 2], [["disrupted", "costly_disrupted"], 3]]:
+		var sim := _sim_with(func(content: Dictionary) -> void:
+			_plain(content)
+			_graves(content)["observations"][1]["bands"] = case[0])
+		_to_graves(sim)
+		var party := _send(sim)
+		_force(sim, party, "clean_success")
+		var heard: Array = _debrief(sim, party)["report"].get("plot_observations", [])
+		assert_eq(heard.size(), case[1], "waiting for %s" % [case[0]])
+		var questions: Array = heard.map(func(said: Dictionary) -> String: return said["question"])
+		assert_eq(questions.has("What was in the graves?"), case[1] == 3)
+
+
 func test_a_member_who_holds_back_keeps_it_until_asked() -> void:
 	# DEB-4: one who would not tell true keeps a volunteered observation back.
 	var sim := _sim_with(_plain, {"temperament.honest_at": 50})

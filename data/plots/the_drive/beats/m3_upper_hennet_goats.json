@@ -200,7 +200,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "each_wave_from_one_side",
@@ -213,7 +214,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "surveyor_before_the_trouble",
@@ -226,7 +228,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         }
       ],
       "debrief": {

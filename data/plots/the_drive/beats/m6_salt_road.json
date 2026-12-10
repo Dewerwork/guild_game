@@ -205,7 +205,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "salt_road_kept_clear",
@@ -218,7 +219,59 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
+        },
+        {
+          "fact": "night_order_east_first",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what Sloe said about the night",
+          "line": "He said it's the dark of the moon, eight nights after he left. He said she'll begin in the east when the sun has gone, and go round the town from there, and it will take her most of the night. He said, 'I have put them where she asked. What she does with them is hers.'",
+          "unnoticed": "The dark of the moon. He wouldn't say much past that.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": "",
+          "bands": [
+            "disrupted",
+            "costly_disrupted"
+          ]
+        },
+        {
+          "fact": "salt_road_kept_clear",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "why he left one road clear",
+          "line": "He said, 'Somebody would need to leave. I did.' Then he told us he'd walked every one of them round the villages. She wanted them taken through. He said it was the only quarrel the two of them ever had, and he won it, and it's the one page in his book he isn't ashamed of.",
+          "unnoticed": "He said somebody would need to leave.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": "",
+          "bands": [
+            "disrupted",
+            "costly_disrupted"
+          ]
+        },
+        {
+          "fact": "sloe_rode_west",
+          "skill": "persuasion",
+          "level": 3,
+          "mode": "asked",
+          "topic": "where he was going",
+          "line": "West, to be paid. He wouldn't say where. He said, 'She has been dead nine years. He tells me that is not the difficulty I think it is.' Then he asked whether Wat's family had got away.",
+          "unnoticed": "West. He wouldn't say more, and he asked after Tully's family.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": "",
+          "bands": [
+            "disrupted",
+            "costly_disrupted"
+          ]
         }
       ],
       "debrief": {

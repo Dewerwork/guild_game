@@ -599,6 +599,12 @@ func test_r12_flags_read_by_the_new_fields_are_set() -> void:
 		"a cause's band sets flags too")
 
 
+func test_an_observation_waits_only_for_bands_the_slip_has() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["observations"][1]["bands"] = ["disrupted", "caught"],
+		"%s: observation 2 waits for the caught band, which the slip doesn't have; it is one of %s." % [GRAVES,
+			", ".join(PackedStringArray(P.slip_in(P.fixture(), "barrow_rising", "hollin_graves", "graves")["bands"].keys()))])
+
+
 func test_s20_every_observation_has_an_unnoticed_line() -> void:
 	_assert_problem(func(content: Dictionary) -> void: _graves(content)["observations"][0]["unnoticed"] = "",
 		"%s: the observation on cold_marks has no unnoticed line; say what a party without perception would tell, without the clue." % GRAVES)

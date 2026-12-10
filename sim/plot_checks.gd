@@ -489,6 +489,10 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 		_skill(data, at, "observation %d" % (i + 1), _s(observation, "skill"), problems)
 		if _s(observation, "mode") == "asked" and _s(observation, "topic").is_empty():
 			problems.append("%s: observation %d is asked about, so it needs a topic." % [at, i + 1])
+		for band: Variant in _a(observation, "bands"):
+			if not _o(slip, "bands").has(band):
+				problems.append("%s: observation %d waits for the %s band, which the slip doesn't have; it is one of %s." % [
+					at, i + 1, band, ", ".join(PackedStringArray(_o(slip, "bands").keys()))])
 		if PlotLines.is_blank(_line(observation, "line")):
 			problems.append("%s: observation %d has no line." % [at, i + 1])
 		if PlotLines.is_blank(_line(observation, "unnoticed")):

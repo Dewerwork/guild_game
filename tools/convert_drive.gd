@@ -17,12 +17,12 @@ extends SceneTree
 ## --validate then loads the game's data and prints GameData.validate() and
 ## its warnings.
 ##
-## Three rules keep what the files can't hold yet out of them, and each
-## prints what it did: a key fact with fewer than two ways is written as
-## supporting; a flag that nothing sets is left out of the lists that read it
-## (finale parts, beats, causes, lessons, dated hall talk); and an answer the
-## sidecar lists under a job's skip_observations (one only a party with one
-## result could give) is left out of the slip.
+## Two rules keep what the files can't hold yet out of them, and each prints
+## what it did: a key fact with fewer than two ways is written as supporting;
+## and a flag that nothing sets is left out of the lists that read it (finale
+## parts, beats, causes, lessons, dated hall talk). An answer only a party with
+## one result can give is named under the job's observation_bands, by its
+## topic, with a band or a BAND_GROUPS name.
 
 const SIDECAR := "res://tools/the_drive/sidecar.json"
 const DRAFTS := "res://docs/plots/the_drive/drafts/"
@@ -270,18 +270,21 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 			_problems.append("%s: the sidecar names the question \"%s\", which the draft doesn't ask." % [id, topic])
 	var observations: Array = []
 	var noticed: Dictionary = job.get("observations", {})
-	var skipped: Array = job.get("skip_observations", [])
+	var waits: Dictionary = job.get("observation_bands", {})
+	for topic: String in waits:
+		if not parsed["observations"].any(func(o: Dictionary) -> bool: return str(o["topic"]).to_lower() == topic):
+			_problems.append("%s: the sidecar's observation_bands name \"%s\", which the draft doesn't have." % [id, topic])
 	for observation: Dictionary in parsed["observations"]:
 		var topic := str(observation["topic"])
-		if skipped.has(topic.to_lower()):
-			_notes.append("%s: left out the answer \"%s\", which only a party with one result can give; it waits for an observation a band can ask for." % [
-				id, topic])
-			continue
+		var bands: Array = []
+		if waits.has(topic.to_lower()):
+			var group := str(waits[topic.to_lower()])
+			bands = BAND_GROUPS.get(group, [group]).duplicate()
 		if not noticed.has(topic.to_lower()):
 			_problems.append("%s: the draft's answer \"%s\" has no fact in the sidecar." % [id, topic])
 		observations.append({"fact": noticed.get(topic.to_lower(), ""), "skill": observation["skill"],
 			"level": observation["level"], "mode": "asked", "topic": topic, "line": observation["text"],
-			"unnoticed": observation["unnoticed"]})
+			"unnoticed": observation["unnoticed"], "bands": bands})
 	for topic: String in noticed:
 		if not parsed["observations"].any(func(o: Dictionary) -> bool: return str(o["topic"]).to_lower() == topic):
 			_problems.append("%s: the sidecar names the observation \"%s\", which the draft doesn't have." % [id, topic])

@@ -650,7 +650,7 @@
   },
   "examiner": {
     "months_between": 3,
-    "visit_end_days": [84, 168],
+    "visit_end_days": [],
     "visit_days": 7,
     "notice_days": 28,
     "seats_per_day": 3,

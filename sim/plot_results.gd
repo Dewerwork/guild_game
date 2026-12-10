@@ -220,7 +220,7 @@ static func settle(sim: Simulation, party: Party, quest: Quest, outcome: Diction
 		if str(party.fates.get(member_id, "")) != Outcome.FATE_DEAD:
 			survivors.append(adventurer)
 	var out := {"plot_opening": opening(sim, party, slip, band_id, outcome, members, names[0]),
-		"plot_observations": observations(sim, party, quest, slip, names[0], survivors), "plot_loot": [],
+		"plot_observations": observations(sim, party, quest, slip, names[0], survivors, band_id), "plot_loot": [],
 		"plot_held": []}
 	if applied and (slip["bands"] as Dictionary).has(band_id) and not party.loot_lost:
 		for piece: Dictionary in slip["bands"][band_id]["loot"]:
@@ -404,14 +404,18 @@ static func harm_words(sim: Simulation, party: Party, harms: Array, outcome: Dic
 ## Each of the slip's observations as the party has it: [{"who": the member
 ## who says it, "text", "fact": the fact key it teaches or "", "asked": true
 ## when it waits for the clerk's question, "question", "told", "learned"}].
-## Nothing for a party that never reached the job.
+## Nothing for a party that never reached the job. An observation that names
+## bands is the party's only when the trip settled one of them.
 static func observations(sim: Simulation, party: Party, quest: Quest, slip: Dictionary, plot_id: String,
-		survivors: Array[Adventurer]) -> Array[Dictionary]:
+		survivors: Array[Adventurer], band_id: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not party.reached_work or PlotDesk.fell_through(party):
 		return out
 	var world: PlotWorld = sim.plot_world
 	for observation: Dictionary in slip["observations"]:
+		var bands: Array = observation.get("bands", [])
+		if not bands.is_empty() and not bands.has(band_id):
+			continue
 		var who := noticer(sim, observation, survivors, party.lead_id)
 		var volunteered := str(observation["mode"]) == VOLUNTEERED
 		var said := {"who": party.lead_id, "text": PlotLines.say(observation["unnoticed"], world), "fact": "",
