@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w55_rolls",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      163,
+      163
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 1,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w55_rolls",
+      "client": "brother_anselm",
+      "title": "Carry the rolls down",
+      "client_text": "The town's rolls must go down to the crypt today. Eighty boxes. It must be today. It's Anselm, from the almshouse. You had the wolf out of our yard. The bishop took the temple archive to the cathedral this spring. He left what he didn't want, which is only the town: four hundred years of births, deaths and deeds, and the guild's own charter among them. They're in the upper room, under the roof. I would carry them myself. I am blind, and I am eighty-one, and there are sixty stairs.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "temple",
+      "region_place": "",
+      "place_text": "The temple, down to the crypt",
+      "deadline_days": 1,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "why_today",
+            "topic": "why today",
+            "prompt": "Ask why today.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because I can't see what's coming, and I don't need to. I was a boy at Brack Ford before the first siege. I remember the day before. It sounded like this. A town is never quiet. When it goes quiet, you put what matters under stone.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_rolls_of_all_things",
+            "topic": "why the rolls, of all things",
+            "prompt": "Ask why the rolls, of all things.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because everything else in this town can be built again by people who remember it. That room is the remembering. The woman who kept the archive for me for eighteen years put every box in order before the bishop sent her off. She still has the keys; nobody asked for them back. I should not like to tell her it burned because nobody had an afternoon.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what the old man said at the end",
+          "line": "He put his hand on the last box and said, 'Good. Now it doesn't matter so much.' I asked him what didn't. He said, 'What happens to the rest of us. Somebody will be able to look up who we were.' Then he asked me to walk him back to the almshouse, and he held my arm the whole way.",
+          "unnoticed": "He thanked us. He wanted walking home, so one of us walked him.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the temple, Brother Anselm's rolls. They're in the crypt. Eighty boxes, sixty stairs, done by dusk. He stood at the bottom and counted them by the sound. He paid with his blessing, and a penny he'd been keeping.",
+          "driven_off": "We're back from the temple, the rolls. We got fifty boxes down before the light went. The curate wanted the crypt for people, and we had to stop.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the temple. It went badly. A box went on the stair. It was the oldest one. The floor of the nave is covered in four hundred years of loose parchment, and he's on his knees feeling for it."
+            }
+          ],
+          "fell_through": "We didn't do it. The crypt is full. The curate has put the abbey's sick down there, and there isn't room for a box.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hurt in a fall on the tower stair",
+          "back wrenched carrying boxes"
+        ],
+        "concern": {
+          "unfinished": "He's right about the quiet. I stood on the temple roof at the end. I could see a ring of them from up there, at every side but the west. Nothing moved. The swallows have gone from the tower.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Everybody you have should be inside the walls tonight. I don't think there's a job left out there worth sending them to.",
+          "undone": "",
+          "failure": "Thirty boxes are still under that roof. If there's an hour tomorrow, somebody should use it."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The town's rolls are still under the temple roof. Brother Anselm sat at the foot of the stair all yesterday with his hand on the rail."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The town's rolls are still under the temple roof. Brother Anselm sat at the foot of the stair all yesterday with his hand on the rail.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Anselm again; blind, eighty-one, exact, and for once not dry at all; the town's memory; habit, corrects, then forgives."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 55.",
+    "stage": "",
+    "loudness": ""
+  }
+}

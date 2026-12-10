@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w35_voles",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      120,
+      120
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w35_voles",
+      "client": "elspeth_pike",
+      "title": "The Pike orchard",
+      "client_text": "My husband doesn't know I'm here, and I'd be glad if it stayed that way. Elspeth Pike, of the Pike orchard outside the walls. It's voles. Field voles, brown, no longer than my thumb, and I can't give you a number. The grass moves with them like water. They're eating the bark off my apple trees in a ring at the foot, and a ringed tree is a dead tree. Forty of my two hundred are ringed since Sunday. Can you save the rest?",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "thornwick",
+      "region_place": "",
+      "place_text": "The Pike orchard outside the walls",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_she_came_herself",
+            "topic": "why she came herself",
+            "prompt": "Ask why she came herself.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Brannoc thinks the guild is beneath a Pike. He'd sooner lose the orchard than ask. His grandfather planted those trees, so I suppose he's entitled to lose them. I'd sooner not. Hesta knows I've come. Nobody else.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_came_from",
+            "topic": "where they came from",
+            "prompt": "Ask where they came from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Over the lane from the north, Saturday evening, in a carpet. The cat sat on the wall and watched them pass underneath her. She didn't jump down. Too many to choose from, I suppose. Or she knew something.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the voles",
+          "line": "They don't stop in the orchard. They eat for a day and go on toward the wall. Behind them, on Sunday, came the weasels. Behind the weasels, an owl in daylight. All going the same way, in order of size.",
+          "unnoticed": "Voles, and then other things after them. I couldn't tell you what.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Pike orchard, the voles. We've tarred and wrapped every trunk and trenched the north side. A hundred and fifty trees are sound. Mistress Pike paid from her own purse and asked us to say it was Hesta's.",
+          "driven_off": "We're back from the Pike orchard, the voles. You can't fight them. We wrapped sixty trees before they'd ringed the rest.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Pike orchard. It went badly. We burned the long grass to clear them. The fire got into the old trees on the north row."
+            }
+          ],
+          "fell_through": "We didn't do it. Brannoc Pike was at the orchard gate. He said a Pike doesn't hire help to mind his own trees, and shut it.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hands burned with hot tar",
+          "hurt in a fall from a ladder"
+        ],
+        "concern": {
+          "unfinished": "The hall's drinking to empty roads this week. Those voles didn't come because the country's emptied. They came because something moved into where they were.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The wraps want checking every week. And somebody should walk north from that orchard and see how far the empty country goes before it stops being empty.",
+          "undone": "",
+          "failure": "She loses ten trees a day. It needs every hand she can hire, wrapping."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Pike orchard: nobody came about the voles in the trees. She loses ten trees a day."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Pike orchard: nobody came about the voles in the trees. She loses ten trees a day.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Elspeth Pike, already in the game; proud, private, practical, going behind her husband's back and uneasy about it; the trees his grandfather planted; habit, lowers her voice when she mentions him."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 35.",
+    "stage": "",
+    "loudness": ""
+  }
+}

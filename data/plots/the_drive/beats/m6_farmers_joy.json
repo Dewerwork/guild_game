@@ -1,0 +1,548 @@
+{
+  "format": 1,
+  "id": "m6_farmers_joy",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      150,
+      150
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "bridge_stone_lifted",
+    "ash_bend_stone_lifted",
+    "sloe_taken_with_book"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_farmers_joy",
+      "client": "constable_ferris",
+      "title": "The lantern at Farmer's Joy",
+      "client_text": "Clerk. Three nights running my wall watch has seen a lantern outside the walls. Tuesday at the cairn at Farmer's Joy. Wednesday at Hennet Watch. Last night on Old Normak's Hill. One man alone, about an hour each time. Yesterday noon thirty trolls, ten feet tall by my sergeant's glass, came down the Ash and sat round that cairn, most of a day from my north gate. Somebody has to go to that cairn and find out what the man with the lantern did there. I can't send my own. I've six men.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "farmers_joy",
+      "place_text": "The cairn at Farmer's Joy",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "heavy_combat",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "five_survey_crosses"
+        ],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_the_trolls_are_like",
+            "topic": "what the trolls are like",
+            "prompt": "Ask what the trolls are like.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Grey as river mud, arms down to their knees, and they sit like stones. That's my sergeant's word. I've not been out to look. Somebody has to keep the gates.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_the_man_is",
+            "topic": "who the man is",
+            "prompt": "Ask who the man is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "My watch couldn't say. Middling height, a bag on his shoulder, in no hurry. And I'll tell you what I haven't told them. Each of those three places is marked on the drawings Mr Sloe made of my gates. A small cross, and beside it, in his hand, 'survey point'. There are five crosses.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "five_survey_crosses",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_the_other_two_are",
+            "topic": "where the other two are",
+            "prompt": "Ask where the other two are.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "who_the_man_is"
+            ],
+            "after_facts": [],
+            "answer": "Gothda's Rest, on the barrow road. And West Watch, by the abbey. I've a man on the wall tonight who's to look at those two places and nothing else.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "five_survey_crosses",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_has_spoken_to_sloe",
+            "topic": "whether he has spoken to Sloe",
+            "prompt": "Ask whether he has spoken to Sloe.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He's at the Barley Mow. I stood across the street this morning and watched him butter his bread. I've no charge. A man may carry a lantern. And I gave him those gates. I told him which one I'd give up first. If I take him and I'm wrong, I'm a fool. If I take him and I'm right, I'm the constable who drew him the map. So I want to know what's in that cairn before I do anything.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_farms_say",
+            "topic": "what the farms say",
+            "prompt": "Ask what the farms say.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The farms round Farmer's Joy came in to Fielddale Camp with what they could carry. One woman told my sergeant the trolls walked through her yard and never looked at the pig. Went up to the cairn and sat down, she said, like men who'd come home.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happens_if_nobody_goes",
+            "topic": "what happens if nobody goes",
+            "prompt": "Ask what happens if nobody goes.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Then by the end of the week I'll have something sitting at each of five crosses, each inside a day of a gate. And I'll have found it out by counting them from the wall.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the trolls",
+          "line": "Thirty-four, in a turnip field, sitting. The old one is nearest the cairn with her hand laid flat on it. They don't speak, and trolls never stop speaking. The pig is still alive. It's in among them, eating the turnips.",
+          "unnoticed": "Thirty-odd, sitting in a field round the cairn. And a pig.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "how near the town it is",
+          "line": "Most of a day on foot. But stand on the cairn's bank and you can see our chimney smoke. From the bridge it was three and a half days. Then two and a half. Now this.",
+          "unnoticed": "Most of a day out.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_buries_stones_at_markers",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "whether they saw the man",
+          "line": "At first light, on the lane coming back. A man walking toward the town from the east with a bag on his shoulder and a lantern, not lit. It was Sloe. He raised his hat. He asked whether we'd had a cold night, and said he had. Then he went in at the east gate, and the watch wished him good morning.",
+          "unnoticed": "We passed a man on the lane at dawn. He wished us good morning. I didn't mark him.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "sloe_buries_stones_at_markers",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "why they didn't stop him",
+          "line": "On what charge? He knew we had none. He looked at each of us in turn, quite kindly, and waited to see whether we'd try. Then he said, 'No. Quite right,' and walked on.",
+          "unnoticed": "We'd no reason to stop anyone.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Farmer's Joy, the constable's cairn. We've seen it, and we know what was done there. The constable has been told. He paid us out of his own purse and asked us not to say so.",
+          "driven_off": "We're back from Farmer's Joy, the constable's cairn. We couldn't get to it. The trolls are in a ring round it, thirty yards across, and two were awake. One of them threw a field gate at us.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Farmer's Joy, the constable's cairn. It went badly. We went in at dusk, thinking they'd be drowsy. Trolls wake at dusk. They chased us as far as Fielddale Camp. The camp has emptied into the town, and half of what those people owned is still out there."
+            }
+          ],
+          "fell_through": "We didn't get out of the north gate. The watch had shut it an hour before, on the constable's order, and the sergeant wouldn't open it without him. Nobody could find him. He was at the Barley Mow, across the street from it.",
+          "turned_back": ""
+        },
+        "harms": [
+          "struck by a thrown field gate",
+          "dragged down by a troll in the mill stream",
+          "hurt going over a wall at a run"
+        ],
+        "concern": {
+          "unfinished": "The cairn has been rebuilt. The top course is new, the moss is on the wrong side of the stones, and there's lamp oil on the grass. He put something into it, and they came to it. It will be the same at the other four crosses, and there'll be something sitting at each of them within the week.",
+          "undone": "We went in at noon, when trolls lie like the dead, and took the top off the cairn. There was a red stone inside, the size of a plum, set in fresh clay. We boxed it in lead. By evening the trolls were on their feet and fighting each other. By dark they'd gone back into the Ash and upstream. That's one cross of five. He lays one a night."
+        },
+        "next": {
+          "unfinished": "Somebody should go back at noon and open that cairn. And the constable should stop watching that man eat his breakfast.",
+          "undone": "That stone goes to the Magic Room. The other four crosses want the same, a noon for each, and there aren't many noons left. And the constable should take Sloe tonight, whatever it costs him.",
+          "failure": "It can only be done at noon. And the north gate should stay shut. From that field they could be at it in half a night."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The wall watch saw the lantern again last night, at Hennet Watch and on Old Normak's Hill. By morning something was sitting at both."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "farmers_joy",
+        "rank": "B",
+        "tags": [
+          "heavy_combat",
+          "beasts"
+        ],
+        "distance_days": 1,
+        "road": "north_road",
+        "condition": {
+          "facts": [
+            "five_survey_crosses"
+          ],
+          "tags": [],
+          "item": ""
+        },
+        "facts": [
+          "five_survey_crosses"
+        ],
+        "closes_on": [
+          "farmers_joy_stone_lifted"
+        ],
+        "endings": {
+          "done": "We're back from the cairn at Farmer's Joy. We went in at noon, when trolls lie like the dead, and took the top off the cairn. There was a red stone inside, the size of a plum, set in fresh clay. We boxed it in lead. By evening the trolls were on their feet and fighting each other. By dark they'd gone back into the Ash and upstream. That's one cross of five. He lays one a night.",
+          "driven_off": "We're back from Farmer's Joy, the constable's cairn. We couldn't get to it. The trolls are in a ring round it, thirty yards across, and two were awake. One of them threw a field gate at us.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Farmer's Joy, the constable's cairn. It went badly. We went in at dusk, thinking they'd be drowsy. Trolls wake at dusk. They chased us as far as Fielddale Camp. The camp has emptied into the town, and half of what those people owned is still out there."
+            }
+          ]
+        },
+        "harms": [
+          "struck by a thrown field gate",
+          "dragged down by a troll in the mill stream",
+          "hurt going over a wall at a run"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room. The other four crosses want the same, a noon for each, and there aren't many noons left. And the constable should take Sloe tonight, whatever it costs him.",
+          "failure": "It can only be done at noon. And the north gate should stay shut. From that field they could be at it in half a night."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "farmers_joy_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_farmers",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "farmers_joy_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_farmers",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "farmers_joy_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_farmers",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A farm wife from Farmer's Joy, with a bundle on her knee",
+              "text": "...never looked at the pig. Never looked at me. I stood in my own doorway with a bread knife, and thirty of them went by as near as that bench. The smell was like a pond in August. My husband says we were lucky. I've a house I can see from the town wall and can't go home to. I don't call that lucky."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The wall watch saw the lantern again last night, at Hennet Watch and on Old Normak's Hill. By morning something was sitting at both.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Constable Ferris again; frightened now, and hiding it in official form; his own part in it; habit, \"I've six men\", and this time it sounds like an excuse because it is one."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Sloe is laying the last five stones, one a night, at the five points nearest the town. Each is a place he marked on the drawings he made for the watch. The trolls have come down the Ash to the first of them, the boundary cairn at Farmer's Joy. The constable has understood, and is afraid of what it says about him.",
+    "notes": "From the-drive-month-6-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

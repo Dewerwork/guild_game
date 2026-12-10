@@ -53,6 +53,7 @@ static func morning(sim: Simulation) -> void:
 	var plot := PlotContent.plot(sim.data, str(world.running["plot"]))
 	_close_windows(sim, plot)
 	_choose_routes(sim, plot)
+	_tick_clocks(sim, plot)
 	_turn_stage(sim, plot)
 	if (world.running["finale"] as Dictionary).is_empty():
 		_maybe_set_finale(sim, plot)
@@ -63,7 +64,20 @@ static func morning(sim: Simulation) -> void:
 	Causes.morning(sim)
 
 
-## At each week's end (12.4): each track's route in use adds its growth.
+## Each morning, a clock (DES-4a; PB67) adds its growth, so that it fills on
+## the morning of its day: a clock of threshold 164 and growth 1 on a plot
+## started on day 1 fills on day 164, whatever the clerk does. A week's growth
+## would fill it only on a week's end.
+static func _tick_clocks(sim: Simulation, plot: Dictionary) -> void:
+	var running: Dictionary = (sim.plot_world as PlotWorld).running
+	for track: Dictionary in plot["tracks"]:
+		if PlotContent.is_clock(track):
+			var state: Dictionary = running["tracks"][track["id"]]
+			_add_to_track(state, str(state["route"]), int(track["routes"][0].get("growth", 0)))
+
+
+## At each week's end (12.4): each track's route in use but a clock's adds its
+## growth.
 static func week(sim: Simulation) -> void:
 	if not runs(sim) or sim.plot_world == null:
 		return
@@ -72,6 +86,8 @@ static func week(sim: Simulation) -> void:
 		return
 	var plot := PlotContent.plot(sim.data, str(running["plot"]))
 	for track: Dictionary in plot["tracks"]:
+		if PlotContent.is_clock(track):
+			continue
 		var state: Dictionary = running["tracks"][track["id"]]
 		var growth := int(_route(track, str(state["route"])).get("growth", 0))
 		if growth > 0:

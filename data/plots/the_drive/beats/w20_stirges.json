@@ -1,0 +1,288 @@
+{
+  "format": 1,
+  "id": "w20_stirges",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      62,
+      62
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w20_stirges",
+      "client": {
+        "name": "Abel Thorn",
+        "about": "a shepherd at Dogwood Pastures"
+      },
+      "title": "The strays at Dogwood Pastures",
+      "client_text": "Three hundred sheep that aren't mine came down onto my grazing at Dogwood Pastures on Sunday, a day north, and they've brought stirges with them. Things like a bat crossed with a gnat, the size of a crow, with a beak like a cobbler's awl. They come in a cloud at dusk and drink from the sheep. The strays are half bled white, and now they're on mine. I need the strays penned apart from my four hundred and the stirges dealt with. And I want to know whose sheep they are. Abel Thorn.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "dogwood_pastures",
+      "place_text": "Abel Thorn's grazing at Dogwood Pastures",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_they_came",
+            "topic": "how they came",
+            "prompt": "Ask how they came.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A dog brought them. A black and white bitch with a collar. She worked three hundred sheep down off the Brindle tops on her own, and she won't leave them. She won't come to me either. She lies at the edge and watches the north. The stirges don't touch her. I don't know why.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_ll_lose",
+            "topic": "what he'll lose",
+            "prompt": "Ask what he'll lose.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A ewe that's bled every night grows weak and slips her lamb. Seven hundred like that is next year gone. And I've had two of those things at the back of my neck while I slept out with the flock. I'll not sleep out again. I can't, and I can't not.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the collar",
+          "line": "A brass plate. 'Tess. Tam Arden, Brindle Top.' She has a cut across the shoulder, healed. And there's a man's glove tied to the collar with twine. Somebody sent her down with it. That was all he had to send.",
+          "unnoticed": "She wouldn't let us near enough to read it. There's something tied on it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Dogwood Pastures, Thorn's strays. They're sorted and penned, three hundred and twelve, and we burned the stirges out of the thorn brake where they roost by day. His own flock is on clean ground. He's paid. The bitch came in with us. She's in the yard.",
+          "driven_off": "We're back from Dogwood Pastures, the strays. We had them half sorted when the stirges came off the brake at dusk. Everything ran together again.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from Dogwood Pastures. It went badly. We penned the strays tight to keep the stirges off the rest. Three hundred sheep that couldn't run, and every stirge on the pasture came to that pen. Thorn has told us what he thinks of us."
+            }
+          ],
+          "fell_through": "We didn't get there. Dog Wood Way was full of sheep, loose, coming south. It took us the day to get through them, and by then Thorn had started without us.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bled by stirges about the neck and arms",
+          "knocked down and trodden by the flock"
+        ],
+        "concern": {
+          "unfinished": "Three flocks came off the Brindle tops with one dog and no men. Three shepherds are missing.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should take that glove to Brindle and ask for Tam Arden's family. And Thorn wants a guard on that pen until the owners come, if they come.",
+          "undone": "",
+          "failure": "The stirges will bleed seven hundred sheep in a week. It wants fire in the brake at noon, and enough people to hold a line at dusk."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Dogwood Pastures: nobody came about the stirges among the strays. The stirges will bleed seven hundred sheep in a week."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Dogwood Pastures: nobody came about the stirges among the strays. The stirges will bleed seven hundred sheep in a week.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a weary shepherd, short of sleep, plain-spoken; his own flock; habit, says what he can't do any more."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 20.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "format": 1,
+  "id": "w40_reading_room_mice",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      125,
+      125
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w40_reading_room_mice",
+      "client": "ambrose_quell",
+      "title": "Mice in the reading room",
+      "client_text": "I come to this desk to sell you things, as a rule. Today I'm buying. Magister Quell, of the Collegium. I shall be brief. The reading room is overrun with wood mice. Small, brown, large-eyed, some thousands. They have been through the lower shelves and are now at the county survey, which is three hundred years of the only record of who owns what in this valley. They are to be removed without fire, water or cats. Cats are worse than mice.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "reading_room",
+      "region_place": "",
+      "place_text": "The reading room of the Collegium",
+      "deadline_days": 7,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "which_papers_are_worst_damaged",
+            "topic": "which papers are worst damaged",
+            "prompt": "Ask which papers are worst damaged.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The sheets that were left out. That is the irritating part. Mr Sloe, the Exchange's surveyor, had the old waymark sheets on the long table all through the spring. Most careful with them. He never once returned them to the press. The only careless thing I ever knew him do, and I've had a great deal of time to think about it since the mice began.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_studied_waymark_sheets",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_waymark_sheets_are",
+            "topic": "what the waymark sheets are",
+            "prompt": "Ask what the waymark sheets are.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The old survey's own stations. Every cairn, milestone and boundary stone the first surveyors measured from, for forty miles round. Nobody has asked for them in my lifetime, which is longer than it looks. He asked on his second day here.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_studied_waymark_sheets",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "five_grounds_on_the_waymark_sheets",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the waymark sheets",
+          "line": "There are pinholes in them. Five, where somebody has pinned a marker and taken it out again. One at the ruins in the marsh. One at the cairn under Gallows Hill. One at the east end of the Black Bridge. One at the Broken Statue. One at a boundary stone on the Openshaw ranch. And a row of smaller ones leading in from each of them toward the town.",
+          "unnoticed": "Old maps, with holes in. The mice, I suppose.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the reading room, the Magister's mice. They're out. Three days with traps and tins, and every press is wired. He's paid, and he counted the sheets while we waited.",
+          "driven_off": "We're back from the reading room, the mice. They're inside the presses and behind the panelling. He won't have a panel lifted.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the reading room. It went badly. We moved the survey rolls to the upper gallery to save them. The gallery rail gave. Three hundred years of the county is on the floor in pieces, and he is trying to remember what order it was in."
+            }
+          ],
+          "fell_through": "We didn't do it. The Master of the Collegium won't have guild members in the reading room during the examination.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hurt in a fall from the gallery",
+          "bitten on the finger by a mouse, and the bite has festered"
+        ],
+        "concern": {
+          "unfinished": "The mice are the least of it. I looked at the sheets Sloe left out.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Those sheets should go to the constable, or to Mr Gold, today. Somebody chose those five places out of a book, before any of this began.",
+          "undone": "",
+          "failure": "The mice are still at the survey. And somebody should look at the long table whether the mice are dealt with or not."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Collegium: nobody came about the mice in the reading room. The mice are still at the survey."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "waymark_sheets",
+              "name": "The old survey's waymark sheets",
+              "kind": "plot",
+              "fact": "five_grounds_on_the_waymark_sheets",
+              "value": 0
+            }
+          ],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "waymark_sheets",
+              "name": "The old survey's waymark sheets",
+              "kind": "plot",
+              "fact": "five_grounds_on_the_waymark_sheets",
+              "value": 0
+            }
+          ],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "waymark_sheets",
+              "name": "The old survey's waymark sheets",
+              "kind": "plot",
+              "fact": "five_grounds_on_the_waymark_sheets",
+              "value": 0
+            }
+          ],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "waymark_sheets",
+              "name": "The old survey's waymark sheets",
+              "kind": "plot",
+              "fact": "five_grounds_on_the_waymark_sheets",
+              "value": 0
+            }
+          ],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Collegium: nobody came about the mice in the reading room. The mice are still at the survey.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Ambrose Quell, already in the game; a hedge mage and fellow, pompous, brisk, prefers the guild as a customer; the county survey, and being put out; habit, \"I shall be brief\", and then isn't quite."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 40.",
+    "stage": "",
+    "loudness": ""
+  }
+}

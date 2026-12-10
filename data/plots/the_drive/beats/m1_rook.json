@@ -344,7 +344,8 @@
           "rook_camp_pegs"
         ],
         "closes_on": [
-          "rook_stone_lifted"
+          "rook_stone_lifted",
+          "old_grounds_emptied"
         ],
         "endings": {
           "done": "We're back from the cave at Forgotten Rook. There's a crack in the cave floor at the back, a hand wide, and the hum comes up out of it. We got a hooked pole down and fished out a red stone the size of a walnut. It was warm. As soon as it was shut in a tin, every animal on that bank stood up and walked off, each its own way. They looked as if they had just woken.",

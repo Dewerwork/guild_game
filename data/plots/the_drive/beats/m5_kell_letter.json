@@ -1,0 +1,440 @@
+{
+  "format": 1,
+  "id": "m5_kell_letter",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      129,
+      129
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m5_kell_letter",
+      "client": {
+        "name": "Tom Reeve",
+        "about": "a boy from Kell, sent by the mayor"
+      },
+      "title": "The letter from Kell",
+      "client_text": "Please, are you the clerk? I'm Tom Reeve, from Kell. The mayor sent me because I'm fastest and I'm small. Kell's cut off. There's things on the toll road and things on the barrow road, and nobody's got in or out for nine days except me. She says we've food for three weeks. She wants a road opened or flour brought. I came across the fields at night. It took four days. I've a letter.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "kell",
+      "place_text": "Kell, by the toll road",
+      "deadline_days": 16,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "wilderness",
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          },
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "to_see_the_letter",
+            "topic": "to see the letter",
+            "prompt": "Ask to see the letter.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "She said to give it only to you. It says: 'To the clerk of the guild at Thornwick. Kell has eight hundred souls and flour for twenty days. Everything that troubled us left on the one morning. We rang the bells. By evening we found that no cart could reach you by either road. I can pay. I cannot fight. Send what you can. Dorrit, Mayor.' And underneath, smaller, 'The boy is fourteen. Please see that he is fed.' You don't have to. I've had a turnip.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_he_got_through",
+            "topic": "how he got through",
+            "prompt": "Ask how he got through.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "On my belly, mostly. The worst was the river, where the trolls are. They stand in the water up to here and they don't move. One turned its head and looked right at me. I stopped breathing till it looked away. I think it was a long time. I don't know.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_is_on_the_roads",
+            "topic": "what is on the roads",
+            "prompt": "Ask what is on the roads.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "On the barrow road, ogres. I counted eleven and then I stopped. They're sitting round a milestone in the big wood. On the toll road you can't see anything, but the verges are full. Eyes. If you walk in the middle they let you. I didn't want to find out how far.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "horde_round_the_split_oak_milestone",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_kell_is",
+            "topic": "how Kell is",
+            "prompt": "Ask how Kell is.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Everybody was glad the first day. The giant had gone, and the things on the hill. Old Marten got his fiddle out. Then the miller's cart came back from the toll road without the miller. Now there's a watch on the church tower all night, and the mayor's counted every sack in the town twice.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_will_go_back",
+            "topic": "whether he will go back",
+            "prompt": "Ask whether he will go back.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have to. My mam's there and she doesn't know I got through. She doesn't know I went, really. I can show somebody the way I came, if they're not too big.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_his_mam",
+            "topic": "about his mam",
+            "prompt": "Ask about his mam.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_he_will_go_back"
+            ],
+            "after_facts": [],
+            "answer": "She does the mayor's washing. She'll think I've run off to be a soldier, because I said I would once, at Easter, and she cried. I want her to know I didn't. Could somebody tell her I was sent? It's different, being sent. I don't know. It is to me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what is on the toll road",
+          "line": "Things lying in the verges, the whole way. Wolves, mostly, and bigger shapes behind them that I didn't look at closely. They lie facing west. If you keep to the crown of the road they watch you pass. One of the wagoners stepped off to make water and something stood up.",
+          "unnoticed": "Wolves in the verges. Keep to the middle and they leave you be.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Kell",
+          "line": "It's standing, and nobody has been hurt who stayed inside. They've barred the gates on the west side. They look out over empty fields to the east, where the trouble used to be, and they're afraid of the west, where we are. The mayor said to me, 'It's gone to you.'",
+          "unnoticed": "Standing, and frightened. The mayor was glad of the flour.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the boy",
+          "line": "He walked four days alone through that, twice. He never once complained, and he knew every ditch. His mother didn't know he'd gone until we brought him home. She hit him, and then she wouldn't let go of him.",
+          "unnoticed": "He knew the way. That's what mattered.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Kell, the mayor's letter. We got three wagons of flour through, by the fields north of the toll road, travelling at night. The boy led us. Kell has food for two months. Mayor Dorrit has paid, and she's kept the boy at home.",
+          "driven_off": "We're back from the Kell road, the mayor's letter. We didn't get the wagons through. They're too big and too loud for the way the boy came. We sent him on alone with a message. We don't know yet that he arrived.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Kell road, the mayor's letter. It went badly. We took the wagons down the toll road in daylight, in the middle, where the boy said they let you walk. They let us go a mile. We lost all three wagons and the teams. The boy got out with us."
+            }
+          ],
+          "fell_through": "We didn't set out. No carter in Thornwick would hire a wagon for the Kell road at any price. We tried six.",
+          "turned_back": ""
+        },
+        "harms": [
+          "pulled off a wagon and bitten in the shoulder",
+          "struck by an ogre and thrown into the ditch",
+          "hurt when a wagon went over in a field at night"
+        ],
+        "concern": {
+          "unfinished": "Kell is fed, and it's still cut off. And it isn't that the roads are dangerous now. It's that everything which was round Kell is between Kell and us. It has all come a day closer.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Kell can last. What worries me is what the mayor said. Somebody should sit down with a map and mark where each of these things was a month ago and where it is now.",
+          "undone": "",
+          "failure": "Kell has twenty days of flour, less four. It wants pack horses, not wagons, and people the boy's size. And somebody needs to find out whether he got home."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Tom Reeve has gone back to Kell across the fields alone, with no wagons behind him. Kell is counting its flour by the sack."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A woman selling eggs at the door",
+              "text": "...from Kell, on his own two feet, and him fourteen. They've put him in the back with a bowl of stew, and Sister Thole is looking at his feet. He asked whether Thornwick had a wall all the way round. Somebody said yes. He said, 'Good,' and then he fell asleep in the bowl."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Tom Reeve has gone back to Kell across the fields alone, with no wagons behind him. Kell is counting its flour by the sack.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "fourteen, frightened of the clerk more than of the trolls; tells it in a rush and in the wrong order; his mam; habit, \"I don't know\" when he does."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The two hordes on either side of Kell have moved west, along the barrow road and down the river. Kell is no longer squeezed. It is cut off: everything between it and Thornwick is held. A boy has come through on foot.",
+    "notes": "From the-drive-month-5-draft.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

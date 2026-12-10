@@ -1,0 +1,292 @@
+{
+  "format": 1,
+  "id": "w17_cockatrices",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      57,
+      57
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w17_cockatrices",
+      "client": "ada_wick",
+      "title": "Ada Wick's hens",
+      "client_text": "Nineteen eggs a day I was getting. This morning, four. A frightened hen doesn't lay, and mine have every reason. There are cockatrices in my yard. Five of them, each like a cockerel the size of a goose, with a bat's wings and a snake's tail. I had forty-one hens on Monday and I have twenty-six, and my rooster's standing by the water trough turned to stone. Get rid of them for me. Ada Wick. I keep hens on the Brindle road.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "",
+      "place_text": "Ada Wick's hen yard, up the north road",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts",
+          "arcane"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "arcane",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "whether_cockatrices_come_down_as_a_rule",
+            "topic": "whether cockatrices come down as a rule",
+            "prompt": "Ask whether cockatrices come down as a rule.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Never. There've always been a few among the rocks on the Brindle tops, and the shepherds keep their dogs off them. On a still night you hear them, a long way off, like a cockerel with a cold. These walked into my yard at midday and went in among my hens as if they belonged there. One sat on the hen-house roof and crowed.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_ll_lose",
+            "topic": "what she'll lose",
+            "prompt": "Ask what she'll lose.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Fifteen hens at ninepence. Fifteen eggs a day until the rest lay again. One rooster, which I'm not counting, because I can't sell him and I can't bring myself to break him up. It comes to more than you'll charge me. I've written it down. Here.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the cockatrices",
+          "line": "Thin, and their feet split from walking. One had four cuts across its back, side by side, each as long as my hand. A claw did that. A claw on something a good deal bigger than a cockatrice.",
+          "unnoticed": "Scratched up, the lot of them. Something had been at them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Ada Wick's, the cockatrices. We killed two and the other three went off east. She's paid, to the penny, and she'd already counted it out.",
+          "driven_off": "We're back from Ada Wick's, the cockatrices. They wouldn't close with us. They sit up on the bean poles, and when one of us went for them they went for our eyes. She lost three more hens while we watched the wrong side.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Ada Wick's. It went badly. We shut the hens in the house and lay up in the yard. The cockatrices went in through the back of the hen house. There are four hens left, and two of those are stone."
+            }
+          ],
+          "fell_through": "We didn't get out to her. There were worgs in the cutting on the Hennet road that morning, in among a carter's team, and we stopped for that.",
+          "turned_back": ""
+        },
+        "harms": [
+          "pecked on the forearm by a cockatrice, and the arm has gone stiff and grey",
+          "hurt falling over the bean rows in the dark"
+        ],
+        "concern": {
+          "unfinished": "Cockatrices belong among the rocks on the tops, two days from here. They didn't come down for hens. They came to the nearest thing to their own kind. Something has taken the tops from them.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Three went east, toward the pastures. The shepherds should hear. And somebody should ask in Hennet what's been seen on the tops.",
+          "undone": "",
+          "failure": "She has four hens, and two of them are stone. It wants someone inside the hen house, not outside it."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the north road: nobody came about the cockatrices in Ada Wick's yard. She has four hens, and two of them are stone."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the north road: nobody came about the cockatrices in Ada Wick's yard. She has four hens, and two of them are stone.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Ada Wick, already in the game; counts every egg; brisk, practical, has done the sum before she came; habit, gives the figure, then the next figure."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 17.",
+    "stage": "",
+    "loudness": ""
+  }
+}

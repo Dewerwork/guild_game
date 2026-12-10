@@ -1,0 +1,299 @@
+{
+  "format": 1,
+  "id": "w37_ankhegs",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      122,
+      122
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w37_ankhegs",
+      "client": {
+        "name": "Jos Tranter",
+        "about": "a dairyman at Day Break Farm"
+      },
+      "title": "The east pasture at Day Break Farm",
+      "client_text": "My cows won't go out to the east pasture, and I want somebody to go into it and tell me what's there, because I've looked, and I can't see a thing. Jos Tranter, Day Break Farm, outside the north-east wall. Thirty milkers. I open the byre and they stand in the doorway and bawl. Five days now, and the milk's down from forty gallons to nine. I supply the temple, the almshouse and half the north side.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "day_break_farm",
+      "place_text": "The east pasture at Day Break Farm",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          },
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_he_did_see",
+            "topic": "what he did see",
+            "prompt": "Ask what he did see.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Grass. Hedges. And out in the middle, three round dips in the turf, each as wide as a cart, like a pudding that's fallen. They weren't there last week. My dog won't come past the gate. And when I stood by the dips I felt it through my boots. A ticking, like a beetle in a beam. I'm not a nervous man. I'm fifty-one, and I haven't run across a field since I was a boy. I ran.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A cow that isn't milked dries off. Another week and there's no milk till they calve again in spring. That's the winter's milk for the almshouse gone.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the ankhegs",
+          "line": "Their burrows came in from the east, shallow and fresh, dug in a hurry. When we drew the first one up it didn't go for the calf. It turned its head to the east and held still, the way a dog does when it hears something. Then it went for the calf.",
+          "unnoticed": "Big beetles under the grass. Where they came from, I couldn't say.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Day Break Farm, Tranter's east pasture. It's clear. There were ankhegs under it, three of them. Each the size of a cart, like a beetle with jaws that could cut a cow in two. We drew them up with a dead calf and killed two. The third went down and off west. The cows are grazing. He's paid.",
+          "driven_off": "We're back from Day Break Farm, the east pasture. We know what it is. Ankhegs, under the turf. We drew one up and it spat acid across a shield and went down again. We couldn't make them come out.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Day Break Farm. It went badly. We dug down to them. The ground gave way at the byre end of the pasture, and the cows were in the byre."
+            }
+          ],
+          "fell_through": "We didn't go into the pasture. Tranter had sold twelve of the cows that morning to a butcher, for what he could get, and wasn't sure he wanted to pay to save the rest.",
+          "turned_back": ""
+        },
+        "harms": [
+          "burned on the arm by an ankheg's spit",
+          "caught in an ankheg's jaws and dragged"
+        ],
+        "concern": {
+          "unfinished": "Three ankhegs dug in under a pasture and lay there five days and took nothing. Not a calf. They're hiding, half a day from our wall. That's what the east looks like now it's 'empty'.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The third went west, round the town. Somebody will find it under another field. And Tranter should graze by day only, and stay with the herd.",
+          "undone": "",
+          "failure": "The almshouse milk comes from that farm. It wants more people, and a way to bring those things up without going down after them."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Day Break Farm: nobody came about whatever is under the east pasture. The almshouse milk comes from that farm."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Day Break Farm: nobody came about whatever is under the east pasture. The almshouse milk comes from that farm.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a steady dairyman, embarrassed that he ran; the milk the almshouse depends on; habit, insists he isn't a nervous man."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 37.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "format": 1,
+  "id": "m2_bridge",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      33,
+      33
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "new_mortar_under_east_arch",
+      "text": "There is fresh mortar in the east footing of the Black Bridge, where the surveyor worked.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "black_bridge",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m2_bridge",
+      "client": {
+        "name": "Mistress Varga",
+        "about": "a caravan master on the toll road to Carrow"
+      },
+      "title": "The quiet at the Black Bridge",
+      "client_text": "I'll pay to be told what thirty trolls are waiting for. Varga. I run caravans on the toll road to Carrow. You know the Black Bridge, three and a half days north-east, and the two troll clans who both take a toll on it. A week ago they stopped. Both clans are sitting on one bank, each of them the size of an ox stood on its hind legs, and they won't take a penny from anyone. Two of my oxen went missing at the bridge on Monday. I found the yokes. I have nine wagons standing at Kell and drivers who won't cross. Tell me what's going on there, and make that bridge safe, and send me the bill.",
+      "claimed_rank": "C",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "black_bridge",
+      "place_text": "The Black Bridge on the toll road",
+      "deadline_days": 10,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "new_mortar_under_east_arch"
+        ],
+        "tags": [
+          "negotiation"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_no_toll_is_worse_than_two",
+            "topic": "why no toll is worse than two",
+            "prompt": "Ask why no toll is worse than two.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A toll is a price. I can pay a price. I stood on that bridge with my purse held out, and the old troll looked straight past me at the road. When something won't take your money, it wants something else of you. My drivers worked that out before I did.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happened_to_the_oxen",
+            "topic": "what happened to the oxen",
+            "prompt": "Ask what happened to the oxen.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Unyoked to drink at the ford below the bridge. The boy minding them went up the bank for a moment. When he came back there were two yokes lying in the shallows and the water still moving. A carter from another outfit went down to that ford on Wednesday. His team came back up the bank without him.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_the_trolls_are_alone",
+            "topic": "whether the trolls are alone",
+            "prompt": "Ask whether the trolls are alone.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. There are fires on the hill above the bridge at night that no troll lit. Two of my drivers saw an ogre walk through the troll camp at noon and be given a place to sit. Given. I've never seen a troll give anything to anybody.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_has_been_at_the_bridge",
+            "topic": "whether anyone has been at the bridge",
+            "prompt": "Ask whether anyone has been at the bridge.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A surveyor, a fortnight back. Pleasant young man with a measuring chain. He paid the trolls a silver penny to go under the east arch and was down there an hour with a trowel. Told my lead driver he was checking the footing for the county. Four days later the trolls stopped quarrelling. Write that down, if you write things down.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "new_mortar_under_east_arch",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_he_asked",
+            "topic": "what else he asked",
+            "prompt": "Ask what else he asked.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_anyone_has_been_at_the_bridge"
+            ],
+            "after_facts": [],
+            "answer": "Which way the caravans go when the bridge is shut. My driver told him: round by Kell and the toll road, three days longer. He wrote that down. I told my driver after that he'd no business giving a stranger our roads for nothing. That's the only free advice my company's given in twenty years.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_trouble",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_delay_is_costing",
+            "topic": "what the delay is costing",
+            "prompt": "Ask what the delay is costing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nine wagons of cloth for the Carrow fair, which opens in ten days. Every day they stand at Kell is stabling, wages, and my name with the Carrow buyers. Miss the fair and I lose the year. I'd sooner pay the guild twice.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the trolls",
+          "line": "Thirty, from both clans, mixed in together. Eight feet tall, green-black, with skin like wet bark. They sit along the east bank with their feet in the water, not speaking. The young ones rock back and forth. They look tired. I didn't know a troll could look tired.",
+          "unnoticed": "Thirty of them on the east bank, not talking. I didn't get closer than I had to.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what they have been eating",
+          "line": "Whatever comes to the water. There's a heap of bones below the east arch as high as my waist: oxen, deer, a horse. And a man's boot, with the foot still in it. The old troll saw me looking and pushed it into the river with his toe.",
+          "unnoticed": "Whatever comes to the water. There's a heap of bones under the arch.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "new_mortar_under_east_arch",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the east arch",
+          "line": "There's new mortar in the footing, a patch the size of a dinner plate. It's good work, tidy, and nothing like the rest of the bridge. Every troll on that bank is sitting so it can see that patch.",
+          "unnoticed": "Old stone, and a lot of trolls in front of it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the river",
+          "line": "There's nothing alive in it for half a mile below the bridge. No fish, no frogs, no birds on the water. Everything that could swim away has gone downstream.",
+          "unnoticed": "Quiet, below the bridge.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Black Bridge, the trolls who won't take a toll. The bridge is safe to cross. Mistress Varga's wagons went over the morning we left, and she has paid.",
+          "driven_off": "We're back from the Black Bridge, the trolls who won't take a toll. We got nowhere. They wouldn't talk and they wouldn't fight. All thirty stood up together and looked at us, and kept looking. We left.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Black Bridge, the trolls who won't take a toll. It went badly. Somebody drew steel in the middle of a parley. Both clans came at us as one, and we went off the bridge into the Ash. The toll road is shut at the Black Bridge now, for everyone."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the Black Bridge. A day short of it the toll road was full of things going the same way we were, and none of them carters. We spent the night in a ditch with our hands over the horses' noses, and came home by Kell."
+        },
+        "harms": [
+          "thrown off the bridge into the river",
+          "struck by a troll's club and left with broken ribs",
+          "dragged under at the ford by something in the water"
+        ],
+        "concern": {
+          "unfinished": "It isn't finished. We talked the old troll into letting wagons cross by day, and he's keeping his word. But they're still sitting on that bank, and they don't know why any better than we do. He says something under the east arch sings to them.",
+          "undone": "The old troll wanted it gone. His young ones have stopped sleeping. For a barrel of salt beef he let us go under the east arch with a chisel. There was a red stone mortared into the footing, the size of a goose egg. An hour after we had it out, the two clans were fighting over whose bridge it was. By dusk the toll was being taken twice again."
+        },
+        "next": {
+          "unfinished": "Somebody should go back with a chisel and something the old troll wants. He'll let them under that arch. He's as sick of it as the carters are.",
+          "undone": "That stone should go to the Magic Room. And I'd like to know what county that surveyor was checking the footing for.",
+          "failure": "It wants somebody who can talk to a troll and be listened to. Nobody is going to fight thirty of them. Varga has ten days before she loses the Carrow fair, and there's already one man dead at that ford."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Mistress Varga has sent her wagons round by Kell and the toll road, three days longer. Her drivers still won't go near the Black Bridge."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "black_bridge",
+        "rank": "C",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "distance_days": 3,
+        "road": "toll_road",
+        "condition": {
+          "facts": [
+            "new_mortar_under_east_arch"
+          ],
+          "tags": [
+            "negotiation"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "new_mortar_under_east_arch"
+        ],
+        "closes_on": [
+          "bridge_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the Black Bridge. The old troll wanted it gone. His young ones have stopped sleeping. For a barrel of salt beef he let us go under the east arch with a chisel. There was a red stone mortared into the footing, the size of a goose egg. An hour after we had it out, the two clans were fighting over whose bridge it was. By dusk the toll was being taken twice again.",
+          "driven_off": "We're back from the Black Bridge, the trolls who won't take a toll. We got nowhere. They wouldn't talk and they wouldn't fight. All thirty stood up together and looked at us, and kept looking. We left.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Black Bridge, the trolls who won't take a toll. It went badly. Somebody drew steel in the middle of a parley. Both clans came at us as one, and we went off the bridge into the Ash. The toll road is shut at the Black Bridge now, for everyone."
+            }
+          ]
+        },
+        "harms": [
+          "thrown off the bridge into the river",
+          "struck by a troll's club and left with broken ribs",
+          "dragged under at the ford by something in the water"
+        ],
+        "next": {
+          "done": "That stone should go to the Magic Room. And I'd like to know what county that surveyor was checking the footing for.",
+          "failure": "It wants somebody who can talk to a troll and be listened to. Nobody is going to fight thirty of them. Varga has ten days before she loses the Carrow fair, and there's already one man dead at that ford."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "bridge_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_bridge",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "bridge_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_bridge",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "bridge_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_bridge",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner at the bar",
+              "text": "...nine of Varga's and six of Pellam's, all standing in Kell market, and the oxen eating the town out of hay. The mayor's charging them stabling and they're paying it. Nobody has taken a cart over the Black Bridge in a week. A tinker came across on foot on Tuesday. He says the trolls watched him the whole way over and not one of them moved, and he's never been so frightened by nothing happening."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Mistress Varga has sent her wagons round by Kell and the toll road, three days longer. Her drivers still won't go near the Black Bridge.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a caravan master; brisk, worldly, talks in prices and terms; her name with the buyers; habit, turns a thing into what it costs."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "This is the north-east gathering ground. Sloe paid the trolls a silver penny to let him under the east arch, and mortared a large stone into the footing. The two clans, who have fought over the bridge's toll for years, now sit together and eat whatever comes near the water.",
+    "notes": "From the-drive-month-2-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "format": 1,
+  "id": "w28_drovers_strays",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      89,
+      89
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w28_drovers_strays",
+      "client": {
+        "name": "Col Varney",
+        "about": "a drover for Ned Larch"
+      },
+      "title": "The drovers' strays",
+      "client_text": "Two hundred head of Ned Larch's cattle went off west along the river way last night, in the dark, and I want them gathered before they're scattered past finding. Col Varney. I drive for Larch. We've eleven hundred head on the meadows west of your town, waiting on the high pass. At midnight hippogriffs came down into the middle of them. A dozen, eagle in front and horse behind, wings wider than a wagon. The herd went every way. We held most.",
+      "claimed_rank": "E",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "eastern_watch",
+      "place_text": "The river way past the Eastern Watch",
+      "deadline_days": 4,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "river_way",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 3,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_two_hundred_head_is_worth",
+            "topic": "what two hundred head is worth",
+            "prompt": "Ask what two hundred head is worth.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Four pounds a beast at Michaelmas. Eight hundred pounds on the hoof, wandering. They belong to nine farms, and Larch answers for every one. He'll answer for it out of his own pocket, too. He's that sort.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_the_hippogriffs_came_down",
+            "topic": "why the hippogriffs came down",
+            "prompt": "Ask why the hippogriffs came down.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Not for beef. They came down among the herd and folded their wings and stayed there, as if they wanted to be in the middle of something big. Hippogriffs keep to the peaks. I've seen them twice in my life, and that very high. My own dogs wouldn't face them. My own dogs lay down.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "animals_go_west",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the river way",
+          "line": "Quiet. Good grass. The strays we found were grazing as if nothing had happened, with hippogriffs asleep among them. Everywhere else I've been this month, the animals were looking over their shoulders. Not out there.",
+          "unnoticed": "Good grazing. The cattle we found out there were settled enough.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the river way, Larch's strays. A hundred and eighty-one brought in over three days. Nineteen we found dead. Varney has paid for the hundred and eighty-one.",
+          "driven_off": "We're back from the river way, the strays. They've scattered wider than four people can gather. We brought in sixty.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the river way. It went badly. We pushed them back toward the herd at dusk, and the hippogriffs came down on the ford as we crossed. The strays ran into the main herd, and the main herd ran. Larch has eleven hundred head loose."
+            }
+          ],
+          "fell_through": "We didn't ride. Varney had no horses to lend us. His own had broken their pickets in the night and gone with the cattle.",
+          "turned_back": ""
+        },
+        "harms": [
+          "knocked down and trodden by bullocks",
+          "struck by a hippogriff's wing and thrown from the saddle"
+        ],
+        "concern": {
+          "unfinished": "There's nothing wrong with the river way. That's what's odd. The hippogriffs came west with the strays as far as the river way meadows, and there they stopped, and slept. It's the only place I've seen anything rest this month.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Larch should move the whole herd a mile west, onto the river way, if the town will let him. It's the only quiet ground I've seen.",
+          "undone": "",
+          "failure": "That's nine farms' cattle. It wants riders, and it wants them tomorrow."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the river way: nobody came about Ned Larch's strays. That's nine farms' cattle."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the river way: nobody came about Ned Larch's strays. That's nine farms' cattle.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a competent drover, calm in a crisis, careful of his master's name; the herd that isn't his; habit, says whose each loss is."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 28.",
+    "stage": "",
+    "loudness": ""
+  }
+}

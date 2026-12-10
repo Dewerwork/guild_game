@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "id": "w12_swans",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      33,
+      33
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w12_swans",
+      "client": "gideon_halloran",
+      "title": "Swans on the mill pool",
+      "client_text": "My daughter is sitting in a barge cabin below the Tallow weir with a boat hook across her knees, and she won't come off without the glass. Gideon Halloran. I bring glass up the river. The weir pool is full of swans. Sixty of them, white, each with wings wider than my barge, and they go for anything that comes onto the water. One broke my bargeman's arm with a blow of its wing. I need my barge brought through.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "tallow_mill",
+      "region_place": "",
+      "place_text": "The mill pool below the Tallow weir",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_the_delay_costs",
+            "topic": "what the delay costs",
+            "prompt": "Ask what the delay costs.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Eight shillings a day to keep the barge, and forty crates of window glass owed to the temple in five days. But never mind that. Ysanne's fourteen. She keeps the tally. She says she is perfectly comfortable and I'm not to fuss. She's been in that cabin two days.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_so_many_swans",
+            "topic": "why so many swans",
+            "prompt": "Ask why so many swans.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I've come up this river since before Ysanne was born. A pair of swans holds one reach and drives off every other. I never saw six together, let alone sixty. And it's the season for cygnets, and there isn't one cygnet among them. Ysanne noticed that. Not me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the swans",
+          "line": "Cut feet. Toes missing. One had a ring on its leg, a swan-warden's mark. Halloran read it. It's the Carrow warden's. That's the far side of the Black Bridge.",
+          "unnoticed": "Cut about the feet. One had a ring on its leg. I couldn't read it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the weir pool, Halloran's barge. We walked the swans down the pool with boats and boards, and the barge is at the quay. Every crate is whole. He paid over the price, and his daughter thanked each of us by name.",
+          "driven_off": "We're back from the weir pool, Halloran's barge. We couldn't move them. We push them off one side of the pool and they come back round the other.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the weir pool. It went badly. A cob came aboard over the bow. The crates went. There are forty crates of temple glass on the bottom of the Ash."
+            }
+          ],
+          "fell_through": "We didn't do it. Halloran had his daughter fetched off in a skiff that morning. Then he lost his nerve for the rest, and said he'd wait for the swans to leave.",
+          "turned_back": ""
+        },
+        "harms": [
+          "arm broken by a swan's wing",
+          "knocked into the pool and held under"
+        ],
+        "concern": {
+          "unfinished": "Sixty swans means sixty reaches of river standing empty above us. And they left their young behind.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "No barge should come up through that pool without a boat ahead of it. And somebody should ask what's at the Black Bridge.",
+          "undone": "",
+          "failure": "Halloran pays eight shillings a day while he sits there. He'll pay us again if we can think of another way."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Tallow weir: nobody came about the swans on the mill pool. Halloran pays eight shillings a day while he sits there."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Tallow weir: nobody came about the swans on the mill pool. Halloran pays eight shillings a day while he sits there.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Gideon Halloran, already in the game; a merchant, anxious for his daughter, apologetic, generous; Ysanne first, the glass second; habit, starts on business and comes back to her."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 12.",
+    "stage": "",
+    "loudness": ""
+  }
+}

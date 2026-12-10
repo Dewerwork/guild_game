@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "id": "w26_harpies",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      86,
+      86
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w26_harpies",
+      "client": {
+        "name": "Noll Brand",
+        "about": "the ferryman at Bren"
+      },
+      "title": "The landing at Bren Ferry",
+      "client_text": "I've not crossed my ferry since Monday, and there are forty people in Wendle who buy their bread on my side. Noll Brand. I work the ferry at Bren, most of a day south-west. There's harpies on my far landing. A dozen. Women's faces on a vulture's body, as big as a girl of twelve, with talons like a gaff hook, and they sit on the landing stage and sing for the boat. I put in Monday with a farmer, his wife and two pigs. They had both pigs, and the farmer would have walked off the stage to them if his wife hadn't held onto his belt. Can you get them off my landing?",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "",
+      "place_text": "The far landing at Bren Ferry",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "flying",
+          "arcane"
+        ],
+        "visible_tags": [],
+        "road": "river_way",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "arcane",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_harpies_want_the_landing",
+            "topic": "why harpies want the landing",
+            "prompt": "Ask why harpies want the landing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Harpies keep to the high crags and come down for a stray lamb. The woods behind my landing are so full of deer now you can't walk through, packed too tight under the trees for anything to lift one out. So they've come to where the food comes to them, off a boat. And the song. It's like somebody you know calling you from the far bank. I had my hands over my ears and I still wanted to steer for it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_saw_from_the_river",
+            "topic": "what he saw from the river",
+            "prompt": "Ask what he saw from the river.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A hind, swimming. Straight across, in the deep water, with her head high. Deer don't swim the Bren. She came out on my side and kept on east. She never stopped to shake herself.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the far bank",
+          "line": "Deer under every tree, standing, hundreds, with their heads up. None of them grazing. And through a gap you can see the downs beyond. Empty. Not an animal on them. Only two birds, very high, going round.",
+          "unnoticed": "Deer, a great many of them, in among the trees.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Bren Ferry, the harpies on the landing. We crossed with wax in our ears and boards up along the sides of the ferry, and cleared the stage. Five dead, and the rest gone up into the wood. Brand is crossing again. He's paid, and so has Wendle's baker.",
+          "driven_off": "We're back from Bren Ferry, the harpies. We couldn't land. They come off the stage and meet the boat in the air.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Bren Ferry. It went badly. We landed, and one of us took the wax out to hear an order. He walked off the stage toward them. We got him back. Brand cut the rope to save the ferry, and I don't blame him. We came home the long way, on foot."
+            }
+          ],
+          "fell_through": "We didn't reach the ferry. The lane was blocked with deer, standing. We couldn't push through them and we couldn't make them move.",
+          "turned_back": ""
+        },
+        "harms": [
+          "raked across the scalp by a harpy's talons",
+          "half drowned getting back to the boat"
+        ],
+        "concern": {
+          "unfinished": "The Bren woods are packed with deer, and the harpies are starving over the top of them. Everything off the Westdowns is crammed up against the river with nowhere to go.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Wendle should lay in flour while the ferry's running. I don't think it'll run all winter.",
+          "undone": "",
+          "failure": "Wendle buys its bread across that river. It wants a bigger boat, bowmen in it, and wax."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Bren Ferry: nobody came about the harpies on the far landing. Wendle buys its bread across that river."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Bren Ferry: nobody came about the harpies on the far landing. Wendle buys its bread across that river.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a ferryman, gruff and ashamed he's stopped crossing; the people who rely on his boat; habit, \"I've not crossed\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 26.",
+    "stage": "",
+    "loudness": ""
+  }
+}

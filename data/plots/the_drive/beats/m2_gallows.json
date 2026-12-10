@@ -1,0 +1,549 @@
+{
+  "format": 1,
+  "id": "m2_gallows",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      36,
+      36
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "gallows_cairn_built_round_one_stone",
+      "text": "The surveyor rebuilt the Gallows Hill cairn round one stone set first.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "barrow_on_gallows_hill",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m2_gallows",
+      "client": "ned_gallow",
+      "title": "The ogres on Ned Gallow's grazing",
+      "client_text": "It isn't the barrow. Before you say it. There are three ogres sitting on my grazing under Gallows Hill, and they've eaten a hundred and forty of my two hundred ewes in a fortnight, and my dog. Nine feet tall apiece, grey as old dripping, arms down to their knees. I want them killed or driven off before they finish the flock. Gallow. Ned Gallow. Three days east, on the barrow road.",
+      "claimed_rank": "D",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "barrow_on_gallows_hill",
+      "place_text": "Ned Gallow's grazing under Gallows Hill",
+      "deadline_days": 6,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "heavy_combat",
+          "wilderness",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "gallows_cairn_built_round_one_stone"
+        ],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_the_ogres_do",
+            "topic": "what the ogres do",
+            "prompt": "Ask what the ogres do.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Sit. That's the worst of it. They sit round the old waymark cairn at the foot of the hill, out in the open, like men round a fire. Now and then one gets up, walks over to my sheep, picks one up by the back legs and walks back with it. There's wolves lying in among them, a dozen or more. Neither one bothers the other.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "creatures_ring_a_marker",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "when_they_came",
+            "topic": "when they came",
+            "prompt": "Ask when they came.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "First one eighteen days ago. Walked down off the Wastes from the east, alone, in broad day, and sat down by the cairn like it had been sent for. It had a burn across its back the length of my arm. The second came four days after. The third, last week.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_cairn",
+            "topic": "about the cairn",
+            "prompt": "Ask about the cairn.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It was down, since my father's time. A surveyor put it back up a month ago, and I thanked him. Same man told me my grazing was being measured for sale and I'd do well to move my sheep. I rent that ground from the Exchange. So I walked three days to ask Mr Gold, and Mr Gold says there's no sale and he never heard of one. So which of them's lying to me? You tell me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_he_built_it",
+            "topic": "how he built it",
+            "prompt": "Ask how he built it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "about_the_cairn"
+            ],
+            "after_facts": [],
+            "answer": "By himself, in an afternoon. Wouldn't let me lend a hand. Said it had to be done just so, and he did it just so, with a little level and a plumb line, for a heap of stones on a hill. He set one stone in the middle first and built round it. I took it for pride in his work. I don't now.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "gallows_cairn_built_round_one_stone",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_long_he_has",
+            "topic": "how long he has",
+            "prompt": "Ask how long he has.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Sixty ewes left, forty in lamb. They take a dozen a day now there's three of them. Five days, call it. That flock is everything I own. There's nothing else to sell and nowhere else to graze.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_isn_t_the_barrow",
+            "topic": "why it isn't the barrow",
+            "prompt": "Ask why it isn't the barrow.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because what's in the barrow keeps to the barrow, and comes out at night, and I've lived beside it all my life. These came from the other side, in daylight, and they won't go near the barrow either. I'll thank you not to muddle the two. Everybody does. I've trouble enough.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_burned",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the ogres",
+          "line": "Nine feet, and as broad as a barn door. Grey, with skin like a boiled ham. Every one of them has burns: across the back, down an arm, one with half its face gone shiny. Old burns and new ones. They aren't starving. They've been eating Gallow's sheep for a fortnight. They looked contented, and that's a thing I never expected to say of an ogre.",
+          "unnoticed": "Nine feet, and grey. Settled, if anything. They weren't going anywhere.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "gallows_cairn_built_round_one_stone",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the cairn",
+          "line": "It's been built by somebody who never built a wall. A waller works from the outside in. This was piled up round something in the middle. And the turf round the foot of it is worn to bare earth, in a ring, where they sit.",
+          "unnoticed": "An old waymark cairn. They sit round it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the wolves",
+          "line": "Fourteen that I counted, lying in among the ogres with their heads on their paws. An ogre stepped over one to fetch a sheep and it didn't lift its head. They were thin. The ogres don't share.",
+          "unnoticed": "Wolves, lying in among them. Thin ones.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what else they saw",
+          "line": "At dusk on the second day, something flew along the ridge to the east. Low, and slow. It didn't come near us. But a fifth ogre came down off that ridge ahead of it, half running, looking back over its shoulder, and when it saw the cairn it slowed down and walked the rest of the way.",
+          "unnoticed": "Another ogre came down on the second evening. That's all.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Gallows Hill, the ogres on Ned Gallow's grazing. They're off his ground. He has fifty-one ewes left, and he's paid what he could.",
+          "driven_off": "We're back from Gallows Hill, the ogres on Ned Gallow's grazing. We couldn't move them. There were four by the time we got there, not three, and when we came within a bowshot all four stood up together. We came away. Gallow has started driving what's left of his flock down to Kell.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Gallows Hill, the ogres on Ned Gallow's grazing. It went badly. We fired the gorse to drive them off, and the wind turned. It burned from the hill to Gallow's wall and took his fold with the ewes penned in it. The ogres walked a quarter mile and sat down again."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Gallows Hill. Two days out on the barrow road we met wolves coming the other way, forty or more, travelling west in a line. We stood off the road till dark, and then we came home."
+        },
+        "harms": [
+          "struck by an ogre's fist and thrown ten yards",
+          "picked up by the leg and dropped",
+          "bitten in the shoulder by one of the wolves"
+        ],
+        "concern": {
+          "unfinished": "It won't last. We killed one and drove off the other two, and by nightfall both were back at the cairn with a fourth. It's the cairn they want, not the sheep.",
+          "undone": "We left the ogres alone and took the cairn apart at night, stone by stone. At the bottom, bedded in clay, was a red stone the size of a hen's egg, warm to the hand. We shut it in a kettle and wired the lid. By morning the ogres had begun to fight each other. By noon they had gone back up onto the Wastes, each one alone."
+        },
+        "next": {
+          "unfinished": "Somebody should go back and look inside that cairn before there are six of them. Gallow can't hold out another week.",
+          "undone": "That stone should go to the Magic Room. And somebody should ask the Exchange about its surveyor, because he built that cairn.",
+          "failure": "It wants six people, not three, and somebody who can think of a way to move four ogres without fighting them. Gallow has five days of sheep left."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Ned Gallow's flock under Gallows Hill is down to a few dozen. He has started driving what's left toward Kell."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "barrow_on_gallows_hill",
+        "rank": "C",
+        "tags": [
+          "heavy_combat",
+          "wilderness",
+          "beasts"
+        ],
+        "distance_days": 3,
+        "road": "barrow_road",
+        "condition": {
+          "facts": [
+            "gallows_cairn_built_round_one_stone"
+          ],
+          "tags": [],
+          "item": ""
+        },
+        "facts": [
+          "gallows_cairn_built_round_one_stone"
+        ],
+        "closes_on": [
+          "gallows_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the cairn under Gallows Hill. We left the ogres alone and took the cairn apart at night, stone by stone. At the bottom, bedded in clay, was a red stone the size of a hen's egg, warm to the hand. We shut it in a kettle and wired the lid. By morning the ogres had begun to fight each other. By noon they had gone back up onto the Wastes, each one alone.",
+          "driven_off": "We're back from Gallows Hill, the ogres on Ned Gallow's grazing. We couldn't move them. There were four by the time we got there, not three, and when we came within a bowshot all four stood up together. We came away. Gallow has started driving what's left of his flock down to Kell.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Gallows Hill, the ogres on Ned Gallow's grazing. It went badly. We fired the gorse to drive them off, and the wind turned. It burned from the hill to Gallow's wall and took his fold with the ewes penned in it. The ogres walked a quarter mile and sat down again."
+            }
+          ]
+        },
+        "harms": [
+          "struck by an ogre's fist and thrown ten yards",
+          "picked up by the leg and dropped",
+          "bitten in the shoulder by one of the wolves"
+        ],
+        "next": {
+          "done": "That stone should go to the Magic Room. And somebody should ask the Exchange about its surveyor, because he built that cairn.",
+          "failure": "It wants six people, not three, and somebody who can think of a way to move four ogres without fighting them. Gallow has five days of sheep left."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "gallows_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_gallows",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "gallows_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_gallows",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "gallows_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_gallows",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A drover just in from Kell",
+              "text": "...third night running. It comes along the edge of the Wastes at dusk, low down, and takes nothing. The Kell boys go out to the last wall to watch it. The mayor's forbidden it and they go anyway. One of them swears there was somebody sitting on its neck. His father thrashed him for lying."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Ned Gallow's flock under Gallows Hill is down to a few dozen. He has started driving what's left toward Kell.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "defensive, braced not to be believed; heads off the obvious before it's said; it's being taken seriously, and the flock; habit, \"I'll thank you not to\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "This is the east gathering ground. Sloe rebuilt the fallen waymark cairn at the foot of Gallows Hill with a large stone inside it. Thrale has been burning ogres out of their dens above the Briar Glen mines, and the ones that wander onto the Charmed Wastes are drawn here. They are eating Ned's flock.",
+    "notes": "From the-drive-month-2-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

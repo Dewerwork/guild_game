@@ -1,0 +1,427 @@
+{
+  "format": 1,
+  "id": "m6_abbey_beds",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      155,
+      155
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 1,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "marshle_stone_lifted"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m6_abbey_beds",
+      "client": "prior_osmund",
+      "title": "The beds at Unearned Peace",
+      "client_text": "I need people to walk beside two carts. I have fourteen in my infirmary who cannot walk, and thirty-four marsh folk sleeping in my barn, and I want them inside your walls today. The giant from the marsh ruins sat down this morning at West Watch, the old tower across the lane from Unearned Peace. I can see him from my bell tower. Forgive me. Osmund. You'll remember the abbey.",
+      "claimed_rank": "E",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "unearned_peace",
+      "place_text": "The infirmary at Unearned Peace",
+      "deadline_days": 1,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "what_the_giant_is_doing",
+            "topic": "what the giant is doing",
+            "prompt": "Ask what the giant is doing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Sitting with his back to the tower, as he sat in the ruins. He came in two nights, and everything that lay round him in the marsh came with him. Brother Wystan watched him pass our wall. 'He stopped at our gate, Father, and looked at it for some time. Then he looked up at the sky. Then he walked on.'",
+            "warm": "",
+            "pressing": "",
+            "reveals": "giant_is_driven_not_hungry",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_is_in_the_infirmary",
+            "topic": "who is in the infirmary",
+            "prompt": "Ask who is in the infirmary.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Seven old men with marsh fever. Two women near their time. A carter with a crushed foot. Two children bitten by the snakes in the spring who have never mended. Two of my own brothers past ninety. Not one of them can walk a mile, and it is a mile and a half to your low gate.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_must_be_today",
+            "topic": "why it must be today",
+            "prompt": "Ask why it must be today.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because he ate goblins at the ruins, and there are no goblins left. I counted what is with him from the tower. Wolves, a boar, things from the marsh I cannot name. Forty or more. They will want feeding by tomorrow, and my barn is full of people.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_is_coming_in_himself",
+            "topic": "whether he is coming in himself",
+            "prompt": "Ask whether he is coming in himself.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. Fifteen of my brothers go with the sick. Brother Wystan and Brother Jude stay with me. Somebody must keep the lamp. And I think that giant has been told to leave us be. I should like to find out whether I'm right.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_ranch_beside_the_abbey",
+            "topic": "about the ranch beside the abbey",
+            "prompt": "Ask about the ranch beside the abbey.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_he_is_coming_in_himself"
+            ],
+            "after_facts": [],
+            "answer": "Tobias Reed. His wife and children have been in the town since the spring. He stayed for the calves. He came to my gate at dawn with his wagon and said I could have it, and him. So I have two carts. I am asking for people to walk beside them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "giant_is_driven_not_hungry",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the giant",
+          "line": "It's the same one. The burned shoulder has healed white. He's fat now. He has a marsh goblin sitting on his knee, alive, one of the weak ones that couldn't run. He isn't eating it. He holds it the way a child holds a doll, and he watches the sky.",
+          "unnoticed": "The same giant, fatter. He didn't trouble us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the prior",
+          "line": "He stood in the gateway with a lamp until the last cart was out of sight. He asked us to tell you that Brother Wystan has started sleeping again. He said, 'The thing he was afraid of has arrived. It seems that's a kind of rest.'",
+          "unnoticed": "He stayed, with his lamp. He wouldn't be argued with.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about Tobias Reed",
+          "line": "He drove his own wagon and never said a word until the gate. Then he said, 'My boy told me in the spring they were all going the same way. He's nine. I told him snakes don't do that.' He's left six calves in the barn with the door open. He says they'll walk out and stand in that ring like everything else, and he'd sooner not watch.",
+          "unnoticed": "He drove his wagon and didn't say much.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what the town is like at the low gate",
+          "line": "The gate was barred behind us with a wagon pole. There are families sleeping in the temple porch. The baker by the gate was passing loaves out through the river grating to the goblins on the bank. Nobody stopped him.",
+          "unnoticed": "Crowded. They barred the gate behind us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Unearned Peace, the prior's sick. They're in. Fourteen from the infirmary and thirty-four from the barn, in two carts and on foot, through the low gate before dusk. Sister Thole has the worst of them. The prior paid in candles and a note on the Exchange.",
+          "driven_off": "We're back from Unearned Peace, the prior's sick. We got one cart in. Wolves came off the lane at the second, and the mule bolted with it back to the abbey. Seven of the sick are still out there, and it's dark.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Unearned Peace, the prior's sick. It went badly. A wheel came off Reed's wagon in the lane, under West Watch. The giant stood up. He didn't attack. He walked over and looked down into the wagon, at the people in it, for about as long as a prayer. Then he went and sat down again. Two of the old men died in the cart. Nothing had touched them."
+            }
+          ],
+          "fell_through": "We didn't get out of the low gate. The watch shut it at noon. The constable's order is nothing in or out on the south-east side. We could see the abbey from the gate.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten by a wolf in the lane",
+          "crushed against a wall by the bolting mule",
+          "back wrenched carrying a litter"
+        ],
+        "concern": {
+          "unfinished": "They're in, and that is all we've done. There's a hill giant sitting a mile and a half from the low gate. And he isn't the only one. From the abbey tower you can see two more of those rings, one to the east and one to the south-west.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The low gate should stay shut. Somebody should take food out to the prior while that lane can still be walked. And somebody should stand on the wall with a slate and count rings, because I make it three I can see, and I didn't look north.",
+          "undone": "",
+          "failure": "There are seven sick people and a mule in that abbey. It's a mile and a half. It wants doing at first light, quietly, with litters and nothing on wheels."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Unearned Peace kept its sick. Two of the old men in the infirmary died in the night, and the prior's lamp was still lit in the bell tower at dawn."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Sister Thole, counting blankets, to nobody",
+              "text": "...fourteen from the abbey. Six from Fielddale. The Hennet children. A carter with a foot. I have nine beds. I've put the two women who are near their time in the Magic Room, because it's the one room in this hall with a door that locks. If either of them is delivered on Thursday I shall name the child after whoever brings me a second kettle."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Unearned Peace kept its sick. Two of the old men in the infirmary died in the night, and the prior's lamp was still lit in the bell tower at dawn.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Prior Osmund again; no greeting this time, because there's no time; still formal; his sick; habit, quotes Brother Wystan."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The south-east horde has reached its last point, the old tower at West Watch, across the lane from the abbey. The hill giant is with it. The abbey has an infirmary full of people who cannot walk, and a barn full of marsh folk who came to it for safety.",
+    "notes": "From the-drive-month-6-draft.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

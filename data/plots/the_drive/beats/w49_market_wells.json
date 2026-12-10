@@ -1,0 +1,299 @@
+{
+  "format": 1,
+  "id": "w49_market_wells",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      152,
+      152
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w49_market_wells",
+      "client": "pascoe",
+      "title": "The market wells",
+      "client_text": "Market business, again. Three of the town's five public wells are fouled: the market well, the temple well, the quay well. Drowned things. Mice, voles, shrews and rats by the thousand, coming in under every gate and going down the wells. Four hundred extra people inside these walls, three hundred extra cattle, and two clean wells. All three to be drawn, cleaned and lidded. Pascoe. Reeve.",
+      "claimed_rank": "F",
+      "party_asked": 4,
+      "place": "market_square",
+      "region_place": "",
+      "place_text": "The town's public wells",
+      "deadline_days": 6,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 4,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_they_go_down_the_wells",
+            "topic": "why they go down the wells",
+            "prompt": "Ask why they go down the wells.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Sedge the water carrier says the frogs did the same on the south side a month back. He says it's the only way to go down, and everything wants to go down. I said that was foolish. I've no better answer, and it's in the book that I said it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_long_the_town_has",
+            "topic": "how long the town has",
+            "prompt": "Ask how long the town has.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The two clean wells have a queue from five in the morning. There was a fight at the Anvil Row pump yesterday, country people against town, over whose turn it was. A man lost teeth. That's the second day.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what is in the streets",
+          "line": "Cattle in the lanes. Families under carts. Hennet people, Fielddale people, farmers from every side. A man from Farmer's Joy told me he can see his own chimney from the wall, and there's something sitting in his yard.",
+          "unnoticed": "People everywhere. The town's full.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the market, the reeve's wells. All three drawn down, scoured and lidded. Six days' work in four. Sister Thole has passed the water. The reeve paid from the market purse, and the constable added to it.",
+          "driven_off": "We're back from the market, the wells. We did the market well. The other two fill with vermin as fast as we draw them. Without lids it's baling the sea.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the market. It went badly. A man of ours went down the quay well on a rope to clear the bottom. The air was bad. We got him up. He hasn't woken."
+            }
+          ],
+          "fell_through": "We didn't do it. The cooper has no seasoned timber for lids. The Exchange bought his whole stock last week, for the gates.",
+          "turned_back": ""
+        },
+        "harms": [
+          "overcome by bad air at the bottom of a well",
+          "hands torn on the well rope"
+        ],
+        "concern": {
+          "unfinished": "There are more people and beasts inside these walls than they were built for, and three wells of five are bad. If the town were shut in for a week, it would be thirsty before it was hungry.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Every pump and well wants a watchman, to keep order in the queue. That isn't our work, but somebody must.",
+          "undone": "",
+          "failure": "Two wells for the whole town. There'll be worse than teeth lost by the end of the week."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the market: nobody came about the fouled wells. Two wells for the whole town."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "market_wells_lidded"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "market_wells_lidded"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "market_wells_lidded"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "market_wells_lidded"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the market: nobody came about the fouled wells. Two wells for the whole town.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Pascoe again; harried official, minuting everything, and now out of his depth; the town's water; habit, sets it out in order."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 49.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,553 @@
+{
+  "format": 1,
+  "id": "m4_marshle",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      98,
+      98
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "giant_sits_against_boundary_stone",
+      "text": "The giant sits with his back to the old boundary stone in the ruins.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "marshle_conquest",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m4_marshle",
+      "client": "prior_osmund",
+      "title": "The ruins at Marshle Conquest",
+      "client_text": "God keep you. Prior Osmund, of Unearned Peace, a short walk south-east of your town. I would be grateful to know what is happening at the ruins of Marshle Conquest, two days from my gate, and whether it is coming toward us. For ten days goblins have been running past my abbey wall, away from the marsh, by day and night. Two nights ago I sent Brother Wystan to see what they were running from. He saw a giant sitting in the ruins, eleven feet tall, picking up goblins and eating them as a man eats plums.",
+      "claimed_rank": "D",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "marshle_conquest",
+      "place_text": "The ruins at Marshle Conquest",
+      "deadline_days": 8,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "heavy_combat",
+          "wilderness",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "giant_sits_against_boundary_stone"
+        ],
+        "tags": [
+          "wilderness"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_brother_wystan_saw",
+            "topic": "what Brother Wystan saw",
+            "prompt": "Ask what Brother Wystan saw.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "In his words: a hill giant, grey as clay, sitting with his back against the old boundary stone in the middle of the ruins. A burned shoulder. He reached out without rising and took whatever came near. And round him lay wolves, and a boar, and he could not say what else, all still. 'None of them ran from him, Father. Only the goblins ran.'",
+            "warm": "",
+            "pressing": "",
+            "reveals": "giant_sits_against_boundary_stone",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_the_abbey_has_fared",
+            "topic": "how the abbey has fared",
+            "prompt": "Ask how the abbey has fared.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "We had snakes in our cellar in the spring, and rats the size of cats. They have gone. Nothing comes out of that marsh now but goblins. The marsh has gone quiet. I have lived beside it thirty years and never knew how loud it was until it stopped.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_lives_nearer",
+            "topic": "whether anyone lives nearer",
+            "prompt": "Ask whether anyone lives nearer.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The eel-catchers did. They left two months ago, every family. One of them stopped with us on his way to his sister's. He said the goblins were the least of it. He said the ruins had begun to hum, and he could feel it through the bottom of his boat.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because a giant eats a great deal, and the goblins will not last him. When they are gone he will want something else. There is a ranch between him and my abbey, and my abbey between him and your town. I have eighteen brothers, and a wall I could climb myself, at my age.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_else_has_been_to_the_ruins",
+            "topic": "whether anyone else has been to the ruins",
+            "prompt": "Ask whether anyone else has been to the ruins.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A surveyor, at the turn of the year, before any of this. He asked us for a night's lodging and left an offering. He asked me who owned the ruins. I told him nobody does. He seemed pleased.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_surveyor",
+            "topic": "about the surveyor",
+            "prompt": "Ask about the surveyor.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_anyone_else_has_been_to_the_ruins"
+            ],
+            "after_facts": [],
+            "answer": "Courteous. He walked out toward the ruins with a spade over his shoulder and came back after dark with clay to the knee, and asked for a basin. He prayed with us at compline. He knew the words, all of them. Very few young men do now. I remember being glad of it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_trouble",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_burned",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the giant",
+          "line": "It's the one from the Kell road. The same burned shoulder, healing badly. He's put on flesh. He isn't frightened now. He's calm, and that's worse. He sat there with a dozen wolves asleep against his legs and didn't seem to notice them.",
+          "unnoticed": "A hill giant, fat and easy, with wolves asleep round him.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "goblins_fleeing_the_giant",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the ruins",
+          "line": "There was a goblin camp, a big one, two hundred or more by the fire rings. It's wrecked. Shelters flattened, bones everywhere, small ones. The only goblins left are the ones too weak to run, and they sit as near to him as the wolves do. They know what he'll do. They can't seem to leave.",
+          "unnoticed": "A goblin camp, wrecked. Not many goblins left in it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "giant_sits_against_boundary_stone",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the boundary stone",
+          "line": "It's been lifted and set back, long ago enough for the grass to grow over the cut. The ground round it is worn bare in a ring. Put your hand on the stone and it hums. I felt it in my elbow.",
+          "unnoticed": "An old stone. He sits with his back to it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the marsh",
+          "line": "Dead quiet. No birds, no frogs. We didn't see a snake or a rat the whole way in. Everything that could leave has left, and everything else is sitting in those ruins.",
+          "unnoticed": "Quiet. Wet. We didn't linger.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Marshle Conquest, the giant in the ruins. He's gone from them. Prior Osmund has been told, and the abbey has paid.",
+          "driven_off": "We're back from Marshle Conquest, the giant in the ruins. We couldn't shift him. He's better fed than when he sat on the Kell road, and he has no wish to move. He threw a piece of wall at us without standing up.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Marshle Conquest, the giant in the ruins. It went badly. We came at him along the causeway, which is the only dry way in, and he broke it under us. We lost our kit in the marsh, and everything that was lying round him got to its feet."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the ruins. The track off the low road has no marker posts left. Somebody has pulled every one. We spent a day in the marsh up to our thighs and came out where we went in."
+        },
+        "harms": [
+          "hit by a thrown block of masonry",
+          "half drowned when the causeway gave way",
+          "bitten by a wolf in the ruins"
+        ],
+        "concern": {
+          "unfinished": "He'll be back, or something else will. We drove him off the ruins with fire, and he went a mile and sat down, facing them. Everything else that was lying there stayed where it was. Something in those ruins is holding them.",
+          "undone": "He sits with his back against an old boundary stone. We waited until he slept, and two of us dug under it from the far side. There was a red stone in the clay, the size of a hen's egg, and warm. We had it in a lead box before he woke. He stood up, looked round him as if he didn't know the place, and walked off north-east. Toward his own hills, I think. He kept looking at the sky."
+        },
+        "next": {
+          "unfinished": "Somebody has to go back and dig under that boundary stone. It's the same as the cave at Forgotten Rook, only bigger.",
+          "undone": "That stone goes to the Magic Room with the others. And the abbey should be told the marsh will be noisy again. I think the prior will be glad of it.",
+          "failure": "It wants a different way in than the causeway, and people who can wait for him to sleep. The prior is right. When the goblins run out, he'll come north."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The bells at Unearned Peace are still silent. Goblins run past the abbey wall day and night, and the prior has his brothers sleeping in the chapel."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "marshle_conquest",
+        "rank": "B",
+        "tags": [
+          "heavy_combat",
+          "wilderness",
+          "beasts"
+        ],
+        "distance_days": 2,
+        "road": "low_road",
+        "condition": {
+          "facts": [
+            "giant_sits_against_boundary_stone"
+          ],
+          "tags": [
+            "wilderness"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "giant_sits_against_boundary_stone"
+        ],
+        "closes_on": [
+          "marshle_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the ruins at Marshle Conquest. He sits with his back against an old boundary stone. We waited until he slept, and two of us dug under it from the far side. There was a red stone in the clay, the size of a hen's egg, and warm. We had it in a lead box before he woke. He stood up, looked round him as if he didn't know the place, and walked off north-east. Toward his own hills, I think. He kept looking at the sky.",
+          "driven_off": "We're back from Marshle Conquest, the giant in the ruins. We couldn't shift him. He's better fed than when he sat on the Kell road, and he has no wish to move. He threw a piece of wall at us without standing up.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Marshle Conquest, the giant in the ruins. It went badly. We came at him along the causeway, which is the only dry way in, and he broke it under us. We lost our kit in the marsh, and everything that was lying round him got to its feet."
+            }
+          ]
+        },
+        "harms": [
+          "hit by a thrown block of masonry",
+          "half drowned when the causeway gave way",
+          "bitten by a wolf in the ruins"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room with the others. And the abbey should be told the marsh will be noisy again. I think the prior will be glad of it.",
+          "failure": "It wants a different way in than the causeway, and people who can wait for him to sleep. The prior is right. When the goblins run out, he'll come north."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "marshle_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_marshle",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "marshle_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_marshle",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "marshle_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_marshle",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A lay brother from Unearned Peace, buying candles",
+              "text": "...stopped ringing the night office. The prior's orders. He says a bell carries two days across that marsh, and he'd sooner Our Lord forgave us a month of silence than that we rang something in to supper. Brother Wystan hasn't slept since he went to look. He sits in the chapel with the door barred."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The bells at Unearned Peace are still silent. Goblins run past the abbey wall day and night, and the prior has his brothers sleeping in the chapel.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a prior; formal, scriptural, unhurried even when afraid; his brothers and his sick; habit, \"God keep you\", and quoting what Brother Wystan saw word for word."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "This is the south-east gathering ground, the first stone Sloe laid, under the old boundary stone in the ruins. It drew the goblins of the Dark Forest. Thrale has now steered the hill giant to it, and he has made it his own.",
+    "notes": "From the-drive-month-4-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

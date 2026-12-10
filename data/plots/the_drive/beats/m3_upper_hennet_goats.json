@@ -1,0 +1,412 @@
+{
+  "format": 1,
+  "id": "m3_upper_hennet_goats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      59,
+      59
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m3_upper_hennet_goats",
+      "client": "hob_fenner",
+      "title": "The goats at Upper Hennet",
+      "client_text": "Hill dogs. Thirty of them, coming over my wall at Upper Hennet every night, and they've had twenty-six of my sixty goats in nine days. Yellow-grey brutes, tall as a wolfhound. Tuesday one had me through the arm when I went out with a lantern. Hob Fenner. Somebody in Hennet's already told me it's a sign. It's dogs. Hunt them down for me before I've no herd left.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "upper_hennet",
+      "place_text": "Hob Fenner's goats at Upper Hennet",
+      "deadline_days": 7,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_the_dogs_behave",
+            "topic": "how the dogs behave",
+            "prompt": "Ask how the dogs behave.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Over the wall at dusk, all together, and a lantern or a shout doesn't scatter them. They take a goat each and eat it where it falls, in my yard, with the wife and me watching from the window. Not sly. They eat like something that hasn't eaten in a week.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_come_from",
+            "topic": "where they come from",
+            "prompt": "Ask where they come from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The Brindle tops, above us. There's always been dogs up there. They take a lamb in a hard winter, the shepherds shoot one, and that's it. They don't come down to the farms. Never have. So something's changed on the tops. That's not an omen either, before you start. That's just sense.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_has_changed",
+            "topic": "what has changed",
+            "prompt": "Ask what has changed.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That's the part I don't like. My brother shepherds up there. Comes down every Saturday for his bread, regular. He's missed two. So have the other three who keep flocks on the tops. Not one of them seen in Hennet for a fortnight. I'd go up myself if I'd two good arms.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_his_brother",
+            "topic": "about his brother",
+            "prompt": "Ask about his brother.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_has_changed"
+            ],
+            "after_facts": [],
+            "answer": "Abner. Older than me and twice as stubborn. Last time he came down he said the dogs had gone off the tops, every one, a week before they turned up at my wall. He said it was quiet up there like a church on a weekday. He laughed about it. He'd laugh at anything, Ab would. Will. Would. It's dogs.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_his_arm",
+            "topic": "about his arm",
+            "prompt": "Ask about his arm.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Through the muscle to the bone. I can't close the hand. The dog didn't let go when I hit it, either. It let go when another dog went for the goat it wanted. They don't care about us at all. Mind you, I'd sooner that than the other way.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_stands_to_lose",
+            "topic": "what he stands to lose",
+            "prompt": "Ask what he stands to lose.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Cheese for Hennet market and two shops in Thornwick. Sixty goats was a living. Thirty-four isn't. And they're in kid, most of them. Lose the nannies now and I've lost next year with them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the dogs",
+          "line": "Big, rough-coated, yellow-grey. They were starving. The ones we killed had nothing in their bellies but goat. Two of them had been clawed: four cuts side by side down the ribs, each one wider than my thumb. No dog did that.",
+          "unnoticed": "Big rough brutes, and starving. That's all I can tell you.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what is on the tops",
+          "line": "I went up as far as the first fold. There were forty sheep in it, dead. Not eaten the way dogs eat. Torn open and left, with the heads bitten clean off. The shepherd's hut beside it had its door pulled out of the frame. Nobody was inside. I didn't go further.",
+          "unnoticed": "Quiet. We went up a little way and came down again.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "surveyor_before_the_trouble",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the finger-post",
+          "line": "Somebody has turned it. The arm that says Hennet points up the north road now. It hasn't blown round, either. It's been lifted out, turned, and wedged back in with fresh stones. Anyone who doesn't know the country would walk straight past the Brindle road and never see it.",
+          "unnoticed": "It sent us the wrong way, or we read it wrong.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Upper Hennet, the hill dogs at Hob Fenner's goat farm. We killed eleven and the rest have gone down the valley. He has thirty-one goats left, and he's paid.",
+          "driven_off": "We're back from Upper Hennet, the hill dogs at Hob Fenner's goat farm. We couldn't hold the yard. Thirty came over the wall together and went round us as if we were posts. He has brought the goats into the house.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from Upper Hennet, the hill dogs at Hob Fenner's goat farm. It went badly. We penned the goats in the barn as bait and barred ourselves in with them. The dogs came through the thatch. He lost nineteen goats in an hour, and the barn roof."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Upper Hennet. The finger-post at the Brindle road junction has been turned. It sent us up the north road, and we were at Brindle before we knew. By then we'd lost two days and half our food."
+        },
+        "harms": [
+          "bitten through the forearm by a hill dog",
+          "pulled down by three dogs and bitten in the leg",
+          "hurt falling from the yard wall"
+        ],
+        "concern": {
+          "unfinished": "It isn't over. Those dogs didn't come down for the goats. They were driven off the Brindle tops, and something up there is killing sheep and has likely killed the shepherds.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody has to go up onto the Brindle tops and find those four shepherds, or what's left of them. And somebody should put that finger-post right.",
+          "undone": "",
+          "failure": "It wants five or six people for a week, with dogs of their own. He has thirty goats and one good arm."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Hob Fenner has brought his goats into the house at Upper Hennet. His brother still hasn't come down off the Brindle tops."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A weaver from Tanners' Row, at the counter",
+              "text": "...nine days overdue. Thomas Fairlie, who buys our wool at Brindle. He's never been a day late in fourteen years. His horse came into Hennet on Friday without him, with the saddle cut to ribbons. His wife's been to the watch, and they told her Brindle isn't in the town."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Hob Fenner has brought his goats into the house at Upper Hennet. His brother still hasn't come down off the Brindle tops.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Hob Fenner, already in the game; blunt, talkative, no patience for omens; the herd, and his brother up on the tops; habit, \"it's dogs\", and waving away what anyone says it means."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The north-west gathering ground at the Broken Statue has started to draw. Owlbears driven out of the heights above the Ashwell mine are on their way to it, and they are killing on the Brindle tops as they come. The wild dogs that lived on the tops have been pushed down onto the goat farms.",
+    "notes": "From the-drive-month-3-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

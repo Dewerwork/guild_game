@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w43_hornets",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      136,
+      136
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w43_hornets",
+      "client": "sergeant_brew",
+      "title": "The hornets in the gate",
+      "client_text": "Clerk. Matter for the guild. The east gate has stood open four nights because there's a hornets' nest in the winding room and I can't get a man to the windlass. Forest hornets, as long as my thumb, black and orange. The nest is the size of a barrel and they built it in four days, over the arch. Three men stung. One had his throat close up, and Sister Thole had to open it. Request the nest taken out. The constable wants the gate shut.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The winding room of the east gate",
+      "deadline_days": 2,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_forest_hornets_would_nest_in_a_gate",
+            "topic": "why forest hornets would nest in a gate",
+            "prompt": "Ask why forest hornets would nest in a gate.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Every hollow tree in Huge Covert is down. That's what the charcoal men say. So they took the first hollow thing they came to. Which happens to be the one gate the constable said he'd give up first. Which I'm not supposed to know. Strike that.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "east_gate_given_up_first",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_matters_that_it_s_open",
+            "topic": "why it matters that it's open",
+            "prompt": "Ask why it matters that it's open.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "There's wolves on the barrow road by day. I don't know what's on it by night, because I can't shut the gate to stop it finding out about us.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "sloe_out_at_night",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the tracks",
+          "line": "Good boots, a small foot, an even stride. Out after dark and back before light, four nights running. The watch on that gate says nobody passed. Then one of them said, well, only the surveyor.",
+          "unnoticed": "Somebody's been through. The watch says nobody did.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east gate, the hornets. The nest's out. We smoked it at night and cut it down into a wet sack. The windlass turns. The gate shut at dusk for the first time in five days. The sergeant paid from the watch's purse.",
+          "driven_off": "We're back from the east gate, the hornets. We couldn't get into the winding room. It's one door and one stair, and they hold both.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the east gate. It went badly. We smoked the winding room, and the windlass rope caught. The portcullis came down. It's down now, and it can't be raised. The east gate is shut for good, with forty carts outside it."
+            }
+          ],
+          "fell_through": "We didn't do it. The constable had ordered the arch bricked up below the winding room till he'd thought about it. The gate's still open.",
+          "turned_back": ""
+        },
+        "harms": [
+          "stung about the head and neck, and the throat has swollen",
+          "hurt in a fall on the gate stair"
+        ],
+        "concern": {
+          "unfinished": "The east gate was open four nights. I looked at the dust under the arch before we shut it. There were tracks going out. A man's boots, one pair, each night, out and back.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The gate shuts now. The constable should ask his watch who they've stopped noticing.",
+          "undone": "",
+          "failure": "That gate is open tonight. Somebody should stand in it."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east gate: nobody came about the hornets in the winding room. That gate is open tonight."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "east_portcullis_stuck"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east gate: nobody came about the hornets in the winding room. That gate is open tonight.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Brew again; the report form, fraying at the edges; the open gate; habit, \"Matter for the guild\", and the facts in order."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 43.",
+    "stage": "",
+    "loudness": ""
+  }
+}

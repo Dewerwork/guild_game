@@ -1,0 +1,291 @@
+{
+  "format": 1,
+  "id": "w13_hyenas",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      36,
+      36
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w13_hyenas",
+      "client": "steve_harl",
+      "title": "Hyenas at Steve's Place",
+      "client_text": "I've hyenas at my fold. Giant ones. Spotted, with a sloped back, shoulder high to a man, and a jaw on them that cracks a ewe's leg like a stick. Eight of them. Twenty lambs in four nights. I've a hundred ewes and the two of us to watch them, and my wife hasn't slept since Sunday. Neither have I. Steve Harl. The small farm east of the walls they call Steve's Place, after my grandfather.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "steves_place",
+      "place_text": "Steve Harl's fold at Steve's Place",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_they_do",
+            "topic": "what they do",
+            "prompt": "Ask what they do.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They come at dusk and they don't hurry. One takes a lamb. The others stand and wait their turn, like men at a counter. And they don't make that noise. The laughing. You hear about it. Four nights, and not one sound.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_he_s_had_them_before",
+            "topic": "whether he's had them before",
+            "prompt": "Ask whether he's had them before.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Never in my life. My grandfather said he saw one once, out on the Wastes, following the wolves at a distance for what the wolves left. That's what they do. Follow the wolves. I've seen no wolves.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_burned",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the hyenas",
+          "line": "Every one had its tail clamped down, even feeding. One had a burn down its side, a stripe of bare black skin. And when a crow went over, all eight of them lay flat.",
+          "unnoticed": "Frightened of something, I'd say, but not of us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Steve's Place, the hyenas at the fold. We killed five and the other three went north. Harl has paid, and his wife has gone to bed.",
+          "driven_off": "We're back from Steve's Place, the hyenas. We couldn't bring them to a fight. They stand off just out of bowshot until we tire, and then they take a lamb.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Steve's Place. It went badly. We set fire along the hedge to hold them off the fold. The ewes broke the hurdles and ran. The hyenas were waiting on the far side."
+            }
+          ],
+          "fell_through": "We didn't get there. There were wolves lying on the barrow road in daylight, a mile from the east gate, and the carters with us wouldn't pass.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten through the forearm by a hyena",
+          "thrown down and trampled by the ewes"
+        ],
+        "concern": {
+          "unfinished": "Hyenas follow wolf packs and eat what the wolves leave. These came ahead of the wolves. Whatever has moved the wolves off the Wastes has moved these first, and the wolves will be next.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Three got away north, toward Day Break Farm. They should be warned. And somebody should find out what makes eight hyenas lie down for a crow.",
+          "undone": "",
+          "failure": "Harl is losing five lambs a night. It wants bowmen in the fold itself, lying up from noon."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Steve's Place: nobody came about the hyenas at Steve Harl's fold. Harl is losing five lambs a night."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Steve's Place: nobody came about the hyenas at Steve Harl's fold. Harl is losing five lambs a night.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a slow, tired, decent farmer who hasn't slept; his wife; habit, says what he saw and leaves it there."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 13.",
+    "stage": "",
+    "loudness": ""
+  }
+}

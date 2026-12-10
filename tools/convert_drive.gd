@@ -17,11 +17,12 @@ extends SceneTree
 ## --validate then loads the game's data and prints GameData.validate() and
 ## its warnings.
 ##
-## Two rules keep a partly converted plot loadable, and both print what they
-## did: a key fact with fewer than two ways found so far is written as
-## supporting, and a flag that nothing converted yet sets is left out of the
-## lists that read it (finale parts, beats, causes, lessons). Both go away on
-## their own as the rest of the drafts are converted.
+## Three rules keep what the files can't hold yet out of them, and each
+## prints what it did: a key fact with fewer than two ways is written as
+## supporting; a flag that nothing sets is left out of the lists that read it
+## (finale parts, beats, causes, lessons, dated hall talk); and an answer the
+## sidecar lists under a job's skip_observations (one only a party with one
+## result could give) is left out of the slip.
 
 const SIDECAR := "res://tools/the_drive/sidecar.json"
 const DRAFTS := "res://docs/plots/the_drive/drafts/"
@@ -33,6 +34,17 @@ const TEMPERS := {"low discipline": "low_discipline", "reckless": "reckless", "l
 	"any": "any"}
 const ENDING_KEYS := {"Done": "done", "Driven off": "driven_off", "Went badly": "went_badly",
 	"Fell through": "fell_through", "Turned back": "turned_back"}
+## Names the sidecar may use for several bands at once (a job's "bands"):
+## the job done, the job done with the condition met, the job not done,
+## every band a party came back from, and every band.
+const BAND_GROUPS := {
+	"done": ["disrupted", "costly_disrupted", "hollow", "costly_hollow"],
+	"took_him": ["disrupted", "costly_disrupted"],
+	"not_done": ["repelled", "loud_failure", "turned_back", "ignored", "fell_through"],
+	"answered": ["disrupted", "costly_disrupted", "hollow", "costly_hollow", "repelled", "loud_failure", "turned_back"],
+	"every": ["disrupted", "costly_disrupted", "hollow", "costly_hollow", "repelled", "loud_failure", "turned_back",
+		"ignored", "fell_through"],
+}
 
 var _drafts := {}
 var _notes: Array[String] = []
@@ -97,6 +109,7 @@ func _build(side: Dictionary) -> Dictionary:
 					_note_band(band, flags_set, ways)
 			for question: Dictionary in slip["interview"]["questions"]:
 				_way(ways, str(question["reveals"]), "interview " + str(slip["id"]))
+				_way(ways, str(question.get("truth_fact", "")), "interview " + str(slip["id"]))
 			for observation: Dictionary in slip["observations"]:
 				_way(ways, str(observation["fact"]), "observation " + str(slip["id"]))
 	for result: Dictionary in finale["results"]:
@@ -150,7 +163,7 @@ func _build(side: Dictionary) -> Dictionary:
 		var kind := str(fact["kind"])
 		var found: Array = ways.get(id, [])
 		if kind == "key" and _distinct(found) < 2:
-			_notes.append("key fact %s has %d way(s) so far; written as supporting until the rest are converted." % [
+			_notes.append("key fact %s has %d way(s); written as supporting until it has a second." % [
 				id, _distinct(found)])
 			kind = "supporting"
 		var record := _fill("fact", {"id": id, "text": fact["text"], "kind": kind, "lands": "notes",
@@ -172,7 +185,9 @@ func _build(side: Dictionary) -> Dictionary:
 	villain["draft"] = true
 	plot["format"] = 1
 	plot["draft"] = true
-	plot["hall_days"] = []
+	plot["hall_days"] = _hall_days(side.get("hall_days", {}))
+	for day: Dictionary in plot["hall_days"]:
+		day["requires"] = _known_flags(day["requires"], flags_set, "hall talk on day %d" % day["day"])
 	var files := {}
 	files[VILLAIN_DIR + str(villain["id"]) + ".json"] = _fill("villain", villain)
 	files[PLOT_DIR + "plot.json"] = _fill("plot", plot)
@@ -239,7 +254,9 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 		var meta: Dictionary = asked.get(topic.to_lower(), {})
 		var record := {"id": _slug(topic), "topic": topic, "prompt": question["title"], "cost": 1,
 			"after_mode": "any", "after_nodes": [], "answer": question["text"],
-			"reveals": meta.get("reveals", ""), "conf": meta.get("conf", "")}
+			"reveals": meta.get("reveals", ""), "conf": meta.get("conf", ""), "truth_fact": meta.get("truth_fact", "")}
+		if not str(record["truth_fact"]).is_empty() and not question["lies"]:
+			_problems.append("%s: the sidecar gives \"%s\" a truth, but the client doesn't lie there." % [id, topic])
 		if not str(question["after"]).is_empty():
 			record["after_nodes"] = [_slug(_topic(str(question["after"])))]
 		if question["lies"]:
@@ -253,8 +270,15 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 			_problems.append("%s: the sidecar names the question \"%s\", which the draft doesn't ask." % [id, topic])
 	var observations: Array = []
 	var noticed: Dictionary = job.get("observations", {})
+	var skipped: Array = job.get("skip_observations", [])
 	for observation: Dictionary in parsed["observations"]:
 		var topic := str(observation["topic"])
+		if skipped.has(topic.to_lower()):
+			_notes.append("%s: left out the answer \"%s\", which only a party with one result can give; it waits for an observation a band can ask for." % [
+				id, topic])
+			continue
+		if not noticed.has(topic.to_lower()):
+			_problems.append("%s: the draft's answer \"%s\" has no fact in the sidecar." % [id, topic])
 		observations.append({"fact": noticed.get(topic.to_lower(), ""), "skill": observation["skill"],
 			"level": observation["level"], "mode": "asked", "topic": topic, "line": observation["text"],
 			"unnoticed": observation["unnoticed"]})
@@ -276,7 +300,7 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 	if not stone.is_empty():
 		loot = [{"id": "red_stone_" + id.get_slice("_", 1), "name": job.get("stone_item", "A red stone, boxed"),
 			"kind": "plot", "fact": "red_stone_draws_creatures", "value": 0}]
-	var extra_bands: Dictionary = job.get("bands", {})
+	var extra_bands := _band_extras(id, job.get("bands", {}), band_names)
 	for name: String in band_names:
 		var band := {"flags": [], "awareness": 0, "loot": [], "hall_talk": [], "aftermath": ""}
 		if name != "fell_through" and name != "ignored":
@@ -291,7 +315,10 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 			band["aftermath"] = ignored_text
 		var more: Dictionary = extra_bands.get(name, {})
 		for flag: Variant in more.get("flags", []):
-			band["flags"].append(flag)
+			if not band["flags"].has(flag):
+				band["flags"].append(flag)
+		for item: Variant in more.get("loot", []):
+			band["loot"].append(item)
 		if more.has("awareness"):
 			band["awareness"] = more["awareness"]
 		if more.has("agent_status"):
@@ -331,6 +358,29 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 		"excludes": job.get("excludes", []), "facts": [], "slips": [slip], "visit": {}, "draft": true,
 		"writer": {"purpose": parsed["going_on"], "notes": "From %s, section %d." % [job["draft"], int(job["number"])],
 			"stage": "", "loudness": ""}}
+
+
+## The sidecar's band additions by band: a key is a band or a BAND_GROUPS
+## name; flags and loot add up, awareness and agent status are the last said.
+func _band_extras(id: String, spec: Dictionary, band_names: Array) -> Dictionary:
+	var out := {}
+	for key: String in spec:
+		var names: Array = BAND_GROUPS.get(key, [key])
+		if not BAND_GROUPS.has(key) and not band_names.has(key):
+			_problems.append("%s: the sidecar's bands name %s, which is not a band of this slip." % [id, key])
+			continue
+		for name: Variant in names:
+			if not band_names.has(name):
+				continue
+			if not out.has(name):
+				out[name] = {"flags": [], "loot": []}
+			var more: Dictionary = spec[key]
+			out[name]["flags"].append_array(more.get("flags", []))
+			out[name]["loot"].append_array(more.get("loot", []))
+			for field: String in ["awareness", "agent_status"]:
+				if more.has(field):
+					out[name][field] = more[field]
+	return out
 
 
 func _client_text(job: Dictionary, parsed: Dictionary) -> Variant:
@@ -593,6 +643,38 @@ func _unquote(text: String) -> String:
 
 func _join(a: String, b: String) -> String:
 	return b if a.is_empty() else a + " " + b
+
+
+# ---------------------------------------------------------------- dated hall talk
+
+## The plot's hall talk for set days (records, 1.4): each "> **Day N. Who.**"
+## and the line under it in the draft's section, with the sidecar's
+## requires by day.
+func _hall_days(spec: Dictionary) -> Array:
+	var out := []
+	if spec.is_empty():
+		return out
+	var head := RegEx.create_from_string("^> \\*\\*Day (\\d+)\\. (.+?)\\.\\*\\*$")
+	var inside := false
+	var day := {}
+	for line: String in _draft(str(spec["draft"])):
+		if line == "## " + str(spec["section"]):
+			inside = true
+			continue
+		if inside and (line.begins_with("## ") or line == "---"):
+			break
+		if not inside:
+			continue
+		var found := head.search(line)
+		if found:
+			day = {"day": int(found.get_string(1)), "who": found.get_string(2), "text": "",
+				"requires": (spec.get("requires", {}) as Dictionary).get(found.get_string(1), []), "excludes": []}
+			out.append(day)
+		elif not day.is_empty() and line.begins_with("> \""):
+			day["text"] = _unquote(line.substr(1))
+	if out.is_empty():
+		_problems.append("no hall talk for set days in %s, section %s." % [spec["draft"], spec["section"]])
+	return out.map(func(d: Dictionary) -> Dictionary: return _fill("hall_day", d))
 
 
 # ---------------------------------------------------------------- the finale

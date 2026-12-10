@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w42_ants",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      135,
+      135
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w42_ants",
+      "client": {
+        "name": "Simon Rudd",
+        "about": "corn chandler by the east gate"
+      },
+      "title": "The ants on the barrow road",
+      "client_text": "I'm losing a sack of grain a day to ants. Wood ants, red, as long as the top of my finger, and the column coming up the barrow road is a yard wide. I walked a mile along it and didn't find the end. It comes under the east gate, across the street, and into my store. They sting like a hot wire. Can it be turned off my store? Simon Rudd. I'm corn chandler by the east gate.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The barrow road under the east gate",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "whether_they_ve_hurt_anyone",
+            "topic": "whether they've hurt anyone",
+            "prompt": "Ask whether they've hurt anyone.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The Hobbs' baby, in its cradle by the door. They found it black with them. It's alive. It screamed for a day. I should have said that first, shouldn't I. Before the sacks. The whole street's sleeping with the bed legs standing in bowls of water.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_re_taking_the_grain",
+            "topic": "where they're taking the grain",
+            "prompt": "Ask where they're taking the grain.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nowhere. That's what I can't make out. They carry it across the street, drop it in the gutter, and go back for more. They've no nest to take it to. They're doing what ants do, and there's nowhere left to do it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "where the column comes from",
+          "line": "We followed it two miles. It comes out of Huge Covert. The trees at the edge of the wood are leaning, all the same way. And the road has a ridge across it, a foot high, like a frost heave. It's not the season for frost.",
+          "unnoticed": "Out of the east somewhere. It goes a long way back.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east gate, Rudd's ants. We turned the column with a tar line across the road and burned the store out with sulphur. He's lost four sacks and kept two hundred. He's paid.",
+          "driven_off": "We're back from the east gate, the ants. A tar line holds for an hour. Then they bridge it with their own dead.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the east gate. It went badly. We poured lamp oil on the column and lit it. It burned back along the road, under the gate, and into the gate's own timbers."
+            }
+          ],
+          "fell_through": "We didn't do it. Rudd had sold the whole store to the Exchange that morning, ants and all, at half its worth.",
+          "turned_back": ""
+        },
+        "harms": [
+          "stung all over the hands and face",
+          "overcome by sulphur smoke"
+        ],
+        "concern": {
+          "unfinished": "A whole forest's worth of ants is walking away from Huge Covert with no nest. Something has happened to the ground they lived in.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The tar line wants renewing every hour until they've passed. And somebody should look at that ridge.",
+          "undone": "",
+          "failure": "He's losing a sack a day, and the east street has stopped sleeping. It wants a ditch of water across the road, and the watch's leave to dig one."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east gate: nobody came about the ants on the barrow road. He's losing a sack a day, and the east street has stopped sleeping."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east gate: nobody came about the ants on the barrow road. He's losing a sack a day, and the east street has stopped sleeping.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "an anxious tradesman who thinks in stock; the store, and the baby next door, which he's ashamed to have put second; habit, comes back to the sacks."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 42.",
+    "stage": "",
+    "loudness": ""
+  }
+}

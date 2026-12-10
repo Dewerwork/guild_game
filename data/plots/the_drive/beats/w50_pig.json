@@ -1,0 +1,298 @@
+{
+  "format": 1,
+  "id": "w50_pig",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      152,
+      152
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "bridge_stone_lifted",
+    "ash_bend_stone_lifted",
+    "farmers_joy_stone_lifted"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w50_pig",
+      "client": {
+        "name": "Sal Wetherby",
+        "about": "who farmed at Farmer's Joy"
+      },
+      "title": "Fetch the pig",
+      "client_text": "I want my pig. Not the trolls. I'm not asking you to do anything about the trolls. The pig. Sal Wetherby. We farmed at Farmer's Joy until last week. There are thirty trolls in my turnip field, ten feet tall and grey as mud, and my pig is in among them eating the turnips. She's a Kell white, sixteen score, in farrow. My husband says leave her. I've been up on the wall every morning to look. She's still there.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "farmers_joy",
+      "place_text": "Sal Wetherby's turnip field at Farmer's Joy",
+      "deadline_days": 4,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_the_trolls_haven_t_eaten_her",
+            "topic": "why the trolls haven't eaten her",
+            "prompt": "Ask why the trolls haven't eaten her.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "They don't look at her. They don't look at anything but the cairn. She walks in among them. I watched her scratch her back on one on Tuesday. On its knee. It didn't move.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_pig_is_worth",
+            "topic": "what the pig is worth",
+            "prompt": "Ask what the pig is worth.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Four pounds, and ten or twelve piglets by the back end of the year. That's a start somewhere else, when this is over. Without her we've a cart and the clothes we came in. So, I want my pig.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what it was like in the field",
+          "line": "Quiet. You could hear the pig chewing. I walked past a troll near enough to see the river weed drying on its shoulders. Its eyes were open. They were on the cairn. I don't think it knew I was there, and I don't think it would have cared.",
+          "unnoticed": "Quiet, and I didn't look at them any more than I had to.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Farmer's Joy, Sal Wetherby's pig. We have her. We went in at noon with a bucket of meal and she followed the bucket out, between the trolls, as if she were going to market. She's in the Barley Mow's stable. Mistress Wetherby has paid in promises of piglets.",
+          "driven_off": "We're back from Farmer's Joy, the pig. She wouldn't come. She's got a field of turnips and no reason to leave it. We couldn't carry sixteen score of sow.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Farmer's Joy. It went badly. We roped her. She screamed. I didn't know a pig could make that noise. Every troll in that field turned its head. They didn't want the pig. We left her the rope."
+            }
+          ],
+          "fell_through": "We didn't go. The north gate is shut on the constable's order. The sergeant said he wasn't opening a gate onto thirty trolls for a pig.",
+          "turned_back": ""
+        },
+        "harms": [
+          "knocked down and trodden by the sow",
+          "struck by a troll's arm as it turned"
+        ],
+        "concern": {
+          "unfinished": "Thirty trolls let a pig scratch itself on them. Whatever holds them there holds them hard. They could be let go all at once, and I don't think they'd be gentle then.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should tell the farms round Farmer's Joy that their stock is alive and can be fetched at noon. Not at dusk.",
+          "undone": "",
+          "failure": "Leave the pig. Her husband's right."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Farmer's Joy: nobody came about Sal Wetherby's pig. Leave the pig."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Farmer's Joy: nobody came about Sal Wetherby's pig. Leave the pig.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "stubborn, determined, practical; the start-again money that the pig represents, and defying her husband; habit, \"I want my pig\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 50.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -22,8 +22,15 @@
       "revealed_by": [
         "dragon_drives_the_hordes"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "gallows_stone_lifted",
+        "covert_stone_lifted"
+      ],
+      "weakened_by": [
+        "east_gate_barred",
+        "east_portcullis_stuck",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "The east gate held. They came up the barrow road at sundown, fourteen of them, with the dragon low behind them, and they hit the gate together. It held, and so did we. Six are dead in the road. The rest went back up the barrow road when the dragon went on north.",
@@ -52,8 +59,14 @@
       "revealed_by": [
         "something_under_the_ground_east"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "gallows_stone_lifted",
+        "covert_stone_lifted"
+      ],
+      "weakened_by": [
+        "east_cellars_cleared",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "It came up under Anvil Row, through the floor of the Pike forge, with the fire at full heat. It went back down screaming, and we felt it go away east under the wall. The forge is a hole. Nobody on the row is dead.",
@@ -83,8 +96,15 @@
         "trolls_at_the_ash_bend",
         "five_survey_crosses"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "bridge_stone_lifted",
+        "ash_bend_stone_lifted",
+        "farmers_joy_stone_lifted"
+      ],
+      "weakened_by": [
+        "flour_on_trestles",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "They came down the Ash in the dark, thirty of them, and up over the weir, straight for the mill. We held the race with fire. Cut one and it gets up again. Burn it and it stays down. Weir has lost his wheel. The flour is dry.",
@@ -113,8 +133,13 @@
       "revealed_by": [
         "owlbears_on_the_hennet_slope"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "statue_stone_lifted"
+      ],
+      "weakened_by": [
+        "temple_hall_ordered",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "Nineteen owlbears came in by the Hennet road and went straight for the temple, with two hundred people on that floor. We held the porch and the chapel door. Brother Cuthbert rang the bell the whole time, and I think it was the bell they couldn't stand. They went back out the way they came.",
@@ -143,8 +168,13 @@
       "revealed_by": [
         "gryphons_hunt_the_westdowns"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "openshaw_stone_lifted"
+      ],
+      "weakened_by": [
+        "stable_watched",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "Four gryphons came over the south-west wall for the Barley Mow stable. Tully had the horses hooded and we were on the roofs. Two are dead in the yard. The other two went up with nothing in their claws.",
@@ -174,8 +204,13 @@
       "revealed_by": [
         "manticore_talks"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "openshaw_stone_lifted"
+      ],
+      "weakened_by": [
+        "wyvern_calf_dead",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "The manticore came down in the watch yard, with the wyvern on the wall above it. We didn't let it see us until we were close enough. When it fell, the wyvern took her calf and went. The watch house stands.",
@@ -204,8 +239,13 @@
       "revealed_by": [
         "giant_is_driven_not_hungry"
       ],
-      "removed_by": [],
-      "weakened_by": [],
+      "removed_by": [
+        "marshle_stone_lifted"
+      ],
+      "weakened_by": [
+        "goblin_peace",
+        "sloe_taken_with_book"
+      ],
       "by_route": {},
       "results": {
         "won": "He came up the low road with goblins round his feet, and stopped at the low gate, and sat down in front of it. We stood on the wall. He looked at us, and then at the sky. When the dragon went over he put his hands over his head, and he didn't get up again. The goblins are at the grating, asking for bread.",
@@ -236,7 +276,10 @@
         "dragon_collared"
       ],
       "removed_by": [],
-      "weakened_by": [],
+      "weakened_by": [
+        "archers_on_the_roofs",
+        "market_wells_lidded"
+      ],
       "by_route": {},
       "results": {
         "won": "It came over the roofs last of all, with her on its neck, and came down on the Exchange. We had bows on every roof round the square. One of us put an arrow under the collar, into the raw place. It screamed and went straight up. She didn't look back. It went east, flying badly.",

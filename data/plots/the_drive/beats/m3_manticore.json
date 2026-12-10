@@ -1,0 +1,452 @@
+{
+  "format": 1,
+  "id": "m3_manticore",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      80,
+      80
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m3_manticore",
+      "client": "ned_larch",
+      "title": "The manticore in the high pass",
+      "client_text": "The first man who told me there was a manticore in the high pass was drunk, and I docked him a day's pay for it. I've since lost two men and thirty head finding out he was sober enough. I need that pass open. Ned Larch, master of the drovers' guild. It's more than a week south-west of here, and I have eleven hundred cattle on the wrong side of it with the autumn markets coming.",
+      "claimed_rank": "C",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "high_pass",
+      "place_text": "The high pass on the drove road",
+      "deadline_days": 21,
+      "distance_days": 8,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "beasts",
+          "heavy_combat",
+          "negotiation"
+        ],
+        "visible_tags": [],
+        "road": "hill_path",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "negotiation",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_a_manticore_is_like",
+            "topic": "what a manticore is like",
+            "prompt": "Ask what a manticore is like.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Lion's body the size of a plough horse. A face like a man's, which is the part you don't forget. And a tail full of spikes as long as my hand that it throws. Throws, like a boy with stones. My head drover used to say they were a tale for frightening new hands. He doesn't say that now.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "manticore_spikes_outrange_bows",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_long_it_has_been_there",
+            "topic": "how long it has been there",
+            "prompt": "Ask how long it has been there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A fortnight. Before that it lived on a crag high above the pass for thirty years. We used to point it out to the new boys. Never came down once. Took a goat off the heights now and then, and we thought ourselves lucky in it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_it_does",
+            "topic": "what it does",
+            "prompt": "Ask what it does.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Lies across the narrowest part of the pass, where two carts can't go abreast, and kills what comes. And it doesn't always eat what it kills. I've never known a beast do that. My head drover says it isn't hunting. He says it's in a temper.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_two_men",
+            "topic": "about the two men",
+            "prompt": "Ask about the two men.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Will Tarry and his nephew. They tried to take forty head through at first light, when they thought it'd be sleeping. It wasn't. We found the boy. Three spikes in him, each one right through. We haven't found Will. I knew his father.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_there_is_another_way_round",
+            "topic": "whether there is another way round",
+            "prompt": "Ask whether there is another way round.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The low road by Highmoor. Twelve days longer, and Highmoor has raiders. Cattle that walk twelve extra days come to market as bone and hide. If I can't have the pass, I may as well not sell.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_changed",
+            "topic": "what changed",
+            "prompt": "Ask what changed.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Now, I've asked myself that. My men say there was smoke on its crag three nights running, the week before it came down. And there are gryphons hunting over the Westdowns, where there's been none since I was a boy. Everything that lives high in those mountains is coming down out of them. Make what you like of that. I can't.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_smoke_on_the_crag",
+            "topic": "about the smoke on the crag",
+            "prompt": "Ask about the smoke on the crag.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_changed"
+            ],
+            "after_facts": [],
+            "answer": "One of my men had a glass on it from the pass, the third night. He says when the smoke cleared something was sitting on the crag that was bigger than the crag. And in the morning there was somebody standing up there beside it, small as a peg, looking down the pass at us. He's a steady man. I've docked him nothing for that one.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "a_rider_on_the_dragon",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_burned",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the manticore",
+          "line": "Bigger than a plough horse. Tawny, with a mane, and a face that is a man's face except for the teeth. One flank is burned raw from shoulder to hip, and it carries the wing on that side half open, as if it hurts to fold. It's old. It's in pain, and it's furious.",
+          "unnoticed": "Bigger than a plough horse, with a man's face. In a temper, and no wonder.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "manticore_talks",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "whether it spoke",
+          "line": "It did. They can. It said the red one took its high place, and that it will have this low place, and nobody will take that from it. Then it asked us if we had come from the red one. When we said no, it laughed. I'd sooner not hear that again.",
+          "unnoticed": "It said something. I didn't stop to listen.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_empties_the_dens",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about its crag",
+          "line": "One of us climbed up to it. The ledge where it slept is burned black and the rock has cracked with the heat. And something much bigger has sat on that crag since. There are claw marks in the stone a yard long, and they're fresh.",
+          "unnoticed": "We didn't go up to the crag. None of us could have.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "gryphons_hunt_the_westdowns",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the gryphons",
+          "line": "We saw four on the way home, low over the downs, hunting in daylight. Gryphons nest high and they hunt high. These looked as if they hadn't slept in a week.",
+          "unnoticed": "Four big birds over the downs on the way home.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the high pass, Ned Larch's manticore. The pass is open. The first herd went through the morning we left, and Larch has paid in full.",
+          "driven_off": "We're back from the high pass, Ned Larch's manticore. We couldn't shift it. It holds the narrow part, and it can throw those spikes further than we can shoot. We got within sixty yards and it put one through a shield.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from the high pass, Ned Larch's manticore. It went badly. We tried to drive a herd through ahead of us to draw it out. It came out. Two hundred head turned in the narrows and went over the edge, and a drover with them. Larch has told the guild not to deal with us."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the high pass. It's more than a week each way. We were turned back at Highmoor, where raiders had fired two farms the night before, and nobody would sell us food or let us through."
+        },
+        "harms": [
+          "hit in the thigh by a thrown spike",
+          "struck by its paw and thrown against the rock wall",
+          "hurt in a fall on the scree below the narrows"
+        ],
+        "concern": {
+          "unfinished": "There's more behind it than we dealt with. That manticore didn't choose the pass. It was burned off its crag, and it has nowhere else to go.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should find out what is sitting on Calder Crag. It burned a manticore out of its home, and it's driven the gryphons off the peaks. Whatever it is, it's working its way through those mountains.",
+          "undone": "",
+          "failure": "It wants archers who can outrange it, or somebody it will talk to. It does talk. Larch has eleven hundred head waiting and three weeks to the first market."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Ned Larch has turned eleven hundred head toward Highmoor and the long road. He says they'll reach market as bone and hide."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A horse dealer, loudly",
+              "text": "...gryphons. Over the Westdowns. I saw them myself from the drove road, three of them, low enough to count the feathers. One had a calf in its claws. Jack Openshaw has lost four foals this month and thinks it's thieves. I told him to look up. He told me I was drunk. I was, but I know a gryphon."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Ned Larch has turned eleven hundred head toward Highmoor and the long road. He says they'll reach market as bone and hide.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Ned Larch, already in the game; master drover; big, sociable, a storyteller even now; his men; habit, tells it as a story, then catches himself."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale has moved to the south-western mountains. The dragon has taken the gryphons' eyrie at Calder Crag for a roost and burned the manticore off the crag it had kept for thirty years. The manticore has come down into the high pass, the only road through those mountains, and will not be moved again.",
+    "notes": "From the-drive-month-3-draft.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

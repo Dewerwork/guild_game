@@ -447,8 +447,8 @@ func test_the_next_plot_starts_after_its_gap_and_modifiers_and_worse() -> void:
 	sim.end_day()
 	assert_eq([PlotHelpers.running(sim)["plot"], PlotHelpers.running(sim)["start_day"]], ["cold_harvest", expected_day])
 	assert_eq(_world(sim).next, {})
-	assert_eq(_track(sim, "blighted_fields")["value"], 1, "20% of 6, rounded down")
-	assert_eq(_track(sim, "blighted_fields")["by_route"], {"rotting_barns": 1}, "given to its first route")
+	assert_eq(_track(sim, "blighted_fields")["value"], 2, "20% of 6, rounded down, and its first morning: a clock grows each morning")
+	assert_eq(_track(sim, "blighted_fields")["by_route"], {"rotting_barns": 2}, "given to its first route")
 	assert_eq(_facts(PlotHelpers.plot_events(sim, "plot_started"))[1]["worse_percent"], 20)
 	assert_eq(_world(sim).awareness, 5, "awareness carries over as it is")
 
@@ -483,7 +483,7 @@ func test_a_plot_never_starts_before_the_next_day_and_worse_is_held_at_the_cap()
 	var running := PlotHelpers.running(sim)
 	assert_eq([running["plot"], running["start_day"], running["worse_percent"]], ["cold_harvest", 5, 90],
 		"30 days sooner is no sooner than the next day; 60% and 50% worse are held at 90%")
-	assert_eq(_track(sim, "blighted_fields")["value"], 5, "90% of 6, rounded down")
+	assert_eq(_track(sim, "blighted_fields")["value"], 6, "90% of 6, rounded down, and its first morning")
 
 
 func test_with_no_plot_to_follow_none_runs() -> void:

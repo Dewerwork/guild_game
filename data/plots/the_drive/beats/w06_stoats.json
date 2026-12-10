@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w06_stoats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      17,
+      17
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w06_stoats",
+      "client": "sergeant_brew",
+      "title": "Stoats in the pigeon loft",
+      "client_text": "Clerk. Matter for the guild from the watch. Garrison pigeon loft: stoats, twenty head, each the length of my forearm. Thirty-one of forty message birds killed over two nights. Request two of your people to clear and wire the loft. The watch pays the posted rate. Sergeant Brew.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "garrison",
+      "region_place": "",
+      "place_text": "The garrison's pigeon loft",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_twenty_stoats_got_in",
+            "topic": "how twenty stoats got in",
+            "prompt": "Ask how twenty stoats got in.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Over the east wall, in a string, nose to tail. The sentry watched them come. Which he should have reported, and didn't, because who reports stoats? A stoat hunts alone. I never heard of twenty together. Neither has the constable.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Those birds are how this town hears from Kell and the border office in a day and not in four. The last bird in from Kell came Tuesday. The note said, 'Giant on the south road.' I've nine birds left, and the stoats are under the loft floor.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the stoats",
+          "line": "They killed far more than they ate. Thirty-one birds, and most of them hardly touched. They weren't hunting. They were frantic.",
+          "unnoticed": "Vicious little things. They killed everything in the loft.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the garrison, the stoats in the pigeon loft. They're dead, all twenty, and the loft is wired. The sergeant has paid from the watch's purse.",
+          "driven_off": "We're back from the garrison, the stoats. We had eleven. The rest are in the wall, and they came out again while we slept.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the garrison. It went badly. We sent a terrier under the loft floor. It came up through the cages. There are no message birds left."
+            }
+          ],
+          "fell_through": "We didn't get into the loft. The constable said he'd not have the guild inside the garrison over a few weasels. The sergeant apologised at the gate.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten through the thumb by a stoat",
+          "hurt when the loft ladder gave way"
+        ],
+        "concern": {
+          "unfinished": "Nine birds. If anything happens east of here now, the garrison will hear of it at walking pace.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The watch should send to the border office for birds while it has birds to send.",
+          "undone": "",
+          "failure": "Somebody should tell Kell, by rider, that a note will take four days from now on."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the garrison: nobody came about the stoats in the pigeon loft. Somebody should tell Kell, by rider, that a note will take four days from now on."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the garrison: nobody came about the stoats in the pigeon loft. Somebody should tell Kell, by rider, that a note will take four days from now on.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a sergeant; reports in the watch's form, then forgets to; the garrison's birds and his own standing; habit, \"Matter for the guild\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 6.",
+    "stage": "",
+    "loudness": ""
+  }
+}

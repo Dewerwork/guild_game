@@ -116,7 +116,31 @@
     "q041",
     "q047"
   ],
-  "hall_days": [],
+  "hall_days": [
+    {
+      "day": 161,
+      "who": "A gate watchman, coming off the night watch",
+      "text": "...nothing. I stood the east gate from midnight. Not a fox. Not a moth at the lantern. You know how you don't hear the mill until it stops? I could hear the men on the north gate talking, and that's the width of the town away.",
+      "requires": [],
+      "excludes": []
+    },
+    {
+      "day": 162,
+      "who": "One of the Hennet children, at the hall door",
+      "text": "...won't come in and she won't go out. She just sits in the doorway. All the cats are doing it. The baker's and the temple's and this one. They sit in the doors and look at the street.",
+      "requires": [
+        "hennet_children_brought_down"
+      ],
+      "excludes": []
+    },
+    {
+      "day": 163,
+      "who": "Dunstan Hale, from the step of the Barley Mow",
+      "text": "...on the house. All of it. Sixty barrels, and I told a man last week I wasn't leaving them. I've changed my mind about that. I'm still not leaving them. I'm just not carrying them anywhere, either.",
+      "requires": [],
+      "excludes": []
+    }
+  ],
   "draft": true,
   "writer": {
     "purpose": "Plot 1: the necromancer's agents gather five hordes round the town and drive them in on the dark of the moon, day 164.",

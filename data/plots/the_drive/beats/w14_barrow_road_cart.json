@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w14_barrow_road_cart",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      38,
+      38
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w14_barrow_road_cart",
+      "client": {
+        "name": "Old Corry",
+        "about": "a wool carter"
+      },
+      "title": "The cart on the barrow road",
+      "client_text": "I ran a mile yesterday. Sixty-three, and I ran a mile, with wolves behind me. They pulled my mare down at noon on the barrow road, a mile from your east gate. Twelve of them. My cart's still standing there, with forty fleeces on it and her dead in the shafts. Will somebody fetch the cart in? It's all I have. They call me Old Corry.",
+      "claimed_rank": "E",
+      "party_asked": 4,
+      "place": "country_round",
+      "region_place": "",
+      "place_text": "Old Corry's cart on the barrow road",
+      "deadline_days": 3,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "about_the_wolves",
+            "topic": "about the wolves",
+            "prompt": "Ask about the wolves.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Grey, thin as hurdles. They came up out of the ditch with the sun straight overhead. Forty years I've carted that road and never saw a wolf on it by day. They went for the mare and never looked at me. I could have touched one. I didn't wait to try. I ran.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The fleeces are owed to Agnes Loom on Tanners' Row. Six pounds of wool. If it rains they're spoiled. And the wolves are still there. I went up on the wall this morning to look. They're lying round the cart.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what the wolves did",
+          "line": "They'd eaten the mare to the harness. They hadn't touched the wool, or us. They walked alongside the cart like dogs at a funeral, as far as the gate. Then they sat down in the road and watched it shut.",
+          "unnoticed": "Followed us all the way to the gate. I didn't look at them much.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the barrow road, Old Corry's cart. It's in. We drew it by hand, the four of us, with the wolves walking beside us the whole mile. The fleeces are at Agnes Loom's. Corry paid what he could.",
+          "driven_off": "We're back from the barrow road, Corry's cart. We couldn't get to it. There are more than twelve now, and they got up as we came.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the barrow road. It went badly. We took a horse out to draw the cart home. The horse is dead beside the first one."
+            }
+          ],
+          "fell_through": "We didn't go out. The watch has shut the east gate until the constable has seen the road for himself.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten in the thigh by a wolf",
+          "back wrenched drawing the cart by hand"
+        ],
+        "concern": {
+          "unfinished": "There are wolves lying in the ditch of the barrow road a mile from the east gate, in daylight. That road is how the town is fed from the east.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "No single cart should go out by the east gate. Fours and sixes, with a guard. The watch should say so.",
+          "undone": "",
+          "failure": "Corry is finished if those fleeces spoil. It can be done by hand, in daylight, with enough people."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Old Corry's cart is still standing on the barrow road a mile out, and it rained in the night. The wolves are lying round it."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Old Corry's cart is still standing on the barrow road a mile out, and it rained in the night. The wolves are lying round it.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "sixty-three, still shaken and secretly proud he could run; his cart, which is everything; habit, keeps coming back to the running."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 14.",
+    "stage": "",
+    "loudness": ""
+  }
+}

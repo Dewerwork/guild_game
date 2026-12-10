@@ -428,3 +428,60 @@ Each result is the scene at the desk in the morning, and what the guild master s
 > At first light the hall is the only building in its street with a roof. The people who made it inside are still inside, and won't go out.
 > **The guild master comes to the desk.**
 > "We're still here. This desk, this hall. That's all. The constable is dead, or near enough. There's nobody else to do the paperwork, so it's us. Start where you can."
+
+### Hall talk, the morning after
+
+One line for every result, from someone who was out in it.
+
+> **Dunmore, at the door, to nobody, his shield across his back.** *(The town held, or held at a cost.)*
+> "...over the roofs, going east, and flying badly. It looked back once. Not her. The dragon. I'd swear to it."
+
+> **Doran Kettle, sitting on the hall steps with his hands bandaged.** *(Broken in places, or worse.)*
+> "...Pike's forge, and mine, and both our houses. He came and sat beside me after. Didn't say anything. Neither did I. It's the longest we've ever been quiet together."
+
+---
+
+## What earlier results change
+
+The plan is written as if nobody interferes. These are the ways the clerk's earlier work reaches into the night.
+
+| Earlier result | What it does on the night |
+| --- | --- |
+| The town knew the date (month six, job 5 or 6) | The guild master comes in the morning, so the clerk has the day to call parties in |
+| The town didn't know the date | He comes at dusk. Anyone in town and not on a job can still be sent |
+| The town knew the order (month six, job 6, done) | The strike slip shows every part in its place |
+| The Huge Covert stone dug out (month five, job 5) | No ogres, and nothing under Anvil Row |
+| The river bend stone or the Farmer's Joy cairn dug out (month five, job 1; month six, job 3) | No trolls |
+| The Broken Statue stone dug out (month three, job 2) | No owlbears |
+| The Openshaw stone dug out (month three, job 3; month four, job 5) | No gryphons, manticore or wyvern |
+| The Marshle Conquest stone dug out (month four, job 3) | No hill giant |
+| Sloe taken with his field book (month five, job 6) | Every horde is a stage further out: each horde part loses a rank |
+| The gate, mill, wells, bread line and temple hall jobs (wave jobs 6, 41, 43, 46, 49, 52, 53, 54) | Each moves the defence at its place a step, better or worse (see each part) |
+| The goblin peace at the grating (wave job 34) | The giant's goblins warn Tanners' Row. Without it, the south-side men make that part worse |
+| Sloe taken on the salt road (month six, job 5) | He is in the garrison cells on the night |
+| Every horde stopped | Only the dragon comes, to the market, and the night has one part |
+
+## Things I invented here, for you to judge
+
+1. **The guild master's voice.** His name, Godric Stannard, was accepted on 9 December. I've made him an old adventurer who has let the paperwork take over, so the night is his first time at the desk, and his habit is asking the clerk because the clerk knows the people.
+2. **Two ways in.** Forewarned, he comes at the first candle and the clerk has the day to plan and call people in. Taken by surprise, he comes at dusk with the bell ringing, and the clerk sends whoever is in town. That gives finding the date earlier a real reward.
+3. **Sergeant Brew comes with him** and answers what the watch knows, in his report voice. The constable stays on the walls.
+4. **The places.** Eight of the town's eleven places can fall. The guild hall isn't struck, because Mirabel Lune has been warding it (the guild master only finds out tonight that she's been paying for the chalk herself). The Lower Quay and the reading room aren't struck either.
+5. **The sand wyrm comes up under Anvil Row,** not at a gate, and the dragon lands on the Exchange, not on the guild.
+6. **The giant doesn't want to come in.** His best result is sitting down outside the low gate. If the south side made its peace with the goblins, they come ahead of him and warn the street.
+7. **Sloe can walk out of the cells** if the garrison falls badly, and stops to close the gate behind him.
+8. **Rosie Dray runs the night's reports** when a party can't come back. She's twelve, already in the game, and wants to be a courier.
+9. **The awareness numbers run backward:** the better the town does, the more the necromancer learns about the guild.
+10. **Ranks are guesses.** They depend on what ranks the caseload has reached by month six, which isn't settled.
+11. **Waves two hours apart,** so a party can fight, come back and go out again. Sundown to dawn fits six waves.
+12. **A party destroyed in a disaster never comes back,** and its report comes by Rosie Dray.
+13. **The defences.** Each part's defence, and which earlier jobs move it, are my guesses. As written, with nobody sent and nothing done earlier, six of eight places fall: the town is broken, not fallen. The aim is that the last-days jobs alone lift it to broken in places, and that a careful player who stopped two or three hordes holds the dragon at a cost (8.5). They need a balance run.
+14. **Helpers count only at the part they suit,** except the other clerks' parties.
+15. **The people who live in a fallen place** are hurt or killed by a draw, harder in a disaster.
+
+## For the build
+
+- **The requirements now match this draft.** Section 12 of the plot requirements was rewritten on 9 December (draft 2, pull request #77).
+- **`finale.json` needs to grow.** It has no field for a part's defence, the steps that move it, the guild master's scene (two speakers), the lines for coming back, being sent again and refusing, the hall line between waves, the helpers and their places, or a result that sets Sloe's status (2.4).
+- **Single sentences that change** with earlier results (the flour, the archive, Sloe in the cells) need a `variants` field on lines (2.5).
+- **The guild master needs a staff record, a figure and a portrait,** and his office is to be built (GMO-2). The night needs him on screen.

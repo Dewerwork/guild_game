@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w47_bed_foxes",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      150,
+      150
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w47_bed_foxes",
+      "client": {
+        "name": "Mother Marlow",
+        "about": "of the east lanes"
+      },
+      "title": "The foxes under the bed",
+      "client_text": "Can you get nine foxes out from under a bed without upsetting a boy of six? Because I can't. They call me Mother Marlow, in the east lanes. My Davy was bitten by a fox in the spring, you may remember. They came in through the scullery on Monday and went straight upstairs and under his bed. They don't bite, they don't steal, and they won't come out. And Davy won't have them touched. He's sitting on the bed with the poker.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "Mother Marlow's house in the east lanes",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_she_doesn_t_just_leave_them",
+            "topic": "why she doesn't just leave them",
+            "prompt": "Ask why she doesn't just leave them.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because they stink, and because they're foxes, and because Mrs Hobbs has seven under hers and the Dunns have a vixen in the linen press. It's the whole lane. You can't keep a house with foxes in it. Can you? You'd say not. Say not.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_davy_says",
+            "topic": "what Davy says",
+            "prompt": "Ask what Davy says.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He says they're hiding and it's mean to tell. He says the one that bit him in the spring was frightened, and these are more frightened. I don't know where he gets it. His father was the same. Soft as butter, the pair of them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "animals_go_west",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the foxes",
+          "line": "They let us lift them. Limp, like a cat that's given up. On the meadow, we tipped them out, and they went west along the river way. Not back toward the town, and not east. It's the one way everything goes when we let it choose.",
+          "unnoticed": "They ran off when we let them go. I didn't see which way.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east lanes, Mother Marlow's foxes. They're out of eleven houses. Sixty-odd, in sacks and baskets, and let go on the river meadow by the west gate. Nobody was bitten. Davy made us promise about the meadow, and came to see it done.",
+          "driven_off": "We're back from the east lanes, the foxes. We cleared four houses. By evening they were back in through the sculleries. You can't shut a house against a fox that wants in.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from the east lanes. It went badly. One of us went under the bed with a sack. The boy used the poker. It was one of ours he hit."
+            }
+          ],
+          "fell_through": "We didn't do it. The lane had held a meeting and decided to leave them. Mrs Hobbs said they're keeping the rats down, and it's true.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hand, pulling a fox from under a bed",
+          "struck with a poker by a six-year-old"
+        ],
+        "concern": {
+          "unfinished": "In the spring the foxes came into that lane to steal hens. Now they're coming in to hide under beds. They aren't hungry any more. They're done.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should think about why every animal we turn loose goes west.",
+          "undone": "",
+          "failure": "They're doing no harm under those beds. I'd leave it, and tell her so."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the east lanes: nobody came about the foxes under Davy Marlow's bed. They're doing no harm under those beds."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the east lanes: nobody came about the foxes under Davy Marlow's bed. They're doing no harm under those beds.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "an exasperated, fond mother at the end of her rope; her son and her house; habit, asks the clerk to agree with her."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 47.",
+    "stage": "",
+    "loudness": ""
+  }
+}

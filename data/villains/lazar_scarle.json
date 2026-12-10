@@ -53,9 +53,74 @@
           }
         },
         {
+          "id": "sloe_named",
+          "text": "The surveyor is Merrick Sloe, engaged by the Exchange, lodging at the Barley Mow.",
+          "kind": "key",
+          "lands": "notes",
+          "place": "barley_mow",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_out_at_night",
+          "text": "Sloe has his own key to the Barley Mow's yard gate and is out most nights.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "barley_mow",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_buries_stones_at_markers",
+          "text": "Sloe kneels at cairns, boundary stones and milestones, and leaves something under them.",
+          "kind": "key",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_parcels_from_kell",
+          "text": "Three small, very heavy parcels sewn in lead, \"survey weights\", were collected for Sloe at Kell.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "kell",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_has_the_gate_drawings",
+          "text": "Sloe kept a copy of every gate drawing he made for the watch.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "garrison",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
           "id": "east_gate_given_up_first",
           "text": "The constable told Sloe the east gate is the one he would give up first.",
-          "kind": "supporting",
+          "kind": "key",
           "lands": "notes",
           "place": "homes",
           "region_place": "",
@@ -66,9 +131,48 @@
           }
         },
         {
+          "id": "sloe_asked_about_the_clerk",
+          "text": "Sloe asked the clerk's people how many parties are out, on which roads, and which gate the guild would go to first.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_has_a_wife",
+          "text": "Sloe said he had a wife; then that he has.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_studied_waymark_sheets",
+          "text": "Sloe asked for the old survey's waymark sheets on his second day and kept them out all spring.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "reading_room",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
           "id": "sloe_stone_ledger",
           "text": "Sloe's field book: three trial stones, five large at the grounds, fifteen small, three to a road, each a day nearer.",
-          "kind": "supporting",
+          "kind": "key",
           "lands": "notes",
           "place": "",
           "region_place": "",
@@ -85,6 +189,45 @@
           "lands": "notes",
           "place": "",
           "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_rode_west",
+          "text": "Sloe paid his bill and rode west on the old salt road, a day ahead, at a walk.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "cairn_on_the_old_salt_road",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_routed_round_villages",
+          "text": "The hordes were walked round the villages on purpose.",
+          "kind": "thread",
+          "lands": "notes",
+          "place": "",
+          "region_place": "wendle",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "salt_road_kept_clear",
+          "text": "The old salt road has nothing wrong on it: Sloe kept it clear as the one way out.",
+          "kind": "thread",
+          "lands": "notes",
+          "place": "",
+          "region_place": "cairn_on_the_old_salt_road",
           "stale_after": "",
           "warns_days": 0,
           "writer": {
@@ -134,9 +277,22 @@
           }
         },
         {
+          "id": "a_rider_on_the_dragon",
+          "text": "Someone tall rides the dragon and whistles to it.",
+          "kind": "thread",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
           "id": "dragon_collared",
           "text": "The dragon is young and dark red, with an iron collar and a red stone that flares when it turns.",
-          "kind": "supporting",
+          "kind": "key",
           "lands": "notes",
           "place": "",
           "region_place": "",
@@ -162,7 +318,7 @@
         {
           "id": "dragon_drives_the_hordes",
           "text": "The dragon drives the gathered creatures from behind, like cattle; it rehearsed in Huge Covert.",
-          "kind": "supporting",
+          "kind": "key",
           "lands": "notes",
           "place": "",
           "region_place": "newtons_barrow",
@@ -176,6 +332,32 @@
           "id": "thrale_named",
           "text": "The woman on the dragon is Avice. She believes in it; Sloe only thought it worth it.",
           "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "thrale_camp_on_the_wastes",
+          "text": "Thrale is camped with the dragon in a hollow a day east, packed to move.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "newtons_barrow",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "thrale_not_paid",
+          "text": "Nobody is paying Thrale.",
+          "kind": "thread",
           "lands": "notes",
           "place": "",
           "region_place": "",

@@ -1,0 +1,531 @@
+{
+  "format": 1,
+  "id": "m5_trolls_gone",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      124,
+      124
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "bridge_stone_lifted"
+  ],
+  "facts": [
+    {
+      "id": "trolls_face_a_boundary_post",
+      "text": "At the bend the trolls face one old boundary post.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "river_watch",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m5_trolls_gone",
+      "client": {
+        "name": "Mistress Varga",
+        "about": "a caravan master on the toll road to Carrow"
+      },
+      "title": "Where the trolls went",
+      "client_text": "The trolls have gone from the Black Bridge, and I don't believe it. All thirty, eight days ago, overnight. My wagons crossed and I made the Carrow fair, so you might think I'd be pleased. I'm here because thirty trolls don't vanish. So where did they go? That's what I'm paying for. My road runs through wherever that is, and I'd sooner pay to be told than find out with a wagon. Varga, the caravan master. You'll remember the bridge.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "river_watch",
+      "place_text": "The bend in the Ash below River Watch",
+      "deadline_days": 10,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "wilderness",
+          "heavy_combat",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          },
+          {
+            "tag": "beasts",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "trolls_at_the_ash_bend"
+        ],
+        "tags": [
+          "wilderness"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_the_bridge_is_like_now",
+            "topic": "what the bridge is like now",
+            "prompt": "Ask what the bridge is like now.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Empty. A heap of bones under the east arch as high as a man, and the bank trodden to mud for fifty yards. Nothing's come back to the river. My drivers cross at a trot and don't look down.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_she_knows_they_left_together",
+            "topic": "how she knows they left together",
+            "prompt": "Ask how she knows they left together.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A tinker camped a mile off. Says in the middle of the night every one of them stood up at once and walked into the river. Downstream, in the water, in a line, the old one in front. Not a sound. He's been drinking since. I've paid for some of it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anything_else_changed_that_week",
+            "topic": "whether anything else changed that week",
+            "prompt": "Ask whether anything else changed that week.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The fires on the hill above the bridge went out the same night. And I'll tell you what I haven't told my drivers. The patch of new mortar in the east footing has been cut out. Clean, with a chisel. Whatever was behind it is gone. Now, a troll doesn't own a chisel.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_chisel_marks",
+            "topic": "about the chisel marks",
+            "prompt": "Ask about the chisel marks.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_anything_else_changed_that_week"
+            ],
+            "after_facts": [],
+            "answer": "I had my lead driver look at them. He's a mason's son. He says it's the same hand that laid the mortar: same width of blade, same tidy edge. Whoever sealed something into that bridge in the spring came back and took it out again. Like a man fetching his coat from a peg. You don't fetch your coat unless you're going somewhere.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "new_mortar_under_east_arch",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_matters_to_her_now",
+            "topic": "why it matters to her now",
+            "prompt": "Ask why it matters to her now.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Downstream from the Black Bridge is River Watch, and after River Watch is this town. I move forty wagons a season up that valley. And I've done business nineteen years on one rule. When a thing looks like good luck, somebody arranged it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "new_mortar_under_east_arch",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the Black Bridge",
+          "line": "Deserted. The bone heap is taller than I am. And Varga's right about the footing. There's a square hole in the east arch where the new mortar was, cut clean, with the chisel marks still sharp. Somebody came back for what was in it.",
+          "unnoticed": "Deserted, and the bone heap's taller than a man.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "trolls_at_the_ash_bend",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where the trolls are now",
+          "line": "At a wide bend, about a day down the river, where the banks are low. Thirty-four of them, standing in the shallows up to the waist. Two ogres on the bank. They don't speak. Every head is turned toward one old boundary post.",
+          "unnoticed": "Downriver. We saw them standing in the water, a lot of them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "hordes_moving_nearer",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "how far that is from the town",
+          "line": "Two and a half days by the river. They were three and a half away at the bridge. And there's nothing between that bend and us but River Watch, and nobody keeps River Watch.",
+          "unnoticed": "Nearer than they were. I couldn't say by how much.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Ash, Mistress Varga's trolls. We found them. They're at a bend in the river, a day below the Black Bridge. She's been told, and she's paid.",
+          "driven_off": "We're back from the Ash, Mistress Varga's trolls. We followed them a day downstream and couldn't get close. There are more than thirty now, and other things with them. We were seen from the far bank and we left.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Ash, Mistress Varga's trolls. It went badly. We took a boat down, to save time. We came round the bend straight into them, in the dark, with thirty of them standing in the water. We lost the boat. Two of us swam."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't get as far as the Black Bridge. The toll road past Kell is held. Not blocked. Held, by things lying along both sides of it. We turned round at the second milestone."
+        },
+        "harms": [
+          "dragged into the river by a troll",
+          "struck by a thrown boulder",
+          "half drowned when the boat went over"
+        ],
+        "concern": {
+          "unfinished": "They haven't gone anywhere good. They've moved a day closer to us, and they're sitting at that bend exactly as they sat at the bridge. Somebody moved them.",
+          "undone": "There's an old boundary post on the bank at the bend, and they sit facing it. We waited for the hour before dawn, when they go under the water to sleep, and dug at the foot of the post. There was a red stone, smaller than the others, the size of a plum. With that in a lead box, they came up out of the water quarrelling. By noon they had started back upstream toward the bridge."
+        },
+        "next": {
+          "unfinished": "Somebody should go back to that bend and look at the foot of the boundary post. And the constable should be told there are trolls coming down his river.",
+          "undone": "That stone goes to the Magic Room. It's smaller than the rest, and I'd like to know why. And somebody should find out who has a chisel and knew where to use it.",
+          "failure": "It wants a party that goes by land and by daylight. Varga is right to be worried. They aren't gone. They're closer."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Mistress Varga's wagons are standing at Kell again. She won't send them down the valley until somebody tells her where thirty trolls went."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "river_watch",
+        "rank": "C",
+        "tags": [
+          "wilderness",
+          "heavy_combat",
+          "beasts"
+        ],
+        "distance_days": 2,
+        "road": "toll_road",
+        "condition": {
+          "facts": [
+            "trolls_at_the_ash_bend"
+          ],
+          "tags": [
+            "wilderness"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "trolls_face_a_boundary_post"
+        ],
+        "closes_on": [
+          "ash_bend_stone_lifted",
+          "sloe_taken_with_book"
+        ],
+        "endings": {
+          "done": "We're back from the bend in the Ash. There's an old boundary post on the bank at the bend, and they sit facing it. We waited for the hour before dawn, when they go under the water to sleep, and dug at the foot of the post. There was a red stone, smaller than the others, the size of a plum. With that in a lead box, they came up out of the water quarrelling. By noon they had started back upstream toward the bridge.",
+          "driven_off": "We're back from the Ash, Mistress Varga's trolls. We followed them a day downstream and couldn't get close. There are more than thirty now, and other things with them. We were seen from the far bank and we left.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Ash, Mistress Varga's trolls. It went badly. We took a boat down, to save time. We came round the bend straight into them, in the dark, with thirty of them standing in the water. We lost the boat. Two of us swam."
+            }
+          ]
+        },
+        "harms": [
+          "dragged into the river by a troll",
+          "struck by a thrown boulder",
+          "half drowned when the boat went over"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room. It's smaller than the rest, and I'd like to know why. And somebody should find out who has a chisel and knew where to use it.",
+          "failure": "It wants a party that goes by land and by daylight. Varga is right to be worried. They aren't gone. They're closer."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "ash_bend_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_trolls",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "ash_bend_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_trolls",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "ash_bend_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_trolls",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A wagoner, in a good mood",
+              "text": "...and the giant off the Kell road, and the pass open, and now the bridge. And they say there's not a wolf left on Gallows Hill. Ned Gallow went back to look and it's bare. Everything all at once, in the one week. My wife says that's too much luck, and I said, woman, will you let a man enjoy something."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Mistress Varga's wagons are standing at Kell again. She won't send them down the valley until somebody tells her where thirty trolls went.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Varga again, same brisk trader; suspicious of good luck; her road; habit, turns a thing into what it costs."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Sloe has chiselled the large stone back out of the Black Bridge and laid a smaller one a day downstream, at a bend of the Ash. The trolls have waded down to it. They are a day nearer the town, and off the toll road, so the caravans think the trouble is over.",
+    "notes": "From the-drive-month-5-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

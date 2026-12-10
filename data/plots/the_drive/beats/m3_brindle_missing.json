@@ -1,0 +1,556 @@
+{
+  "format": 1,
+  "id": "m3_brindle_missing",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      66,
+      66
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "brindle_missing_at_the_statue",
+      "text": "Everyone lost on the Brindle road reached the Broken Statue at about noon.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "broken_statue",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m3_brindle_missing",
+      "client": {
+        "name": "Anne Fairlie",
+        "about": "whose husband buys wool at Brindle for Tanners' Row"
+      },
+      "title": "The missing on the Brindle road",
+      "client_text": "My husband rode out to Brindle twelve days ago and hasn't come home. His horse came into Hennet without him. I want him found. If he's dead, I want to be told, and I want him brought back to me. I'm Anne Fairlie. Thomas buys wool at Brindle for the weavers on Tanners' Row. The watch says Brindle isn't their business.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "broken_statue",
+      "place_text": "The Brindle road at the Broken Statue",
+      "deadline_days": 10,
+      "distance_days": 3,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "beasts",
+          "wilderness",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "brindle_missing_at_the_statue"
+        ],
+        "tags": [
+          "heavy_combat"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "about_the_horse",
+            "topic": "about the horse",
+            "prompt": "Ask about the horse.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A quiet bay, eleven years old. She came in lathered and wouldn't be touched for a day. The saddle has four cuts across it, each as wide as my thumb, through the leather and into the wood. There's a wound on her hindquarters as well. A piece gone the size of my two fists. The Hennet farrier says he's seen a bear do the like, once. He says a bear doesn't take one bite and let go.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "which_way_he_rides",
+            "topic": "which way he rides",
+            "prompt": "Ask which way he rides.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The Brindle road, every time. First light, and at noon he stops at the Broken Statue to eat and rest the horse. Fourteen years, the same. He says it's the only dry seat between here and Brindle. Said. Says.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "brindle_missing_at_the_statue",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_else_is_missing",
+            "topic": "whether anyone else is missing",
+            "prompt": "Ask whether anyone else is missing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Yes. I went to Hennet and asked at every door. Two carters, last week. A tinker the week before. A boy from Brindle with a letter. Five in a fortnight, all on that road, and nobody's put them together because none of them come from the same place. I've written them down for you. Here.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_her_list",
+            "topic": "about her list",
+            "prompt": "Ask about her list.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_anyone_else_is_missing"
+            ],
+            "after_facts": [],
+            "answer": "Look at the times. The carters left Hennet at dawn. The boy set out from Brindle at first light. The tinker was seen at the junction at eleven. I worked it out on the kitchen table, with the girls asleep. Every one of them would have come to the same stretch of road at about noon. So would Thomas.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "brindle_missing_at_the_statue",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Because he may be lying hurt somewhere. And because the Brindle fair is in three weeks, and half this town walks that road for it, with children. If something's on it, somebody ought to know before then.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_will_do_if_he_is_dead",
+            "topic": "what she will do if he is dead",
+            "prompt": "Ask what she will do if he is dead.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Bury him. Go on, I suppose. We've two girls. I've done twelve days of not knowing. Knowing can't be worse than that. You'll tell me it can, and you'd know better than I would. I'd still sooner know.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_ring_a_marker",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what is at the statue",
+          "line": "Owlbears. Six of them. A bear's body, taller than a carthorse when it stands, with feathers across the shoulders and a hooked beak as long as my forearm. They sit in a ring round the statue with their backs to it. When something comes down the road they turn their heads all together, right round, the way an owl does.",
+          "unnoticed": "Six great things like bears, with feathers and beaks, sitting round the statue. I didn't know the name.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "brindle_missing_at_the_statue",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "how Fairlie died",
+          "line": "Quickly, I think. He'd sat down on the plinth with his bread. His satchel was still there, with the bread in it. They'd taken him from behind. I didn't tell his wife about the bread.",
+          "unnoticed": "Quickly, I think. I didn't look long.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "brindle_missing_at_the_statue",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the others",
+          "line": "There's what's left of two carts on the verge, and the oxen. A tinker's pack. A child's shoe. We counted five people, as near as we could. It may be more.",
+          "unnoticed": "Carts on the verge, and a pack. More than him, anyway.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_burned",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where the owlbears came from",
+          "line": "North-west, out of the hills. Every one of them is burned. Scorched feathers, bare patches, one with an eye gone white. Something set fire to them, and they came down here, and they've stopped.",
+          "unnoticed": "Out of the hills somewhere, I'd think.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Brindle road, Anne Fairlie's husband. We found him. He's dead, and has been for some days. We've brought back what there was to bring, and his ring and his satchel. We've told her. She paid us, and thanked us, and I'd sooner she hadn't.",
+          "driven_off": "We're back from the Brindle road, Anne Fairlie's husband. We didn't find him. We found where he stopped. There are things at the Broken Statue that we couldn't get past, six of them, each the size of a carthorse. We've told her he isn't coming home.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Brindle road, Anne Fairlie's husband. It went badly. Four men from Hennet came with us to search, and we let them. Two of them are dead. We didn't recover Fairlie, and Hennet has two more widows."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach the Broken Statue. The finger-post at the junction has been turned, and it took us up the north road to Brindle. Nobody there had seen Fairlie. We came home to start again."
+        },
+        "harms": [
+          "struck by an owlbear's claw and laid open from shoulder to hip",
+          "bitten in the arm and shaken",
+          "trampled by a bolting horse"
+        ],
+        "concern": {
+          "unfinished": "It isn't safe, and it won't be. We brought Fairlie home, but there are six owlbears sitting round that statue, and anybody who stops there to rest will go the same way. They aren't leaving.",
+          "undone": "The plinth of the statue had been dug under, and neatly. We waited for noon, when they sleep, and one of us went in on his belly. There was a red stone packed in clay under the plinth, the size of a goose egg. We had it in a lead-lined box before they woke. They got up, shook themselves, and by dusk they had started back toward the hills, snapping at each other."
+        },
+        "next": {
+          "unfinished": "The Brindle road has to be closed, today, and the fair with it. And somebody should go back and look under that plinth. Something has been buried there.",
+          "undone": "That stone goes to the Magic Room. The road should stay shut for a week all the same, until we know they've gone. And somebody should find out who dug under that statue.",
+          "failure": "Close the Brindle road. I mean that before anything else. Then send eight people, and do it at noon."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Anne Fairlie went up the Brindle road herself with a Hennet carter. They came back at dusk without her husband, and the carter won't say how far they got."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "broken_statue",
+        "rank": "C",
+        "tags": [
+          "beasts",
+          "wilderness",
+          "heavy_combat"
+        ],
+        "distance_days": 3,
+        "road": "north_road",
+        "condition": {
+          "facts": [
+            "brindle_missing_at_the_statue"
+          ],
+          "tags": [
+            "heavy_combat"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "brindle_missing_at_the_statue"
+        ],
+        "closes_on": [
+          "statue_stone_lifted",
+          "old_grounds_emptied"
+        ],
+        "endings": {
+          "done": "We're back from the Broken Statue. The plinth of the statue had been dug under, and neatly. We waited for noon, when they sleep, and one of us went in on his belly. There was a red stone packed in clay under the plinth, the size of a goose egg. We had it in a lead-lined box before they woke. They got up, shook themselves, and by dusk they had started back toward the hills, snapping at each other.",
+          "driven_off": "We're back from the Brindle road, Anne Fairlie's husband. We didn't find him. We found where he stopped. There are things at the Broken Statue that we couldn't get past, six of them, each the size of a carthorse. We've told her he isn't coming home.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Brindle road, Anne Fairlie's husband. It went badly. Four men from Hennet came with us to search, and we let them. Two of them are dead. We didn't recover Fairlie, and Hennet has two more widows."
+            }
+          ]
+        },
+        "harms": [
+          "struck by an owlbear's claw and laid open from shoulder to hip",
+          "bitten in the arm and shaken",
+          "trampled by a bolting horse"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room. The road should stay shut for a week all the same, until we know they've gone. And somebody should find out who dug under that statue.",
+          "failure": "Close the Brindle road. I mean that before anything else. Then send eight people, and do it at noon."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "statue_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_brindle",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "statue_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_brindle",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "statue_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_brindle",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two farmers from the north side",
+              "text": "...won't be held, is what I heard. First time since my grandfather's day. The Brindle reeve sent a boy with a letter to say so, and the boy never got here, so nobody knows whether it's true. Half of Hennet is packing for the fair and the other half is nailing its shutters."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Anne Fairlie went up the Brindle road herself with a Hennet carter. They came back at dusk without her husband, and the carter won't say how far they got.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "grief held very tightly; organised, has already done the asking herself; wants to know, more than anything; habit, sets out what she found like evidence."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "This is the north-west gathering ground. Sloe buried a large stone under the plinth of the Broken Statue, where the hills run out onto open ground. The owlbears have arrived. Travellers who stop at the statue to rest do not leave.",
+    "notes": "From the-drive-month-3-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

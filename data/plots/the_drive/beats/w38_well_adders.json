@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "id": "w38_well_adders",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      123,
+      123
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w38_well_adders",
+      "client": {
+        "name": "Ham Sedge",
+        "about": "a water carrier on the south side"
+      },
+      "title": "The low gate well",
+      "client_text": "The low gate well's full of frogs, and I'm making a fortune, and I'd like it to stop. Ham Sedge. I carry water on the south side. Marsh frogs, green, big as my fist. I let the bucket down this morning and it came up solid. Four or five thousand, a good many dead and floating, and the water stinks. Two hundred households draw from that well. And where there's frogs there's adders after them. I killed six on the well steps. Somebody has to clear it, and it isn't going to be me.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The low gate well",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "traps"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "traps",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_frogs_got_into_a_well",
+            "topic": "how frogs got into a well",
+            "prompt": "Ask how frogs got into a well.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Jumped. I watched. They come up the street from the gate, they get to the kerb, and over they go, one after another, like men off a burning boat. Forty feet down. It's the only deep water on that side. I suppose if you want to go down, that's the place.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_south_side_is_doing_for_water",
+            "topic": "what the south side is doing for water",
+            "prompt": "Ask what the south side is doing for water.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Paying me double to carry from the market well, which I'm not ashamed to take. But I can't carry for two hundred houses. Half of them are drinking from the river below the tanneries. That's how you get the flux, and I'd not make a penny from that.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the adders",
+          "line": "They weren't eating the frogs. We watched one lie on the kerb with frogs going over it. It went down the well after them. I think it wanted the hole more than the meal.",
+          "unnoticed": "We killed what we saw. They weren't much trouble.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the low gate, the frogs in the well. It's emptied and scoured. Eleven barrels of frogs, and a lid on the kerb. The water's clean by Sister Thole's test. The street paid by collection.",
+          "driven_off": "We're back from the low gate, the frogs. We baled it twice. Without a lid it fills again overnight, and the cooper wants three days to make one.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the low gate. It went badly. We limed the well to kill them. It worked. Nobody can drink from it for a month."
+            }
+          ],
+          "fell_through": "We didn't do it. The watch had shut the well and wouldn't have it opened until the constable had been asked. The street was drawing from the river.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the ankle by an adder on the well steps",
+          "hurt in a fall down the well shaft"
+        ],
+        "concern": {
+          "unfinished": "The marsh went quiet two months ago. I thought it was empty. It wasn't. Something's just moved through the last of it and pushed out everything that was left.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Every well on that side wants a lid. And somebody should ask the woodcutter at Forgotten Rook what's come to his wood, because that's the way these came from.",
+          "undone": "",
+          "failure": "Two hundred households are drinking river water below the tan pits. That's fever in a week."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the low gate: nobody came about the frogs and adders in the well. Two hundred households are drinking river water below the tan pits."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the low gate: nobody came about the frogs and adders in the well. Two hundred households are drinking river water below the tan pits.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "chatty, a bit of an opportunist and honest about it; his trade and the street's health; habit, tells you what he's charging before you ask."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 38.",
+    "stage": "",
+    "loudness": ""
+  }
+}

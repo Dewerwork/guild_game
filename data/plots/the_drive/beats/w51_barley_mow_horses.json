@@ -1,0 +1,301 @@
+{
+  "format": 1,
+  "id": "w51_barley_mow_horses",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      150,
+      150
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 3,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "sloe_taken_with_book"
+  ],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w51_barley_mow_horses",
+      "client": "wat_tully",
+      "title": "The horses at the Barley Mow",
+      "client_text": "Every horse in my stable went mad at once last night, an hour past midnight, and then stopped at once. I need four people in that stable tonight to hold heads, and somebody on the roof to tell me what frightened them. Wat Tully, ostler at the Barley Mow. I've thirty-one horses in a stable built for twelve, with every farmer that's come inside. They kicked four stalls to pieces. A farmer's mare broke her leg. I had to do it myself.",
+      "claimed_rank": "F",
+      "party_asked": 4,
+      "place": "barley_mow",
+      "region_place": "",
+      "place_text": "The stable at the Barley Mow",
+      "deadline_days": 2,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_he_heard",
+            "topic": "what he heard",
+            "prompt": "Ask what he heard.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nothing. That's what I can't get past. No dog barked. I was in the loft, awake. The swallows in the rafters went quiet first. Then the cat went under the manger. Then the horses. As if something was passing along the street, only nothing was.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_he_thinks_it_will_happen_again",
+            "topic": "why he thinks it will happen again",
+            "prompt": "Ask why he thinks it will happen again.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I don't know that it will. But there's one horse in my stable that didn't turn a hair. A gentleman's horse, that comes and goes at night. It stood and ate. As if it had heard that before. A horse tells you things, if you watch it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "sloe_out_at_night",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "something_circled_the_town",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what was seen from the roof",
+          "line": "Nothing, at first. Then the stars went out, in a patch, over the east wall. The patch moved north along the wall. Then west. Then south. All the way round, slowly, the way you'd walk round a house you meant to buy. There was a warm wind after it. It took a quarter of an hour. It didn't make a sound.",
+          "unnoticed": "Nothing I could see. A warm wind came over, about the time the horses went.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Barley Mow, Tully's horses. It came again, the same hour. We held them. Nobody was kicked and no horse was lost. And we had someone on the roof. Tully has paid.",
+          "driven_off": "We're back from the Barley Mow, the horses. We sat up two nights, and nothing came. Tully says that's not our fault, and it isn't, but it's not much use to him either.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the Barley Mow. It went badly. It came again. Thirty-one horses, and four of us. They broke the yard gate and went through the market in the dark. Two are dead, and a watchman is hurt."
+            }
+          ],
+          "fell_through": "We didn't sit up. Mr Hale had turned half the farmers' horses out onto the river meadow that afternoon, to save his stalls. Tully said he'd manage the rest.",
+          "turned_back": ""
+        },
+        "harms": [
+          "kicked in the chest by a horse",
+          "crushed against a stall"
+        ],
+        "concern": {
+          "unfinished": "Something flew round the town last night. Right round it, once, very high. It wasn't hunting. It was looking.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The constable should be told that something has taken a good look at every gate he has, from above. And somebody should ask whose horse it was that didn't mind.",
+          "undone": "",
+          "failure": "That stable wants half its horses moved before the next night of it."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Barley Mow: nobody came about the horses in the stable. That stable wants half its horses moved before the next night of it."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "stable_watched"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "stable_watched"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "stable_watched"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "stable_watched"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Barley Mow: nobody came about the horses in the stable. That stable wants half its horses moved before the next night of it.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Wat Tully, before the salt road; a horseman, honest, steady with animals and less so with people; the horses in his care; habit, judges everything by how the horses take it."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-3.md, section 51.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "id": "w19_worgs",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      60,
+      60
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w19_worgs",
+      "client": "marta_clew",
+      "title": "Marta Clew's teams",
+      "client_text": "Eighteen shillings. That's what I lose every day my carters won't drive, and they won't, because there are worgs in the cutting on the Hennet road. Wolves the size of a pony, black-grey, eleven of them. They come down off the bank and go for the horses' legs. I've lost one horse hamstrung and another that bolted into the Ash with a load of malt. Marta Clew. I cart out of Hennet. Clear them off that road and I'll pay what you ask, within reason.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "hennet_bridge",
+      "place_text": "The cutting on the Hennet road",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "north_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "where_on_the_road",
+            "topic": "where on the road",
+            "prompt": "Ask where on the road.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The mile between the bridge and the town, in the cutting. They wait on the bank. They let a rider by. They let a man on foot by. They want horses in harness, that can't turn and can't run. That isn't a wolf. That's a thing that thinks.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_the_hennet_people_say",
+            "topic": "what the Hennet people say",
+            "prompt": "Ask what the Hennet people say.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "That it's worse up the hill. Upper Hennet's losing goats every night to hill dogs. Hob Fenner says it's only dogs and these are only big ones. He's stopped letting his children out, mind. And one of my carters swears the leader spoke to him. One word, he says. 'Horse.'",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the cutting",
+          "line": "From the top of the bank you can see north as far as the tops. No sheep on them. A month ago they were white with sheep.",
+          "unnoticed": "You can see a long way north from the bank. Empty country, mostly.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Hennet road, Marta Clew's teams. We rode guard on four wagons through the cutting and killed six worgs doing it. The rest have left the bank. She's paid, and her carters are driving.",
+          "driven_off": "We're back from the Hennet road, the worgs. We got two wagons through. The third they stopped. They've learned to go for the lead horse.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from the Hennet road. It went badly. A team bolted in the cutting with a carter under the wheels. He's alive. He won't drive again."
+            }
+          ],
+          "fell_through": "We didn't ride. Marta Clew's carters had voted that morning not to take a wagon out for any money, guard or no guard.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten in the thigh, through the boot top",
+          "thrown under a wagon when the team bolted"
+        ],
+        "concern": {
+          "unfinished": "Worgs keep to the high ground past the Brindle tops, away from roads. These have come down inside a mile of our walls and they're living on what they can pull down on the road. They've been pushed off the tops, and they're clever enough to know where the food goes by.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The cutting wants the scrub cleared off the bank. And somebody should ask where the Brindle shepherds are.",
+          "undone": "",
+          "failure": "Hennet lives by its carts. Every day they stand, that village is poorer. It wants a guard on every wagon for a fortnight."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Hennet road: nobody came about the worgs in the cutting. Every day they stand, that village is poorer."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Hennet road: nobody came about the worgs in the cutting. Every day they stand, that village is poorer.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Marta Clew, already in the game; a carter, hard-headed, talks in money lost; her carters' nerve and her own business; habit, the daily figure."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 19.",
+    "stage": "",
+    "loudness": ""
+  }
+}

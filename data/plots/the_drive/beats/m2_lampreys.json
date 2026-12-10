@@ -1,0 +1,443 @@
+{
+  "format": 1,
+  "id": "m2_lampreys",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      31,
+      31
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m2_lampreys",
+      "client": "amos_weir",
+      "title": "The lampreys in the mill race",
+      "client_text": "I'll say this first, so we don't waste the morning. I'm not paying guild prices for fishing. It's lampreys, in my race at the Tallow Mill. Two hundred of them packed under the wheel, each one as long as I am and all mouth, and the wheel won't turn. Four days, no flour. Weir. Now, what's your price, and then we'll see.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "tallow_mill",
+      "region_place": "",
+      "place_text": "The mill race at the Tallow Mill",
+      "deadline_days": 3,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 15,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "what_a_lamprey_that_size_is_like",
+            "topic": "what a lamprey that size is like",
+            "prompt": "Ask what a lamprey that size is like.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Grey, thick as my leg, no jaw. A round mouth like a saucer, ringed with teeth. Normal ones are the length of your hand. The boys catch them for bait. It's a simple job. Net them, hook them out. I'd do it myself if I'd an apprentice who could stand.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_apprentice",
+            "topic": "about the apprentice",
+            "prompt": "Ask about the apprentice.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Went in with a rake Monday. One fastened onto his thigh and it took two of us to pull it off, and it took a piece of him with it the size of my palm. Sixteen. He's at his mother's with the leg up, and she isn't speaking to me. As if I put the thing there.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_come_from",
+            "topic": "where they come from",
+            "prompt": "Ask where they come from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Upriver. And they aren't feeding in my race, they're hiding in it. They come down at night and pack in under the wheel in the dark, as though they're afraid of the open river. A lamprey afraid. What's a lamprey got to be afraid of?",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "when_it_started",
+            "topic": "when it started",
+            "prompt": "Ask when it started.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Five days ago. The day after the Kell flour orders stopped. I thought I'd lost Kell's custom to another mill. Then I heard no wagon's come down the toll road at all.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_kell_orders",
+            "topic": "about the Kell orders",
+            "prompt": "Ask about the Kell orders.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "when_it_started"
+            ],
+            "after_facts": [],
+            "answer": "Forty sacks a month, regular as a clock. The carter didn't come. What came was a note, by a lad on a mule, in the Kell miller's hand. 'Bridge quiet. Not crossing.' That's the whole of it. Quiet. Since when is quiet a reason not to cross a bridge? I've kept it. Here. You can read it for nothing.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_it_costs_the_town",
+            "topic": "what it costs the town",
+            "prompt": "Ask what it costs the town.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I grind for every baker east of the market cross. They've two days of flour between them. Then it's the west side's mill for the whole town, and he'll charge what he likes. You'll see it in the price of a loaf within the week. So it's not only me paying, is it? Bear that in mind when you name a figure.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_else_has_come_down_the_river",
+            "topic": "what else has come down the river",
+            "prompt": "Ask what else has come down the river.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Bones. Ox, mostly. A whole leg came over my weir Tuesday, gnawed to the joint. No butcher did that. I threw it back.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "lore",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the lampreys",
+          "line": "Six feet, some of them. Grey-brown, no jaw, only a round sucker ringed with teeth. Once one is fastened on, you can't pull it off without losing what it's holding. In the water they move like a rope being whipped. Out of it they're helpless, which is the only reason the job could be done.",
+          "unnoticed": "Big, grey, all mouth. Hard to shift once they're on you.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "medicine",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what state they were in",
+          "line": "Most of them had pieces missing. Whole bites out of the body, each one as wide as both my hands. Something upriver has been eating lampreys the size of a man, and eating a great many of them.",
+          "unnoticed": "Knocked about, some of them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the river",
+          "line": "I walked up the bank a mile above the town. It's empty. No fish rising, no ducks, no herons. I've fished the Ash since I was a child and I've never seen it like that. Everything in it has either come down here or been eaten.",
+          "unnoticed": "We didn't go up the river. We'd enough to do at the mill.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Tallow Mill, the lampreys in the race. It's cleared. We took a hundred and eighty out with nets and gaff hooks over two days. The wheel is turning, and Weir has paid, after an argument.",
+          "driven_off": "We're back from the Tallow Mill, the lampreys in the race. We couldn't clear it. We'd take thirty out and thirty more would come down in the night. Weir says he isn't paying for a race that's still full, and he has a point.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the Tallow Mill, the lampreys in the race. It went badly. We opened the sluice to flush them out, and it flushed two hundred of them down to the Lower Quay, where the washerwomen were at the steps. Three women were bitten. Weir's wheel is turning. Nobody on the quay is grateful."
+            }
+          ],
+          "fell_through": "We didn't do the job. Weir met us at the mill door and said he'd had a price from two bargemen for half ours. He sent us away. One of the bargemen is in the infirmary now.",
+          "turned_back": ""
+        },
+        "harms": [
+          "had a lamprey fasten onto the thigh",
+          "bitten to the bone on the hand",
+          "pulled under the wheel and half drowned"
+        ],
+        "concern": {
+          "unfinished": "It isn't fixed. They aren't breeding in that race. They've come down the river from somewhere, and they're still coming.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should follow the Ash upriver and see what's eating it clean. The only thing up there is the Black Bridge. Until then Weir will want that race cleared every week, and he'll argue the price every time.",
+          "undone": "",
+          "failure": "That race needs four people working in shifts, and it needs them before the bakers run out of flour in two days. And somebody should tell Weir not to send his apprentice in again."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The Tallow Mill's wheel still isn't turning. Bread on the east side is a penny dearer, and Amos Weir is in the race himself with a boat hook."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A bargeman, to the room",
+              "text": "...at the Lower Quay steps, every morning this week. Ox bones. Cracked for the marrow, with tooth marks on them I could put my fist in. The quay boys have started collecting them. Somebody is eating whole oxen upriver, and there's nothing upriver but the Black Bridge."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The Tallow Mill's wheel still isn't turning. Bread on the east side is a penny dearer, and Amos Weir is in the race himself with a boat hook.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a haggler; calls every job simple and every price too high; resentful, defensive about his apprentice; habit, \"it's a simple job\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thirty trolls are eating everything in the river Ash near the Black Bridge. What can swim has fled downstream, and the worst of it has reached the town and packed itself into the dark water under the Tallow Mill's wheel. Nothing done at the mill can stop more coming.",
+    "notes": "From the-drive-month-2-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

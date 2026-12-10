@@ -1,0 +1,554 @@
+{
+  "format": 1,
+  "id": "m5_covert_night",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      136,
+      136
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 4,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [
+    "gallows_stone_lifted"
+  ],
+  "facts": [
+    {
+      "id": "horde_round_the_split_oak_milestone",
+      "text": "The east horde sits round the milestone by the split oak on the barrow road.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "newtons_barrow",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m5_covert_night",
+      "client": {
+        "name": "Rafe Colley",
+        "about": "who burns charcoal in Huge Covert"
+      },
+      "title": "The night in Huge Covert",
+      "client_text": "Have you anybody who can dig? My partner's under our hut in Huge Covert, or he was, two nights back, and I can't find the hut. Everything in that wood got up and ran straight over our camp. Ogres, a dozen, nine feet tall. Wolves by the score. And something under the ground that threw the earth up in a ridge the width of a lane. Dan Wicks, his name is. I'm Rafe Colley. We burn charcoal out there, a day and a half east.",
+      "claimed_rank": "D",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "newtons_barrow",
+      "place_text": "Huge Covert, by the barrow road",
+      "deadline_days": 5,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "B",
+        "tags": [
+          "wilderness",
+          "beasts",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "barrow_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [
+          "horde_round_the_split_oak_milestone"
+        ],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "desperate",
+        "questions": [
+          {
+            "id": "what_made_them_run",
+            "topic": "what made them run",
+            "prompt": "Ask what made them run.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Something came over the trees from the east, low. I felt the heat of it on the top of my head. A red light under it, like a forge door open. It didn't land and it didn't take anything. It flew along slow behind them, the way you'd walk behind cattle.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_red_light",
+            "topic": "about the red light",
+            "prompt": "Ask about the red light.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_made_them_run"
+            ],
+            "after_facts": [],
+            "answer": "It came and went. Red, then dark, then red. Every time it came on, the whole lot of them, ogres and all, shied off to one side together. Like a herd when the dog goes for its heels. I've driven cattle, when I was a lad. That wasn't a beast hunting. That was driving.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "dragon_drives_the_hordes",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_thing_under_the_ground",
+            "topic": "about the thing under the ground",
+            "prompt": "Ask about the thing under the ground.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I never saw it. I saw the ground go up in a line, faster than a horse can gallop, and every tree on the line went over. It left a furrow you could drive a cart along, and the bottom of it's sand. There's no sand in Huge Covert. There never was.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_stopped",
+            "topic": "where they stopped",
+            "prompt": "Ask where they stopped.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "On the barrow road, at the milestone by the split oak. Two miles on from where they'd been sitting a fortnight. So they ran two miles and sat down again in the same ring, like before. Like somebody let them stop.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "horde_round_the_split_oak_milestone",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_dan",
+            "topic": "about Dan",
+            "prompt": "Ask about Dan.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Since we were lads, we've burned together. He'd gone in the hut to sleep and I was minding the clamp. The line went straight over the hut. I've looked two days and I can't find so much as the door. He might be under it. He's a big man. Hard to kill. He might be under it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_near_the_town_they_are",
+            "topic": "how near the town they are",
+            "prompt": "Ask how near the town they are.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "A day and a half, as I walked it. A fortnight ago they were at Gallows Hill, and that's three. I'm not a clever man. I can halve a number.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "hordes_moving_nearer",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "horde_round_the_split_oak_milestone",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what is on the barrow road",
+          "line": "Fourteen ogres. More wolves than I could count. And in the middle of the road, a mound thirty yards long, the colour of the earth, that rises and falls. It's breathing. When it shifted I saw one end of it. A round mouth that could take a hay cart, ringed with teeth like ploughshares, going all the way down.",
+          "unnoticed": "Ogres and wolves, a great many, round a milestone. And a big hump in the road I didn't care for.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_collared",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what drove them",
+          "line": "It came back on the second night and we saw it plainly. A dragon. Dark red, young, forty feet. It has an iron collar with a red stone in it that lights when it turns. And there's a woman on its neck. Tall, in a drover's coat, sitting easy, like somebody on a horse she's broken herself.",
+          "unnoticed": "Something big flew over on the second night. Red. We kept our heads down.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_drives_the_hordes",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what she did",
+          "line": "She flew it up and down behind them twice, low, without driving them. She was looking at how they lay. Then she took it off east. She never looked our way. I don't think it crossed her mind that anybody would be there.",
+          "unnoticed": "It flew up and down a while and went off east.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "something_under_the_ground_east",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the furrow",
+          "line": "It runs east as far as we could see, straight as a rule, with the trees thrown down on both sides. It's the same as the trench Colley described, with sand in the bottom. It came from the direction of the Briar Glen mines.",
+          "unnoticed": "A line of trees down, running east.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Huge Covert, Rafe Colley's partner. We found Dan Wicks. He was under the hut, with the roof beam across his legs, and he'd been there five days, drinking the rain that ran down the beam. He's alive. Both legs are broken. We carried him out, and Colley has paid us in charcoal and thanks.",
+          "driven_off": "We're back from Huge Covert, Rafe Colley's partner. We couldn't search. The place where the hut stood is inside the ring of things on the barrow road now. We got within a hundred yards and something under the ground moved toward us.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Huge Covert, Rafe Colley's partner. It went badly. We found the hut and we were digging him out when the ground went from under us. The thing that made the furrow came up through the floor. Wicks is dead, and Colley saw it."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't get into the covert. The barrow road is lined from Newton's Barrow on. We tried to go round through the trees, and the trees are down in swathes. You can't walk it."
+        },
+        "harms": [
+          "thrown when the ground heaved",
+          "struck by an ogre's fist",
+          "bitten by a wolf in the covert"
+        ],
+        "concern": {
+          "unfinished": "It was a rehearsal. Somebody drove all of that two miles down the barrow road, to see whether it would go, and then let it stop. It went. Next time they won't let it stop.",
+          "undone": "They sit round a milestone on the barrow road. One of us crawled to it at noon, when the ogres sleep, and cut the turf at its foot. There was a red stone the size of a plum, in clay. The moment it was boxed, the ogres woke fighting. The thing under the ground went down, and we felt it go away east. By night there was nothing on that road."
+        },
+        "next": {
+          "unfinished": "Somebody has to go back to that milestone at noon and dig. And the watch should know there's a woman on a dragon who can move all of that whenever she likes.",
+          "undone": "That stone goes to the Magic Room. It's a small one, like the one from the river. Small ones, a day apart, each one nearer. Somebody is laying a road to our gate.",
+          "failure": "If Wicks is alive, he's under a roof beam inside that ring. It has to be done at noon, by two people at most. And everybody else should be thinking about what that rehearsal was for."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Rafe Colley went back into Huge Covert by himself to dig for Dan Wicks. He hasn't come out."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "newtons_barrow",
+        "rank": "B",
+        "tags": [
+          "wilderness",
+          "beasts",
+          "heavy_combat"
+        ],
+        "distance_days": 1,
+        "road": "barrow_road",
+        "condition": {
+          "facts": [
+            "horde_round_the_split_oak_milestone"
+          ],
+          "tags": [],
+          "item": ""
+        },
+        "facts": [
+          "horde_round_the_split_oak_milestone"
+        ],
+        "closes_on": [
+          "covert_stone_lifted",
+          "sloe_taken_with_book"
+        ],
+        "endings": {
+          "done": "We're back from the milestone by the split oak. They sit round a milestone on the barrow road. One of us crawled to it at noon, when the ogres sleep, and cut the turf at its foot. There was a red stone the size of a plum, in clay. The moment it was boxed, the ogres woke fighting. The thing under the ground went down, and we felt it go away east. By night there was nothing on that road.",
+          "driven_off": "We're back from Huge Covert, Rafe Colley's partner. We couldn't search. The place where the hut stood is inside the ring of things on the barrow road now. We got within a hundred yards and something under the ground moved toward us.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Huge Covert, Rafe Colley's partner. It went badly. We found the hut and we were digging him out when the ground went from under us. The thing that made the furrow came up through the floor. Wicks is dead, and Colley saw it."
+            }
+          ]
+        },
+        "harms": [
+          "thrown when the ground heaved",
+          "struck by an ogre's fist",
+          "bitten by a wolf in the covert"
+        ],
+        "next": {
+          "done": "That stone goes to the Magic Room. It's a small one, like the one from the river. Small ones, a day apart, each one nearer. Somebody is laying a road to our gate.",
+          "failure": "If Wicks is alive, he's under a roof beam inside that ring. It has to be done at noon, by two people at most. And everybody else should be thinking about what that rehearsal was for."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "covert_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_covert",
+                "name": "A red stone, boxed",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "covert_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_covert",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "covert_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_covert",
+              "name": "A red stone, boxed",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, quietly, to the man beside him",
+              "text": "...flat. Every tree, in a line a lane wide, from one side of the covert to the other. I've hunted that wood since I was a boy and I couldn't find my own stand. And nothing in it. Not a bird. I stood in the middle of Huge Covert at noon and I could hear my own heart. I came home. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Rafe Colley went back into Huge Covert by himself to dig for Dan Wicks. He hasn't come out.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "in shock; jumps to the thing that matters to him and fills in the rest backward; his partner since boyhood; habit, comes back to Dan."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The east horde has been walked from Gallows Hill to a milestone on the barrow road in Huge Covert, and the sand wyrm has joined it. Two nights ago Thrale rehearsed: she flew the dragon low behind the horde, drove it two miles down the road, and let it settle again at the stone.",
+    "notes": "From the-drive-month-5-draft.md, section 5.",
+    "stage": "",
+    "loudness": ""
+  }
+}

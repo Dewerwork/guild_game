@@ -1,0 +1,428 @@
+{
+  "format": 1,
+  "id": "m2_coldwater",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      47,
+      47
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m2_coldwater",
+      "client": "agatha_penn",
+      "title": "The smoke over Coldwater",
+      "client_text": "I want somebody to go up the Coldwater hills and come back and tell me plainly what's up there. Something with wings has been over those hills every night for a week, and there's been smoke up there the whole time. When it crossed the moon on Tuesday, it covered it. It hasn't touched my flock or burned a roof. That's what worries me. Agatha Penn. I farm sheep at Coldwater, five days west.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "coldwater",
+      "place_text": "Agatha Penn's farm under Coldwater",
+      "deadline_days": 14,
+      "distance_days": 5,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "flying",
+          "wilderness"
+        ],
+        "visible_tags": [],
+        "road": "hill_path",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_is_burning",
+            "topic": "what is burning",
+            "prompt": "Ask what is burning.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Not the heather. Not trees. The smoke comes up out of the ground, out of the old dens and cave mouths, a different one each night. North to south, working along the hills. It's like watching somebody go down a street knocking on doors.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "who_lives_up_there",
+            "topic": "who lives up there",
+            "prompt": "Ask who lives up there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Hill goblins, mostly. Grey things no higher than my belt. Never any trouble. They leave moss and bilberries at my gate, and I leave them wool. And the iron miners at Wintervale. All forty of them came down on Wednesday. They're in my neighbour's barn drinking his cider. They won't go back up, and they won't say what they saw.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_miners",
+            "topic": "about the miners",
+            "prompt": "Ask about the miners.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "who_lives_up_there"
+            ],
+            "after_facts": [],
+            "answer": "My neighbour got one talking, once he'd had enough cider. He said it put its head into the mine mouth and looked at them. Forty men with their lamps out, and it looked, and took its head away again. He said there was something on its neck that shone. Then he stopped talking, and he hasn't started again.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "dragon_collared",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_it_has_come_near_the_farm",
+            "topic": "whether it has come near the farm",
+            "prompt": "Ask whether it has come near the farm.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Once. Thursday at dusk, lower than my chimney. Every dog on the place lay flat. It looked at my sheep and went on. Now, a thing that size that isn't hungry is being fed. And if it's being fed, somebody's feeding it. I've thought about that a good deal since.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The low pasture will be eaten bare in a fortnight. If the flock can't go up the hills by then, I sell half of it for whatever I'm offered. Every farm at Coldwater is the same. Two thousand sheep with nowhere to go.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_her_shepherd_saw",
+            "topic": "what her shepherd saw",
+            "prompt": "Ask what her shepherd saw.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "He was at the top fold the night it came low. Says he heard nothing, but felt something. A sound too high to hear, like a finger on wet glass, and the thing turned in the air when it came. He isn't fanciful. He's asked for his wages and gone to his sister's.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "dragon_collared",
+          "skill": "lore",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the dragon",
+          "line": "Young. Forty feet from nose to tail, dark red, and thin for its size. It has an iron collar round its neck with a red light set in the throat of it. When the light flares, it turns. I watched it do that three times.",
+          "unnoticed": "Red, and forty feet of it. We kept our heads down.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_empties_the_dens",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the dens",
+          "line": "Every cave mouth on the north side is burned black, and nothing inside has been eaten. It puts its head in and breathes, then it sits back on the slope and waits. When whatever lives there runs out, it watches it go. Then it moves to the next one.",
+          "unnoticed": "Burned out, every one we saw.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "a_rider_on_the_dragon",
+          "skill": "persuasion",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the hill goblins",
+          "line": "There are forty of them in Penn's lambing fold. Grey, waist high, with big hands. Half of them are children. They came down to us with their hands held open and asked for water. Their caves are gone, all of them. Their eldest told us the red one comes with a tall one on its neck, who whistles.",
+          "unnoticed": "Forty of them in Penn's fold, asking for water. We couldn't get much else out of them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where the rest went",
+          "line": "East. The goblins say the big things from the high dens all went east when they were burned out, down through Ashen Wood. They didn't follow. They said the big things were hungry, and they'd rather take their chances with a farmer.",
+          "unnoticed": "Off the hills. The goblins wouldn't say where.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Coldwater, the smoke on the hills. We went up and we saw what's doing it. Agatha Penn has paid. She didn't like what we told her.",
+          "driven_off": "We're back from Coldwater, the smoke on the hills. We didn't get a proper look. It saw us on the open hillside and came down to see what we were. We ran for the mouth of the Wintervale mine and stayed in it two days.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Coldwater, the smoke on the hills. It went badly. One of us loosed an arrow at it. It hadn't burned a roof in a week, and that night it burned Penn's top fold, with sixty sheep in it. She says it was minding its own business until we came."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Coldwater. Five days is a long road. Two of us took a fever at Hollin and couldn't walk, and the others wouldn't go on short-handed."
+        },
+        "harms": [
+          "burned across the back when it passed over",
+          "hurt in a fall on the scree, running from it",
+          "bitten by a hill goblin that was cornered and frightened"
+        ],
+        "concern": {
+          "unfinished": "It's a dragon, and there's nothing we could do about it. But it isn't hunting. It's emptying those hills, one den at a time, on purpose.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Penn should keep her sheep low for now, and somebody should decide what's to be done about forty goblins in her fold, because she's feeding them. And I'd want to know where the big things went. Everything it drove out of those hills went east, toward us.",
+          "undone": "",
+          "failure": "Somebody still has to go up and look, and they should go quietly and not shoot at it. Penn has a fortnight of grass left."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Agatha Penn has sold half her flock at Hollin for what she was offered. Nobody at Coldwater is sending sheep up the hills to find out what's there."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "thrale_shot_at"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A Briar Glen miner, arguing with his friend",
+              "text": "...five days west of here? Then it isn't ours. Ours was over the copper mine every night for a month, and then one morning it was gone and hasn't been back. Unless it's the same one. Can a dragon cross the whole county in a week? Because if that's one dragon, it's going somewhere. And if it's two, I'm moving to Silverkeep."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Agatha Penn has sold half her flock at Hollin for what she was offered. Nobody at Coldwater is sending sheep up the hills to find out what's there.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "watchful, measured, a woman who thinks before she speaks; it's the not knowing; habit, reasons a thing out aloud."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale has left the east and flown to the north-western mountains. For a week the dragon has gone along the Coldwater hills putting its head into each den and burning it out, then waiting for whatever lives there to run. It eats nothing. The job cannot stop it. What a party can do is see it, and meet the creatures it has made homeless.",
+    "notes": "From the-drive-month-2-draft.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

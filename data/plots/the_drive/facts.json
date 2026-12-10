@@ -3,9 +3,48 @@
   "plot": "the_drive",
   "facts": [
     {
+      "id": "five_grounds_on_the_waymark_sheets",
+      "text": "The waymark sheets have pinholes at the five grounds, with rows of smaller ones leading in toward the town.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "reading_room",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "night_is_the_dark_of_the_moon",
+      "text": "The night is the dark of the moon, eight nights after Sloe left.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 8,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "night_order_east_first",
+      "text": "She begins in the east at sundown, then north, west and south, then the town.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 3,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
       "id": "creatures_ring_a_marker",
       "text": "The gathered creatures lie in a ring round one marker, a cairn, a boundary stone, a milestone or a post, and won't leave it.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "",
@@ -18,7 +57,7 @@
     {
       "id": "red_stone_draws_creatures",
       "text": "A warm red stone buried under a marker draws creatures to it; boxed in lead, they scatter.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "",
@@ -55,6 +94,19 @@
       }
     },
     {
+      "id": "creatures_burned",
+      "text": "The big creatures are burned.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
       "id": "creatures_watch_the_sky",
       "text": "They watch the sky, and lie flat for a shadow.",
       "kind": "thread",
@@ -81,9 +133,35 @@
       }
     },
     {
+      "id": "high_creatures_climb",
+      "text": "High creatures come down and climb the nearest high thing.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "goblins_fleeing_the_giant",
+      "text": "The goblins are fleeing a giant at the stone house in the marsh, not raiding.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "marshle_conquest",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
       "id": "giant_is_driven_not_hungry",
       "text": "The hill giant was burned out of his cave and is afraid; he doesn't want what he's sent to.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "marshle_conquest",
@@ -96,7 +174,7 @@
     {
       "id": "something_under_the_ground_east",
       "text": "Something huge goes under the ground east of the town, west toward it, leaving sand.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "briar_glen_co_lead_mine",
@@ -107,9 +185,35 @@
       }
     },
     {
+      "id": "sand_wyrm_from_the_sandfall",
+      "text": "The tunnel comes down from a dry basin of sand in the high mountains.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "the_sandfall",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "hordes_moving_nearer",
+      "text": "Each gathering has moved a day nearer the town since the old grounds emptied.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
       "id": "trolls_at_the_ash_bend",
       "text": "The trolls have waded a day down the Ash to a wide bend.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "river_watch",
@@ -159,6 +263,19 @@
       }
     },
     {
+      "id": "owlbears_sleep_by_day",
+      "text": "Owlbears sleep hard from mid-morning until the light goes.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "upper_hennet",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
       "id": "gryphons_hunt_the_westdowns",
       "text": "Gryphons hunt the Westdowns from the air, dropping what they carry.",
       "kind": "supporting",
@@ -191,6 +308,19 @@
       "lands": "notes",
       "place": "",
       "region_place": "high_pass",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "animals_go_west",
+      "text": "Every animal turned loose goes west.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
       "stale_after": "",
       "warns_days": 0,
       "writer": {

@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w18_cheese_loft",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      58,
+      58
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w18_cheese_loft",
+      "client": "osric_pym",
+      "title": "The cheese loft",
+      "client_text": "I'm sorry, I've not slept. It's polecats, I think. I'm nearly sure. In my cheese loft, outside the north gate. Dark, long in the body, like a cat with its legs cut short, and a mask across the face. Thirty, perhaps. They bite every cheese and go on to the next, and a bitten cheese can't go to Brindle Fair. Sixty cheeses. I'd like them out. Osric Pym. I make cheese. I said that. Sorry.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "thornwick",
+      "region_place": "",
+      "place_text": "Osric Pym's cheese loft outside the north gate",
+      "deadline_days": 7,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 2,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "why_they_bite_and_leave",
+            "topic": "why they bite and leave",
+            "prompt": "Ask why they bite and leave.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I've wondered. I think they want meat and keep hoping the next one will be meat. They go along the shelf trying each in turn. It's the saddest thing I ever saw an animal do. And it's ruining me. Both of those. Sorry.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_fair",
+            "topic": "about the fair",
+            "prompt": "Ask about the fair.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It's the whole year. Sixty cheeses, eight months in the making. If I've nothing to take to Brindle I can't pay for next year's milk. And they say the Brindle road isn't safe now, so perhaps there's no fair at all, and then I don't know what any of it was for.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the polecats",
+          "line": "Light as a glove, every one. They'd bitten through the wax on fifty cheeses looking for something they could eat. Pym is right. They kept hoping.",
+          "unnoticed": "Skinny, and they stank. That's all I noticed.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Pym's dairy, the polecats in the loft. Thirty-four, trapped over two nights, and the eaves are stopped. He has forty-one whole cheeses. He paid, and thanked us four times.",
+          "driven_off": "We're back from Pym's dairy, the polecats. We can't get at them. They're in the wall behind the shelves, and it's his wall.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Pym's dairy. It went badly. We cornered them in the loft. Thirty polecats all let go their stink at once. Every cheese in that loft tastes of it."
+            }
+          ],
+          "fell_through": "We didn't do it. Pym met us at the door and said he'd changed his mind, and then that he hadn't, and then asked us to come back when he'd thought.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten through the finger by a polecat",
+          "hurt in a fall from the loft ladder"
+        ],
+        "concern": {
+          "unfinished": "A polecat hunts rabbits on the moor edge. There are thirty in a cheese loft because there's nothing left for them to hunt up there.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should tell Pym plainly whether the Brindle road is safe, because he'll set out on it regardless.",
+          "undone": "",
+          "failure": "He has days before every cheese is marked. It wants the wall opened, and he has to agree to that."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the north gate: nobody came about the polecats in Osric Pym's cheese loft. He has days before every cheese is marked."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the north gate: nobody came about the polecats in Osric Pym's cheese loft. He has days before every cheese is marked.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Osric Pym, already in the game; a worrier, apologetic, hasn't slept; the fair, which is the whole year; habit, corrects himself."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 18.",
+    "stage": "",
+    "loudness": ""
+  }
+}

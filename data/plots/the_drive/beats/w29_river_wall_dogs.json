@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w29_river_wall_dogs",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      91,
+      91
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w29_river_wall_dogs",
+      "client": "agnes_loom",
+      "title": "The road home from the sheds",
+      "client_text": "My apprentices walk home at dusk along the river wall, and for a week there have been dogs on that wall. I am asking for my girls to be walked home, and the dogs removed. Agnes Loom, of the weaving sheds on Tanners' Row. Fourteen apprentices. The youngest is eleven. The dogs are hill dogs, yellow and lean, as tall as the children, and they come for the tannery offal. On Tuesday they stopped coming for the offal and followed my girls instead.",
+      "claimed_rank": "F",
+      "party_asked": 3,
+      "place": "tanners_row",
+      "region_place": "",
+      "place_text": "The river wall from the weaving sheds",
+      "deadline_days": 7,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 5,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_happened_on_tuesday",
+            "topic": "what happened on Tuesday",
+            "prompt": "Ask what happened on Tuesday.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Six dogs walked behind nine girls for a quarter of a mile. Close. The girls had the sense not to run, because I taught them sense. Bet Farrow sang, to keep them in step. She sang the whole way with a dog's nose at the back of her knee. She's twelve. I've told her it was well done. I've not told her I was sick afterward.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_not_keep_them_in_the_sheds",
+            "topic": "why not keep them in the sheds",
+            "prompt": "Ask why not keep them in the sheds.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have, two nights, on the floor among the looms. Their mothers want them home, and they're right to. I've spent forty years teaching girls a trade so they'd not have to be afraid of the walk to it.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the dogs",
+          "line": "The same as the others. Ribs, split pads, old claw cuts. One wore a collar. A sheepdog's collar, from somewhere. It was a hill dog that had been somebody's, once, and gone back.",
+          "unnoticed": "Lean and bold. One had a collar on.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Tanners' Row, Agnes Loom's apprentices. We walked them home six nights and shot four dogs off the river wall. The rest have gone downriver. She's paid. Bet Farrow asked whether girls can join the guild.",
+          "driven_off": "We're back from Tanners' Row, the dogs. We can walk the girls. We can't clear the wall. The offal pits bring them back every evening.",
+          "went_badly": [
+            {
+              "temperament": "any",
+              "text": "We're back from Tanners' Row. It went badly. One of the girls ran. It was the youngest. We got to her. Sister Thole has her."
+            }
+          ],
+          "fell_through": "We didn't walk them. The tanners had gone along the wall that afternoon with clubs. Two tanners are bitten, and the dogs are in the sheds' yard now.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten in the hand, keeping a dog off a child",
+          "hurt in a fall from the river wall"
+        ],
+        "concern": {
+          "unfinished": "They've stopped being afraid of people. A month ago the things coming off the tops kept their distance from us. These walked up to children.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The offal pits want covering at dusk. That's the tanners' work, and they should be made to do it.",
+          "undone": "",
+          "failure": "Fourteen children walk that wall. They should go home in daylight until it's dealt with, and she loses two hours of every day's work if they do."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Tanners' Row: nobody came about the dogs on the river wall. They should go home in daylight until it's dealt with, and she loses two hours of every day's work if they do."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Tanners' Row: nobody came about the dogs on the river wall. They should go home in daylight until it's dealt with, and she loses two hours of every day's work if they do.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Agnes Loom, already in the game; stern, disciplined, forty years of apprentices; her girls; habit, speaks as she'd speak to an apprentice."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-2.md, section 29.",
+    "stage": "",
+    "loudness": ""
+  }
+}

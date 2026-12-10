@@ -1,0 +1,422 @@
+{
+  "format": 1,
+  "id": "m4_crown_meadow",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      86,
+      86
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m4_crown_meadow",
+      "client": {
+        "name": "Giles Harcott",
+        "about": "who farms Crown Meadow"
+      },
+      "title": "The deer at Crown Meadow Farm",
+      "client_text": "Six days. I've six days to cut my wheat, and three hundred deer between me and it. Red deer off the Westdowns, and wild ponies with them, and they've had my barley and half my oats already. I need them turned off my land before they finish the harvest. Harcott. Giles Harcott, Crown Meadow Farm, most of a day west. Sorry. I've ridden hard.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "crown_meadow_farm",
+      "place_text": "Crown Meadow Farm",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "D",
+        "tags": [
+          "beasts",
+          "flying"
+        ],
+        "visible_tags": [],
+        "road": "hill_path",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 3,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "flying",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "why_they_came",
+            "topic": "why they came",
+            "prompt": "Ask why they came.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I've never seen it. Downs deer keep to the downs. You see twenty at once, far off, and they're gone the minute you stand up. These came over my wall in the dark like a river and ran straight through my yard. They weren't after the barley. They were going somewhere, and my barley was in the road.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_is_chasing_them",
+            "topic": "what is chasing them",
+            "prompt": "Ask what is chasing them.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Birds. I don't know what else to call them. Twenty or so, taller than a man, that can't fly. Grey, with a beak on them like a woodsman's hatchet, and they run as fast as a horse. They come along behind the herd and take the slow ones. Wednesday one split a pony's skull against my barn door, and my children watched it from the kitchen window.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_birds_at_night",
+            "topic": "about the birds at night",
+            "prompt": "Ask about the birds at night.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "what_is_chasing_them"
+            ],
+            "after_facts": [],
+            "answer": "That's the odd part. At night they don't hunt at all. They lie flat in my stubble with their heads down and their eyes up. Twenty of them, staring at the sky like it owes them money. The deer look back over their shoulders and the birds look up. Nobody on my farm is looking where they're going but me.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "creatures_watch_the_sky",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_he_has_lost",
+            "topic": "what he has lost",
+            "prompt": "Ask what he has lost.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "All eighteen acres of barley. Half the oats since. That was the year's rent and the winter feed. Lose the wheat as well and I can't pay the Exchange at Michaelmas, and I can't keep the cows to spring. Six days.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_his_neighbours_have_it",
+            "topic": "whether his neighbours have it",
+            "prompt": "Ask whether his neighbours have it.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Wendle has, I'm told. The cottagers at Bren Ferry say the woods are so full of deer you can't walk through. It's everything between me and the downs. As if someone had picked the Westdowns up by one end and tipped them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_the_deer_are_sick",
+            "topic": "whether the deer are sick",
+            "prompt": "Ask whether the deer are sick.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "No. Run ragged. Lathered, some of them lame. And here's a thing. Tuesday I found a hind in my top field with her back broken, out in the middle of twenty acres, not a mark on the ground round her. No tracks. Not the birds' either. As if she'd been dropped.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the herds",
+          "line": "Red deer and wild ponies, all mixed in together, three or four hundred. Lathered and wild-eyed. A lot of them lame. They'd been running for days. They ran straight past us with those great birds at their heels and didn't turn their heads.",
+          "unnoticed": "Deer and ponies, hundreds, going east and not stopping.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "gryphons_hunt_the_westdowns",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the dropped hind",
+          "line": "We found three more like her. Broken backs, lying out in open ground with no tracks round them. One had four holes in her flank, in a row, each one deep enough to take my finger to the knuckle. Something picked her up, carried her, and let go.",
+          "unnoticed": "We found more like her, lying out in the open. I couldn't tell you what did it.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "gryphons_hunt_the_westdowns",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what they saw overhead",
+          "line": "On the second evening, two of them, high up and coming in from the west. A head like an eagle's and a body like a lion's, with wings wider than Harcott's barn. Gryphons. They went along the back of the herd the way a hawk works a hedgerow.",
+          "unnoticed": "Big birds, high up, in the evening. Too high to make out.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Crown Meadow Farm, the deer in Giles Harcott's corn. We turned them. It took two days with fire and noise along his west wall, and they've gone south round the farm. He has his wheat, and he's paid.",
+          "driven_off": "We're back from Crown Meadow Farm, the deer in Giles Harcott's corn. We couldn't turn them. There are too many, and they're more afraid of what's behind them than of us. They went through the wheat on the second night.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Crown Meadow Farm, the deer in Giles Harcott's corn. It went badly. We lit fires along the west wall to turn them, and the stubble caught. The wheat burned standing. The deer went round the fire and on toward town."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't get to Crown Meadow. The lane west of the town was blocked with deer, a solid mass of them, moving east. We couldn't get a cart or a horse through. We'll have to go round by the river way."
+        },
+        "harms": [
+          "knocked down and trampled by running deer",
+          "struck by an axe beak and laid open across the ribs",
+          "kicked by a wild pony"
+        ],
+        "concern": {
+          "unfinished": "It won't stay turned. Those herds aren't wandering. Something is hunting them from the air, right across the Westdowns, and they'll keep coming east until it stops.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody needs to go out onto the Westdowns and find out why there are gryphons hunting there. And the farms west of the town should cut everything they can this week, ripe or not.",
+          "undone": "",
+          "failure": "Harcott is finished for this year unless somebody helps him. And the next thing east of his farm is our own west wall."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "The deer went through Giles Harcott's wheat at Crown Meadow two nights ago. He has nothing left to cut this year."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Dunmore, back from his monthly walk to Wendle, to anyone who will listen",
+              "text": "...shutters up in daylight, the whole hamlet. Old Mistress Hay has a deer living in her wash house and won't have it turned out. She says it came in shaking and she knows the feeling. I asked her to come back to town with me. She said she's eighty-one and she isn't moving for a lot of ponies."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "The deer went through Giles Harcott's wheat at Crown Meadow two nights ago. He has nothing left to cut this year.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "rode in fast and is still out of breath; a working farmer at the edge of ruin; the rent and the wheat; habit, counts days."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Gryphons driven off Calder Crag are hunting the Westdowns from the air. The wild herds of the downs have run east ahead of them, and the first farm they have reached is less than a day from the town's west side.",
+    "notes": "From the-drive-month-4-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}
