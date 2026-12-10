@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "id": "the_drive",
+  "name": "The Drive",
+  "start": {
+    "after": "",
+    "gap_days": 0,
+    "requires": [],
+    "excludes": [],
+    "answers_lessons": [],
+    "modifiers": []
+  },
+  "deadline_day": 164,
+  "tracks": [
+    {
+      "id": "the_night",
+      "name": "The dark of the moon",
+      "threshold": 164,
+      "routes": [
+        {
+          "id": "the_moon_wanes",
+          "name": "The moon wanes",
+          "blocked_by": [],
+          "growth": 1,
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "first_signs",
+      "name": "First signs",
+      "from_pct": 0,
+      "ripple_cap": 0,
+      "world": "Animals sit still round a cave at Forgotten Rook; marsh creatures move toward town.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "the_grounds_fill",
+      "name": "The grounds fill",
+      "from_pct": 17,
+      "ripple_cap": 0,
+      "world": "The Black Bridge trolls stop taking toll. Something with wings is seen at dusk from Kell.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "the_high_places_burn",
+      "name": "The high places burn",
+      "from_pct": 34,
+      "ripple_cap": 0,
+      "world": "The Brindle tops are emptied; travellers go missing on the Brindle road.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "every_road_but_one",
+      "name": "Every road but one",
+      "from_pct": 51,
+      "ripple_cap": 0,
+      "world": "The Westdowns run east. Every road but the west has something wrong on it.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "the_hordes_walk",
+      "name": "The hordes walk",
+      "from_pct": 68,
+      "ripple_cap": 0,
+      "world": "Every ground empties at once, a day nearer. The hall drinks to empty roads.",
+      "effects": [],
+      "hall_mood": []
+    },
+    {
+      "id": "in_sight_of_the_walls",
+      "name": "In sight of the walls",
+      "from_pct": 85,
+      "ripple_cap": 0,
+      "world": "The hordes sit within sight of the walls. The country empties into the town.",
+      "effects": [],
+      "hall_mood": []
+    }
+  ],
+  "tells": [
+    "creatures_ring_a_marker",
+    "red_stone_draws_creatures"
+  ],
+  "agents": [
+    "merrick_sloe",
+    "avice_thrale"
+  ],
+  "pool": [
+    [
+      1,
+      8
+    ],
+    [
+      47,
+      56
+    ],
+    [
+      103,
+      119
+    ],
+    [
+      129,
+      133
+    ]
+  ],
+  "withdraws": [
+    "q029",
+    "q034",
+    "q039",
+    "q041",
+    "q047"
+  ],
+  "hall_days": [],
+  "draft": true,
+  "writer": {
+    "purpose": "Plot 1: the necromancer's agents gather five hordes round the town and drive them in on the dark of the moon, day 164.",
+    "notes": "Converted from the project drafts by tools/convert_drive.gd. See docs/design/the-drive-records.md.",
+    "plan": "claude/plot-1-the-drive.md"
+  }
+}

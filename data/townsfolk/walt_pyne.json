@@ -1,0 +1,35 @@
+{
+  "id": "walt_pyne",
+  "name": "Walt Pyne",
+  "people": "Human",
+  "age": 48,
+  "work": "baker",
+  "lives_at": "homes",
+  "works_at": "homes",
+  "ties": [
+    {
+      "to": "amos_weir",
+      "kind": "workmate",
+      "words": "the miller he buys his flour from"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 70,
+    "ambition": 30,
+    "discipline": 55,
+    "empathy": 70,
+    "sociability": 65
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "a baker by the low gate"
+  },
+  "about": "Bakes on the south side by the low gate. Decent, talks a lot when frightened, thinks in loaves, and keeps things fair.",
+  "gender": "man",
+  "draft": true
+}

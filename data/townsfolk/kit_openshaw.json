@@ -1,0 +1,34 @@
+{
+  "id": "kit_openshaw",
+  "name": "Kit Openshaw",
+  "people": "Human",
+  "age": 17,
+  "work": "rancher's daughter",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [
+    {
+      "to": "jack_openshaw",
+      "kind": "kin",
+      "words": "her father"
+    }
+  ],
+  "temperament": {
+    "courage": 65,
+    "honesty": 75,
+    "ambition": 40,
+    "discipline": 65,
+    "empathy": 60,
+    "sociability": 35
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "Jack Openshaw's daughter"
+  },
+  "about": "Jack Openshaw's daughter. Keeps it short to keep herself together, and keeps a slate of what she sees.",
+  "gender": "woman",
+  "draft": true
+}

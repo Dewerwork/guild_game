@@ -1,5 +1,5 @@
 extends GutTest
-## With no plots in the data, turning plots on changes nothing (plot build
+## With no plots in the data (The Drive taken out), turning plots on changes nothing (plot build
 ## brief, 15.8; TST-2, LOD-4): golden campaign 0, played on today's content
 ## with plots.enabled on, plays day by day and ends as recorded.
 
@@ -14,7 +14,9 @@ func test_golden_campaign_0_with_plots_on_and_no_plots_plays_as_recorded() -> vo
 	var settings := Golden.SETTINGS.duplicate()
 	settings["plots.enabled"] = true
 	var data := H.content_data(settings)
-	assert_true(data.plots.is_empty(), "data/ has no plots")
+	data.plots.clear()
+	data.villains.clear()
+	assert_true(data.plots.is_empty(), "with the plots taken out")
 	var sim := Golden.play(recorded, data)
 	assert_null(sim.plot_world, "no plot state is made")
 	assert_eq(sim.fallen_places, {})

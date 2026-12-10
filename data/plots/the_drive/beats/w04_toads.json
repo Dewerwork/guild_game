@@ -1,0 +1,287 @@
+{
+  "format": 1,
+  "id": "w04_toads",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      14,
+      14
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w04_toads",
+      "client": {
+        "name": "Widow Garth",
+        "about": "who keeps the wash house by the low gate"
+      },
+      "title": "Toads in the wash house",
+      "client_text": "Thirty households wash at my troughs, and not one of them has been in since Wednesday, because my wash house by the low gate is full of toads. Two hundred of them. Marsh toads, the colour of mud and as broad as a dinner plate, and their skin brings up blisters. I want them out. Widow Garth. And I'll tell you another thing. It's a child that's paid for it.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "The wash house by the low gate",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "what_happened_to_the_child",
+            "topic": "what happened to the child",
+            "prompt": "Ask what happened to the child.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The Cobb boy picked one up and rubbed his eyes. Blind until the next evening. He's five. His mother brought him to me screaming, and I had nothing to wash his eyes with but trough water the toads had sat in. I did it anyway. What else was I to do?",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "how_they_get_in",
+            "topic": "how they get in",
+            "prompt": "Ask how they get in.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Under the low gate at dusk, up the gutter, in a line. My grandson set a lantern down by them to watch. The moths came to it in a cloud. And I'll tell you another thing: not one toad looked up. A toad that won't take a moth has something else on its mind.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the toads",
+          "line": "They don't stop in the wash house. They come in for the wet, sit a day, and go on up the gutter into the town. Like everything else from that side.",
+          "unnoticed": "Toads. A great many toads. I wasn't counting where they went.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the low gate, the toads in the wash house. It's clear. Two hundred and sixty, shovelled into sacks with gloves on, and the troughs scoured with lye. Widow Garth has paid.",
+          "driven_off": "We're back from the low gate, the toads. We emptied the wash house twice. It filled up again both nights.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the low gate. It went badly. We salted the troughs to kill them. It worked. Then the wash house drain carried the lot into the low gate well."
+            }
+          ],
+          "fell_through": "We didn't get in. The low gate watch had the street shut for a cart of snakes from Reed's ranch, and nobody was to pass until it was burned.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hands and arms blistered by the toads' skin",
+          "half blinded for a day"
+        ],
+        "concern": {
+          "unfinished": "That's rats, snakes, eels, herons and now toads, all from the one marsh in two weeks. The toads are last because they're slowest. Everything that can leave that marsh is leaving.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "A board across the bottom of the low gate would stop most of it. That's the watch's work.",
+          "undone": "",
+          "failure": "Thirty households have nowhere to wash. It wants doing again, with the gate boarded first."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the low gate: nobody came about the toads in Widow Garth's wash house. Thirty households have nowhere to wash."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the low gate: nobody came about the toads in Widow Garth's wash house. Thirty households have nowhere to wash.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a scolding, motherly widow; indignant on everyone's behalf; the Cobb boy, and her own guilt over the trough water; habit, \"and I'll tell you another thing\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

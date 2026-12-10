@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w01_abbey_rats",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      9,
+      9
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w01_abbey_rats",
+      "client": "brother_jude",
+      "title": "Rats in the abbey undercroft",
+      "client_text": "We've lost forty cheeses in five days. Forgive me, that's the cellarer in me. Rats, in the undercroft of the abbey at Unearned Peace, a short walk from your low gate. Marsh rats, grey, as big as a cat, with yellow teeth as long as the top of my finger. A hundred or more. They've started on the seed corn now. The prior wants them out before they find the infirmary. I'm Brother Jude.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "unearned_peace",
+      "place_text": "The undercroft at Unearned Peace",
+      "deadline_days": 5,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "how_they_got_in",
+            "topic": "how they got in",
+            "prompt": "Ask how they got in.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "By the old drain on the marsh side. But they aren't nesting, and that's the odd thing. There's a second drain on the town side with an iron grille, and every morning I find it gnawed a little further. They didn't come in to stay. They came in to get through.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_it_is_costing",
+            "topic": "what it is costing",
+            "prompt": "Ask what it is costing.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The cheese pays our interest at the Exchange. Sixty cheeses is the quarter, and I'm sorry to talk money in a house of God, but there it is. And Brother Wystan was bitten on the heel fetching the wine. His leg's swollen to the knee and he can't kneel for the office.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the rats",
+          "line": "Thin, every one. And bitten. Old bites across the back, wider than my hand. We found a tooth left in one of them. Not a rat's tooth. Small, and filed to a point.",
+          "unnoticed": "Thin, and chewed about. Something's been at them before they got here.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the abbey, the rats in the undercroft. It's cleared. A hundred and ten, over a day and a night, and both drains are stopped with rubble. Brother Jude paid in coin and a cheese.",
+          "driven_off": "We're back from the abbey, the rats in the undercroft. We couldn't clear it. We'd kill twenty and forty more would come up the marsh drain.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from the abbey. It went badly. We broke the grille to drive them out the town side, and they went out. All of them, across the lane and into Reed's barn."
+            }
+          ],
+          "fell_through": "We didn't get to it. The prior had the brothers at prayer in the undercroft against the rats, and wouldn't have us in until they'd finished. They hadn't finished by dark.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the heel by a rat",
+          "cracked on the head by the undercroft vault"
+        ],
+        "concern": {
+          "unfinished": "They aren't staying in that abbey. They're going through it toward the town, the same as the snakes at the ranch next door.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The drains will hold a month. Somebody should find out what in that marsh files its teeth.",
+          "undone": "",
+          "failure": "It wants the marsh drain stopped from outside first. Until then the abbey is a pipe."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Unearned Peace: nobody came about the rats in the abbey undercroft. The prior wants them out before they find the infirmary."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Unearned Peace: nobody came about the rats in the abbey undercroft. The prior wants them out before they find the infirmary.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a practical monk who keeps the abbey's accounts; mild, careful, a little embarrassed to be counting cheese; the abbey's interest payment; habit, gives the figure, then apologises for it."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

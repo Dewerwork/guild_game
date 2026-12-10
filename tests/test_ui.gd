@@ -694,6 +694,11 @@ func test_f3_toggles_the_debug_overlay() -> void:
 	var text := (main.debug_overlay.find_child("DebugText", true, false) as Label).text
 	assert_string_contains(text, "ADVENTURERS")
 	assert_string_contains(text, "true ")
+	# With a plot running (The Drive), the second press turns to the plot page.
+	main._input(key)
+	assert_true(main.debug_overlay.visible)
+	text = (main.debug_overlay.find_child("DebugText", true, false) as Label).text
+	assert_string_contains(text, "DEBUG: the plot page")
 	main._input(key)
 	assert_false(main.debug_overlay.visible)
 

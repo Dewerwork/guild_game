@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "id": "w02_tan_pits",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      10,
+      10
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w02_tan_pits",
+      "client": "gil_kesh",
+      "title": "Eels in the tan pits",
+      "client_text": "Kesh. Tanner. Eels in my soaking pits. Marsh eels, arm-long, thick as a rolling pin. Some hundreds. Sixty hides chewed to lace. That's a month's work, owed to the saddler. Get them out.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "tanners_row",
+      "region_place": "",
+      "place_text": "Gil Kesh's tan pits",
+      "deadline_days": 4,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "F",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "brisk",
+        "questions": [
+          {
+            "id": "how_they_got_there",
+            "topic": "how they got there",
+            "prompt": "Ask how they got there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Thought up the outfall. Then my lad saw them Tuesday night. Coming over the grass from the marsh side. Overland. Said it looked like a spilled bucket of rope. Eels cross a meadow in rain. It wasn't raining.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_he_can_t_clear_them_himself",
+            "topic": "why he can't clear them himself",
+            "prompt": "Ask why he can't clear them himself.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Lime and bark liquor in those pits. The eels are dying in it. More come in on top of the dead. Something that would sooner die in a lime pit than stay where it was. You put your hand in after that.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "survival",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the eels",
+          "line": "We cut a dozen open. There was nothing in them. Not a frog, not a snail. Whatever eels eat in that marsh, there's none of it left.",
+          "unnoticed": "Eels. Thin ones. I don't know eels.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Tanners' Row, the eels in Kesh's pits. They're out. Three hundred and forty, with nets and hay forks, and the outfall has a grating on it. Kesh has paid.",
+          "driven_off": "We're back from Tanners' Row, the eels in Kesh's pits. We cleared two pits, and by morning both were full again.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Tanners' Row. It went badly. We drained the pits into the river to get at them. The liquor killed the fish as far down as the Lower Quay. The fishwives know who did it."
+            }
+          ],
+          "fell_through": "We didn't do the job. Kesh had hired four dock boys for a quarter of the price. Two of them have burned hands.",
+          "turned_back": ""
+        },
+        "harms": [
+          "hands burned raw by the lime liquor",
+          "bitten to the bone on the fingers by an eel"
+        ],
+        "concern": {
+          "unfinished": "They came overland from the marsh in dry weather. Something has gone wrong with the water out there.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The grating keeps the river ones out. It won't stop what comes across the grass.",
+          "undone": "",
+          "failure": "It wants the pits covered, and somebody on the marsh side at night with lanterns. Kesh loses the saddler's order in four days."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from Tanners' Row: nobody came about the eels in Gil Kesh's tan pits. Kesh loses the saddler's order in four days."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from Tanners' Row: nobody came about the eels in Gil Kesh's tan pits. Kesh loses the saddler's order in four days.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Gil Kesh, already in the game; taciturn, a man of very few words; the work owed; habit, answers in as few words as will do, and the clerk has to ask for more."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "wilf_carden",
+  "name": "Wilf Carden",
+  "people": "Human",
+  "age": 40,
+  "work": "woodcutter",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 70,
+    "ambition": 25,
+    "discipline": 55,
+    "empathy": 65,
+    "sociability": 20
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "who cuts timber in Lunennora Wood"
+  },
+  "about": "Cuts timber and poles in Lunennora Wood, near Forgotten Rook. Slow and awkward with people; trusts his lurcher, Bess, over himself.",
+  "gender": "man",
+  "draft": true
+}

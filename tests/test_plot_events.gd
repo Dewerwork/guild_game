@@ -104,7 +104,10 @@ func test_the_plot_page_lists_the_tracks_and_beats() -> void:
 
 
 func test_with_no_plots_there_is_no_plot_page() -> void:
-	var sim := Simulation.new(PlotHelpers.H.content_data({"plots.enabled": true}), 1)
+	var data := PlotHelpers.H.content_data({"plots.enabled": true})
+	data.plots.clear()
+	data.villains.clear()
+	var sim := Simulation.new(data, 1)
 	assert_eq(sim.debug_view()["plot"], {})
 	assert_string_contains(DebugText.overlay_text(sim.debug_view()), "F3 to hide")
 

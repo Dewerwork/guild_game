@@ -159,7 +159,7 @@
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",
       "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "sim/plot_lines.gd", "sim/plot_world.gd", "sim/plots.gd", "sim/plot_desk.gd", "sim/plot_results.gd", "sim/case_notes.gd", "sim/causes.gd",
         "tests/plot_helpers.gd", "data/region/map.json",
-        "tests/fixtures/plot_content/*", "tests/fixtures/plot_formats/*", "data/events/plot_*.json", "data/events/beat_*.json", "data/events/cause_*.json",
+        "tests/fixtures/plot_content/*", "tests/fixtures/plot_formats/*", "data/events/plot_*.json", "data/events/beat_*.json", "data/events/cause_*.json", "data/plots/*", "data/villains/*", "tools/convert_drive.gd", "tools/the_drive/*",
         "data/events/route_changed.json", "data/events/stage_changed.json", "data/events/finale_set.json",
         "data/events/place_fell.json"],
       "tuning": ["plots", "quests", "temperament", "custom"],

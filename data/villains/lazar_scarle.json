@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "id": "lazar_scarle",
+  "name": "Lazar Scarle",
+  "short_name": "Scarle",
+  "figure": "Warlock",
+  "facts": [
+    {
+      "id": "scarle_keeps_count",
+      "text": "The one who makes the stones keeps count of the bone in each.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "scarle_promises_the_dead_back",
+      "text": "Whoever pays Sloe has promised him his wife back, nine years dead.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "agents": [
+    {
+      "id": "merrick_sloe",
+      "name": "Merrick Sloe",
+      "short_name": "Sloe",
+      "figure": "Merchant",
+      "facts": [
+        {
+          "id": "surveyor_before_the_trouble",
+          "text": "A polite young surveyor came to each troubled place before the trouble began.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "east_gate_given_up_first",
+          "text": "The constable told Sloe the east gate is the one he would give up first.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "homes",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "sloe_stone_ledger",
+          "text": "Sloe's field book: three trial stones, five large at the grounds, fifteen small, three to a road, each a day nearer.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "five_survey_crosses",
+          "text": "The gate drawings mark five survey points: Farmer's Joy, Hennet Watch, Old Normak's Hill, Gothda's Rest and West Watch.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        }
+      ],
+      "if_caught": {
+        "facts": [
+          "scarle_promises_the_dead_back",
+          "scarle_keeps_count",
+          "thrale_named",
+          "sloe_stone_ledger"
+        ],
+        "scene": [
+          {
+            "id": "cell",
+            "speaker": "visitor",
+            "text": "\"I have put them where she asked. What she does with them is hers.\"",
+            "choices": [],
+            "next": ""
+          }
+        ]
+      },
+      "returns": false,
+      "writer": {
+        "notes": "Does not react (decided by David). Caught by m5_find_sloe or m6_salt_road."
+      }
+    },
+    {
+      "id": "avice_thrale",
+      "name": "Avice Thrale",
+      "short_name": "Thrale",
+      "figure": "Ranger",
+      "facts": [
+        {
+          "id": "dragon_empties_the_dens",
+          "text": "Something burns out each den in turn and waits for what lives there to run.",
+          "kind": "thread",
+          "lands": "notes",
+          "place": "",
+          "region_place": "coldwater",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "dragon_collared",
+          "text": "The dragon is young and dark red, with an iron collar and a red stone that flares when it turns.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "dragon_hide_raw_under_collar",
+          "text": "The hide under the dragon's collar is rubbed raw; it obeys her out of fear.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "dragon_drives_the_hordes",
+          "text": "The dragon drives the gathered creatures from behind, like cattle; it rehearsed in Huge Covert.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "newtons_barrow",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "thrale_named",
+          "text": "The woman on the dragon is Avice. She believes in it; Sloe only thought it worth it.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        },
+        {
+          "id": "something_circled_the_town",
+          "text": "Something flew once round the whole town, high, looking.",
+          "kind": "supporting",
+          "lands": "notes",
+          "place": "barley_mow",
+          "region_place": "",
+          "stale_after": "",
+          "warns_days": 0,
+          "writer": {
+            "unlocks": ""
+          }
+        }
+      ],
+      "if_caught": {
+        "facts": [],
+        "scene": []
+      },
+      "returns": true,
+      "writer": {
+        "notes": "Can't be caught in this plot; carries on into plot 2. Her burning is the villain's reaction at 20."
+      }
+    }
+  ],
+  "awareness": {
+    "reactions": [
+      {
+        "level": 10,
+        "text": "The stones' maker hears that a red stone was lifted out of the ground near Thornwick, and asks Sloe which hands lifted it."
+      },
+      {
+        "level": 20,
+        "text": "Thrale burns the farm or fold of the latest done job outside the walls (Crown Meadow Farm, Ned Gallow's fold, Agatha Penn's top fold, Hob Fenner's farm, Steve's Place, in that order), and the hall hears of it from a carter. Inspector only until agent reactions are world effects (P10)."
+      },
+      {
+        "level": 40,
+        "text": "Scarle writes one line in a letter Sloe will never read: the guild at Thornwick keeps a good desk."
+      },
+      {
+        "level": 60,
+        "text": "Scarle counts the guild among the things to be dealt with before the next stones are cut."
+      }
+    ]
+  },
+  "villain_lessons": [
+    {
+      "id": "count_the_guild",
+      "after_results": [
+        "drive_town_held",
+        "drive_held_at_cost"
+      ],
+      "requires": [],
+      "excludes": [],
+      "sets": [
+        "scarle_counts_the_guild"
+      ],
+      "text": "Beaten at the walls, Scarle counts the guild as a thing to be planned for."
+    }
+  ],
+  "hunt": {
+    "needs": [],
+    "plot": ""
+  },
+  "draft": true,
+  "writer": {
+    "purpose": "The necromancer behind the three plots.",
+    "notes": "Name decided 9 December 2026.",
+    "plan": ""
+  }
+}

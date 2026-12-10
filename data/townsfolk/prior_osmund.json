@@ -1,0 +1,28 @@
+{
+  "id": "prior_osmund",
+  "name": "Prior Osmund",
+  "people": "Human",
+  "age": 64,
+  "work": "prior",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 80,
+    "ambition": 25,
+    "discipline": 75,
+    "empathy": 70,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "prior of Unearned Peace"
+  },
+  "about": "Prior of the abbey at Unearned Peace, a short walk from the low gate. Formal and unhurried even when afraid.",
+  "gender": "man",
+  "draft": true
+}

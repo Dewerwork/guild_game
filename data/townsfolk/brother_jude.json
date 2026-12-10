@@ -1,0 +1,34 @@
+{
+  "id": "brother_jude",
+  "name": "Brother Jude",
+  "people": "Human",
+  "age": 41,
+  "work": "cellarer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [
+    {
+      "to": "prior_osmund",
+      "kind": "workmate",
+      "words": "his prior"
+    }
+  ],
+  "temperament": {
+    "courage": 40,
+    "honesty": 80,
+    "ambition": 25,
+    "discipline": 70,
+    "empathy": 60,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "cellarer of Unearned Peace"
+  },
+  "about": "The abbey's cellarer at Unearned Peace. Mild and careful; gives the figure, then apologises for it.",
+  "gender": "man",
+  "draft": true
+}

@@ -1,0 +1,338 @@
+{
+  "format": 1,
+  "plot": "the_drive",
+  "parts": [
+    {
+      "id": "ogres_east_gate",
+      "name": "The ogres at the east gate",
+      "track": "the_night",
+      "wave": "wave_east",
+      "place": "homes",
+      "rank": "C",
+      "tags": [
+        "heavy_combat",
+        "beasts"
+      ],
+      "hazards": [
+        {
+          "tag": "heavy_combat",
+          "revealed_by": "east_gate_given_up_first"
+        }
+      ],
+      "revealed_by": [
+        "dragon_drives_the_hordes"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "The east gate held. They came up the barrow road at sundown, fourteen of them, with the dragon low behind them, and they hit the gate together. It held, and so did we. Six are dead in the road. The rest went back up the barrow road when the dragon went on north.",
+        "costly": "The east gate held, just. They broke the wicket, and three got into the lanes before we closed it behind them. We killed them in Joan Tully's yard. Two houses are down, and we lost one of the watch on the arch.",
+        "lost": "We lost the east gate. They pulled it off its hinges and walked in. The east lanes are theirs as far as the chandler's. The people got out over the back walls, most of them.",
+        "disaster": "The east gate is gone and the east lanes are burning. The dragon came down behind them and lit the thatch to drive them on. We couldn't get everyone out ahead of it."
+      }
+    },
+    {
+      "id": "under_the_east_wall",
+      "name": "Under the east wall",
+      "track": "the_night",
+      "wave": "wave_east",
+      "place": "anvil_row",
+      "rank": "A",
+      "tags": [
+        "heavy_combat",
+        "traps"
+      ],
+      "hazards": [
+        {
+          "tag": "traps",
+          "revealed_by": "something_under_the_ground_east"
+        }
+      ],
+      "revealed_by": [
+        "something_under_the_ground_east"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "It came up under Anvil Row, through the floor of the Pike forge, with the fire at full heat. It went back down screaming, and we felt it go away east under the wall. The forge is a hole. Nobody on the row is dead.",
+        "costly": "It came up at the bottom of Anvil Row and took Kettle's forge and two houses down into the hole with it. We kept it back with fire and spears in its mouth until it went down again. The row is cut in half by a trench you could lose a cart in.",
+        "lost": "We lost Anvil Row. The street has gone into the ground from the Pike forge to Kettle's. It's lying under there now. You can feel it breathing through the cobbles.",
+        "disaster": "Anvil Row is a pit. It came up three times. The third time it came up under the people who had run into the middle of the street. The dwarf quarter is empty."
+      }
+    },
+    {
+      "id": "trolls_tallow_mill",
+      "name": "The trolls at the Tallow Mill",
+      "track": "the_night",
+      "wave": "wave_river",
+      "place": "tallow_mill",
+      "rank": "B",
+      "tags": [
+        "heavy_combat",
+        "beasts"
+      ],
+      "hazards": [
+        {
+          "tag": "heavy_combat",
+          "revealed_by": "troll_finger_in_the_pike"
+        }
+      ],
+      "revealed_by": [
+        "trolls_at_the_ash_bend",
+        "five_survey_crosses"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "They came down the Ash in the dark, thirty of them, and up over the weir, straight for the mill. We held the race with fire. Cut one and it gets up again. Burn it and it stays down. Weir has lost his wheel. The flour is dry.",
+        "costly": "They got into the lower store before we burned them out. A third of the flour is in the river, and Mill Lane's cellars are flooded to the stairs. Weir stood in the door with a lantern the whole time, telling us what everything cost.",
+        "lost": "The Tallow Mill is theirs. They're sitting in the flour store eating it by the sack, and they won't get up for anything. Mill Lane is empty.",
+        "disaster": "The mill is down. They pulled the wheel off, the weir went with it, and the river came up Mill Lane. The town's flour was in that store."
+      }
+    },
+    {
+      "id": "owlbears_temple",
+      "name": "The owlbears at the temple",
+      "track": "the_night",
+      "wave": "wave_hennet",
+      "place": "temple",
+      "rank": "C",
+      "tags": [
+        "heavy_combat",
+        "beasts"
+      ],
+      "hazards": [
+        {
+          "tag": "traps",
+          "revealed_by": "owlbears_try_latches"
+        }
+      ],
+      "revealed_by": [
+        "owlbears_on_the_hennet_slope"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "Nineteen owlbears came in by the Hennet road and went straight for the temple, with two hundred people on that floor. We held the porch and the chapel door. Brother Cuthbert rang the bell the whole time, and I think it was the bell they couldn't stand. They went back out the way they came.",
+        "costly": "They got into the almshouse yard before we turned them. The old people were in the chapel by then, all but two. The almshouse is wrecked. Brother Anselm sat on the crypt stairs with his stick across his knees the whole night.",
+        "lost": "The temple is lost. They came through the porch. We got the people out by the vestry and across to the hall here. The town's rolls are under the crypt stones, if Anselm got them down.",
+        "disaster": "They came through the porch with the hall full. We couldn't hold one door, and we couldn't get two hundred people out through the other. I haven't a count yet. Sister Thole has stopped asking."
+      }
+    },
+    {
+      "id": "gryphons_barley_mow",
+      "name": "The gryphons at the Barley Mow",
+      "track": "the_night",
+      "wave": "wave_drove",
+      "place": "barley_mow",
+      "rank": "C",
+      "tags": [
+        "flying",
+        "beasts"
+      ],
+      "hazards": [
+        {
+          "tag": "flying",
+          "revealed_by": "something_circled_the_town"
+        }
+      ],
+      "revealed_by": [
+        "gryphons_hunt_the_westdowns"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "Four gryphons came over the south-west wall for the Barley Mow stable. Tully had the horses hooded and we were on the roofs. Two are dead in the yard. The other two went up with nothing in their claws.",
+        "costly": "They each got a horse, and one of them got a man off the stable roof. Wat Tully is alive. The stable roof isn't.",
+        "lost": "They took the stable. Thirty-one horses, and the gryphons sat on the yard wall and ate. Hale has barred the inn and won't open the door to anyone.",
+        "disaster": "The horses broke out through the market with gryphons on their backs. Somebody knocked a lamp over in the stable, and the Barley Mow is burning. Wat Tully went in after the horses."
+      }
+    },
+    {
+      "id": "manticore_garrison",
+      "name": "The manticore and the wyvern at the garrison",
+      "track": "the_night",
+      "wave": "wave_drove",
+      "place": "garrison",
+      "rank": "B",
+      "tags": [
+        "heavy_combat",
+        "flying",
+        "negotiation"
+      ],
+      "hazards": [
+        {
+          "tag": "flying",
+          "revealed_by": "manticore_spikes_outrange_bows"
+        }
+      ],
+      "revealed_by": [
+        "manticore_talks"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "The manticore came down in the watch yard, with the wyvern on the wall above it. We didn't let it see us until we were close enough. When it fell, the wyvern took her calf and went. The watch house stands.",
+        "costly": "The watch house stands, and the manticore is dead. So are three of the watch. Sergeant Brew has a spike through his shoulder and won't sit down.",
+        "lost": "The garrison is lost. The manticore is lying on the watch house roof, and it talks. It says the red one promised it a high place. Nobody is going in.",
+        "disaster": "The garrison is lost, and the cells were open when it fell. Whoever was in them is out."
+      }
+    },
+    {
+      "id": "giant_tanners_row",
+      "name": "The hill giant at Tanners' Row",
+      "track": "the_night",
+      "wave": "wave_low",
+      "place": "tanners_row",
+      "rank": "B",
+      "tags": [
+        "heavy_combat",
+        "negotiation"
+      ],
+      "hazards": [
+        {
+          "tag": "negotiation",
+          "revealed_by": "giant_is_driven_not_hungry"
+        }
+      ],
+      "revealed_by": [
+        "giant_is_driven_not_hungry"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "He came up the low road with goblins round his feet, and stopped at the low gate, and sat down in front of it. We stood on the wall. He looked at us, and then at the sky. When the dragon went over he put his hands over his head, and he didn't get up again. The goblins are at the grating, asking for bread.",
+        "costly": "He came through the low gate when the dragon went over and drove him. He went down Tanners' Row like a man walking through a hedge. Then he stopped, and sat down in the tan pits, and wouldn't go any further. The weaving sheds are down.",
+        "lost": "Tanners' Row is lost. He's sitting in the middle of it, with everything that came with him in the sheds round him. He isn't doing anything. He's just there.",
+        "disaster": "He came through the low gate, and the south side met him with billhooks. He didn't want to fight. They made him. Tanners' Row is flat, and so are a lot of the men who were on it."
+      }
+    },
+    {
+      "id": "dragon_market",
+      "name": "The dragon at the market",
+      "track": "the_night",
+      "wave": "wave_roofs",
+      "place": "market_square",
+      "rank": "A",
+      "tags": [
+        "flying",
+        "heavy_combat",
+        "arcane"
+      ],
+      "hazards": [
+        {
+          "tag": "arcane",
+          "revealed_by": "dragon_hide_raw_under_collar"
+        }
+      ],
+      "revealed_by": [
+        "dragon_collared"
+      ],
+      "removed_by": [],
+      "weakened_by": [],
+      "by_route": {},
+      "results": {
+        "won": "It came over the roofs last of all, with her on its neck, and came down on the Exchange. We had bows on every roof round the square. One of us put an arrow under the collar, into the raw place. It screamed and went straight up. She didn't look back. It went east, flying badly.",
+        "costly": "It came down on the Exchange and burned the roof off before we drove it up. Mr Gold's ledgers are ash. Half the market cross is down. She looked down at us once, the way you'd look at a dog that had bitten you.",
+        "lost": "We lost the market. It sat on the Exchange roof and burned everything it could see, and she sat on its neck and watched the town. When it was done she flew it east.",
+        "disaster": "The market is gone, and the fire went from the market into the lanes. It was still burning at dawn. Before she left she flew it once round the whole town, slowly, as if she were counting."
+      }
+    }
+  ],
+  "waves": [
+    {
+      "id": "wave_east",
+      "name": "The east gate, at sundown",
+      "text": "Trouble expected at the east gate"
+    },
+    {
+      "id": "wave_river",
+      "name": "The river",
+      "text": "Trouble expected on the river"
+    },
+    {
+      "id": "wave_hennet",
+      "name": "The Hennet road",
+      "text": "Trouble expected at the north-west gate"
+    },
+    {
+      "id": "wave_drove",
+      "name": "Over the south-west wall",
+      "text": "Trouble expected from the south-west"
+    },
+    {
+      "id": "wave_low",
+      "name": "The low road",
+      "text": "Trouble expected at the low gate"
+    },
+    {
+      "id": "wave_roofs",
+      "name": "Over the roofs",
+      "text": "The dragon, with the woman on its neck"
+    }
+  ],
+  "helpers": [],
+  "results": [
+    {
+      "id": "drive_town_held",
+      "name": "The town held",
+      "max_places_lost": 0,
+      "text": "At first light the hall is full of people asleep where they sat. The fires are out. Every gate stands. \"Every place. Every one of them. I've read eleven years of files from this desk, and none of them ever said a thing like that. Get some sleep, clerk. Then write it down, all of it, while you remember who did what.\"",
+      "flags": [
+        "drive_town_held"
+      ],
+      "awareness": 40
+    },
+    {
+      "id": "drive_held_at_cost",
+      "name": "Held, at a cost",
+      "max_places_lost": 2,
+      "text": "At first light there's smoke over part of the town. Most of it stands. \"The town stands. We lost some of it, and we'll be counting what for a week. Write the names first. Then everything else. I'll sign whatever you put in front of me today.\"",
+      "flags": [
+        "drive_town_held"
+      ],
+      "awareness": 30
+    },
+    {
+      "id": "drive_broken_in_places",
+      "name": "Broken in places",
+      "max_places_lost": 4,
+      "text": "At first light half the town is out in the streets, looking at what's left of the other half. \"We held the middle. That's what I'll tell the constable. It's true, and it isn't enough. Start with the families. I'll take the ones you can't face. Give me the list and I'll take my share.\"",
+      "flags": [
+        "drive_town_hurt"
+      ],
+      "awareness": 15
+    },
+    {
+      "id": "drive_broken",
+      "name": "Broken",
+      "max_places_lost": 6,
+      "text": "At first light the town is quiet. There is more smoke than town in some streets. \"The hall stands. I keep saying that to myself, as if it were the thing that mattered. Clerk, I'll need every file you sent out last night. Not for the inquiry. For the families.\"",
+      "flags": [
+        "drive_town_hurt",
+        "drive_town_broken"
+      ],
+      "awareness": 5
+    },
+    {
+      "id": "drive_fallen",
+      "name": "Fallen",
+      "max_places_lost": 8,
+      "text": "At first light the hall is the only building in its street with a roof. The people who made it inside are still inside, and won't go out. \"We're still here. This desk, this hall. That's all. The constable is dead, or near enough. There's nobody else to do the paperwork, so it's us. Start where you can.\"",
+      "flags": [
+        "drive_town_hurt",
+        "drive_town_broken",
+        "drive_town_fallen"
+      ],
+      "awareness": 0
+    }
+  ],
+  "draft": true
+}

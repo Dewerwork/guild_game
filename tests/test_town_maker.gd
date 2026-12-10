@@ -29,7 +29,7 @@ func test_the_town_holds_town_size_people_written_first() -> void:
 	var sim := Simulation.new(data, 1234)
 	var in_town := sim.town.values().filter(func(person: Townsperson) -> bool: return person.reach == "town")
 	assert_eq(in_town.size(), sim.tuning.get_int("town.size"), "town.size counts those who live in town")
-	assert_eq(sim.town.size() - in_town.size(), 28, "and the clients in the country are in the list besides")
+	assert_eq(sim.town.size() - in_town.size(), 37, "and the clients in the country are in the list besides")
 	var ids: Array = sim.town.keys()
 	for i: int in range(data.townsfolk.size()):
 		assert_eq(ids[i], data.townsfolk[i]["id"], "the written people first, in order")
