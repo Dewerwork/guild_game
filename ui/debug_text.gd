@@ -405,8 +405,8 @@ static func plot_text(debug: Dictionary) -> String:
 	if not (page["history"] as Array).is_empty():
 		lines.append("HISTORY")
 		for ended: Dictionary in page["history"]:
-			lines.append("  %s: days %d to %d, %s; lost %s; flags %s" % [ended["plot"], ended["start_day"], ended["end_day"],
-				ended["result"], _list(ended["places_lost"]), _list(ended["flags"])])
+			lines.append("  %s: days %d to %d, %s; lost %s; flags %s; lessons %s" % [ended["plot"], ended["start_day"],
+				ended["end_day"], ended["result"], _list(ended["places_lost"]), _list(ended["flags"]), _list(ended.get("lessons", []))])
 	var fallen: Array[String] = []
 	for place: String in page["fallen_places"]:
 		fallen.append("%s (%s, day %d)" % [place, page["fallen_places"][place]["plot"], page["fallen_places"][place]["day"]])

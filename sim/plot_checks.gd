@@ -90,20 +90,14 @@ static func _villain_problems(data: GameData, villain: Dictionary, flags_set: Di
 			if not facts.has(str(fact)):
 				problems.append("%s: if_caught names the fact %s, which is not one of the villain's or its agents' facts." % [at, fact])
 		problems.append_array(_scene_problems(at + ", if_caught", _a(_o(agent, "if_caught"), "scene"), facts))
+		_level_problems(at, _a(agent, "reactions"), problems)
 	for fact: Variant in _a(_o(villain, "hunt"), "needs"):
 		if not every_fact.has(str(fact)):
 			problems.append("%s: the hunt needs the fact %s, which is not a fact of the villain or any plot." % [where, fact])
 	var hunt_plot := _s(_o(villain, "hunt"), "plot")
 	if not hunt_plot.is_empty() and PlotContent.plot(data, hunt_plot).is_empty():
 		problems.append("%s: the hunt is the plot %s, which is not a plot in data/plots/." % [where, hunt_plot])
-	var levels := {}
-	for reaction: Variant in _a(_o(villain, "awareness"), "reactions"):
-		var level := _n(reaction, "level")
-		if level < 1:
-			problems.append("%s: an awareness reaction is at level %d; levels run from 1 to 100." % [where, level])
-		elif levels.has(level):
-			problems.append("%s: two awareness reactions are at level %d." % [where, level])
-		levels[level] = true
+	_level_problems(where, _a(_o(villain, "awareness"), "reactions"), problems)
 	var results := _every_result(data)
 	for lesson: Variant in _a(villain, "villain_lessons"):
 		var at := "%s, villain lesson %s" % [where, _s(lesson, "id")]
@@ -113,6 +107,19 @@ static func _villain_problems(data: GameData, villain: Dictionary, flags_set: Di
 		_flags_read(where, "villain lesson %s requires" % _s(lesson, "id"), _a(lesson, "requires"), flags_set, problems)
 		_flags_read(where, "villain lesson %s excludes" % _s(lesson, "id"), _a(lesson, "excludes"), flags_set, problems)
 	return problems
+
+
+## Awareness reactions, the villain's or an agent's: each at a level from 1
+## to 100, and no two at one level.
+static func _level_problems(where: String, reactions: Array, problems: Array[String]) -> void:
+	var levels := {}
+	for reaction: Variant in reactions:
+		var level := _n(reaction, "level")
+		if level < 1:
+			problems.append("%s: an awareness reaction is at level %d; levels run from 1 to 100." % [where, level])
+		elif levels.has(level):
+			problems.append("%s: two awareness reactions are at level %d." % [where, level])
+		levels[level] = true
 
 
 static func _plot_problems(data: GameData, plot: Dictionary, flags_set: Dictionary) -> Array[String]:
@@ -927,6 +934,9 @@ static func _finale_problems(data: GameData, where: String, plot: Dictionary, fi
 		if (result as Dictionary).has("agent_status"):
 			_band_problems(data, at, "result %s" % _s(result, "id"), {"agent_status": _o(result, "agent_status")}, plot,
 				facts, problems)
+		if (result as Dictionary).has("ending") and _s(plot, "id") != PlotContent.hunt_plot(data):
+			problems.append("%s, result %s: an ending is for the hunt's results, and this plot is not the hunt." % [at,
+				_s(result, "id")])
 	if not results.is_empty() and _n(results.back(), "max_places_lost") < places.size():
 		problems.append("%s: the last result, %s, allows %d %s lost, but the finale can take %d; the last result must cover them all." % [
 			at, _s(results.back(), "id"), _n(results.back(), "max_places_lost"),
@@ -1164,6 +1174,10 @@ static func warnings(data: GameData) -> Array[String]:
 					families[family]])
 		if bool(villain.get("draft", false)):
 			out.append("Draft: villain %s." % _s(villain, "id"))
+		for agent: Variant in _a(villain, "agents"):
+			if _a(agent, "reactions").any(func(reaction: Variant) -> bool: return not _a(reaction, "effects").is_empty()):
+				out.append("Waiting: villain %s, agent %s has awareness reactions with effects, which wait for world effects (P10)." % [
+					_s(villain, "id"), _s(agent, "id")])
 	for plot: Dictionary in data.plots:
 		out.append_array(_plot_warnings(plot))
 	return out

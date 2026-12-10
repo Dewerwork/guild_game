@@ -120,6 +120,7 @@ const SHAPES := {
 	"if_caught": {"facts": "refs", "scene": "list:line"},
 	"awareness": {"reactions": "list:reaction"},
 	"reaction": {"level": "pct", "text": "name"},
+	"agent_reaction": {"level": "pct", "text": "name", "hall_talk": "list:hall_line", "effects": "list"},
 	"villain_lesson": {"id": "id", "after_results": "refs", "requires": "refs", "excludes": "refs", "sets": "refs",
 		"text": "text"},
 	"hunt": {"needs": "refs", "plot": "ref"},
@@ -219,11 +220,13 @@ const OPTIONAL := {
 	"finale": {"master": "text", "sergeant": "text", "runner": "text", "figure": "text", "entry": "shape:entry"},
 	"part": {"defence": "enum:won|costly|lost|disaster", "worse_by": "refs", "unknown": "text"},
 	"wave": {"hall": "text"},
-	"result": {"agent_status": "statuses"},
+	"result": {"agent_status": "statuses", "ending": "enum:caught|killed|escaped"},
+	"agent": {"reactions": "list:agent_reaction"},
 }
 ## What each shape is called in a message when it is one of a list.
 const LABELS := {
-	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "villain_lesson": "villain lesson",
+	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "agent_reaction": "awareness reaction",
+	"villain_lesson": "villain lesson",
 	"modifier": "start modifier", "track": "track", "route": "route", "stage": "stage", "slip": "slip",
 	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
@@ -427,10 +430,16 @@ static func visitor(data: GameData, id: String) -> Dictionary:
 	return agent(data, id)
 
 
+## The hunt's plot (VIL-4), or "" when the villain has none.
+static func hunt_plot(data: GameData) -> String:
+	var hunt: Variant = villain(data).get("hunt", {})
+	return str((hunt as Dictionary).get("plot", "")) if hunt is Dictionary else ""
+
+
 ## The plot that starts the game: the one with no start.after that is not
 ## the hunt. "" if there is none, or more than one (PlotChecks says so).
 static func first_plot(data: GameData) -> String:
-	var hunt := str(villain(data).get("hunt", {}).get("plot", "")) if villain(data).get("hunt") is Dictionary else ""
+	var hunt := hunt_plot(data)
 	var found: Array[String] = []
 	for one: Dictionary in data.plots:
 		var start: Variant = one.get("start", {})

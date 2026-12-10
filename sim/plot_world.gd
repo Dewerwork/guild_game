@@ -32,7 +32,9 @@ var flags: Dictionary = {}
 ## plot P7 brief, 7). Days not yet known are -1.
 var running: Dictionary = {}
 ## The plot that follows, between plots: {"plot", "day", "worse_percent"},
-## or {} when none follows or one is running.
+## or {} when none follows or one is running. When it is the hunt, the plot
+## it displaced waits in it, and then in running, as "after_hunt" (plot P8
+## brief, PB139).
 var next: Dictionary = {}
 ## One entry per plot ended: {"plot", "start_day", "end_day", "result",
 ## "places_lost", "flags", "lessons", "people"}; people are the townsfolk the
@@ -41,13 +43,16 @@ var history: Array = []
 ## How aware the villain is of the guild: a percentage, 0 to 100, kept from
 ## plot to plot.
 var awareness: int = 0
-## The awareness levels whose reaction has fired, each once.
+## The awareness levels whose reaction has fired, each once: the villain's
+## as numbers, an agent's as "agent:level" (plot P8 brief, PB141).
 var reactions_fired: Array = []
-## The villain's lessons learned (stage P8).
+## The villain's lessons learned, by id, each once (plot P8 brief, PB134).
 var lessons: Array = []
 ## Agent id -> "unseen", "active", "caught", "dead" or "gone".
 var agents: Dictionary = {}
-## Whether the guild may hunt the villain: "closed" until stage P8.
+## Whether the guild may hunt the villain (plot P8 brief, 6.3): "closed",
+## "open" once the clerk knows what the hunt needs, then the hunt's ending:
+## "caught", "killed" or "escaped".
 var hunt: String = "closed"
 ## The plot facts the clerk knows (plot P3 brief, 9.1; PB57): fact key
 ## ("plot/fact", or "villain/fact") -> {"how", "from", "day", "confidence",

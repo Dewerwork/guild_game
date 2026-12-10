@@ -180,6 +180,8 @@ static func may_come(sim: Simulation, beat: Dictionary) -> bool:
 ## Why a visit beat's visitor has not come, for the inspector, or "".
 static func why_waiting(sim: Simulation, beat: Dictionary) -> String:
 	var world: PlotWorld = sim.plot_world
+	if not VillainArc.out_of_play(sim, str((beat.get("visit", {}) as Dictionary).get("visitor", ""))).is_empty():
+		return "the visitor is gone"
 	var when: Dictionary = (beat.get("visit", {}) as Dictionary).get("when", {})
 	var at_least := int(when.get("awareness_at_least", 0))
 	if world.awareness < at_least:

@@ -45,10 +45,13 @@ static func morning(sim: Simulation) -> void:
 		sim.plot_world = PlotWorld.made_for(PlotContent.villain(sim.data))
 		_start(sim, first, 0)
 	var world: PlotWorld = sim.plot_world
+	VillainArc.morning(sim)
 	if world.running.is_empty() and not world.next.is_empty() and sim.calendar.day >= int(world.next["day"]):
 		var next := world.next
 		world.next = {}
 		_start(sim, str(next["plot"]), int(next["worse_percent"]))
+		if next.has(VillainArc.AFTER_HUNT):
+			world.running[VillainArc.AFTER_HUNT] = next[VillainArc.AFTER_HUNT]
 	PlotVisits.morning(sim)
 	if world.running.is_empty():
 		Causes.morning(sim)
@@ -147,8 +150,10 @@ static func _start(sim: Simulation, plot_id: String, worse_percent: int) -> void
 
 
 ## The plot ends (12.7): open slips nobody sent resolve as ignored without
-## their track changes, the history is written, what the plot withdrew from
-## the intake is given back, and the next plot is chosen.
+## their track changes, the villain learns its lessons and agents who don't
+## return are gone (VillainArc), the history is written, what the plot
+## withdrew from the intake is given back, and the next plot is chosen: the
+## hunt, when it is open.
 static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
@@ -160,10 +165,12 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 			if not (running["beats"][beat["id"]]["slips"] as Dictionary).has(slip["id"]) \
 					and not PlotDesk.sent(sim, plot, beat, slip):
 				_resolve_ignored(sim, plot, beat, slip, false)
+	var lessons := VillainArc.learn(sim, str(plot["id"]), str(outcome["result"]))
+	VillainArc.agents_after(sim)
 	world.history.append({"plot": plot["id"], "start_day": running["start_day"], "end_day": day,
 		"result": outcome["result"], "places_lost": outcome["places_lost"], "flags": running["flags_set"].duplicate(),
-		"lessons": [], "people": outcome.get("people", {})})
-	world.next = _next(sim, plot, str(outcome["result"]))
+		"lessons": lessons, "people": outcome.get("people", {})})
+	world.next = VillainArc.next_after(sim, plot, str(outcome["result"]), _next(sim, plot, str(outcome["result"])))
 	world.running = {}
 	Ripples.ended(sim, str(plot["id"]))
 	PlotVisits.ended(sim, str(plot["id"]))
@@ -402,7 +409,8 @@ static func _set_flag(world: PlotWorld, flag: String, day: int) -> void:
 
 
 ## Adds to the villain's awareness, held between 0 and 100, and fires each
-## reaction whose level it reaches for the first time (RUN-12; PB18).
+## reaction whose level it reaches for the first time (RUN-12; PB18), the
+## villain's and its agents' (VillainArc.react).
 static func _add_awareness(sim: Simulation, by: int) -> void:
 	var world: PlotWorld = sim.plot_world
 	world.awareness = clampi(world.awareness + by, 0, 100)
@@ -410,6 +418,7 @@ static func _add_awareness(sim: Simulation, by: int) -> void:
 		var level := int(reaction["level"])
 		if level <= world.awareness and not world.reactions_fired.has(level):
 			world.reactions_fired.append(level)
+	VillainArc.react(sim)
 
 
 static func _flags_hold(world: PlotWorld, requires: Array, excludes: Array) -> bool:
@@ -480,6 +489,10 @@ static func debug(sim: Simulation) -> Dictionary:
 	for reaction: Dictionary in the_villain.get("awareness", {}).get("reactions", []):
 		out["reactions"].append({"level": int(reaction["level"]), "text": str(reaction["text"]),
 			"fired": fired.has(int(reaction["level"]))})
+	for agent: Dictionary in the_villain.get("agents", []):
+		for reaction: Dictionary in agent.get("reactions", []):
+			out["reactions"].append({"level": int(reaction["level"]), "text": "%s: %s" % [agent["id"], reaction["text"]],
+				"fired": fired.has("%s:%d" % [agent["id"], int(reaction["level"])])})
 	if world == null:
 		return out
 	out.merge({"awareness": world.awareness, "agents": world.agents.duplicate(), "hunt": world.hunt,

@@ -89,6 +89,7 @@ paperwork on the desk below.
 | 70. Plot stage P5: ripples (`docs/design/plot-p5-build-brief.md`) | **Done.** With a plot running, each week's end places as many of its active ripples as the stage's `ripple_cap` allows, chosen by weight on the plot stream (`Ripples`). A ripple is active on its track's route in use, within its progress, its flags holding, not used up, not cooling down and not already waiting. The more are active against the cap, the clearer they come: faint, clear or plain. A ripple's track nudge is applied when it is placed. A hall ripple is a stranger's line at the counter end from the next morning, said by whoever it names or by one of the shared `overheard` lines; a morning ripple is a paper in the next morning's notices. A quest ripple waits a week (`plots.ripple_days`) for the next ordinary job to come to the intake that matches its tags, place, road and client, and surfaces on that job: a question on its client's sheet under "About the job" (with the dial), a line the lead volunteers at the debrief, and evidence brought to the stores; one that finds no job lapses unused. Each teaches the ripple's fact at its clarity's confidence (hearsay, likely, reported), the case notes saying "Overheard in the hall" or "In the morning notices" for the two new ways; a ripple heard twice is one source. Check S38 holds each surface to its shape, the waiting warning no longer counts ripples, and a plot whose stages place none is named. One new event, `ripple_placed`. Not yet run: the tests are written and wait for David's word. |
 | 71. Plot stage P6: visits and chases (`docs/design/plot-p6-build-brief.md`) | **Done.** A visit beat brings the villain or an agent to the desk on its drawn day, once its `when` holds (awareness and flags) and before the finale is set (`PlotVisits`). They wait at the counter as "A stranger", drawn as their record's figure; an agent seen for the first time becomes active. "Hear them out" plays the writer's scene in the talk view: visitor, clerk and narration, and the clerk's choices, each teaching its fact (reported, "Seen at the desk") and setting its flags. At the exit the clerk lets them go (the let-go text and flags) or, for a candle (`slot_costs.chase`), sends someone in the hall after them. The chase adds the pursuer's ratings less the levels and a luck roll of −2 to +2 on the plot stream; the first result reached says what happens: its text, harm to the pursuer (hurt, badly hurt, or a death in town), its fact ("Seen by Tamsin Reed, giving chase"), a piece left at the counter as evidence, flags, track changes and the agent's status. A caught agent, by a chase or a band, is brought by the watch the next morning to be questioned once, and gives their `if_caught` facts ("Questioned at the desk"); with no scene written, the facts come at once. A visitor nobody hears leaves at the day's end, as let go. The scenes are one dialog graph, `plot_visits`, made from the content; check S39 holds it to the dialog checks. Two new events, `plot_visit` and `plot_chase`. Stand-ins: no portrait, the chase slip is two steps of choices, and no sergeant. Not yet run: the tests are written and wait for David's word. |
 | 72. Plot stage P7: the finale (`docs/design/plot-p7-build-brief.md`) | **Done.** The finale is composed the morning it is set: each part's rank and tags follow the route that fed its track most, and a track well over its threshold makes its parts harder (`plots.overflow_step_percent`). When the clerk knew a warning fact then, the guild master is at the counter at the first candle of the night's day; either way, ending that day brings him and the night instead of the morning (`PlotFinale`, `FinaleTalk`). The night is a talk at the desk: the watch's list (a part in full when the clerk knows its facts, else its `unknown` line or its wave's text), then wave by wave the clerk sends one party to each part (up to `plots.finale_party_most`, anyone free to go) and puts the helpers, and waits for word. Each part ends won, costly, lost or disaster: its `defence` (lost when not written), a step for each `weakened_by` and `worse_by` flag, the party's tier (fought as a job with no road on the plot stream: triumph two steps better, clean success one, costly none, worse tiers one worse) and a step for each helper. Parties come back to be sent again, unless met with disaster. A part lost takes its place when its wave ends, and its townsfolk may be hurt or killed (`plots.finale_*_percent`); dawn chooses the result, says it and the town's dead, and applies its flags, awareness and agents' statuses. Deaths on the night go in the inquiry record as the guild master's order and the month review leaves them out. A night not played to the end is played out at the day's end with nobody more sent; the P2 stand-in is gone. Optional finale fields (`PlotContent.OPTIONAL`), typed helpers, check S40 and a new event, `finale_part`. Stand-ins: no staff record or portrait for the guild master, the night in the talk view, dawn said at the end of the night, the town's dead not yet gone from town life, and nothing yet lost with a fallen place. Not yet run: the tests are written and wait for David's word. |
+| 73. Plot stage P8: the villain across plots (`docs/design/plot-p8-build-brief.md`) | **Done.** At a plot's end, after the night, the villain learns each lesson not learned yet whose `after_results` names the result (any result when empty) and whose flags hold: its `sets` flags are set, and the plot's history lists it (`VillainArc`). An active agent whose record says `returns: false` is gone at the plot's end, and a visit never brings an agent who is caught, dead or gone. The hunt opens the morning the clerk knows every fact the villain's `hunt.needs`; it then starts the morning after the running plot ends (or the next morning, between plots) at worse share 0, and the plot it displaced waits in it. At the hunt's end its result's `ending` is the villain's: caught or killed, no plot starts again and the game goes on; escaped (the default), the plot written to follow the hunt comes next, else the one that waited. The hunt never reopens. An agent may carry awareness `reactions`: each fires once, the first time awareness reaches its level while the agent is free, and the hall hears its `hall_talk`. Optional fields `ending` (a result) and `reactions` (an agent), checks for both, and three events: `lesson_learned`, `hunt_opened`, `agent_reacted`. Stand-ins: nothing marks the post-game, and an agent reaction's `effects` wait for P10 (a warning says so). Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -5912,8 +5913,8 @@ Stage P2, the runner (`sim/plots.gd`):
   that made it.
 - **PB29.** F3 turns from hidden to today's page, then to the plot page
   when the data has plots, then back to hidden.
-- **PB40.** A plot's history keeps an empty `lessons` until stage P8; P2
-  triggers no villain lesson.
+- **PB40.** (Replaced by P8, PB134.) A plot's history keeps an empty
+  `lessons` until stage P8; P2 triggers no villain lesson.
 
 `docs/design/plot-p3-build-brief.md` goes on from PB41. Those of its first
 part, the shape of draft 2:
@@ -6308,6 +6309,38 @@ Rules the brief left open, for the finale:
 - A part where the clerk began choosing and the day ended still gets whoever
   was chosen.
 - The random player plays the night a choice at random at each step.
+
+- **PB134.** Lessons are learned at a plot's end, after the night and before
+  its history is written; each once. Their `sets` flags are among the
+  plot's flags.
+- **PB135.** A lesson with no `after_results` follows any result.
+- **PB136.** An active agent who doesn't return (`returns: false`) is gone at
+  the end of the plot. An agent never seen stays unseen.
+- **PB137.** A visit never brings an agent who is caught, dead or gone; the
+  inspector says "the visitor is gone".
+- **PB138.** A hunt result's `ending` (`caught`, `killed` or `escaped`) is
+  optional; left out, the villain escapes. Only the hunt's results may carry
+  one.
+- **PB139.** The hunt starts the morning after the running plot ends, at
+  worse share 0; between plots, the morning after it opens. The plot it
+  displaced waits in it (`after_hunt`) and comes after an escape, unless a
+  plot is written to follow the hunt.
+- **PB140.** Caught or killed, the runner starts nothing again; the hunt
+  never reopens once it has run.
+- **PB141.** Agent reactions fire while the agent is free (unseen or
+  active), each once (`reactions_fired` keeps "agent:level"); their hall
+  talk is heard as a band's. Their `effects` wait for P10.
+- **PB142.** Three events: `lesson_learned`, `hunt_opened`, `agent_reacted`,
+  the runner's, unseen.
+
+Rules the brief left open, for the villain across plots:
+
+- A need is keyed where its fact lives: a plot's fact by the first plot that
+  has it, else the villain's (`villain/<fact>`).
+- The hunt opening writes only its event; what the clerk sees is the hunt
+  plot starting.
+- The plot that waited for the hunt starts on its own day, or the morning
+  after the hunt ends if that day has passed.
 
 ## Writing conversations
 

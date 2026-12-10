@@ -50,8 +50,8 @@ An agent:
 | `facts` | yes | Villain-scope facts, the calling cards and the dossier. Each as in [plot.md](plot.md#a-fact). Any plot may name them |
 | `agents` | yes | The villain's agents, each as below |
 | `awareness.reactions` | yes | `[{"level", "text"}]`. Awareness is a percentage, 0 to 100, carried from plot to plot as it is. Each reaction fires once, when awareness first reaches its `level` (1 to 100, each level once) |
-| `villain_lessons` | yes | `[{"id", "after_results", "requires", "excludes", "sets", "text"}]`. At a plot's end, a lesson whose `after_results` holds the finale's result, and whose flags hold, sets its `sets` flags (VIL-2; stage P8) |
-| `hunt` | yes | `needs`: the fact ids the clerk must know before the guild can hunt the villain; `plot`: the plot that is the hunt, which follows no plot. `[]` and `""` for none |
+| `villain_lessons` | yes | `[{"id", "after_results", "requires", "excludes", "sets", "text"}]`. At a plot's end, after the night, each lesson not learned yet whose `after_results` names the finale's result (any result when `[]`), and whose flags hold, is learned: its `sets` flags are set, among the plot's flags, and the plot's history lists it. Each once. The `text` is for the inspector (VIL-2; stage P8) |
+| `hunt` | yes | `needs`: the fact ids the clerk must know before the guild can hunt the villain; `plot`: the plot that is the hunt, which follows no plot. `[]` and `""` for none. See "The hunt" below |
 | `draft` | no | `true` while it awaits approval |
 | `writer` | no | The workbench's notes. The rules never read it |
 
@@ -63,8 +63,18 @@ An agent's fields:
 | `figure` | yes | As the villain's |
 | `facts` | yes | Agent-scope facts; any plot may name them |
 | `if_caught` | yes | `facts`: the villain's or agents' facts the agent gives up when caught; `scene`: the questioning, in lines as a visit's (see [beat.md](beat.md#a-visit)). Caught by a chase or a band, the agent is brought to the desk by the watch the next morning, named, and the clerk hears the scene, then sends them back to the cells; the `facts` are learned then, at reported, "Questioned at the desk". With no `scene` written, the `facts` are learned the morning after the catch. Once either way (stage P6) |
-| `returns` | yes | Whether the villain sends the agent again in a later plot |
+| `returns` | yes | Whether the villain sends the agent again in a later plot. `false`: an agent still active when a plot ends is gone, and their visits never come (stage P8) |
+| `reactions` | no | `[{"level", "text", "hall_talk": [{"who", "text"}], "effects": []}]`. Each fires once, the first time the villain's awareness reaches its `level` (1 to 100, each level once for the agent) while the agent is free (not caught, dead or gone): its `hall_talk` is heard in the hall from the next day, as a band's. `text` is for the inspector. `effects` wait for world effects (P10), and a warning says so |
 | `writer` | no | The workbench's notes |
+
+## The hunt
+
+Stage P8 (VIL-4, VIL-5):
+
+- **It opens** the morning the clerk knows every fact in `hunt.needs`. A need is the villain's, an agent's or a plot's fact.
+- **It comes next.** Open, the hunt plot starts the morning after the running plot ends (or the morning after it opens, between plots), at worse share 0. The plot that would have come next waits for it.
+- **Its results end the villain's story.** A hunt result may carry `ending`: `caught`, `killed` or `escaped` (see [finale.md](finale.md#fields)). Caught or killed, no plot starts again and the game goes on. Escaped, which is what a result without one means, the plot written to follow the hunt (`start.after` the hunt) comes next, else the one that waited.
+- **It runs once.** It never reopens.
 
 ## What checks it
 
@@ -74,5 +84,6 @@ An agent's fields:
 - `Villain vesper_marlow: the agent absalom_grieve is named "Bram Oxley", which is the name of an adventurer (data/cast/bram_oxley.json); a villain or agent needs a name of their own.`
 - `Villain vesper_marlow: two awareness reactions are at level 2.`
 - `Villain vesper_marlow, villain lesson watch_the_guild: after_results names town_lost, which is not a finale result of any plot.`
+- `Villain vesper_marlow, agent absalom_grieve: two awareness reactions are at level 5.`
 
 A family name shared with someone in the game is a warning, not a problem: `GameData.warnings` lists it, since families are real in the town.
