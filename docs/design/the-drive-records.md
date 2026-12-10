@@ -127,7 +127,7 @@ The finale's town flags (wells, bar, portcullis, temple hall, flour, bread line,
 
 **Target assumed:** "a careful player stops two or three hordes and holds the dragon at a cost" (gap analysis 8.5); nobody sent and nothing done leaves the town broken.
 
-**The roster I assumed at day 164 for a careful player** [P]: B 2, C 4, D 6, E 4, F 2, from the starting F 4, E 6, D 5, C 2, B 1. The examiner, needed for C and above, comes on days 78 to 84 and 162 to 168 (a seeded six-month run of `tools/play_month.gd`, seed 7), so promotions to C and B can happen only in week 12; the random player, for comparison, ends worse than it began (15 deaths, 5 of 12 exams passed). That makes one B party and three or four C parties the most a careful player can field on the night.
+**The roster I assumed at day 164 for a careful player** [P]: B 2, C 4, D 6, E 4, F 2, from the starting F 4, E 6, D 5, C 2, B 1. The examiner, needed for C and above, comes on days 78 to 84 and 162 to 168 (a seeded six-month run of `tools/play_month.gd`, seed 7), so promotions to C and B can happen in week 12, and again on days 120 to 126 if P-3 moves the second visit; the random player, for comparison, ends worse than it began (15 deaths, 5 of 12 exams passed). That makes one B party and three or four C parties the most a careful player can field on the night.
 
 **How a party moves a part,** worked from `data/tuning.json` (`fit.base` 65, `fit.per_rank_gap` 15, +5 a covered tag, the roll 1 to 100, the tier margins), assuming two covered tags and the hazards known. Steps: triumph +2, clean success +1, costly 0, retreat or bad failure −1, disaster −1 and the party lost.
 
