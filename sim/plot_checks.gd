@@ -1187,13 +1187,11 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
 	var counts := {"finale": 1}
-	var recon := 0
 	var effects := false
 	var silent: Array[String] = []
 	var unsaid: Array[String] = []
 	for beat: Variant in _a(plot, "beats"):
 		for slip: Variant in _a(beat, "slips"):
-			recon += _a(_o(slip, "recon"), "checks").size()
 			# PB82: a lie that gives way when pressed never says its pressing line.
 			for question: Variant in _a(_o(slip, "interview"), "questions"):
 				if _lies(question) and bool((question as Dictionary).get("gives_pressing", false)) \
@@ -1225,9 +1223,6 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 		out.append("Plot %s has %s, but no stage places any: every ripple_cap is 0." % [id,
 			"1 ripple" if ripples == 1 else "%d ripples" % ripples])
 	out.append_array(_clock_warnings(plot))
-	if recon > 0:
-		out.append("Waiting: plot %s has %s, which wait%s for custom quests (REC-6, P9)." % [id,
-			"1 recon check" if recon == 1 else "%d recon checks" % recon, "s" if recon == 1 else ""])
 	if effects:
 		out.append("Waiting: plot %s has structured effects (band standing and effects, stage effects and hall mood), which wait for world effects (P10)." % id)
 	for track: Variant in _a(plot, "tracks"):

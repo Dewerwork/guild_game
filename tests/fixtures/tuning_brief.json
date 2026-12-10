@@ -1033,6 +1033,8 @@
     "passing_days": 3,
     "passing_per_day": 2,
     "ripple_days": 7,
+    "recon_stealth_percent": 10,
+    "recon_spotted_awareness": 1,
     "tie_morale": -8
   },
   "quests": {

@@ -735,6 +735,13 @@ func _plots(sim: Simulation) -> void:
 			sim.hear_passing(int(line["index"]))
 	var form: Dictionary = sim.view().get("custom", {})
 	var places: Array = form.get("places", [])
+	var jobs: Array = form.get("jobs", [])
+	if not jobs.is_empty() and rng.randf() < 0.05:
+		var job: Dictionary = jobs[rng.randi_range(0, jobs.size() - 1)]
+		var types: Array = job["types"]
+		var recon := sim.write_request(str(job["quest_id"]), str(types[rng.randi_range(0, types.size() - 1)]["type"]))
+		if recon["ok"]:
+			sim.pin_quest(str(recon["quest_id"]))
 	if places.is_empty() or rng.randf() >= 0.1:
 		return
 	var place := str(places[rng.randi_range(0, places.size() - 1)]["place"])

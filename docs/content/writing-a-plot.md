@@ -31,7 +31,8 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | P6 (built) | Visits and chases. A visit beat's visitor waits at the counter as a stranger; the clerk hears the scene, then lets them go or sends someone from the hall after them, and the chase's result can hurt the pursuer, drop evidence, teach a fact or catch an agent. A caught agent is questioned at the desk the next morning |
 | P7 (built) | The finale. Composed the morning it is set; the guild master brings it, at the first candle when the clerk was forewarned and at dusk either way; the clerk sends a party to each part, wave by wave, and places the helpers; each part ends won, costly, lost or disaster from its defence, its flags, the party's tier and the helpers; parties come back to be sent again; a part lost takes its place and hurts its people; dawn chooses the result |
 | P8 (built) | The villain across plots. At a plot's end the villain learns its lessons, whose flags later plots can wait for, and an agent who doesn't return is gone. Once the clerk knows what the hunt needs, the hunt is the next plot; its result says whether the villain is caught, killed or escapes. An agent's awareness reactions are heard in the hall |
-| P9, P10 | Recon; world effects |
+| P9 (built) | Recon. From the request form, the clerk sends a party to find out more about a plot job on the board: they go the job's distance, spend the recon's days there, bring back the facts of the slip's checks of that kind their pooled skill reaches, and may be seen, which sets the slip's exposed flags and raises the villain's awareness |
+| P10 | World effects |
 
 ## How the runner reads a plot
 

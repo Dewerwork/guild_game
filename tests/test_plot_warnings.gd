@@ -26,7 +26,6 @@ func test_the_samples_warnings() -> void:
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
-		"Waiting: plot barrow_rising has 1 recon check, which waits for custom quests (REC-6, P9).",
 		"Draft: plot barrow_rising (12 of its 12 files).",
 		"Plot cold_harvest, beat rotten_sheaves, slip sheaves: the party has nothing to answer when asked.",
 		"Plot cold_harvest, track blighted_fields is a clock (its only route is its fallback), and the ignored band of slip sheaves changes it; a clock fills on the plot's night whatever is done.",
@@ -92,12 +91,13 @@ func test_a_clock_track_that_something_changes() -> void:
 	assert_has(warnings, clock % "ripple cold_well")
 
 
-func test_recon_checks_wait_for_custom_quests() -> void:
+func test_recon_checks_no_longer_wait() -> void:
+	# Recon is built (P9).
 	var warnings := _warnings(func(content: Dictionary) -> void:
 		var slip := P.slip_in(content, "barrow_rising", "hollin_graves", "graves")
 		slip["recon"]["checks"] = [{"type": "scout", "fact": "cold_marks", "skill": "perception", "level": 1},
 			{"type": "sample", "fact": "from_below", "skill": "lore", "level": 2}])
-	assert_has(warnings, "Waiting: plot barrow_rising has 3 recon checks, which wait for custom quests (REC-6, P9).")
+	assert_false(warnings.any(func(warning: String) -> bool: return warning.contains("recon")))
 
 
 func test_structured_effects_wait_for_world_effects() -> void:
