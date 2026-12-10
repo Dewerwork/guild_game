@@ -833,3 +833,23 @@ func test_r12_a_truths_variants_are_checked() -> void:
 
 func after_all() -> void:
 	P.remove_tree("user://plot_tests")
+
+
+func test_s39_the_visit_scenes_make_a_sound_conversation() -> void:
+	# Plot P6 brief, 8: the graph made from the scenes passes the dialog
+	# checks, which catches text with braces the game would try to fill.
+	_assert_problem(func(content: Dictionary) -> void:
+		_beat(content, "quiet_stranger")["visit"]["scene"][0]["text"] = "A {thin} man comes in out of the rain.",
+		"The visit scenes: Dialog plot_visits node barrow_rising/quiet_stranger/line/door uses {thin}, which is not a known value.")
+	_assert_problem(func(content: Dictionary) -> void:
+		P.villain_in(content)["agents"][0]["if_caught"]["scene"][0]["text"] = "Grieve says {nothing}.",
+		"The visit scenes: Dialog plot_visits node held/absalom_grieve/line/cell uses {nothing}, which is not a known value.")
+
+
+func test_s39_waits_for_the_scenes_own_checks() -> void:
+	var problems := _problems(func(content: Dictionary) -> void:
+		var scene: Array = _beat(content, "quiet_stranger")["visit"]["scene"]
+		scene[0]["next"] = "porch"
+		scene[1]["text"] = "Good {day}.")
+	assert_false(problems.any(func(problem: String) -> bool: return problem.begins_with("The visit scenes")),
+		"a scene already wrong is named once, by its own check")

@@ -24,7 +24,8 @@
     "buy_fixture": 1,
     "order_drill": 1,
     "order_party_exam": 1,
-    "appraise": 1
+    "appraise": 1,
+    "chase": 1
   },
   "intake": {
     "min_slips_per_day": 1,

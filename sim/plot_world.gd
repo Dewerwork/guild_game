@@ -6,7 +6,7 @@ extends RefCounted
 ## writes every table. The fallen places are the town's, in
 ## Simulation.fallen_places, written only by Places.fall.
 ##
-## Every field but history, known, passing, custom and ripples_on is a truth
+## Every field but history, known, passing, custom, ripples_on and visits is a truth
 ## the clerk is never told (Visibility.HIDDEN). Fields added after P2 may be missing from an
 ## older save: SaveState leaves them at their empties.
 
@@ -15,7 +15,7 @@ const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
 	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now", "ripples": "now",
-	"ripples_waiting": "now", "ripples_on": "now",
+	"ripples_waiting": "now", "ripples_on": "now", "visits": "now", "held": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -84,6 +84,14 @@ var ripples_waiting: Array = []
 ## "clarity", "settled": whether its debrief line and find have come}. Seen
 ## through its surfaces: the client's question, the line, the find.
 var ripples_on: Dictionary = {}
+## The plot's visitors at the desk now (plot P6 brief, 7; PB116): visit id
+## (the beat's id, or "held_<agent>") -> {"plot", "beat", "agent": the agent
+## held, or "", "visitor": the villain's or an agent's id, "day"}. Seen: they
+## stand at the counter.
+var visits: Dictionary = {}
+## The agents caught (VIS-8; PB111): agent id -> {"day": the day caught,
+## "questioned": whether their if_caught facts have been given}.
+var held: Dictionary = {}
 
 
 ## A world for a villain: every agent unseen.

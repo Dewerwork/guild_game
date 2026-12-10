@@ -349,6 +349,7 @@ static func upgrade(saved: Dictionary, from: int, to: int, with_steps: Dictionar
 ## empty when it can be loaded.
 static func missing(game: Dictionary, data: GameData) -> Array[String]:
 	var out: Array[String] = []
+	PlotVisits.ready(data)  # a visitor's talk is in a graph made from the content
 	for record: Dictionary in game.get("adventurers", []):
 		var id := str(record.get("id", ""))
 		var from := str(record.get("sheet_from", ""))

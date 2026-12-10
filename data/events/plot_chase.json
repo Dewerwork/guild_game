@@ -1,0 +1,18 @@
+{
+  "id": "plot_chase",
+  "about": "Someone sent after a plot's visitor (VIS-6; plot P6 brief, 6.3): the pursuer's id, the margin with its luck, and the index of the result it reached. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told. What the clerk sees is the result's text in the talk.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "pursuer",
+    "margin",
+    "result"
+  ]
+}

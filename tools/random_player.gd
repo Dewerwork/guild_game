@@ -82,6 +82,18 @@ func play_day(sim: Simulation) -> void:
 		if not answers.is_empty() and rng.randf() < 0.85:
 			sim.choose(kin_key, str(answers[rng.randi_range(0, answers.size() - 1)]["id"]))
 
+	# A plot's visitor (P6) is heard out now and then, a choice at random at
+	# each step: let go, or someone sent after them. Left alone, they walk
+	# out at the day's end. There are none without plots.
+	for visitor: Dictionary in sim.view().get("visitors", []):
+		if rng.randf() >= 0.7:
+			continue
+		for step: int in range(12):
+			var offered: Array = sim.conversation_view(str(visitor["key"])).get("choices", [])
+			if offered.is_empty():
+				break
+			sim.choose(str(visitor["key"]), str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
+
 	# Anyone wanting a word gets an answer, picked at random.
 	for story: Dictionary in sim.view()["stories"]:
 		var key := Simulation.story_key(str(story["id"]))

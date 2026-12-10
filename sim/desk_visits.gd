@@ -34,6 +34,7 @@ static func close_desk(sim: Simulation) -> void:
 	count_complaints(sim)
 	ignore_requests(sim)
 	KinVisits.send_home(sim)
+	PlotVisits.close_desk(sim)
 
 
 static func receive_slips(sim: Simulation) -> void:

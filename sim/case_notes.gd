@@ -11,7 +11,8 @@ extends RefCounted
 ## brought back (confirmed); in P4 from a client's answers at the desk (heard,
 ## at the question's confidence); in P5 from ripples, at their clarity's
 ## confidence: overheard in the hall, read in the morning notices, and by
-## the ways above.
+## the ways above; in P6 from a visit, seen at the desk or in a chase, and
+## from a caught agent's questioning.
 ##
 ## Static functions taking the simulation, as Plots' are. Nothing here runs
 ## without a plot: with no PlotWorld, learn() does nothing and the view is
@@ -29,6 +30,11 @@ const HEARD := "heard"
 ## ripple's morning notice (plot P5 brief, 6.4; PB96): from the ripple.
 const OVERHEARD := "overheard"
 const READ := "read"
+## From a visit (plot P6 brief, 6.2 and 6.3; PB108): seen at the desk, from
+## "visit:<plot>:<beat>", or in a chase, from the one who gave chase.
+const SAW := "saw"
+## From a caught agent's questioning, from "held:<agent>" (VIS-8; PB112).
+const QUESTIONED := "questioned"
 ## The source of an appraisal: the Magic Room's warden.
 const APPRAISAL := "appraisal"
 ## The scope of the villain's facts and their agents'.
@@ -215,7 +221,8 @@ static func sure_words(confidence: String) -> String:
 
 ## Who it is from and how: "Tamsin Reed, back from Upper Hennet",
 ## "Appraised in the Magic Room", "Anne Fairlie, at the desk", "Overheard in
-## the hall" or "In the morning notices".
+## the hall", "In the morning notices", "Seen at the desk", "Seen by Tamsin
+## Reed, giving chase" or "Questioned at the desk".
 static func from_words(sim: Simulation, entry: Dictionary) -> String:
 	match str(entry["how"]):
 		APPRAISED:
@@ -231,6 +238,11 @@ static func from_words(sim: Simulation, entry: Dictionary) -> String:
 			return "Overheard in the hall"
 		READ:
 			return "In the morning notices"
+		SAW:
+			var chaser := sim.find_adventurer(str(entry["from"]))
+			return "Seen by %s, giving chase" % chaser.name if chaser != null else "Seen at the desk"
+		QUESTIONED:
+			return "Questioned at the desk"
 	return ""
 
 

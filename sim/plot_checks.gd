@@ -12,7 +12,6 @@ const ID_PATTERN := "^[a-z0-9_]+$"
 ## What each part of a plot waits for until its stage is built (LOD-3). Each
 ## stage that lands takes its line out: [what, how it is counted, waits for].
 const WAITS: Array = [
-	["visits", "visit", "P6"],
 	["finale", "", "P7"],
 ]
 const FLAG_SOURCES := "a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson"
@@ -41,6 +40,23 @@ static func validate(data: GameData) -> Array[String]:
 	problems.append_array(_chain_problems(data))
 	problems.append_array(_key_fact_problems(data))
 	problems.append_array(name_problems(data))
+	if problems.is_empty():
+		problems.append_array(_visit_graph_problems(data))
+	return problems
+
+
+## S39 (plot P6 brief, 8): the graph made from the visit scenes passes the
+## dialog checks, which catches a scene's text with {braces} the game would
+## try to fill. Only once the scenes themselves are sound.
+static func _visit_graph_problems(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var nodes := PlotVisits.graph_nodes(data)
+	if nodes.is_empty():
+		return problems
+	var graph := DialogScript.from_dict({"start": "rest", "hub": "rest", "player": "clerk", "nodes": nodes},
+		PlotVisits.GRAPH)
+	for problem: String in graph.validate(VisitTalk.SPEC):
+		problems.append("The visit scenes: %s" % problem)
 	return problems
 
 
@@ -1127,14 +1143,12 @@ static func warnings(data: GameData) -> Array[String]:
 static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
-	var counts := {"visits": 0, "finale": 1}
+	var counts := {"finale": 1}
 	var recon := 0
 	var effects := false
 	var silent: Array[String] = []
 	var unsaid: Array[String] = []
 	for beat: Variant in _a(plot, "beats"):
-		if _s(beat, "kind") == "visit":
-			counts["visits"] += 1
 		for slip: Variant in _a(beat, "slips"):
 			recon += _a(_o(slip, "recon"), "checks").size()
 			# PB82: a lie that gives way when pressed never says its pressing line.

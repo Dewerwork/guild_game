@@ -202,7 +202,7 @@ How the job ends: `disrupted`, `costly_disrupted`, `hollow`, `costly_hollow`, `r
 
 ## A visit
 
-A visit beat's `visit`: who comes to the desk, the scene, and how it ends (stage P6).
+A visit beat's `visit`: who comes to the desk, the scene, and how it ends (stage P6, built).
 
 ```json
 {
@@ -221,6 +221,15 @@ A visit beat's `visit`: who comes to the desk, the scene, and how it ends (stage
 - `visitor` is the villain's id or one of the plot's agents.
 - A line's `speaker` is `visitor`, `clerk` or `narration`. Its `next`, and each choice's, is another line's id, or `""` to go to the exit. A run of lines without choices may not go round in a loop. A choice may `reveal` a fact and set `flags`.
 - The chase `tests` name skills; its `results` go best first, by `min_margin` from highest to lowest. `harm` is `""`, `hurt`, `badly_hurt` or `dead`; `agent_status` is `""`, `caught`, `dead` or `gone`, and never set for the villain, who is never caught at a visit.
+- Write no `{braces}` in a line's text: the game would try to fill them (check S39).
+
+### How it plays
+
+- **Coming in.** On the beat's day, once `when` holds (the villain's awareness at least `awareness_at_least`, every flag in `flags` set), the visitor walks in and waits at the counter as "A stranger", drawn as their `figure`. Their lines up to the first choice are already said when the clerk comes over. An agent coming for the first time becomes active. Nobody comes once the finale is set.
+- **The scene.** Each line is said by its speaker; the clerk's choices are shown as you write them. A choice's fact goes in the case notes at reported, "Seen at the desk".
+- **The exit.** After the exit's `text`, the clerk lets them go (the `let_go` text is said and its flags set) or, for a candle, sends someone sitting in the hall after them.
+- **The chase.** The margin is, over the `tests`, the pursuer's rating less the `level`, plus a luck roll of −2 to +2. The first result whose `min_margin` the margin reaches is used, or the last when none is. Its `text` is told; its `harm` comes to the pursuer (`dead` is a death in town); its `fact` is learned at reported, seen by the pursuer; its `item` is left at the counter as evidence, named by the text, teaching the result's fact when appraised; its `flags` and the chase's `flags` are set; its `tracks` change the tracks' routes in use; its `agent_status` is the visiting agent's. A caught agent is questioned the next morning (see [villain.md](villain.md)).
+- **Nobody hears them.** At the day's end they leave as let go: the `let_go` flags are set, without its text.
 
 ## What checks it
 

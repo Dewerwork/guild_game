@@ -163,6 +163,8 @@ static func apply_effects(sim: Simulation, plot: Dictionary, beat: Dictionary, b
 	Plots._add_awareness(sim, int(band["awareness"]))
 	for agent: Variant in band["agent_status"]:
 		world.agents[str(agent)] = str(band["agent_status"][agent])
+		if str(band["agent_status"][agent]) == "caught":
+			PlotVisits.caught(sim, str(agent))
 	for talk: Dictionary in band["hall_talk"]:
 		add_passing(sim, str(talk["who"]), PlotLines.say(talk["text"], world))
 	return changed
@@ -504,10 +506,11 @@ static func heard(sim: Simulation, party: Party) -> void:
 
 ## The plots' keys of view(), only once a plot has started (PB61): the
 ## tracking book's Case notes page, the strangers' talk at the counter end of
-## the hall, and the form for a request of the guild's own ({} until the
-## case notes have a line; 10.2).
+## the hall, the form for a request of the guild's own ({} until the case
+## notes have a line; 10.2), and the visitors at the desk (PlotVisits.rows).
 static func views(sim: Simulation) -> Dictionary:
-	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim)}
+	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim),
+		"visitors": PlotVisits.rows(sim)}
 
 
 ## A stranger's line, heard in the hall from tomorrow for plots.passing_days

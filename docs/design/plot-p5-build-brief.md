@@ -143,7 +143,7 @@ New `tests/test_ripples.gd`: placing by cap and weight; nothing placed with a ca
 
 Updated: `test_plot_warnings.gd` (the waiting line), `test_plot_events.gd` (`ripple_placed`), `test_plot_content.gd` (the fixture's ripples), `test_plot_checks.gd` (S38), `test_paper_fit.gd` (the notice), `test_plot_scramble.gd` (unchanged in code; it scrambles the two new hidden tables).
 
-**The fixture.** Two new ripples on `barrow_rising`, written so that played with nobody at the desk nothing the other tests read moves: `night_carts` on the route in use from the start, attaching to a job about undead or beasts, with all three quest surfaces; and `barrow_notice`, a morning notice on the same route from 40% progress. Neither nudges a track or teaches a warning fact, so the stage days and the finale's night are as before. `cold_well` stays the hall ripple.
+**The fixture.** Two new ripples on `barrow_rising`, written so that played with nobody at the desk nothing the other tests read moves: `night_carts` on the route in use from the start, attaching to a job about undead or beasts, with all three quest surfaces; and `reeve_notice`, a morning notice on the same route from 40% progress. Neither nudges a track or teaches a warning fact, so the stage days and the finale's night are as before. `cold_well` stays the hall ripple.
 
 ## 10. Decisions this brief takes
 

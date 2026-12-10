@@ -87,6 +87,7 @@ paperwork on the desk below.
 | 68. Plot stage P4, part 2: the client's questions at the desk (`docs/design/plot-p4-build-brief.md`) | **Done.** With a plot, a plot client's own questions are on the question sheet at the intake, under "About the job", with the tone dial in its head (`PlotInterview`); an ordinary client's sheet, view and talk are as before (the intake's hub offers topics only while a client has some). The sheet prints a question's prompt; asked, it is narrated as "You ask what he saw.", worded by the dial, and the client answers with the line written for the mood, or the plain answer. A question is asked once, and opens once the questions or facts it waits on are asked or known, a fact counting however the clerk learned it. It costs its patience, one more pressed and one less asked plainly of a disciplined client, and one costing 2 or more says "(long)"; a client whose patience runs out on a question walks out after answering it. Being pressed moves only patience. An answer that reveals a fact writes it in the case notes as heard from the client at the desk ("Osric Pye, at the desk"), at the question's confidence, and it counts at dispatch like any fact. The random player asks up to three of a plot client's questions in a random tone. Checks S33 to S35, and the waiting warning no longer counts interview questions. Lies are said as any answer until part 3. The golden masters did not move. |
 | 69. Plot stage P4, part 3: lies and the truth (`docs/design/plot-p4-build-brief.md`) | **Done, and with it stage P4.** With a plot, a question its writer marked as a lie is answered with the lie, which teaches nothing. The client gives the truth instead when asked pressingly a question that `gives_pressing`, or in any tone once the clerk knows the fact it `gives_fact`, and the truth writes its `truth_fact` in the case notes as heard. Pressing is the dial alone: a question is asked once, so a lie heard warmly or plainly stands. A client's lie shows as a chat's does, read against `interview.liar_charisma` (12): nothing before the clerk's first promotion, the shifty aside ("(Jory Brask answers a little too quickly.)") from rank 1, italics from rank 4. It is not kept in the client's memory or put to them later. A `truth` is a line. Checks S36 and S37, and a warning for a pressing line that a lie which gives way pressed would never say. The Drive is converted again: its four lies give the truth pressed, and no longer copy it into their pressing line. The golden masters did not move. |
 | 70. Plot stage P5: ripples (`docs/design/plot-p5-build-brief.md`) | **Done.** With a plot running, each week's end places as many of its active ripples as the stage's `ripple_cap` allows, chosen by weight on the plot stream (`Ripples`). A ripple is active on its track's route in use, within its progress, its flags holding, not used up, not cooling down and not already waiting. The more are active against the cap, the clearer they come: faint, clear or plain. A ripple's track nudge is applied when it is placed. A hall ripple is a stranger's line at the counter end from the next morning, said by whoever it names or by one of the shared `overheard` lines; a morning ripple is a paper in the next morning's notices. A quest ripple waits a week (`plots.ripple_days`) for the next ordinary job to come to the intake that matches its tags, place, road and client, and surfaces on that job: a question on its client's sheet under "About the job" (with the dial), a line the lead volunteers at the debrief, and evidence brought to the stores; one that finds no job lapses unused. Each teaches the ripple's fact at its clarity's confidence (hearsay, likely, reported), the case notes saying "Overheard in the hall" or "In the morning notices" for the two new ways; a ripple heard twice is one source. Check S38 holds each surface to its shape, the waiting warning no longer counts ripples, and a plot whose stages place none is named. One new event, `ripple_placed`. Not yet run: the tests are written and wait for David's word. |
+| 71. Plot stage P6: visits and chases (`docs/design/plot-p6-build-brief.md`) | **Done.** A visit beat brings the villain or an agent to the desk on its drawn day, once its `when` holds (awareness and flags) and before the finale is set (`PlotVisits`). They wait at the counter as "A stranger", drawn as their record's figure; an agent seen for the first time becomes active. "Hear them out" plays the writer's scene in the talk view: visitor, clerk and narration, and the clerk's choices, each teaching its fact (reported, "Seen at the desk") and setting its flags. At the exit the clerk lets them go (the let-go text and flags) or, for a candle (`slot_costs.chase`), sends someone in the hall after them. The chase adds the pursuer's ratings less the levels and a luck roll of −2 to +2 on the plot stream; the first result reached says what happens: its text, harm to the pursuer (hurt, badly hurt, or a death in town), its fact ("Seen by Tamsin Reed, giving chase"), a piece left at the counter as evidence, flags, track changes and the agent's status. A caught agent, by a chase or a band, is brought by the watch the next morning to be questioned once, and gives their `if_caught` facts ("Questioned at the desk"); with no scene written, the facts come at once. A visitor nobody hears leaves at the day's end, as let go. The scenes are one dialog graph, `plot_visits`, made from the content; check S39 holds it to the dialog checks. Two new events, `plot_visit` and `plot_chase`. Stand-ins: no portrait, the chase slip is two steps of choices, and no sergeant. Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1450,7 +1451,7 @@ script again. No code needs changing.
 | Section | What it controls |
 | --- | --- |
 | `calendar` | Days in the month, days per week, time slots per day, months in the campaign (0 for no end) |
-| `slot_costs` | Slots used by each stamped action |
+| `slot_costs` | Slots used by each stamped action (`chase`: sending someone after a plot's visitor, P6) |
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits. With pooling, the most a field skill adds to a covered tag's strength (`field_bonus_cap`, 3), and how much of an uncovered tag's cost a field skill pooled at 2 takes off (`gap_softened_percent`, 40) and at 3 (`gap_softened_percent_at_3`, 60) |
@@ -6197,6 +6198,53 @@ Rules the brief left open, for ripples:
   and is evidence: it goes to the stores, not the haggle.
 - Placing writes `ripple_placed` for every ripple placed, a hall ripple with
   nothing to say at that clarity included.
+
+`docs/design/plot-p6-build-brief.md` goes on from PB103. Visits and chases:
+
+- **PB104.** A visit waits for its `when` as a beat waits for its flags,
+  and never comes once the finale is set. An unseen agent becomes active
+  when they come.
+- **PB105.** The visitor is "A stranger" at the counter and in the talk; a
+  caught agent is named. The clerk learns who someone is from the facts,
+  not from a label.
+- **PB106.** Hearing a visitor is free (open question 4). Sending someone
+  after them is stamped work, `slot_costs.chase`, 1.
+- **PB107.** One graph, `plot_visits`, made from the content when the game
+  is made (with plots on), and again before a save is checked or read. Its
+  node ids are made from the plot, beat and line ids.
+- **PB108.** A scene's facts are learned at reported, how `saw`, from the
+  visit. A chase's fact is from the pursuer, so the same fact seen at the
+  desk and in the chase counts twice.
+- **PB109.** Harm is the general `hurt` and `badly_hurt` conditions; `dead`
+  is a death in town of a badly hurt.
+- **PB110.** A chase's dropped piece is left at the counter as evidence,
+  named by the result's text, teaching the result's fact when appraised.
+- **PB111.** A caught agent is questioned at the desk, the morning after the
+  catch (open question 5). The watch holds them until then.
+- **PB112.** The `if_caught` facts are learned when the questioning ends, or
+  at once when no scene is written (VIS-8).
+- **PB113.** A visitor unheard at the day's end leaves as let go, and is
+  written `unheard`. A held agent unheard is there again the next day.
+- **PB114.** Who is in the hall is who could be seen sitting there: on the
+  roster, free to sit (in town, debriefed, not badly hurt or resting), and
+  in the hall room, not a bed or an exam.
+- **PB115.** Two events, `plot_visit` and `plot_chase`, the runner's,
+  unseen.
+- **PB116.** Two PlotWorld tables: `visits`, shown, and `held`, hidden.
+
+Rules the brief left open, for visits:
+
+- The scene's choices are shown as written, as the clerk's line; the game's
+  own choices are the clerk's actions in brackets: "(Let them go.)",
+  "(Send someone after them.)", "(Send Tamsin Reed.)". The held agent's
+  closing choice is "Take them back to the cells." Drafts for David.
+- A chase whose results the margin reaches none of uses the last result.
+- The dropped piece is worth nothing; its loot id is
+  `chase:<plot>:<beat>:<result index>`.
+- A scene line with no text says nothing and goes on; a speaker the game
+  does not know is said as narration.
+- The random player hears a visitor about seven times in ten, picking at
+  random at each step.
 
 ## Writing conversations
 

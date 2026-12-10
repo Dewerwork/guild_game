@@ -79,6 +79,9 @@ const CLARITIES: Array[String] = ["faint", "clear", "plain"]
 const CLARITY_CONFIDENCE := {"faint": "hearsay", "clear": "likely", "plain": "reported"}
 ## The start of a ripple's find's loot id: "ripple:<plot>:<ripple>:<clarity>".
 const RIPPLE_LOOT := "ripple:"
+## The loot id's start of a piece dropped in a chase (plot P6 brief, 6.3;
+## PB110): "chase:<plot>:<beat>:<result index>".
+const CHASE_LOOT := "chase:"
 ## Fields a file may have beside its shape, and a record anywhere.
 const FILE_EXTRAS: Array[String] = ["draft", "writer"]
 const RECORD_EXTRAS: Array[String] = ["writer"]
@@ -397,6 +400,22 @@ static func villain(data: GameData) -> Dictionary:
 	return data.villains[0] if not data.villains.is_empty() else {}
 
 
+## The villain's agent with this id, or {}.
+static func agent(data: GameData, id: String) -> Dictionary:
+	for one: Variant in villain(data).get("agents", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == id:
+			return one
+	return {}
+
+
+## The villain's or an agent's record, by id: whoever visits. {} for neither.
+static func visitor(data: GameData, id: String) -> Dictionary:
+	var the_villain := villain(data)
+	if not the_villain.is_empty() and str(the_villain.get("id", "")) == id:
+		return the_villain
+	return agent(data, id)
+
+
 ## The plot that starts the game: the one with no start.after that is not
 ## the hunt. "" if there is none, or more than one (PlotChecks says so).
 static func first_plot(data: GameData) -> String:
@@ -485,6 +504,8 @@ static func loot_item(data: GameData, item_id: String) -> Dictionary:
 	var loot_id := item_id.trim_prefix(LOOT_PREFIX)
 	if loot_id.begins_with(RIPPLE_LOOT):
 		return _ripple_find(data, item_id, loot_id)
+	if loot_id.begins_with(CHASE_LOOT):
+		return _chase_find(data, item_id, loot_id)
 	for one: Dictionary in data.plots:
 		for each: Dictionary in one.get("beats", []):
 			for slip: Dictionary in each.get("slips", []):
@@ -515,6 +536,31 @@ static func _ripple_find(data: GameData, item_id: String, loot_id: String) -> Di
 		"description": "", "plot_kind": "evidence",
 		"plot_fact": fact_key(data, names[0], fact_id) if not fact_id.is_empty() else "",
 		"plot_confidence": str(CLARITY_CONFIDENCE.get(names[2], "hearsay"))}
+
+
+## A piece dropped in a chase (plot P6 brief, 6.3; PB110): evidence named
+## by the result's item text, worth nothing, whose appraisal teaches the
+## result's fact (confirmed, as any plot piece's).
+static func _chase_find(data: GameData, item_id: String, loot_id: String) -> Dictionary:
+	var names := loot_id.trim_prefix(CHASE_LOOT).split(":")
+	if names.size() != 3 or not names[2].is_valid_int():
+		return {}
+	var the_beat := beat(plot(data, names[0]), names[1])
+	var chase: Variant = ((the_beat.get("visit", {}) as Dictionary).get("exit", {}) as Dictionary).get("chase", {})
+	var results: Array = (chase as Dictionary).get("results", []) if chase is Dictionary else []
+	var index := int(names[2])
+	if index < 0 or index >= results.size() or str((results[index] as Dictionary).get("item", "")).strip_edges().is_empty():
+		return {}
+	var result: Dictionary = results[index]
+	var fact_id := str(result.get("fact", ""))
+	return {"id": item_id, "picture": LOOT_PICTURE.duplicate(), "name": str(result["item"]), "kind": "loot",
+		"category": LOOT_CATEGORY, "value": 0, "helps": [], "bonus": 0, "soak": 0, "description": "",
+		"plot_kind": "evidence", "plot_fact": fact_key(data, names[0], fact_id) if not fact_id.is_empty() else ""}
+
+
+## The item id of a piece dropped in a chase.
+static func chase_find_id(plot_id: String, beat_id: String, result_index: int) -> String:
+	return loot_item_id("%s%s:%s:%d" % [CHASE_LOOT, plot_id, beat_id, result_index])
 
 
 ## The item id of a ripple's find at a clarity.

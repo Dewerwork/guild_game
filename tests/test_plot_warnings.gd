@@ -23,7 +23,7 @@ func _br(content: Dictionary) -> Dictionary:
 func test_the_samples_warnings() -> void:
 	assert_eq(PlotChecks.warnings(_data), [
 		"Draft: villain vesper_marlow.",
-		"Waiting: plot barrow_rising has 1 visit (P6) and its finale (P7).",
+		"Waiting: plot barrow_rising has its finale (P7).",
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
@@ -41,6 +41,11 @@ func test_the_waiting_line_leaves_out_what_a_plot_has_none_of() -> void:
 		_br(content)["ripples"] = []
 		(_br(content)["beats"] as Array).remove_at(3))
 	assert_has(warnings, "Waiting: plot barrow_rising has its finale (P7).")
+
+
+func test_visits_no_longer_wait() -> void:
+	# Visits are built (P6).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P6")))
 
 
 func test_ripples_no_longer_wait_but_a_plot_that_never_places_them_is_named() -> void:

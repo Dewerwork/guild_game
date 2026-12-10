@@ -464,6 +464,16 @@ static func _running_plot_lines(plot: Dictionary) -> Array[String]:
 			var on: Dictionary = ripples["on"][quest_id]
 			lines.append("  on %s: %s, %s%s" % [quest_id, on["ripple"], on["clarity"],
 				", told at the debrief" if bool(on["settled"]) else ""])
+	var visits: Dictionary = plot.get("visits", {})
+	if not (visits.get("at_desk", {}) as Dictionary).is_empty() or not (visits.get("held", {}) as Dictionary).is_empty():
+		lines.append("VISITS")
+		for id: String in visits["at_desk"]:
+			var visit: Dictionary = visits["at_desk"][id]
+			lines.append("  at the desk: %s (%s), since day %d" % [visit["visitor"], id, int(visit["day"])])
+		for agent: String in visits["held"]:
+			var held: Dictionary = visits["held"][agent]
+			lines.append("  held: %s, caught day %d%s" % [agent, int(held["day"]),
+				", questioned" if bool(held["questioned"]) else ""])
 	return lines
 
 

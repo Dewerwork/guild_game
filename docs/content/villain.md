@@ -62,7 +62,7 @@ An agent's fields:
 | `id`, `name`, `short_name` | yes | As the villain's, and not the villain's or another agent's |
 | `figure` | yes | As the villain's |
 | `facts` | yes | Agent-scope facts; any plot may name them |
-| `if_caught` | yes | `facts`: the villain's or agents' facts the agent gives up when caught; `scene`: the questioning, in lines as a visit's (see [beat.md](beat.md#a-visit)) |
+| `if_caught` | yes | `facts`: the villain's or agents' facts the agent gives up when caught; `scene`: the questioning, in lines as a visit's (see [beat.md](beat.md#a-visit)). Caught by a chase or a band, the agent is brought to the desk by the watch the next morning, named, and the clerk hears the scene, then sends them back to the cells; the `facts` are learned then, at reported, "Questioned at the desk". With no `scene` written, the `facts` are learned the morning after the catch. Once either way (stage P6) |
 | `returns` | yes | Whether the villain sends the agent again in a later plot |
 | `writer` | no | The workbench's notes |
 

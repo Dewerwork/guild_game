@@ -1,0 +1,17 @@
+{
+  "id": "plot_visit",
+  "about": "A plot's visitor leaves the desk (VIS-5; plot P6 brief, 7): beat is the visit beat's id, or empty for a caught agent brought to be questioned; answer is let_go, chased, questioned or unheard. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "visitor",
+    "answer"
+  ]
+}
