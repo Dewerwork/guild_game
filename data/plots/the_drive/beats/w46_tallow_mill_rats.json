@@ -141,7 +141,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         }
       ],
       "debrief": {

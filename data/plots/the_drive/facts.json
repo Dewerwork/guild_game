@@ -31,7 +31,7 @@
     {
       "id": "night_order_east_first",
       "text": "She begins in the east at sundown, then north, west and south, then the town.",
-      "kind": "supporting",
+      "kind": "key",
       "lands": "notes",
       "place": "",
       "region_place": "",

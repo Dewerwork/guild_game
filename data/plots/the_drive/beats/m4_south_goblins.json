@@ -188,7 +188,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "goblins_fleeing_the_giant",
@@ -201,7 +202,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         },
         {
           "fact": "goblins_fleeing_the_giant",
@@ -214,7 +216,8 @@
           "bold": "",
           "cautious": "",
           "chatty": "",
-          "reserved": ""
+          "reserved": "",
+          "bands": []
         }
       ],
       "debrief": {
