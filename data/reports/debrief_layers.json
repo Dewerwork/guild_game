@@ -55,6 +55,16 @@
     "We saw what was waiting, and none of us could have dealt with it, so we turned back.",
     "It was there in front of us, and none of us was ready to face it, so we turned back."
   ],
+  "lost_heart": [
+    "We lost the way out there and never rightly found it again. We came home before it got worse.",
+    "Somewhere along the way nothing looked like it should. We gave it up and came home.",
+    "We went wrong out there, and by the time we knew it none of us had the heart to go on."
+  ],
+  "found_nothing": [
+    "We got where we were sent and there was nothing there. No sign of any trouble at all.",
+    "We looked the place over a full morning. Nothing. Either it's done with, or it was never there.",
+    "There was nothing to find. Whatever they told you about, we never saw a sign of it."
+  ],
   "pushed_on": [
     "We saw what was waiting and went on anyway. {led} wouldn't have it otherwise.",
     "We saw what was waiting. {led} said we'd go on, and we went on."

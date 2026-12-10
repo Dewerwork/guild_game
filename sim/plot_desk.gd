@@ -266,6 +266,8 @@ static func walk_for_nothing(sim: Simulation, quest: Quest, members: Array[Adven
 	party.reached_work = false
 	party.return_day = sim.calendar.day + maxi(1, 2 * quest.distance_days)
 	party.expected_return_day = Outcome.expected_return_day(sim.calendar.day, quest.distance_days, quest.work_days)
+	# The route it took, as a party resolved takes one (regional map M2).
+	RoutePlans.note_dispatch(sim, quest, party, members)
 	return party
 
 

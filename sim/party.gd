@@ -79,6 +79,9 @@ var route_theirs: bool = false
 var taken_out: Array = []
 var taken_back: Array = []
 var route_kept: bool = true
+## The trip the party really walked (regional map M3, DAY-5): Navigation's
+## record, out and home, cell by cell. Never shown (FIX-3).
+var trip: Dictionary = {}
 ## The day word comes from the client that the job is done, for a party that
 ## did it and never came home (LAY-9), or 0.
 var word_day: int = 0
@@ -214,7 +217,7 @@ const FIELD_KINDS := {
 	"layers": "then", "road_id": "now", "carried": "now", "reached_work": "then", "loot_lost": "then",
 	"harm_tags": "then", "road_fatigue": "then", "word_day": "now", "word_paid": "now",
 	"medicine": "then", "route_out": "clerk", "route_back": "clerk", "route_days": "clerk", "route_theirs": "clerk",
-	"taken_out": "then", "taken_back": "then", "route_kept": "then",
+	"taken_out": "then", "taken_back": "then", "route_kept": "then", "trip": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

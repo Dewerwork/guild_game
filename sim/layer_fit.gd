@@ -115,8 +115,13 @@ static func breakdown(layer: String, ctx: Dictionary, road: Dictionary, so_far: 
 	if layer == MAIN:
 		swift = float(so_far.get("main_bonus", 0))
 	else:
-		# The slip's distance sets the road's base, not the days walked (B49).
-		base = tuning.get_float("road.base") - tuning.get_float("road.per_day") * float(quest.distance_days)
+		# The slip's distance sets the road's base, not the days walked (B49);
+		# with navigation, the days walked that way (CHG-3).
+		var walked := float(quest.distance_days)
+		var trip: Dictionary = ctx.get("trip", {})
+		if not trip.is_empty():
+			walked = float(SimMath.round_half_up(float(trip["back_days" if layer == RETURN else "out_days"])))
+		base = tuning.get_float("road.base") - tuning.get_float("road.per_day") * walked
 		rank = Roads.rank_term(int(road.get("danger_rank", 1)), ranks, tuning)
 		misfiled = 0.0
 	if Pooling.on(tuning):

@@ -226,6 +226,21 @@ static func distance_days(data: GameData, region_place: String, town_place: Stri
 	return written
 
 
+## A cell's danger on a day of a season (MB7): its area's rank, as a rank's
+## number, plus the season's steps for its terrain or its crossing, the more
+## of the two (region.seasons' "danger").
+static func danger_at(region: Region, cell: Vector2i, season: String, data: GameData) -> int:
+	var steps: Dictionary = season_rules(data.tuning, season)["danger"]
+	var by := maxi(int(steps.get(region.terrain(cell), 0)), int(steps.get(region.crossing(cell), 0)))
+	return data.rank_value(region.base_danger(cell)) + by
+
+
+## Days from a cell to every cell (INF where there is no way): Dijkstra over
+## the whole map, for a guide who knows the true map (Navigation).
+static func all_from(region: Region, from: Vector2i, costs: Dictionary) -> PackedFloat64Array:
+	return _all_from(region, from, costs)
+
+
 ## Dijkstra over the whole map from one cell, in days (INF where unreached).
 static func _all_from(region: Region, from: Vector2i, costs: Dictionary) -> PackedFloat64Array:
 	var n := region.size * region.size

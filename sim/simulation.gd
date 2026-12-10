@@ -805,7 +805,6 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
 	parties.append(party)
 	PlotResults.note_dispatch(self, quest, party)
-	RoutePlans.note_dispatch(self, quest, party, members)
 	_curse_carriers(pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)

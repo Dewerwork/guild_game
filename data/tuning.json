@@ -1047,6 +1047,9 @@
     "enabled": true,
     "terrain_days": {"plains": 1.0, "farmland": 1.0, "forest": 1.5, "deep_forest": 2.0, "hills": 1.5, "mountains": 2.5, "marsh": 2.0, "river": 3.0, "lake": 0, "ruins": 1.25},
     "way_days": {"road": 0.8, "path": 0.9, "trail": 1.0},
+    "terrain_tags": {"forest": ["wilderness"], "deep_forest": ["wilderness"], "hills": ["wilderness"], "mountains": ["wilderness"], "marsh": ["wilderness"], "ruins": ["traps"]},
+    "terrain_encounters": {"plains": [{"tag": "beasts", "weight": 2}, {"tag": "heavy_combat", "weight": 1}], "farmland": [{"tag": "beasts", "weight": 1}, {"tag": "negotiation", "weight": 1}], "forest": [{"tag": "beasts", "weight": 3}, {"tag": "arcane", "weight": 1}], "deep_forest": [{"tag": "beasts", "weight": 3}, {"tag": "arcane", "weight": 1}], "hills": [{"tag": "beasts", "weight": 2}, {"tag": "flying", "weight": 1}], "mountains": [{"tag": "flying", "weight": 2}, {"tag": "beasts", "weight": 1}], "marsh": [{"tag": "beasts", "weight": 2}, {"tag": "undead", "weight": 1}], "river": [{"tag": "beasts", "weight": 2}, {"tag": "negotiation", "weight": 1}], "lake": [{"tag": "beasts", "weight": 1}], "ruins": [{"tag": "undead", "weight": 2}, {"tag": "traps", "weight": 1}]},
+    "tag_min_cells": 4,
     "seasons": {
       "spring": {"days": {"ford": 2.0, "marsh": 1.25}, "follow": {"marsh": -5}, "danger": {"river": 1, "ford": 1}, "closed": []},
       "summer": {"days": {}, "follow": {}, "danger": {}, "closed": []},
@@ -1072,5 +1075,47 @@
     "keep_least": 5,
     "keep_most": 95,
     "estimate_by_terrain": {"plains": "F", "farmland": "F", "forest": "E", "deep_forest": "D", "hills": "E", "mountains": "D", "marsh": "D", "river": "E", "lake": "E", "ruins": "D"}
+  },
+  "nav": {
+    "enabled": true,
+    "follow_by_terrain": {"plains": 85, "farmland": 85, "forest": 60, "deep_forest": 50, "hills": 75, "mountains": 55, "marsh": 50, "river": 60, "lake": 0, "ruins": 70},
+    "follow_by_way": {"road": 99, "path": 95, "trail": 85},
+    "follow_per_survival": 8,
+    "follow_per_wilderness": 4,
+    "follow_per_perception": 3,
+    "follow_per_wisdom": 2,
+    "follow_by_chart": {"charted": 10, "sketchy": 0, "blank": -15},
+    "follow_min": 30,
+    "follow_max": 98,
+    "lost_follow_factor": 0.5,
+    "bearings_days": 0.25,
+    "drift_side_weight": 0.5,
+    "drift_side_per_survival": 0.1,
+    "drift_side_least": 0.1,
+    "most_days": 30,
+    "tiers": {"turned_back": "Turned back", "wrong_place": "Found nothing there"}
+  },
+  "arrive": {
+    "found_within_cells": 2,
+    "realize_base": 40,
+    "realize_per_perception": 8,
+    "realize_per_survival": 5,
+    "realize_per_lore": 5,
+    "realize_per_note": 10,
+    "realize_most_notes": 3,
+    "realize_least": 5,
+    "realize_most": 95
+  },
+  "doubt": {
+    "farther_per_cell": 3,
+    "closer_per_cell": 1,
+    "realize_jump": 8,
+    "per_day_over": 6,
+    "blank_cell": 1,
+    "low_morale_step": 1,
+    "limit_base": 50,
+    "limit_per_courage": 0.5,
+    "limit_per_ambition": 0.3,
+    "limit_per_discipline": 0.3
   }
 }

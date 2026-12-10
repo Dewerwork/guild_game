@@ -71,6 +71,8 @@ const SETTINGS := {
 	# its own (M2).
 	"region.enabled": true,
 	"route.enabled": true,
+	# Trips are walked cell by cell, and a party can lose its way (M3).
+	"nav.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -78,7 +80,7 @@ const SETTINGS := {
 const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99},
 	{"sim_seed": 7, "player_seed": 3},
-	{"sim_seed": 2026, "player_seed": 8},
+	{"sim_seed": 2026, "player_seed": 3},
 ]
 
 ## The full year at scale.
@@ -142,6 +144,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("sheet.field_min")
 	settings.erase("region.enabled")
 	settings.erase("route.enabled")
+	settings.erase("nav.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

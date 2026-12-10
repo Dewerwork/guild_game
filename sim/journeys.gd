@@ -70,6 +70,8 @@ static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventur
 	party.carried = carried
 	party.depart_day = sim.calendar.day
 	party.talents = Talents.combine(members, sim.data)
+	# The route it takes, chosen before it sets out, for the walk (regional map M2, M3).
+	RoutePlans.note_dispatch(sim, quest, party, members)
 	var ctx := sim._resolve_context(quest, members, kit, party.talents, party.id)
 	ctx["main_roll"] = sim._next_roll()
 	add_context(sim, ctx, party)
@@ -96,7 +98,10 @@ static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventur
 static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 	ctx["carried"] = party.carried
 	if Resolver.layers_on(sim.tuning):
-		ctx["road"] = Roads.for_quest(ctx["quest"], sim.data, RoadNotes.state(sim))
+		ctx["road_state"] = RoadNotes.state(sim)
+		ctx["road"] = Roads.for_quest(ctx["quest"], sim.data, ctx["road_state"])
+		# The route the party takes, for the walk (regional map M3).
+		ctx["route"] = Navigation.route_of(sim, ctx["quest"], party)
 	if not sim.forced_layer_rolls.is_empty():
 		ctx["layer_rolls"] = sim.forced_layer_rolls.pop_front()
 
@@ -106,6 +111,7 @@ static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 static func copy_result(sim: Simulation, party: Party, quest: Quest, result: Dictionary) -> void:
 	party.layers.assign(result.get("layers", []))
 	party.road_id = str(result.get("road_id", ""))
+	party.trip = result.get("trip", {})
 	party.reached_work = bool(result.get("reached_work", true))
 	party.loot_lost = bool(result.get("loot_lost", false))
 	party.harm_tags = result.get("harm_tags", {})

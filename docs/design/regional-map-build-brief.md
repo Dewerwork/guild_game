@@ -204,10 +204,24 @@ With `nav.enabled`, `Roads.for_quest` builds the road from the trip: the danger 
 
 ### 8.7 Where the desk thinks they are, and searches
 
+*Moved to M4, as built: it needs the map on the wall to show the place, and nothing in M3 reads it.*
+
 The tracking book shows where the party should be on the clerk's route that day, by the nearest place the survey names (FIX-3, ROD-4). The party keeps the true cell where its trip went worst (the most dangerous cell of the layer whose harm was worst). A search sent after it looks along the clerk's route; when that cell is more than `search.off_route_cells` (3) from the route, the search finds no trace (ROD-5, MB34).
+
+### 8.8 As built
+
+- The season's change to the follow chance is added in points, as `region.seasons` gives them.
+- Drift: ahead weighs 1, each side `nav.drift_side_weight` (0.5) less `nav.drift_side_per_survival` (0.1) for each point of pooled Survival, at least `nav.drift_side_least` (0.1). The clue itself is never a drift.
+- A plan that runs into a cell nobody can cross on the true map (a blank lake, a pass closed in winter) is planned again around it; the party remembers the cell for the rest of the trip.
+- Doubt: `farther_per_cell` 3 for each cell (octile) a step takes them further from the job, `closer_per_cell` 1 off for each nearer, `realize_jump` 8 times the number of times they have had to get their bearings, `per_day_over` 6 at each day's end past the days planned, `blank_cell` 1, `low_morale_step` 1 while mean morale is below `morale.low_at`; never below 0. The limit is `limit_base` 50 plus 0.5, 0.3 and 0.3 for each point of mean Courage, Ambition and Discipline above the middle.
+- Realizing the wrong place: `arrive.realize_base` 40, plus 8 for each point of pooled Perception, 5 for Survival, 5 for Lore and 10 for each note the clerk wrote of the job (three at most), held between 5 and 95.
+- The jobs of the tutorial week's own are not walked.
+- A test can fix the trip as it fixes the layers' rolls (`layer_rolls["trip"]`).
+- Played in the golden campaigns, about one trip in eighteen turns back on doubt and one in ninety finds the wrong place.
 
 ## 9. M4: the clerk's map
 
+- **Where they should be, and searches (8.7).** Moved here from M3.
 - **Survey filled in (MAP-6).** `MapNotes` keeps the survey state of every cell, starting from the file's. After a debrief, each cell the party crossed becomes charted and each cell beside it at least sketchy (MB40). A place becomes known when its cell is charted or sketchy, or when the clerk learns of it.
 - **Pencil lines (MAP-7).** After a debrief the party's trip is drawn in pencil, kept by party id, with the planned route faint beside it.
 - **The lie of the land (MAP-5).** A layer shading each cell by crossing days on the survey, with rivers, fords, bridges and passes marked.
@@ -225,12 +239,12 @@ The tracking book shows where the party should be on the clerk's route that day,
 
 ## 11. Tuning
 
-`region.enabled` (M1), `route.enabled` (M2), `nav.enabled` (M3), `map.enabled` (M4), each off in the tests' fixed tuning. The rest as sections 6 to 9 give them. `region.*`: `terrain_days`, `way_days`, `seasons`, `terrain_tags`, `terrain_encounters`, `tag_min_cells`. `route.*`: `per_survival` 0.05, `per_wilderness` 0.03, `cross_least` 0.6, `cross_most` 1.3, `blank_days` 1.5, `cautious_off_way` 1.25, `argue_days` 0.5, `prefer_days` 0.25, `keep_base` 60, `keep_per_trust` 0.5, `keep_per_discipline` 0.4, `keep_per_ambition` 0.4, `keep_per_day_saved` 10, `keep_least` 5, `keep_most` 95, `estimate_by_terrain`. `nav.*`, `arrive.*` and `doubt.*` as the requirements' section 15, with doubt set against the balance tool.
+`region.enabled` (M1), `route.enabled` (M2), `nav.enabled` (M3), `map.enabled` (M4), each off in the tests' fixed tuning. The rest as sections 6 to 9 give them. `region.*`: `terrain_days`, `way_days`, `seasons`, `terrain_tags`, `terrain_encounters`, `tag_min_cells`. `route.*`: `per_survival` 0.05, `per_wilderness` 0.03, `cross_least` 0.6, `cross_most` 1.3, `blank_days` 1.5, `cautious_off_way` 1.25, `argue_days` 0.5, `prefer_days` 0.25, `keep_base` 60, `keep_per_trust` 0.5, `keep_per_discipline` 0.4, `keep_per_ambition` 0.4, `keep_per_day_saved` 10, `keep_least` 5, `keep_most` 95, `estimate_by_terrain`. `nav.*`: `follow_by_terrain`, `follow_by_way` and `follow_by_chart` as NAV-3, `follow_per_survival` 8, `follow_per_wilderness` 4, `follow_per_perception` 3, `follow_per_wisdom` 2, `follow_min` 30, `follow_max` 98, `lost_follow_factor` 0.5, `bearings_days` 0.25, `drift_side_weight` 0.5, `drift_side_per_survival` 0.1, `drift_side_least` 0.1, `most_days` 30, `tiers`. `arrive.*` and `doubt.*` as section 8.8. `region.terrain_tags`, `region.terrain_encounters` and `region.tag_min_cells` (4) for the road from the trip.
 
 ## 12. Stand-ins
 
-- **Until M3**, a trip's danger and tags come from the quest's road record, and its days from the slip's distance.
-- **Until M4**, the map is drawn only at dispatch; the tracking book writes plot markers out as P11 left it.
+- **Until M3**, and with `nav.enabled` off, a trip's danger and tags come from the quest's road record, and its days from the slip's distance.
+- **Until M4**, the map is drawn only at dispatch; the tracking book writes plot markers out as P11 left it, shows nothing of where a party should be on the clerk's route, and a search does not look along it.
 - **Until M8**, nothing but plot causes is on the true map: a wrong place finds nothing, and the road holds no surprises beyond its danger.
 - **Waypoints are clicked**, not dragged (RTE-3's proposal), until play shows dragging is needed.
 

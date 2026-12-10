@@ -95,6 +95,7 @@ paperwork on the desk below.
 | 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
 | 77. The regional map, stage M1: the true map (`docs/design/regional-map-build-brief.md`) | **Done.** `data/region/map.json` is loaded and checked (`Region`): each cell's terrain, what the old survey shows of it, its area and danger, the quickest way through it and any river crossing, with the writers' notes dropped as it is read. Crossing a cell takes its terrain's days, or its way's when quicker, a road a fifth faster than open ground, a lake never crossed, a river waded slowly away from a bridge or ford (`Routes`, tuning `region`). The campaign starts in spring; the seasons change the ground as the requirements' section 15.1 proposes (fords run deep in spring, winter closes the high pass), for the stages that walk trips. Every quest is placed: 37 on the map (`region_place`), 11 at a town place. With `region.enabled` (on), a placed quest's distance is the shortest way from the guild in summer, so country jobs are 1 to 10 days out where their slips said 1 to 3, and a job in town has no travel; plot slips, requests of the guild's own and recon at a region place go by the map too. Until stage M3 a trip's danger and tags still come from its road record. The golden masters are recorded again with the map on; the third everyday campaign plays with player seed 8 in place of 21, since with the longer trips no campaign ran a party exam or heard a lie, and the guards that every room and every kind of belief is covered failed. |
 | 78. The regional map, stage M2: routes and dispatch (`docs/design/regional-map-build-brief.md`) | **Done.** The dispatch form has a page, "The way there and home", with the clerk's map drawn on paper (`MapView`): what the survey shows, framed on the country around the job, the route there in ink and the route home dashed, the days of each, and the desk's guess at each route's danger in words, from the terrain the survey shows and the road notes the desk has. The desk plans on what the clerk's map shows, never the true map: a blank cell costs a day and a half of open ground, with no ways on it. Clicking the map lays waypoints, Shift for the way home (`plan_route`). A party plans its own route on the same map, quicker off the ways for Survival and the wilderness tag, slower for a cautious party; when its own would save half a day or more, or a cautious party's would keep to the ways more, the member with the most Survival argues for it at the counter, and the clerk can take their way. At dispatch a party that prefers its own route keeps to the clerk's on one draw of its own, more often for trust, Discipline and a small saving, less for Ambition and a large one (`RoutePlans`, tuning `route`). The party keeps the route planned and the route taken; until stage M3 walks it, the route taken changes nothing about the trip. The golden masters are recorded again with `route.enabled` on; the random player takes a party's way half the times one argues. The two arguing lines (`route_shorter`, `route_safer` in the default voice) are a draft for David. |
+| 79. The regional map, stage M3: navigation (`docs/design/regional-map-build-brief.md`) | **Done**, with the debrief's two new kinds of line in draft. With `nav.enabled` (on), a party sent to a job on the map walks its trip at dispatch, cell by cell, on a generator of its own (`Navigation`): the Guide offers the next cell of the route it took, and it takes it at a follow chance from the ground, its Survival, wilderness, Perception and Wisdom, and what the clerk's map shows of the cell, halved while it is lost; missing it, it drifts ahead or aside, toward where it believes the job is. It can be lost without knowing it, until a known way or landmark sets it right or it notices at a day's end; doubt adds up as it strays, notices it was lost and runs over the days planned, and past a limit raised by Courage, Ambition and Discipline it turns for home (a heroic member goes on where lives hang). Where it believes the job is, it finds it within two cells, or may see it is the wrong place, more often for Perception, Survival, Lore and what the clerk wrote of the job; not seeing it, it finds nothing there and comes home and says so, honestly. The road is then the cells it crossed (`Roads.from_trip`): the danger out and home is the worst cell crossed each way, in its season, the tags the terrain's where four cells of it were crossed off the ways, the encounters from the cells crossed home; the days on the road are the days walked, Athletics in every step, and so is the road's base. A walk that never reached the work counts as a retreat and is named "Turned back" or "Found nothing there", and the way there in the debrief says which. The trip is kept on the party and never shown. About one trip in eighteen turns back and one in ninety finds nothing in the golden campaigns. Not yet: the tracking book's place for a party on its route and a search along the clerk's route (the brief's 8.7) wait for stage M4's map. The golden masters are recorded again with `nav.enabled` on; the third everyday campaign plays with player seed 3 in place of 8, since with the walks no campaign ran a party exam or heard a lie. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1622,7 +1623,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
-| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
+| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -1880,6 +1881,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   route_plans.gd   The routes planned at dispatch, on what the clerk's map shows: the
                    clerk's, through waypoints, the party's own and its argument, the draw
                    for which one the party takes, the danger guess, and the map the form draws
+  navigation.gd    The trip a party walks at dispatch, cell by cell: the Guide's clue and
+                   the follow chance, drift, being lost and setting it right, the day's end,
+                   doubt, arriving at the right place or the wrong one, and the walk home
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
   journeys.gd      A party sent, its outcome decided at dispatch, and what the desk keeps of
@@ -6470,7 +6474,7 @@ Rules the brief left open, for the clerk's map and field notes:
 ### The regional map
 
 `docs/design/regional-map-build-brief.md` turns the regional map
-requirements into nine stages, M1 to M9. Stages M1 and M2 are built.
+requirements into nine stages, M1 to M9. Stages M1 to M3 are built.
 
 **M1, the true map.** `Region.map()` reads `data/region/map.json` once.
 Each cell has its terrain (`terrain`), what the old survey shows of it on
@@ -6567,6 +6571,80 @@ Rules the brief left open, for M2:
 - A plan lasts until the party is sent or the day ends.
 - The map frames the known country around the routes and the job, so a job
   close by is drawn large; the whole map shows when nothing is known.
+
+**M3, navigation.** With `nav.enabled` (on in the game, off in the tests'
+fixture; it needs the routes on), `Navigation.walk` works out the whole
+trip at dispatch, before the layers, on the party's generator `"nav"`, so
+nothing else draws differently. It starts at the guild on the route the
+party took. At each step the Guide offers a cell: the next of the plan
+while the party is on it, or, when it is lost, the first step of the
+shortest true way from where it really is. The party takes it at its
+follow chance (`nav.follow_by_way` or `nav.follow_by_terrain`, the
+season's change off the ways, `nav.follow_per_survival`,
+`follow_per_wilderness`, `follow_per_perception` and `follow_per_wisdom`
+for the party's pooled ratings, and `nav.follow_by_chart` for what the
+clerk's map shows of the cell, held between `nav.follow_min` and
+`nav.follow_max`), halved while lost (`nav.lost_follow_factor`). Missing
+it, it steps ahead toward where it believes the job is, or aside, the
+sides weighted `nav.drift_side_weight`, less for each point of Survival;
+never back, never into a cell nobody can cross. A step takes its cell's
+days in the season of that day, for this party, less Athletics.
+
+The party believes it is where its plan says. A step off the plan loses
+it; a way or landmark the clerk's map shows sets it right and it plans
+again on what it knows. A day ends each time the steps make a day; a lost
+party then notices at its follow chance for the worst ground of the day,
+spends `nav.bearings_days` getting its bearings, and plans again. Doubt
+(`doubt.*`) adds `farther_per_cell` for each cell a step takes it further
+from the job and takes `closer_per_cell` off for each nearer, adds
+`realize_jump` times the number of times it has had to get its bearings,
+`per_day_over` at each day's end past the days planned, `blank_cell` for a
+cell the map leaves blank and `low_morale_step` each step while the
+party's mean morale is low. At a day's end it is weighed against
+`doubt.limit_base`, more or less for the party's mean Courage, Ambition and
+Discipline from the middle; past it the party turns for home, unless a
+heroic member is with it on a job where lives hang. When the plan ends
+where it believes the job is, it finds it within `arrive.found_within_cells`
+of the true cell and is led the rest of the way; otherwise it sees it is
+wrong at `Navigation.realize_chance` (`arrive.*`, with a point for each
+note the clerk wrote of the job, three at most), gets its bearings and
+goes on, or does not, and finds nothing there. Home is on the route home
+from the job, or on the shortest way it knows from where it is; it is
+found when the party really is at the guild. Past `nav.most_days` out it
+turns, and past as many home it takes every clue, so no walk runs on.
+
+`Roads.from_trip` makes the road from the trip: the danger out the worst
+cell crossed on the way out on the day it was crossed (`Routes.danger_at`:
+its area's rank and the season's step), the danger home the same on the
+way home, a data road's raised danger raising the cells of its way; the
+tags each way the terrain's (`region.terrain_tags`) where
+`region.tag_min_cells` cells of it were crossed off the ways, and a data
+road's own where as many of its cells were; the encounters from the cells
+crossed home (`region.terrain_encounters`, or the data road's); the name
+the data road walked furthest out, or the slip's. The road layers' days
+are the days walked that way, and so is each road layer's base
+(`road.per_day`). A trip that turned on doubt or found the wrong place
+still rolls the road out, on the cells it crossed; if the road lets it
+through, its main tier is a retreat named `nav.tiers`' "Turned back" or
+"Found nothing there", it never reaches the work, and the debrief's way
+there tells it (`lost_heart`, `found_nothing` in
+`data/reports/debrief_layers.json`). The party keeps the trip (`trip`),
+never shown.
+
+Rules the brief left open, for M3:
+
+- The season's change to the follow chance is added, as the tuning's
+  seasons give points, not a factor.
+- The jobs of the tutorial week's own are not walked: they go as the week
+  has them.
+- A plan that runs into a cell nobody can cross (a blank cell that is a
+  lake, a pass closed in winter) is planned again around it.
+- A trip that never reached the work is home after the days it walked,
+  there and back, at least one.
+- Hurts on the way add no doubt in version 1.
+- Until stage M4, the tracking book and the searches go on as before:
+  nothing shows where a party should be on the clerk's route, and a search
+  does not look along it.
 
 ## Writing conversations
 
