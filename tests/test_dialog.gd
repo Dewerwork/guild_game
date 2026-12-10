@@ -53,6 +53,25 @@ class FakeContext:
 		return "You" if role == "you" else "Them"
 
 
+## A context that offers topics only some of the time (plot P4 brief, 7.1).
+class OfferingContext:
+	extends FakeContext
+
+	var offered: Array[Dictionary] = []
+
+	func topic_choices() -> Array[Dictionary]:
+		return offered
+
+	func clerk_line(_topic_id: String, _approach: String) -> String:
+		return ""
+
+	func answer(topic_id: String, _approach: String) -> Array[Dictionary]:
+		return [{"speaker": "them", "text": "About %s." % topic_id}]
+
+	func talked_out() -> bool:
+		return false
+
+
 func _graph() -> DialogScript:
 	return DialogScript.from_file(FIXTURE)
 
@@ -246,3 +265,28 @@ func test_the_validator_wants_the_required_choices_and_patience_costs() -> void:
 	var joined := "\n".join(PackedStringArray(problems))
 	assert_string_contains(joined, "missing the choice bye")
 	assert_string_contains(joined, "tuning has no test.cost.question")
+
+
+func test_a_hub_may_offer_topics_only_while_the_context_has_some() -> void:
+	# Plot P4 brief, 7.1 (PB69): "topics": "offered"; an empty clerk's line is not said.
+	var doc := _doc()
+	doc["nodes"]["hub"]["topics"] = "offered"
+	var conversation := Conversation.new(DialogScript.from_dict(doc, "offered"), "test", "test")
+	var ctx := OfferingContext.new()
+	conversation.start(ctx)
+	assert_false(conversation.has_topics(ctx), "none on offer")
+	assert_eq(_ids(conversation.choices(ctx)), PackedStringArray(["weather", "count", "bye"]), "the hub as ever")
+	assert_false(conversation.ask("about", "warm", ctx))
+	ctx.offered = [{"id": "about", "text": "About it?", "heading": "Them", "topic": true}]
+	assert_true(conversation.has_topics(ctx))
+	assert_eq(_ids(conversation.choices(ctx)), PackedStringArray(["about", "weather", "count", "bye"]), "topics first")
+	var before := conversation.transcript.size()
+	assert_true(conversation.ask("about", "warm", ctx))
+	assert_eq(_texts(conversation).slice(before), PackedStringArray(["About about."]), "no empty line for the clerk")
+	var spec := FakeContext.SPEC.duplicate(true)
+	spec["topics"] = true
+	var tuning := Tuning.new({"test": {"cost": {"question": 1}}})
+	assert_eq(DialogScript.from_dict(doc, "offered").validate(spec, tuning), [] as Array[String])
+	doc["nodes"]["hub"]["topics"] = "sometimes"
+	assert_has(DialogScript.from_dict(doc, "offered").validate(spec, tuning),
+		"Dialog offered node hub has topics \"sometimes\"; it is true, or \"offered\" for topics only while the client has some.")

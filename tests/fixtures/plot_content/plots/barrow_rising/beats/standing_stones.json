@@ -39,7 +39,30 @@
         "hazards": []
       },
       "disruption": {"facts": ["binding_stone"], "tags": ["undead"], "item": ""},
-      "interview": {"patience": "ordinary", "questions": []},
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "missing_stone",
+            "topic": "what is missing from the ring",
+            "prompt": "Ask what is missing from the ring.",
+            "cost": 2,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The carved one's gone, the one with the marks on it. I walked down to Hollin after it, and it's lying in the churchyard, wet with grave earth, a mile from where it stood.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "binding_stone",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
       "recon": {
         "exposure": 10,
         "exposed_flags": [],

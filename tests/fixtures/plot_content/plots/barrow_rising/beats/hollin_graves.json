@@ -122,8 +122,8 @@
         "questions": [
           {
             "id": "what_seen",
-            "topic": "the graves",
-            "prompt": "What did you see?",
+            "topic": "what he saw",
+            "prompt": "Ask what he saw.",
             "cost": 1,
             "after_mode": "any",
             "after_nodes": [],
@@ -132,7 +132,7 @@
             "warm": "",
             "pressing": "",
             "reveals": "from_below",
-            "conf": "reported",
+            "conf": "likely",
             "lie": false,
             "truth": "",
             "truth_fact": "",
@@ -141,8 +141,8 @@
           },
           {
             "id": "anything_taken",
-            "topic": "the graves",
-            "prompt": "Was anything taken?",
+            "topic": "whether anything was taken",
+            "prompt": "Ask whether anything was taken.",
             "cost": 1,
             "after_mode": "any",
             "after_nodes": ["what_seen"],
@@ -151,7 +151,7 @@
             "warm": "",
             "pressing": "",
             "reveals": "nothing_taken",
-            "conf": "reported",
+            "conf": "likely",
             "lie": false,
             "truth": "",
             "truth_fact": "",
@@ -388,8 +388,8 @@
         "questions": [
           {
             "id": "who_rings",
-            "topic": "the bells",
-            "prompt": "Who could be ringing them?",
+            "topic": "who could be ringing them",
+            "prompt": "Ask who could be ringing them.",
             "cost": 1,
             "after_mode": "any",
             "after_nodes": [],

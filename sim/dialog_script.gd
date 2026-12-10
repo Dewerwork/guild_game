@@ -24,7 +24,8 @@ extends RefCounted
 ## Its text is what the player says; its optional heading groups it on screen.
 ## Choice ids are unique across the whole graph.
 ##
-## A hub may declare "topics": true, for a context whose SPEC allows topics.
+## A hub may declare "topics": true, for a context whose SPEC allows topics,
+## or "offered" for topics only while the context has some.
 ## Its choices then also include the context's topics, which the player
 ## raises with an approach through Conversation.ask(), never choose().
 ##
@@ -140,6 +141,10 @@ func validate(spec: Dictionary, tuning: Tuning = null) -> Array[String]:
 				problems.append("%s offers topics, but this kind of conversation has none." % here)
 			if not node_dict.has("choices"):
 				problems.append("%s offers topics but has no choices of its own." % here)
+			var topics: Variant = node_dict["topics"]
+			if not (topics is bool or (topics is String and topics == Conversation.OFFERED)):
+				problems.append("%s has topics \"%s\"; it is true, or \"%s\" for topics only while the client has some." % [
+					here, topics, Conversation.OFFERED])
 		if node_dict.has("next"):
 			_check_next(str(node_dict["next"]), here, spec, problems)
 		_check_lines(node_dict.get("say", []), here, spec, problems)

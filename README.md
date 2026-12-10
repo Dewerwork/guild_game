@@ -84,6 +84,7 @@ paperwork on the desk below.
 | 65. The Drive, step 2, last: seven months and the examiner (`docs/design/the-drive-records.md`, PB66 and P-3) | **Done.** The campaign lasts seven months (`calendar.months_in_campaign` 7), so The Drive's night on day 164 comes with two weeks to spare. The visiting examiner's second visit moves from days 162 to 168 to days 120 to 126, when the proving ground job has Thava Sorn arrive: `examiner.visit_end_days` lists the days her visits end (84 and 126), and with the list empty she comes at the end of every `months_between`-th month as before. The golden masters did not move: the tests' own tuning leaves the list empty, so she keeps the every-third-month days there (the year at scale runs twelve months). |
 | 66. The Drive: answers only one result can give | **Done, in draft.** An observation may name the bands it waits for (`bands`, `[]` for any party that reached the job): only a party whose trip settled one of them has it to tell, and the checks name a band the slip doesn't have. The salt road job's three answers about what Sloe said, which only a party that took him can give, are in the game now (`observation_bands` in the sidecar, with a band or a group such as `took_him`; it replaces `skip_observations`). With them the order of the night has its second way and is a key fact; Sloe's gate drawings and the five survey crosses still have one way each and stay supporting. The files gain the field, so the workbench's export needs it too. |
 | 67. Plot stage P4, part 1: patience by need (`docs/design/plot-p4-build-brief.md`) | **Done**, with the words approved by David. Every ordinary quest names how badly its client needs the help (`patience`: desperate, urgent, ordinary or brisk; INT-8), as plot slips have since P3, and with `interview.named_patience` (on) the client's patience is that word's number from `interview.patience_words` in place of the draw from 5 to 8. A quest with no word is ordinary. The draw is still made, so everything drawn after it is as before; the client's view of the guild still moves it, and a night's wait still takes one. The onboarding week keeps its curated patience. The golden masters did not move: the tests' own tuning leaves the switch off. |
+| 68. Plot stage P4, part 2: the client's questions at the desk (`docs/design/plot-p4-build-brief.md`) | **Done.** With a plot, a plot client's own questions are on the question sheet at the intake, under "About the job", with the tone dial in its head (`PlotInterview`); an ordinary client's sheet, view and talk are as before (the intake's hub offers topics only while a client has some). The sheet prints a question's prompt; asked, it is narrated as "You ask what he saw.", worded by the dial, and the client answers with the line written for the mood, or the plain answer. A question is asked once, and opens once the questions or facts it waits on are asked or known, a fact counting however the clerk learned it. It costs its patience, one more pressed and one less asked plainly of a disciplined client, and one costing 2 or more says "(long)"; a client whose patience runs out on a question walks out after answering it. Being pressed moves only patience. An answer that reveals a fact writes it in the case notes as heard from the client at the desk ("Osric Pye, at the desk"), at the question's confidence, and it counts at dispatch like any fact. The random player asks up to three of a plot client's questions in a random tone. Checks S33 to S35, and the waiting warning no longer counts interview questions. Lies are said as any answer until part 3. The golden masters did not move. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -6077,6 +6078,43 @@ part, patience by need:
   desperate when lives are at stake now, urgent when harm is spreading or a
   living has stopped, brisk for errands, officials and those after money,
   ordinary otherwise.
+
+Those of its second part, the client's questions at the desk:
+
+- **PB69.** A plot client's questions are topics of the intake's hub, asked
+  in an approach; the hub has topics only while a client offers some
+  (`"topics": "offered"`).
+- **PB70.** The clerk's side of a slip question is one line of narration
+  made from its `topic`, worded by the approach; the sheet shows its
+  `prompt`.
+- **PB71.** What was asked is kept as the conversation's flags
+  (`slip_asked:<id>`), so a client who waits overnight remembers.
+- **PB72.** A question's cost is moved by the approach as a chat's is, never
+  below 1 unless it is free; only patience moves.
+- **PB73.** Someone seen only once has the default temperament for the
+  approach's rules.
+- **PB74.** A mood line replaces `answer`, never adds to it; businesslike is
+  the plain answer.
+- **PB75.** An answer teaches its fact as `heard`, from the client, at the
+  question's `conf`; a one-off client's source is `quest:<id>`.
+- **PB86.** A question costing 2 or more is marked "(long)" on the sheet.
+- **PB87.** P4 writes no new events: a fact heard writes
+  `plot_fact_learned`.
+- **PB88.** A quest's questions come through one function,
+  `PlotInterview.questions`, which P5 extends with a ripple's question.
+
+Rules the brief left open, in its second part:
+
+- The slip entry of `data/talk/topics.json` says `"narrated": true`, so the
+  clerk's side of a slip question is the narrator's; without it, the
+  clerk's own.
+- The dial goes from the sheet with a plot client's last open question, as
+  the topics do.
+- S34 counts a question that names a fact, with `after_mode` `any`, as one
+  that can open, since the fact may come from anywhere; it names only the
+  questions in a loop, not those that wait on one.
+- A client walking out on a question is settled as on any other: the
+  intake's own `walk_out` lines, and the quest marked walked out.
 
 ## Writing conversations
 

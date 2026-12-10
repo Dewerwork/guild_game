@@ -313,6 +313,14 @@ func _invention(picks: Dictionary) -> String:
 func _interview(sim: Simulation, quest_id: String) -> void:
 	var key := Simulation.intake_key(quest_id)
 	sim.see_client(quest_id)
+	# A plot client's own questions, up to three, in a random tone (plot P4
+	# brief, 8.4). Anyone else has none, and nothing is drawn.
+	for i: int in range(3):
+		var questions := _choice_ids(sim, key).filter(func(id: String) -> bool: return id.begins_with("slip:"))
+		if questions.is_empty():
+			break
+		var tones: Array = sim.data.talk_approaches.get("order", [])
+		sim.ask(key, str(questions[rng.randi_range(0, questions.size() - 1)]), str(tones[rng.randi_range(0, tones.size() - 1)]))
 	for choice_id: String in ["ask_hands", "ask_tried", "ask_else"]:
 		if rng.randf() < 0.4:
 			sim.choose(key, choice_id)

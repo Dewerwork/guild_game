@@ -1,11 +1,12 @@
 extends GutTest
 ## The Drive on the game's own content with plots on (TST-3, as a smoke
 ## test until P7 plays the night). The random player plays the first forty
-## days, sending parties and asking the plot's questions in their debriefs:
-## every one of month one's signs and wave one's jobs reaches the desk and is
-## settled, later jobs are drawn, a party is sent, the clerk learns a fact
-## from a party's answer, and the days replay exactly from their actions. And
-## the night is day 164 whatever is done.
+## days, sending parties and asking the plot's questions at the desk and in
+## the debriefs: every one of month one's signs and wave one's jobs reaches
+## the desk and is settled, later jobs are drawn, a party is sent, the clerk
+## learns a fact from a party's answer and one from a client's, and the days
+## replay exactly from their actions. And the night is day 164 whatever is
+## done.
 
 const H := preload("res://tests/helpers.gd")
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
@@ -43,6 +44,10 @@ func test_the_drive_s_first_month_plays_through() -> void:
 	assert_gt(world.quests.size(), 0, "parties went on the Drive's jobs")
 	assert_gt(world.known.size(), 0, "a party's answer went into the case notes")
 	assert_false(CaseNotes.view(sim).is_empty())
+	# Plot P4 brief, 8.4: the random player asks the plot clients' own questions.
+	assert_true(sim.events.events.any(func(event: Dictionary) -> bool:
+		return event["type"] == "plot_fact_learned" and str(event["facts"].get("how", "")) == CaseNotes.HEARD),
+		"a client's answer at the desk went into the case notes")
 	var replay := _drive_sim()
 	for action: Dictionary in sim.action_log:
 		replay.apply_action(action)

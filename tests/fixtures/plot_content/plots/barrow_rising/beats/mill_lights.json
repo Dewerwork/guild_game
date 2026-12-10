@@ -39,7 +39,30 @@
         "hazards": []
       },
       "disruption": {"facts": [], "tags": [], "item": ""},
-      "interview": {"patience": "ordinary", "questions": []},
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "who_seen",
+            "topic": "who he saw at the mill",
+            "prompt": "Ask who he saw at the mill.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": {"text": "Nobody. Just the lights, going from room to room.", "variants": [{"requires": ["hollin_graves_salted"], "excludes": [], "text": "Nobody, and the lights have gone dimmer since they salted the graves at Hollin."}]},
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
       "recon": {
         "exposure": 10,
         "exposed_flags": [],

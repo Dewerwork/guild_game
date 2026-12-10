@@ -12,7 +12,6 @@ const ID_PATTERN := "^[a-z0-9_]+$"
 ## What each part of a plot waits for until its stage is built (LOD-3). Each
 ## stage that lands takes its line out: [what, how it is counted, waits for].
 const WAITS: Array = [
-	["questions", "interview question", "P4"],
 	["ripples", "ripple", "P5"],
 	["visits", "visit", "P6"],
 	["finale", "", "P7"],
@@ -478,6 +477,20 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 		for field: String in ["reveals", "truth_fact", "gives_fact"]:
 			if not _s(question, field).is_empty():
 				_fact_ref(at, what, _s(question, field), facts, problems)
+	# The interview (plot P4 brief, 7.7): S33 to S35.
+	var stuck := _questions_stuck(questions)
+	for question: Variant in questions:
+		var what := "%s, question %s" % [at, _s(question, "id")]
+		if _s(question, "topic").strip_edges().is_empty():
+			problems.append("%s: the topic is empty; it is said as \"You ask {topic}.\", so write it to follow \"ask\", as \"what he saw\"." % what)
+		if stuck.has(_s(question, "id")):
+			problems.append("%s: it opens only after itself (%s); it could never be asked." % [what,
+				", ".join(PackedStringArray(stuck[_s(question, "id")]))])
+		if _s(question, "conf").is_empty():
+			if not _s(question, "reveals").is_empty():
+				problems.append("%s: it reveals %s but has no conf; it is %s." % [what, _s(question, "reveals"), _and(CaseNotes.LEVELS, "or")])
+			elif question is Dictionary and bool((question as Dictionary).get("lie", false)) and not _s(question, "truth_fact").is_empty():
+				problems.append("%s: its truth gives %s but has no conf; it is %s." % [what, _s(question, "truth_fact"), _and(CaseNotes.LEVELS, "or")])
 	var recon := _o(slip, "recon")
 	for i: int in _a(recon, "checks").size():
 		var check: Variant = _a(recon, "checks")[i]
@@ -1053,7 +1066,7 @@ static func warnings(data: GameData) -> Array[String]:
 static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
-	var counts := {"questions": 0, "ripples": _a(plot, "ripples").size(), "visits": 0, "finale": 1}
+	var counts := {"ripples": _a(plot, "ripples").size(), "visits": 0, "finale": 1}
 	var recon := 0
 	var effects := false
 	var silent: Array[String] = []
@@ -1061,7 +1074,6 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 		if _s(beat, "kind") == "visit":
 			counts["visits"] += 1
 		for slip: Variant in _a(beat, "slips"):
-			counts["questions"] += _a(_o(slip, "interview"), "questions").size()
 			recon += _a(_o(slip, "recon"), "checks").size()
 			if not _a(slip, "observations").any(func(observation: Variant) -> bool: return _s(observation, "mode") == "asked"):
 				silent.append("Plot %s, beat %s, slip %s: the party has nothing to answer when asked." % [id, _s(beat, "id"),
@@ -1523,6 +1535,61 @@ static func _is_id(value: String) -> bool:
 	if _id_regex == null:
 		_id_regex = RegEx.create_from_string(ID_PATTERN)
 	return _id_regex.search(value) != null
+
+
+## The questions of a slip that wait on themselves, directly or through
+## others, so that nothing could ever open them (S34): id -> the loop, from it
+## round to the question that waits on it. A question that names a fact can
+## always be opened by the fact (after_mode any).
+static func _questions_stuck(questions: Array) -> Dictionary:
+	var by_id := {}
+	for question: Variant in questions:
+		by_id[_s(question, "id")] = question
+	var can := {}
+	var grew := true
+	while grew:
+		grew = false
+		for id: Variant in by_id:
+			if can.has(id):
+				continue
+			var question: Variant = by_id[id]
+			var nodes := _a(question, "after_nodes").filter(func(node: Variant) -> bool: return by_id.has(str(node)))
+			var opens := nodes.is_empty()
+			if not opens and _s(question, "after_mode") == "all":
+				opens = nodes.all(func(node: Variant) -> bool: return can.has(str(node)))
+			elif not opens:
+				opens = not _a(question, "after_facts").is_empty() or nodes.any(func(node: Variant) -> bool: return can.has(str(node)))
+			if opens:
+				can[id] = true
+				grew = true
+	var out := {}
+	for id: Variant in by_id:
+		if can.has(id):
+			continue
+		var loop := _loop_back(by_id, can, str(id))
+		if not loop.is_empty():
+			out[id] = loop
+	return out
+
+
+## The shortest way from a question through the questions it waits on back
+## to itself, among those that can't open: [it, ..., the one that waits on it].
+static func _loop_back(by_id: Dictionary, can: Dictionary, start: String) -> Array[String]:
+	var came_from := {}
+	var queue: Array[String] = [start]
+	while not queue.is_empty():
+		var here: String = queue.pop_front()
+		for node: Variant in _a(by_id[here], "after_nodes"):
+			var next := str(node)
+			if next == start:
+				var path: Array[String] = [here]
+				while path[0] != start:
+					path.push_front(str(came_from[path[0]]))
+				return path
+			if by_id.has(next) and not can.has(next) and not came_from.has(next):
+				came_from[next] = here
+				queue.append(next)
+	return []
 
 
 ## "a, b and c".

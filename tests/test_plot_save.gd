@@ -128,3 +128,18 @@ func test_plot_quests_and_a_request_save_and_play_on_alike() -> void:
 	assert_eq([quest.title, quest.true_rank, quest.distance_days], ["Deal with it: the barrow on Gallows Hill",
 		request.data.rank_value("C"), 2], "the request is rebuilt from what was written")
 	_plays_on_alike(request, "a request of the guild's own away")
+
+
+func test_a_plot_client_saved_mid_interview_keeps_what_was_asked() -> void:
+	# Plot P4 brief, 11 (PB71): the questions asked are the conversation's flags.
+	var sim := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(sim, func(s: Simulation) -> bool: return s.intake.has(GRAVES), 40))
+	sim.see_client(GRAVES)
+	var key := Simulation.intake_key(GRAVES)
+	assert_true(sim.ask(key, "slip:what_seen", "warm")["ok"])
+	var loaded := _through_a_save(sim)
+	assert_eq(loaded.conversation_view(key), sim.conversation_view(key), "the same sheet")
+	assert_false(loaded.ask(key, "slip:what_seen", "warm")["ok"], "what was asked stays asked")
+	assert_true(loaded.ask(key, "slip:anything_taken", "pressing")["ok"])
+	assert_true(sim.ask(key, "slip:anything_taken", "pressing")["ok"])
+	_plays_on_alike(sim, "a plot client asked two questions")

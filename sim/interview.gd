@@ -20,6 +20,10 @@ extends RefCounted
 ##
 ## Asked about the road, the client says what they heard of it on the way in
 ## (RoadNotes.client_talk), and the desk notes it (Q7).
+##
+## A plot client's own questions are the hub's topics, asked in an approach
+## (PlotInterview; plot P4 brief, 7.1). Anyone else offers none, and the hub
+## shows no topics.
 
 const SPEC := {
 	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded", "has_road"],
@@ -36,6 +40,7 @@ const SPEC := {
 	"required_choices": ["talk_fee", "haggle_small", "haggle_big", "accept_fee", "turn_away"],
 	"notes": true,
 	"patience_costs": "interview.patience_cost",
+	"topics": true,
 }
 
 const NUMBER_WORDS: Array[String] = [
@@ -53,14 +58,19 @@ var road_talk: Dictionary = {}
 ## What they said of it this step, for the Simulation to note: road_talk once
 ## said, until RoadNotes.from_client takes it.
 var heard_road: Dictionary = {}
+## The simulation, for a plot client's questions; null where an Interview is
+## made only to price the form.
+var sim: Simulation = null
 
 
-func _init(game_data: GameData, quest_value: Quest, talk: Conversation, road_value: Dictionary = {}) -> void:
+func _init(game_data: GameData, quest_value: Quest, talk: Conversation, road_value: Dictionary = {},
+		sim_value: Simulation = null) -> void:
 	data = game_data
 	tuning = game_data.tuning
 	quest = quest_value
 	conversation = talk
 	road_talk = road_value
+	sim = sim_value
 
 
 ## Draws the client's hidden temper, purse and beliefs when their slip arrives.
@@ -145,6 +155,38 @@ func patience_cost(cost_name: String) -> int:
 func note(text: String) -> void:
 	if not quest.notes.has(text):
 		quest.notes.append(text)
+
+
+# --- A plot client's own questions (plot P4 brief, 7.1) ---------------------------
+
+
+## The slip's questions open now, as topics; none for anyone else.
+func topic_choices() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if sim != null:
+		out = PlotInterview.choices(sim, quest, conversation)
+	return out
+
+
+func offers(topic_id: String) -> bool:
+	return sim != null and PlotInterview.offers(sim, quest, conversation, topic_id)
+
+
+## Nothing: a slip question's narration comes with its answer (PB70).
+func clerk_line(_topic_id: String, _approach: String) -> String:
+	return ""
+
+
+func answer(topic_id: String, approach: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if sim != null:
+		out = PlotInterview.ask(sim, quest, conversation, topic_id, approach)
+	return out
+
+
+## Out of patience: the graph's walk_out follows.
+func talked_out() -> bool:
+	return conversation.has_patience() and conversation.patience <= 0
 
 
 # --- The rules -------------------------------------------------------------------
