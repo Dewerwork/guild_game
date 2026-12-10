@@ -174,6 +174,7 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 		"lessons": lessons, "people": outcome.get("people", {})})
 	world.next = VillainArc.next_after(sim, plot, str(outcome["result"]), _next(sim, plot, str(outcome["result"])))
 	world.running = {}
+	world.night = {}
 	Ripples.ended(sim, str(plot["id"]))
 	WorldEffects.ended(sim, str(plot["id"]))
 	PlotVisits.ended(sim, str(plot["id"]))
@@ -533,7 +534,7 @@ static func _debug_plot(sim: Simulation, plot: Dictionary) -> Dictionary:
 		"stage_world": str(stage.get("world", "")), "tells": (plot["tells"] as Array).duplicate(), "tracks": tracks,
 		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate(),
 		"ripples": Ripples.debug(sim, plot), "visits": PlotVisits.debug(sim),
-		"night": (running.get("night", {}) as Dictionary).duplicate(true)}
+		"night": world.night.duplicate(true)}
 
 
 ## One beat for the inspector: its days, whether it is out, and if not, why.

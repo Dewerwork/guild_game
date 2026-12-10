@@ -3,8 +3,9 @@ extends GutTest
 ## (a route changed by a block, a window open, a stage turned) and to the
 ## morning its finale is set, every hidden field of the plots' World tables
 ## is changed in turn and nothing the screen can read changes. No view's text
-## holds a fact's words, a flag, a track's or a route's name, or the
-## villain's or an agent's name.
+## holds the words of a fact the clerk does not know (one they know is in
+## the field notes), a flag, a track's or a route's name, or the villain's
+## or an agent's name.
 
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const H := preload("res://tests/helpers.gd")
@@ -56,9 +57,14 @@ func _differences(before: Dictionary, after: Dictionary) -> Array[String]:
 	return out
 
 
-## Every word of the plots the screen must never show.
+## Every word of the plots the screen must never show: a fact's only while
+## the clerk does not know it (since P5 a morning notice can teach one with
+## nobody at the desk).
 func _secret_words(sim: Simulation) -> Array[String]:
 	var words: Array[String] = []
+	var known := {}
+	for key: Variant in (sim.plot_world as PlotWorld).known:
+		known[str(CaseNotes.fact(sim.data, str(key)).get("text", ""))] = true
 	var the_villain := PlotContent.villain(sim.data)
 	var people: Array = [the_villain]
 	people.append_array(the_villain["agents"])
@@ -66,7 +72,8 @@ func _secret_words(sim: Simulation) -> Array[String]:
 		words.append_array([str(person["name"]), str(person["short_name"])])
 	for plot: Dictionary in sim.data.plots:
 		for fact: Dictionary in PlotContent.facts_in_scope(sim.data, plot).values():
-			words.append(str(fact["text"]))
+			if not known.has(str(fact["text"])):
+				words.append(str(fact["text"]))
 		for track: Dictionary in plot["tracks"]:
 			words.append_array([str(track["id"]), str(track["name"])])
 			for route: Dictionary in track["routes"]:

@@ -188,11 +188,12 @@ static func _in_play(sim: Simulation, def_id: String) -> bool:
 	return false
 
 
-## The mix in force: [{"tag", "place", "weight"}].
+## The mix in force: [{"tag", "place", "weight"}]. None while the plots
+## are paused (plots.enabled off), as the plot waits where it is.
 static func mix(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var world: PlotWorld = sim.plot_world
-	if world == null:
+	if world == null or not Plots.runs(sim):
 		return out
 	for entry: Dictionary in world.effects:
 		var effect: Dictionary = entry["effect"]

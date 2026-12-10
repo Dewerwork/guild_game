@@ -10,8 +10,9 @@ extends RefCounted
 ## night's day end is played out with nobody more sent (settle, from
 ## Plots.night).
 ##
-## The night's state is running["night"], made when the finale is set and gone
-## with the plot (PB133). The talks are keyed under PlotVisits.KEY, so
+## The night's state is PlotWorld.night, made on the night's day and gone
+## with the plot (PB133); it is played at the desk, so it is kept apart from
+## the running plot the clerk never sees. The talks are keyed under PlotVisits.KEY, so
 ## Simulation reaches their context through PlotVisits.context.
 
 const KEY := "visit:finale:"
@@ -173,7 +174,8 @@ static func compose(sim: Simulation, plot: Dictionary) -> void:
 		for tag: Variant in shape.get("remove_tags", []):
 			tags.erase(str(tag))
 		parts[part["id"]] = {"rank": clampi(rank, 1, sim.data.ranks.size()), "tags": tags}
-	running["night"] = {"forewarned": not CaseNotes.warnings_known(sim, plot).is_empty(), "parts": parts, "wave": 0,
+	(sim.plot_world as PlotWorld).night = {"plot": str(plot["id"]),
+		"forewarned": not CaseNotes.warnings_known(sim, plot).is_empty(), "parts": parts, "wave": 0,
 		"picking": "", "sent": {}, "helpers": {}, "gone_home": [], "used": [], "returned": [], "results": {}, "tiers": {},
 		"lost": [], "people": {}, "ordered": [], "result": ""}
 
@@ -208,7 +210,7 @@ static func overflow_steps(sim: Simulation, track: Dictionary, state: Dictionary
 static func night_state(sim: Simulation) -> Dictionary:
 	if sim.plot_world == null:
 		return {}
-	return (sim.plot_world as PlotWorld).running.get("night", {})
+	return (sim.plot_world as PlotWorld).night
 
 
 ## Whether the clerk was forewarned (PB119).
@@ -227,7 +229,7 @@ static func morning(sim: Simulation, plot: Dictionary) -> void:
 	var finale: Dictionary = running["finale"]
 	if finale.is_empty() or int(finale["night"]) != sim.calendar.day:
 		return
-	if not running.has("night"):
+	if night_state(sim).is_empty():
 		compose(sim, plot)
 	var id := str(plot["id"])
 	if sim.conversations.has(key_for(id, NIGHT)):
@@ -247,8 +249,8 @@ static func _open(sim: Simulation, key: String, first: String) -> void:
 ## The context for the guild master's talks, or null once the night is over.
 static func context(sim: Simulation, key: String, conversation: Conversation) -> Object:
 	var rest := key.trim_prefix(KEY).split(":")
-	var running: Dictionary = (sim.plot_world as PlotWorld).running if sim.plot_world != null else {}
-	if rest.size() != 2 or running.is_empty() or str(running["plot"]) != rest[0] or not running.has("night"):
+	var night := night_state(sim)
+	if rest.size() != 2 or night.is_empty() or str(night["plot"]) != rest[0]:
 		return null
 	return FinaleTalk.new(sim, rest[0], conversation)
 
@@ -276,10 +278,10 @@ static func dusk(sim: Simulation) -> Dictionary:
 
 
 static func _row(sim: Simulation, which: String) -> Dictionary:
-	var running: Dictionary = (sim.plot_world as PlotWorld).running if sim.plot_world != null else {}
-	if running.is_empty() or not running.has("night"):
+	var night := night_state(sim)
+	if night.is_empty():
 		return {}
-	var id := str(running["plot"])
+	var id := str(night["plot"])
 	var talk: Conversation = sim.conversations.get(key_for(id, which))
 	if talk == null or talk.ended:
 		return {}
@@ -768,8 +770,7 @@ static func dawn(sim: Simulation, plot: Dictionary, say: Callable) -> void:
 ## played out with nobody more sent, dawn if it has not come, and the talks
 ## still open finished. {"result", "places_lost", "people"} for Plots._end.
 static func settle(sim: Simulation, plot: Dictionary) -> Dictionary:
-	var running: Dictionary = (sim.plot_world as PlotWorld).running
-	if not running.has("night"):
+	if night_state(sim).is_empty():
 		compose(sim, plot)
 	var night := night_state(sim)
 	while not current_wave(sim, plot).is_empty():
