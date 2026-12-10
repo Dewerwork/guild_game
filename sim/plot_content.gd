@@ -225,6 +225,11 @@ const EFFECT_POSTING := "posting"
 const EFFECT_NOTICE := "notice"
 const STANDING_TOWN := "town"
 const STANDING_MOST := 5
+## Where a fact lands (FCT-4): in the field notes, on the clerk's map, or
+## both (plot P11 brief).
+const LANDS_NOTES := "notes"
+const LANDS_MAP := "map"
+const LANDS_BOTH := "both"
 ## Fields a shape may leave out (plot P7 brief, PB131): checked like any field
 ## when written, and read with a default when not.
 const OPTIONAL := {
@@ -253,7 +258,7 @@ const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "
 const FILE_SHAPES := {"villain": "villain", "plot.json": "plot", "facts.json": "facts_file", "finale.json": "finale",
 	"beats": "beat", "ripples": "ripple"}
 
-static var _region_places := {}
+static var _region_maps := {}
 
 
 ## Whether a track is a clock (DES-4a; PB67): its only route is its fallback.
@@ -634,16 +639,34 @@ static func ripple_surface(ripple_record: Dictionary, surface: String, clarity: 
 	return {}
 
 
-## The region map's places (FCT-4a): id -> its name. Read once; {} when
-## there is no map. Nothing else of the map is read before stage M1.
+## The region map's places (FCT-4a): id -> its name. {} when there is no
+## map.
 static func region_places(path: String = REGION_MAP) -> Dictionary:
-	if _region_places.has(path):
-		return _region_places[path]
 	var out := {}
+	var places: Dictionary = region_map(path)["places"]
+	for id: String in places:
+		out[id] = str(places[id]["name"])
+	return out
+
+
+## What the plots read of the region map (FCT-4a; plot P11 brief, 6.1): the
+## guild's cell, {"x", "y"}, and each place by id, {"name", "x", "y",
+## "survey": what the old survey says of it (RGN-3)}. Read once; no places
+## when there is no map. The rest of the map waits for its own stages (M1).
+static func region_map(path: String = REGION_MAP) -> Dictionary:
+	if _region_maps.has(path):
+		return _region_maps[path]
+	var out := {"guild": {"x": 0, "y": 0}, "places": {}}
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if doc is Dictionary and (doc as Dictionary).get("places") is Array:
-		for place: Variant in doc["places"]:
-			if place is Dictionary:
-				out[str((place as Dictionary).get("id", ""))] = str((place as Dictionary).get("name", ""))
-	_region_places[path] = out
+	if doc is Dictionary:
+		var guild: Variant = (doc as Dictionary).get("guild")
+		if guild is Dictionary:
+			out["guild"] = {"x": int((guild as Dictionary).get("x", 0)), "y": int((guild as Dictionary).get("y", 0))}
+		if (doc as Dictionary).get("places") is Array:
+			for place: Variant in doc["places"]:
+				if place is Dictionary:
+					var record := place as Dictionary
+					out["places"][str(record.get("id", ""))] = {"name": str(record.get("name", "")),
+						"x": int(record.get("x", 0)), "y": int(record.get("y", 0)), "survey": str(record.get("survey_text", ""))}
+	_region_maps[path] = out
 	return out

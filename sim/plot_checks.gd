@@ -346,7 +346,10 @@ static func _fact_problems(where: String, fact: Dictionary, data: GameData, flag
 	var problems: Array[String] = []
 	var id := _s(fact, "id")
 	var place := _s(fact, "place")
-	if ["map", "both"].has(_s(fact, "lands")) and place.is_empty():
+	# A marker needs somewhere on the map (P11, PB163): a region place, or a
+	# town place, on the guild's cell.
+	if [PlotContent.LANDS_MAP, PlotContent.LANDS_BOTH].has(_s(fact, "lands")) and place.is_empty() \
+			and _s(fact, "region_place").is_empty():
 		problems.append("%s: the fact %s lands on the map but has no place." % [where, id])
 	if not place.is_empty() and data.place_def(place).is_empty():
 		problems.append("%s: the fact %s is at %s, which is not a place in data/places/." % [where, id, place])

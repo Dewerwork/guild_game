@@ -506,12 +506,13 @@ static func heard(sim: Simulation, party: Party) -> void:
 
 
 ## The plots' keys of view(), only once a plot has started (PB61): the
-## tracking book's Case notes page, the strangers' talk at the counter end of
-## the hall, the form for a request of the guild's own ({} until the case
-## notes have a line; 10.2), and the visitors at the desk (PlotVisits.rows).
+## tracking book's Field notes page (the Case notes until P11) and the
+## clerk's map (ClerkMap), the strangers' talk at the counter end of the
+## hall, the form for a request of the guild's own ({} until the case notes
+## have a line; 10.2), and the visitors at the desk (PlotVisits.rows).
 static func views(sim: Simulation) -> Dictionary:
-	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim),
-		"visitors": PlotVisits.rows(sim), "dusk": PlotFinale.dusk(sim)}
+	return {"case_notes": CaseNotes.view(sim), "clerk_map": ClerkMap.view(sim), "passing": passing_view(sim),
+		"custom": Causes.form_view(sim), "visitors": PlotVisits.rows(sim), "dusk": PlotFinale.dusk(sim)}
 
 
 ## A stranger's line, heard in the hall from tomorrow for plots.passing_days

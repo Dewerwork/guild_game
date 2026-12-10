@@ -33,7 +33,7 @@ The plot system is built in stages. Each stage that lands takes its part out of 
 | P8 (built) | The villain across plots. At a plot's end the villain learns its lessons, whose flags later plots can wait for, and an agent who doesn't return is gone. Once the clerk knows what the hunt needs, the hunt is the next plot; its result says whether the villain is caught, killed or escapes. An agent's awareness reactions are heard in the hall |
 | P9 (built) | Recon. From the request form, the clerk sends a party to find out more about a plot job on the board: they go the job's distance, spend the recon's days there, bring back the facts of the slip's checks of that kind their pooled skill reaches, and may be seen, which sets the slip's exposed flags and raises the villain's awareness |
 | P10 (built) | World effects. A stage, a band or an agent's reaction can raise a road's danger, weight which jobs come in, bring a job to the desk on a set day or put a line in the morning's notices; a stage's hall mood is overheard; a band moves the view of the guild held by the town, a place's people or one townsperson. Prices wait for the market |
-| P11 | The clerk's map and field notes |
+| P11 (built) | The clerk's map and field notes. The case notes are the field notes now, with the facts that land in the notes; a fact that lands on the map is a marker at its place, with how sure the clerk is, who said it and when. Until the regional map is drawn, the tracking book writes the map's markers out place by place |
 
 ## How the runner reads a plot
 

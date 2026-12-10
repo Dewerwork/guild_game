@@ -21,11 +21,17 @@ extends "res://ui/paper/paper.gd"
 ## and the day they were heard. Never its danger; a road nobody has spoken of
 ## is not written in.
 ##
-## Once the clerk has learned something of a plot, a Case notes page follows
-## (plot P3 brief, 9.3): each fact in the clerk's hand, grouped by place, with
-## how sure it is, who it came from and how long ago. A fact gone stale is
-## struck through. From it the clerk may write a request of the guild's own
-## (10.2): a place the notes or a slip have named, and what to do there.
+## Once the clerk has learned something of a plot, a Field notes page follows
+## (plot P3 brief, 9.3; the Case notes until P11): each fact that lands in
+## the notes in the clerk's hand, grouped by place, with how sure it is, who
+## it came from and how long ago. A fact gone stale is struck through. From
+## it the clerk may write a request of the guild's own (10.2): a place the
+## notes or a slip have named, and what to do there.
+##
+## The facts that land on the map follow on the clerk's map page (plot P11
+## brief): each place with a marker, what the old survey says of it, and
+## its markers, written as the notes are. The map itself is drawn by the
+## regional map's stages (M4, M5); until then its markers are written out.
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
@@ -99,8 +105,12 @@ func show_view(view: Dictionary) -> void:
 		body.add_child(_quarry_entry(candidate))
 	if view.has("roads"):
 		_roads_page(view["roads"])
-	if not (view.get("case_notes", []) as Array).is_empty():
-		_case_notes_page(view["case_notes"], view.get("custom", {}))
+	var notes: Array = view.get("case_notes", [])
+	var marked: Array = (view.get("clerk_map", {}) as Dictionary).get("places", [])
+	if not notes.is_empty():
+		_case_notes_page(notes, view.get("custom", {}))
+	if not marked.is_empty():
+		_map_page(marked, view.get("custom", {}), notes.is_empty())
 	_settle()
 
 
@@ -125,15 +135,11 @@ func _roads_page(roads: Array) -> void:
 		add_block(entry)
 
 
-## The Case notes page: what the clerk has learned, place by place.
+## The Field notes page: what the clerk has learned, place by place.
 func _case_notes_page(places: Array, form: Dictionary) -> void:
 	start_page()
-	add_section("Case notes")
-	if not (form.get("places", []) as Array).is_empty() and not campaign_over:
-		var request := UiKit.button("A request of the guild's own", "RequestForm")
-		request.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		request.pressed.connect(func() -> void: request_form_requested.emit())
-		add_block(request)
+	add_section("Field notes")
+	_request_button(form)
 	for i: int in range(places.size()):
 		var place: Dictionary = places[i]
 		var group := UiKit.vbox(1)
@@ -151,6 +157,48 @@ func _case_notes_page(places: Array, form: Dictionary) -> void:
 			if not str(line["from"]).is_empty():
 				about.append(str(line["from"]))
 			about.append(str(line["ago"]))
+			group.add_child(UiKit.wrapped(", ".join(about), UiKit.INK_FAINT, SMALL_PRINT))
+		group.add_child(rule())
+		add_block(group)
+
+
+## The request form's button, when the form has a place to offer.
+func _request_button(form: Dictionary) -> void:
+	if (form.get("places", []) as Array).is_empty() or campaign_over:
+		return
+	var request := UiKit.button("A request of the guild's own", "RequestForm")
+	request.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	request.pressed.connect(func() -> void: request_form_requested.emit())
+	add_block(request)
+
+
+## The clerk's map page: each place with a marker, what the old survey says
+## of it, and its markers. with_request: the request form's button is here,
+## as there are no field notes.
+func _map_page(places: Array, form: Dictionary, with_request: bool) -> void:
+	start_page()
+	add_section("The clerk's map")
+	if with_request:
+		_request_button(form)
+	for i: int in range(places.size()):
+		var place: Dictionary = places[i]
+		var group := UiKit.vbox(1)
+		group.name = "MapPlace_%d" % i
+		group.add_child(UiKit.label(str(place["name"]), UiKit.INK, SMALL_PRINT))
+		if not str(place["survey"]).is_empty():
+			group.add_child(UiKit.wrapped("The old survey: %s" % place["survey"], UiKit.INK_FAINT, SMALL_PRINT))
+		for j: int in range((place["markers"] as Array).size()):
+			var marker: Dictionary = place["markers"][j]
+			var said := UiKit.hand(str(marker["text"]))
+			said.name = "MapMarker_%d_%d" % [i, j]
+			said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if bool(marker["stale"]):
+				_strike(said)
+			group.add_child(said)
+			var about := PackedStringArray([str(marker["sure"])])
+			if not str(marker["from"]).is_empty():
+				about.append(str(marker["from"]))
+			about.append(str(marker["ago"]))
 			group.add_child(UiKit.wrapped(", ".join(about), UiKit.INK_FAINT, SMALL_PRINT))
 		group.add_child(rule())
 		add_block(group)

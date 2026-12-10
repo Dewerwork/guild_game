@@ -14,6 +14,10 @@ extends RefCounted
 ## the ways above; in P6 from a visit, seen at the desk or in a chase, and
 ## from a caught agent's questioning.
 ##
+## In P11 the page became the field notes: it holds the facts that land in
+## the notes, and those that land on the map are markers on the clerk's map
+## (ClerkMap). What the clerk knows is the same either way (FCT-8).
+##
 ## Static functions taking the simulation, as Plots' are. Nothing here runs
 ## without a plot: with no PlotWorld, learn() does nothing and the view is
 ## never asked for.
@@ -157,9 +161,22 @@ static func warnings_known(sim: Simulation, plot: Dictionary) -> Array[Dictionar
 # The page (9.3; FCT-5, SCR-3)
 
 
-## The Case notes page, as view()["case_notes"]: [{"place", "lines": [{"text",
-## "sure", "from", "ago", "day", "stale"}]}], grouped by place, newest first
-## within a place, and places by their newest. [] until a fact is known.
+## Whether a fact is written in the field notes (FCT-4): it lands in the
+## notes, or both.
+static func in_notes(each: Dictionary) -> bool:
+	return str(each.get("lands", PlotContent.LANDS_NOTES)) != PlotContent.LANDS_MAP
+
+
+## Whether a fact is a marker on the clerk's map (FCT-4, MAP-10): it lands
+## on the map, or both.
+static func on_map(each: Dictionary) -> bool:
+	return [PlotContent.LANDS_MAP, PlotContent.LANDS_BOTH].has(str(each.get("lands", PlotContent.LANDS_NOTES)))
+
+
+## The Field notes page (the Case notes page until P11), as
+## view()["case_notes"]: [{"place", "lines": [{"text", "sure", "from", "ago",
+## "day", "stale"}]}], grouped by place, newest first within a place, and
+## places by their newest. [] until a fact that lands in the notes is known.
 static func view(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var world: PlotWorld = sim.plot_world
@@ -169,7 +186,7 @@ static func view(sim: Simulation) -> Array[Dictionary]:
 	for key: Variant in world.known:
 		var entry: Dictionary = world.known[key]
 		var each := fact(sim.data, str(key))
-		if each.is_empty():
+		if each.is_empty() or not in_notes(each):
 			continue
 		var place := place_words(sim.data, each)
 		if not places.has(place):

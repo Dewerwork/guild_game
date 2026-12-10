@@ -92,6 +92,7 @@ paperwork on the desk below.
 | 73. Plot stage P8: the villain across plots (`docs/design/plot-p8-build-brief.md`) | **Done.** At a plot's end, after the night, the villain learns each lesson not learned yet whose `after_results` names the result (any result when empty) and whose flags hold: its `sets` flags are set, and the plot's history lists it (`VillainArc`). An active agent whose record says `returns: false` is gone at the plot's end, and a visit never brings an agent who is caught, dead or gone. The hunt opens the morning the clerk knows every fact the villain's `hunt.needs`; it then starts the morning after the running plot ends (or the next morning, between plots) at worse share 0, and the plot it displaced waits in it. At the hunt's end its result's `ending` is the villain's: caught or killed, no plot starts again and the game goes on; escaped (the default), the plot written to follow the hunt comes next, else the one that waited. The hunt never reopens. An agent may carry awareness `reactions`: each fires once, the first time awareness reaches its level while the agent is free, and the hall hears its `hall_talk`. Optional fields `ending` (a result) and `reactions` (an agent), checks for both, and three events: `lesson_learned`, `hunt_opened`, `agent_reacted`. Stand-ins: nothing marks the post-game, and an agent reaction's `effects` wait for P10 (a warning says so). Not yet run: the tests are written and wait for David's word. |
 | 74. Plot stage P9: recon (`docs/design/plot-p9-build-brief.md`) | **Done.** The request of the guild's own has a second part: a plot job on the board and a kind of recon (scout, watch, ask around, bring back a sample, follow; `Recon`). The request lands on the desk and is sent as any slip, the desk budget paying `custom.fee_per_day` a day out: an F-rank job with no tags, at the job's distance and on its road, its kind's `days` at the place (at least one). A party that gets there learns each of the slip's checks of that kind their pooled skill reaches (level 0 always), at reported, noticed by the one best at it; and is seen on the slip's `exposure`, less `plots.recon_stealth_percent` (10) a point of pooled Stealth, which sets its `exposed_flags` and adds `plots.recon_spotted_awareness` (1). The debrief says where they went, what they found or that there was nothing more, and that they were seen. It counts toward the quota as go and look does. The waiting warning for recon checks is gone; one new event, `plot_recon`. Stand-in: a recon back the same day takes a day. The party's words are drafts for David. Not yet run: the tests are written and wait for David's word. |
 | 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
+| 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -6414,6 +6415,30 @@ Rules the brief left open, for world effects:
   one hears of it.
 - Thrale's burning a farm the guild helped (VIL-6) needs a kind P10 does
   not have: a place burnt. It stays prose for the inspector.
+
+- **PB162.** The Case notes page is the Field notes page, with the facts
+  that land in the notes (`notes` or `both`). The code keeps the name
+  `CaseNotes`.
+- **PB163.** A fact that lands on the map needs a `place` or a
+  `region_place`.
+- **PB164.** A marker is at its region place's cell, else at its town place
+  on the guild's cell.
+- **PB165.** A marker's spread is 3 cells for hearsay, 2 likely, 1 reported,
+  0 confirmed (MRK-9).
+- **PB166.** The map is worked out from what the clerk knows when it is
+  asked (MAP-2): no new saved state and no new event.
+- **PB167.** Until stage M4 draws it, the map's markers are written out on a
+  page of the tracking book, "The clerk's map", after the field notes. The
+  request form's button is on the first of the two pages.
+- **PB168.** The plots read the guild's cell and each place's cell and
+  survey line from the region map; the rest waits for M1.
+
+Rules the brief left open, for the clerk's map and field notes:
+
+- A town place's marker has no survey line.
+- A marker's line under it is the field notes' own: how sure, from whom,
+  how long ago.
+- The map page reads "The old survey: ..." under a place's name.
 
 ## Writing conversations
 

@@ -112,9 +112,9 @@ A band's `standing` is a list of `{"group", "by"}`: `group` is `town`, a place i
 | `id` | Unique across the plot (its facts.json and every beat's facts) and its villain (with the agents'). A plot's content may name any of them |
 | `text` | The fact, as the clerk would write it down |
 | `kind` | `key`, `supporting` or `thread`. A key fact needs at least two ways to be found: an interview answer, a recon check, an observation, a loot item, a visit choice, a chase result, a ripple or an agent caught, each counted once |
-| `lands` | `notes`, `map` or `both`. `map` and `both` need a `place` |
+| `lands` | `notes`, `map` or `both`. `notes` and `both` are written in the field notes; `map` and `both` are markers on the clerk's map, at the `region_place`, or at the town `place` on the guild's cell, so they need one of the two |
 | `place` | A place id from `data/places/`, or `""` |
-| `region_place` | A place id from the region map (`data/region/map.json`), or `""`. The case notes group facts by it first, then by `place` |
+| `region_place` | A place id from the region map (`data/region/map.json`), or `""`. The field notes group facts by it first, then by `place`; on the clerk's map a marker sits on its cell |
 | `stale_after` | A flag; once set, the fact is marked stale. Or `""` |
 | `warns_days` | For a fact that warns of the finale night, the days' warning it gives; 0 for none |
 | `writer.unlocks` | The workbench's note of what the fact opens up |
