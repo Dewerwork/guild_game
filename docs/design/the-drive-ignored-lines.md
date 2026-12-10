@@ -1,6 +1,6 @@
 # The Drive: what the town hears when nobody goes
 
-10 December 2026. Draft. The written `debrief.ignored` lines for The Drive (records P-4): the 32 major signs and the 4 desperate wave jobs. Each is a morning notice (`where: notice`), heard the morning after the job's window closes with nobody sent. The other 51 wave jobs take the shared pattern in the records doc.
+10 December 2026. Approved by David on 9 December; the files still carry `"draft": true` like all converted content. The written `debrief.ignored` lines for The Drive (records P-4): the 32 major signs and the 4 desperate wave jobs. Each is a morning notice (`where: notice`), heard the morning after the job's window closes with nobody sent. The other 51 wave jobs take the shared pattern in the records doc.
 
 Each line is written so the later drafts still hold: Bess lives for w33, Jack Openshaw lives to ride to Mr Gold, Varga can still make the Carrow fair, and Sloe stays free.
 
