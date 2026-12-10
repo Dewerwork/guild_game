@@ -346,7 +346,8 @@ func _debrief_talk(sim: Simulation, party_id: int) -> void:
 		return
 	for i: int in range(rng.randi_range(0, 6)):
 		var asks := _choice_ids(sim, key).filter(func(id: String) -> bool:
-			return id.begins_with("ask_") or id.begins_with("back_") or id == "about_job" or id == "about_party")
+			return id.begins_with("ask_") or id.begins_with("plot_ask_") or id.begins_with("back_") \
+				or id == "about_job" or id == "about_party")
 		if asks.is_empty():
 			break
 		sim.choose(key, str(asks[rng.randi_range(0, asks.size() - 1)]))
