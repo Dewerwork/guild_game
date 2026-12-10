@@ -1,0 +1,16 @@
+{
+  "id": "plot_quest_posted",
+  "about": "A plot slip comes to the desk as a quest (plot P3 brief, 7.2): the plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told which plot, beat or slip it is.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "beat",
+    "slip"
+  ]
+}

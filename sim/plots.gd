@@ -117,6 +117,7 @@ static func _start(sim: Simulation, plot_id: String, worse_percent: int) -> void
 		var state: Dictionary = tracks[track["id"]]
 		state["route"] = _active_route(sim, plot, track)
 		routes[track["id"]] = state["route"]
+	PlotDesk.withdraw(sim, plot)
 	_event(sim, "plot_started", {"plot": plot_id, "worse_percent": worse_percent, "routes": routes})
 
 
@@ -148,8 +149,9 @@ static func _stand_in_night(sim: Simulation, plot: Dictionary) -> Dictionary:
 	return {"result": str(result["id"]), "places_lost": lost}
 
 
-## The plot ends (12.7): open slips resolve as ignored without their track
-## changes, the history is written, and the next plot is chosen.
+## The plot ends (12.7): open slips nobody sent resolve as ignored without
+## their track changes, the history is written, what the plot withdrew from
+## the intake is given back, and the next plot is chosen.
 static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
@@ -158,13 +160,15 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 		if int(running["beats"][beat["id"]]["appeared"]) == NO_DAY:
 			continue
 		for slip: Dictionary in beat["slips"]:
-			if not (running["beats"][beat["id"]]["slips"] as Dictionary).has(slip["id"]):
+			if not (running["beats"][beat["id"]]["slips"] as Dictionary).has(slip["id"]) \
+					and not PlotDesk.sent(sim, plot, beat, slip):
 				_resolve_ignored(sim, plot, beat, slip, false)
 	world.history.append({"plot": plot["id"], "start_day": running["start_day"], "end_day": day,
 		"result": outcome["result"], "places_lost": outcome["places_lost"], "flags": running["flags_set"].duplicate(),
 		"lessons": []})
 	world.next = _next(sim, plot, str(outcome["result"]))
 	world.running = {}
+	PlotDesk.give_back(sim)
 	_event(sim, "plot_ended", {"plot": plot["id"], "result": outcome["result"], "places_lost": outcome["places_lost"]})
 
 
@@ -200,7 +204,7 @@ static func _modifier_holds(world: PlotWorld, modifier: Dictionary, result: Stri
 # Each morning, in order (12.3)
 
 
-## 1. Windows close: each slip nobody took resolves as ignored.
+## 1. Windows close: each slip nobody sent resolves as ignored (PB52).
 static func _close_windows(sim: Simulation, plot: Dictionary) -> void:
 	var running: Dictionary = (sim.plot_world as PlotWorld).running
 	for beat: Dictionary in plot["beats"]:
@@ -211,7 +215,7 @@ static func _close_windows(sim: Simulation, plot: Dictionary) -> void:
 		if sim.calendar.day < appeared + int(beat["window_days"]):
 			continue
 		for slip: Dictionary in beat["slips"]:
-			if not (state["slips"] as Dictionary).has(slip["id"]):
+			if not (state["slips"] as Dictionary).has(slip["id"]) and not PlotDesk.sent(sim, plot, beat, slip):
 				_resolve_ignored(sim, plot, beat, slip, true)
 
 
@@ -369,18 +373,29 @@ static func _appear(sim: Simulation, plot: Dictionary) -> void:
 # Bands, flags, tracks and awareness
 
 
-## A slip nobody took resolves as ignored (12.5): its flags, its track
-## changes (unless the plot is over) and its awareness.
+## A slip nobody took resolves as ignored (12.5): its band, with its track
+## changes unless the plot is over, and the line the clerk hears of it
+## (PlotDesk.ignored).
 static func _resolve_ignored(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: Dictionary,
 		with_tracks: bool) -> void:
+	apply_band(sim, plot, beat, slip, IGNORED, with_tracks)
+	PlotDesk.ignored(sim, plot, beat, slip)
+
+
+## A slip resolves with a band (RUN-11): its flags, its track changes (only
+## while its plot runs, and not when with_tracks is false) and its
+## awareness, and one beat_resolved event.
+static func apply_band(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: Dictionary, band_id: String,
+		with_tracks: bool = true) -> void:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
 	var day := sim.calendar.day
-	var band: Dictionary = slip["bands"][IGNORED]
+	var band: Dictionary = slip["bands"][band_id]
+	var this_plot := not running.is_empty() and str(running["plot"]) == str(plot["id"])
 	for flag: Variant in band["flags"]:
 		_set_flag(world, str(flag), day)
 	var changed := {}
-	if with_tracks:
+	if with_tracks and this_plot:
 		for track_id: Variant in band["tracks"]:
 			var state: Dictionary = running["tracks"][track_id]
 			var route := str(beat["route"])
@@ -389,8 +404,9 @@ static func _resolve_ignored(sim: Simulation, plot: Dictionary, beat: Dictionary
 			_add_to_track(state, route, int(band["tracks"][track_id]))
 			changed[track_id] = int(band["tracks"][track_id])
 	_add_awareness(sim, int(band["awareness"]))
-	running["beats"][beat["id"]]["slips"][slip["id"]] = {"band": IGNORED, "day": day}
-	_event(sim, "beat_resolved", {"plot": plot["id"], "beat": beat["id"], "slip": slip["id"], "band": IGNORED,
+	if this_plot:
+		running["beats"][beat["id"]]["slips"][slip["id"]] = {"band": band_id, "day": day}
+	_event(sim, "beat_resolved", {"plot": plot["id"], "beat": beat["id"], "slip": slip["id"], "band": band_id,
 		"flags": (band["flags"] as Array).duplicate(), "tracks": changed, "awareness": int(band["awareness"])})
 
 
@@ -464,6 +480,7 @@ static func loaded(sim: Simulation, saved_game: Dictionary) -> void:
 		var world := PlotWorld.new()
 		SaveState.read(world, saved_game["plot_world"])
 		sim.plot_world = world
+		PlotDesk.after_load(sim)
 	sim.fallen_places = (saved_game.get("fallen_places", {}) as Dictionary).duplicate(true)
 
 

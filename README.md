@@ -75,15 +75,17 @@ paperwork on the desk below.
 | 56. Plot stage P1: the villain and the plots, read and checked (`docs/design/plot-build-brief.md`) | **Done.** Nothing in the game changes: `data/` has no villain and no plots yet. The villain (`data/villains/`) and each plot (a folder in `data/plots/`: `plot.json`, `facts.json`, `beats/`, `ripples/`, `finale.json`) are read in the Campaign Workbench's exported shape, format 1, and checked when the game starts: every field, every id a record names, how the plot holds together (one fallback route per track, last and able to fill; stages rising; key facts with two ways to be found; all eight bands with their text; the chain of plots), and the villain's and agents' names against everyone in the game. `GameData.warnings()` lists what waits for later stages and the drafts. The quest field `threat` is retired. The templates are in `docs/content/` (`villain.md`, `plot.md`, `beat.md`, `ripple.md`, `finale.md`) with the how-to, `writing-a-plot.md`; the sample plot the tests use, in draft, is in `tests/fixtures/plot_content/`. |
 | 57. Plot stage P2: the plot runs unseen (`docs/design/plot-build-brief.md`) | **Done.** Nothing in play changes yet: `data/` has no plots, and nothing of a plot reaches the desk until stage P3. With `plots.enabled` (on) and plots in the data, the villain's first plot starts on day 1, or the next morning in a game saved before there were plots, and runs underneath the job. Each morning, before the desk opens, the windows of beats nobody answered close and their slips resolve as ignored (their flags set, their track changes and awareness applied); each track takes the first route no flag blocks, or its fallback once the plot's deadline has passed; progress and the stage follow the tracks, and the stage never goes back; beat days are drawn once from their ranges, slid past the first week, and beats appear on their days when their flags, route and variant group allow. Each week's end, the routes in use grow their tracks. When every track is full the finale is set for that night, and a stand-in plays it as if the clerk sent nobody: every part no flag removed takes its place, which falls (`Simulation.fallen_places`, written only by `Places.fall`), and the result follows the places lost. The next plot starts after its gap and its modifiers, worse by theirs. Everything is in one hidden holder (`PlotWorld`), saved only once a plot has started (save format 16), written up in eight events about no one, and shown only on F3's new plot page (F3 turns from hidden to today's page to the plot page). Played with nobody at the desk, the sample `barrow_rising` is lost with both its places on day 57, and `cold_harvest` starts 20% worse on day 68 |
 | 58. Plot stage P3, part 1: the shape of draft 2 (`docs/design/plot-p3-build-brief.md`) | **Done.** Nothing in play changes: `data/` has no plots. The plot files take draft 2's fields, and the checks know them: any written line may be words or words with `variants` chosen by flags (`PlotLines`); a slip names a member of staff as its client if it likes, its patience in words, its `region_place` on the region map, whether it can `fell_through` (and the ending that says so), an `unnoticed` line on every observation, `went_badly` endings by temperament, the line heard when nobody takes it (`ignored`), and a `cause` that stays open after a hollow result; its `reward` is retired, since a plot quest pays the going rate. A band may carry `hall_talk` and set `agent_status`, and there is a ninth band, `fell_through`, written only when wanted. A plot names its `pool` days, the quests it `withdraws`, and `hall_days`. Checks S19 to S32 and R12 say what is wrong with each; the waiting warning now counts interview questions (P4) instead of slips, and new warnings name a slip with nothing to answer when asked and a clock track that something changes. The sample plot and the templates are brought to draft 2 |
+| 59. Plot stage P3, part 2: slips at the desk (`docs/design/plot-p3-build-brief.md`) | **Done.** Nothing in play changes: `data/` has no plots. With plots, a posted beat's slips walk in as clients on the morning it appears, before the ordinary intake and beside the day's count; an observed beat's, the morning after the clerk learns one of its facts (the clerk learns plot facts from part 3). A plot quest is made from its slip (`Quest.from_slip`), its plot, beat and slip in its `def_id` and nothing new saved on it; the client is whoever the slip names (a member of staff says their post), with the slip's patience in words, and the job pays the going rate for the claimed rank (`quests.going_rate`). While a plot runs, ordinary slips come only on its `pool` days and the quests it `withdraws` stay out of the pool until it ends. A slip nobody sent resolves as ignored when its window closes, whatever became of it at the desk, and the clerk hears its `ignored` line as a morning notice or as passing talk (heard in the hall from part 3). A job can fall through at dispatch, on its flags or its chance: the party walks there and back for nothing, the debrief opens with the slip's `fell_through` ending, the slip closes as lapsed, the client is not told, and the `fell_through` band applies if written. Two new events, `plot_quest_posted` and `plot_fell_through` |
 
-2231 tests pass headless. Every phase of `docs/design/full-build-plan.md`
+2250 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
 (`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
 "How quests are decided", at the end of section 3, says how it plays. The
 plots have begun (`docs/design/plot-build-brief.md`): stage P1 reads and
 checks the villain and the plots, and stage P2 runs them unseen. Stage P3
 (`docs/design/plot-p3-build-brief.md`) brings plot quests to the desk; its
-first part reads and checks the files' new fields. `data/` has none yet.
+first part reads and checks the files' new fields, and its second brings
+the slips to the desk as quests. `data/` has none yet.
 
 ## What you need
 
@@ -5935,6 +5937,41 @@ part, the shape of draft 2:
   sample shows the warning.
 - Turning `plots.enabled` off in a game whose plot has started pauses it:
   its state is kept and saved, and nothing moves until it is on again.
+
+Those of its second part, slips at the desk:
+
+- **PB49.** A plot quest's `def_id` is `plot:<plot>:<beat>:<slip>`, and
+  Quest and Party gain no saved variable: a plot quest is rebuilt from its
+  slip on load, its client's words said as the plot stood the day it came
+  in. What else P3 keeps lives in `PlotWorld` (`known`, `passing`,
+  `withdrawn` so far), so no golden master moves and no save version
+  changes. A plot quest whose plot has left the data is dropped on load,
+  with a line in the log.
+- **PB50.** Plot clients come before ordinary ones, and don't count
+  against the day's slips.
+- **PB51.** An observed beat's slips come the morning after the clerk
+  learns one of its facts.
+- **PB52.** A plot quest that leaves unsent waits for its window to
+  resolve as ignored. One still waiting at the desk or on the board when
+  the window closes leaves then, as a slip that lapsed. A slip sent once
+  never resolves as ignored.
+- **PB53.** A plot quest repelled or turned back goes back on the board as
+  any quest does, and a later party may take it. The bands those results
+  apply, and settling the slip again, come with part 3.
+- **PB54.** A job that falls through costs the party the walk there and
+  back and nothing else: no layers, no harm, no loot, no pay, nothing
+  learned. A job in town takes them the day. The quest closes as a slip
+  that lapsed, in the week's expired count; the client's view of the guild
+  doesn't move. Its `fell_through` band, when written, is applied at the
+  debrief, here rather than with the other bands in part 3.
+- **PB60.** An ignored line is a morning notice of type `plot_word`, or
+  passing talk when it is said in the hall (up from the next morning for
+  `plots.passing_days`, 3). The notice names the slip's title only when the
+  slip came to the desk: an observed beat's slips may never have.
+- **PB62.** A member of staff as client says their post as `about`.
+- **PB63.** Withdrawn quests leave the pool the morning their plot starts
+  and come back at the first month's refill after it ends.
+- **PB64.** `pool` ranges are plot days, as beat days are.
 
 ## Writing conversations
 

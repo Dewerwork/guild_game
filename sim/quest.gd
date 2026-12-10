@@ -178,6 +178,105 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	return quest
 
 
+## Where a plot quest's def_id begins: "plot:<plot>:<beat>:<slip>" (plot P3
+## brief, 7.1; PB49). Nothing else about a plot quest is saved on it.
+const PLOT_PREFIX := "plot:"
+
+
+## A plot slip as a quest (plot P3 brief, 7.1): its plot, beat and slip in
+## its def_id and id, everything else from the slip, said as the world stands
+## (null: no flag set). It pays the going rate for the rank the client
+## claims (PB48). Rebuilt the same way on load, so nothing of it is saved.
+static func from_slip(plot_id: String, beat_id: String, slip: Dictionary, data: GameData, day: int,
+		world: PlotWorld = null) -> Quest:
+	var quest := Quest.new()
+	quest.def_id = slip_def_id(plot_id, beat_id, str(slip["id"]))
+	quest.id = quest.def_id
+	quest.title = str(slip["title"])
+	quest.client_text = PlotLines.say(slip["client_text"], world)
+	quest.claimed_rank = data.rank_value(str(slip["claimed_rank"]))
+	var truth: Dictionary = slip["truth"]
+	quest.true_rank = data.rank_value(str(truth["rank"]))
+	for hazard: Dictionary in truth["hazards"]:
+		if str(hazard["layer"]) == "main":
+			if not quest.hidden_hazards.has(str(hazard["tag"])):
+				quest.hidden_hazards.append(str(hazard["tag"]))
+		else:
+			quest.road_hazards.append({"tag": str(hazard["tag"]), "layer": str(hazard["layer"])})
+	if not (truth["visible_tags"] as Array).is_empty():
+		quest.visible_tags.assign(truth["visible_tags"])
+	else:
+		var hazard_tags: Array = (truth["hazards"] as Array).map(func(hazard: Dictionary) -> String: return str(hazard["tag"]))
+		for tag: Variant in truth["tags"]:
+			if not hazard_tags.has(str(tag)):
+				quest.visible_tags.append(str(tag))
+	quest.party_size = int(slip["party_asked"])
+	quest.distance_days = int(slip["distance_days"])
+	quest.work_days = int(truth["work_days"])
+	quest.road = str(truth["road"])
+	if not (truth["return_tags"] as Array).is_empty():
+		var tags: Array[String] = []
+		tags.assign(truth["return_tags"])
+		quest.road_tag_overrides["return_tags"] = tags
+	quest.retrieve = bool(truth["retrieve"])
+	if not Resolver.layers_on(data.tuning):
+		for entry: Dictionary in quest.road_hazards:
+			if not quest.hidden_hazards.has(str(entry["tag"])):
+				quest.hidden_hazards.append(str(entry["tag"]))
+	quest.reward = going_rate(data, str(slip["claimed_rank"]))
+	quest.deadline_days = int(slip["deadline_days"]) if int(slip["deadline_days"]) > 0 else -1
+	quest.arrived_day = day
+	var client: Variant = slip["client"]
+	if client is String:
+		if not data.townsperson_def(str(client)).is_empty():
+			quest.client_id = str(client)
+			client = client_block(data, quest.client_id)
+		else:
+			client = staff_block(data, str(client))
+	if client is Dictionary:
+		quest.client_name = str((client as Dictionary).get("name", ""))
+		quest.client_about = str((client as Dictionary).get("about", ""))
+	if quest.client_name.is_empty():
+		quest.client_name = "A client"
+	quest.rumour_lines = (slip["rumours"] as Dictionary).duplicate()
+	return quest
+
+
+## The def_id (and id) of a plot slip's quest.
+static func slip_def_id(plot_id: String, beat_id: String, slip_id: String) -> String:
+	return "%s%s:%s:%s" % [PLOT_PREFIX, plot_id, beat_id, slip_id]
+
+
+## Whether a def_id names a plot slip.
+static func is_plot_def(def_id: String) -> bool:
+	return def_id.begins_with(PLOT_PREFIX)
+
+
+## The plot, beat and slip a plot quest's def_id names, or [] for any other.
+static func slip_of(def_id: String) -> Array[String]:
+	var out: Array[String] = []
+	if not is_plot_def(def_id):
+		return out
+	var parts := def_id.trim_prefix(PLOT_PREFIX).split(":")
+	if parts.size() == 3:
+		out.assign(parts)
+	return out
+
+
+## What a quest pays at a rank: the going rate (quests.going_rate; QST-6, PB48).
+static func going_rate(data: GameData, letter: String) -> int:
+	return int((data.tuning.value("quests.going_rate") as Dictionary).get(letter, 0))
+
+
+## How the desk knows a member of staff who brings a job: their name, and
+## their post as what they are (PB62). {} for nobody.
+static func staff_block(data: GameData, staff_id: String) -> Dictionary:
+	var record := data.staff_def(staff_id)
+	if record.is_empty():
+		return {}
+	return {"name": str(record.get("name", "")), "about": str(record.get("post", ""))}
+
+
 ## How the desk knows a client who is a townsperson: {"name", "about"}, from
 ## the client block on their record (the name, if it gives none, is theirs).
 ## {} for nobody.

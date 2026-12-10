@@ -7,6 +7,7 @@
       "say": [
         {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"outcome": "fell_through"}], "text": "{plot_opening}"},
           {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
           {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
           {"when": [{"outcome": "triumph"}], "text": ["Smoothest job we've had. We were done ahead of time.", "Couldn't have gone better. Done early, and nobody so much as scratched."]},

@@ -6,13 +6,15 @@ extends RefCounted
 ## writes every table. The fallen places are the town's, in
 ## Simulation.fallen_places, written only by Places.fall.
 ##
-## Every field but history is a truth the clerk is never told
-## (Visibility.HIDDEN).
+## Every field but history, known and passing is a truth the clerk is never
+## told (Visibility.HIDDEN). Fields added after P2 may be missing from an
+## older save: SaveState leaves them at their empties.
 
 ## What kind of thing each variable is (FieldKinds).
 const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
-	"history": "then", "reactions_fired": "then", "lessons": "then",
+	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
+	"withdrawn": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -44,6 +46,17 @@ var lessons: Array = []
 var agents: Dictionary = {}
 ## Whether the guild may hunt the villain: "closed" until stage P8.
 var hunt: String = "closed"
+## The plot facts the clerk knows (plot P3 brief, 9.1; PB57): fact key
+## ("plot/fact", or "villain/fact") -> {"how", "from", "day", "confidence",
+## "sources": [from ids], "stale": false}. A clerk table: what the clerk
+## wrote down.
+var known: Dictionary = {}
+## Passing talk (8.7; PB59): a stranger's line at the counter end of the
+## hall, [{"from_day", "until_day", "who", "text", "heard": false}].
+var passing: Array = []
+## The quests from data/quests/ held back from the intake while the plot
+## that withdrew them runs (RUN-13; PB63).
+var withdrawn: Array = []
 
 
 ## A world for a villain: every agent unseen.

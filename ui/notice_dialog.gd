@@ -2,7 +2,8 @@ extends "res://ui/paper/paper.gd"
 ## One-off notices: the weekly, monthly and campaign summaries, a party
 ## coming back after being marked dead, an adventurer quitting or leaving
 ## the guild, a death in town, the visiting examiner's visit, seat list and
-## reports, and room and board the purse could not cover (L7). The main
+## reports, room and board the purse could not cover (L7), and word of a
+## plot's job nobody took. The main
 ## screen shows them one at a time.
 
 const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
@@ -40,6 +41,10 @@ func show_notice(notice: Dictionary) -> void:
 				notice["quest_title"], ", ".join(PackedStringArray(notice["names"]))], UiKit.INK))
 			if int(notice["payment"]) > 0:
 				body.add_child(UiKit.label("The client has paid %d copper." % int(notice["payment"]), UiKit.INK_FAINT))
+		"plot_word":
+			# Word of a job nobody took (plot P3 brief, 7.5; RUN-9a).
+			add_heading("Word about \"%s\"" % notice["title"] if not str(notice["title"]).is_empty() else "Word from out of town")
+			body.add_child(UiKit.wrapped(str(notice["text"]), UiKit.INK))
 		"wedding":
 			_wedding(notice)
 		"rejoined":

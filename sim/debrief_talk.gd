@@ -39,7 +39,7 @@ const SPEC := {
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
 		"answerer_first", "subject_first", "get_on_report", "kit_report", "loot_report", "rumour",
-		"rumour_title", "goodbyes", "road_name", "encounter_line", "kit_used_line", "answer_text"],
+		"rumour_title", "goodbyes", "road_name", "encounter_line", "kit_used_line", "answer_text", "plot_opening"],
 	"public_lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words"],
 	"speakers": ["clerk", "lead", "answerer", "seller", "voice", "narrator"],
 	"end_reasons": ["filed", "day_over"],
@@ -797,6 +797,11 @@ func lookup_price_words() -> String:
 
 
 ## The road they took, as a sentence starts it: "The Fenn road".
+## A plot job's own opening, in the party's words (plot P3 brief, 7.6), or "".
+func lookup_plot_opening() -> String:
+	return str(party.report.get("plot_opening", ""))
+
+
 func lookup_road_name() -> String:
 	var road := data.road_def(party.road_id)
 	var words := str(road.get("name", "the road"))

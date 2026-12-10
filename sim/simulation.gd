@@ -450,6 +450,8 @@ func _load_adventurer(record: Dictionary, _key: Variant) -> Object:
 
 
 func _load_quest(record: Dictionary, key: Variant) -> Object:
+	if Quest.is_plot_def(str(record.get("def_id", ""))):
+		return PlotDesk.loaded_quest(self, str(record["def_id"]), int(record.get("arrived_day", 0)))
 	var def := data.quest_def(str(record.get("def_id", "")))
 	return Quest.from_def(def, data, int(record.get("arrived_day", 0)), str(key)) if not def.is_empty() else null
 
@@ -793,7 +795,9 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 		return _refuse(NO_SLOTS)
 	offers.erase(quest_id)
 
-	var party := _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
+	# A plot job may have fallen through before they get there (RES-5).
+	var party := PlotDesk.walk_for_nothing(self, quest, members, kit_items, Journeys.carried_items(self, pairing)) \
+		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
 	parties.append(party)
 	_curse_carriers(pairing)
 	_hand_out_kit(party, uids)
@@ -992,11 +996,18 @@ func debrief(party_id: int) -> Dictionary:
 	var completed := bool(party.tier["completed"])
 	var late := completed and quest.has_deadline() and party.return_day > quest.deadline_day()
 	var outcome := {"result": "", "payment": 0, "guild_fee": 0, "commission": 0, "share": 0, "injuries": [], "deaths": []}
-	if not completed or party.quest_settled:
+	var fell_through := PlotDesk.fell_through(party)
+	if (not completed or party.quest_settled) and not fell_through:
 		_note_warnings_ignored(party, quest)
 
 	if party.quest_settled:
 		outcome["result"] = Journeys.settled_result(party)
+	elif fell_through:
+		# The job was off when they got there: it closes as a slip that
+		# lapsed, and the client is owed nothing and owes nothing (PB54).
+		quest.status = Quest.Status.EXPIRED
+		week.expired += 1
+		outcome["result"] = PlotDesk.FELL_THROUGH
 	elif completed and not late:
 		var payment := Money.client_payment(quest.agreed_reward, {"pay_multiplier": _pay_multiplier(party)})
 		var fee := Money.guild_fee(payment, tuning)
@@ -1074,8 +1085,11 @@ func debrief(party_id: int) -> Dictionary:
 	})
 	_remember_debrief(party, quest, outcome["result"] == "completed")
 	RoadNotes.after_debrief(self, party, quest)
-	var voices := _party_voices(party, completed)
-	voices.append_array(_grow(party, quest, completed))
+	# A walk to a job that was off teaches nothing and leaves nothing to say.
+	var voices: Array[Dictionary] = []
+	if not fell_through:
+		voices = _party_voices(party, completed)
+		voices.append_array(_grow(party, quest, completed))
 
 	var lead := DebriefTalk.most(survivors, "sociability", tuning)
 	var seller := DebriefTalk.most(survivors, "ambition", tuning)
@@ -1096,6 +1110,7 @@ func debrief(party_id: int) -> Dictionary:
 	for member_id: String in party.member_ids:
 		sent.append(find_adventurer(member_id))
 	party.report = Debrief.build(quest, party, outcome, data, voices, sent, "%d|debrief_parts:%d" % [rng_seed, party.id])
+	party.report.merge(PlotDesk.debriefed(self, party, quest))
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
@@ -3123,8 +3138,8 @@ func _start_month() -> void:
 
 
 ## Puts every quest back in the pool, except those at the desk, on the board,
-## or away, and those whose client takes their work elsewhere this month
-## (Repute.goes_back).
+## or away, those a running plot withdraws (PlotDesk.withdrawn), and those
+## whose client takes their work elsewhere this month (Repute.goes_back).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3133,7 +3148,7 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id) and Repute.goes_back(self, def):
+		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def):
 			quest_pool.append(def_id)
 
 
