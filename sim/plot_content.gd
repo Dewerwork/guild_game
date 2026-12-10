@@ -52,6 +52,11 @@ const CAUSE_BANDS: Array[String] = ["done", "failed"]
 ## Fields a record used to have, each with what the checks say when one is
 ## still there (PB48).
 const RETIRED := {"slip": {"reward": "the slip has a reward, which is retired; a plot quest pays the going rate for its claimed rank."}}
+## The start of the item id of a piece a band brings back (DEB-5).
+const LOOT_PREFIX := "plot_loot:"
+## How a piece a band brings back looks in the stores.
+const LOOT_PICTURE: Array[String] = ["bundle", "STONE_2", "STONE_3"]
+const LOOT_CATEGORY := "relics"
 ## Where the region map's places are (FCT-4a): a slip's, a fact's and a
 ## cause's region_place names one.
 const REGION_MAP := "res://data/region/map.json"
@@ -429,8 +434,47 @@ static func beat(plot_record: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
-## The ids of the region map's places (FCT-4a): id -> true. Read once; {}
-## when there is no map. Nothing else of the map is read before stage M1.
+## A fact's key in the clerk's case notes (plot P3 brief, 9.1): "plot/fact"
+## for a plot's own facts and its beats', "villain/fact" for the villain's
+## and the agents'.
+static func fact_key(data: GameData, plot_id: String, fact_id: String) -> String:
+	var record := plot(data, plot_id)
+	var lists: Array = [record.get("facts", [])]
+	for each: Dictionary in record.get("beats", []):
+		lists.append(each.get("facts", []))
+	for list: Array in lists:
+		for one: Dictionary in list:
+			if str(one["id"]) == fact_id:
+				return "%s/%s" % [plot_id, fact_id]
+	return "villain/%s" % fact_id
+
+
+## The item id of a piece a band brings back.
+static func loot_item_id(loot_id: String) -> String:
+	return LOOT_PREFIX + loot_id
+
+
+## The item a piece a band brings back is, by its item id, or {}: named and
+## valued as its band writes it, with "plot_kind" (normal, evidence or plot)
+## and "plot_fact", the key of the fact appraising it teaches, or "".
+static func loot_item(data: GameData, item_id: String) -> Dictionary:
+	var loot_id := item_id.trim_prefix(LOOT_PREFIX)
+	for one: Dictionary in data.plots:
+		for each: Dictionary in one.get("beats", []):
+			for slip: Dictionary in each.get("slips", []):
+				for band: Variant in (slip.get("bands", {}) as Dictionary).values():
+					for piece: Dictionary in (band as Dictionary).get("loot", []):
+						if str(piece["id"]) == loot_id:
+							var fact_id := str(piece.get("fact", ""))
+							return {"id": item_id, "picture": LOOT_PICTURE.duplicate(), "name": str(piece["name"]),
+								"kind": "loot", "category": LOOT_CATEGORY, "value": int(piece.get("value", 0)),
+								"helps": [], "bonus": 0, "soak": 0, "description": "", "plot_kind": str(piece["kind"]),
+								"plot_fact": fact_key(data, str(one["id"]), fact_id) if not fact_id.is_empty() else ""}
+	return {}
+
+
+## The region map's places (FCT-4a): id -> its name. Read once; {} when
+## there is no map. Nothing else of the map is read before stage M1.
 static func region_places(path: String = REGION_MAP) -> Dictionary:
 	if _region_places.has(path):
 		return _region_places[path]
@@ -439,6 +483,6 @@ static func region_places(path: String = REGION_MAP) -> Dictionary:
 	if doc is Dictionary and (doc as Dictionary).get("places") is Array:
 		for place: Variant in doc["places"]:
 			if place is Dictionary:
-				out[str((place as Dictionary).get("id", ""))] = true
+				out[str((place as Dictionary).get("id", ""))] = str((place as Dictionary).get("name", ""))
 	_region_places[path] = out
 	return out

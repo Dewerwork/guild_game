@@ -1,0 +1,16 @@
+{
+  "id": "cause_closed",
+  "about": "An open cause closes (plot P3 brief, 10.1 and 10.3; CAU-2, CAU-3): dealt with by a party sent on a request of the guild's own, or gone once its closes_on flags are set. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "cause",
+    "how"
+  ]
+}

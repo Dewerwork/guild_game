@@ -5,6 +5,10 @@ extends GutTest
 
 const Golden := preload("res://tools/golden.gd")
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
+const H := preload("res://tests/helpers.gd")
+
+const GRAVES := "plot:barrow_rising:hollin_graves:graves"
+const STONES := "plot:barrow_rising:standing_stones:stones"
 
 ## Days of seed 1: a window open (Hollin's), the morning the finale is set,
 ## the gap between the plots, and the second plot started 20% worse.
@@ -63,3 +67,64 @@ func test_a_game_without_plots_saves_as_before() -> void:
 	assert_null(loaded.plot_world)
 	assert_eq(loaded.fallen_places, {})
 	assert_eq(Plots.saved(PlotHelpers.plot_sim(1, {"plots.enabled": false})), {}, "nor with plots off")
+
+
+## Saved and loaded now, the game plays on as the one that was not.
+func _plays_on_alike(sim: Simulation, point: String) -> void:
+	var loaded := _through_a_save(sim)
+	assert_eq(SaveFile.missing(sim.snapshot(), sim.data), [] as Array[String], "nothing is missing (%s)" % point)
+	assert_eq(_digest(loaded), _digest(sim), "the loaded game is the game (%s)" % point)
+	for i: int in range(PLAY_ON):
+		sim.end_day()
+		loaded.end_day()
+	assert_eq(_digest(loaded), _digest(sim), "%d days after %s" % [PLAY_ON, point])
+
+
+## The first free adventurer who will go on a quest, sent. The party.
+func _send_one(sim: Simulation, quest_id: String) -> Party:
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.is_offered(sim.knowledge):
+			var sent := H.send(sim, quest_id, [adventurer.id])
+			if sent["ok"]:
+				return sim.find_party(int(sent["party_id"]))
+	fail_test("nobody would go on %s" % quest_id)
+	return null
+
+
+func test_plot_quests_and_a_request_save_and_play_on_alike() -> void:
+	# Plot P3 brief, 13: a plot quest at the desk mid-interview, one away,
+	# one waiting for its debrief, and a request of the guild's own away.
+	var sim := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(sim, func(s: Simulation) -> bool: return s.intake.has(GRAVES), 40))
+	sim.see_client(GRAVES)
+	sim.set_form(GRAVES, "rating", "D")
+	_plays_on_alike(sim, "a plot quest at the desk mid-interview")
+
+	var away := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(away, func(s: Simulation) -> bool: return s.intake.has(GRAVES), 40))
+	assert_true(H.post(away, GRAVES, "D", 1)["ok"])
+	var party := _send_one(away, GRAVES)
+	party.returns = true
+	party.word_day = 0
+	party.return_day = away.calendar.day + PLAY_ON + 2
+	_plays_on_alike(away, "a plot quest away")
+	PlotHelpers.play_to(away, party.return_day)
+	assert_eq(party.state, Party.State.WAITING_DEBRIEF)
+	_plays_on_alike(away, "a plot quest waiting for its debrief")
+
+	var request := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(request, func(s: Simulation) -> bool: return s.intake.has(STONES), 60))
+	var plot := PlotContent.plot(request.data, "barrow_rising")
+	var beat := PlotContent.beat(plot, "standing_stones")
+	Causes.after_band(request, plot, beat, beat["slips"][0], "hollow")
+	CaseNotes.learn(request, "barrow_rising/binding_stone", CaseNotes.NOTICED, "someone", "reported")
+	var written := request.write_request("barrow_on_gallows_hill", Causes.DEAL)
+	var sent := _send_one(request, str(written["quest_id"]))
+	sent.returns = true
+	sent.word_day = 0
+	sent.return_day = request.calendar.day + 3
+	var loaded := _through_a_save(request)
+	var quest: Quest = loaded.quests[str(written["quest_id"])]
+	assert_eq([quest.title, quest.true_rank, quest.distance_days], ["Deal with it: the barrow on Gallows Hill",
+		request.data.rank_value("C"), 2], "the request is rebuilt from what was written")
+	_plays_on_alike(request, "a request of the guild's own away")

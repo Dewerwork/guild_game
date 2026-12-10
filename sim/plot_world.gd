@@ -6,7 +6,7 @@ extends RefCounted
 ## writes every table. The fallen places are the town's, in
 ## Simulation.fallen_places, written only by Places.fall.
 ##
-## Every field but history, known and passing is a truth the clerk is never
+## Every field but history, known, passing and custom is a truth the clerk is never
 ## told (Visibility.HIDDEN). Fields added after P2 may be missing from an
 ## older save: SaveState leaves them at their empties.
 
@@ -14,7 +14,7 @@ extends RefCounted
 const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
-	"withdrawn": "now",
+	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -57,6 +57,21 @@ var passing: Array = []
 ## The quests from data/quests/ held back from the intake while the plot
 ## that withdrew them runs (RUN-13; PB63).
 var withdrawn: Array = []
+## Each plot quest sent (8.1, 8.3): quest id -> {"facts_at_dispatch": {party
+## id: [fact keys the clerk knew when they were sent]}, "attempts": times
+## sent, "bands": {party id: the band their trip settled}}. A party's band
+## is applied once, whichever way word of it comes.
+var quests: Dictionary = {}
+## The causes left open by a hollow result (10.1; CAU-1): cause key
+## ("plot:beat:slip") -> {"opened": day, "closed": "" | "dealt" | "gone",
+## "closed_day": day or -1}.
+var causes: Dictionary = {}
+## The requests of the guild's own written (10.2; CAU-5): quest id
+## ("custom:<n>") -> {"place", "kind": "look" | "deal", "day", "cause": the
+## cause open there when it was written, or "", "known": the fact keys the
+## clerk knew when the party was sent, "band": what their trip came to, once
+## settled, or ""}.
+var custom: Dictionary = {}
 
 
 ## A world for a villain: every agent unseen.

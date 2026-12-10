@@ -893,7 +893,11 @@ func tag_label(tag: String) -> String:
 	return str(tag_labels.get(tag, tag))
 
 
+## An item by id, or {}. A piece a plot's band brings back is an item too
+## (PlotContent.loot_item), made from the plot's content when asked for.
 func item_def(id: String) -> Dictionary:
+	if not items.has(id) and id.begins_with(PlotContent.LOOT_PREFIX):
+		return PlotContent.loot_item(self, id)
 	return items.get(id, {})
 
 

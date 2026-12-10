@@ -28,8 +28,8 @@ func test_the_real_records_are_valid_and_fill_the_tables() -> void:
 	var files: Array = []
 	var records := GameData.read_records(EventLog.DIR, files)
 	assert_eq(EventLog.validate(records, files), [] as Array[String])
-	assert_eq(records.size(), 81)
-	assert_eq(EventLog.TYPES.size(), 81)
+	assert_eq(records.size(), 84)
+	assert_eq(EventLog.TYPES.size(), 84)
 	assert_eq(EventLog.TYPES["took_the_blow"], ["shielded", "spared"])
 	assert_has(EventLog.CLERK_PARTS, "debriefed")
 	var unremembered := EventLog.UNREMEMBERED_PARTS.duplicate()

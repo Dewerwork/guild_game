@@ -323,7 +323,10 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 			replay.apply_action(action)
 		assert_eq(JSON.stringify(replay.snapshot()), JSON.stringify(sim.snapshot()), "month %d replays" % month_seed)
 	for action_name: String in Simulation.ACTIONS:
-		if action_name == "set_notes":
+		# A stranger's line in the hall and a request of the guild's own come
+		# only with a plot, and these months have none (plot P3 brief, PB61;
+		# tests/test_plot_played.gd plays them).
+		if action_name in ["set_notes", "hear_passing", "write_request"]:
 			continue
 		assert_true(used.has(action_name), "%s was used" % action_name)
 

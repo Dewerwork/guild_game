@@ -102,6 +102,7 @@ func play_day(sim: Simulation) -> void:
 	for overheard: Dictionary in sim.view()["overheard"]:
 		if rng.randf() < 0.5:
 			sim.overhear(int(overheard["day"]), int(overheard["index"]))
+	_plots(sim)
 
 	if rng.randf() < 0.3:
 		var hall: Array = sim.view()["hall"]
@@ -689,6 +690,25 @@ func _tests(sim: Simulation, day: int) -> void:
 			if sim.find_run(run_id).is_open() and rng.randf() < 0.5:
 				sim.test_move(run_id, "call")
 		return
+
+
+## Only once a plot has put something in front of the clerk, so a game
+## without plots plays as it did: a stranger's line at the counter end of
+## the hall heard now and then, and now and then a request of the guild's
+## own written to a place from the case notes and pinned up, to be sent as
+## any slip on the board is (plot P3 brief, 8.7 and 10.2).
+func _plots(sim: Simulation) -> void:
+	for line: Dictionary in sim.view().get("passing", []):
+		if rng.randf() < 0.8:
+			sim.hear_passing(int(line["index"]))
+	var form: Dictionary = sim.view().get("custom", {})
+	var places: Array = form.get("places", [])
+	if places.is_empty() or rng.randf() >= 0.1:
+		return
+	var place := str(places[rng.randi_range(0, places.size() - 1)]["place"])
+	var written := sim.write_request(place, Causes.KINDS[rng.randi_range(0, Causes.KINDS.size() - 1)])
+	if written["ok"]:
+		sim.pin_quest(str(written["quest_id"]))
 
 
 ## Offers the job, and sends the party if everyone agrees (L5).

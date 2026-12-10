@@ -48,6 +48,7 @@ static func morning(sim: Simulation) -> void:
 		world.next = {}
 		_start(sim, str(next["plot"]), int(next["worse_percent"]))
 	if world.running.is_empty():
+		Causes.morning(sim)
 		return
 	var plot := PlotContent.plot(sim.data, str(world.running["plot"]))
 	_close_windows(sim, plot)
@@ -58,6 +59,8 @@ static func morning(sim: Simulation) -> void:
 	if (world.running["finale"] as Dictionary).is_empty():
 		_anchor_and_draw(sim, plot)
 		_appear(sim, plot)
+	PlotResults.morning(sim)
+	Causes.morning(sim)
 
 
 ## At each week's end (12.4): each track's route in use adds its growth.
@@ -286,14 +289,16 @@ static func progress(plot: Dictionary, running: Dictionary) -> int:
 
 
 ## 4. The finale is set the morning every track is full (12.6). The night is
-## tonight, plus the warning facts the clerk knows, which are none until P3.
+## tonight, or as many days later as the warning facts the clerk knows give,
+## and a warning fact known brings a notice (FIN-1, FIN-2).
 static func _maybe_set_finale(sim: Simulation, plot: Dictionary) -> void:
 	var running: Dictionary = (sim.plot_world as PlotWorld).running
 	for track: Dictionary in plot["tracks"]:
 		if int(running["tracks"][track["id"]]["value"]) < int(track["threshold"]):
 			return
-	var night := sim.calendar.day
+	var night := PlotResults.finale_night(sim, plot)
 	running["finale"] = {"set_day": sim.calendar.day, "night": night}
+	PlotResults.warn(sim, plot)
 	_event(sim, "finale_set", {"plot": plot["id"], "night": night})
 
 
@@ -378,36 +383,8 @@ static func _appear(sim: Simulation, plot: Dictionary) -> void:
 ## (PlotDesk.ignored).
 static func _resolve_ignored(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: Dictionary,
 		with_tracks: bool) -> void:
-	apply_band(sim, plot, beat, slip, IGNORED, with_tracks)
+	PlotResults.apply_band(sim, plot, beat, slip, IGNORED, with_tracks)
 	PlotDesk.ignored(sim, plot, beat, slip)
-
-
-## A slip resolves with a band (RUN-11): its flags, its track changes (only
-## while its plot runs, and not when with_tracks is false) and its
-## awareness, and one beat_resolved event.
-static func apply_band(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: Dictionary, band_id: String,
-		with_tracks: bool = true) -> void:
-	var world: PlotWorld = sim.plot_world
-	var running := world.running
-	var day := sim.calendar.day
-	var band: Dictionary = slip["bands"][band_id]
-	var this_plot := not running.is_empty() and str(running["plot"]) == str(plot["id"])
-	for flag: Variant in band["flags"]:
-		_set_flag(world, str(flag), day)
-	var changed := {}
-	if with_tracks and this_plot:
-		for track_id: Variant in band["tracks"]:
-			var state: Dictionary = running["tracks"][track_id]
-			var route := str(beat["route"])
-			if PlotContent.track_of_route(plot, route) != str(track_id):
-				route = str(state["route"])
-			_add_to_track(state, route, int(band["tracks"][track_id]))
-			changed[track_id] = int(band["tracks"][track_id])
-	_add_awareness(sim, int(band["awareness"]))
-	if this_plot:
-		running["beats"][beat["id"]]["slips"][slip["id"]] = {"band": band_id, "day": day}
-	_event(sim, "beat_resolved", {"plot": plot["id"], "beat": beat["id"], "slip": slip["id"], "band": band_id,
-		"flags": (band["flags"] as Array).duplicate(), "tracks": changed, "awareness": int(band["awareness"])})
 
 
 ## Adds to a track and to the route's own amount; neither falls below 0.
@@ -481,6 +458,7 @@ static func loaded(sim: Simulation, saved_game: Dictionary) -> void:
 		SaveState.read(world, saved_game["plot_world"])
 		sim.plot_world = world
 		PlotDesk.after_load(sim)
+	Causes.after_load(sim)
 	sim.fallen_places = (saved_game.get("fallen_places", {}) as Dictionary).duplicate(true)
 
 

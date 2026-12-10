@@ -344,7 +344,9 @@
     "discipline_weight": 0.1,
     "heroic_bonus": 20,
     "heroic_courage": 75,
-    "heroic_empathy": 75
+    "heroic_empathy": 75,
+    "low": 35,
+    "high": 65
   },
   "work_requests": {
     "chance_percent": 15,
@@ -1019,9 +1021,14 @@
   "plots": {
     "enabled": true,
     "most_worse_percent": 90,
-    "passing_days": 3
+    "passing_days": 3,
+    "passing_per_day": 2,
+    "tie_morale": -8
   },
   "quests": {
     "going_rate": {"F": 100, "E": 200, "D": 400, "C": 800, "B": 1600, "A": 3200, "S": 6400}
+  },
+  "custom": {
+    "fee_per_day": 20
   }
 }

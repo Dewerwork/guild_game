@@ -97,6 +97,8 @@ const HIDDEN := {
 		"agents": "table",
 		"hunt": "word",
 		"withdrawn": "list",
+		"quests": "table",
+		"causes": "table",
 	},
 }
 
