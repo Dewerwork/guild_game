@@ -1,0 +1,981 @@
+{
+	"about": "Staging marks of the 3D hall look test, projected to the 640 by 360 art grid (prototype/hall3d). Written by the hall root's Export marks button.",
+	"art_size": [
+		640,
+		360
+	],
+	"camera": {
+		"angle": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"position": [
+			0.0,
+			1.2,
+			0.0
+		]
+	},
+	"marks": [
+		{
+			"distance": 6.38,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				211,
+				136
+			],
+			"id": "table1_far_1",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				-1.35,
+				0.0,
+				-6.12
+			],
+			"screen": [
+				211,
+				241
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 6.27,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				272,
+				136
+			],
+			"id": "table1_far_2",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				-0.6,
+				0.0,
+				-6.12
+			],
+			"screen": [
+				272,
+				241
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 6.24,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				332,
+				136
+			],
+			"id": "table1_far_3",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				0.15,
+				0.0,
+				-6.12
+			],
+			"screen": [
+				332,
+				241
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 5.2,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				183,
+				134
+			],
+			"id": "table1_near_1",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				-1.35,
+				0.0,
+				-4.88
+			],
+			"screen": [
+				183,
+				266
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 5.06,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				259,
+				134
+			],
+			"id": "table1_near_2",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				-0.6,
+				0.0,
+				-4.88
+			],
+			"screen": [
+				259,
+				266
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 5.03,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table1",
+			"head": [
+				335,
+				134
+			],
+			"id": "table1_near_3",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				0.15,
+				0.0,
+				-4.88
+			],
+			"screen": [
+				335,
+				266
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 7.6,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				460,
+				137
+			],
+			"id": "table2_far_1",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				2.05,
+				0.0,
+				-7.22
+			],
+			"screen": [
+				460,
+				226
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 7.84,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				512,
+				137
+			],
+			"id": "table2_far_2",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				2.8,
+				0.0,
+				-7.22
+			],
+			"screen": [
+				512,
+				226
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 8.13,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				563,
+				137
+			],
+			"id": "table2_far_3",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				3.55,
+				0.0,
+				-7.22
+			],
+			"screen": [
+				563,
+				226
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 6.43,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				490,
+				136
+			],
+			"id": "table2_near_1",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				2.05,
+				0.0,
+				-5.98
+			],
+			"screen": [
+				490,
+				243
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 6.71,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				552,
+				136
+			],
+			"id": "table2_near_2",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				2.8,
+				0.0,
+				-5.98
+			],
+			"screen": [
+				552,
+				243
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 7.06,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table2",
+			"head": [
+				614,
+				136
+			],
+			"id": "table2_near_3",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				3.55,
+				0.0,
+				-5.98
+			],
+			"screen": [
+				614,
+				243
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 9.79,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				251,
+				139
+			],
+			"id": "table3_far_1",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				-1.35,
+				0.0,
+				-9.62
+			],
+			"screen": [
+				251,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 9.71,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				289,
+				139
+			],
+			"id": "table3_far_2",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				-0.6,
+				0.0,
+				-9.62
+			],
+			"screen": [
+				289,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 9.7,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				328,
+				139
+			],
+			"id": "table3_far_3",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				0.15,
+				0.0,
+				-9.62
+			],
+			"screen": [
+				328,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 8.57,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				240,
+				138
+			],
+			"id": "table3_near_1",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				-1.35,
+				0.0,
+				-8.38
+			],
+			"screen": [
+				240,
+				215
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 8.49,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				285,
+				138
+			],
+			"id": "table3_near_2",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				-0.6,
+				0.0,
+				-8.38
+			],
+			"screen": [
+				285,
+				215
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 8.47,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table3",
+			"head": [
+				329,
+				138
+			],
+			"id": "table3_near_3",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				0.15,
+				0.0,
+				-8.38
+			],
+			"screen": [
+				329,
+				215
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 11.08,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				414,
+				139
+			],
+			"id": "table4_far_1",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				2.05,
+				0.0,
+				-10.82
+			],
+			"screen": [
+				414,
+				199
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 11.24,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				448,
+				139
+			],
+			"id": "table4_far_2",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				2.8,
+				0.0,
+				-10.82
+			],
+			"screen": [
+				448,
+				199
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 11.45,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				482,
+				139
+			],
+			"id": "table4_far_3",
+			"in_picture": true,
+			"layer": "behind_table",
+			"pose": "sit",
+			"position": [
+				3.55,
+				0.0,
+				-10.82
+			],
+			"screen": [
+				482,
+				199
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 9.87,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				426,
+				139
+			],
+			"id": "table4_near_1",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				2.05,
+				0.0,
+				-9.58
+			],
+			"screen": [
+				426,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 10.05,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				465,
+				139
+			],
+			"id": "table4_near_2",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				2.8,
+				0.0,
+				-9.58
+			],
+			"screen": [
+				465,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 10.29,
+			"facing": "back",
+			"foot_in_picture": true,
+			"group": "table4",
+			"head": [
+				503,
+				139
+			],
+			"id": "table4_near_3",
+			"in_picture": true,
+			"layer": "before_table",
+			"pose": "sit",
+			"position": [
+				3.55,
+				0.0,
+				-9.58
+			],
+			"screen": [
+				503,
+				206
+			],
+			"use": "seat"
+		},
+		{
+			"distance": 10.56,
+			"facing": "right",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				88,
+				118
+			],
+			"id": "wall_left_1",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "lean",
+			"position": [
+				-4.45,
+				0.0,
+				-9.5
+			],
+			"screen": [
+				88,
+				206
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 12.39,
+			"facing": "right",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				129,
+				122
+			],
+			"id": "wall_left_2",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "lean",
+			"position": [
+				-4.45,
+				0.0,
+				-11.5
+			],
+			"screen": [
+				129,
+				196
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 13.88,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				210,
+				126
+			],
+			"id": "wall_back_1",
+			"in_picture": true,
+			"layer": "back",
+			"pose": "stand",
+			"position": [
+				-3.0,
+				0.0,
+				-13.5
+			],
+			"screen": [
+				210,
+				188
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 13.49,
+			"facing": "front_right",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				283,
+				126
+			],
+			"id": "wall_hearth",
+			"in_picture": true,
+			"layer": "back",
+			"pose": "stand",
+			"position": [
+				-1.0,
+				0.0,
+				-13.4
+			],
+			"screen": [
+				283,
+				188
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 14.43,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				501,
+				126
+			],
+			"id": "wall_back_2",
+			"in_picture": true,
+			"layer": "back",
+			"pose": "stand",
+			"position": [
+				4.95,
+				0.0,
+				-13.5
+			],
+			"screen": [
+				501,
+				188
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 12.81,
+			"facing": "left",
+			"foot_in_picture": true,
+			"group": "walls",
+			"head": [
+				610,
+				122
+			],
+			"id": "wall_right_1",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "lean",
+			"position": [
+				6.45,
+				0.0,
+				-11.0
+			],
+			"screen": [
+				610,
+				198
+			],
+			"use": "wall"
+		},
+		{
+			"distance": 2.35,
+			"facing": "front",
+			"foot_in_picture": false,
+			"group": "counter",
+			"head": [
+				246,
+				20
+			],
+			"id": "counter_talk",
+			"in_picture": true,
+			"layer": "counter",
+			"pose": "stand",
+			"position": [
+				-0.3,
+				0.0,
+				-2.0
+			],
+			"screen": [
+				246,
+				441
+			],
+			"use": "talk"
+		},
+		{
+			"distance": 2.83,
+			"facing": "front",
+			"foot_in_picture": false,
+			"group": "counter",
+			"head": [
+				471,
+				43
+			],
+			"id": "counter_queue_1",
+			"in_picture": true,
+			"layer": "counter",
+			"pose": "stand",
+			"position": [
+				0.75,
+				0.0,
+				-2.45
+			],
+			"screen": [
+				471,
+				386
+			],
+			"use": "queue"
+		},
+		{
+			"distance": 3.51,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "counter",
+			"head": [
+				523,
+				63
+			],
+			"id": "counter_queue_2",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				1.25,
+				0.0,
+				-3.05
+			],
+			"screen": [
+				523,
+				339
+			],
+			"use": "queue"
+		},
+		{
+			"distance": 4.22,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "counter",
+			"head": [
+				557,
+				76
+			],
+			"id": "counter_queue_3",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				1.75,
+				0.0,
+				-3.65
+			],
+			"screen": [
+				557,
+				307
+			],
+			"use": "queue"
+		},
+		{
+			"distance": 4.96,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "counter",
+			"head": [
+				582,
+				86
+			],
+			"id": "counter_queue_4",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				2.25,
+				0.0,
+				-4.25
+			],
+			"screen": [
+				582,
+				284
+			],
+			"use": "queue"
+		},
+		{
+			"distance": 2.97,
+			"facing": "front_right",
+			"foot_in_picture": false,
+			"group": "counter",
+			"head": [
+				136,
+				47
+			],
+			"id": "counter_wait_1",
+			"in_picture": true,
+			"layer": "counter",
+			"pose": "stand",
+			"position": [
+				-0.95,
+				0.0,
+				-2.55
+			],
+			"screen": [
+				136,
+				377
+			],
+			"use": "wait"
+		},
+		{
+			"distance": 3.64,
+			"facing": "front_right",
+			"foot_in_picture": true,
+			"group": "counter",
+			"head": [
+				127,
+				67
+			],
+			"id": "counter_wait_2",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				-1.25,
+				0.0,
+				-3.2
+			],
+			"screen": [
+				127,
+				329
+			],
+			"use": "wait"
+		},
+		{
+			"distance": 14.55,
+			"facing": "front",
+			"foot_in_picture": true,
+			"group": "door",
+			"head": [
+				545,
+				125
+			],
+			"id": "door",
+			"in_picture": true,
+			"layer": "back",
+			"pose": "stand",
+			"position": [
+				6.0,
+				0.0,
+				-13.2
+			],
+			"screen": [
+				545,
+				189
+			],
+			"use": "door"
+		},
+		{
+			"distance": 6.55,
+			"facing": "left",
+			"foot_in_picture": true,
+			"group": "board",
+			"head": [
+				126,
+				103
+			],
+			"id": "board",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				-2.35,
+				0.0,
+				-6.0
+			],
+			"screen": [
+				126,
+				243
+			],
+			"use": "board"
+		},
+		{
+			"distance": 3.52,
+			"facing": "left",
+			"foot_in_picture": true,
+			"group": "hallway",
+			"head": [
+				47,
+				59
+			],
+			"id": "hallway",
+			"in_picture": true,
+			"layer": "floor",
+			"pose": "stand",
+			"position": [
+				-1.6,
+				0.0,
+				-2.9
+			],
+			"screen": [
+				47,
+				349
+			],
+			"use": "hallway"
+		}
+	]
+}

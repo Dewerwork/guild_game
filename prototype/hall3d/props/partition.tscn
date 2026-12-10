@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_5lkvm"]
+
+[node name="Partition" type="Node3D" unique_id=1628019554]
+script = ExtResource("1_5lkvm")
+prop_name = "partition"

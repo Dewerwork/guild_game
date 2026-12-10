@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_2b8h6"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/flicker_light.gd" id="2_cv1sq"]
+
+[node name="Hearth" type="Node3D" unique_id=1491215640]
+script = ExtResource("1_2b8h6")
+prop_name = "hearth"
+
+[node name="Fire" type="Node3D" parent="." unique_id=2010358928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.45)
+script = ExtResource("2_cv1sq")
+kind = "hearth"
+colour = "fire_1"
+hot_colour = "fire_2"
+energy = 3.0
+light_range = 10.0
+flicker = 0.2
+speed = 4.0
+shadows = true
+flame_size = Vector2(0.28, 0.5)
+flames = 7
+flame_spread = 0.75

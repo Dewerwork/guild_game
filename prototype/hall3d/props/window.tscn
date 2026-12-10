@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_eepox"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/window_light.gd" id="2_nvbj0"]
+
+[node name="Window" type="Node3D" unique_id=1300706818]
+script = ExtResource("1_eepox")
+prop_name = "window"
+
+[node name="Daylight" type="Node3D" parent="." unique_id=1539310360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.14)
+script = ExtResource("2_nvbj0")

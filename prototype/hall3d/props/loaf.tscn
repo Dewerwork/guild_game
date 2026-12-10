@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_ax7qb"]
+
+[node name="Loaf" type="Node3D" unique_id=1263495836]
+script = ExtResource("1_ax7qb")
+prop_name = "loaf"

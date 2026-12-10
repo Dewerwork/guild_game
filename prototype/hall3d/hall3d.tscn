@@ -1,0 +1,1456 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/hall3d.gd" id="1_rp6l8"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_lighting.gd" id="2_8ik7i"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/floor_tile.tscn" id="3_oel37"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="4_vafyj"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/ceiling_tile.tscn" id="5_nnvqo"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/wall_window.tscn" id="6_htoon"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/wall_plain.tscn" id="7_tiyin"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/wall_door.tscn" id="8_nr5sf"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/window.tscn" id="9_14jk4"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/door.tscn" id="10_fbnpb"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/hearth.tscn" id="11_kdcmi"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/beam.tscn" id="12_soe64"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/post.tscn" id="13_vv8ce"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/partition.tscn" id="14_0e378"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/counter.tscn" id="15_q8ng7"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/quest_board.tscn" id="16_7hyse"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/coat_pegs.tscn" id="17_oumb6"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/log_pile.tscn" id="18_yh3c1"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/table.tscn" id="19_tsbmr"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/bench.tscn" id="20_7kng4"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/bell.tscn" id="21_gedep"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/inkwell.tscn" id="22_itqwf"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/candle.tscn" id="23_a410b"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/tankard.tscn" id="24_0lsx5"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/loaf.tscn" id="25_sggo5"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/plate.tscn" id="26_uixtr"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/coat.tscn" id="27_a7qkr"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/props/hat.tscn" id="28_t6jre"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_mark.gd" id="29_3vigu"]
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/stand_in.gd" id="30_hpos7"]
+
+[sub_resource type="Resource" id="Resource_1qty6"]
+script = ExtResource("2_8ik7i")
+sun_energy = 2.4
+sun_colour = "fire_4"
+sun_height = 20.0
+sun_from = 30.0
+window_colour = "sky_4"
+window_fill_energy = 0.6
+shaft_colour = "fire_4"
+shaft_strength = 0.16
+ambient_colour = "cgrey_3"
+ambient_energy = 1.1
+bounce_colour = "cream_2"
+bounce_energy = 0.8
+exposure = 1.2
+hearth = 0.5
+candles = 0.3
+
+[sub_resource type="Resource" id="Resource_n6mg5"]
+script = ExtResource("2_8ik7i")
+sun_energy = 2.6
+sun_height = 40.0
+sun_from = 10.0
+window_brightness = 1.1
+window_fill_colour = "sky_5"
+ambient_colour = "cgrey_4"
+ambient_energy = 1.2
+bounce_energy = 1.0
+exposure = 1.2
+hearth = 0.6
+candles = 0.4
+
+[sub_resource type="Resource" id="Resource_xsfus"]
+script = ExtResource("2_8ik7i")
+sun_energy = 2.2
+sun_colour = "fire_2"
+sun_height = 10.0
+sun_from = -35.0
+window_colour = "fire_3"
+window_brightness = 0.9
+window_fill_colour = "rose_2"
+window_fill_energy = 0.5
+shaft_colour = "fire_3"
+shaft_strength = 0.16
+ambient_colour = "blue_2"
+ambient_energy = 0.9
+bounce_colour = "fire_3"
+bounce_energy = 0.55
+exposure = 1.2
+hearth = 1.3
+candles = 1.1
+
+[sub_resource type="Resource" id="Resource_6wvdr"]
+script = ExtResource("2_8ik7i")
+sun_energy = 0.0
+sun_colour = "sky_4"
+sun_height = 30.0
+sun_from = 0.0
+window_colour = "sky_1"
+window_brightness = 0.7
+window_fill_colour = "blue_1"
+window_fill_energy = 0.15
+shaft_colour = "sky_4"
+shaft_strength = 0.0
+dust_motes = false
+ambient_colour = "blue_1"
+ambient_energy = 1.0
+bounce_colour = "fire_2"
+bounce_energy = 0.35
+exposure = 1.2
+hearth = 1.8
+candles = 1.4
+
+[node name="Hall3D" type="Node3D" unique_id=1251164912]
+script = ExtResource("1_rp6l8")
+morning = SubResource("Resource_1qty6")
+day = SubResource("Resource_n6mg5")
+evening = SubResource("Resource_xsfus")
+night = SubResource("Resource_6wvdr")
+excluded_ramps = PackedStringArray()
+
+[node name="Room" type="Node3D" parent="." unique_id=661710692]
+
+[node name="Floor" type="Node3D" parent="Room" unique_id=690548296]
+
+[node name="Floor_-4_1" type="Node3D" parent="Room/Floor" unique_id=925898607 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_1" type="Node3D" parent="Room/Floor" unique_id=1562484667 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_1" type="Node3D" parent="Room/Floor" unique_id=1160521664 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_1" type="Node3D" parent="Room/Floor" unique_id=460390509 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_1" type="Node3D" parent="Room/Floor" unique_id=713519042 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_1" type="Node3D" parent="Room/Floor" unique_id=362608667 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-1" type="Node3D" parent="Room/Floor" unique_id=1807772540 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-1" type="Node3D" parent="Room/Floor" unique_id=1020105598 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-1" type="Node3D" parent="Room/Floor" unique_id=220729303 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-1" type="Node3D" parent="Room/Floor" unique_id=1711925857 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-1" type="Node3D" parent="Room/Floor" unique_id=532108385 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-1" type="Node3D" parent="Room/Floor" unique_id=803817114 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-3" type="Node3D" parent="Room/Floor" unique_id=150749938 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-3" type="Node3D" parent="Room/Floor" unique_id=164567039 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-3" type="Node3D" parent="Room/Floor" unique_id=777635767 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-3" type="Node3D" parent="Room/Floor" unique_id=1628421805 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-3" type="Node3D" parent="Room/Floor" unique_id=161756129 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-3" type="Node3D" parent="Room/Floor" unique_id=1836764129 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-5" type="Node3D" parent="Room/Floor" unique_id=2033177572 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-5" type="Node3D" parent="Room/Floor" unique_id=1844286620 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-5" type="Node3D" parent="Room/Floor" unique_id=1766462945 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-5" type="Node3D" parent="Room/Floor" unique_id=1949592428 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-5" type="Node3D" parent="Room/Floor" unique_id=2041533962 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-5" type="Node3D" parent="Room/Floor" unique_id=1827736543 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-7" type="Node3D" parent="Room/Floor" unique_id=2087795889 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-7" type="Node3D" parent="Room/Floor" unique_id=524415510 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-7" type="Node3D" parent="Room/Floor" unique_id=1481360575 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-7" type="Node3D" parent="Room/Floor" unique_id=1161285056 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-7" type="Node3D" parent="Room/Floor" unique_id=490114385 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-7" type="Node3D" parent="Room/Floor" unique_id=1487969118 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-9" type="Node3D" parent="Room/Floor" unique_id=2086841653 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-9" type="Node3D" parent="Room/Floor" unique_id=836213935 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-9" type="Node3D" parent="Room/Floor" unique_id=1213042279 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-9" type="Node3D" parent="Room/Floor" unique_id=1908945509 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-9" type="Node3D" parent="Room/Floor" unique_id=1326442996 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-9" type="Node3D" parent="Room/Floor" unique_id=637891665 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-11" type="Node3D" parent="Room/Floor" unique_id=2003813246 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-11" type="Node3D" parent="Room/Floor" unique_id=658405934 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-11" type="Node3D" parent="Room/Floor" unique_id=1621578102 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-11" type="Node3D" parent="Room/Floor" unique_id=1270203015 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-11" type="Node3D" parent="Room/Floor" unique_id=504773374 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-11" type="Node3D" parent="Room/Floor" unique_id=160090523 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-4_-13" type="Node3D" parent="Room/Floor" unique_id=1072209906 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_-2_-13" type="Node3D" parent="Room/Floor" unique_id=2098978454 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_0_-13" type="Node3D" parent="Room/Floor" unique_id=77461700 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_2_-13" type="Node3D" parent="Room/Floor" unique_id=10242192 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_4_-13" type="Node3D" parent="Room/Floor" unique_id=2108408916 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Floor_6_-13" type="Node3D" parent="Room/Floor" unique_id=1557975391 instance=ExtResource("3_oel37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "floor_tile"
+
+[node name="Ceiling" type="Node3D" parent="Room" unique_id=1728209518]
+
+[node name="Ceiling_-4_1" type="Node3D" parent="Room/Ceiling" unique_id=2001055939 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_1" type="Node3D" parent="Room/Ceiling" unique_id=1114311233 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_1" type="Node3D" parent="Room/Ceiling" unique_id=1248240314 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_1" type="Node3D" parent="Room/Ceiling" unique_id=803562442 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_1" type="Node3D" parent="Room/Ceiling" unique_id=462699767 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_1" type="Node3D" parent="Room/Ceiling" unique_id=1673556860 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, 1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-1" type="Node3D" parent="Room/Ceiling" unique_id=1663551846 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-1" type="Node3D" parent="Room/Ceiling" unique_id=1582814823 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-1" type="Node3D" parent="Room/Ceiling" unique_id=2047357351 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-1" type="Node3D" parent="Room/Ceiling" unique_id=677463764 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-1" type="Node3D" parent="Room/Ceiling" unique_id=1238738693 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-1" type="Node3D" parent="Room/Ceiling" unique_id=35334654 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -1)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-3" type="Node3D" parent="Room/Ceiling" unique_id=517964686 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-3" type="Node3D" parent="Room/Ceiling" unique_id=21590725 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-3" type="Node3D" parent="Room/Ceiling" unique_id=1609345516 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-3" type="Node3D" parent="Room/Ceiling" unique_id=809789973 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-3" type="Node3D" parent="Room/Ceiling" unique_id=1527247346 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-3" type="Node3D" parent="Room/Ceiling" unique_id=507615265 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -3)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-5" type="Node3D" parent="Room/Ceiling" unique_id=113740575 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-5" type="Node3D" parent="Room/Ceiling" unique_id=1851897665 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-5" type="Node3D" parent="Room/Ceiling" unique_id=1911158021 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-5" type="Node3D" parent="Room/Ceiling" unique_id=119522221 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-5" type="Node3D" parent="Room/Ceiling" unique_id=1216795453 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-5" type="Node3D" parent="Room/Ceiling" unique_id=1147335239 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-7" type="Node3D" parent="Room/Ceiling" unique_id=709944311 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-7" type="Node3D" parent="Room/Ceiling" unique_id=1228417799 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-7" type="Node3D" parent="Room/Ceiling" unique_id=1514962292 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-7" type="Node3D" parent="Room/Ceiling" unique_id=2117025634 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-7" type="Node3D" parent="Room/Ceiling" unique_id=685037936 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-7" type="Node3D" parent="Room/Ceiling" unique_id=467202584 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -7)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-9" type="Node3D" parent="Room/Ceiling" unique_id=2127870875 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-9" type="Node3D" parent="Room/Ceiling" unique_id=796344778 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-9" type="Node3D" parent="Room/Ceiling" unique_id=710981511 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-9" type="Node3D" parent="Room/Ceiling" unique_id=2077683683 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-9" type="Node3D" parent="Room/Ceiling" unique_id=1944831668 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-9" type="Node3D" parent="Room/Ceiling" unique_id=903740241 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -9)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-11" type="Node3D" parent="Room/Ceiling" unique_id=1086612418 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-11" type="Node3D" parent="Room/Ceiling" unique_id=1957549670 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-11" type="Node3D" parent="Room/Ceiling" unique_id=1411736097 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-11" type="Node3D" parent="Room/Ceiling" unique_id=261325858 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-11" type="Node3D" parent="Room/Ceiling" unique_id=2032775104 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-11" type="Node3D" parent="Room/Ceiling" unique_id=1575884382 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -11)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-4_-13" type="Node3D" parent="Room/Ceiling" unique_id=1872805570 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_-2_-13" type="Node3D" parent="Room/Ceiling" unique_id=280009001 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_0_-13" type="Node3D" parent="Room/Ceiling" unique_id=783826654 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_2_-13" type="Node3D" parent="Room/Ceiling" unique_id=17193525 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_4_-13" type="Node3D" parent="Room/Ceiling" unique_id=1522705019 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="Ceiling_6_-13" type="Node3D" parent="Room/Ceiling" unique_id=929013365 instance=ExtResource("5_nnvqo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -13)
+script = ExtResource("4_vafyj")
+prop_name = "ceiling_tile"
+
+[node name="BackWall" type="Node3D" parent="Room" unique_id=106513426]
+
+[node name="Back_-4" type="Node3D" parent="Room/BackWall" unique_id=624943421 instance=ExtResource("6_htoon")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_window"
+
+[node name="Back_-2" type="Node3D" parent="Room/BackWall" unique_id=528973950 instance=ExtResource("6_htoon")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_window"
+
+[node name="Back_0" type="Node3D" parent="Room/BackWall" unique_id=425022437 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Back_2" type="Node3D" parent="Room/BackWall" unique_id=1202908729 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Back_4" type="Node3D" parent="Room/BackWall" unique_id=1002739053 instance=ExtResource("6_htoon")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_window"
+
+[node name="Back_6" type="Node3D" parent="Room/BackWall" unique_id=674173666 instance=ExtResource("8_nr5sf")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "wall_door"
+
+[node name="Window_-4" type="Node3D" parent="Room/BackWall" unique_id=1300706818 instance=ExtResource("9_14jk4")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, 1.1, -14)
+script = ExtResource("4_vafyj")
+prop_name = "window"
+
+[node name="Window_-2" type="Node3D" parent="Room/BackWall" unique_id=257320837 instance=ExtResource("9_14jk4")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2, 1.1, -14)
+script = ExtResource("4_vafyj")
+prop_name = "window"
+
+[node name="Window_4" type="Node3D" parent="Room/BackWall" unique_id=1260725891 instance=ExtResource("9_14jk4")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4, 1.1, -14)
+script = ExtResource("4_vafyj")
+prop_name = "window"
+
+[node name="FrontDoor" type="Node3D" parent="Room/BackWall" unique_id=395809002 instance=ExtResource("10_fbnpb")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "door"
+
+[node name="Hearth" type="Node3D" parent="Room/BackWall" unique_id=1491215640 instance=ExtResource("11_kdcmi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1, 0, -14)
+script = ExtResource("4_vafyj")
+prop_name = "hearth"
+
+[node name="LeftWall" type="Node3D" parent="Room" unique_id=1132918085]
+
+[node name="Left_1" type="Node3D" parent="Room/LeftWall" unique_id=415139075 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-1" type="Node3D" parent="Room/LeftWall" unique_id=22986734 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-3" type="Node3D" parent="Room/LeftWall" unique_id=1157976785 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-5" type="Node3D" parent="Room/LeftWall" unique_id=1736781399 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-7" type="Node3D" parent="Room/LeftWall" unique_id=329826284 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-9" type="Node3D" parent="Room/LeftWall" unique_id=1056952105 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-11" type="Node3D" parent="Room/LeftWall" unique_id=1956791123 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Left_-13" type="Node3D" parent="Room/LeftWall" unique_id=1927879210 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="RightWall" type="Node3D" parent="Room" unique_id=1272299193]
+
+[node name="Right_1" type="Node3D" parent="Room/RightWall" unique_id=1675728048 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, 1)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-1" type="Node3D" parent="Room/RightWall" unique_id=1025382565 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -1)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-3" type="Node3D" parent="Room/RightWall" unique_id=1015619693 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -3)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-5" type="Node3D" parent="Room/RightWall" unique_id=1143397358 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-7" type="Node3D" parent="Room/RightWall" unique_id=1316151046 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-9" type="Node3D" parent="Room/RightWall" unique_id=1405542745 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-11" type="Node3D" parent="Room/RightWall" unique_id=161971596 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -11)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Right_-13" type="Node3D" parent="Room/RightWall" unique_id=1116265443 instance=ExtResource("7_tiyin")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -13)
+script = ExtResource("4_vafyj")
+prop_name = "wall_plain"
+
+[node name="Beams" type="Node3D" parent="Room" unique_id=1938298633]
+
+[node name="Beam_m1_5" type="Node3D" parent="Room/Beams" unique_id=66323161 instance=ExtResource("12_soe64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4, -1.5)
+script = ExtResource("4_vafyj")
+prop_name = "beam"
+
+[node name="PostLeft_m1_5" type="Node3D" parent="Room/Beams" unique_id=48232592 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 0, -1.5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="PostRight_m1_5" type="Node3D" parent="Room/Beams" unique_id=276166638 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 0, -1.5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="Beam_m5_0" type="Node3D" parent="Room/Beams" unique_id=1920549138 instance=ExtResource("12_soe64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4, -5)
+script = ExtResource("4_vafyj")
+prop_name = "beam"
+
+[node name="PostLeft_m5_0" type="Node3D" parent="Room/Beams" unique_id=1910849347 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="PostRight_m5_0" type="Node3D" parent="Room/Beams" unique_id=802878208 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="Beam_m8_5" type="Node3D" parent="Room/Beams" unique_id=1158358056 instance=ExtResource("12_soe64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4, -8.5)
+script = ExtResource("4_vafyj")
+prop_name = "beam"
+
+[node name="PostLeft_m8_5" type="Node3D" parent="Room/Beams" unique_id=174046365 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 0, -8.5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="PostRight_m8_5" type="Node3D" parent="Room/Beams" unique_id=1440131639 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 0, -8.5)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="Beam_m12_0" type="Node3D" parent="Room/Beams" unique_id=935143633 instance=ExtResource("12_soe64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4, -12)
+script = ExtResource("4_vafyj")
+prop_name = "beam"
+
+[node name="PostLeft_m12_0" type="Node3D" parent="Room/Beams" unique_id=1583135288 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 0, -12)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="PostRight_m12_0" type="Node3D" parent="Room/Beams" unique_id=1012772636 instance=ExtResource("13_vv8ce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 0, -12)
+script = ExtResource("4_vafyj")
+prop_name = "post"
+
+[node name="Partition" type="Node3D" parent="Room" unique_id=2047714937]
+
+[node name="PartitionFront" type="Node3D" parent="Room/Partition" unique_id=1628019554 instance=ExtResource("14_0e378")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, -5)
+script = ExtResource("4_vafyj")
+prop_name = "partition"
+
+[node name="PartitionBack" type="Node3D" parent="Room/Partition" unique_id=1058033052 instance=ExtResource("14_0e378")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, -7)
+script = ExtResource("4_vafyj")
+prop_name = "partition"
+
+[node name="Furniture" type="Node3D" parent="." unique_id=687088408]
+
+[node name="Counter" type="Node3D" parent="Furniture" unique_id=628820071 instance=ExtResource("15_q8ng7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.825)
+script = ExtResource("4_vafyj")
+prop_name = "counter"
+
+[node name="QuestBoard" type="Node3D" parent="Furniture" unique_id=136070489 instance=ExtResource("16_7hyse")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.94, 0.9, -6)
+script = ExtResource("4_vafyj")
+prop_name = "quest_board"
+
+[node name="CoatPegs" type="Node3D" parent="Furniture" unique_id=2108030461 instance=ExtResource("17_oumb6")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 1.7, -12.3)
+script = ExtResource("4_vafyj")
+prop_name = "coat_pegs"
+
+[node name="LogPile" type="Node3D" parent="Furniture" unique_id=305636513 instance=ExtResource("18_yh3c1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 0, -13.6)
+script = ExtResource("4_vafyj")
+prop_name = "log_pile"
+
+[node name="Table1" type="Node3D" parent="Furniture" unique_id=2040203206 instance=ExtResource("19_tsbmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -5.5)
+script = ExtResource("4_vafyj")
+prop_name = "table"
+
+[node name="Table1BenchFar" type="Node3D" parent="Furniture" unique_id=546285365 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -6.12)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table1BenchNear" type="Node3D" parent="Furniture" unique_id=687388055 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.88)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table2" type="Node3D" parent="Furniture" unique_id=749479255 instance=ExtResource("19_tsbmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -6.6)
+script = ExtResource("4_vafyj")
+prop_name = "table"
+
+[node name="Table2BenchFar" type="Node3D" parent="Furniture" unique_id=1825041937 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -7.22)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table2BenchNear" type="Node3D" parent="Furniture" unique_id=712184646 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -5.98)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table3" type="Node3D" parent="Furniture" unique_id=1935337926 instance=ExtResource("19_tsbmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -9)
+script = ExtResource("4_vafyj")
+prop_name = "table"
+
+[node name="Table3BenchFar" type="Node3D" parent="Furniture" unique_id=1408213112 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -9.62)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table3BenchNear" type="Node3D" parent="Furniture" unique_id=1129278016 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -8.38)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table4" type="Node3D" parent="Furniture" unique_id=11338907 instance=ExtResource("19_tsbmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -10.2)
+script = ExtResource("4_vafyj")
+prop_name = "table"
+
+[node name="Table4BenchFar" type="Node3D" parent="Furniture" unique_id=1421501630 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -10.82)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Table4BenchNear" type="Node3D" parent="Furniture" unique_id=1369008549 instance=ExtResource("20_7kng4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -9.58)
+script = ExtResource("4_vafyj")
+prop_name = "bench"
+
+[node name="Clutter" type="Node3D" parent="." unique_id=467427234]
+
+[node name="OnCounter" type="Node3D" parent="Clutter" unique_id=1988342425]
+
+[node name="Bell" type="Node3D" parent="Clutter/OnCounter" unique_id=924199763 instance=ExtResource("21_gedep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.85, -1.1)
+script = ExtResource("4_vafyj")
+prop_name = "bell"
+
+[node name="Inkwell" type="Node3D" parent="Clutter/OnCounter" unique_id=1454768333 instance=ExtResource("22_itqwf")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -0.42, 0.85, -1.02)
+script = ExtResource("4_vafyj")
+prop_name = "inkwell"
+
+[node name="Candle" type="Node3D" parent="Clutter/OnCounter" unique_id=1906273053 instance=ExtResource("23_a410b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.85, -1.12)
+script = ExtResource("4_vafyj")
+prop_name = "candle"
+
+[node name="OnTable1" type="Node3D" parent="Clutter" unique_id=757231584]
+
+[node name="Tankard1" type="Node3D" parent="Clutter/OnTable1" unique_id=1600561210 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -1, 0.76, -5.42)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Tankard2" type="Node3D" parent="Clutter/OnTable1" unique_id=2141887938 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, -0.20000002, 0.76, -5.6)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Candle1" type="Node3D" parent="Clutter/OnTable1" unique_id=2113605427 instance=ExtResource("23_a410b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.76, -5.5)
+script = ExtResource("4_vafyj")
+prop_name = "candle"
+
+[node name="Loaf1" type="Node3D" parent="Clutter/OnTable1" unique_id=1263495836 instance=ExtResource("25_sggo5")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0.14999998, 0.76, -5.45)
+script = ExtResource("4_vafyj")
+prop_name = "loaf"
+
+[node name="OnTable2" type="Node3D" parent="Clutter" unique_id=1062207306]
+
+[node name="Tankard1" type="Node3D" parent="Clutter/OnTable2" unique_id=1360169677 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.3, 0.76, -6.7)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Tankard2" type="Node3D" parent="Clutter/OnTable2" unique_id=1884574480 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.76, -6.5)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Candle1" type="Node3D" parent="Clutter/OnTable2" unique_id=339324945 instance=ExtResource("23_a410b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.76, -6.6)
+script = ExtResource("4_vafyj")
+prop_name = "candle"
+
+[node name="Plate1" type="Node3D" parent="Clutter/OnTable2" unique_id=1960023821 instance=ExtResource("26_uixtr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.76, -6.6)
+script = ExtResource("4_vafyj")
+prop_name = "plate"
+
+[node name="OnTable3" type="Node3D" parent="Clutter" unique_id=1172082212]
+
+[node name="Tankard1" type="Node3D" parent="Clutter/OnTable3" unique_id=1657900350 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.90000004, 0.76, -9)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Candle1" type="Node3D" parent="Clutter/OnTable3" unique_id=1979298493 instance=ExtResource("23_a410b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.76, -9)
+script = ExtResource("4_vafyj")
+prop_name = "candle"
+
+[node name="Plate1" type="Node3D" parent="Clutter/OnTable3" unique_id=450605055 instance=ExtResource("26_uixtr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09999998, 0.76, -8.9)
+script = ExtResource("4_vafyj")
+prop_name = "plate"
+
+[node name="OnTable4" type="Node3D" parent="Clutter" unique_id=1908283051]
+
+[node name="Tankard1" type="Node3D" parent="Clutter/OnTable4" unique_id=92863138 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 2.3999999, 0.76, -10.3)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Tankard2" type="Node3D" parent="Clutter/OnTable4" unique_id=1003550595 instance=ExtResource("24_0lsx5")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 3.3, 0.76, -10.15)
+script = ExtResource("4_vafyj")
+prop_name = "tankard"
+
+[node name="Candle1" type="Node3D" parent="Clutter/OnTable4" unique_id=1249706906 instance=ExtResource("23_a410b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.76, -10.2)
+script = ExtResource("4_vafyj")
+prop_name = "candle"
+
+[node name="Loaf1" type="Node3D" parent="Clutter/OnTable4" unique_id=591740546 instance=ExtResource("25_sggo5")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 2, 0.76, -10.2)
+script = ExtResource("4_vafyj")
+prop_name = "loaf"
+
+[node name="OnPegs" type="Node3D" parent="Clutter" unique_id=542463009]
+
+[node name="Coat1" type="Node3D" parent="Clutter/OnPegs" unique_id=2114090831 instance=ExtResource("27_a7qkr")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.97, 1.76, -11.85)
+script = ExtResource("4_vafyj")
+prop_name = "coat"
+placeholder_ramp = "leather"
+
+[node name="Coat2" type="Node3D" parent="Clutter/OnPegs" unique_id=1371395305 instance=ExtResource("27_a7qkr")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.97, 1.76, -12.45)
+script = ExtResource("4_vafyj")
+prop_name = "coat"
+placeholder_ramp = "blue"
+
+[node name="Hat1" type="Node3D" parent="Clutter/OnPegs" unique_id=714371372 instance=ExtResource("28_t6jre")]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 6.9, 1.66, -12.15)
+script = ExtResource("4_vafyj")
+prop_name = "hat"
+placeholder_ramp = "rust"
+
+[node name="Hat2" type="Node3D" parent="Clutter/OnPegs" unique_id=1690370420 instance=ExtResource("28_t6jre")]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 6.9, 1.66, -12.75)
+script = ExtResource("4_vafyj")
+prop_name = "hat"
+placeholder_ramp = "leather"
+
+[node name="Lights" type="Node3D" parent="." unique_id=1051473549]
+
+[node name="Sun" type="DirectionalLight3D" parent="Lights" unique_id=938582248]
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.6
+directional_shadow_mode = 1
+directional_shadow_max_distance = 24.0
+
+[node name="Bounce" type="OmniLight3D" parent="Lights" unique_id=95771666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 1.5)
+light_specular = 0.0
+omni_range = 16.0
+omni_attenuation = 0.7
+
+[node name="Marks" type="Node3D" parent="." unique_id=1937947971]
+
+[node name="Table1" type="Node3D" parent="Marks" unique_id=1872246141]
+
+[node name="Table1Far1" type="Marker3D" parent="Marks/Table1" unique_id=1230178103]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.35, 0, -6.12)
+script = ExtResource("29_3vigu")
+id = "table1_far_1"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Far2" type="Marker3D" parent="Marks/Table1" unique_id=1511614505]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.6, 0, -6.12)
+script = ExtResource("29_3vigu")
+id = "table1_far_2"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Far3" type="Marker3D" parent="Marks/Table1" unique_id=1974084527]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.14999998, 0, -6.12)
+script = ExtResource("29_3vigu")
+id = "table1_far_3"
+pose = "sit"
+use = "seat"
+group = "table1"
+layer = "behind_table"
+
+[node name="Table1Near1" type="Marker3D" parent="Marks/Table1" unique_id=910492856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0, -4.88)
+script = ExtResource("29_3vigu")
+id = "table1_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table1Near2" type="Marker3D" parent="Marks/Table1" unique_id=580394809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.88)
+script = ExtResource("29_3vigu")
+id = "table1_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table1Near3" type="Marker3D" parent="Marks/Table1" unique_id=1811467655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14999998, 0, -4.88)
+script = ExtResource("29_3vigu")
+id = "table1_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table1"
+layer = "before_table"
+
+[node name="Table2" type="Node3D" parent="Marks" unique_id=1806300882]
+
+[node name="Table2Far1" type="Marker3D" parent="Marks/Table2" unique_id=2046687849]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.05, 0, -7.22)
+script = ExtResource("29_3vigu")
+id = "table2_far_1"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Far2" type="Marker3D" parent="Marks/Table2" unique_id=603164352]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.8, 0, -7.22)
+script = ExtResource("29_3vigu")
+id = "table2_far_2"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Far3" type="Marker3D" parent="Marks/Table2" unique_id=1186294482]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.55, 0, -7.22)
+script = ExtResource("29_3vigu")
+id = "table2_far_3"
+pose = "sit"
+use = "seat"
+group = "table2"
+layer = "behind_table"
+
+[node name="Table2Near1" type="Marker3D" parent="Marks/Table2" unique_id=799776123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -5.98)
+script = ExtResource("29_3vigu")
+id = "table2_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table2Near2" type="Marker3D" parent="Marks/Table2" unique_id=666474605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -5.98)
+script = ExtResource("29_3vigu")
+id = "table2_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table2Near3" type="Marker3D" parent="Marks/Table2" unique_id=820264734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -5.98)
+script = ExtResource("29_3vigu")
+id = "table2_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table2"
+layer = "before_table"
+
+[node name="Table3" type="Node3D" parent="Marks" unique_id=719946153]
+
+[node name="Table3Far1" type="Marker3D" parent="Marks/Table3" unique_id=592641434]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.35, 0, -9.62)
+script = ExtResource("29_3vigu")
+id = "table3_far_1"
+pose = "sit"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Far2" type="Marker3D" parent="Marks/Table3" unique_id=299206298]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.6, 0, -9.62)
+script = ExtResource("29_3vigu")
+id = "table3_far_2"
+pose = "sit"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Far3" type="Marker3D" parent="Marks/Table3" unique_id=819511071]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.14999998, 0, -9.62)
+script = ExtResource("29_3vigu")
+id = "table3_far_3"
+pose = "sit"
+use = "seat"
+group = "table3"
+layer = "behind_table"
+
+[node name="Table3Near1" type="Marker3D" parent="Marks/Table3" unique_id=1413730875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0, -8.38)
+script = ExtResource("29_3vigu")
+id = "table3_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Table3Near2" type="Marker3D" parent="Marks/Table3" unique_id=1049300666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -8.38)
+script = ExtResource("29_3vigu")
+id = "table3_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Table3Near3" type="Marker3D" parent="Marks/Table3" unique_id=1993166866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14999998, 0, -8.38)
+script = ExtResource("29_3vigu")
+id = "table3_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table3"
+layer = "before_table"
+
+[node name="Table4" type="Node3D" parent="Marks" unique_id=1856334002]
+
+[node name="Table4Far1" type="Marker3D" parent="Marks/Table4" unique_id=939215911]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.05, 0, -10.82)
+script = ExtResource("29_3vigu")
+id = "table4_far_1"
+pose = "sit"
+use = "seat"
+group = "table4"
+layer = "behind_table"
+
+[node name="Table4Far2" type="Marker3D" parent="Marks/Table4" unique_id=1496933230]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.8, 0, -10.82)
+script = ExtResource("29_3vigu")
+id = "table4_far_2"
+pose = "sit"
+use = "seat"
+group = "table4"
+layer = "behind_table"
+
+[node name="Table4Far3" type="Marker3D" parent="Marks/Table4" unique_id=1614011918]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.55, 0, -10.82)
+script = ExtResource("29_3vigu")
+id = "table4_far_3"
+pose = "sit"
+use = "seat"
+group = "table4"
+layer = "behind_table"
+
+[node name="Table4Near1" type="Marker3D" parent="Marks/Table4" unique_id=750965795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -9.58)
+script = ExtResource("29_3vigu")
+id = "table4_near_1"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table4"
+layer = "before_table"
+
+[node name="Table4Near2" type="Marker3D" parent="Marks/Table4" unique_id=835425819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -9.58)
+script = ExtResource("29_3vigu")
+id = "table4_near_2"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table4"
+layer = "before_table"
+
+[node name="Table4Near3" type="Marker3D" parent="Marks/Table4" unique_id=267075428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -9.58)
+script = ExtResource("29_3vigu")
+id = "table4_near_3"
+pose = "sit"
+facing = "back"
+use = "seat"
+group = "table4"
+layer = "before_table"
+
+[node name="Walls" type="Node3D" parent="Marks" unique_id=1795988968]
+
+[node name="WallLeft1" type="Marker3D" parent="Marks/Walls" unique_id=1461167117]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.45, 0, -9.5)
+script = ExtResource("29_3vigu")
+id = "wall_left_1"
+pose = "lean"
+facing = "right"
+group = "walls"
+
+[node name="WallLeft2" type="Marker3D" parent="Marks/Walls" unique_id=699688381]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.45, 0, -11.5)
+script = ExtResource("29_3vigu")
+id = "wall_left_2"
+pose = "lean"
+facing = "right"
+group = "walls"
+
+[node name="WallBack1" type="Marker3D" parent="Marks/Walls" unique_id=801243645]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3, 0, -13.5)
+script = ExtResource("29_3vigu")
+id = "wall_back_1"
+group = "walls"
+layer = "back"
+
+[node name="WallHearth" type="Marker3D" parent="Marks/Walls" unique_id=879190683]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -1, 0, -13.4)
+script = ExtResource("29_3vigu")
+id = "wall_hearth"
+facing = "front_right"
+group = "walls"
+layer = "back"
+
+[node name="WallBack2" type="Marker3D" parent="Marks/Walls" unique_id=1764271424]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.95, 0, -13.5)
+script = ExtResource("29_3vigu")
+id = "wall_back_2"
+group = "walls"
+layer = "back"
+
+[node name="WallRight1" type="Marker3D" parent="Marks/Walls" unique_id=581920871]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.45, 0, -11)
+script = ExtResource("29_3vigu")
+id = "wall_right_1"
+pose = "lean"
+facing = "left"
+group = "walls"
+
+[node name="Counter" type="Node3D" parent="Marks" unique_id=566278051]
+
+[node name="CounterTalk" type="Marker3D" parent="Marks/Counter" unique_id=1277240610]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.3, 0, -2)
+script = ExtResource("29_3vigu")
+id = "counter_talk"
+use = "talk"
+group = "counter"
+layer = "counter"
+
+[node name="CounterQueue1" type="Marker3D" parent="Marks/Counter" unique_id=2028765217]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.75, 0, -2.45)
+script = ExtResource("29_3vigu")
+id = "counter_queue_1"
+use = "queue"
+group = "counter"
+layer = "counter"
+
+[node name="CounterQueue2" type="Marker3D" parent="Marks/Counter" unique_id=294387661]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.25, 0, -3.05)
+script = ExtResource("29_3vigu")
+id = "counter_queue_2"
+use = "queue"
+group = "counter"
+
+[node name="CounterQueue3" type="Marker3D" parent="Marks/Counter" unique_id=1245928771]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.75, 0, -3.65)
+script = ExtResource("29_3vigu")
+id = "counter_queue_3"
+use = "queue"
+group = "counter"
+
+[node name="CounterQueue4" type="Marker3D" parent="Marks/Counter" unique_id=620605969]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.25, 0, -4.25)
+script = ExtResource("29_3vigu")
+id = "counter_queue_4"
+use = "queue"
+group = "counter"
+
+[node name="CounterWait1" type="Marker3D" parent="Marks/Counter" unique_id=161630889]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -0.95, 0, -2.55)
+script = ExtResource("29_3vigu")
+id = "counter_wait_1"
+facing = "front_right"
+use = "wait"
+group = "counter"
+layer = "counter"
+
+[node name="CounterWait2" type="Marker3D" parent="Marks/Counter" unique_id=135527607]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -1.25, 0, -3.2)
+script = ExtResource("29_3vigu")
+id = "counter_wait_2"
+facing = "front_right"
+use = "wait"
+group = "counter"
+
+[node name="Door" type="Node3D" parent="Marks" unique_id=263239284]
+
+[node name="Door" type="Marker3D" parent="Marks/Door" unique_id=2104355000]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -13.2)
+script = ExtResource("29_3vigu")
+id = "door"
+use = "door"
+group = "door"
+layer = "back"
+
+[node name="Board" type="Node3D" parent="Marks" unique_id=1332026000]
+
+[node name="Board" type="Marker3D" parent="Marks/Board" unique_id=1350939279]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.35, 0, -6)
+script = ExtResource("29_3vigu")
+id = "board"
+facing = "left"
+use = "board"
+group = "board"
+
+[node name="Hallway" type="Node3D" parent="Marks" unique_id=400508436]
+
+[node name="Hallway" type="Marker3D" parent="Marks/Hallway" unique_id=24127219]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.6, 0, -2.9)
+script = ExtResource("29_3vigu")
+id = "hallway"
+facing = "left"
+use = "hallway"
+group = "hallway"
+
+[node name="StandIns" type="Node3D" parent="." unique_id=815315252]
+
+[node name="Seated1" type="Node3D" parent="StandIns" unique_id=1133479170]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.55, 0, -7.22)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Table2/Table2Far3")
+pose = "sit"
+
+[node name="Seated2" type="Node3D" parent="StandIns" unique_id=1805411269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -5.98)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Table2/Table2Near3")
+pose = "sit"
+cloth = "blue"
+skin = "skin4"
+
+[node name="Seated3" type="Node3D" parent="StandIns" unique_id=368200920]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.14999998, 0, -9.62)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Table3/Table3Far3")
+pose = "sit"
+cloth = "green"
+skin = "skin1"
+
+[node name="InQueue" type="Node3D" parent="StandIns" unique_id=1830419465]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.75, 0, -2.45)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Counter/CounterQueue1")
+cloth = "mustard"
+skin = "skin3"
+
+[node name="AtCounter" type="Node3D" parent="StandIns" unique_id=2124195960]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.3, 0, -2)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Counter/CounterTalk")
+cloth = "violet"
+skin = "skin5"
+
+[node name="AtBoard" type="Node3D" parent="StandIns" unique_id=1345163976]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.35, 0, -6)
+script = ExtResource("30_hpos7")
+mark = NodePath("../../Marks/Board/Board")
+cloth = "teal"
+skin = "skin6"
