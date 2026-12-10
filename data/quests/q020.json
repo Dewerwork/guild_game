@@ -3,6 +3,7 @@
   "title": "Wisps on the Marsh Path",
   "client": "mags_reedy",
   "client_text": "Wisps have been leading travellers off the marsh path. Everyone who follows them ends up at the same hollow, oddly enough, where someone has been brewing something strong.",
+  "patience": "ordinary",
   "claimed_rank": "E",
   "true_rank": "F",
   "visible_tags": ["arcane", "wilderness"],

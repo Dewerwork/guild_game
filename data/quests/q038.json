@@ -3,6 +3,7 @@
   "title": "The Masquerade Letters",
   "client": {"name": "Mister Crane", "about": "valet to Lord Ashcombe"},
   "client_text": "Guard my master at the masquerade and keep your eyes open. Someone has sent him three letters in a hand nobody knows. The ink seems to move when you are not looking at it.",
+  "patience": "brisk",
   "claimed_rank": "D",
   "true_rank": "D",
   "visible_tags": ["negotiation", "traps"],

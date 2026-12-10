@@ -21,7 +21,10 @@ extends RefCounted
 ##   answer(topic_id, approach) -> Array       the lines said in reply, like bank_line's
 ##   talked_out() -> bool                      true once they have no patience left
 ## and may provide offers(topic_id) -> bool, for topics built from a choice's
-## picks rather than listed whole. A context may also provide
+## picks rather than listed whole. A hub's "topics" is true for topics always,
+## or "offered" for topics only while topic_choices() has some (a plot
+## client's questions at the intake; plot P4 brief, 7.1). An empty clerk's
+## line is not said. A context may also provide
 ##   more_choices(node_id) -> Array            choices built in code for a node,
 ##                                             shaped as the graph's, put before
 ##                                             the node's last choice
@@ -31,6 +34,8 @@ extends RefCounted
 
 ## Guards against a graph whose nodes chain into a loop.
 const MAX_STEPS := 64
+## A hub's "topics" for topics only while the context offers some.
+const OFFERED := "offered"
 
 var key: String = ""
 var graph: DialogScript
@@ -88,7 +93,7 @@ func choices(ctx: Object) -> Array[Dictionary]:
 		if choice.has("heading"):
 			shown["heading"] = str(choice["heading"])
 		out.append(shown)
-	if has_topics():
+	if has_topics(ctx):
 		var topics: Array = ctx.call("topic_choices")
 		var graph_choices := out.duplicate()
 		out.clear()
@@ -98,16 +103,23 @@ func choices(ctx: Object) -> Array[Dictionary]:
 	return out
 
 
-## True if the choices showing now include the context's topics.
-func has_topics() -> bool:
-	return is_open() and bool(graph.node(node_id).get("topics", false))
+## True if the choices showing now include the context's topics: always at
+## a node whose topics is true, and while the context offers some at one whose
+## topics is "offered".
+func has_topics(ctx: Object = null) -> bool:
+	if not is_open():
+		return false
+	var topics: Variant = graph.node(node_id).get("topics", false)
+	if topics is String:
+		return topics == OFFERED and ctx != null and not (ctx.call("topic_choices") as Array).is_empty()
+	return topics is bool and topics
 
 
 ## The player raises a topic with an approach: the clerk says it, and the
 ## context answers. Returns false if the topic is not on offer. If that left
 ## them with no patience, they excuse themselves (the graph's on_out_of_patience).
 func ask(topic_id: String, approach: String, ctx: Object) -> bool:
-	if not has_topics():
+	if not has_topics(ctx):
 		return false
 	var offered := false
 	if ctx.has_method("offers"):
@@ -118,7 +130,9 @@ func ask(topic_id: String, approach: String, ctx: Object) -> bool:
 				offered = true
 	if not offered:
 		return false
-	say(graph.player, str(ctx.call("clerk_line", topic_id, approach)), ctx)
+	var raised := str(ctx.call("clerk_line", topic_id, approach))
+	if not raised.is_empty():
+		say(graph.player, raised, ctx)
 	for line: Variant in ctx.call("answer", topic_id, approach):
 		var said: Dictionary = line
 		say(str(said.get("speaker", "")), str(said["text"]), ctx, said)

@@ -3,6 +3,7 @@
   "title": "Wasps in the Bell Tower",
   "client": "brother_cuthbert",
   "client_text": "There is a wasps' nest in the bell tower the size of a barrel. The sexton went up with a smoking pot and came down the outside of the tower.",
+  "patience": "ordinary",
   "claimed_rank": "F",
   "true_rank": "E",
   "visible_tags": ["flying"],

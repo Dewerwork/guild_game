@@ -3,6 +3,7 @@
   "title": "The Scarecrow That Moves",
   "client": "nell_harrow",
   "client_text": "Our scarecrow is never where we left it come morning. The children say it waves at them. Probably the Pell boys playing tricks, though they swear on their mother it is not.",
+  "patience": "ordinary",
   "claimed_rank": "F",
   "true_rank": "E",
   "visible_tags": ["arcane"],

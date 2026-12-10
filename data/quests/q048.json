@@ -3,6 +3,7 @@
   "title": "The Pale Mother's Choir",
   "client": "abbot_simeon",
   "client_text": "A choir has started singing in the ruined abbey every night, and people walk out to listen and do not come home. The singers have no faces, they say. The abbot would like his abbey back.",
+  "patience": "desperate",
   "claimed_rank": "C",
   "true_rank": "C",
   "visible_tags": ["undead", "arcane", "negotiation"],

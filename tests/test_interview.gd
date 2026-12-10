@@ -103,6 +103,34 @@ func test_a_client_left_waiting_loses_patience_overnight() -> void:
 	assert_eq(sim.week_summary(1)["walked_out"], 1)
 
 
+## INT-8 (PB83): with interview.named_patience, a client's patience is their
+## quest's word, ordinary when it gives none; the draw is made all the same.
+func test_a_client_names_their_patience_by_need() -> void:
+	var words: Dictionary = GameData.load_default().tuning.value("interview.patience_words")
+	for word: String in words:
+		var sim := _sim({"patience": word}, {"interview.named_patience": true})
+		assert_eq((sim.quests["q1"] as Quest).client_patience, int(words[word]), "%s is %d" % [word, words[word]])
+		assert_eq(_talk(sim).patience, int(words[word]), "and the talk has it")
+	var plain := _sim({}, {"interview.named_patience": true})
+	assert_eq((plain.quests["q1"] as Quest).client_patience, int(words["ordinary"]), "a quest with no word is ordinary")
+
+
+func test_with_named_patience_off_patience_is_drawn_as_before() -> void:
+	var sim := _sim({"patience": "brisk"})
+	assert_eq((sim.quests["q1"] as Quest).client_patience, 10, "the steady draw, not brisk's four")
+
+
+func test_naming_patience_leaves_the_rest_of_the_client_as_drawn() -> void:
+	var fields := {"patience": "desperate", "hidden_hazards": ["undead"], "true_rank": "C"}
+	var off: Quest = _sim(fields, {"interview.patience_min": 5, "interview.patience_max": 8}).quests["q1"]
+	var on: Quest = _sim(fields, {"interview.patience_min": 5, "interview.patience_max": 8,
+		"interview.named_patience": true}).quests["q1"]
+	assert_eq([on.ceiling_percent, on.belief_rumour_tag, on.belief_rumour, on.belief_difficulty, on.belief_party],
+		[off.ceiling_percent, off.belief_rumour_tag, off.belief_rumour, off.belief_difficulty, off.belief_party],
+		"only patience changes")
+	assert_eq(on.client_patience, 10, "desperate")
+
+
 func test_a_client_passes_on_a_rumour_only_if_they_heard_one() -> void:
 	var hazard := {"visible_tags": ["undead"], "hidden_hazards": ["beasts"]}
 	var knows := _sim(hazard, {"interview.rumour_true_percent": 100})

@@ -3,6 +3,7 @@
   "title": "The Basilisk Trail",
   "client": "salter_bramwell",
   "client_text": "A basilisk has been seen on the old salt road. There are stone sheep all along the verge. Follow the trail to its den and end it.",
+  "patience": "urgent",
   "claimed_rank": "D",
   "true_rank": "D",
   "visible_tags": ["beasts", "wilderness"],

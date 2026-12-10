@@ -287,6 +287,8 @@
     "patience_min": 5,
     "patience_max": 8,
     "patience_words": {"desperate": 10, "urgent": 8, "ordinary": 6, "brisk": 4},
+    "named_patience": false,
+    "liar_charisma": 12,
     "patience_cost": {
       "question": 1,
       "haggle_small": 1,

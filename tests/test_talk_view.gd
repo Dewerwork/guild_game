@@ -586,6 +586,30 @@ func test_a_topic_that_cannot_be_raised_is_faint_and_cannot_be_clicked() -> void
 	assert_false(sheet.dial.disabled)
 
 
+func test_a_long_question_is_marked_long_in_faint_ink() -> void:
+	# Plot P4 brief, 7.6 (SCR-1, PB86): a plot client's questions print as
+	# topics under their heading, the intake's own in hand at the foot.
+	var sheet := _sheet()
+	sheet.open_for("Hob Fenwick", _talk([
+		_topic("slip:who_cut", "Ask who cut the stones.", "About the job", {"long": false}),
+		_topic("slip:missing_stone", "Ask what is missing from the ring.", "About the job", {"long": true}),
+		{"id": "ask_hands", "text": "How many hands will it take, do you think?"}]))
+	await wait_process_frames(3)
+	assert_not_null(_find("Heading_About the job", sheet), "under their heading")
+	var long_one := _find("Choice_slip_missing_stone", sheet) as Button
+	assert_eq(long_one.text, "Ask what is missing from the ring.", "the prompt as written")
+	var mark := _find("Long_slip_missing_stone", sheet) as Label
+	assert_eq(mark.text, "(long)")
+	assert_eq(mark.get_theme_color("font_color"), UiKit.INK_FAINT, "in faint ink")
+	assert_lt(long_one.get_global_rect().position.x, mark.get_global_rect().position.x, "after the question")
+	assert_null(_find("Long_slip_who_cut", sheet), "nothing after a short one")
+	assert_eq((_find("Choice_ask_hands", sheet) as Button).get_parent(), sheet.foot as Node, "the intake's own at the foot")
+	assert_eq(_names(sheet.lines_on_page()), ["Choice_slip_who_cut", "Choice_slip_missing_stone", "Choice_ask_hands"])
+	watch_signals(sheet)
+	long_one.pressed.emit()
+	assert_signal_emitted_with_parameters(sheet, "choice_pressed", ["slip:missing_stone"])
+
+
 func test_others_are_on_the_next_page() -> void:
 	var sheet := _sheet()
 	sheet.open_for("Hal Brenner", _talk([

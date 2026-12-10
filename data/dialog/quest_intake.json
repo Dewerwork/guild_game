@@ -28,6 +28,7 @@
       "next": "hub"
     },
     "hub": {
+      "topics": "offered",
       "choices": [
         {"id": "ask_hands", "text": "How many hands will it take, do you think?", "once": true,
           "effects": [{"spend_patience": "question"}], "next": "hands"},

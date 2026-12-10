@@ -20,9 +20,14 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## override the road's own tags one way), road_hazards ([{"tag", "layer":
 ## "travel" | "return"}]), retrieve (true when the job is to bring something
 ## back, LAY-8) and road_draft (true while the road chosen awaits David).
-## Last, at_risk: true when someone's life hangs on the job (TMP-4).
+## Then at_risk: true when someone's life hangs on the job (TMP-4). Last,
+## patience: how badly the client needs the help, one of the words in
+## interview.patience_words, "ordinary" when left out (INT-8; PB83).
 const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "cause", "season", "road", "road_tags",
-	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk"]
+	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience"]
+## The words a client names their patience by (INT-8), as plot slips do;
+## interview.patience_words gives each its number.
+const PATIENCE_WORDS: Array[String] = ["desperate", "urgent", "ordinary", "brisk"]
 ## Fields a quest file once had, each with what to do instead (plot build
 ## brief 9.2, NAM-3).
 const RETIRED := {"threat": "Quests made from plots are given their plot, beat and slip by the game."}
@@ -385,6 +390,9 @@ static func validate(data: GameData) -> Array[String]:
 				", ".join(Calendar.SEASONS)])
 		if not str(quest.get("cause", "")).is_empty():
 			problems.append("Quest %s names a cause, %s, but there are no causes yet: leave it \"\"." % [label, quest["cause"]])
+		if quest.has("patience") and not PATIENCE_WORDS.has(str(quest["patience"])):
+			problems.append("Quest %s: patience is \"%s\"; it is %s or %s." % [label, quest["patience"],
+				", ".join(PackedStringArray(PATIENCE_WORDS.slice(0, PATIENCE_WORDS.size() - 1))), PATIENCE_WORDS.back()])
 		for field: String in ["claimed_rank", "true_rank"]:
 			if not data.ranks.has(str(quest.get(field, ""))):
 				problems.append("Quest %s has an unknown %s." % [label, field])

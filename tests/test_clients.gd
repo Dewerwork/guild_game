@@ -133,6 +133,20 @@ func test_a_client_who_was_failed_is_harder_at_their_next_intake() -> void:
 	assert_string_contains(H.said(sim, Simulation.intake_key(NEXT)), quest.client_greeting + " " + quest.client_text, "and say so first")
 
 
+## INT-8: a client who names their patience still has it moved by their view
+## of the guild, from their word.
+func test_a_named_patience_is_still_moved_by_the_clients_view() -> void:
+	var all := ON.duplicate()
+	all.merge({"interview.named_patience": true}, true)
+	var sim := H.quiet_sim({"client": CLIENT, "deadline_days": 8, "patience": "urgent"}, [H.adventurer("a1", "Fighter", "D")], all)
+	_job(sim, -10)
+	var quest := _next_intake(sim)
+	var word := int((sim.tuning.value("interview.patience_words") as Dictionary)["urgent"])
+	var share := float(Repute.of(sim, sim.town[CLIENT])) / float(sim.tuning.get_int("repute.cap"))
+	var moved := maxi(1, word + roundi(word * share * sim.tuning.get_float("clients.patience_percent") / 100.0))
+	assert_eq(quest.client_patience, moved, "their word, moved by their view")
+
+
 func test_a_client_who_was_done_well_by_is_easier_and_warmer() -> void:
 	var sim := _sim()
 	_job(sim, 50)

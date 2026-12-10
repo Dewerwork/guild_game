@@ -9,6 +9,7 @@ extends GutTest
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const H := preload("res://tests/helpers.gd")
 const GRAVES := "plot:barrow_rising:hollin_graves:graves"
+const BELLS := "plot:barrow_rising:hollin_graves:bells"
 const STONES := "plot:barrow_rising:standing_stones:stones"
 
 ## Seed 1's days: day 28 has stolen_stones just blocked, the stage just
@@ -168,6 +169,21 @@ func test_a_plot_quest_at_the_desk_away_and_debriefed_shows_nothing_hidden() -> 
 	assert_true(sim.debrief(party_id)["ok"])
 	leaks.append_array(_leaks(sim, "debriefed"))
 	assert_eq(leaks, [] as Array[String], "the screen can tell a hidden truth of a plot quest")
+
+
+func test_a_plot_client_mid_interview_shows_nothing_hidden() -> void:
+	# Plot P4 brief, 11: which questions are open rests on what was asked and
+	# what the clerk knows, both the clerk's own; a line's lie is never in a view.
+	_rng.seed = 20261212
+	var sim := PlotHelpers.plot_sim(1)
+	assert_true(PlotHelpers.play_until(sim, func(s: Simulation) -> bool: return s.intake.has(BELLS), 40))
+	sim.see_client(GRAVES)
+	assert_true(sim.ask(Simulation.intake_key(GRAVES), "slip:what_seen", "warm")["ok"], "a fact heard")
+	sim.see_client(BELLS)
+	assert_true(sim.ask(Simulation.intake_key(BELLS), "slip:who_rings", "warm")["ok"], "a lie told")
+	assert_eq(_leaks(sim, "mid-interview"), [] as Array[String], "the screen can tell a hidden truth of an interview")
+	var said: Array = sim.conversation_view(Simulation.intake_key(BELLS))["transcript"]
+	assert_false(said.any(func(line: Dictionary) -> bool: return line.has("lie")), "a line's lie is never in a view")
 
 
 func test_a_request_with_a_cause_behind_it_shows_nothing_hidden() -> void:

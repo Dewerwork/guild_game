@@ -3,6 +3,7 @@
   "title": "The Witch of Sallow Fen",
   "client": "sela_brann",
   "client_text": "The witch of Sallow Fen has cursed our well, or so says the headman. She says we still owe her for the last cure. Settle it one way or another.",
+  "patience": "ordinary",
   "claimed_rank": "D",
   "true_rank": "D",
   "visible_tags": ["arcane", "negotiation"],

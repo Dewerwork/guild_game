@@ -23,7 +23,7 @@ func _br(content: Dictionary) -> Dictionary:
 func test_the_samples_warnings() -> void:
 	assert_eq(PlotChecks.warnings(_data), [
 		"Draft: villain vesper_marlow.",
-		"Waiting: plot barrow_rising has 4 interview questions (P4), 1 ripple (P5), 1 visit (P6) and its finale (P7).",
+		"Waiting: plot barrow_rising has 1 ripple (P5), 1 visit (P6) and its finale (P7).",
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
@@ -40,18 +40,13 @@ func test_the_waiting_line_leaves_out_what_a_plot_has_none_of() -> void:
 	var warnings := _warnings(func(content: Dictionary) -> void:
 		_br(content)["ripples"] = []
 		(_br(content)["beats"] as Array).remove_at(3))
-	assert_has(warnings,
-		"Waiting: plot barrow_rising has 4 interview questions (P4) and its finale (P7).")
+	assert_has(warnings, "Waiting: plot barrow_rising has its finale (P7).")
 
 
-func test_slips_no_longer_wait_but_their_questions_do() -> void:
-	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P3")),
-		"plot quests at the desk are built (P3)")
-	var warnings := _warnings(func(content: Dictionary) -> void:
-		for beat: Dictionary in _br(content)["beats"]:
-			for slip: Dictionary in beat["slips"]:
-				slip["interview"]["questions"] = [])
-	assert_has(warnings, "Waiting: plot barrow_rising has 1 ripple (P5), 1 visit (P6) and its finale (P7).")
+func test_slips_and_their_questions_no_longer_wait() -> void:
+	# Plot quests at the desk are built (P3), and their questions (P4).
+	for stage: String in ["P3", "P4", "interview question"]:
+		assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains(stage)), stage)
 
 
 func test_a_slip_with_nothing_asked_of_it() -> void:
@@ -61,6 +56,15 @@ func test_a_slip_with_nothing_asked_of_it() -> void:
 	assert_has(warnings, "Plot barrow_rising, beat hollin_graves, slip bells: the party has nothing to answer when asked.")
 	assert_does_not_have(PlotChecks.warnings(_data),
 		"Plot barrow_rising, beat hollin_graves, slip graves: the party has nothing to answer when asked.")
+
+
+func test_a_lie_that_gives_way_pressed_with_a_pressing_line() -> void:
+	# Plot P4 brief, 8.1 (PB82): pressed, the client gives the truth.
+	assert_false(_warnings(func(_content: Dictionary) -> void: pass).any(func(warning: String) -> bool:
+		return warning.contains("never said")), "not without one")
+	var warnings := _warnings(func(content: Dictionary) -> void:
+		P.slip_in(content, "barrow_rising", "hollin_graves", "bells")["interview"]["questions"][0]["pressing"] = "I said no one.")
+	assert_has(warnings, "Plot barrow_rising, beat hollin_graves, slip bells, question who_rings: the pressing line is never said; pressed, the client gives the truth.")
 
 
 func test_a_clock_track_that_something_changes() -> void:

@@ -3,6 +3,7 @@
   "title": "The Ogre at Fallow Ford",
   "client": "tam_shearling",
   "client_text": "An ogre has set up at Fallow Ford and charges a toll in sheep. He is reasonable, for an ogre, but the flock is running out.",
+  "patience": "urgent",
   "claimed_rank": "D",
   "true_rank": "D",
   "visible_tags": ["heavy_combat", "negotiation"],

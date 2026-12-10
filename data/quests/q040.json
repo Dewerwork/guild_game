@@ -3,6 +3,7 @@
   "title": "The Necromancer's Tower",
   "client": "ysolde_barr",
   "client_text": "A necromancer has taken the old signal tower, and the dead from three villages have gone missing. Burn him out. The crows around that tower are bigger than they ought to be.",
+  "patience": "desperate",
   "claimed_rank": "C",
   "true_rank": "C",
   "visible_tags": ["undead", "arcane"],

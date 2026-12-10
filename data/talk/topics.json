@@ -7,7 +7,8 @@
     "Business",
     "Promises",
     "Free time",
-    "Gossip"
+    "Gossip",
+    "About the job"
   ],
   "topics": {
     "keeping": {
@@ -312,6 +313,24 @@
         ],
         "pressing": [
           "What you told me about {about} isn't what's on file. Explain that."
+        ]
+      }
+    },
+    "slip": {
+      "heading": "About the job",
+      "about": "A plot client's own questions at the intake (PlotInterview). The label is the question's prompt; the clerk's side is narrated from its topic, worded by the dial. Never offered in a chat.",
+      "label": "{prompt}",
+      "narrated": true,
+      "cost": 0,
+      "ask": {
+        "warm": [
+          "You ask, gently, {topic}."
+        ],
+        "businesslike": [
+          "You ask {topic}."
+        ],
+        "pressing": [
+          "You ask {topic}, and don't look away."
         ]
       }
     }

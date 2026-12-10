@@ -1461,22 +1461,26 @@ func talk(adventurer_id: String) -> Dictionary:
 ## "businesslike" or "pressing". Free. It spends their patience; the approach
 ## moves how they feel toward the clerk. Topic ids are as conversation_view()
 ## lists them: "keeping", "yourself", "work", "quest:<id>", "person:<id>".
+## At the intake, a plot client's own questions, "slip:<id>" (PlotInterview).
 func ask(key: String, topic_id: String, approach: String) -> Dictionary:
 	_record("ask", [key, topic_id, approach])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
 	var conversation: Conversation = conversations.get(key)
-	if conversation == null or not conversation.is_open() or not key.begins_with("adventurer:"):
+	if conversation == null or not conversation.is_open() or not (key.begins_with("adventurer:") or key.begins_with("intake:")):
 		return _refuse("That conversation is over.")
 	if approach_def(approach).is_empty():
 		return _refuse("Ask warmly, in a businesslike way, or pressingly.")
-	var ctx := _context_for(key) as HallTalk
+	var ctx := _context_for(key)
 	if ctx == null:
 		return _refuse("Nobody is there to talk to.")
 	var before := conversation.transcript.size()
 	if not conversation.ask(topic_id, approach, ctx):
 		return _refuse("That is not something you can ask about now.")
-	_learn_from_lines(key, before)
+	if ctx is Interview:
+		DeskVisits.settle_interview(self, (ctx as Interview).quest)
+	else:
+		_learn_from_lines(key, before)
 	return _done({"conversation": conversation_view(key)})
 
 
@@ -2606,7 +2610,7 @@ func conversation_view(key: String) -> Dictionary:
 		"end_reason": conversation.end_reason,
 		"mood": _mood(conversation),
 	}
-	if ctx != null and conversation.has_topics():
+	if ctx != null and conversation.has_topics(ctx):
 		var approaches: Array[Dictionary] = []
 		for approach: Variant in data.talk_approaches.get("order", []):
 			approaches.append({"id": str(approach), "label": str(approach_def(str(approach)).get("label", approach))})
@@ -4941,7 +4945,7 @@ func _context_for(key: String) -> Object:
 		var quest: Quest = quests.get(key.trim_prefix("intake:"))
 		if quest == null:
 			return null
-		return Interview.new(data, quest, conversation, RoadNotes.client_talk(self, quest))
+		return Interview.new(data, quest, conversation, RoadNotes.client_talk(self, quest), self)
 	if key.begins_with("sign_up:"):
 		var applicant := find_adventurer(key.trim_prefix("sign_up:"))
 		if applicant == null:

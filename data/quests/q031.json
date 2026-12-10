@@ -3,6 +3,7 @@
   "title": "Raiders at Highmoor",
   "client": "gareth_moor",
   "client_text": "Raiders out of the moor have burned two farms at Highmoor. They come fast and at night, and the farmers say they heard howling before each attack.",
+  "patience": "desperate",
   "claimed_rank": "D",
   "true_rank": "C",
   "visible_tags": ["heavy_combat", "wilderness"],

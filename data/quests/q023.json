@@ -3,6 +3,7 @@
   "title": "Lord Fennick's Tomb",
   "client": {"name": "Rowan Fennick", "about": "a distant cousin of the late lord"},
   "client_text": "Lord Fennick's tomb is full of silly old traps and, they say, some silver. My family holds the deed and wants it opened. Nobody has been inside since the plague year.",
+  "patience": "brisk",
   "claimed_rank": "E",
   "true_rank": "D",
   "visible_tags": ["traps"],

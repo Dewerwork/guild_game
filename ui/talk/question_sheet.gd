@@ -300,7 +300,7 @@ func _show_front() -> void:
 			older.append(choice)
 			continue
 		heading = _head_for(choice, heading, "")
-		add_block(_line(choice, not has_topics))
+		add_block(_marked_long(_line(choice, not has_topics), choice))
 	# Older quests and people are printed on the next page.
 	if not older.is_empty():
 		start_page()
@@ -337,6 +337,22 @@ func _raised(choices: Array) -> Array:
 		if named.length() >= 3 and said.contains(named):
 			out.append(choice)
 	return out
+
+
+## A plot client's question costing 2 or more, with "(long)" after it in
+## faint ink (plot P4 brief, 7.6; PB86); any other line as it is.
+func _marked_long(line: Button, choice: Dictionary) -> Control:
+	if not bool(choice.get("long", false)):
+		return line
+	var row := HBoxContainer.new()
+	row.name = "LongRow_%s" % str(choice["id"]).replace(":", "_")
+	row.add_theme_constant_override("separation", 4)
+	row.add_child(line)
+	var mark := UiKit.label("(long)", UiKit.INK_FAINT, SMALL_PRINT)
+	mark.name = "Long_%s" % str(choice["id"]).replace(":", "_")
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(mark)
+	return row
 
 
 static func _is_topic(choice: Dictionary) -> bool:

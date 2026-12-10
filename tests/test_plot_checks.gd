@@ -740,5 +740,70 @@ func test_s32_a_cause_is_whole() -> void:
 		"%s: the slip has a cause but no disruption condition; a cause stays open only after a job comes back hollow, which needs a condition." % BELLS)
 
 
+func test_s33_a_question_has_a_topic() -> void:
+	# Plot P4 brief, 7.7: the topic is said as "You ask {topic}." (PB70).
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["interview"]["questions"][0]["topic"] = "",
+		"%s, question what_seen: the topic is empty; it is said as \"You ask {topic}.\", so write it to follow \"ask\", as \"what he saw\"." % GRAVES)
+
+
+func test_s34_no_question_opens_only_after_itself() -> void:
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["interview"]["questions"][0]["after_nodes"] = ["anything_taken"],
+		"%s, question anything_taken: it opens only after itself (anything_taken, what_seen); it could never be asked." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["interview"]["questions"][0]["after_nodes"] = ["what_seen"],
+		"%s, question what_seen: it opens only after itself (what_seen); it could never be asked." % GRAVES)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		var first: Dictionary = _graves(content)["interview"]["questions"][0]
+		first["after_nodes"] = ["anything_taken"]
+		first["after_facts"] = ["cold_marks"]), [] as Array[String], "a fact known from elsewhere opens it")
+	_assert_problem(func(content: Dictionary) -> void:
+		var first: Dictionary = _graves(content)["interview"]["questions"][0]
+		first["after_mode"] = "all"
+		first["after_nodes"] = ["anything_taken"]
+		first["after_facts"] = ["cold_marks"],
+		"%s, question what_seen: it opens only after itself (what_seen, anything_taken); it could never be asked." % GRAVES)
+
+
+func test_s35_a_question_that_teaches_a_fact_says_how_sure() -> void:
+	_assert_problem(func(content: Dictionary) -> void: _graves(content)["interview"]["questions"][0]["conf"] = "",
+		"%s, question what_seen: it reveals from_below but has no conf; it is hearsay, likely, reported or confirmed." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["interview"]["questions"][0]["conf"] = "",
+		"%s, question who_rings: its truth gives hand_sigil but has no conf; it is hearsay, likely, reported or confirmed." % BELLS)
+
+
+func test_s36_a_lie_has_a_way_to_its_truth_and_teaches_nothing_itself() -> void:
+	# Plot P4 brief, 8.1 (CON-2).
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["interview"]["questions"][0]["gives_pressing"] = false,
+		"%s, question who_rings: the client lies, but nothing gets the truth; set gives_pressing, or gives_fact for a fact that makes them give way." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["interview"]["questions"][0]["truth"] = "",
+		"%s, question who_rings: the client lies, but has no truth to give; write what they say when they give way." % BELLS)
+	_assert_problem(func(content: Dictionary) -> void: _bells(content)["interview"]["questions"][0]["reveals"] = "from_below",
+		"%s, question who_rings: a lie teaches nothing; put the fact its truth gives in truth_fact." % BELLS)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		var question: Dictionary = _bells(content)["interview"]["questions"][0]
+		question["gives_pressing"] = false
+		question["gives_fact"] = "cold_marks"), [] as Array[String], "a fact that makes them give way is a way")
+
+
+func test_s37_only_a_lie_has_a_truth() -> void:
+	_assert_problem(func(content: Dictionary) -> void:
+		_graves(content)["interview"]["questions"][0]["truth"] = "The earth was pushed up, sir.",
+		"%s, question what_seen: it has a truth but isn't a lie; set lie, or clear the truth." % GRAVES)
+	_assert_problem(func(content: Dictionary) -> void:
+		var question: Dictionary = _graves(content)["interview"]["questions"][0]
+		question["truth_fact"] = "cold_marks"
+		question["gives_pressing"] = true,
+		"%s, question what_seen: it has truth_fact and gives_pressing but isn't a lie; set lie, or clear them." % GRAVES)
+
+
+func test_r12_a_truths_variants_are_checked() -> void:
+	# Plot P4 brief, 8.1 (PB81): a truth is a line.
+	_assert_problem(func(content: Dictionary) -> void:
+		_bells(content)["interview"]["questions"][0]["truth"] = {"text": "Nobody.", "variants": [
+			{"requires": [], "excludes": [], "text": "Always."}]},
+		"%s, question who_rings truth: a variant needs requires or excludes; without either it would always be said." % BELLS)
+
+
 func after_all() -> void:
 	P.remove_tree("user://plot_tests")

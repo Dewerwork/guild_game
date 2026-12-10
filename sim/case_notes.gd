@@ -8,7 +8,8 @@ extends RefCounted
 ## key ("plot/fact", or "villain/fact") -> {"how", "from", "day",
 ## "confidence", "sources": [from ids], "stale": false}. In P3 a fact comes
 ## from what a party noticed (reported) and from appraising a piece a party
-## brought back (confirmed); interview answers come with P4, ripples with P5.
+## brought back (confirmed); in P4 from a client's answers at the desk (heard,
+## at the question's confidence); ripples come with P5.
 ##
 ## Static functions taking the simulation, as Plots' are. Nothing here runs
 ## without a plot: with no PlotWorld, learn() does nothing and the view is
@@ -19,6 +20,9 @@ const LEVELS: Array[String] = ["hearsay", "likely", "reported", "confirmed"]
 ## How a fact came to the clerk.
 const NOTICED := "noticed"
 const APPRAISED := "appraised"
+## From a plot client's answer at the desk (PlotInterview): from the client's
+## id, or "quest:<id>" for someone seen only once.
+const HEARD := "heard"
 ## The source of an appraisal: the Magic Room's warden.
 const APPRAISAL := "appraisal"
 ## The scope of the villain's facts and their agents'.
@@ -202,8 +206,8 @@ static func sure_words(confidence: String) -> String:
 	return ""
 
 
-## Who it is from and how: "Tamsin Reed, back from Upper Hennet", or
-## "Appraised in the Magic Room".
+## Who it is from and how: "Tamsin Reed, back from Upper Hennet",
+## "Appraised in the Magic Room", or "Anne Fairlie, at the desk".
 static func from_words(sim: Simulation, entry: Dictionary) -> String:
 	match str(entry["how"]):
 		APPRAISED:
@@ -213,7 +217,19 @@ static func from_words(sim: Simulation, entry: Dictionary) -> String:
 			var name := who.name if who != null else "A party"
 			var where := str(entry.get("where", ""))
 			return "%s, back from %s" % [name, where] if not where.is_empty() else name
+		HEARD:
+			return "%s, at the desk" % _client_name(sim, str(entry["from"]))
 	return ""
+
+
+## The name of the client a fact was heard from: someone seen only once
+## ("quest:<id>") by their quest, anyone else from the town or the staff.
+static func _client_name(sim: Simulation, from: String) -> String:
+	if from.begins_with("quest:"):
+		var quest: Quest = sim.quests.get(from.trim_prefix("quest:"))
+		return quest.client_name if quest != null else "A client"
+	var person: Variant = sim.town.get(from, sim.staff.get(from))
+	return (person as Person).name if person is Person else "A client"
 
 
 ## How long ago, in words: "today", "yesterday", "three days ago".

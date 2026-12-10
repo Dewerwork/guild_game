@@ -3,6 +3,7 @@
   "title": "Something in the Orchard",
   "client": "elspeth_pike",
   "client_text": "An owlbear is in my orchard. My son saw it. Well, he saw feathers, and something ate every apple on the low branches.",
+  "patience": "ordinary",
   "claimed_rank": "D",
   "true_rank": "E",
   "visible_tags": ["beasts"],

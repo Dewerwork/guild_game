@@ -3,6 +3,7 @@
   "title": "A Gentle Word with the Cooper",
   "client": "cedric_vane",
   "client_text": "The cooper owes me forty silver and pretends not to see me in the street. Remind him, politely. His three sons work the yard with him, and they are very large boys.",
+  "patience": "brisk",
   "claimed_rank": "F",
   "true_rank": "F",
   "visible_tags": ["negotiation"],
