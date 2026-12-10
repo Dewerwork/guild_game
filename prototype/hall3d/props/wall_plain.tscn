@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_b70co"]
+
+[node name="WallPlain" type="Node3D" unique_id=2009674492]
+script = ExtResource("1_b70co")
+prop_name = "wall_plain"

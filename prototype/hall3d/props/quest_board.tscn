@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_3rn4a"]
+
+[node name="QuestBoard" type="Node3D" unique_id=1421901464]
+script = ExtResource("1_3rn4a")
+prop_name = "quest_board"
