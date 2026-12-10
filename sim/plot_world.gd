@@ -28,13 +28,15 @@ var flags: Dictionary = {}
 ##    "progress", "best_progress", "stage", "stage_day",
 ##    "beats": {beat: {"anchor_day", "day", "appeared", "slips": {slip: {"band", "day"}}}},
 ##    "groups": {group: beat}, "flags_set": [flag], "finale": {} or {"set_day", "night"}}
-## Days not yet known are -1.
+## and, once the finale is set, "night": the night's state (PlotFinale;
+## plot P7 brief, 7). Days not yet known are -1.
 var running: Dictionary = {}
 ## The plot that follows, between plots: {"plot", "day", "worse_percent"},
 ## or {} when none follows or one is running.
 var next: Dictionary = {}
 ## One entry per plot ended: {"plot", "start_day", "end_day", "result",
-## "places_lost", "flags", "lessons"}.
+## "places_lost", "flags", "lessons", "people"}; people are the townsfolk the
+## night hurt or killed, {id: {"harm", "place"}}.
 var history: Array = []
 ## How aware the villain is of the guild: a percentage, 0 to 100, kept from
 ## plot to plot.

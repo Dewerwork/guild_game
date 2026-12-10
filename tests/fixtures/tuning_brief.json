@@ -1024,7 +1024,12 @@
   },
   "plots": {
     "enabled": false,
+    "finale_disaster_killed_percent": 35,
+    "finale_hurt_percent": 40,
+    "finale_killed_percent": 10,
+    "finale_party_most": 4,
     "most_worse_percent": 90,
+    "overflow_step_percent": 50,
     "passing_days": 3,
     "passing_per_day": 2,
     "ripple_days": 7,

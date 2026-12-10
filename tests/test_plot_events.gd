@@ -1,13 +1,13 @@
 extends GutTest
 ## The plot runner's events and the inspector's plot page (plot build brief,
-## 13.3 and 13.4): each of the ten types is written when its rule says,
+## 13.3 and 13.4): each of the eleven types is written when its rule says,
 ## with its facts; none reaches the clerk, anyone's memories or the hall.
 
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const DebugText := preload("res://ui/debug_text.gd")
 
 const TYPES: Array[String] = ["plot_started", "route_changed", "stage_changed", "beat_appeared", "beat_resolved",
-	"finale_set", "place_fell", "plot_ended", "ripple_placed", "plot_visit"]
+	"finale_set", "place_fell", "plot_ended", "ripple_placed", "plot_visit", "finale_part"]
 
 
 var _sim: Simulation
@@ -30,6 +30,7 @@ func test_each_type_is_written_with_its_facts() -> void:
 		"plot_ended": ["plot", "result", "places_lost"],
 		"ripple_placed": ["plot", "ripple", "clarity", "attach"],
 		"plot_visit": ["plot", "beat", "visitor", "answer"],
+		"finale_part": ["plot", "part", "sent", "tier", "result"],
 	}
 	for type: String in TYPES:
 		var written := PlotHelpers.plot_events(_sim, type)
@@ -50,7 +51,8 @@ func test_the_types_are_in_the_order_the_plot_ran() -> void:
 	var order: Array = PlotHelpers.plot_events(_sim).map(func(event: Dictionary) -> String: return event["type"])
 	assert_eq(order[0], "plot_started")
 	var ended := order.find("plot_ended")
-	assert_eq(order.slice(ended - 3, ended + 1), ["finale_set", "place_fell", "place_fell", "plot_ended"])
+	assert_eq(order.slice(ended - 5, ended + 1), ["finale_set", "finale_part", "place_fell", "finale_part", "place_fell",
+		"plot_ended"], "each part, then the place it took as its wave ends (P7)")
 	assert_eq(order[ended + 1], "plot_started", "and the next plot")
 
 

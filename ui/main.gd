@@ -2595,6 +2595,8 @@ func _keep_notes(adventurer_id: String, notes: String) -> void:
 func _on_end_day() -> void:
 	if _guide_holds_the_bell():
 		return
+	if _night_holds_the_day():
+		return
 	if not _exam.is_empty():
 		_close_exam()
 	# A form left out is put away: yesterday's answers are not today's.
@@ -3373,6 +3375,19 @@ func hear_guide(now: bool = false) -> bool:
 ## Before the bell, through the tutorial week: a scene of hers not yet heard
 ## is heard first; and once a day, with today's essentials undone, she asks
 ## whether the clerk means it. True when the day is not to end yet.
+## On a plot's finale night, ending the day brings the guild master and the
+## night instead (plot P7 brief, PB118): the day ends once the night is over.
+func _night_holds_the_day() -> bool:
+	var dusk: Dictionary = sim.view().get("dusk", {})
+	if dusk.is_empty():
+		return false
+	if not _exam.is_empty():
+		_close_exam()
+	_begin_counter("visitor", str(dusk["id"]), str(dusk["key"]), str(dusk["name"]))
+	refresh()
+	return true
+
+
 func _guide_holds_the_bell() -> bool:
 	var week := guide.view()
 	if not guide_opens or not bool(week.get("active", false)):

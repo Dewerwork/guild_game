@@ -64,6 +64,7 @@ const LINES := {
 static func ready(data: GameData) -> void:
 	if data.tuning == null or not bool(data.tuning.value("plots.enabled")):
 		return
+	PlotFinale.ready(data)
 	var nodes := graph_nodes(data)
 	if nodes.is_empty():
 		return
@@ -247,6 +248,8 @@ static func _open(sim: Simulation, id: String, first: String) -> void:
 
 ## The context for a visitor at the desk, or null once they have gone.
 static func context(sim: Simulation, key: String, conversation: Conversation) -> Object:
+	if key.begins_with(PlotFinale.KEY):
+		return PlotFinale.context(sim, key, conversation)
 	var world: PlotWorld = sim.plot_world
 	if world == null or not world.visits.has(key.trim_prefix(KEY)):
 		return null
@@ -347,7 +350,7 @@ static func chase(sim: Simulation, id: String, pursuer_id: String) -> String:
 	var results := _list(the_chase.get("results"))
 	var index := result_for(results, margin)
 	var result: Dictionary = results[index]
-	_harm(sim, pursuer, str(result.get("harm", "")), rng, str(beat["id"]))
+	harm(sim, pursuer, str(result.get("harm", "")), rng, "chase:%s" % beat["id"])
 	var fact_id := str(result.get("fact", ""))
 	if not fact_id.is_empty():
 		CaseNotes.learn(sim, PlotContent.fact_key(sim.data, str(plot["id"]), fact_id), CaseNotes.SAW, pursuer.id,
@@ -388,17 +391,20 @@ static func result_for(results: Array, margin: int) -> int:
 	return results.size() - 1
 
 
-## The pursuer's harm (PB109): the general hurt or badly hurt, added as a
-## brawl's is; dead, badly hurt and a death in town.
-static func _harm(sim: Simulation, pursuer: Adventurer, harm: String, rng: RandomNumberGenerator, beat_id: String) -> void:
-	if harm.is_empty():
+## Harm in town for the plot (PB109): the general hurt or badly hurt, added
+## as a brawl's is; dead, badly hurt and a death in town. A chase's pursuer,
+## or someone sent out on the finale's night (PlotFinale). cause is where it
+## happened, as the condition records it.
+static func harm(sim: Simulation, adventurer: Adventurer, fate: String, rng: RandomNumberGenerator,
+		cause: String) -> void:
+	if fate.is_empty() or fate == Outcome.FATE_NONE:
 		return
-	var def := sim.data.condition_def(BADLY_HURT if harm == DEAD else harm)
+	var def := sim.data.condition_def(BADLY_HURT if fate == DEAD else fate)
 	if def.is_empty():
 		return
-	var cond := pursuer.add_condition(def, Conditions.place_for(def, rng), sim.calendar.day, "chase:%s" % beat_id)
-	if harm == DEAD:
-		sim._die_in_town(pursuer, cond)
+	var cond := adventurer.add_condition(def, Conditions.place_for(def, rng), sim.calendar.day, cause)
+	if fate == DEAD:
+		sim._die_in_town(adventurer, cond)
 
 
 ## The questioning ends: their if_caught facts are given, and they are taken
@@ -504,6 +510,7 @@ static func rows(sim: Simulation) -> Array[Dictionary]:
 			continue
 		out.append({"id": str(id), "key": KEY + str(id), "name": shown_name(sim, str(id)),
 			"figure": str(PlotContent.visitor(sim.data, str(visit["visitor"])).get("figure", ""))})
+	out.append_array(PlotFinale.rows(sim))
 	return out
 
 

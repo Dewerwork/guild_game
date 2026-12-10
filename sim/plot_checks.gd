@@ -11,9 +11,7 @@ extends RefCounted
 const ID_PATTERN := "^[a-z0-9_]+$"
 ## What each part of a plot waits for until its stage is built (LOD-3). Each
 ## stage that lands takes its line out: [what, how it is counted, waits for].
-const WAITS: Array = [
-	["finale", "", "P7"],
-]
+const WAITS: Array = []
 const FLAG_SOURCES := "a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson"
 
 static var _id_regex: RegEx
@@ -42,6 +40,7 @@ static func validate(data: GameData) -> Array[String]:
 	problems.append_array(name_problems(data))
 	if problems.is_empty():
 		problems.append_array(_visit_graph_problems(data))
+		problems.append_array(_finale_graph_problems(data))
 	return problems
 
 
@@ -57,6 +56,20 @@ static func _visit_graph_problems(data: GameData) -> Array[String]:
 		PlotVisits.GRAPH)
 	for problem: String in graph.validate(VisitTalk.SPEC):
 		problems.append("The visit scenes: %s" % problem)
+	return problems
+
+
+## S40 (plot P7 brief, 8): the graph made from the finales passes the dialog
+## checks against the night's context, once the finales are sound.
+static func _finale_graph_problems(data: GameData) -> Array[String]:
+	var problems: Array[String] = []
+	var nodes := PlotFinale.graph_nodes(data)
+	if nodes.is_empty():
+		return problems
+	var graph := DialogScript.from_dict({"start": "rest", "hub": "rest", "player": "clerk", "nodes": nodes},
+		PlotFinale.GRAPH)
+	for problem: String in graph.validate(FinaleTalk.SPEC):
+		problems.append("The finale's night: %s" % problem)
 	return problems
 
 
@@ -879,6 +892,7 @@ static func _finale_problems(data: GameData, where: String, plot: Dictionary, fi
 			_fact_ref(part_at, "revealed_by", str(fact), facts, problems)
 		_flags_read(where, "finale part %s is removed by" % _s(part, "id"), _a(part, "removed_by"), flags_set, problems)
 		_flags_read(where, "finale part %s is weakened by" % _s(part, "id"), _a(part, "weakened_by"), flags_set, problems)
+		_flags_read(where, "finale part %s is made worse by" % _s(part, "id"), _a(part, "worse_by"), flags_set, problems)
 		var track := PlotContent.track(plot, track_id)
 		var its_routes := {}
 		for route: Variant in _a(track, "routes"):
@@ -892,12 +906,27 @@ static func _finale_problems(data: GameData, where: String, plot: Dictionary, fi
 		for result: String in ["won", "costly", "lost", "disaster"]:
 			if PlotLines.is_blank(_line(results, result)):
 				problems.append("%s has no text for the result %s." % [part_at, result])
+	_unique(at, "helper", _a(finale, "helpers"), problems)
+	var part_ids := {}
+	for part: Variant in parts:
+		part_ids[_s(part, "id")] = true
+	for helper: Variant in _a(finale, "helpers"):
+		var helper_at := "%s, helper %s" % [at, _s(helper, "id")]
+		for part: Variant in _a(helper, "suits"):
+			if not part_ids.has(str(part)):
+				problems.append("%s: suits %s, which is not a part of this finale." % [helper_at, part])
+		_flags_read(where, "finale helper %s requires" % _s(helper, "id"), _a(helper, "requires"), flags_set, problems)
+		_flags_read(where, "finale helper %s is worse without" % _s(helper, "id"), _a(helper, "worse_without"), flags_set,
+			problems)
 	var results := _a(finale, "results")
 	if results.is_empty():
 		problems.append("%s has no results; a finale needs at least one." % at)
 	for result: Variant in results:
 		if PlotLines.is_blank(_line(result, "text")):
 			problems.append("%s, result %s has no text." % [at, _s(result, "id")])
+		if (result as Dictionary).has("agent_status"):
+			_band_problems(data, at, "result %s" % _s(result, "id"), {"agent_status": _o(result, "agent_status")}, plot,
+				facts, problems)
 	if not results.is_empty() and _n(results.back(), "max_places_lost") < places.size():
 		problems.append("%s: the last result, %s, allows %d %s lost, but the finale can take %d; the last result must cover them all." % [
 			at, _s(results.back(), "id"), _n(results.back(), "max_places_lost"),
@@ -1187,8 +1216,6 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 			"1 recon check" if recon == 1 else "%d recon checks" % recon, "s" if recon == 1 else ""])
 	if effects:
 		out.append("Waiting: plot %s has structured effects (band standing and effects, stage effects and hall mood), which wait for world effects (P10)." % id)
-	if not _a(_o(plot, "finale"), "helpers").is_empty():
-		out.append("Waiting: plot %s's finale has helpers, which wait for the waves (P7)." % id)
 	for track: Variant in _a(plot, "tracks"):
 		var routes := _a(track, "routes")
 		var last: Variant = routes.back() if not routes.is_empty() else null
@@ -1245,6 +1272,7 @@ static func _clock_warnings(plot: Dictionary) -> Array[String]:
 static func _shape(where: String, record: Variant, shape: String, data: GameData, problems: Array[String],
 		extras: Array[String] = PlotContent.RECORD_EXTRAS) -> void:
 	var fields: Dictionary = PlotContent.SHAPES[shape]
+	var optional: Dictionary = PlotContent.OPTIONAL.get(shape, {})
 	if not record is Dictionary:
 		problems.append("%s is not an object." % where)
 		return
@@ -1253,12 +1281,15 @@ static func _shape(where: String, record: Variant, shape: String, data: GameData
 			problems.append("%s needs %s, %s." % [where, field, _describe(fields[field])])
 		else:
 			_value(where, field, record[field], fields[field], data, problems)
+	for field: String in optional:
+		if (record as Dictionary).has(field):
+			_value(where, field, record[field], optional[field], data, problems)
 	var retired: Dictionary = PlotContent.RETIRED.get(shape, {})
 	for field: Variant in record:
 		if retired.has(field):
 			problems.append("%s: %s" % [where, retired[field]])
-		elif not fields.has(field) and not extras.has(str(field)):
-			var known: Array = fields.keys()
+		elif not fields.has(field) and not optional.has(field) and not extras.has(str(field)):
+			var known: Array = fields.keys() + optional.keys()
 			known.append_array(extras.filter(func(extra: String) -> bool: return not PlotContent.LOADED_KEYS.has(extra)))
 			problems.append("%s has an unknown field, %s; the fields are %s." % [where, field, ", ".join(PackedStringArray(known))])
 	if (record as Dictionary).has("draft") and not record["draft"] is bool:

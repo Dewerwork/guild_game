@@ -6,9 +6,9 @@ extends RefCounted
 ## route, turns the stage, sets the finale and lets beats appear (a visit
 ## beat brings its visitor to the desk: PlotVisits); each week
 ## the routes in use grow their tracks and the plot places its ripples
-## (Ripples); on the finale's night a stand-in plays
-## it out as if the clerk sent nobody (stage P7 replaces it), and the next
-## plot is chosen.
+## (Ripples); on the finale's night the night is played at the desk
+## (PlotFinale), and at the day's end what is left of it is played out and the
+## next plot is chosen.
 ##
 ## Static functions taking the simulation, called only from Simulation's
 ## step bodies, so no declaration loop reaches Simulation. Every table is in
@@ -64,6 +64,7 @@ static func morning(sim: Simulation) -> void:
 	if (world.running["finale"] as Dictionary).is_empty():
 		_anchor_and_draw(sim, plot)
 		_appear(sim, plot)
+	PlotFinale.morning(sim, plot)
 	PlotResults.morning(sim)
 	Causes.morning(sim)
 
@@ -99,8 +100,9 @@ static func week(sim: Simulation) -> void:
 	Ripples.place(sim, plot)
 
 
-## Each night, last (12.6, 12.7): on the finale's night, the stand-in night,
-## then the plot ends and the next is chosen.
+## Each night, last (12.6, 12.7): on the finale's night, what is left of the
+## night is played out (PlotFinale.settle), then the plot ends and the next is
+## chosen.
 static func night(sim: Simulation) -> void:
 	if not runs(sim) or sim.plot_world == null:
 		return
@@ -110,8 +112,7 @@ static func night(sim: Simulation) -> void:
 	if int(running["finale"]["night"]) != sim.calendar.day:
 		return
 	var plot := PlotContent.plot(sim.data, str(running["plot"]))
-	var outcome := _stand_in_night(sim, plot)
-	_end(sim, plot, outcome)
+	_end(sim, plot, PlotFinale.settle(sim, plot))
 
 
 # ---------------------------------------------------------------------------
@@ -145,34 +146,6 @@ static func _start(sim: Simulation, plot_id: String, worse_percent: int) -> void
 	_event(sim, "plot_started", {"plot": plot_id, "worse_percent": worse_percent, "routes": routes})
 
 
-## The stand-in finale night (12.6; PB15): every part not removed comes, is
-## met by nobody, and takes its place. {"result", "places_lost"}.
-static func _stand_in_night(sim: Simulation, plot: Dictionary) -> Dictionary:
-	var world: PlotWorld = sim.plot_world
-	var day := sim.calendar.day
-	var finale: Dictionary = plot["finale"]
-	var lost: Array[String] = []
-	for part: Dictionary in finale["parts"]:
-		if (part["removed_by"] as Array).any(func(flag: Variant) -> bool: return world.has_flag(str(flag))):
-			continue
-		var place := str(part["place"])
-		if lost.has(place):
-			continue
-		lost.append(place)
-		Places.fall(sim.fallen_places, place, str(plot["id"]), day)
-		_event(sim, "place_fell", {"plot": plot["id"], "place": place, "part": part["id"]})
-	var results: Array = finale["results"]
-	var result: Dictionary = results.back()
-	for each: Dictionary in results:
-		if int(each["max_places_lost"]) >= lost.size():
-			result = each
-			break
-	for flag: Variant in result["flags"]:
-		_set_flag(world, str(flag), day)
-	_add_awareness(sim, int(result["awareness"]))
-	return {"result": str(result["id"]), "places_lost": lost}
-
-
 ## The plot ends (12.7): open slips nobody sent resolve as ignored without
 ## their track changes, the history is written, what the plot withdrew from
 ## the intake is given back, and the next plot is chosen.
@@ -189,7 +162,7 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 				_resolve_ignored(sim, plot, beat, slip, false)
 	world.history.append({"plot": plot["id"], "start_day": running["start_day"], "end_day": day,
 		"result": outcome["result"], "places_lost": outcome["places_lost"], "flags": running["flags_set"].duplicate(),
-		"lessons": []})
+		"lessons": [], "people": outcome.get("people", {})})
 	world.next = _next(sim, plot, str(outcome["result"]))
 	world.running = {}
 	Ripples.ended(sim, str(plot["id"]))
@@ -321,6 +294,7 @@ static func _maybe_set_finale(sim: Simulation, plot: Dictionary) -> void:
 			return
 	var night := PlotResults.finale_night(sim, plot)
 	running["finale"] = {"set_day": sim.calendar.day, "night": night}
+	PlotFinale.compose(sim, plot)
 	PlotResults.warn(sim, plot)
 	_event(sim, "finale_set", {"plot": plot["id"], "night": night})
 
@@ -540,7 +514,8 @@ static func _debug_plot(sim: Simulation, plot: Dictionary) -> Dictionary:
 		"stage": running["stage"], "stage_name": str(stage.get("name", "")), "stage_day": running["stage_day"],
 		"stage_world": str(stage.get("world", "")), "tells": (plot["tells"] as Array).duplicate(), "tracks": tracks,
 		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate(),
-		"ripples": Ripples.debug(sim, plot), "visits": PlotVisits.debug(sim)}
+		"ripples": Ripples.debug(sim, plot), "visits": PlotVisits.debug(sim),
+		"night": (running.get("night", {}) as Dictionary).duplicate(true)}
 
 
 ## One beat for the inspector: its days, whether it is out, and if not, why.

@@ -198,8 +198,11 @@ const SHAPES := {
 		"fact": "id", "track_nudge": "changes", "surfaces": "surfaces"},
 	"attach": {"to": "enum:quest|hall|morning", "tags": "refs", "place": "ref", "road": "ref", "client": "ref"},
 	"clarity": {"faint": "content", "clear": "content", "plain": "content"},
-	"finale": {"format": "int1", "plot": "id", "parts": "list:part", "waves": "list:wave", "helpers": "list",
+	"finale": {"format": "int1", "plot": "id", "parts": "list:part", "waves": "list:wave", "helpers": "list:helper",
 		"results": "list:result"},
+	"helper": {"id": "id", "name": "name", "requires": "refs", "suits": "refs", "once": "bool", "worse_without": "refs"},
+	"entry": {"forewarned": "list:entry_line", "surprise": "list:entry_line"},
+	"entry_line": {"speaker": "enum:master|sergeant|narration", "text": "name"},
 	"part": {"id": "id", "name": "name", "track": "id", "wave": "id", "place": "id", "rank": "rank",
 		"tags": "refs", "hazards": "list:part_hazard", "revealed_by": "refs", "removed_by": "refs",
 		"weakened_by": "refs", "by_route": "map:route_shape", "results": "shape:part_results"},
@@ -210,6 +213,14 @@ const SHAPES := {
 	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "line", "flags": "refs",
 		"awareness": "change"},
 }
+## Fields a shape may leave out (plot P7 brief, PB131): checked like any field
+## when written, and read with a default when not.
+const OPTIONAL := {
+	"finale": {"master": "text", "sergeant": "text", "runner": "text", "figure": "text", "entry": "shape:entry"},
+	"part": {"defence": "enum:won|costly|lost|disaster", "worse_by": "refs", "unknown": "text"},
+	"wave": {"hall": "text"},
+	"result": {"agent_status": "statuses"},
+}
 ## What each shape is called in a message when it is one of a list.
 const LABELS := {
 	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "villain_lesson": "villain lesson",
@@ -217,7 +228,7 @@ const LABELS := {
 	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
 	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
-	"result": "result", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
+	"result": "result", "helper": "helper", "entry_line": "entry line", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
 	"variant": "variant",
 }
 ## The keys a loaded plot gains beside its plot.json fields.

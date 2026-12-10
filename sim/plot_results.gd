@@ -510,7 +510,7 @@ static func heard(sim: Simulation, party: Party) -> void:
 ## notes have a line; 10.2), and the visitors at the desk (PlotVisits.rows).
 static func views(sim: Simulation) -> Dictionary:
 	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim),
-		"visitors": PlotVisits.rows(sim)}
+		"visitors": PlotVisits.rows(sim), "dusk": PlotFinale.dusk(sim)}
 
 
 ## A stranger's line, heard in the hall from tomorrow for plots.passing_days

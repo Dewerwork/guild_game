@@ -1,6 +1,9 @@
 {
   "format": 1,
   "plot": "the_drive",
+  "master": "Godric Stannard",
+  "sergeant": "Sergeant Brew",
+  "runner": "Rosie Dray",
   "parts": [
     {
       "id": "ogres_east_gate",

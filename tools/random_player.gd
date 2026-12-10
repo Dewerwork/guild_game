@@ -158,6 +158,17 @@ func play_day(sim: Simulation) -> void:
 		var size := rng.randi_range(sim.tuning.get_int("party.min_size"), max_size)
 		_send(sim, str(quest["id"]), available.slice(0, size), _kit(sim, size))
 
+	# On a plot's finale night (P7), dusk brings the night: played a choice at
+	# random at each step, most nights to the end; what is left is played out
+	# at the day's end. There is none without plots.
+	var dusk: Dictionary = sim.view().get("dusk", {})
+	if not dusk.is_empty():
+		for step: int in range(120):
+			var offered: Array = sim.conversation_view(str(dusk["key"])).get("choices", [])
+			if offered.is_empty():
+				break
+			sim.choose(str(dusk["key"]), str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
+
 	sim.end_day()
 
 

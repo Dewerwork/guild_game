@@ -23,24 +23,20 @@ func _br(content: Dictionary) -> Dictionary:
 func test_the_samples_warnings() -> void:
 	assert_eq(PlotChecks.warnings(_data), [
 		"Draft: villain vesper_marlow.",
-		"Waiting: plot barrow_rising has its finale (P7).",
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
 		"Waiting: plot barrow_rising has 1 recon check, which waits for custom quests (REC-6, P9).",
 		"Draft: plot barrow_rising (12 of its 12 files).",
-		"Waiting: plot cold_harvest has its finale (P7).",
 		"Plot cold_harvest, beat rotten_sheaves, slip sheaves: the party has nothing to answer when asked.",
 		"Plot cold_harvest, track blighted_fields is a clock (its only route is its fallback), and the ignored band of slip sheaves changes it; a clock fills on the plot's night whatever is done.",
 		"Draft: plot cold_harvest (4 of its 4 files).",
 	] as Array[String])
 
 
-func test_the_waiting_line_leaves_out_what_a_plot_has_none_of() -> void:
-	var warnings := _warnings(func(content: Dictionary) -> void:
-		_br(content)["ripples"] = []
-		(_br(content)["beats"] as Array).remove_at(3))
-	assert_has(warnings, "Waiting: plot barrow_rising has its finale (P7).")
+func test_the_finale_no_longer_waits() -> void:
+	# The finale, its waves and its helpers are built (P7).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P7")))
 
 
 func test_visits_no_longer_wait() -> void:
@@ -112,12 +108,6 @@ func test_structured_effects_wait_for_world_effects() -> void:
 	assert_has(_warnings(func(content: Dictionary) -> void:
 		P.slip_in(content, "barrow_rising", "hollin_graves", "graves")["bands"]["hollow"]["standing"] = [
 			{"group": "hollin", "by": -1}]), warning)
-
-
-func test_finale_helpers_wait_for_the_waves() -> void:
-	assert_has(_warnings(func(content: Dictionary) -> void:
-		_br(content)["finale"]["helpers"] = [{"who": "the watch"}]),
-		"Waiting: plot barrow_rising's finale has helpers, which wait for the waves (P7).")
 
 
 func test_a_fallback_with_no_growth() -> void:
