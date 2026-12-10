@@ -26,7 +26,8 @@ func test_the_sample_loads_in_its_shape() -> void:
 	assert_eq(plot["beats"].map(func(beat: Dictionary) -> String: return beat["id"]),
 		["drowned_bell", "hollin_graves", "mill_lights", "quiet_stranger", "standing_stones", "whispers_at_the_mill"],
 		"beats in file-name order")
-	assert_eq(plot["ripples"].map(func(ripple: Dictionary) -> String: return ripple["id"]), ["cold_well"])
+	assert_eq(plot["ripples"].map(func(ripple: Dictionary) -> String: return ripple["id"]),
+		["cold_well", "night_carts", "reeve_notice"], "ripples in file-name order")
 	assert_eq(plot["finale"]["plot"], "barrow_rising")
 	assert_eq(plot["facts"], plot["facts_file"]["facts"], "facts are facts.json's list")
 	assert_eq(plot["facts"].size(), 3)

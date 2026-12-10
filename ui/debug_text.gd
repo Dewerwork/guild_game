@@ -449,6 +449,21 @@ static func _running_plot_lines(plot: Dictionary) -> Array[String]:
 	for group: String in plot["groups"]:
 		groups.append("%s to %s" % [group, plot["groups"][group]])
 	lines.append("GROUPS %s" % (", ".join(groups) if not groups.is_empty() else "none used"))
+	var ripples: Dictionary = plot.get("ripples", {})
+	if not (ripples.get("ripples", []) as Array).is_empty():
+		lines.append("RIPPLES (cap %d this stage)" % int(ripples["cap"]))
+		for ripple: Dictionary in ripples["ripples"]:
+			lines.append("  %s (%s): %s, surfaced %d time%s%s" % [ripple["id"], ripple["attach"],
+				"active" if bool(ripple["active"]) else "not active", int(ripple["times"]),
+				"" if int(ripple["times"]) == 1 else "s",
+				", last on day %d" % int(ripple["last_day"]) if int(ripple["last_day"]) >= 0 else ""])
+		for waiting: Dictionary in ripples["waiting"]:
+			lines.append("  waiting: %s, %s, placed day %d for %s" % [waiting["ripple"], waiting["clarity"],
+				int(waiting["day"]), waiting["attach"]])
+		for quest_id: String in ripples["on"]:
+			var on: Dictionary = ripples["on"][quest_id]
+			lines.append("  on %s: %s, %s%s" % [quest_id, on["ripple"], on["clarity"],
+				", told at the debrief" if bool(on["settled"]) else ""])
 	return lines
 
 

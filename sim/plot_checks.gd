@@ -12,7 +12,6 @@ const ID_PATTERN := "^[a-z0-9_]+$"
 ## What each part of a plot waits for until its stage is built (LOD-3). Each
 ## stage that lands takes its line out: [what, how it is counted, waits for].
 const WAITS: Array = [
-	["ripples", "ripple", "P5"],
 	["visits", "visit", "P6"],
 	["finale", "", "P7"],
 ]
@@ -792,6 +791,35 @@ static func _ripple_problems(data: GameData, where: String, plot: Dictionary, ri
 		var needs: String = PlotContent.SURFACES.get(str(surface), "")
 		if not needs.is_empty() and needs != _s(attach, "to"):
 			problems.append("%s: the %s surface needs attach.to %s; it attaches to %s." % [at, surface, needs, _s(attach, "to")])
+		problems.append_array(_surface_problems(at, str(surface), _o(_o(ripple, "surfaces"), str(surface))))
+	return problems
+
+
+## Each clarity of a ripple's surface in the surface's own shape (S38;
+## plot P5 brief, 6.3): words only where the shape takes words, and an
+## object with the fields it needs and none it doesn't take. An empty or
+## missing clarity is the shape check's to report.
+static func _surface_problems(at: String, surface: String, clarities: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var shape: Dictionary = PlotContent.SURFACE_SHAPES.get(surface, {})
+	if shape.is_empty():
+		return problems
+	var where := "%s, the %s surface" % [at, surface]
+	for clarity: String in PlotContent.CLARITIES:
+		var content: Variant = clarities.get(clarity)
+		if content is String and not (content as String).strip_edges().is_empty() and str(shape["words"]).is_empty():
+			problems.append("%s: %s should be an object with %s." % [where, clarity, _and(shape["needs"])])
+		elif content is Dictionary and not (content as Dictionary).is_empty():
+			for field: Variant in shape["needs"]:
+				var value: Variant = content.get(field)
+				if not value is String or (value as String).strip_edges().is_empty():
+					problems.append("%s: %s has no %s." % [where, clarity, field])
+			for field: Variant in content:
+				if not (shape["takes"] as Array).has(field):
+					problems.append("%s: %s has %s, which the %s surface doesn't take; it takes %s." % [where, clarity,
+						field, surface, _and(shape["takes"])])
+			if content.has("value") and (not (content["value"] is int or content["value"] is float) or _num(content["value"]) < 0):
+				problems.append("%s: %s's value should be a number of copper, 0 or more." % [where, clarity])
 	return problems
 
 
@@ -1099,7 +1127,7 @@ static func warnings(data: GameData) -> Array[String]:
 static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
-	var counts := {"ripples": _a(plot, "ripples").size(), "visits": 0, "finale": 1}
+	var counts := {"visits": 0, "finale": 1}
 	var recon := 0
 	var effects := false
 	var silent: Array[String] = []
@@ -1135,6 +1163,10 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 		out.append("Waiting: plot %s has %s." % [id, _and(waiting)])
 	out.append_array(silent)
 	out.append_array(unsaid)
+	var ripples := _a(plot, "ripples").size()
+	if ripples > 0 and not _a(plot, "stages").any(func(stage: Variant) -> bool: return _n(stage, "ripple_cap") > 0):
+		out.append("Plot %s has %s, but no stage places any: every ripple_cap is 0." % [id,
+			"1 ripple" if ripples == 1 else "%d ripples" % ripples])
 	out.append_array(_clock_warnings(plot))
 	if recon > 0:
 		out.append("Waiting: plot %s has %s, which wait%s for custom quests (REC-6, P9)." % [id,

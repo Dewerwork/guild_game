@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "night_carts",
+  "route": "hollin_dead",
+  "progress": [0, 100],
+  "requires": [],
+  "excludes": [],
+  "weight": 2,
+  "max_times": 2,
+  "cooldown_days": 14,
+  "attach": {"to": "quest", "tags": ["undead", "beasts"], "place": "", "road": "", "client": ""},
+  "fact": "stones_carted_north",
+  "track_nudge": {},
+  "surfaces": {
+    "debrief_line": {
+      "faint": "There were cart ruts on the barrow road, deep ones, going up. None coming back. I don't know what to make of that.",
+      "clear": "A cart went up the barrow road ahead of us, loaded heavy. The ruts were a hand deep, and there was grey stone dust in them.",
+      "plain": "Somebody's carting stone up the barrow road. Big stones, by the ruts, and we passed the hill where one used to stand. There's a hole there now."
+    },
+    "interview_question": {
+      "faint": {"topic": "about the road out", "prompt": "Ask about the road out.",
+        "answer": "Quiet, mostly. A cart came through one night last week, going up toward the barrows. Odd hour for it."},
+      "clear": {"topic": "about the road out", "prompt": "Ask about the road out.",
+        "answer": "There's been carts on it at night, going up toward the barrows, loaded heavy. My lad saw one. Grey stone in the back, he said, under a sheet."},
+      "plain": {"topic": "about the road out", "prompt": "Ask about the road out.",
+        "answer": "Carts, at night, three times now, taking standing stones up toward the barrows. My lad watched them lever one off the hill and roll it onto the bed."}
+    },
+    "loot": {
+      "faint": "A chip of grey stone",
+      "clear": {"name": "A chip of carved grey stone", "value": 0},
+      "plain": {"name": "A carved chip off a standing stone", "value": 0}
+    }
+  },
+  "draft": true,
+  "writer": {}
+}

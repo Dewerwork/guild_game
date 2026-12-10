@@ -1,13 +1,13 @@
 extends GutTest
 ## The plot runner's events and the inspector's plot page (plot build brief,
-## 13.3 and 13.4): each of the eight types is written when its rule says,
+## 13.3 and 13.4): each of the nine types is written when its rule says,
 ## with its facts; none reaches the clerk, anyone's memories or the hall.
 
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const DebugText := preload("res://ui/debug_text.gd")
 
 const TYPES: Array[String] = ["plot_started", "route_changed", "stage_changed", "beat_appeared", "beat_resolved",
-	"finale_set", "place_fell", "plot_ended"]
+	"finale_set", "place_fell", "plot_ended", "ripple_placed"]
 
 
 var _sim: Simulation
@@ -28,6 +28,7 @@ func test_each_type_is_written_with_its_facts() -> void:
 		"finale_set": ["plot", "night"],
 		"place_fell": ["plot", "place", "part"],
 		"plot_ended": ["plot", "result", "places_lost"],
+		"ripple_placed": ["plot", "ripple", "clarity", "attach"],
 	}
 	for type: String in TYPES:
 		var written := PlotHelpers.plot_events(_sim, type)

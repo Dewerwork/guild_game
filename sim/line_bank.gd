@@ -20,7 +20,7 @@ extends RefCounted
 ## the conversation's generator.
 
 const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
-	"rumour", "shifty"]
+	"rumour", "shifty", "overheard"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -464,6 +464,9 @@ static func coverage_probes() -> Array[Dictionary]:
 		add.call("answer", topic, {})
 	add.call("answer", "dodge.backstory", {"fact_kind": "secret"})
 	add.call("shifty", "", {})
+	# Who is talking at the counter end, for a plot's ripple heard in the hall
+	# that names nobody (Ripples; plot P5 brief, PB99).
+	add.call("overheard", "", {})
 	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
 	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
 	for worked: bool in [true, false]:

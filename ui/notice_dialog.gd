@@ -45,6 +45,10 @@ func show_notice(notice: Dictionary) -> void:
 			# Word of a job nobody took (plot P3 brief, 7.5; RUN-9a).
 			add_heading("Word about \"%s\"" % notice["title"] if not str(notice["title"]).is_empty() else "Word from out of town")
 			body.add_child(UiKit.wrapped(str(notice["text"]), UiKit.INK))
+		"plot_notice":
+			# A plot's ripple posted in the morning (plot P5 brief, 6.3; PB103).
+			add_heading(str(notice["title"]) if not str(notice["title"]).is_empty() else "Posted in town")
+			body.add_child(UiKit.wrapped(str(notice["text"]), UiKit.INK))
 		"wedding":
 			_wedding(notice)
 		"rejoined":

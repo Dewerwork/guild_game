@@ -9,7 +9,9 @@ extends RefCounted
 ## "confidence", "sources": [from ids], "stale": false}. In P3 a fact comes
 ## from what a party noticed (reported) and from appraising a piece a party
 ## brought back (confirmed); in P4 from a client's answers at the desk (heard,
-## at the question's confidence); ripples come with P5.
+## at the question's confidence); in P5 from ripples, at their clarity's
+## confidence: overheard in the hall, read in the morning notices, and by
+## the ways above.
 ##
 ## Static functions taking the simulation, as Plots' are. Nothing here runs
 ## without a plot: with no PlotWorld, learn() does nothing and the view is
@@ -23,6 +25,10 @@ const APPRAISED := "appraised"
 ## From a plot client's answer at the desk (PlotInterview): from the client's
 ## id, or "quest:<id>" for someone seen only once.
 const HEARD := "heard"
+## From a ripple's gossip, heard at the counter end of the hall, and from a
+## ripple's morning notice (plot P5 brief, 6.4; PB96): from the ripple.
+const OVERHEARD := "overheard"
+const READ := "read"
 ## The source of an appraisal: the Magic Room's warden.
 const APPRAISAL := "appraisal"
 ## The scope of the villain's facts and their agents'.
@@ -82,11 +88,12 @@ static func knows(sim: Simulation, key: String) -> bool:
 
 
 ## An item laid in the Magic Room's circle and appraised: a piece a plot's
-## band brought back teaches its fact, confirmed (DEB-5).
+## band brought back teaches its fact, confirmed (DEB-5); a ripple's find, at
+## its clarity's confidence (PB95).
 static func appraised(sim: Simulation, item: Dictionary) -> void:
 	var key := str(item.get("plot_fact", ""))
 	if not key.is_empty():
-		learn(sim, key, APPRAISED, APPRAISAL, "confirmed")
+		learn(sim, key, APPRAISED, APPRAISAL, str(item.get("plot_confidence", "confirmed")))
 
 
 # ---------------------------------------------------------------------------
@@ -207,7 +214,8 @@ static func sure_words(confidence: String) -> String:
 
 
 ## Who it is from and how: "Tamsin Reed, back from Upper Hennet",
-## "Appraised in the Magic Room", or "Anne Fairlie, at the desk".
+## "Appraised in the Magic Room", "Anne Fairlie, at the desk", "Overheard in
+## the hall" or "In the morning notices".
 static func from_words(sim: Simulation, entry: Dictionary) -> String:
 	match str(entry["how"]):
 		APPRAISED:
@@ -219,6 +227,10 @@ static func from_words(sim: Simulation, entry: Dictionary) -> String:
 			return "%s, back from %s" % [name, where] if not where.is_empty() else name
 		HEARD:
 			return "%s, at the desk" % _client_name(sim, str(entry["from"]))
+		OVERHEARD:
+			return "Overheard in the hall"
+		READ:
+			return "In the morning notices"
 	return ""
 
 

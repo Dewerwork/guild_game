@@ -86,6 +86,7 @@ paperwork on the desk below.
 | 67. Plot stage P4, part 1: patience by need (`docs/design/plot-p4-build-brief.md`) | **Done**, with the words approved by David. Every ordinary quest names how badly its client needs the help (`patience`: desperate, urgent, ordinary or brisk; INT-8), as plot slips have since P3, and with `interview.named_patience` (on) the client's patience is that word's number from `interview.patience_words` in place of the draw from 5 to 8. A quest with no word is ordinary. The draw is still made, so everything drawn after it is as before; the client's view of the guild still moves it, and a night's wait still takes one. The onboarding week keeps its curated patience. The golden masters did not move: the tests' own tuning leaves the switch off. |
 | 68. Plot stage P4, part 2: the client's questions at the desk (`docs/design/plot-p4-build-brief.md`) | **Done.** With a plot, a plot client's own questions are on the question sheet at the intake, under "About the job", with the tone dial in its head (`PlotInterview`); an ordinary client's sheet, view and talk are as before (the intake's hub offers topics only while a client has some). The sheet prints a question's prompt; asked, it is narrated as "You ask what he saw.", worded by the dial, and the client answers with the line written for the mood, or the plain answer. A question is asked once, and opens once the questions or facts it waits on are asked or known, a fact counting however the clerk learned it. It costs its patience, one more pressed and one less asked plainly of a disciplined client, and one costing 2 or more says "(long)"; a client whose patience runs out on a question walks out after answering it. Being pressed moves only patience. An answer that reveals a fact writes it in the case notes as heard from the client at the desk ("Osric Pye, at the desk"), at the question's confidence, and it counts at dispatch like any fact. The random player asks up to three of a plot client's questions in a random tone. Checks S33 to S35, and the waiting warning no longer counts interview questions. Lies are said as any answer until part 3. The golden masters did not move. |
 | 69. Plot stage P4, part 3: lies and the truth (`docs/design/plot-p4-build-brief.md`) | **Done, and with it stage P4.** With a plot, a question its writer marked as a lie is answered with the lie, which teaches nothing. The client gives the truth instead when asked pressingly a question that `gives_pressing`, or in any tone once the clerk knows the fact it `gives_fact`, and the truth writes its `truth_fact` in the case notes as heard. Pressing is the dial alone: a question is asked once, so a lie heard warmly or plainly stands. A client's lie shows as a chat's does, read against `interview.liar_charisma` (12): nothing before the clerk's first promotion, the shifty aside ("(Jory Brask answers a little too quickly.)") from rank 1, italics from rank 4. It is not kept in the client's memory or put to them later. A `truth` is a line. Checks S36 and S37, and a warning for a pressing line that a lie which gives way pressed would never say. The Drive is converted again: its four lies give the truth pressed, and no longer copy it into their pressing line. The golden masters did not move. |
+| 70. Plot stage P5: ripples (`docs/design/plot-p5-build-brief.md`) | **Done.** With a plot running, each week's end places as many of its active ripples as the stage's `ripple_cap` allows, chosen by weight on the plot stream (`Ripples`). A ripple is active on its track's route in use, within its progress, its flags holding, not used up, not cooling down and not already waiting. The more are active against the cap, the clearer they come: faint, clear or plain. A ripple's track nudge is applied when it is placed. A hall ripple is a stranger's line at the counter end from the next morning, said by whoever it names or by one of the shared `overheard` lines; a morning ripple is a paper in the next morning's notices. A quest ripple waits a week (`plots.ripple_days`) for the next ordinary job to come to the intake that matches its tags, place, road and client, and surfaces on that job: a question on its client's sheet under "About the job" (with the dial), a line the lead volunteers at the debrief, and evidence brought to the stores; one that finds no job lapses unused. Each teaches the ripple's fact at its clarity's confidence (hearsay, likely, reported), the case notes saying "Overheard in the hall" or "In the morning notices" for the two new ways; a ripple heard twice is one source. Check S38 holds each surface to its shape, the waiting warning no longer counts ripples, and a plot whose stages place none is named. One new event, `ripple_placed`. Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1535,7 +1536,7 @@ script again. No code needs changing.
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
 | `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
-| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days`. How long a stranger's line is heard in the hall (`passing_days`, 3), how many a day at most (`passing_per_day`, 2), and what a bad result costs the morale of an adventurer tied to the job's client (`tie_morale`, -8) |
+| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days`. How long a stranger's line is heard in the hall (`passing_days`, 3), how many a day at most (`passing_per_day`, 2), how many days a placed ripple waits for an ordinary job to surface on (`ripple_days`, 7), and what a bad result costs the morale of an adventurer tied to the job's client (`tie_morale`, -8) |
 | `custom` | A request of the guild's own (plot P3 brief, 10.2): what sending a party costs the desk budget for each day out, for the whole party whatever its size (`fee_per_day`, 20) |
 | `kit` | With `resolution.medicine`, how many healing items a party uses at the end of each layer, after field treatment (`uses_per_layer`, 1) |
 | `medicine` | With `resolution.medicine`, the chance in 100 that a party at Medicine 3 brings home badly hurt, once a quest, someone who would die (`save_life_percent`, 25) |
@@ -6145,6 +6146,57 @@ Rules the brief left open, in its third part:
   the `truth`.
 - The shifty aside is drawn with the conversation's own random numbers, so
   a replay draws the same.
+
+`docs/design/plot-p5-build-brief.md` goes on from PB88. Ripples:
+
+- **PB89.** Ripples are placed at the week's end, after growth, never once
+  the finale is set. Active is RIP-1, plus not used up, not cooling down and
+  not already waiting; cooling counts from the day it last surfaced.
+- **PB90.** The nudge is applied when placed (RIP-7), on the ripple's route
+  when it is the track's, else on the track's route in use; never on a
+  clock. `ripple.md`'s "when it surfaces" was wrong.
+- **PB91.** Pressure is active ÷ cap: up to 1 faint, up to 2 clear, over 2
+  plain. Every ripple placed in a week shares its clarity.
+- **PB92.** A quest ripple attaches to an ordinary quest at the intake
+  within `plots.ripple_days` (7) of the morning after placing; every attach
+  field given must match; one ripple a quest, first placed first. It counts
+  as surfaced when it attaches; one that never does lapses unused.
+- **PB93.** Every surface of a quest ripple comes on its job. The debrief
+  line and the find need the party to reach the job, come once, and are the
+  lead's.
+- **PB94.** Each surface has its shape: a debrief line is words; a question
+  is `{"topic", "prompt", "answer"}`; a find is words (its name) or
+  `{"name", "value"}`; gossip is words or `{"who", "text"}`; a notice is
+  words or `{"title", "text"}`. Check S38.
+- **PB95.** Every surface teaches at its clarity's confidence (faint
+  hearsay, clear likely, plain reported), the find appraised and the gossip
+  heard included.
+- **PB96.** Two new ways a fact comes to the clerk: `overheard`, "Overheard
+  in the hall", and `read`, "In the morning notices".
+- **PB97.** A gossip line and a notice are from the ripple
+  (`ripple:<plot>:<ripple>`), so one ripple is one source however often it
+  is heard.
+- **PB98.** A notice is learned when it is posted: it is on the desk that
+  morning.
+- **PB99.** The stranger who says a gossip line, when the writer names none,
+  is a shared line of the new `overheard` kind in `data/lines/generic.json`.
+  The lines are drafts for David.
+- **PB100.** Three PlotWorld tables: `ripples` (times and the last day) and
+  `ripples_waiting`, hidden, and `ripples_on`, seen through its surfaces.
+- **PB101.** One new event, `ripple_placed`, about no one.
+- **PB102.** What waits for a plot is dropped when it ends.
+- **PB103.** A ripple's notice is its own paper, `plot_notice`, headed by
+  its title or "Posted in town", so a slip's ignored word reads as before.
+
+Rules the brief left open, for ripples:
+
+- A ripple whose weight is below 1 is drawn as weight 1.
+- The ripple's question is one more topic under "About the job", with the
+  id `slip:ripple:<id>`, so the random player may ask it as any other.
+- A ripple's find is valued at 0 copper unless its surface says otherwise,
+  and is evidence: it goes to the stores, not the haggle.
+- Placing writes `ripple_placed` for every ripple placed, a hall ripple with
+  nothing to say at that clarity included.
 
 ## Writing conversations
 

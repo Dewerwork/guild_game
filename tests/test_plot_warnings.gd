@@ -23,12 +23,12 @@ func _br(content: Dictionary) -> Dictionary:
 func test_the_samples_warnings() -> void:
 	assert_eq(PlotChecks.warnings(_data), [
 		"Draft: villain vesper_marlow.",
-		"Waiting: plot barrow_rising has 1 ripple (P5), 1 visit (P6) and its finale (P7).",
+		"Waiting: plot barrow_rising has 1 visit (P6) and its finale (P7).",
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
 		"Waiting: plot barrow_rising has 1 recon check, which waits for custom quests (REC-6, P9).",
-		"Draft: plot barrow_rising (10 of its 10 files).",
+		"Draft: plot barrow_rising (12 of its 12 files).",
 		"Waiting: plot cold_harvest has its finale (P7).",
 		"Plot cold_harvest, beat rotten_sheaves, slip sheaves: the party has nothing to answer when asked.",
 		"Plot cold_harvest, track blighted_fields is a clock (its only route is its fallback), and the ignored band of slip sheaves changes it; a clock fills on the plot's night whatever is done.",
@@ -41,6 +41,20 @@ func test_the_waiting_line_leaves_out_what_a_plot_has_none_of() -> void:
 		_br(content)["ripples"] = []
 		(_br(content)["beats"] as Array).remove_at(3))
 	assert_has(warnings, "Waiting: plot barrow_rising has its finale (P7).")
+
+
+func test_ripples_no_longer_wait_but_a_plot_that_never_places_them_is_named() -> void:
+	# Ripples are built (P5).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P5")))
+	var warnings := _warnings(func(content: Dictionary) -> void:
+		for stage: Dictionary in _br(content)["stages"]:
+			stage["ripple_cap"] = 0)
+	assert_has(warnings, "Plot barrow_rising has 3 ripples, but no stage places any: every ripple_cap is 0.")
+	var one := _warnings(func(content: Dictionary) -> void:
+		for stage: Dictionary in _br(content)["stages"]:
+			stage["ripple_cap"] = 0
+		(_br(content)["ripples"] as Array).resize(1))
+	assert_has(one, "Plot barrow_rising has 1 ripple, but no stage places any: every ripple_cap is 0.")
 
 
 func test_slips_and_their_questions_no_longer_wait() -> void:

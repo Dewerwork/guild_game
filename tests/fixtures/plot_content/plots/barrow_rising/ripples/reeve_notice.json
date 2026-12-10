@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "reeve_notice",
+  "route": "hollin_dead",
+  "progress": [40, 100],
+  "requires": [],
+  "excludes": [],
+  "weight": 1,
+  "max_times": 1,
+  "cooldown_days": 0,
+  "attach": {"to": "morning", "tags": [], "place": "", "road": "", "client": ""},
+  "fact": "sour_well_water",
+  "track_nudge": {},
+  "surfaces": {
+    "notice": {
+      "faint": "The reeve asks that no beast be watered at the Fenn wells until further word.",
+      "clear": {"title": "From the reeve", "text": "No beast to be watered at the Fenn wells. Two herds have sickened there this month, and the water has an off taste."},
+      "plain": {"title": "From the reeve", "text": "The Fenn wells are closed. The water has gone sour and cold, and every beast that drank there has died. Bring water from town."}
+    }
+  },
+  "draft": true,
+  "writer": {}
+}

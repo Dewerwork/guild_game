@@ -4,7 +4,8 @@ extends RefCounted
 ## underneath the ordinary job, unseen. Each morning it starts a plot when one
 ## is due, closes the windows of beats nobody answered, chooses each track's
 ## route, turns the stage, sets the finale and lets beats appear; each week
-## the routes in use grow their tracks; on the finale's night a stand-in plays
+## the routes in use grow their tracks and the plot places its ripples
+## (Ripples); on the finale's night a stand-in plays
 ## it out as if the clerk sent nobody (stage P7 replaces it), and the next
 ## plot is chosen.
 ##
@@ -51,6 +52,7 @@ static func morning(sim: Simulation) -> void:
 		Causes.morning(sim)
 		return
 	var plot := PlotContent.plot(sim.data, str(world.running["plot"]))
+	Ripples.morning(sim)
 	_close_windows(sim, plot)
 	_choose_routes(sim, plot)
 	_tick_clocks(sim, plot)
@@ -77,7 +79,7 @@ static func _tick_clocks(sim: Simulation, plot: Dictionary) -> void:
 
 
 ## At each week's end (12.4): each track's route in use but a clock's adds its
-## growth.
+## growth, then the stage's ripples are placed (plot P5 brief, 6.1).
 static func week(sim: Simulation) -> void:
 	if not runs(sim) or sim.plot_world == null:
 		return
@@ -92,6 +94,7 @@ static func week(sim: Simulation) -> void:
 		var growth := int(_route(track, str(state["route"])).get("growth", 0))
 		if growth > 0:
 			_add_to_track(state, str(state["route"]), growth)
+	Ripples.place(sim, plot)
 
 
 ## Each night, last (12.6, 12.7): on the finale's night, the stand-in night,
@@ -187,6 +190,7 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 		"lessons": []})
 	world.next = _next(sim, plot, str(outcome["result"]))
 	world.running = {}
+	Ripples.ended(sim, str(plot["id"]))
 	PlotDesk.give_back(sim)
 	_event(sim, "plot_ended", {"plot": plot["id"], "result": outcome["result"], "places_lost": outcome["places_lost"]})
 
@@ -530,7 +534,8 @@ static func _debug_plot(sim: Simulation, plot: Dictionary) -> Dictionary:
 		"deadline_day": plot["deadline_day"], "progress": running["progress"], "best_progress": running["best_progress"],
 		"stage": running["stage"], "stage_name": str(stage.get("name", "")), "stage_day": running["stage_day"],
 		"stage_world": str(stage.get("world", "")), "tells": (plot["tells"] as Array).duplicate(), "tracks": tracks,
-		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate()}
+		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate(),
+		"ripples": Ripples.debug(sim, plot)}
 
 
 ## One beat for the inspector: its days, whether it is out, and if not, why.

@@ -60,6 +60,7 @@ static func receive_slips(sim: Simulation) -> void:
 		sim.quests[quest_id] = quest
 		sim.conversations[key] = Conversation.new(sim.data.dialogs["quest_intake"], key, "%d|%s" % [sim.rng_seed, key], quest.client_patience)
 		sim.intake.append(quest_id)
+		Ripples.attach(sim, quest)
 		sim._log("%s, %s, came in and is waiting at the desk." % [quest.client_name, quest.client_about])
 
 

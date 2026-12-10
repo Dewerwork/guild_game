@@ -63,6 +63,22 @@ const REGION_MAP := "res://data/region/map.json"
 ## Where a ripple can surface (RIP-5), and what each must attach to (RIP-4).
 const SURFACES := {"debrief_line": "quest", "interview_question": "quest", "loot": "quest", "gossip": "hall",
 	"notice": "morning"}
+## What each surface's clarity holds (plot P5 brief, 6.3; PB94): the field
+## words alone fill ("" when it must be an object), the fields an object must
+## have, and those it may have. Checked by S38.
+const SURFACE_SHAPES := {
+	"debrief_line": {"words": "text", "needs": ["text"], "takes": ["text"]},
+	"interview_question": {"words": "", "needs": ["topic", "prompt", "answer"], "takes": ["topic", "prompt", "answer"]},
+	"loot": {"words": "name", "needs": ["name"], "takes": ["name", "value"]},
+	"gossip": {"words": "text", "needs": ["text"], "takes": ["who", "text"]},
+	"notice": {"words": "text", "needs": ["text"], "takes": ["title", "text"]},
+}
+## A ripple's three clarities, least first, and how sure each makes the
+## clerk of its fact (RIP-3, RIP-6).
+const CLARITIES: Array[String] = ["faint", "clear", "plain"]
+const CLARITY_CONFIDENCE := {"faint": "hearsay", "clear": "likely", "plain": "reported"}
+## The start of a ripple's find's loot id: "ripple:<plot>:<ripple>:<clarity>".
+const RIPPLE_LOOT := "ripple:"
 ## Fields a file may have beside its shape, and a record anywhere.
 const FILE_EXTRAS: Array[String] = ["draft", "writer"]
 const RECORD_EXTRAS: Array[String] = ["writer"]
@@ -467,6 +483,8 @@ static func loot_item_id(loot_id: String) -> String:
 ## and "plot_fact", the key of the fact appraising it teaches, or "".
 static func loot_item(data: GameData, item_id: String) -> Dictionary:
 	var loot_id := item_id.trim_prefix(LOOT_PREFIX)
+	if loot_id.begins_with(RIPPLE_LOOT):
+		return _ripple_find(data, item_id, loot_id)
 	for one: Dictionary in data.plots:
 		for each: Dictionary in one.get("beats", []):
 			for slip: Dictionary in each.get("slips", []):
@@ -478,6 +496,62 @@ static func loot_item(data: GameData, item_id: String) -> Dictionary:
 								"kind": "loot", "category": LOOT_CATEGORY, "value": int(piece.get("value", 0)),
 								"helps": [], "bonus": 0, "soak": 0, "description": "", "plot_kind": str(piece["kind"]),
 								"plot_fact": fact_key(data, str(one["id"]), fact_id) if not fact_id.is_empty() else ""}
+	return {}
+
+
+## A ripple's find (plot P5 brief, 6.3): evidence, named and valued as its
+## loot surface writes it at that clarity, whose appraisal teaches the
+## ripple's fact at the clarity's confidence ("plot_confidence"; PB95).
+static func _ripple_find(data: GameData, item_id: String, loot_id: String) -> Dictionary:
+	var names := loot_id.trim_prefix(RIPPLE_LOOT).split(":")
+	if names.size() != 3:
+		return {}
+	var found := ripple_surface(ripple(data, names[0], names[1]), "loot", names[2])
+	if found.is_empty():
+		return {}
+	var fact_id := str(ripple(data, names[0], names[1]).get("fact", ""))
+	return {"id": item_id, "picture": LOOT_PICTURE.duplicate(), "name": str(found.get("name", "")), "kind": "loot",
+		"category": LOOT_CATEGORY, "value": int(found.get("value", 0)), "helps": [], "bonus": 0, "soak": 0,
+		"description": "", "plot_kind": "evidence",
+		"plot_fact": fact_key(data, names[0], fact_id) if not fact_id.is_empty() else "",
+		"plot_confidence": str(CLARITY_CONFIDENCE.get(names[2], "hearsay"))}
+
+
+## The item id of a ripple's find at a clarity.
+static func ripple_find_id(plot_id: String, ripple_id: String, clarity: String) -> String:
+	return loot_item_id("%s%s:%s:%s" % [RIPPLE_LOOT, plot_id, ripple_id, clarity])
+
+
+## A plot's ripple with this id, or {}.
+static func ripple(data: GameData, plot_id: String, ripple_id: String) -> Dictionary:
+	for one: Variant in plot(data, plot_id).get("ripples", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == ripple_id:
+			return one
+	return {}
+
+
+## What a ripple says on one surface at one clarity, as an object of its
+## shape's fields (PB94): words fill the shape's words field. {} when the
+## ripple has no such surface, or nothing usable is written there.
+static func ripple_surface(ripple_record: Dictionary, surface: String, clarity: String) -> Dictionary:
+	var shape: Dictionary = SURFACE_SHAPES.get(surface, {})
+	var written: Variant = (ripple_record.get("surfaces", {}) as Dictionary).get(surface)
+	if shape.is_empty() or not written is Dictionary:
+		return {}
+	var content: Variant = (written as Dictionary).get(clarity)
+	if content is String:
+		if str(shape["words"]).is_empty() or (content as String).strip_edges().is_empty():
+			return {}
+		return {str(shape["words"]): content}
+	if content is Dictionary:
+		var out := {}
+		for field: Variant in shape["takes"]:
+			if (content as Dictionary).has(field):
+				out[field] = content[field]
+		for field: Variant in shape["needs"]:
+			if str(out.get(field, "")).strip_edges().is_empty():
+				return {}
+		return out
 	return {}
 
 

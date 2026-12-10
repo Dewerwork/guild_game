@@ -39,12 +39,18 @@ const PRESSING := "pressing"
 const SHIFTY := "shifty"
 
 
-## The questions a quest carries (PB88): a plot slip's, or none.
+## The questions a quest carries (PB88): a plot slip's, and the question of
+## a ripple on an ordinary job (plot P5 brief, 6.3), or none.
 static func questions(sim: Simulation, quest: Quest) -> Array:
 	if sim.plot_world == null or quest == null:
 		return []
 	var slip := PlotDesk.slip_for(sim.data, quest.def_id)
-	return (slip.get("interview", {}) as Dictionary).get("questions", [])
+	var out: Array = (slip.get("interview", {}) as Dictionary).get("questions", [])
+	var ripple := Ripples.question(sim, quest)
+	if not ripple.is_empty():
+		out = out.duplicate()
+		out.append(ripple)
+	return out
 
 
 ## Whether a question has been asked in this conversation.
@@ -152,12 +158,15 @@ static func client_id(sim: Simulation, quest: Quest) -> String:
 
 
 ## The clerk learns a plot fact from the client (INT-6; PB75): heard, from
-## the client, at the question's confidence.
-static func learn(sim: Simulation, quest: Quest, fact_id: String, confidence: String) -> void:
+## the client, at the question's confidence. The fact is the slip's plot's,
+## or the plot a ripple's question names.
+static func learn(sim: Simulation, quest: Quest, fact_id: String, confidence: String, plot_id: String = "") -> void:
 	var names := Quest.slip_of(quest.def_id)
-	if fact_id.is_empty() or names.is_empty():
+	if plot_id.is_empty() and not names.is_empty():
+		plot_id = names[0]
+	if fact_id.is_empty() or plot_id.is_empty():
 		return
-	CaseNotes.learn(sim, CaseNotes.key_for(sim.data, names[0], fact_id), CaseNotes.HEARD, source(sim, quest), confidence)
+	CaseNotes.learn(sim, CaseNotes.key_for(sim.data, plot_id, fact_id), CaseNotes.HEARD, source(sim, quest), confidence)
 
 
 ## Who a fact was heard from: the client's id, or for someone seen only once,
@@ -175,7 +184,7 @@ static func _reply(sim: Simulation, quest: Quest, conversation: Conversation, qu
 		approach: String) -> Dictionary:
 	var conf := str(question.get("conf", ""))
 	if not bool(question.get("lie", false)):
-		learn(sim, quest, str(question.get("reveals", "")), conf)
+		learn(sim, quest, str(question.get("reveals", "")), conf, str(question.get("plot", "")))
 		return {"speaker": CLIENT, "text": PlotLines.say(_answer_line(question, approach), sim.plot_world)}
 	if gives_truth(sim, quest, question, approach):
 		learn(sim, quest, str(question.get("truth_fact", "")), conf)

@@ -6,15 +6,16 @@ extends RefCounted
 ## writes every table. The fallen places are the town's, in
 ## Simulation.fallen_places, written only by Places.fall.
 ##
-## Every field but history, known, passing and custom is a truth the clerk is never
-## told (Visibility.HIDDEN). Fields added after P2 may be missing from an
+## Every field but history, known, passing, custom and ripples_on is a truth
+## the clerk is never told (Visibility.HIDDEN). Fields added after P2 may be missing from an
 ## older save: SaveState leaves them at their empties.
 
 ## What kind of thing each variable is (FieldKinds).
 const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
-	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now",
+	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now", "ripples": "now",
+	"ripples_waiting": "now", "ripples_on": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -72,6 +73,17 @@ var causes: Dictionary = {}
 ## clerk knew when the party was sent, "band": what their trip came to, once
 ## settled, or ""}.
 var custom: Dictionary = {}
+## How often each ripple has surfaced (plot P5 brief, 7; PB100): ripple key
+## ("plot:ripple") -> {"times", "last_day"}.
+var ripples: Dictionary = {}
+## The ripples placed and not yet surfaced: quest ripples waiting for an
+## ordinary job, and notices for the next morning: [{"plot", "ripple",
+## "clarity", "day": the day placed, "attach"}].
+var ripples_waiting: Array = []
+## The ordinary jobs a ripple surfaced on: quest id -> {"plot", "ripple",
+## "clarity", "settled": whether its debrief line and find have come}. Seen
+## through its surfaces: the client's question, the line, the find.
+var ripples_on: Dictionary = {}
 
 
 ## A world for a villain: every agent unseen.

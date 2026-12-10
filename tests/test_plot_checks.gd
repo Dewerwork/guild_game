@@ -470,6 +470,32 @@ func test_s11_ripples() -> void:
 		"%s, ripple cold_well: surfaces should be an object of one or more surfaces." % BR)
 
 
+func test_s38_each_surface_in_its_shape() -> void:
+	# Plot P5 brief, 6.3 (PB94): the fixture's night_carts and reeve_notice are whole.
+	var carts := "%s, ripple night_carts" % BR
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["interview_question"]["faint"] = "Ask about the road.",
+		"%s, the interview_question surface: faint should be an object with topic, prompt and answer." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		(_br(content)["ripples"][1]["surfaces"]["interview_question"]["clear"] as Dictionary).erase("prompt"),
+		"%s, the interview_question surface: clear has no prompt." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["loot"]["clear"] = {"value": 3},
+		"%s, the loot surface: clear has no name." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["loot"]["plain"]["value"] = -1,
+		"%s, the loot surface: plain's value should be a number of copper, 0 or more." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["debrief_line"]["plain"] = {"text": "Ruts.", "who": "the lead"},
+		"%s, the debrief_line surface: plain has who, which the debrief_line surface doesn't take; it takes text." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][2]["surfaces"]["notice"]["clear"] = {"title": "From the reeve", "body": "Closed."},
+		"%s, ripple reeve_notice, the notice surface: clear has no text." % BR)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		_br(content)["ripples"][0]["surfaces"]["gossip"]["clear"] = {"who": "A drover, at the counter", "text": "Cold."}),
+		[] as Array[String], "a gossip line may name who says it")
+
+
 func test_s12_beats() -> void:
 	_assert_problem(func(content: Dictionary) -> void:
 		_beat(content, "whispers_at_the_mill")["slips"] = [_graves(content).duplicate(true)],
