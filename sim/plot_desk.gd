@@ -79,8 +79,11 @@ static func _post(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: Dic
 
 
 ## A plot quest rebuilt from its def_id on load, as it was made (7.1), or
-## null when its plot, beat or slip is no longer in the data.
+## null when its plot, beat or slip is no longer in the data. A request of
+## the guild's own is filled in once the plots are read (Causes.after_load).
 static func loaded_quest(sim: Simulation, def_id: String, arrived_day: int) -> Quest:
+	if Causes.is_request(def_id):
+		return Causes.loaded_quest(def_id)
 	var slip := slip_for(sim.data, def_id)
 	if slip.is_empty():
 		sim._log("A plot job, %s, is no longer in the game's content and was dropped." % def_id)

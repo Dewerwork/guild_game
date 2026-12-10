@@ -146,7 +146,7 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff", "pay_living", "buy_furnishing", "hear_passing",
+	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -450,7 +450,7 @@ func _load_adventurer(record: Dictionary, _key: Variant) -> Object:
 
 
 func _load_quest(record: Dictionary, key: Variant) -> Object:
-	if Quest.is_plot_def(str(record.get("def_id", ""))):
+	if Quest.is_plot_def(str(record.get("def_id", ""))) or Causes.is_request(str(record.get("def_id", ""))):
 		return PlotDesk.loaded_quest(self, str(record["def_id"]), int(record.get("arrived_day", 0)))
 	var def := data.quest_def(str(record.get("def_id", "")))
 	return Quest.from_def(def, data, int(record.get("arrived_day", 0)), str(key)) if not def.is_empty() else null
@@ -791,6 +791,8 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 				adventurer.name])
 	if not _offer_covers(quest_id, ids, uids):
 		return _refuse(ASK_FIRST)
+	if Causes.fee(self, quest) > 0 and not money.can_afford(Causes.fee(self, quest)):
+		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("dispatch"):
 		return _refuse(NO_SLOTS)
 	offers.erase(quest_id)
@@ -1009,6 +1011,8 @@ func debrief(party_id: int) -> Dictionary:
 		quest.status = Quest.Status.EXPIRED
 		week.expired += 1
 		outcome["result"] = PlotDesk.FELL_THROUGH
+	elif Causes.is_request(quest.def_id):
+		Causes.settle_request(self, party, quest, outcome)
 	elif completed and not late:
 		var payment := Money.client_payment(quest.agreed_reward, {"pay_multiplier": _pay_multiplier(party)})
 		var fee := Money.guild_fee(payment, tuning)
@@ -1036,8 +1040,7 @@ func debrief(party_id: int) -> Dictionary:
 			board.append(quest.id)
 			outcome["result"] = "back_on_board"
 	# A plot quest's band, and whether it closes the slip (plot P3 brief, 8.2, 8.3).
-	var plot_band := PlotResults.band_for(self, party, quest)
-	PlotResults.close_slip(self, quest, plot_band, outcome)
+	var plot_band := PlotResults.close_slip(self, party, quest, outcome)
 	# A party the road turned back never saw the job, so tells nothing of it (B47).
 	quest.debriefed = quest.debriefed or party.reached_work
 	quest.debriefed_day = calendar.day if party.reached_work else quest.debriefed_day
@@ -1522,6 +1525,12 @@ func hear_passing(index: int) -> Dictionary:
 	return _done({"conversation": conversation_view(PlotResults.hear(self, index))})
 
 
+## Writes a request of the guild's own onto the desk, free (Causes.write).
+func write_request(place: String, kind: String) -> Dictionary:
+	_record("write_request", [place, kind])
+	return Causes.write(self, place, kind)
+
+
 ## What the clerk knows that bears on a line said in a conversation, or
 ## overheard: earlier conversations, the debrief, what is on file, newest
 ## first. A read, like view(): nothing changes and it is not recorded. Never
@@ -1878,7 +1887,7 @@ func mark_dead(party_id: int) -> Dictionary:
 			_join_names(_names_of(party.member_ids)), quest.title])
 		return _done()
 	week.failed += 1
-	if quest.is_past_deadline(calendar.day):
+	if Causes.is_request(quest.def_id) or quest.is_past_deadline(calendar.day):
 		quest.status = Quest.Status.FAILED
 	else:
 		quest.status = Quest.Status.POSTED
@@ -2217,8 +2226,7 @@ func _build_view() -> Dictionary:
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
-		out["case_notes"] = CaseNotes.view(self)
-		out["passing"] = PlotResults.passing_view(self)
+		out.merge(PlotResults.views(self))
 	return out
 
 

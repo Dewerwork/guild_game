@@ -1,0 +1,15 @@
+{
+  "id": "cause_opened",
+  "about": "A plot job came back hollow and its cause stays open at its place (plot P3 brief, 10.1; CAU-1), until its closes_on flags are set or a party deals with it. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "cause"
+  ]
+}

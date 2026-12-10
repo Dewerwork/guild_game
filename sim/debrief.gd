@@ -13,6 +13,7 @@ const RESULT_LINES := {
 	"word_came": "The client sent word the job was done, so the guild has been paid.",
 	"fell_through": "The job was off before we got there, so there's nothing to pay.",
 	"plot_closed": "The client won't be asking the guild again.",
+	"own_request": "It was the guild's own request, so nobody pays.",
 }
 
 

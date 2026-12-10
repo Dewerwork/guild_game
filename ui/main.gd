@@ -52,6 +52,7 @@ const StrongboxPaper := preload("res://ui/desk/strongbox_paper.gd")
 const ExamScene := preload("res://ui/views/rooms/exam_scene.gd")
 const SendChit := preload("res://ui/desk/send_chit.gd")
 const FixtureOrder := preload("res://ui/desk/fixture_order.gd")
+const RequestOrder := preload("res://ui/desk/request_order.gd")
 const AppraisalOrder := preload("res://ui/desk/appraisal_order.gd")
 const WardLedger := preload("res://ui/desk/ward_ledger.gd")
 const SearchOrder := preload("res://ui/desk/search_order.gd")
@@ -199,6 +200,8 @@ var rooms: Dictionary = {}
 ## The chit that sends someone to a room, and a fixture's order (R3).
 var send_chit: SendChit
 var fixture_order: FixtureOrder
+## A request of the guild's own, from the Case notes page (plot P3 brief, 10.2).
+var request_order: RequestOrder
 var appraisal_order: AppraisalOrder
 var ward_ledger: WardLedger
 ## The exam being played in its room, {"run_id", "room"}, or {}.
@@ -750,6 +753,8 @@ func _build() -> void:
 	send_chit.send_requested.connect(_on_send_to_room)
 	fixture_order = FixtureOrder.new()
 	fixture_order.buy_requested.connect(_on_buy_fixture)
+	request_order = RequestOrder.new()
+	request_order.write_requested.connect(_on_write_request)
 	appraisal_order = AppraisalOrder.new()
 	appraisal_order.appraise_requested.connect(_on_appraise)
 	appraisal_order.take_up_requested.connect(func(uid: int) -> void:
@@ -776,6 +781,7 @@ func _build() -> void:
 	tracking_book.mark_missing_requested.connect(_on_mark_missing)
 	tracking_book.mark_dead_requested.connect(_on_mark_dead)
 	tracking_book.search_requested.connect(_on_search_order)
+	tracking_book.request_form_requested.connect(_on_request_form)
 	tracking_book.marks_for = func(party_id: int) -> Array: return layout.stamps_on("tracking:%d" % party_id)
 	add_child(tracking_book)
 
@@ -3610,6 +3616,33 @@ func _on_ward_share(copper: int) -> void:
 		return
 	ward_ledger.open_for(sim.view()["wards"], _over())
 	refresh()
+
+
+## The form for a request of the guild's own, from the Case notes page: the
+## book is put away and the form lies on the desk.
+func _on_request_form() -> void:
+	var form: Dictionary = sim.view().get("custom", {})
+	if form.is_empty():
+		return
+	if tracking_book.visible:
+		tracking_book.close()
+	if view_manager.current() != "desk":
+		await view_manager.go("desk", "cut")
+	_lay_paper(request_order)
+	request_order.open_for(form, _over())
+
+
+## Writes the request: its slip lands on the desk, to be sent as any is.
+func _on_write_request(place: String, kind: String) -> void:
+	var result := sim.write_request(place, kind)
+	if not result["ok"]:
+		request_order.show_error(str(result["error"]))
+		_report(result)
+		return
+	_stamp_then(request_order.panel, "WRITTEN", func() -> void:
+		request_order.close()
+		_report(result)
+		refresh())
 
 
 func _on_buy_fixture(fixture_id: String) -> void:
