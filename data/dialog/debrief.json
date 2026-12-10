@@ -7,7 +7,7 @@
       "say": [
         {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"outcome": "fell_through"}], "text": "{plot_opening}"},
+          {"when": [{"plot_job": true}], "text": "{plot_opening}"},
           {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
           {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
           {"when": [{"outcome": "triumph"}], "text": ["Smoothest job we've had. We were done ahead of time.", "Couldn't have gone better. Done early, and nobody so much as scratched."]},
@@ -19,7 +19,7 @@
           {"text": ["None of us should have come back from that."]}
         ]}
       ],
-      "effects": [{"parts": true}],
+      "effects": [{"plot_observed": true}, {"parts": true}],
       "next": "opening_rest"
     },
     "opening_rest": {
@@ -39,7 +39,7 @@
           {"when": [{"told_in_parts": false}, {"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+          {"when": [{"plot_job": false}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}
@@ -54,7 +54,8 @@
           {"when": [{"result": "back_on_board"}], "text": "The client still wants it done, mind."},
           {"when": [{"result": "failed"}], "text": "And the deadline's gone. The client's given up on us."},
           {"when": [{"result": "written_off"}], "text": "You'd already marked us dead, so the job was settled without us."},
-          {"when": [{"result": "word_came"}], "text": "The client sent word the job was done, so the guild's been paid."}
+          {"when": [{"result": "word_came"}], "text": "The client sent word the job was done, so the guild's been paid."},
+          {"when": [{"result": "plot_closed"}], "text": "And the client won't be asking us again."}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"has_share": true}], "text": "That comes to {share} copper each for us."}
@@ -156,6 +157,10 @@
           {"text": ["Quiet, as far as we saw.", "Quiet now. We saw to that."]}
         ]}
       ],
+      "next": "job"
+    },
+    "plot_answer": {
+      "say": [{"speaker": "answerer", "text": "{answer_text}"}],
       "next": "job"
     },
 

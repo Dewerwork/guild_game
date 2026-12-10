@@ -190,9 +190,7 @@ static func ignored(sim: Simulation, plot: Dictionary, beat: Dictionary, slip: D
 	if text.strip_edges().is_empty():
 		return
 	if str(line["where"]) == IN_HALL:
-		var day := sim.calendar.day
-		world.passing.append({"from_day": day + 1, "until_day": day + sim.tuning.get_int("plots.passing_days"),
-			"who": str(line["who"]), "text": text, "heard": false})
+		PlotResults.add_passing(sim, str(line["who"]), text)
 		return
 	# The slip's title only if it ever came to the desk: the clerk never saw
 	# an observed beat's slips until one of its facts was known.
@@ -271,22 +269,6 @@ static func walk_for_nothing(sim: Simulation, quest: Quest, members: Array[Adven
 ## Whether a party's job fell through.
 static func fell_through(party: Party) -> bool:
 	return str(party.tier.get("id", "")) == FELL_THROUGH
-
-
-## At the debrief of a party whose job fell through: the slip's fell_through
-## band, if written, is applied (PB44), and the debrief opens with its
-## fell_through ending, in the party's words. {"plot_opening": words}, or {}.
-static func debriefed(sim: Simulation, party: Party, quest: Quest) -> Dictionary:
-	if not fell_through(party):
-		return {}
-	var slip := slip_for(sim.data, quest.def_id)
-	if slip.is_empty():
-		return {}
-	var names := Quest.slip_of(quest.def_id)
-	var plot := PlotContent.plot(sim.data, names[0])
-	if (slip["bands"] as Dictionary).has(FELL_THROUGH) and sim.plot_world != null:
-		Plots.apply_band(sim, plot, PlotContent.beat(plot, names[1]), slip, FELL_THROUGH)
-	return {"plot_opening": PlotLines.say(slip["debrief"]["endings"][FELL_THROUGH], sim.plot_world)}
 
 
 # ---------------------------------------------------------------------------

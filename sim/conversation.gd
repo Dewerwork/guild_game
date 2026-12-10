@@ -21,7 +21,10 @@ extends RefCounted
 ##   answer(topic_id, approach) -> Array       the lines said in reply, like bank_line's
 ##   talked_out() -> bool                      true once they have no patience left
 ## and may provide offers(topic_id) -> bool, for topics built from a choice's
-## picks rather than listed whole.
+## picks rather than listed whole. A context may also provide
+##   more_choices(node_id) -> Array            choices built in code for a node,
+##                                             shaped as the graph's, put before
+##                                             the node's last choice
 ##
 ## Each conversation has its own random number generator, seeded from its
 ## key, so talking never moves the simulation's main rolls.
@@ -75,7 +78,7 @@ func choices(ctx: Object) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not is_open():
 		return out
-	for choice: Dictionary in _choice_defs():
+	for choice: Dictionary in _choice_defs(ctx):
 		var choice_id := str(choice["id"])
 		if choice.get("once", false) and asked.has(choice_id):
 			continue
@@ -137,7 +140,7 @@ func choose(choice_id: String, ctx: Object) -> bool:
 	if not has_choice(choice_id, ctx):
 		return false
 	var picked: Dictionary = {}
-	for choice: Dictionary in _choice_defs():
+	for choice: Dictionary in _choice_defs(ctx):
 		if str(choice["id"]) == choice_id:
 			picked = choice
 			break
@@ -224,9 +227,18 @@ func save_extra() -> Dictionary:
 # --- Walking the graph -------------------------------------------------------
 
 
-func _choice_defs() -> Array:
+func _choice_defs(ctx: Object = null) -> Array:
 	var defs: Variant = graph.node(node_id).get("choices", [])
-	return defs if defs is Array else []
+	var out: Array = defs if defs is Array else []
+	if ctx == null or not ctx.has_method("more_choices") or out.is_empty():
+		return out
+	var more: Array = ctx.call("more_choices", node_id)
+	if more.is_empty():
+		return out
+	var all := out.slice(0, out.size() - 1)
+	all.append_array(more)
+	all.append(out.back())
+	return all
 
 
 ## Enters target, follows "next" until it reaches choices, an end, or a node

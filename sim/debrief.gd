@@ -12,6 +12,7 @@ const RESULT_LINES := {
 	"written_off": "You had already marked us dead, so this job was settled without us.",
 	"word_came": "The client sent word the job was done, so the guild has been paid.",
 	"fell_through": "The job was off before we got there, so there's nothing to pay.",
+	"plot_closed": "The client won't be asking the guild again.",
 }
 
 

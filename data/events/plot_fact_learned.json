@@ -1,0 +1,17 @@
+{
+  "id": "plot_fact_learned",
+  "about": "The clerk learns a plot fact, or hears it again (plot P3 brief, 9.1; FCT-2, FCT-3): written into the case notes, with how it came and how sure the clerk now is. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; the case notes are the clerk's record of it.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "fact",
+    "how",
+    "confidence"
+  ]
+}

@@ -76,6 +76,7 @@ paperwork on the desk below.
 | 57. Plot stage P2: the plot runs unseen (`docs/design/plot-build-brief.md`) | **Done.** Nothing in play changes yet: `data/` has no plots, and nothing of a plot reaches the desk until stage P3. With `plots.enabled` (on) and plots in the data, the villain's first plot starts on day 1, or the next morning in a game saved before there were plots, and runs underneath the job. Each morning, before the desk opens, the windows of beats nobody answered close and their slips resolve as ignored (their flags set, their track changes and awareness applied); each track takes the first route no flag blocks, or its fallback once the plot's deadline has passed; progress and the stage follow the tracks, and the stage never goes back; beat days are drawn once from their ranges, slid past the first week, and beats appear on their days when their flags, route and variant group allow. Each week's end, the routes in use grow their tracks. When every track is full the finale is set for that night, and a stand-in plays it as if the clerk sent nobody: every part no flag removed takes its place, which falls (`Simulation.fallen_places`, written only by `Places.fall`), and the result follows the places lost. The next plot starts after its gap and its modifiers, worse by theirs. Everything is in one hidden holder (`PlotWorld`), saved only once a plot has started (save format 16), written up in eight events about no one, and shown only on F3's new plot page (F3 turns from hidden to today's page to the plot page). Played with nobody at the desk, the sample `barrow_rising` is lost with both its places on day 57, and `cold_harvest` starts 20% worse on day 68 |
 | 58. Plot stage P3, part 1: the shape of draft 2 (`docs/design/plot-p3-build-brief.md`) | **Done.** Nothing in play changes: `data/` has no plots. The plot files take draft 2's fields, and the checks know them: any written line may be words or words with `variants` chosen by flags (`PlotLines`); a slip names a member of staff as its client if it likes, its patience in words, its `region_place` on the region map, whether it can `fell_through` (and the ending that says so), an `unnoticed` line on every observation, `went_badly` endings by temperament, the line heard when nobody takes it (`ignored`), and a `cause` that stays open after a hollow result; its `reward` is retired, since a plot quest pays the going rate. A band may carry `hall_talk` and set `agent_status`, and there is a ninth band, `fell_through`, written only when wanted. A plot names its `pool` days, the quests it `withdraws`, and `hall_days`. Checks S19 to S32 and R12 say what is wrong with each; the waiting warning now counts interview questions (P4) instead of slips, and new warnings name a slip with nothing to answer when asked and a clock track that something changes. The sample plot and the templates are brought to draft 2 |
 | 59. Plot stage P3, part 2: slips at the desk (`docs/design/plot-p3-build-brief.md`) | **Done.** Nothing in play changes: `data/` has no plots. With plots, a posted beat's slips walk in as clients on the morning it appears, before the ordinary intake and beside the day's count; an observed beat's, the morning after the clerk learns one of its facts (the clerk learns plot facts from part 3). A plot quest is made from its slip (`Quest.from_slip`), its plot, beat and slip in its `def_id` and nothing new saved on it; the client is whoever the slip names (a member of staff says their post), with the slip's patience in words, and the job pays the going rate for the claimed rank (`quests.going_rate`). While a plot runs, ordinary slips come only on its `pool` days and the quests it `withdraws` stay out of the pool until it ends. A slip nobody sent resolves as ignored when its window closes, whatever became of it at the desk, and the clerk hears its `ignored` line as a morning notice or as passing talk (heard in the hall from part 3). A job can fall through at dispatch, on its flags or its chance: the party walks there and back for nothing, the debrief opens with the slip's `fell_through` ending, the slip closes as lapsed, the client is not told, and the `fell_through` band applies if written. Two new events, `plot_quest_posted` and `plot_fell_through` |
+| 60. Plot stage P3, part 3: the result, the debrief and the case notes (`docs/design/plot-p3-build-brief.md`) | **Done.** Nothing in play changes: `data/` has no plots. With plots, a party sent on a plot quest is briefed with the plot facts the clerk knows, and its trip settles one of the slip's bands, from the main tier and the slip's disruption condition (`PlotResults`): the band's flags, track changes, awareness, agents' status and hall talk are applied once, whether word comes by the debrief, from the client, or by the party being marked dead (as a loud failure). Repelled and turned back put the slip back on the board, to be settled again; any other band closes it. The debrief opens in the slip's own parts in place of the gist: a death first, the ending (the bad one picked by the party's temperament), the harm in one of the slip's phrases, what is wrong and what should happen next. What the party noticed is said by whoever noticed it best, in their own words, or in vaguer words and with nothing learned when nobody could; the asked ones join "Tell me about the job" as the clerk's questions, and a member who would not tell true keeps theirs until asked. Each fact told goes into the clerk's case notes (`CaseNotes`), a new page of the tracking book after Roads, grouped by place, with how sure, who from and how long ago, and struck through once stale; a second source raises how sure. A band's evidence comes home to the desk, and appraising it confirms its fact. Strangers' lines (a band's hall talk, a plot's hall days, a slip nobody took) are heard at the counter end of the hall. A known warning fact sets the finale's night that many days later and brings a notice the morning it is set. An adventurer tied to a plot job's client asks for it, and takes a bad result to heart. One new event, `plot_fact_learned` |
 
 2250 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1479,7 +1480,7 @@ script again. No code needs changing.
 | `feud` | The liking at which someone takes a side in a feud, and what a side-taker loses for the other side each day |
 | `mentor` | The extra experience a pupil gains on a quest with their mentor |
 | `rivals` | What a pair of rivals add to a party's fit, and to its chance of pressing on |
-| `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, with hidden hazards how much Discipline holds back someone's lean toward pushing on (`discipline_weight`, a tenth, where the brief began at a quarter), what each heroic member adds to the party's (`heroic_bonus`, 20) and the Courage and Empathy that make someone heroic when their sheet does not say (`heroic_courage` and `heroic_empathy`, 75), what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty at which someone counts as honest (`honest_at`): they own up to a hidden hazard and never lie |
+| `temperament` | The score for a trait a sheet leaves out, how likely a brave party is to press on from a Retreat, with hidden hazards how much Discipline holds back someone's lean toward pushing on (`discipline_weight`, a tenth, where the brief began at a quarter), what each heroic member adds to the party's (`heroic_bonus`, 20) and the Courage and Empathy that make someone heroic when their sheet does not say (`heroic_courage` and `heroic_empathy`, 75), what counts as undisciplined and a long job, the empathy that scales a friend's injury, and the honesty at which someone counts as honest (`honest_at`): they own up to a hidden hazard and never lie. What a plot's words call low and high in a trait (`low`, below 35; `high`, 65 or more): a reckless or cold party's bad ending, and a bold, cautious, chatty or reserved member's own words for what they noticed |
 | `work_requests` | How often someone asks for work, how many a day, how long before they ask again, the ambition that makes them ask for harder work, and how often someone asks to go out with a partner, mentor or close friend, or not to go out with someone they hold a grudge against or distrust |
 | `promise` | What keeping a promise earns in trust, and what breaking one costs in trust and liking |
 | `advice` | The clerk's advice on how someone spends their free time (`enabled`, off in the tests' fixture; it needs `town.downtime`): the days it holds (`days`, 7), the trust at or below which it moves nothing (`trust_floor`, 40), the trust it earns when it went well and costs when it went badly (`went_well_trust`, 2; `went_badly_trust`, -3), what a warning borne out earns (`warned_trust`, 1), and the liking pressing it costs (`pressed_liking`, -1) |
@@ -1520,7 +1521,7 @@ script again. No code needs changing.
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
 | `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
-| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days` |
+| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days`. How long a stranger's line is heard in the hall (`passing_days`, 3), how many a day at most (`passing_per_day`, 2), and what a bad result costs the morale of an adventurer tied to the job's client (`tie_morale`, -8) |
 | `kit` | With `resolution.medicine`, how many healing items a party uses at the end of each layer, after field treatment (`uses_per_layer`, 1) |
 | `medicine` | With `resolution.medicine`, the chance in 100 that a party at Medicine 3 brings home badly hurt, once a quest, someone who would die (`save_life_percent`, 25) |
 | `herbs` | With `resolution.medicine`, the pooled Survival a party needs to find a bundle of herbs on a road layer whose tags Survival supports (`survival_needed`, 2), and how many days herbs carried home keep before they spoil (`spoil_days`, 7) |
@@ -5972,6 +5973,51 @@ Those of its second part, slips at the desk:
 - **PB63.** Withdrawn quests leave the pool the morning their plot starts
   and come back at the first month's refill after it ends.
 - **PB64.** `pool` ranges are plot days, as beat days are.
+
+Those of its third part, the result, the debrief and the case notes:
+
+- **PB55.** A party covers a disruption tag when `Hazards.strength` on the
+  main layer is 1 or more, counted over everyone sent.
+- **PB56.** A party marked dead with the job not done settles as
+  `loud_failure`, and the slip leaves the board.
+- **PB57.** Known plot facts are a clerk table in `PlotWorld` (`known`),
+  not `ClerkKnowledge` entries. Each holds `where` as well: the place the
+  source was back from, for the page.
+- **PB58.** Case notes are a page of the tracking book, after Roads, shown
+  once a fact is known.
+- **PB59.** Plot hall talk is passing talk: a stranger's line at the
+  counter end of the hall, heard once, up for three days (a hall day for
+  its day only). It is heard as an overheard exchange is, in the talk
+  view, and noted as overheard; it is never a fact.
+- **PB61.** Nothing new is offered before a plot has started: `case_notes`
+  and `passing` are keys of the view only once there is a `PlotWorld`, and
+  a slip's questions join the debrief only for a plot quest.
+- **PB65.** `caught` is refused for the villain wherever a status is set:
+  the checks keep the villain out of `agent_status` altogether.
+- **PB66.** The seven-month campaign comes with the Drive's content.
+- **PB67.** A clock track is a track with only a fallback route; the
+  checks warn when anything names it (part 1).
+- **PB68.** A tie's morale moves only after a bad band: any band but the
+  four successes and `fell_through`, `ignored` included.
+- A band's track changes and agents are applied as before; its band is
+  kept per party sent (`PlotWorld.quests`, with the facts the clerk knew
+  when they went and the number of times the slip was sent), so a party's
+  band applies once whichever way word of it comes first.
+- A band that closes a slip which would have gone back on the board
+  (a disaster) ends the debrief's result as `plot_closed`: "The client
+  won't be asking the guild again."
+- The debrief's opening for a job that fell through is its ending alone,
+  with no concern and no `next`: the party never saw the job.
+- A loot piece of kind `normal` joins what the party sells at the debrief;
+  `evidence` and `plot` pieces go to the desk for the guild, unsold. Each is
+  an item (`plot_loot:<id>`), made from the plot's content when asked for.
+- A member who holds back an observation with no topic is asked "Did
+  anyone notice anything else?".
+- The finale's night is as many days after it is set as the most warning
+  any known warning fact gives (FIN-1); the notice (FIN-2) is a
+  `plot_word` notice with that fact's words.
+- `plot_fact_learned` is about no one, as the runner's other events are:
+  the case notes are the clerk's record of it.
 
 ## Writing conversations
 

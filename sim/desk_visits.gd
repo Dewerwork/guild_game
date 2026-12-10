@@ -356,6 +356,10 @@ static func exam_to_ask_for(sim: Simulation, adventurer: Adventurer) -> String:
 ## hardest job that uses their skills, even above their rank on file; the rest
 ## want the easiest job within it.
 static func wanted_quest(sim: Simulation, adventurer: Adventurer) -> String:
+	# Someone tied to a plot job's client asks for that job (plot P3 brief, 8.6).
+	var tied := PlotResults.tied_quest(sim, adventurer)
+	if not tied.is_empty():
+		return tied
 	var ambitious := adventurer.temperament("ambition", sim.tuning) >= sim.tuning.get_int("work_requests.ambitious_at")
 	var best := ""
 	var best_rating := 0

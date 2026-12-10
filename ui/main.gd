@@ -623,6 +623,7 @@ func _build() -> void:
 	desk_top_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
 	desk_top_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
+	hall.passing_requested.connect(_on_hear_passing)
 	hall.supper_requested.connect(_on_supper)
 	hall.talker_arrived.connect(_on_talker_arrived)
 	# Set before the screen is built (a test, a tool), moves skipped also mean
@@ -2227,6 +2228,21 @@ func _on_overhear(day: int, index: int, by_itself: bool = false) -> void:
 			_overheard_key = str(heard["key"])
 			_overheard_view = heard
 			_open_overheard()
+	refresh()
+
+
+## A stranger's line at the counter end of the hall (plot P3 brief, 8.7):
+## heard once, and opened in the talk view as an overheard exchange is.
+func _on_hear_passing(index: int) -> void:
+	var result := sim.hear_passing(index)
+	if not result["ok"]:
+		say(str(result["error"]))
+		return
+	bubbles.clear()
+	_overheard_at = []
+	_overheard_key = str(result["conversation"]["key"])
+	_overheard_view = result["conversation"]
+	_open_overheard()
 	refresh()
 
 
