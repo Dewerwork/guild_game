@@ -285,10 +285,10 @@ func test_an_agent_reaction_carries_its_effects() -> void:
 func test_the_checks_name_a_bad_effect() -> void:
 	var data := P.plot_content_with(_bad_effects, P.plot_data())
 	var problems := P.problems(data)
-	for wanted: String in ["raises the road nowhere_road, which is not a road in data/roads/.",
+	for wanted: String in ["raises the road \"nowhere_road\", which is not a road in data/roads/.",
 			"a road effect needs a danger, in ranks up or down.", "a price effect needs an item or an item_kind.",
-			"a mix effect needs a tag or a place.", "posts the quest q999, which is not a quest in data/quests/.",
-			"a notice effect needs a text.", "names the group hollin; a group is town, a place or a townsperson.",
+			"a mix effect needs a tag or a place.", "posts the quest \"q999\", which is not a quest in data/quests/.",
+			"a notice effect needs a text.", "names the group \"hollin\"; a group is town, a place or a townsperson.",
 			"by should be from 1 to 5, up or down."]:
 		assert_true(problems.any(func(line: String) -> bool: return line.contains(wanted)), wanted)
 

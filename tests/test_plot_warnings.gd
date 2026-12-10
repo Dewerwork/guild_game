@@ -127,7 +127,7 @@ func test_draft_lines_count_the_files() -> void:
 		_br(content)["finale"]["draft"] = false
 		_br(content)["beats"][0].erase("draft")
 		P.villain_in(content)["draft"] = false)
-	assert_has(warnings, "Draft: plot barrow_rising (7 of its 10 files).")
+	assert_has(warnings, "Draft: plot barrow_rising (9 of its 12 files).")
 	assert_does_not_have(warnings, "Draft: villain vesper_marlow.")
 
 

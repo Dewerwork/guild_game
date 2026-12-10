@@ -15,7 +15,7 @@ const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
 	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now", "ripples": "now",
-	"ripples_waiting": "now", "ripples_on": "now", "visits": "now", "held": "now", "effects": "now",
+	"ripples_waiting": "now", "ripples_on": "now", "visits": "now", "held": "now", "effects": "now", "night": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -28,9 +28,13 @@ var flags: Dictionary = {}
 ##    "progress", "best_progress", "stage", "stage_day",
 ##    "beats": {beat: {"anchor_day", "day", "appeared", "slips": {slip: {"band", "day"}}}},
 ##    "groups": {group: beat}, "flags_set": [flag], "finale": {} or {"set_day", "night"}}
-## and, once the finale is set, "night": the night's state (PlotFinale;
-## plot P7 brief, 7). Days not yet known are -1.
+## Days not yet known are -1.
 var running: Dictionary = {}
+## The finale's night, from the morning of the night's day until the plot
+## ends: {"plot", ...} and the night's state (PlotFinale; plot P7 brief, 7).
+## Played at the desk, so the clerk sees it: kept apart from running, which
+## the clerk never does.
+var night: Dictionary = {}
 ## The plot that follows, between plots: {"plot", "day", "worse_percent"},
 ## or {} when none follows or one is running. When it is the hunt, the plot
 ## it displaced waits in it, and then in running, as "after_hunt" (plot P8

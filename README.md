@@ -6292,8 +6292,8 @@ Rules the brief left open, for visits:
   `sergeant`, `runner`, `figure` and `entry`; a result's `agent_status`.
   Helpers are typed.
 - **PB132.** One new event, `finale_part`, the runner's, unseen.
-- **PB133.** The night's state is `running["night"]`, so the finale keeps its
-  P2 shape.
+- **PB133.** The night's state is `PlotWorld.night`, kept apart from
+  `running`, so the finale keeps its P2 shape and the clerk can see the night.
 
 Rules the brief left open, for the finale:
 

@@ -120,7 +120,7 @@ At the night's day end, whatever is left is played out with nobody more sent: ea
 
 ## 7. State, saving and events
 
-- **The night's state** is `running["night"]`, made when the finale is set: `forewarned`, `parts` (the composed rank, tags and hazards), `wave` (the next to settle), `picking`, `sent`, `helpers`, `gone_home`, `used`, `returned`, `results`, `tiers`, `lost`, `people`, `ordered`, `result`. It ends with the plot. `running["finale"]` keeps its P2 shape.
+- **The night's state** is `PlotWorld.night` (with its `plot`), kept apart from the hidden `running` because the clerk is in the hall that night. It is made when the finale is set: `forewarned`, `parts` (the composed rank, tags and hazards), `wave` (the next to settle), `picking`, `sent`, `helpers`, `gone_home`, `used`, `returned`, `results`, `tiers`, `lost`, `people`, `ordered`, `result`. It ends with the plot. `running["finale"]` keeps its P2 shape.
 - **Keys:** `visit:finale:<plot>:entry` and `visit:finale:<plot>:night`. The graph is `plot_finale`, made from the content with `plot_visits` (PB117).
 - **The history** of a plot gains `people`: `{id: {"harm": "hurt" | "killed", "place"}}`.
 - **A new event, `finale_part`**: the plot, the part, who was sent, the tier and the result. The runner's, unseen, as `place_fell`.
@@ -157,7 +157,7 @@ Written, and not run until David allows it.
 - **PB130.** Night deaths are written `finale_order` in the inquiry record and left out of the month review's deaths.
 - **PB131.** Optional fields (`PlotContent.OPTIONAL`): a part's `defence`, `worse_by` and `unknown`; a wave's `hall`; the finale's `master`, `sergeant`, `runner`, `figure` and `entry` (`forewarned` and `surprise`, each a list of lines by `master`, `sergeant` or `narration`); a result's `agent_status`. Helpers are typed.
 - **PB132.** One new event, `finale_part`.
-- **PB133.** The night's state is `running["night"]`, so the finale's P2 shape stays.
+- **PB133.** The night's state is `PlotWorld.night`, kept apart from `running`, so the finale's P2 shape stays and the clerk can see the night.
 
 ## 11. Lines (drafts for David)
 

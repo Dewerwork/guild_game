@@ -238,7 +238,7 @@ static func _post(sim: Simulation, waiting: Dictionary, ripple: Dictionary) -> v
 ## it (PB92), and counts as surfaced.
 static func attach(sim: Simulation, quest: Quest) -> void:
 	var world: PlotWorld = sim.plot_world
-	if world == null or world.ripples_waiting.is_empty() or Quest.is_plot_def(quest.def_id) \
+	if world == null or not Plots.runs(sim) or world.ripples_waiting.is_empty() or Quest.is_plot_def(quest.def_id) \
 			or world.ripples_on.has(quest.id):
 		return
 	for i: int in range(world.ripples_waiting.size()):

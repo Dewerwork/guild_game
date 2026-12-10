@@ -2473,7 +2473,7 @@ func _on_choose(key: String, choice_id: String) -> void:
 	else:
 		result = sim.choose(key, choice_id)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:") \
-			or key.begins_with("kin:") or key.begins_with(PlotVisits.KEY):
+			or key.begins_with("kin:") or key.begins_with("visit:"):
 		if not result["ok"]:
 			say(str(result["error"]))
 		refresh()

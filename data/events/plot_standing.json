@@ -1,7 +1,8 @@
 {
   "id": "plot_standing",
-  "about": "A plot's band moved a group's view of the guild (EFF-4; plot P10 brief, 6.4): the plot, the group (town, a place or a townsperson) and by, how far, from -5 to 5. Each of the group remembers it, and it counts toward their view by by. The plot runner's, so it is not tellable and has no file; the clerk hears of it in how people greet the desk.",
+  "about": "A plot's band moved a group's view of the guild (EFF-4; plot P10 brief, 6.4): the plot, the group (town, a place or a townsperson) and by, how far, from -5 to 5. Each of the group remembers it, and it counts toward their view by by. The plot runner's, so it is not tellable and has no file; the clerk hears of it in how people greet the desk. Nobody brings it up in talk: it is how they feel, not something that happened to them.",
   "parts": ["affected"],
+  "cannot_open": ["affected"],
   "tellable": false,
   "hidden_facts": ["plot", "group", "by"],
   "appraisal": {
