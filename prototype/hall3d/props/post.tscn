@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_1olou"]
 
-[node name="Post" type="Node3D" unique_id=48232592]
+[node name="Post" type="Node3D" unique_id=2116139859]
 script = ExtResource("1_1olou")
 prop_name = "post"

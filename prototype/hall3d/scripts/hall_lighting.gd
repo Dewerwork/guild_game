@@ -115,7 +115,7 @@ func sun_direction() -> Vector3:
 
 ## The turn a DirectionalLight3D needs to shine as this sun does.
 func sun_basis() -> Basis:
-	return Basis.from_euler(Vector3(deg_to_rad(-sun_height), deg_to_rad(180.0 + sun_from), 0.0))
+	return Basis.from_euler(Vector3(deg_to_rad(-sun_height), deg_to_rad(180.0 - sun_from), 0.0))
 
 
 func colour(colour_name: String) -> Color:

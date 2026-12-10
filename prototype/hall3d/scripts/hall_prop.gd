@@ -75,7 +75,8 @@ static var _raw_models := {}
 @export_group("Snapping")
 ## The grid this prop snaps to while moved in the editor, in metres. 0 uses
 ## the prop's own step: 0.5 for room pieces, 0.1 for furniture, 0.01 for
-## clutter.
+## clutter and for things fixed to a wall (windows, doors, posts, the quest
+## board, the coat pegs).
 @export_range(0.0, 2.0, 0.005) var grid_step := 0.0
 
 ## What the slot shows: "model", "placeholder", or "" when the prop has no
@@ -100,8 +101,20 @@ func _notification(what: int) -> void:
 
 ## Looks for the model again and rebuilds the slot.
 func reload() -> void:
-	_raw_models.erase(model_file())
+	_forget_raw_model(model_file())
 	rebuild()
+
+
+## Drops every model read straight from a .glb, so each is read again.
+static func forget_raw_models() -> void:
+	for path: String in _raw_models.keys():
+		_forget_raw_model(path)
+
+
+static func _forget_raw_model(path: String) -> void:
+	if _raw_models.has(path):
+		(_raw_models[path]["scene"] as Node).free()
+		_raw_models.erase(path)
 
 
 func model_file() -> String:
@@ -116,7 +129,7 @@ func slot() -> Node3D:
 func rebuild() -> void:
 	if _slot != null:
 		remove_child(_slot)
-		_slot.queue_free()
+		_slot.free()
 	_slot = Node3D.new()
 	_slot.name = "Model"
 	add_child(_slot, false, Node.INTERNAL_MODE_FRONT)
@@ -175,6 +188,7 @@ func _raw_model(path: String) -> Node3D:
 	var stamp := FileAccess.get_modified_time(path)
 	var cached: Dictionary = _raw_models.get(path, {})
 	if cached.is_empty() or int(cached["time"]) != stamp:
+		_forget_raw_model(path)
 		var document := GLTFDocument.new()
 		var state := GLTFState.new()
 		if document.append_from_file(path, state) != OK:

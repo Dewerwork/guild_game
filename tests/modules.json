@@ -234,6 +234,11 @@
         "test_ui_infirmary.gd", "test_ui_magic_room.gd", "test_ui_staff.gd", "test_ui_tests.gd", "test_ui_training.gd",
         "test_fix_s.gd"]
     },
+    "hall3d": {
+      "about": "The 3D hall look test in prototype/hall3d, which no game code uses. *hall3d* takes in prototype/hall3d/ (a folder test_modules.gd does not scan) and its docs and test",
+      "sources": ["*hall3d*", "art/palette/*"],
+      "tests": ["test_hall3d_prototype.gd"]
+    },
     "test_runner": {
       "about": "This tooling: the module map, the selection and the runner. Its test also checks every new file has a place in the map",
       "sources": ["tools/run_tests.gd", "tools/test_selection.gd", "tools/gut_timing_hook.gd", "tests/modules.json"],

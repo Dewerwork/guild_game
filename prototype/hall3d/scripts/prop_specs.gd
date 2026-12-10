@@ -19,7 +19,7 @@ extends RefCounted
 const MeshBuilder := preload("res://prototype/hall3d/scripts/mesh_builder.gd")
 
 const ROOM := {"grid": 0.5, "turn": 90.0}
-const FITTING := {"grid": 0.05, "turn": 90.0}
+const FITTING := {"grid": 0.01, "turn": 90.0}
 const FURNITURE := {"grid": 0.1, "turn": 15.0}
 const CLUTTER := {"grid": 0.01, "turn": 15.0}
 
@@ -32,7 +32,7 @@ const SPECS := {
 	"wall_door": {"kind": "room", "size": Vector3(2.0, 4.25, 0.35), "align": Vector3(0.5, 0.0, 0.0), "fit": "stretch"},
 	"partition": {"kind": "room", "size": Vector3(2.0, 2.4, 0.12), "align": Vector3(0.5, 0.0, 0.5), "fit": "stretch"},
 	"beam": {"kind": "room", "size": Vector3(12.0, 0.35, 0.3), "align": Vector3(0.5, 1.0, 0.5), "fit": "stretch"},
-	"post": {"kind": "room", "size": Vector3(0.3, 4.0, 0.3), "align": Vector3(0.5, 0.0, 0.5), "fit": "stretch"},
+	"post": {"kind": "fitting", "size": Vector3(0.3, 4.0, 0.3), "align": Vector3(0.5, 0.0, 0.5), "fit": "stretch"},
 	"window": {"kind": "fitting", "size": Vector3(1.1, 2.1, 0.16), "align": Vector3(0.5, 0.0, 0.0), "fit": "stretch"},
 	"door": {"kind": "fitting", "size": Vector3(1.5, 2.55, 0.3), "align": Vector3(0.5, 0.0, 0.0), "fit": "stretch"},
 	# Furniture.
@@ -40,9 +40,9 @@ const SPECS := {
 	"table": {"kind": "furniture", "size": Vector3(2.4, 0.76, 0.8), "align": Vector3(0.5, 0.0, 0.5), "fit": "box"},
 	"bench": {"kind": "furniture", "size": Vector3(2.2, 0.45, 0.3), "align": Vector3(0.5, 0.0, 0.5), "fit": "box"},
 	"hearth": {"kind": "furniture", "size": Vector3(3.0, 4.0, 0.9), "align": Vector3(0.5, 0.0, 1.0), "fit": "box"},
-	"quest_board": {"kind": "furniture", "size": Vector3(1.6, 1.25, 0.08), "align": Vector3(0.5, 0.0, 1.0), "fit": "box"},
-	"coat_pegs": {"kind": "furniture", "size": Vector3(1.2, 0.12, 0.12), "align": Vector3(0.5, 0.0, 1.0), "fit": "width"},
-	"log_pile": {"kind": "furniture", "size": Vector3(0.8, 0.42, 0.4), "align": Vector3(0.5, 0.0, 0.5), "fit": "box"},
+	"quest_board": {"kind": "fitting", "size": Vector3(1.6, 1.25, 0.08), "align": Vector3(0.5, 0.0, 1.0), "fit": "box"},
+	"coat_pegs": {"kind": "fitting", "size": Vector3(1.2, 0.12, 0.12), "align": Vector3(0.5, 0.0, 1.0), "fit": "width"},
+	"log_pile": {"kind": "furniture", "size": Vector3(0.79, 0.41, 0.4), "align": Vector3(0.5, 0.0, 0.5), "fit": "box"},
 	# Clutter.
 	"coat": {"kind": "clutter", "size": Vector3(0.44, 1.0, 0.16), "align": Vector3(0.5, 1.0, 1.0), "fit": "height"},
 	"hat": {"kind": "clutter", "size": Vector3(0.36, 0.16, 0.36), "align": Vector3(0.5, 0.0, 0.5), "fit": "box"},

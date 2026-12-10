@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://prototype/hall3d/scripts/hall_prop.gd" id="1_2b8h6"]
 [ext_resource type="Script" path="res://prototype/hall3d/scripts/flicker_light.gd" id="2_cv1sq"]
 
-[node name="Hearth" type="Node3D" unique_id=1491215640]
+[node name="Hearth" type="Node3D" unique_id=1159004188]
 script = ExtResource("1_2b8h6")
 prop_name = "hearth"
 
-[node name="Fire" type="Node3D" parent="." unique_id=2010358928]
+[node name="Fire" type="Node3D" parent="." unique_id=935925556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.45)
 script = ExtResource("2_cv1sq")
 kind = "hearth"

@@ -54,7 +54,7 @@ static func project(hall: Node, camera: Camera3D) -> Dictionary:
 	var turn := camera.global_rotation_degrees
 	return {
 		"about": "Staging marks of the 3D hall look test, projected to the 640 by 360 art grid "
-			+ "(prototype/hall3d). Written by the hall root's Export marks button.",
+			+ "(prototype/hall3d). Written by the hall root's Export marks button or tools/export_marks.gd.",
 		"art_size": [int(ART_SIZE.x), int(ART_SIZE.y)],
 		"camera": {
 			"position": [snappedf(eye.x, 0.001), snappedf(eye.y, 0.001), snappedf(eye.z, 0.001)],
@@ -68,6 +68,6 @@ static func write(hall: Node, camera: Camera3D, path: String = PATH) -> Error:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(project(hall, camera), "\t") + "\n")
+	file.store_string(JSON.stringify(project(hall, camera), "\t", false) + "\n")
 	file.close()
 	return OK
