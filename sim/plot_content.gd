@@ -120,7 +120,7 @@ const SHAPES := {
 	"if_caught": {"facts": "refs", "scene": "list:line"},
 	"awareness": {"reactions": "list:reaction"},
 	"reaction": {"level": "pct", "text": "name"},
-	"agent_reaction": {"level": "pct", "text": "name", "hall_talk": "list:hall_line", "effects": "list"},
+	"agent_reaction": {"level": "pct", "text": "name", "hall_talk": "list:hall_line", "effects": "list:effect"},
 	"villain_lesson": {"id": "id", "after_results": "refs", "requires": "refs", "excludes": "refs", "sets": "refs",
 		"text": "text"},
 	"hunt": {"needs": "refs", "plot": "ref"},
@@ -135,7 +135,7 @@ const SHAPES := {
 	"modifier": {"result": "ref", "flags": "refs", "awareness_at_least": "pct", "days": "int", "worse_percent": "pct"},
 	"track": {"id": "id", "name": "name", "threshold": "int1", "routes": "list:route"},
 	"route": {"id": "id", "name": "name", "blocked_by": "refs", "growth": "int0", "fallback": "bool"},
-	"stage": {"id": "id", "name": "name", "from_pct": "pct", "ripple_cap": "int0", "world": "text", "effects": "list",
+	"stage": {"id": "id", "name": "name", "from_pct": "pct", "ripple_cap": "int0", "world": "text", "effects": "list:effect",
 		"hall_mood": "texts"},
 	"facts_file": {"format": "int1", "plot": "id", "facts": "list:fact"},
 	"beat": {"format": "int1", "id": "id", "kind": "enum:quest|visit", "entry": "enum:posted|observed|ripple|",
@@ -176,10 +176,12 @@ const SHAPES := {
 		"endings": "shape:cause_endings", "harms": "lines", "next": "shape:cause_next", "bands": "cause_bands"},
 	"cause_endings": {"done": "line", "driven_off": "line", "went_badly": "list:bad_ending"},
 	"cause_next": {"done": "line", "failure": "line"},
-	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list", "world": "text",
-		"effects": "list", "aftermath": "text", "loot": "list:loot", "hall_talk": "list:hall_line",
+	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list:standing", "world": "text",
+		"effects": "list:effect", "aftermath": "text", "loot": "list:loot", "hall_talk": "list:hall_line",
 		"agent_status": "statuses"},
 	"hall_line": {"who": "text", "text": "line"},
+	"effect": {"kind": "enum:road|price|mix|posting|notice"},
+	"standing": {"group": "text", "by": "int"},
 	"variants": {"text": "text", "variants": "list:variant"},
 	"variant": {"requires": "refs", "excludes": "refs", "text": "text"},
 	"loot": {"id": "id", "name": "name", "kind": "enum:normal|evidence|plot", "fact": "ref", "value": "int0"},
@@ -214,6 +216,15 @@ const SHAPES := {
 	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "line", "flags": "refs",
 		"awareness": "change"},
 }
+## The kinds of world effect (plot P10 brief; EFF-1 to EFF-6), a
+## standing's group for the whole town, and the most a standing moves.
+const EFFECT_ROAD := "road"
+const EFFECT_PRICE := "price"
+const EFFECT_MIX := "mix"
+const EFFECT_POSTING := "posting"
+const EFFECT_NOTICE := "notice"
+const STANDING_TOWN := "town"
+const STANDING_MOST := 5
 ## Fields a shape may leave out (plot P7 brief, PB131): checked like any field
 ## when written, and read with a default when not.
 const OPTIONAL := {
@@ -222,6 +233,8 @@ const OPTIONAL := {
 	"wave": {"hall": "text"},
 	"result": {"agent_status": "statuses", "ending": "enum:caught|killed|escaped"},
 	"agent": {"reactions": "list:agent_reaction"},
+	"effect": {"road": "text", "danger": "int", "item": "text", "item_kind": "text", "percent": "int", "tag": "text",
+		"place": "text", "weight": "int", "quest": "text", "days": "int0", "text": "line"},
 }
 ## What each shape is called in a message when it is one of a list.
 const LABELS := {
@@ -232,7 +245,7 @@ const LABELS := {
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
 	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
 	"result": "result", "helper": "helper", "entry_line": "entry line", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
-	"variant": "variant",
+	"variant": "variant", "effect": "effect", "standing": "standing",
 }
 ## The keys a loaded plot gains beside its plot.json fields.
 const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "finale"]

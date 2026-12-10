@@ -102,6 +102,7 @@ const HIDDEN := {
 		"ripples": "table",
 		"ripples_waiting": "list",
 		"held": "table",
+		"effects": "list",
 	},
 }
 

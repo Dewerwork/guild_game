@@ -349,12 +349,18 @@ func test_agent_reaction_levels_run_from_1_and_are_each_used_once() -> void:
 	assert_has(problems, "Villain vesper_marlow, agent absalom_grieve: two awareness reactions are at level 5.")
 
 
-func test_agent_reaction_effects_wait_for_world_effects() -> void:
-	var data := P.plot_content_with(_with_reactions([_reaction(3, [{"kind": "burn", "place": "farm"}])]), P.plot_data())
+func test_agent_reaction_price_effects_wait_for_the_market() -> void:
+	var price := {"kind": "price", "item_kind": "food", "percent": 20}
+	var data := P.plot_content_with(_with_reactions([_reaction(3, [price])]), P.plot_data())
 	assert_has(PlotChecks.warnings(data),
-		"Waiting: villain vesper_marlow, agent absalom_grieve has awareness reactions with effects, which wait for world effects (P10).")
-	data = P.plot_content_with(_with_reactions([_reaction(3)]), P.plot_data())
-	assert_false(PlotChecks.warnings(data).any(func(line: String) -> bool: return line.contains("awareness reactions with effects")))
+		"Waiting: villain vesper_marlow, agent absalom_grieve has price effects, which wait for a hook in the market.")
+	data = P.plot_content_with(_with_reactions([_reaction(3, [{"kind": "notice", "text": "The mill is shut."}])]), P.plot_data())
+	assert_false(PlotChecks.warnings(data).any(func(line: String) -> bool: return line.contains("price effects")))
+
+
+func test_an_agent_reaction_effect_of_no_kind_is_a_problem() -> void:
+	var data := P.plot_content_with(_with_reactions([_reaction(3, [{"kind": "burn", "place": "farm"}])]), P.plot_data())
+	assert_false(P.problems(data).filter(func(line: String) -> bool: return line.contains("burn")).is_empty())
 
 
 # --- Without plots ---------------------------------------------------------------

@@ -194,7 +194,8 @@ How the job ends: `disrupted`, `costly_disrupted`, `hollow`, `costly_hollow`, `r
 | `flags` | World flags the band sets |
 | `tracks` | `{track id: change}`, whole numbers, below 0 to set the villain back |
 | `awareness` | Percentage points added to the villain's awareness, -100 to 100 |
-| `standing`, `effects` | Wait for world effects: `[]` for now |
+| `standing` | `[{"group", "by"}]`: whose view of the guild moves, and how far, 1 to 5 either way ([world effects](plot.md#world-effects)) |
+| `effects` | [World effects](plot.md#world-effects) that come with the band; a road or a mix lasts until the plot ends |
 | `world`, `aftermath` | Prose for the writer and the inspector. `ignored` needs an `aftermath`: nobody went, so there is no debrief |
 | `loot` | `[{"id", "name", "kind": "normal", "evidence" or "plot", "fact", "value"}]`. An item's fact is learned when it is appraised in the Magic Room |
 | `hall_talk` | `[{"who", "text"}]`: what a stranger says at the counter end of the hall on the days after (DEB-8); `text` is a line |

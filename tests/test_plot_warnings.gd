@@ -100,14 +100,18 @@ func test_recon_checks_no_longer_wait() -> void:
 	assert_false(warnings.any(func(warning: String) -> bool: return warning.contains("recon")))
 
 
-func test_structured_effects_wait_for_world_effects() -> void:
-	var warning := "Waiting: plot barrow_rising has structured effects (band standing and effects, stage effects and hall mood), which wait for world effects (P10)."
+func test_only_price_effects_wait() -> void:
+	var warning := "Waiting: plot barrow_rising has price effects, which wait for a hook in the market."
 	assert_does_not_have(PlotChecks.warnings(_data), warning)
+	var settled := _warnings(func(content: Dictionary) -> void:
+		_br(content)["stages"][1]["hall_mood"] = ["The hall is quiet."])
+	assert_does_not_have(settled, warning)
+	assert_false(settled.any(func(line: String) -> bool: return line.contains("world effects")), "world effects are built")
 	assert_has(_warnings(func(content: Dictionary) -> void:
-		_br(content)["stages"][1]["hall_mood"] = ["The hall is quiet."]), warning)
+		_br(content)["stages"][1]["effects"] = [{"kind": "price", "item_kind": "food", "percent": 20}]), warning)
 	assert_has(_warnings(func(content: Dictionary) -> void:
-		P.slip_in(content, "barrow_rising", "hollin_graves", "graves")["bands"]["hollow"]["standing"] = [
-			{"group": "hollin", "by": -1}]), warning)
+		P.slip_in(content, "barrow_rising", "hollin_graves", "graves")["bands"]["hollow"]["effects"] = [
+			{"kind": "price", "item": "rope", "percent": -10}]), warning)
 
 
 func test_a_fallback_with_no_growth() -> void:

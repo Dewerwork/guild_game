@@ -45,24 +45,31 @@ static func receive_slips(sim: Simulation) -> void:
 	for i: int in range(count):
 		if sim.quest_pool.is_empty():
 			return
-		var index := sim.rng.randi_range(0, sim.quest_pool.size() - 1)
+		# Drawn evenly, unless a plot's mix is in force (WorldEffects.pick).
+		var index := WorldEffects.pick(sim)
 		var def_id := sim.quest_pool[index]
 		sim.quest_pool.remove_at(index)
-		var quest_id := Quest.instance_id(def_id, sim.calendar.month())
-		var quest := Quest.from_def(sim.data.quest_def(def_id), sim.data, sim.calendar.day, quest_id)
-		var key := Simulation.intake_key(quest_id)
-		# The client names their patience by how badly they need the help
-		# (INT-8; PB83): the quest's word, ordinary when it gives none.
-		var patience := ""
-		if bool(sim.tuning.value("interview.named_patience")):
-			patience = str(sim.data.quest_def(def_id).get("patience", "ordinary"))
-		Interview.draw_client(quest, sim.data, "%d|quest:%s" % [sim.rng_seed, quest_id], patience)
-		Clients.at_intake(sim, quest)
-		sim.quests[quest_id] = quest
-		sim.conversations[key] = Conversation.new(sim.data.dialogs["quest_intake"], key, "%d|%s" % [sim.rng_seed, key], quest.client_patience)
-		sim.intake.append(quest_id)
-		Ripples.attach(sim, quest)
-		sim._log("%s, %s, came in and is waiting at the desk." % [quest.client_name, quest.client_about])
+		receive_slip(sim, def_id)
+
+
+## One ordinary quest comes in and waits at the desk with its client: from
+## the pool, or a plot's posting (WorldEffects.morning).
+static func receive_slip(sim: Simulation, def_id: String) -> void:
+	var quest_id := Quest.instance_id(def_id, sim.calendar.month())
+	var quest := Quest.from_def(sim.data.quest_def(def_id), sim.data, sim.calendar.day, quest_id)
+	var key := Simulation.intake_key(quest_id)
+	# The client names their patience by how badly they need the help
+	# (INT-8; PB83): the quest's word, ordinary when it gives none.
+	var patience := ""
+	if bool(sim.tuning.value("interview.named_patience")):
+		patience = str(sim.data.quest_def(def_id).get("patience", "ordinary"))
+	Interview.draw_client(quest, sim.data, "%d|quest:%s" % [sim.rng_seed, quest_id], patience)
+	Clients.at_intake(sim, quest)
+	sim.quests[quest_id] = quest
+	sim.conversations[key] = Conversation.new(sim.data.dialogs["quest_intake"], key, "%d|%s" % [sim.rng_seed, key], quest.client_patience)
+	sim.intake.append(quest_id)
+	Ripples.attach(sim, quest)
+	sim._log("%s, %s, came in and is waiting at the desk." % [quest.client_name, quest.client_about])
 
 
 ## Everyone due today walks in to sign up and waits at the desk. Their

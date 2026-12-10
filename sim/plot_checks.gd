@@ -9,9 +9,6 @@ extends RefCounted
 ## (LOD-2), so a hand-edited file is caught too.
 
 const ID_PATTERN := "^[a-z0-9_]+$"
-## What each part of a plot waits for until its stage is built (LOD-3). Each
-## stage that lands takes its line out: [what, how it is counted, waits for].
-const WAITS: Array = []
 const FLAG_SOURCES := "a flag is set by a band, a visit, a chase, a recon, a finale result or a villain lesson"
 
 static var _id_regex: RegEx
@@ -91,6 +88,8 @@ static func _villain_problems(data: GameData, villain: Dictionary, flags_set: Di
 				problems.append("%s: if_caught names the fact %s, which is not one of the villain's or its agents' facts." % [at, fact])
 		problems.append_array(_scene_problems(at + ", if_caught", _a(_o(agent, "if_caught"), "scene"), facts))
 		_level_problems(at, _a(agent, "reactions"), problems)
+		for reaction: Variant in _a(agent, "reactions"):
+			_effect_problems(data, "%s, awareness reaction %d" % [at, _n(reaction, "level")], _a(reaction, "effects"), problems)
 	for fact: Variant in _a(_o(villain, "hunt"), "needs"):
 		if not every_fact.has(str(fact)):
 			problems.append("%s: the hunt needs the fact %s, which is not a fact of the villain or any plot." % [where, fact])
@@ -158,6 +157,8 @@ static func _plot_problems(data: GameData, plot: Dictionary, flags_set: Dictiona
 		problems.append_array(_track_problems(where, plot, track, flags_set))
 	_unique(where, "stage", _a(plot, "stages"), problems)
 	problems.append_array(_stage_problems(where, _a(plot, "stages")))
+	for stage: Variant in _a(plot, "stages"):
+		_effect_problems(data, "%s, stage %s" % [where, _s(stage, "id")], _a(stage, "effects"), problems)
 	var start := _o(plot, "start")
 	_flags_read(where, "start requires", _a(start, "requires"), flags_set, problems)
 	_flags_read(where, "start excludes", _a(start, "excludes"), flags_set, problems)
@@ -666,8 +667,60 @@ static func _harm_problems(at: String, what: String, harms: Array, problems: Arr
 
 
 ## A band's tracks, loot, agents and hall talk (S28).
+## Whether a list of effects has a price, which waits for the market.
+static func _prices(effects: Array) -> bool:
+	return effects.any(func(effect: Variant) -> bool: return _s(effect, "kind") == PlotContent.EFFECT_PRICE)
+
+
+## World effects (plot P10 brief, 7): what each kind needs, and what it
+## names is in the game.
+static func _effect_problems(data: GameData, at: String, effects: Array, problems: Array[String]) -> void:
+	for i: int in effects.size():
+		var effect: Variant = effects[i]
+		var what := "%s, effect %d" % [at, i + 1]
+		match _s(effect, "kind"):
+			PlotContent.EFFECT_ROAD:
+				if data.road_def(_s(effect, "road")).is_empty():
+					problems.append("%s raises the road %s, which is not a road in data/roads/." % [what, _shown(_s(effect, "road"))])
+				if _n(effect, "danger") == 0:
+					problems.append("%s: a road effect needs a danger, in ranks up or down." % what)
+			PlotContent.EFFECT_PRICE:
+				if _s(effect, "item").is_empty() and _s(effect, "item_kind").is_empty():
+					problems.append("%s: a price effect needs an item or an item_kind." % what)
+				if _n(effect, "percent") == 0:
+					problems.append("%s: a price effect needs a percent." % what)
+			PlotContent.EFFECT_MIX:
+				if _s(effect, "tag").is_empty() and _s(effect, "place").is_empty():
+					problems.append("%s: a mix effect needs a tag or a place." % what)
+				if _n(effect, "weight") == 0:
+					problems.append("%s: a mix effect needs a weight." % what)
+			PlotContent.EFFECT_POSTING:
+				if data.quest_def(_s(effect, "quest")).is_empty():
+					problems.append("%s posts the quest %s, which is not a quest in data/quests/." % [what, _shown(_s(effect, "quest"))])
+			PlotContent.EFFECT_NOTICE:
+				if PlotLines.is_blank((effect as Dictionary).get("text", "") if effect is Dictionary else ""):
+					problems.append("%s: a notice effect needs a text." % what)
+
+
+## A band's standing (EFF-4): a group the town has, moved 1 to 5 either way.
+static func _standing_problems(data: GameData, at: String, standings: Array, problems: Array[String]) -> void:
+	for i: int in standings.size():
+		var standing: Variant = standings[i]
+		var what := "%s, standing %d" % [at, i + 1]
+		var group := _s(standing, "group")
+		var known := group == PlotContent.STANDING_TOWN or not data.place_def(group).is_empty() or \
+			data.townsfolk.any(func(person: Dictionary) -> bool: return str(person.get("id", "")) == group)
+		if not known:
+			problems.append("%s names the group %s; a group is town, a place or a townsperson." % [what, _shown(group)])
+		var by := _n(standing, "by")
+		if by == 0 or absi(by) > PlotContent.STANDING_MOST:
+			problems.append("%s: by should be from 1 to %d, up or down." % [what, PlotContent.STANDING_MOST])
+
+
 static func _band_problems(data: GameData, at: String, label: String, band: Dictionary, plot: Dictionary,
 		facts: Dictionary, problems: Array[String]) -> void:
+	_effect_problems(data, "%s, %s" % [at, label], _a(band, "effects"), problems)
+	_standing_problems(data, "%s, %s" % [at, label], _a(band, "standing"), problems)
 	for track_id: Variant in _o(band, "tracks"):
 		if PlotContent.track(plot, str(track_id)).is_empty():
 			problems.append("%s: %s changes the track %s, which is not a track of this plot." % [at, label, track_id])
@@ -1175,8 +1228,8 @@ static func warnings(data: GameData) -> Array[String]:
 		if bool(villain.get("draft", false)):
 			out.append("Draft: villain %s." % _s(villain, "id"))
 		for agent: Variant in _a(villain, "agents"):
-			if _a(agent, "reactions").any(func(reaction: Variant) -> bool: return not _a(reaction, "effects").is_empty()):
-				out.append("Waiting: villain %s, agent %s has awareness reactions with effects, which wait for world effects (P10)." % [
+			if _a(agent, "reactions").any(func(reaction: Variant) -> bool: return _prices(_a(reaction, "effects"))):
+				out.append("Waiting: villain %s, agent %s has price effects, which wait for a hook in the market." % [
 					_s(villain, "id"), _s(agent, "id")])
 	for plot: Dictionary in data.plots:
 		out.append_array(_plot_warnings(plot))
@@ -1186,7 +1239,6 @@ static func warnings(data: GameData) -> Array[String]:
 static func _plot_warnings(plot: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var id := _s(plot, "id")
-	var counts := {"finale": 1}
 	var effects := false
 	var silent: Array[String] = []
 	var unsaid: Array[String] = []
@@ -1202,20 +1254,9 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 				silent.append("Plot %s, beat %s, slip %s: the party has nothing to answer when asked." % [id, _s(beat, "id"),
 					_s(slip, "id")])
 			for band: Variant in _o(slip, "bands").values():
-				effects = effects or not _a(band, "standing").is_empty() or not _a(band, "effects").is_empty()
+				effects = effects or _prices(_a(band, "effects"))
 	for stage: Variant in _a(plot, "stages"):
-		effects = effects or not _a(stage, "effects").is_empty() or not _a(stage, "hall_mood").is_empty()
-	var waiting: Array[String] = []
-	for wait: Array in WAITS:
-		var count: int = counts[wait[0]]
-		if count == 0:
-			continue
-		if str(wait[1]).is_empty():
-			waiting.append("its %s (%s)" % [wait[0], wait[2]])
-		else:
-			waiting.append("%d %s%s (%s)" % [count, wait[1], "" if count == 1 else "s", wait[2]])
-	if not waiting.is_empty():
-		out.append("Waiting: plot %s has %s." % [id, _and(waiting)])
+		effects = effects or _prices(_a(stage, "effects"))
 	out.append_array(silent)
 	out.append_array(unsaid)
 	var ripples := _a(plot, "ripples").size()
@@ -1224,7 +1265,7 @@ static func _plot_warnings(plot: Dictionary) -> Array[String]:
 			"1 ripple" if ripples == 1 else "%d ripples" % ripples])
 	out.append_array(_clock_warnings(plot))
 	if effects:
-		out.append("Waiting: plot %s has structured effects (band standing and effects, stage effects and hall mood), which wait for world effects (P10)." % id)
+		out.append("Waiting: plot %s has price effects, which wait for a hook in the market." % id)
 	for track: Variant in _a(plot, "tracks"):
 		var routes := _a(track, "routes")
 		var last: Variant = routes.back() if not routes.is_empty() else null

@@ -91,6 +91,7 @@ paperwork on the desk below.
 | 72. Plot stage P7: the finale (`docs/design/plot-p7-build-brief.md`) | **Done.** The finale is composed the morning it is set: each part's rank and tags follow the route that fed its track most, and a track well over its threshold makes its parts harder (`plots.overflow_step_percent`). When the clerk knew a warning fact then, the guild master is at the counter at the first candle of the night's day; either way, ending that day brings him and the night instead of the morning (`PlotFinale`, `FinaleTalk`). The night is a talk at the desk: the watch's list (a part in full when the clerk knows its facts, else its `unknown` line or its wave's text), then wave by wave the clerk sends one party to each part (up to `plots.finale_party_most`, anyone free to go) and puts the helpers, and waits for word. Each part ends won, costly, lost or disaster: its `defence` (lost when not written), a step for each `weakened_by` and `worse_by` flag, the party's tier (fought as a job with no road on the plot stream: triumph two steps better, clean success one, costly none, worse tiers one worse) and a step for each helper. Parties come back to be sent again, unless met with disaster. A part lost takes its place when its wave ends, and its townsfolk may be hurt or killed (`plots.finale_*_percent`); dawn chooses the result, says it and the town's dead, and applies its flags, awareness and agents' statuses. Deaths on the night go in the inquiry record as the guild master's order and the month review leaves them out. A night not played to the end is played out at the day's end with nobody more sent; the P2 stand-in is gone. Optional finale fields (`PlotContent.OPTIONAL`), typed helpers, check S40 and a new event, `finale_part`. Stand-ins: no staff record or portrait for the guild master, the night in the talk view, dawn said at the end of the night, the town's dead not yet gone from town life, and nothing yet lost with a fallen place. Not yet run: the tests are written and wait for David's word. |
 | 73. Plot stage P8: the villain across plots (`docs/design/plot-p8-build-brief.md`) | **Done.** At a plot's end, after the night, the villain learns each lesson not learned yet whose `after_results` names the result (any result when empty) and whose flags hold: its `sets` flags are set, and the plot's history lists it (`VillainArc`). An active agent whose record says `returns: false` is gone at the plot's end, and a visit never brings an agent who is caught, dead or gone. The hunt opens the morning the clerk knows every fact the villain's `hunt.needs`; it then starts the morning after the running plot ends (or the next morning, between plots) at worse share 0, and the plot it displaced waits in it. At the hunt's end its result's `ending` is the villain's: caught or killed, no plot starts again and the game goes on; escaped (the default), the plot written to follow the hunt comes next, else the one that waited. The hunt never reopens. An agent may carry awareness `reactions`: each fires once, the first time awareness reaches its level while the agent is free, and the hall hears its `hall_talk`. Optional fields `ending` (a result) and `reactions` (an agent), checks for both, and three events: `lesson_learned`, `hunt_opened`, `agent_reacted`. Stand-ins: nothing marks the post-game, and an agent reaction's `effects` wait for P10 (a warning says so). Not yet run: the tests are written and wait for David's word. |
 | 74. Plot stage P9: recon (`docs/design/plot-p9-build-brief.md`) | **Done.** The request of the guild's own has a second part: a plot job on the board and a kind of recon (scout, watch, ask around, bring back a sample, follow; `Recon`). The request lands on the desk and is sent as any slip, the desk budget paying `custom.fee_per_day` a day out: an F-rank job with no tags, at the job's distance and on its road, its kind's `days` at the place (at least one). A party that gets there learns each of the slip's checks of that kind their pooled skill reaches (level 0 always), at reported, noticed by the one best at it; and is seen on the slip's `exposure`, less `plots.recon_stealth_percent` (10) a point of pooled Stealth, which sets its `exposed_flags` and adds `plots.recon_spotted_awareness` (1). The debrief says where they went, what they found or that there was nothing more, and that they were seen. It counts toward the quota as go and look does. The waiting warning for recon checks is gone; one new event, `plot_recon`. Stand-in: a recon back the same day takes a day. The party's words are drafts for David. Not yet run: the tests are written and wait for David's word. |
+| 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -6378,6 +6379,41 @@ Rules the brief left open, for recon:
   counts as failed.
 - The random player writes a recon now and then (one morning in twenty with
   a job on the board).
+
+- **PB151.** Effects are `{"kind", ...}` of five kinds (road, price, mix,
+  posting, notice), the same shape on a stage, a band and an agent's
+  reaction; a band's standing is `{"group", "by"}`.
+- **PB152.** A road or a mix lasts while its source does: a stage's while
+  the stage lasts, a band's or a reaction's until the plot running ends (a
+  reaction between plots, until the next plot ends). A posting and a notice
+  happen once. `PlotWorld.effects` keeps them.
+- **PB153.** A road is raised through `RoadNotes.raise` as `plot:<id>` and
+  brought down by a matching entry.
+- **PB154.** A mix weights each pool quest 100 plus the mixes it matches,
+  held at 0, with one roll; with none in force it is the old draw.
+- **PB155.** A posting is an ordinary quest, coming in on its day unless
+  that job is in play (this month's, or one in the tray, posted or away).
+- **PB156.** A notice is a plot word in the morning's notices.
+- **PB157.** A stage's hall mood is overheard when the stage begins, the
+  first stage's at the plot's start.
+- **PB158.** A standing is a `plot_standing` event the group remembers,
+  counting toward their view of the guild by its `by`, with repute on.
+- **PB159.** Prices load and wait for the market, with a warning.
+- **PB160.** Each kind is checked; the old waiting machinery goes, as no
+  other part of a plot waits for a stage.
+- **PB161.** One new event, `plot_standing`, about the townsfolk and not
+  tellable; one new PlotWorld variable, `effects`, hidden.
+
+Rules the brief left open, for world effects:
+
+- A band's road lasts past the stage it came in; only the plot's end brings
+  it down.
+- A mix matches a quest's visible tags and hidden hazards alike, since the
+  plot knows what is really out there.
+- A standing moves only the group's own view; nobody else counts it, as no
+  one hears of it.
+- Thrale's burning a farm the guild helped (VIL-6) needs a kind P10 does
+  not have: a place burnt. It stays prose for the inspector.
 
 ## Writing conversations
 

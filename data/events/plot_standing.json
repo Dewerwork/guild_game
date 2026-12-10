@@ -1,0 +1,38 @@
+{
+  "id": "plot_standing",
+  "about": "A plot's band moved a group's view of the guild (EFF-4; plot P10 brief, 6.4): the plot, the group (town, a place or a townsperson) and by, how far, from -5 to 5. Each of the group remembers it, and it counts toward their view by by. The plot runner's, so it is not tellable and has no file; the clerk hears of it in how people greet the desk.",
+  "parts": ["affected"],
+  "tellable": false,
+  "hidden_facts": ["plot", "group", "by"],
+  "appraisal": {
+    "affected": {
+      "by": "by",
+      "-5": {"valence": -60, "strength": 50},
+      "-4": {"valence": -48, "strength": 44},
+      "-3": {"valence": -36, "strength": 38},
+      "-2": {"valence": -24, "strength": 32},
+      "-1": {"valence": -12, "strength": 26},
+      "1": {"valence": 12, "strength": 26},
+      "2": {"valence": 24, "strength": 32},
+      "3": {"valence": 36, "strength": 38},
+      "4": {"valence": 48, "strength": 44},
+      "5": {"valence": 60, "strength": 50},
+      "default": {"valence": 0, "strength": 20}
+    }
+  },
+  "repute": {
+    "part": "affected",
+    "by": "by",
+    "-5": {"own": -5, "others": 0},
+    "-4": {"own": -4, "others": 0},
+    "-3": {"own": -3, "others": 0},
+    "-2": {"own": -2, "others": 0},
+    "-1": {"own": -1, "others": 0},
+    "1": {"own": 1, "others": 0},
+    "2": {"own": 2, "others": 0},
+    "3": {"own": 3, "others": 0},
+    "4": {"own": 4, "others": 0},
+    "5": {"own": 5, "others": 0},
+    "default": {"own": 0, "others": 0}
+  }
+}

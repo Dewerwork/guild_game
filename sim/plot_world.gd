@@ -15,7 +15,7 @@ const FIELD_KINDS := {
 	"flags": "now", "running": "now", "next": "now", "awareness": "now", "agents": "now", "hunt": "now",
 	"history": "then", "reactions_fired": "then", "lessons": "then", "known": "clerk", "passing": "now",
 	"withdrawn": "now", "quests": "now", "causes": "now", "custom": "now", "ripples": "now",
-	"ripples_waiting": "now", "ripples_on": "now", "visits": "now", "held": "now",
+	"ripples_waiting": "now", "ripples_on": "now", "visits": "now", "held": "now", "effects": "now",
 }
 const SAVE_SKIP := {}
 const SAVE_OBJECTS := {}
@@ -99,6 +99,11 @@ var visits: Dictionary = {}
 ## The agents caught (VIS-8; PB111): agent id -> {"day": the day caught,
 ## "questioned": whether their if_caught facts have been given}.
 var held: Dictionary = {}
+## What a plot does to the town that lasts, and the postings to come (plot
+## P10 brief, 6; WorldEffects): [{"effect", "plot": its plot, or "" for a
+## reaction between plots, "stage": the stage it lasts for, or "", "day":
+## the day it came, "due": a posting's day, -1 for one that lasts}].
+var effects: Array = []
 
 
 ## A world for a villain: every agent unseen.

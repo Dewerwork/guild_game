@@ -167,6 +167,7 @@ static func apply_effects(sim: Simulation, plot: Dictionary, beat: Dictionary, b
 			PlotVisits.caught(sim, str(agent))
 	for talk: Dictionary in band["hall_talk"]:
 		add_passing(sim, str(talk["who"]), PlotLines.say(talk["text"], world))
+	WorldEffects.from_band(sim, str(plot["id"]), band)
 	return changed
 
 

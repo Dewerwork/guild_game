@@ -411,6 +411,10 @@ static func plot_text(debug: Dictionary) -> String:
 	for place: String in page["fallen_places"]:
 		fallen.append("%s (%s, day %d)" % [place, page["fallen_places"][place]["plot"], page["fallen_places"][place]["day"]])
 	lines.append("FALLEN PLACES %s" % (", ".join(fallen) if not fallen.is_empty() else "none"))
+	var effects: Array = page.get("effects", [])
+	lines.append("WORLD EFFECTS none" if effects.is_empty() else "WORLD EFFECTS")
+	for line: Variant in effects:
+		lines.append("  " + str(line))
 	lines.append("Facts the clerk knows: none until P3.")
 	return "\n".join(lines)
 

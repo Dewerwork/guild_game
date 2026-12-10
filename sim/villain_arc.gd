@@ -162,7 +162,8 @@ static func ending_of(plot: Dictionary, result: String) -> String:
 
 
 ## When the villain's awareness moves: each agent reaction at or under it
-## fires once, while its agent is free; the hall hears its hall talk.
+## fires once, while its agent is free; the hall hears its hall talk, and its
+## effects are applied (WorldEffects; P10).
 static func react(sim: Simulation) -> void:
 	var world: PlotWorld = sim.plot_world
 	for agent: Dictionary in PlotContent.villain(sim.data).get("agents", []):
@@ -177,4 +178,5 @@ static func react(sim: Simulation) -> void:
 			world.reactions_fired.append(key)
 			for talk: Dictionary in (reaction as Dictionary).get("hall_talk", []):
 				PlotResults.add_passing(sim, str(talk["who"]), PlotLines.say(talk["text"], world))
+			WorldEffects.apply(sim, (reaction as Dictionary).get("effects", []), str(world.running.get("plot", "")))
 			Plots._event(sim, "agent_reacted", {"agent": id, "level": level})

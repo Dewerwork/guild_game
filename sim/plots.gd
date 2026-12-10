@@ -53,6 +53,7 @@ static func morning(sim: Simulation) -> void:
 		if next.has(VillainArc.AFTER_HUNT):
 			world.running[VillainArc.AFTER_HUNT] = next[VillainArc.AFTER_HUNT]
 	PlotVisits.morning(sim)
+	WorldEffects.morning(sim)
 	if world.running.is_empty():
 		Causes.morning(sim)
 		return
@@ -147,6 +148,7 @@ static func _start(sim: Simulation, plot_id: String, worse_percent: int) -> void
 		routes[track["id"]] = state["route"]
 	PlotDesk.withdraw(sim, plot)
 	_event(sim, "plot_started", {"plot": plot_id, "worse_percent": worse_percent, "routes": routes})
+	WorldEffects.stage_changed(sim, plot, "", str(world.running["stage"]))
 
 
 ## The plot ends (12.7): open slips nobody sent resolve as ignored without
@@ -173,6 +175,7 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 	world.next = VillainArc.next_after(sim, plot, str(outcome["result"]), _next(sim, plot, str(outcome["result"])))
 	world.running = {}
 	Ripples.ended(sim, str(plot["id"]))
+	WorldEffects.ended(sim, str(plot["id"]))
 	PlotVisits.ended(sim, str(plot["id"]))
 	PlotDesk.give_back(sim)
 	_event(sim, "plot_ended", {"plot": plot["id"], "result": outcome["result"], "places_lost": outcome["places_lost"]})
@@ -269,9 +272,11 @@ static func _turn_stage(sim: Simulation, plot: Dictionary) -> void:
 			stage = str(each["id"])
 	if stage == str(running["stage"]):
 		return
+	var before := str(running["stage"])
 	running["stage"] = stage
 	running["stage_day"] = sim.calendar.day
 	_event(sim, "stage_changed", {"plot": plot["id"], "stage": stage, "progress": running["progress"]})
+	WorldEffects.stage_changed(sim, plot, before, stage)
 
 
 ## How far along a plot is: the average over its tracks of each one's share
@@ -484,7 +489,7 @@ static func debug(sim: Simulation) -> Dictionary:
 	var out := {"enabled": bool(sim.tuning.value("plots.enabled")), "day": sim.calendar.day,
 		"villain": str(the_villain.get("name", "")), "awareness": 0, "reactions": [], "agents": {}, "hunt": "",
 		"plot": {}, "flags": {}, "next": {}, "history": [], "fallen_places": sim.fallen_places.duplicate(true),
-		"clerk_knows": []}
+		"clerk_knows": [], "effects": WorldEffects.debug(sim)}
 	var fired: Array = world.reactions_fired if world != null else []
 	for reaction: Dictionary in the_villain.get("awareness", {}).get("reactions", []):
 		out["reactions"].append({"level": int(reaction["level"]), "text": str(reaction["text"]),
