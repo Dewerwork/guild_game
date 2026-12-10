@@ -1,0 +1,35 @@
+{
+  "id": "sergeant_brew",
+  "name": "Sergeant Brew",
+  "people": "Human",
+  "age": 45,
+  "work": "sergeant of the watch",
+  "lives_at": "garrison",
+  "works_at": "garrison",
+  "ties": [
+    {
+      "to": "constable_ferris",
+      "kind": "workmate",
+      "words": "the constable he answers to"
+    }
+  ],
+  "temperament": {
+    "courage": 60,
+    "honesty": 70,
+    "ambition": 30,
+    "discipline": 75,
+    "empathy": 55,
+    "sociability": 45
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "sergeant of the watch"
+  },
+  "about": "The watch's sergeant. Reads his reports out in the watch's form until it frays and the honest man under it shows.",
+  "gender": "man",
+  "draft": true
+}

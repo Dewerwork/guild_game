@@ -1,0 +1,571 @@
+{
+  "format": 1,
+  "id": "m1_rook",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      12,
+      12
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [
+    {
+      "id": "rook_cave_hums",
+      "text": "The cave at Forgotten Rook hums, from a crack in its floor.",
+      "kind": "key",
+      "lands": "notes",
+      "place": "",
+      "region_place": "forgotten_rook",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "rook_dog_held_by_the_cave",
+      "text": "Carden's dog wouldn't leave the cave mouth and fought to get back to it; fifty yards off she was herself.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "forgotten_rook",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "rook_camp_pegs",
+      "text": "Someone camped by the cave in spring and pegged out how near the animals came.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "forgotten_rook",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "slips": [
+    {
+      "id": "m1_rook",
+      "client": "wilf_carden",
+      "title": "The dog in the cave at Forgotten Rook",
+      "client_text": "It's my dog. She's gone into the cave at Forgotten Rook and won't come out, and I can't get to her for the animals. There must be forty of them lying in front of that cave. Foxes, badgers, a stag with a full head, all lying down together like sheep. If somebody could fetch her out, and move the rest on. Wilf Carden. I cut timber in Lunennora Wood, a day and a bit south.",
+      "claimed_rank": "E",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "forgotten_rook",
+      "place_text": "The cave at Forgotten Rook",
+      "deadline_days": 8,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "wilderness"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [
+          "rook_cave_hums"
+        ],
+        "tags": [
+          "beasts"
+        ],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_long_it_has_been_going_on",
+            "topic": "how long it has been going on",
+            "prompt": "Ask how long it has been going on.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Six weeks, that I've seen. Three or four foxes at first, and I walked round them. Now I can't get within fifty yards. They're thin, too. The stag's ribs show. I don't think one of them has eaten since it lay down.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_dog",
+            "topic": "about the dog",
+            "prompt": "Ask about the dog.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Bess. Grey lurcher, nine years old. She went in after a fox a week ago Tuesday. I can see her from the path, lying just inside with her head on her paws. She lifts her head when I call. She doesn't get up. I've left food at the edge for her. She won't come for it. She's a good dog.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_is_in_the_cave",
+            "topic": "what is in the cave",
+            "prompt": "Ask what is in the cave.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Nothing, that I ever knew. A hole in a bank, twenty feet deep. The rooks nested there. They left in the spring, all of them in a morning, and the cave's had a sound to it since. A hum, low down. Like wasps a long way back. More in your teeth than your ears.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "rook_cave_hums",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_has_been_out_there",
+            "topic": "whether anyone has been out there",
+            "prompt": "Ask whether anyone has been out there.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Hardly anyone goes that way. There was a surveyor camped by the bank a fortnight, in the spring. Pleasant young man. Asked me how far back the cave went and whether anybody used it. I said only the rooks.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "surveyor_before_the_trouble",
+            "conf": "likely",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_surveyor",
+            "topic": "about the surveyor",
+            "prompt": "Ask about the surveyor.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "whether_anyone_has_been_out_there"
+            ],
+            "after_facts": [],
+            "answer": "Neat. Polite. He had a little book and he wrote in it every time an animal went by. Even the rooks, the last few days before they went. I asked was it for the Exchange, and he said in a way it was. I didn't know what that meant. I still don't.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_it_can_t_wait",
+            "topic": "why it can't wait",
+            "prompt": "Ask why it can't wait.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "She'll starve in there. She's skin and bone now. And there's sixty poles owed to the cooper by the month's end, and my coppice is behind that bank. If he goes to another man, that's my winter. I gave it six weeks to sort itself out. It hasn't.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the animals",
+          "line": "Forty or fifty when we arrived. Foxes, badgers, two deer and a stag, a pair of wild dogs. All lying down facing the cave, and none of them touching another. A fox sat a yard from a rabbit and never looked at it. And they were starving. You could count every rib on the stag.",
+          "unnoticed": "A great many animals, lying about. They didn't trouble us till we pushed them.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "rook_dog_held_by_the_cave",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the dog",
+          "line": "A grey lurcher, just inside the cave mouth. She knew her name and she wagged when we came up, but she would not stand. When we lifted her she cried and fought to get back. Fifty yards down the path she went quiet, and then she ate out of my hand.",
+          "unnoticed": "She didn't want to come. She was better once we'd got her away.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "rook_cave_hums",
+          "skill": "perception",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the cave",
+          "line": "Twenty feet deep and dry, with nothing living in it but the dog. There's a hum at the back that you feel in your jaw. It comes from a crack in the floor. I held my hand over the crack and it was warm.",
+          "unnoticed": "Dry, and empty but for the dog. It's an odd place. I didn't stay in it longer than I had to.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "rook_camp_pegs",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "whether anyone had been there",
+          "line": "There's an old camp beside the bank. A fire ring, and a patch where a tent stood for a good while. And somebody had driven a row of pegs into the ground in front of the cave, evenly spaced, with notches cut in them. As if a man had been measuring how near things came.",
+          "unnoticed": "Somebody camped near there once. A fire ring. It's old.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Forgotten Rook, the woodcutter's dog in the cave. We got her out. We had to carry her, and Carden has taken her home. We moved the rest of the animals off the bank, and he's paid.",
+          "driven_off": "We're back from Forgotten Rook, the woodcutter's dog in the cave. We couldn't get her. There were more animals than Carden said, sixty at least, and when we tried to walk through them the stag got up and put its head down. We backed away. The dog is still in there.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Forgotten Rook, the woodcutter's dog in the cave. It went badly. We tried to scatter them with fire and noise, and sixty frightened animals went every way at once, through us and through Carden's coppice. The dog bolted with the rest and he hasn't found her. He isn't paying, and he says half his poles are trampled."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Forgotten Rook. We lost the path in Lunennora Wood on the first afternoon and spent the night going in circles. We came home in the morning."
+        },
+        "harms": [
+          "gored in the thigh by the stag",
+          "bitten on the forearm by a badger that would not be moved",
+          "kicked by a deer in the crush"
+        ],
+        "concern": {
+          "unfinished": "I don't think it's over. We moved them off, and before we were out of sight the first of them had come back and lain down again. Whatever they are there for is still in that cave.",
+          "undone": "There's a crack in the cave floor at the back, a hand wide, and the hum comes up out of it. We got a hooked pole down and fished out a red stone the size of a walnut. It was warm. As soon as it was shut in a tin, every animal on that bank stood up and walked off, each its own way. They looked as if they had just woken."
+        },
+        "next": {
+          "unfinished": "Somebody who knows about such things should look at what was in that cave. And I'd want to know who camped beside it all spring.",
+          "undone": "Somebody who knows about such things should look at what was in that cave. And I'd want to know who camped beside it all spring.",
+          "failure": "That dog has days left, not weeks. It wants four people and a way to move a stag without killing it. Nets, perhaps. And Carden loses his order if nobody goes back before the end of the month."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Wilf Carden went into the cave at Forgotten Rook himself and carried his dog out past the animals. He's home with her, and he's lost the cooper's order."
+        }
+      },
+      "cause": {
+        "place": "country_round",
+        "region_place": "forgotten_rook",
+        "rank": "E",
+        "tags": [
+          "beasts",
+          "wilderness"
+        ],
+        "distance_days": 1,
+        "road": "low_road",
+        "condition": {
+          "facts": [
+            "rook_cave_hums"
+          ],
+          "tags": [
+            "beasts"
+          ],
+          "item": ""
+        },
+        "facts": [
+          "rook_cave_hums",
+          "rook_camp_pegs"
+        ],
+        "closes_on": [
+          "rook_stone_lifted"
+        ],
+        "endings": {
+          "done": "We're back from the cave at Forgotten Rook. There's a crack in the cave floor at the back, a hand wide, and the hum comes up out of it. We got a hooked pole down and fished out a red stone the size of a walnut. It was warm. As soon as it was shut in a tin, every animal on that bank stood up and walked off, each its own way. They looked as if they had just woken.",
+          "driven_off": "We're back from Forgotten Rook, the woodcutter's dog in the cave. We couldn't get her. There were more animals than Carden said, sixty at least, and when we tried to walk through them the stag got up and put its head down. We backed away. The dog is still in there.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Forgotten Rook, the woodcutter's dog in the cave. It went badly. We tried to scatter them with fire and noise, and sixty frightened animals went every way at once, through us and through Carden's coppice. The dog bolted with the rest and he hasn't found her. He isn't paying, and he says half his poles are trampled."
+            }
+          ]
+        },
+        "harms": [
+          "gored in the thigh by the stag",
+          "bitten on the forearm by a badger that would not be moved",
+          "kicked by a deer in the crush"
+        ],
+        "next": {
+          "done": "Somebody who knows about such things should look at what was in that cave. And I'd want to know who camped beside it all spring.",
+          "failure": "That dog has days left, not weeks. It wants four people and a way to move a stag without killing it. Nets, perhaps. And Carden loses his order if nobody goes back before the end of the month."
+        },
+        "bands": {
+          "done": {
+            "flags": [
+              "rook_stone_lifted"
+            ],
+            "tracks": {},
+            "awareness": 5,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [
+              {
+                "id": "red_stone_rook",
+                "name": "A small red stone, in a tin",
+                "kind": "plot",
+                "fact": "red_stone_draws_creatures",
+                "value": 0
+              }
+            ],
+            "hall_talk": [],
+            "agent_status": {}
+          },
+          "failed": {
+            "flags": [],
+            "tracks": {},
+            "awareness": 0,
+            "standing": [],
+            "world": "",
+            "effects": [],
+            "aftermath": "",
+            "loot": [],
+            "hall_talk": [],
+            "agent_status": {}
+          }
+        }
+      },
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "rook_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_rook",
+              "name": "A small red stone, in a tin",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "rook_stone_lifted"
+          ],
+          "tracks": {},
+          "awareness": 5,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [
+            {
+              "id": "red_stone_rook",
+              "name": "A small red stone, in a tin",
+              "kind": "plot",
+              "fact": "red_stone_draws_creatures",
+              "value": 0
+            }
+          ],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two hunters at the bar",
+              "text": "...not one rook at Forgotten Rook. First spring of my life. Old Carden says they left in a single morning, the whole rookery, with eggs still in the nests. He says the cave hums. I told him he wanted his ears looked at, so he walked me out there and stood me on the bank. I'm not going back."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Wilf Carden went into the cave at Forgotten Rook himself and carried his dog out past the animals. He's home with her, and he's lost the cooper's order.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "slow and awkward with people; says the least he can; it's the dog first and the money a long way second, though he'd not admit it; habit, understatement."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Before the game began, Sloe tested three small stones near the town. He recovered two. The third dropped into a crack in the floor of this cave and is still working. It is small, so it draws ordinary animals, and it has been drawing them for six weeks.",
+    "notes": "From the-drive-month-1-draft.md, section 1.",
+    "stage": "",
+    "loudness": ""
+  }
+}

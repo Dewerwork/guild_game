@@ -61,7 +61,7 @@ Stages read the clock's progress, so they turn on fixed days. One a month, each 
 
 - `tells`: `["creatures_ring_a_marker", "red_stone_draws_creatures"]` (section 3).
 - `agents`: `["merrick_sloe", "avice_thrale"]`.
-- `pool`: `[[47, 56], [103, 119], [129, 133]]` [DC]. The ordinary intake runs only in the three gaps with no wave.
+- `pool`: `[[1, 8], [47, 56], [103, 119], [129, 133]]` [DC]. The ordinary intake runs before the first wave (days 1 to 8, the tutorial week and the day after it) and in the three gaps with no wave. Decision 2 runs the plot alone "from day 9"; without `[1, 8]` the desk would have no clients at all for the first eight days (found in step 2).
 - `withdraws`: `["q029", "q034", "q039", "q041", "q047"]` [DC].
 - `start`: no `after` (it starts the game), `gap_days` 0.
 - `calendar.months_in_campaign` 7 comes with the content (PB66).

@@ -1,0 +1,34 @@
+{
+  "id": "mistress_hay",
+  "name": "Mistress Hay",
+  "people": "Human",
+  "age": 81,
+  "work": "widow",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [
+    {
+      "to": "dunmore_pike",
+      "kind": "friend",
+      "words": "the dwarf who walks out to her every month"
+    }
+  ],
+  "temperament": {
+    "courage": 70,
+    "honesty": 70,
+    "ambition": 15,
+    "discipline": 55,
+    "empathy": 70,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "an old widow at Wendle"
+  },
+  "about": "Lives alone at the end of the lane in Wendle, the house nearest the downs. Gave a son to a thing out of the sky.",
+  "gender": "woman",
+  "draft": true
+}

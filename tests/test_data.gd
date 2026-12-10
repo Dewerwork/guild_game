@@ -211,7 +211,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 		gut.p(line)
 	# The starting six's sheets wait for David (quest resolution B36): their
 	# attributes, field skills and kit, and nothing else.
-	var drafts := warnings.filter(func(line: String) -> bool: return line.begins_with("Draft:"))
+	var drafts := warnings.filter(func(line: String) -> bool:
+		return line.begins_with("Draft:") and not line.begins_with("Draft: villain") and not line.begins_with("Draft: plot"))
 	assert_eq(drafts.size(), 18, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory"].has(line.get_slice(" ", 2)), line)

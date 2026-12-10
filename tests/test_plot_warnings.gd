@@ -116,6 +116,8 @@ func test_draft_lines_count_the_files() -> void:
 
 func test_no_plots_no_plot_warnings() -> void:
 	var data := H.content_data()
+	data.plots.clear()
+	data.villains.clear()
 	for line: String in PlotChecks.warnings(data):
 		fail_test("No plots, yet: " + line)
 	assert_eq(PlotChecks.validate(data), [] as Array[String])

@@ -992,7 +992,7 @@
     "warm_from": 8, "friendly_from": 0, "cool_from": -4
   },
   "town": {
-    "size": 50, "temperament_spread": 15,
+    "size": 70, "temperament_spread": 15,
     "tie_liking": {"kin": 8, "spouse": 9, "sweetheart": 9, "friend": 6, "employer": 3, "workmate": 3, "creditor": -2, "rival": -4},
     "downtime": false,
     "out_percent": 15, "out_full_purse": 5, "out_low_morale": 5, "full_purse": 30, "thin_purse": 10,

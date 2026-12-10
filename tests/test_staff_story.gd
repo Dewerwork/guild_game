@@ -178,7 +178,8 @@ func test_beats_that_wait_stay_inert_and_are_listed() -> void:
 		sim.end_day()
 	assert_true(hugh.scene.is_empty(), "the desk waits for the clerk's rank")
 	assert_true(Bias.has(hugh, "charm_low"))
-	var waiting := sim.data.warnings().filter(func(line: String) -> bool: return line.begins_with("Waiting"))
+	var waiting := sim.data.warnings().filter(func(line: String) -> bool:
+		return line.begins_with("Waiting") and not line.begins_with("Waiting: plot"))
 	assert_eq(waiting.size(), 7, str(waiting))
 	for words: String in ["\"The desk\"", "\"The informer\"", "\"The Waking\"", "\"Saltmarch, at the Chapter\"", "\"The S exam\"", "\"Hugh\"",
 			"\"The recall\""]:

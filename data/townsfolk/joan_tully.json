@@ -1,0 +1,35 @@
+{
+  "id": "joan_tully",
+  "name": "Joan Tully",
+  "people": "Human",
+  "age": 44,
+  "work": "keeps hens",
+  "lives_at": "homes",
+  "works_at": "homes",
+  "ties": [
+    {
+      "to": "dunstan_hale",
+      "kind": "friend",
+      "words": "who buys her eggs for the Barley Mow"
+    }
+  ],
+  "temperament": {
+    "courage": 60,
+    "honesty": 70,
+    "ambition": 40,
+    "discipline": 60,
+    "empathy": 45,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "neighbours",
+  "client": {
+    "about": "who keeps hens behind the chandler's in the east lanes"
+  },
+  "about": "Keeps hens behind the chandler's in the east lanes and sells the eggs to the Barley Mow. Angry, clipped, and counts her losses twice over.",
+  "gender": "woman",
+  "draft": true
+}

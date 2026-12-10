@@ -1,0 +1,35 @@
+{
+  "id": "pascoe",
+  "name": "Pascoe",
+  "people": "Human",
+  "age": 50,
+  "work": "market reeve",
+  "lives_at": "homes",
+  "works_at": "market_square",
+  "ties": [
+    {
+      "to": "cedric_vane",
+      "kind": "rival",
+      "words": "who writes to the Exchange about the market"
+    }
+  ],
+  "temperament": {
+    "courage": 40,
+    "honesty": 65,
+    "ambition": 45,
+    "discipline": 70,
+    "empathy": 45,
+    "sociability": 50
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "the market reeve"
+  },
+  "about": "The market reeve. Harried, and minutes everything in order, as if for the book.",
+  "gender": "man",
+  "draft": true
+}

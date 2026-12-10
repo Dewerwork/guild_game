@@ -1,0 +1,28 @@
+{
+  "id": "jack_openshaw",
+  "name": "Jack Openshaw",
+  "people": "Human",
+  "age": 49,
+  "work": "rancher",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 70,
+    "honesty": 65,
+    "ambition": 45,
+    "discipline": 50,
+    "empathy": 50,
+    "sociability": 55
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "who runs Openshaw's Ranch on the Westdowns"
+  },
+  "about": "Runs cattle and horses on the Westdowns, on the ranch his father built. Frightens hard, and laughs at what he shouldn't.",
+  "gender": "man",
+  "draft": true
+}

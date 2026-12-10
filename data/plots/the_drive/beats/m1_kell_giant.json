@@ -1,0 +1,419 @@
+{
+  "format": 1,
+  "id": "m1_kell_giant",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      22,
+      22
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m1_kell_giant",
+      "client": "mayor_dorrit",
+      "title": "The hill giant on the Kell road",
+      "client_text": "I need a hill giant moved off the Kell road, clerk, or bargained down to something my town can afford. I'm Dorrit, mayor of Kell, two days east on the toll road. He rolled a boulder across the road south of us three weeks ago, sat down behind it, and asked for beef. He's twice the height of a barn door. We've given him four cartloads. I have sixty head left in the parish and no road south to buy more.",
+      "claimed_rank": "D",
+      "party_asked": 3,
+      "place": "country_round",
+      "region_place": "kell",
+      "place_text": "The Kell road, a day south of Kell",
+      "deadline_days": 5,
+      "distance_days": 2,
+      "fell_through": {
+        "chance": 0,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "C",
+        "tags": [
+          "negotiation",
+          "heavy_combat"
+        ],
+        "visible_tags": [],
+        "road": "toll_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 1,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": [
+          {
+            "tag": "heavy_combat",
+            "layer": "main",
+            "revealed_by": ""
+          }
+        ]
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "what_exactly_he_demands",
+            "topic": "what exactly he demands",
+            "prompt": "Ask what exactly he demands.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Beef. Only beef, a cartload every five days. No coin. He doesn't touch the carters and he hasn't come one step nearer the town. He eats, and he sits, and he watches the sky. My carters say he flinches at crows. A giant. At crows.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "when_he_came",
+            "topic": "when he came",
+            "prompt": "Ask when he came.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Three weeks ago Thursday. Before that he lived in the hills above the Briar Glen copper mine, and had since my grandmother's day. He never came down once. The miners left him a sheep at midsummer and thought it cheap. So you see my difficulty. Something changed up there, and nobody has told Kell what.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_miners_sheep",
+            "topic": "about the miners' sheep",
+            "prompt": "Ask about the miners' sheep.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "when_he_came"
+            ],
+            "after_facts": [],
+            "answer": "They took it up early this year, to see if he'd gone for good. They came back with it. The cave was empty, clerk, and the roof of it was black. Soot, from the mouth to the back wall. They said it smelled like a smithy. They haven't been up since.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "dragon_empties_the_dens",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_anyone_has_spoken_to_him",
+            "topic": "whether anyone has spoken to him",
+            "prompt": "Ask whether anyone has spoken to him.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I have. I went out myself with the second cart, because I'd not send a carter to do what I wouldn't. He has enough words to say beef and count to five. I asked him why he'd left his cave. He put his hand on his shoulder and wouldn't answer. That shoulder is burned, clerk. Black and blistered from neck to elbow, and it isn't healing.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_happens_if_the_beef_stops",
+            "topic": "what happens if the beef stops",
+            "prompt": "Ask what happens if the beef stops.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "We found out. The fourth cart was a day late. He picked up that boulder, which four horses couldn't drag, and threw it through the tollhouse. Empty, thank God. Then he fetched it back and sat down again. The next cart is due in five days, and I can't fill it without killing breeding stock.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_wants_done",
+            "topic": "what she wants done",
+            "prompt": "Ask what she wants done.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Any of three things, and I'll take whichever comes first. Kill him, if you have people who can. Move him on, if there's somewhere he'd rather be. Or get me a bargain I can keep. One cart a month, say. I'm told the guild has people who can talk as well as fight. Send me those.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "giant_is_driven_not_hungry",
+          "skill": "medicine",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the giant",
+          "line": "Eleven feet, near enough, and as broad as a hay cart. Grey skin, like river clay. His left shoulder is burned from the neck to the elbow, blistered and weeping, and he kept it turned away from us. He isn't angry. He's frightened and hungry, and he doesn't know where to go.",
+          "unnoticed": "Eleven feet, near enough, and as broad as a hay cart. Not as angry as you'd think. He kept one shoulder away from us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_watch_the_sky",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "why he watches the sky",
+          "line": "He looks up every few minutes. A heron went over while we were talking, and he had the boulder in both hands before he saw what it was. He's chosen the middle of an open road because nothing can get above him there without him seeing it come.",
+          "unnoticed": "He kept looking up. I couldn't tell you why.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "dragon_empties_the_dens",
+          "skill": "persuasion",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what he said",
+          "line": "We asked what burned him. He said 'the red bird', and held his arms out as wide as they would go. He said it came every night until he left. He said it didn't want to eat him. It wanted his cave.",
+          "unnoticed": "Not much. 'Beef', mostly, and counting. He wouldn't talk to us.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Kell, the hill giant on the Kell road. He's off the road, and the boulder has been dragged clear. Mayor Dorrit has paid in full.",
+          "driven_off": "We're back from Kell, the hill giant on the Kell road. We couldn't shift him. He wouldn't bargain, and when we pressed him he stood up. Twice the height of a barn door is about right. We left while he was still only warning us.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from Kell, the hill giant on the Kell road. It went badly. We came at him on the open road and he threw the boulder. It missed us. It hit one of Kell's beef carts with the carter's boy on the seat. The boy is alive. Mayor Dorrit has told us not to come back."
+            }
+          ],
+          "fell_through": "",
+          "turned_back": "We didn't reach Kell. The toll road was washed out at the ford a day east, and we waited two days for the water to drop. We came home when the food ran short."
+        },
+        "harms": [
+          "struck by a thrown rock the size of a cartwheel",
+          "caught by the back of the giant's hand and thrown across the road",
+          "pinned against the boulder when he leaned on it"
+        ],
+        "concern": {
+          "unfinished": "There's something behind this that we didn't deal with. He isn't there for the beef. Something burned him out of his cave and he's afraid to go back.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Somebody should go up to his cave above the Briar Glen copper mine and see what is there now. A thing that can burn a hill giant out of his home is two days from Kell and four from here.",
+          "undone": "",
+          "failure": "Kell has one cartload of beef left in it, and he has already shown what he does when a cart is late. It wants a bigger party, with somebody he will listen to, and it wants them there before the next cart is due."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Kell's beef cart was late again. The giant put his boulder through the tollhouse a second time, and the mayor is killing breeding stock to fill the next one."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A carter in from the east, to nobody in particular",
+              "text": "...up above the Briar Glen copper mine. Three of the old ogre caves, burned black inside, the miners say, and not a bone left in them. Whatever did it ate nothing. The Company is offering double pay for the night shift and can't fill it. One man said he saw something go over the ridge at dusk the size of a barn, and the foreman docked him a day for drinking."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Kell's beef cart was late again. The giant put his boulder through the tollhouse a second time, and the mayor is killing breeding stock to fill the next one.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "a mayor; composed, used to speaking to a room, sets out options; running out of beef and patience; habit, calls the clerk \"clerk\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "Thrale's dragon harried this giant out of the cave it had lived in for three generations. It came down burned and frightened, and sat itself in the open, where nothing can come at it from above. It demands beef because it cannot go home to hunt. In week fourteen she will turn it toward Marshle Conquest.",
+    "notes": "From the-drive-month-1-draft.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

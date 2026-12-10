@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "id": "w03_herons",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      12,
+      12
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 6,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "w03_herons",
+      "client": "tib_dray",
+      "title": "Herons on the fish stalls",
+      "client_text": "Mam sent me. There's herons on our fish stalls, on the Lower Quay. Sixty of them. Grey ones off the marsh, tall as a child of ten. They take the fish off the slab. One went for Mam's face. We've sold nothing in three days. Can you shift them? I'm Tib. Dray.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "lower_quay",
+      "region_place": "",
+      "place_text": "The fish stalls on the Lower Quay",
+      "deadline_days": 5,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "flying",
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "ordinary",
+        "questions": [
+          {
+            "id": "about_her_mother",
+            "topic": "about her mother",
+            "prompt": "Ask about her mother.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "It opened her cheek. A finger higher and it was her eye. Mam says the guild's a waste of money. She sent me anyway.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "why_they_aren_t_fishing_the_marsh",
+            "topic": "why they aren't fishing the marsh",
+            "prompt": "Ask why they aren't fishing the marsh.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Don't know. A heron stands in its own water by itself and fights any other that comes near. These stand shoulder to shoulder on the roofs. And they all stand the same way. Backs to the marsh.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the herons",
+          "line": "Starved. You could cut yourself on their breastbones. We opened one. It had a hair ribbon in its crop, and a halfpenny. They've been swallowing anything that shines.",
+          "unnoticed": "Hungry. They'd have had the fish out of our hands.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the Lower Quay, the herons on the fish stalls. They've gone. Two days of nets over the stalls and a boy with a rattle. The Drays paid in coin, and in fish.",
+          "driven_off": "We're back from the Lower Quay, the herons. We couldn't shift them. They go up when we come and settle again behind us.",
+          "went_badly": [
+            {
+              "temperament": "reckless",
+              "text": "We're back from the Lower Quay. It went badly. We shot a dozen off the roofs, and the rest came down into the market crowd. A woman has lost an eye."
+            }
+          ],
+          "fell_through": "We didn't do it. Mags Dray met us on the quay and said she'd not pay the guild to wave its arms. Tib stood behind her and said nothing.",
+          "turned_back": ""
+        },
+        "harms": [
+          "stabbed in the forearm by a heron's beak",
+          "hurt in a fall from a stall roof"
+        ],
+        "concern": {
+          "unfinished": "They'll be back. There's fish on that quay, and I don't think there's a fish left in the marsh.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The nets should stay up. And somebody should ask an eel-catcher what's become of the marsh, if there's an eel-catcher left to ask.",
+          "undone": "",
+          "failure": "It wants nets over the whole row of stalls at once. Half the quay has stopped selling."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Word from the Lower Quay: nobody came about the herons on the Drays' fish stalls. Half the quay has stopped selling."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Word from the Lower Quay: nobody came about the herons on the Drays' fish stalls. Half the quay has stopped selling.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "Tib Dray, already in the game; fifteen, says little to strangers, sent by her mother against her mother's own opinion; her mother's face; habit, \"Mam says\"."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "",
+    "notes": "From the-drive-wave-jobs-1.md, section 3.",
+    "stage": "",
+    "loudness": ""
+  }
+}

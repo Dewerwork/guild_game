@@ -1,0 +1,35 @@
+{
+  "id": "wat_tully",
+  "name": "Wat Tully",
+  "people": "Human",
+  "age": 38,
+  "work": "ostler",
+  "lives_at": "barley_mow",
+  "works_at": "barley_mow",
+  "ties": [
+    {
+      "to": "dunstan_hale",
+      "kind": "employer",
+      "words": "his master at the Barley Mow"
+    }
+  ],
+  "temperament": {
+    "courage": 45,
+    "honesty": 75,
+    "ambition": 25,
+    "discipline": 55,
+    "empathy": 70,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "town",
+  "household": "married",
+  "client": {
+    "about": "ostler at the Barley Mow"
+  },
+  "about": "The Barley Mow's ostler. Steady with horses, less so with people, and judges everything by how the horses take it.",
+  "gender": "man",
+  "draft": true
+}

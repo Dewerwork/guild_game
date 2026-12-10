@@ -1,0 +1,405 @@
+{
+  "format": 1,
+  "id": "m1_morning_glory",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      9,
+      9
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m1_morning_glory",
+      "client": "tobias_reed",
+      "title": "The snakes at Morning Glory Ranch",
+      "client_text": "Morning. Tobias Reed. I keep Morning Glory Ranch, just outside the walls on the south-east side. I've got marsh snakes in my barn. Black ones, thick as my wrist and longer than I am tall. And rats with them, the size of a house cat. I've lost eleven hens and a calf this week, and my hired man walked off yesterday. I need them cleared out, and soon.",
+      "claimed_rank": "E",
+      "party_asked": 2,
+      "place": "country_round",
+      "region_place": "morning_glory_ranch",
+      "place_text": "Morning Glory Ranch",
+      "deadline_days": 6,
+      "distance_days": 1,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "low_road",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 4,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_many",
+            "topic": "how many",
+            "prompt": "Ask how many.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "I killed fourteen snakes yesterday and nine the day before. The rats I can't count. They come in a pack, thirty or forty, and they don't run when you shout. They took a hen off the nest while I was standing there with a shovel.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_they_ve_done",
+            "topic": "what they've done",
+            "prompt": "Ask what they've done.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "The calf was bitten on the leg Tuesday. The leg went black to the shoulder and it was dead by morning. I've got six more calves and two children, and the barn is forty yards from my kitchen door. My wife wants to take the children to her sister's in town. If this isn't dealt with by the end of the week, I'll let her.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "when_it_started",
+            "topic": "when it started",
+            "prompt": "Ask when it started.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Two weeks ago. One or two snakes, small ones, and I thought nothing of it. They've got bigger since, and more of them. Has anyone else been in about this? The brothers at the abbey down the lane say they've had them in the cellar.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_come_from",
+            "topic": "where they come from",
+            "prompt": "Ask where they come from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Across my bottom field, from the marsh side. My boy says they come over the wall in a line, all going the same way, like they've somewhere to be. I told him snakes don't do that.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_boy",
+            "topic": "about the boy",
+            "prompt": "Ask about the boy.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "where_they_come_from"
+            ],
+            "after_facts": [],
+            "answer": "He's nine. He sits on the wall and watches, which I've now forbidden. He says they don't stop in the barn. They go in one side and out the other, and keep on toward town. I haven't looked. I've been busy killing them.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "creatures_pass_toward_town",
+            "conf": "hearsay",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "what she means",
+          "line": "The snakes don't live in that barn. We looked for nests and there weren't any. They come over the wall from the marsh every evening, go through the barn, and keep going toward town. We killed what was there. More came the second night, and I'd expect more tonight.",
+          "unnoticed": "There were more the second night than the first. I'd expect more again.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 2,
+          "mode": "asked",
+          "topic": "about the creatures",
+          "line": "The snakes are black, about seven feet long, and fast. One struck at my boot and left a tooth in the leather. The rats are worse. They're the size of a cat and they come at you together. A lot of them had old bites on them, wider than my hand. Something much bigger has been at them. And they were thin. You could see their ribs.",
+          "unnoticed": "Big black snakes, fast, and rats the size of cats that come at you together. Nasty, the lot.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "where they are coming from",
+          "line": "The marsh. We walked back along the line for a mile and it never thinned out. They're coming from somewhere well inside Suftham Marsh, and whatever is biting them is in there too.",
+          "unnoticed": "From the marsh side, the way Reed said.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from Morning Glory Ranch, the snakes in the barn. It's cleared. We killed twenty-two snakes and about sixty rats over two days, and Reed paid in full.",
+          "driven_off": "We're back from Morning Glory Ranch, the snakes in the barn. We couldn't clear it. There were more than Reed said, and more came in while we were working. Reed hasn't paid, and I don't blame him.",
+          "went_badly": [
+            {
+              "temperament": "low_discipline",
+              "text": "We're back from Morning Glory Ranch, the snakes in the barn. It went badly. We smoked the barn to drive them out and the hay caught. Reed has lost the barn and most of his winter feed. The snakes came out the far side and carried on toward town. He isn't paying, and his wife has taken the children into Thornwick."
+            }
+          ],
+          "fell_through": "We didn't get to Morning Glory Ranch. The watch had shut the lane that morning on account of snakes, and would not let anyone through until they had walked it themselves. By then it was dark, and Reed sent word not to come at night.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hand by one of the rats",
+          "struck on the calf by a snake",
+          "bitten through the boot by a snake"
+        ],
+        "concern": {
+          "unfinished": "I need to tell you something about the job, because I don't think it's fixed.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "Someone should go into the marsh and find out what's driving them out. Not two of us. Four, with someone who knows marsh ground. Until then Reed keeps losing stock, and his children are living forty yards from that barn.",
+          "undone": "",
+          "failure": "That barn needs four people, not two, and it needs them this week. One of those snakes killed a calf overnight. There are two children on that ranch."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Tobias Reed has sent his wife and children in to her sister's in town. He's staying at Morning Glory Ranch with the calves."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "Two carters at the next table",
+              "text": "...every eel-catcher on the edge of Suftham Marsh. Gone. Jem Tarrant came home white as a sheet on Thursday and sold his traps the same afternoon. Forty years on that marsh. His wife says he won't tell her what he saw out by the old ruins, only that he's never going back, and neither is she."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Tobias Reed has sent his wife and children in to her sister's in town. He's staying at Morning Glory Ranch with the calves.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "plain, practical, too busy to think about it; the children; habit, \"I'll let her\" and other short decisions. This is the approved sample and is unchanged, except that \"Ask about the boy\" is now the question that opens after another."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The stone at Marshle Conquest is drawing goblins into Suftham Marsh. The marsh's own creatures are being eaten or pushed out, and the first wave of them is passing through this ranch on its way toward town. Nothing done at the ranch can stop it.",
+    "notes": "From the-drive-month-1-draft.md, section 2.",
+    "stage": "",
+    "loudness": ""
+  }
+}

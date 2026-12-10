@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "plot": "the_drive",
+  "facts": [
+    {
+      "id": "creatures_ring_a_marker",
+      "text": "The gathered creatures lie in a ring round one marker, a cairn, a boundary stone, a milestone or a post, and won't leave it.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "red_stone_draws_creatures",
+      "text": "A warm red stone buried under a marker draws creatures to it; boxed in lead, they scatter.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "creatures_starving_and_bitten",
+      "text": "The creatures coming in are starving, and bitten by something much bigger.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "creatures_pass_toward_town",
+      "text": "They don't stop: they pass through toward the town.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "morning_glory_ranch",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "creatures_watch_the_sky",
+      "text": "They watch the sky, and lie flat for a shadow.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "each_wave_from_one_side",
+      "text": "Each wave comes from one side, after something bigger settled there.",
+      "kind": "thread",
+      "lands": "notes",
+      "place": "",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "giant_is_driven_not_hungry",
+      "text": "The hill giant was burned out of his cave and is afraid; he doesn't want what he's sent to.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "marshle_conquest",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "something_under_the_ground_east",
+      "text": "Something huge goes under the ground east of the town, west toward it, leaving sand.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "briar_glen_co_lead_mine",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "trolls_at_the_ash_bend",
+      "text": "The trolls have waded a day down the Ash to a wide bend.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "river_watch",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "troll_finger_in_the_pike",
+      "text": "A pike off the quay had swallowed a grey finger with a nail like a slate: a troll's.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "lower_quay",
+      "region_place": "",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "owlbears_try_latches",
+      "text": "The owlbears try the latches.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "upper_hennet",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "owlbears_on_the_hennet_slope",
+      "text": "The owlbears lie a day from the north-west gate, across the Hennet road.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "upper_hennet",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "gryphons_hunt_the_westdowns",
+      "text": "Gryphons hunt the Westdowns from the air, dropping what they carry.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "crown_meadow_farm",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "manticore_talks",
+      "text": "The manticore talks, and can be talked to.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "high_pass",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    },
+    {
+      "id": "manticore_spikes_outrange_bows",
+      "text": "The manticore throws its spikes further than a bow shoots.",
+      "kind": "supporting",
+      "lands": "notes",
+      "place": "",
+      "region_place": "high_pass",
+      "stale_after": "",
+      "warns_days": 0,
+      "writer": {
+        "unlocks": ""
+      }
+    }
+  ],
+  "draft": true
+}

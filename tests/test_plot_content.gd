@@ -32,10 +32,12 @@ func test_the_sample_loads_in_its_shape() -> void:
 	assert_eq(plot["facts"].size(), 3)
 
 
-func test_the_game_has_no_plots_yet() -> void:
+func test_the_game_has_the_drive() -> void:
 	var data := H.content_data()
-	assert_eq(data.villains.size(), 0)
-	assert_eq(data.plots.size(), 0)
+	assert_eq(data.villains.size(), 1)
+	assert_eq(data.villains[0]["id"], "lazar_scarle")
+	assert_eq(data.plots.size(), 1)
+	assert_eq(data.plots[0]["id"], "the_drive")
 	assert_eq(data.plot_problems.size(), 0)
 
 

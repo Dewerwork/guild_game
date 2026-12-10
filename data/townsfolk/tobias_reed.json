@@ -1,0 +1,28 @@
+{
+  "id": "tobias_reed",
+  "name": "Tobias Reed",
+  "people": "Human",
+  "age": 36,
+  "work": "rancher",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 55,
+    "honesty": 70,
+    "ambition": 35,
+    "discipline": 60,
+    "empathy": 55,
+    "sociability": 40
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "who keeps Morning Glory Ranch"
+  },
+  "about": "Keeps Morning Glory Ranch, just outside the walls on the south-east side. Plain, practical and too busy to stop and look.",
+  "gender": "man",
+  "draft": true
+}

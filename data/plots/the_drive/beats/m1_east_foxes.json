@@ -1,0 +1,442 @@
+{
+  "format": 1,
+  "id": "m1_east_foxes",
+  "kind": "quest",
+  "entry": "posted",
+  "appear": {
+    "days": [
+      17,
+      17
+    ],
+    "after_flag": "",
+    "at_progress_pct": 0
+  },
+  "window_days": 5,
+  "route": "",
+  "variant_group": "",
+  "priority": 0,
+  "requires": [],
+  "excludes": [],
+  "facts": [],
+  "slips": [
+    {
+      "id": "m1_east_foxes",
+      "client": "joan_tully",
+      "title": "The foxes in the east lanes",
+      "client_text": "Thirty-one. Thirty-one of my fifty hens since Sunday, and the foxes come into my yard at noon, five and six at a time, as if they paid rent. Mangy, half bald, thin as rakes, and they don't run from a broom. One took a bird out of my hands. Tully. Joan Tully, behind the chandler's in the east lanes. I want them killed or kept out.",
+      "claimed_rank": "F",
+      "party_asked": 2,
+      "place": "homes",
+      "region_place": "",
+      "place_text": "Joan Tully's yard in the east lanes",
+      "deadline_days": 7,
+      "distance_days": 0,
+      "fell_through": {
+        "chance": 10,
+        "requires": []
+      },
+      "rumours": {},
+      "truth": {
+        "rank": "E",
+        "tags": [
+          "beasts"
+        ],
+        "visible_tags": [],
+        "road": "",
+        "return_tags": [],
+        "retrieve": false,
+        "work_days": 2,
+        "party_min": 2,
+        "party_max": 3,
+        "hazards": []
+      },
+      "disruption": {
+        "facts": [],
+        "tags": [],
+        "item": ""
+      },
+      "interview": {
+        "patience": "urgent",
+        "questions": [
+          {
+            "id": "how_they_get_in",
+            "topic": "how they get in",
+            "prompt": "Ask how they get in.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Over the wall. Under the gate. Through a gap I've stopped up twice. I know foxes. A fox comes at night, alone, and goes if a door bangs. These come at noon and walk past me like I'm a post.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "whether_they_are_dangerous",
+            "topic": "whether they are dangerous",
+            "prompt": "Ask whether they are dangerous.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "One bit the Marlow boy next door Tuesday. Six, he is. It was sitting on their step like a dog and he put his hand out. The bite's gone bad. Eleven children in my lane. Eleven. And those things are on every step.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "when_it_started",
+            "topic": "when it started",
+            "prompt": "Ask when it started.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Ten days. One on the first day, and I thought it was sick. Then three. Now I can't tell you, because they aren't the same ones. I marked one with whitewash to see. Never saw it again. I've seen twenty I'd never seen before.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "where_they_come_from",
+            "topic": "where they come from",
+            "prompt": "Ask where they come from.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Ask the gate watch. He laughed about it. They come under the east gate at dusk, he says, a dozen at a time, straight up the barrow road, and the watch have stopped counting. I said had he thought to shut the gate. He said it isn't in his orders to stop foxes. Not in his orders.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "about_the_gate_watch",
+            "topic": "about the gate watch",
+            "prompt": "Ask about the gate watch.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [
+              "where_they_come_from"
+            ],
+            "after_facts": [],
+            "answer": "Young Pell. He'll tell anybody, he thinks it's funny. Hares come in behind the foxes, he says. And at first light Tuesday a stag stood in the gateway and wouldn't come in and wouldn't go back. Stood there an hour with its head up, looking behind it. He laughed telling it. I didn't.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          },
+          {
+            "id": "what_she_stands_to_lose",
+            "topic": "what she stands to lose",
+            "prompt": "Ask what she stands to lose.",
+            "cost": 1,
+            "after_mode": "any",
+            "after_nodes": [],
+            "after_facts": [],
+            "answer": "Everything. I sell eggs to the Barley Mow and half the east side. At this rate there's no birds in a week, and I can't buy more while those are in the lane. New hens would be dead in a day.",
+            "warm": "",
+            "pressing": "",
+            "reveals": "",
+            "conf": "",
+            "lie": false,
+            "truth": "",
+            "truth_fact": "",
+            "gives_pressing": false,
+            "gives_fact": ""
+          }
+        ]
+      },
+      "recon": {
+        "exposure": 0,
+        "exposed_flags": [],
+        "days": {
+          "scout": 0,
+          "watch": 0,
+          "ask_around": 0,
+          "sample": 0,
+          "follow": 0
+        },
+        "checks": []
+      },
+      "observations": [
+        {
+          "fact": "creatures_starving_and_bitten",
+          "skill": "animal_handling",
+          "level": 1,
+          "mode": "asked",
+          "topic": "about the foxes",
+          "line": "Small, and in a bad way. Mange down to the skin on half of them. Torn ears, and bites on the hindquarters, old ones and fresh ones. Something with a much bigger mouth has been chasing them. And they're starving. I've never picked up a fox so light. They aren't bold. They're past caring.",
+          "unnoticed": "Thin and mangy, and bold as you like.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "creatures_pass_toward_town",
+          "skill": "perception",
+          "level": 1,
+          "mode": "asked",
+          "topic": "where they come from",
+          "line": "We sat at the east gate at dusk. They come up the barrow road in ones and twos and go under the gate where the cobbles have sunk. I counted thirty-four in an hour. There were hares with them. Hares, coming into a town.",
+          "unnoticed": "In under the east gate, the watch says.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        },
+        {
+          "fact": "each_wave_from_one_side",
+          "skill": "survival",
+          "level": 2,
+          "mode": "asked",
+          "topic": "what is beyond the gate",
+          "line": "I walked out a mile toward Huge Covert in the morning. It's packed. I have never seen so much game in one wood: deer everywhere, and wolves on the far side. All of it is pressed up against the near edge, and the foxes are what's spilling out. Something is pushing on that wood from the east.",
+          "unnoticed": "Woods. We didn't go far past the gate.",
+          "bold": "",
+          "cautious": "",
+          "chatty": "",
+          "reserved": ""
+        }
+      ],
+      "debrief": {
+        "endings": {
+          "done": "We're back from the east lanes, the foxes in Joan Tully's hen yard. We killed nineteen over two days and wired up her wall and her gate. She's paid, and she has nineteen hens left.",
+          "driven_off": "We're back from the east lanes, the foxes in Joan Tully's hen yard. We couldn't keep up with them. We killed a dozen the first day, there were more on the second, and more again by dusk. She has eight hens left and she's shut them in her kitchen.",
+          "went_badly": [
+            {
+              "temperament": "low_empathy",
+              "text": "We're back from the east lanes, the foxes in Joan Tully's hen yard. It went badly. We laid poison bait along the lane, and it took three of the neighbours' dogs and a cat before it took one fox. The whole lane has turned on us, and Mistress Tully says she never asked for poison."
+            }
+          ],
+          "fell_through": "We didn't get to it. The watch had the east lanes closed when we arrived. A child had been bitten and the constable had men going door to door. They sent us away.",
+          "turned_back": ""
+        },
+        "harms": [
+          "bitten on the hand by a fox that would not let go",
+          "bitten on the ankle, and the bite has gone bad",
+          "hurt falling from the yard wall"
+        ],
+        "concern": {
+          "unfinished": "It won't hold. Those foxes aren't from the town and they aren't hunting. They're still coming in.",
+          "undone": ""
+        },
+        "next": {
+          "unfinished": "The east gate wants a board across the bottom tonight, and that's an hour's work for the watch. And somebody should go and look at what is east of Huge Covert, because the wolves at the back of that wood will be the next thing through.",
+          "undone": "",
+          "failure": "There are eleven children in that lane and one has already been bitten. It needs four people for a week, or it needs the gate stopped. The gate would be cheaper."
+        },
+        "ignored": {
+          "where": "notice",
+          "who": "",
+          "text": "Joan Tully has shut what's left of her hens in her kitchen. The Marlow boy's bite has gone bad, and the east lanes keep their children indoors."
+        }
+      },
+      "cause": {},
+      "bands": {
+        "disrupted": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_disrupted": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "hollow": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "costly_hollow": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "repelled": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "loud_failure": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "turned_back": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [
+            {
+              "who": "A hunter, to the table at large",
+              "text": "...out of Huge Covert like picking apples. Six deer before noon, and they stood and looked at me. I took the lot to Hilde Vorn and she gave me half what she paid last month. She's had forty carcasses in off that wood this week and can't sell them. She asked me where they're all coming from. I said the covert. She said no, where are they coming from. I hadn't an answer."
+            }
+          ],
+          "agent_status": {}
+        },
+        "ignored": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "Joan Tully has shut what's left of her hens in her kitchen. The Marlow boy's bite has gone bad, and the east lanes keep their children indoors.",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        },
+        "fell_through": {
+          "flags": [
+            "met_joan_tully"
+          ],
+          "tracks": {},
+          "awareness": 0,
+          "standing": [],
+          "world": "",
+          "effects": [],
+          "aftermath": "",
+          "loot": [],
+          "hall_talk": [],
+          "agent_status": {}
+        }
+      },
+      "writer": {
+        "voice": "angry, clipped, counting; her living and the children in the lane; habit, says the number twice."
+      }
+    }
+  ],
+  "visit": {},
+  "draft": true,
+  "writer": {
+    "purpose": "The stone at Gallows Hill is drawing ogres onto the Charmed Wastes. The wolves and foxes that lived there have been driven west into Huge Covert, which is now packed, and the foxes are what spills out of it first. They are coming up the barrow road and under the town's east gate.",
+    "notes": "From the-drive-month-1-draft.md, section 4.",
+    "stage": "",
+    "loudness": ""
+  }
+}

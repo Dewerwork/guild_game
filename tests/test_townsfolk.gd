@@ -157,10 +157,10 @@ func test_the_real_town_has_its_people() -> void:
 			assert_false((person["ties"] as Array).is_empty(), "%s has a tie" % person["id"])
 		else:
 			assert_eq(person["roles"], ["client"], "%s in the country is a client" % person["id"])
-	assert_eq(data.townsfolk.size(), 56, "appendix A's ten, thirteen town clients, five tradespeople, one of them a client, " +
-		"the landlady, and the 28 country clients of appendix B")
-	assert_eq(by_role.get("client", 0), 41)
-	assert_eq(data.townsfolk.filter(func(person: Dictionary) -> bool: return person["reach"] == "country").size(), 28)
+	assert_eq(data.townsfolk.size(), 70, "appendix A's ten, thirteen town clients, five tradespeople, one of them a client, " +
+		"the landlady, the 28 country clients of appendix B, and The Drive's fourteen (five in town, nine in the country)")
+	assert_eq(by_role.get("client", 0), 55)
+	assert_eq(data.townsfolk.filter(func(person: Dictionary) -> bool: return person["reach"] == "country").size(), 37)
 	assert_eq(by_role.get("tradesperson", 0), 5)
 	assert_eq(by_role.get("landlord", 0), 1)
 	var traders: Array = []

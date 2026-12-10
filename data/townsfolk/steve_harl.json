@@ -1,0 +1,28 @@
+{
+  "id": "steve_harl",
+  "name": "Steve Harl",
+  "people": "Human",
+  "age": 52,
+  "work": "farmer",
+  "lives_at": "",
+  "works_at": "",
+  "ties": [],
+  "temperament": {
+    "courage": 45,
+    "honesty": 70,
+    "ambition": 25,
+    "discipline": 60,
+    "empathy": 60,
+    "sociability": 35
+  },
+  "roles": [
+    "client"
+  ],
+  "reach": "country",
+  "client": {
+    "about": "who farms Steve's Place, east of the walls"
+  },
+  "about": "Farms the small place east of the walls that his grandfather gave his name to. Slow, tired and decent; says what he saw and leaves it there.",
+  "gender": "man",
+  "draft": true
+}
