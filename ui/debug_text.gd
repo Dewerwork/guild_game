@@ -405,12 +405,16 @@ static func plot_text(debug: Dictionary) -> String:
 	if not (page["history"] as Array).is_empty():
 		lines.append("HISTORY")
 		for ended: Dictionary in page["history"]:
-			lines.append("  %s: days %d to %d, %s; lost %s; flags %s" % [ended["plot"], ended["start_day"], ended["end_day"],
-				ended["result"], _list(ended["places_lost"]), _list(ended["flags"])])
+			lines.append("  %s: days %d to %d, %s; lost %s; flags %s; lessons %s" % [ended["plot"], ended["start_day"],
+				ended["end_day"], ended["result"], _list(ended["places_lost"]), _list(ended["flags"]), _list(ended.get("lessons", []))])
 	var fallen: Array[String] = []
 	for place: String in page["fallen_places"]:
 		fallen.append("%s (%s, day %d)" % [place, page["fallen_places"][place]["plot"], page["fallen_places"][place]["day"]])
 	lines.append("FALLEN PLACES %s" % (", ".join(fallen) if not fallen.is_empty() else "none"))
+	var effects: Array = page.get("effects", [])
+	lines.append("WORLD EFFECTS none" if effects.is_empty() else "WORLD EFFECTS")
+	for line: Variant in effects:
+		lines.append("  " + str(line))
 	lines.append("Facts the clerk knows: none until P3.")
 	return "\n".join(lines)
 
@@ -449,6 +453,31 @@ static func _running_plot_lines(plot: Dictionary) -> Array[String]:
 	for group: String in plot["groups"]:
 		groups.append("%s to %s" % [group, plot["groups"][group]])
 	lines.append("GROUPS %s" % (", ".join(groups) if not groups.is_empty() else "none used"))
+	var ripples: Dictionary = plot.get("ripples", {})
+	if not (ripples.get("ripples", []) as Array).is_empty():
+		lines.append("RIPPLES (cap %d this stage)" % int(ripples["cap"]))
+		for ripple: Dictionary in ripples["ripples"]:
+			lines.append("  %s (%s): %s, surfaced %d time%s%s" % [ripple["id"], ripple["attach"],
+				"active" if bool(ripple["active"]) else "not active", int(ripple["times"]),
+				"" if int(ripple["times"]) == 1 else "s",
+				", last on day %d" % int(ripple["last_day"]) if int(ripple["last_day"]) >= 0 else ""])
+		for waiting: Dictionary in ripples["waiting"]:
+			lines.append("  waiting: %s, %s, placed day %d for %s" % [waiting["ripple"], waiting["clarity"],
+				int(waiting["day"]), waiting["attach"]])
+		for quest_id: String in ripples["on"]:
+			var on: Dictionary = ripples["on"][quest_id]
+			lines.append("  on %s: %s, %s%s" % [quest_id, on["ripple"], on["clarity"],
+				", told at the debrief" if bool(on["settled"]) else ""])
+	var visits: Dictionary = plot.get("visits", {})
+	if not (visits.get("at_desk", {}) as Dictionary).is_empty() or not (visits.get("held", {}) as Dictionary).is_empty():
+		lines.append("VISITS")
+		for id: String in visits["at_desk"]:
+			var visit: Dictionary = visits["at_desk"][id]
+			lines.append("  at the desk: %s (%s), since day %d" % [visit["visitor"], id, int(visit["day"])])
+		for agent: String in visits["held"]:
+			var held: Dictionary = visits["held"][agent]
+			lines.append("  held: %s, caught day %d%s" % [agent, int(held["day"]),
+				", questioned" if bool(held["questioned"]) else ""])
 	return lines
 
 

@@ -115,6 +115,9 @@
   ],
   "finale": {
     "draft": "the-drive-finale-draft.md",
+    "master": "Godric Stannard",
+    "sergeant": "Sergeant Brew",
+    "runner": "Rosie Dray",
     "waves": [
       {"id": "wave_east", "name": "The east gate, at sundown", "text_from": "Trouble expected at the east gate"},
       {"id": "wave_river", "name": "The river", "text_from": "Trouble expected on the river"},

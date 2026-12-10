@@ -15,6 +15,10 @@ extends RefCounted
 ## pays, and it counts toward the quota when the party comes back having
 ## done it.
 ##
+## A recon (plot P9 brief) is a request aimed at a plot job on the board,
+## with kind "recon": Recon writes it, makes its quest and settles it, and
+## each step here hands it over.
+##
 ## Static functions taking the simulation, as Plots' are (CON-7). Nothing
 ## here runs without a PlotWorld, and nothing is offered until the case
 ## notes have a line (PB61).
@@ -145,7 +149,8 @@ static func place_name(data: GameData, place: String) -> String:
 
 
 ## The form, as view()["custom"]: {"places": [{"place", "name"}], by name,
-## "kinds": [{"kind", "name"}], "fee_per_day"}, or {} until the case notes
+## "kinds": [{"kind", "name"}], "fee_per_day", "jobs": the plot jobs on the
+## board to find out more about (Recon.jobs)}, or {} until the case notes
 ## have a line (PB61). The places are those named on the case notes page or
 ## on a plot slip the clerk has seen; nothing marks where a cause is (CAU-4).
 static func form_view(sim: Simulation) -> Dictionary:
@@ -166,7 +171,8 @@ static func form_view(sim: Simulation) -> Dictionary:
 	var kinds: Array[Dictionary] = []
 	for kind: String in KINDS:
 		kinds.append({"kind": kind, "name": str(KIND_WORDS[kind])})
-	return {"places": rows, "kinds": kinds, "fee_per_day": sim.tuning.get_int("custom.fee_per_day")}
+	return {"places": rows, "kinds": kinds, "fee_per_day": sim.tuning.get_int("custom.fee_per_day"),
+		"jobs": Recon.jobs(sim)}
 
 
 static func _offer(data: GameData, places: Dictionary, record: Dictionary) -> void:
@@ -177,13 +183,16 @@ static func _offer(data: GameData, places: Dictionary, record: Dictionary) -> vo
 
 
 ## Writes a request onto the desk (CAU-5), as Simulation.write_request: done
-## with {"quest_id"}, or refused. Free.
+## with {"quest_id"}, or refused. Free. A recon names a job on the board in
+## place of a place, and its kind of recon (Recon.write).
 static func write(sim: Simulation, place: String, kind: String) -> Dictionary:
 	if sim.campaign_over:
 		return sim._refuse(Simulation.CAMPAIGN_OVER)
 	var form := form_view(sim)
 	if form.is_empty():
 		return sim._refuse("There is nothing in the case notes to send anyone after.")
+	if Recon.types().has(kind):
+		return Recon.write(sim, place, kind)
 	if not KINDS.has(kind):
 		return sim._refuse("Ring go and look, or deal with it.")
 	if not (form["places"] as Array).any(func(row: Dictionary) -> bool: return str(row["place"]) == place):
@@ -211,6 +220,8 @@ static func is_request(def_id: String) -> bool:
 ## distance and road; without one, an F-rank job at the distance of a slip
 ## set there. One day's work. Nobody pays.
 static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Quest:
+	if Recon.is_recon(entry):
+		return Recon.quest_for(data, quest_id, entry)
 	var quest := Quest.new()
 	quest.def_id = quest_id
 	quest.id = quest_id
@@ -309,6 +320,8 @@ static func result(sim: Simulation, party: Party, quest: Quest) -> String:
 	var entry: Dictionary = (sim.plot_world as PlotWorld).custom.get(quest.id, {})
 	if entry.is_empty():
 		return ""
+	if Recon.is_recon(entry):
+		return Recon.result(party, entry)
 	if not str(entry["band"]).is_empty():
 		return str(entry["band"])
 	if not party.reached_work:
@@ -329,11 +342,14 @@ static func result(sim: Simulation, party: Party, quest: Quest) -> String:
 
 
 ## Whether a request's party did what they were sent for, which counts
-## toward the quota: dealt with the cause, or got there and looked.
+## toward the quota: dealt with the cause, or got there and looked (a recon
+## as well; PB149).
 static func did_it(sim: Simulation, party: Party, quest: Quest) -> bool:
 	var got := result(sim, party, quest)
 	if got == "done":
 		return true
+	if got == Recon.SPIED:
+		return SUCCESSES.has(str(party.tier.get("id", "")))
 	return str((sim.plot_world as PlotWorld).custom[quest.id]["kind"]) == LOOK and ["looked", "nothing", "gone"].has(got) \
 		and SUCCESSES.has(str(party.tier.get("id", "")))
 
@@ -360,6 +376,8 @@ static func settle(sim: Simulation, party: Party, quest: Quest, outcome: Diction
 	if got.is_empty():
 		return {}
 	var entry: Dictionary = (sim.plot_world as PlotWorld).custom[quest.id]
+	if Recon.is_recon(entry):
+		return Recon.settle(sim, party, quest, outcome, entry)
 	var first := str(entry["band"]).is_empty()
 	entry["band"] = got
 	var cause_key := str(entry["cause"])

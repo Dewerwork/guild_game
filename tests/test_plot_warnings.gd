@@ -23,24 +23,38 @@ func _br(content: Dictionary) -> Dictionary:
 func test_the_samples_warnings() -> void:
 	assert_eq(PlotChecks.warnings(_data), [
 		"Draft: villain vesper_marlow.",
-		"Waiting: plot barrow_rising has 1 ripple (P5), 1 visit (P6) and its finale (P7).",
 		"Plot barrow_rising, beat drowned_bell, slip drowned_bell: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat mill_lights, slip lights: the party has nothing to answer when asked.",
 		"Plot barrow_rising, beat standing_stones, slip stones: the party has nothing to answer when asked.",
-		"Waiting: plot barrow_rising has 1 recon check, which waits for custom quests (REC-6, P9).",
-		"Draft: plot barrow_rising (10 of its 10 files).",
-		"Waiting: plot cold_harvest has its finale (P7).",
+		"Draft: plot barrow_rising (12 of its 12 files).",
 		"Plot cold_harvest, beat rotten_sheaves, slip sheaves: the party has nothing to answer when asked.",
 		"Plot cold_harvest, track blighted_fields is a clock (its only route is its fallback), and the ignored band of slip sheaves changes it; a clock fills on the plot's night whatever is done.",
 		"Draft: plot cold_harvest (4 of its 4 files).",
 	] as Array[String])
 
 
-func test_the_waiting_line_leaves_out_what_a_plot_has_none_of() -> void:
+func test_the_finale_no_longer_waits() -> void:
+	# The finale, its waves and its helpers are built (P7).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P7")))
+
+
+func test_visits_no_longer_wait() -> void:
+	# Visits are built (P6).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P6")))
+
+
+func test_ripples_no_longer_wait_but_a_plot_that_never_places_them_is_named() -> void:
+	# Ripples are built (P5).
+	assert_false(PlotChecks.warnings(_data).any(func(warning: String) -> bool: return warning.contains("P5")))
 	var warnings := _warnings(func(content: Dictionary) -> void:
-		_br(content)["ripples"] = []
-		(_br(content)["beats"] as Array).remove_at(3))
-	assert_has(warnings, "Waiting: plot barrow_rising has its finale (P7).")
+		for stage: Dictionary in _br(content)["stages"]:
+			stage["ripple_cap"] = 0)
+	assert_has(warnings, "Plot barrow_rising has 3 ripples, but no stage places any: every ripple_cap is 0.")
+	var one := _warnings(func(content: Dictionary) -> void:
+		for stage: Dictionary in _br(content)["stages"]:
+			stage["ripple_cap"] = 0
+		(_br(content)["ripples"] as Array).resize(1))
+	assert_has(one, "Plot barrow_rising has 1 ripple, but no stage places any: every ripple_cap is 0.")
 
 
 func test_slips_and_their_questions_no_longer_wait() -> void:
@@ -77,28 +91,27 @@ func test_a_clock_track_that_something_changes() -> void:
 	assert_has(warnings, clock % "ripple cold_well")
 
 
-func test_recon_checks_wait_for_custom_quests() -> void:
+func test_recon_checks_no_longer_wait() -> void:
+	# Recon is built (P9).
 	var warnings := _warnings(func(content: Dictionary) -> void:
 		var slip := P.slip_in(content, "barrow_rising", "hollin_graves", "graves")
 		slip["recon"]["checks"] = [{"type": "scout", "fact": "cold_marks", "skill": "perception", "level": 1},
 			{"type": "sample", "fact": "from_below", "skill": "lore", "level": 2}])
-	assert_has(warnings, "Waiting: plot barrow_rising has 3 recon checks, which wait for custom quests (REC-6, P9).")
+	assert_false(warnings.any(func(warning: String) -> bool: return warning.contains("recon")))
 
 
-func test_structured_effects_wait_for_world_effects() -> void:
-	var warning := "Waiting: plot barrow_rising has structured effects (band standing and effects, stage effects and hall mood), which wait for world effects (P10)."
+func test_only_price_effects_wait() -> void:
+	var warning := "Waiting: plot barrow_rising has price effects, which wait for a hook in the market."
 	assert_does_not_have(PlotChecks.warnings(_data), warning)
+	var settled := _warnings(func(content: Dictionary) -> void:
+		_br(content)["stages"][1]["hall_mood"] = ["The hall is quiet."])
+	assert_does_not_have(settled, warning)
+	assert_false(settled.any(func(line: String) -> bool: return line.contains("world effects")), "world effects are built")
 	assert_has(_warnings(func(content: Dictionary) -> void:
-		_br(content)["stages"][1]["hall_mood"] = ["The hall is quiet."]), warning)
+		_br(content)["stages"][1]["effects"] = [{"kind": "price", "item_kind": "food", "percent": 20}]), warning)
 	assert_has(_warnings(func(content: Dictionary) -> void:
-		P.slip_in(content, "barrow_rising", "hollin_graves", "graves")["bands"]["hollow"]["standing"] = [
-			{"group": "hollin", "by": -1}]), warning)
-
-
-func test_finale_helpers_wait_for_the_waves() -> void:
-	assert_has(_warnings(func(content: Dictionary) -> void:
-		_br(content)["finale"]["helpers"] = [{"who": "the watch"}]),
-		"Waiting: plot barrow_rising's finale has helpers, which wait for the waves (P7).")
+		P.slip_in(content, "barrow_rising", "hollin_graves", "graves")["bands"]["hollow"]["effects"] = [
+			{"kind": "price", "item": "rope", "percent": -10}]), warning)
 
 
 func test_a_fallback_with_no_growth() -> void:

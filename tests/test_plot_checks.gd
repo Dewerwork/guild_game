@@ -470,6 +470,32 @@ func test_s11_ripples() -> void:
 		"%s, ripple cold_well: surfaces should be an object of one or more surfaces." % BR)
 
 
+func test_s38_each_surface_in_its_shape() -> void:
+	# Plot P5 brief, 6.3 (PB94): the fixture's night_carts and reeve_notice are whole.
+	var carts := "%s, ripple night_carts" % BR
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["interview_question"]["faint"] = "Ask about the road.",
+		"%s, the interview_question surface: faint should be an object with topic, prompt and answer." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		(_br(content)["ripples"][1]["surfaces"]["interview_question"]["clear"] as Dictionary).erase("prompt"),
+		"%s, the interview_question surface: clear has no prompt." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["loot"]["clear"] = {"value": 3},
+		"%s, the loot surface: clear has no name." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["loot"]["plain"]["value"] = -1,
+		"%s, the loot surface: plain's value should be a number of copper, 0 or more." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][1]["surfaces"]["debrief_line"]["plain"] = {"text": "Ruts.", "who": "the lead"},
+		"%s, the debrief_line surface: plain has who, which the debrief_line surface doesn't take; it takes text." % carts)
+	_assert_problem(func(content: Dictionary) -> void:
+		_br(content)["ripples"][2]["surfaces"]["notice"]["clear"] = {"title": "From the reeve", "body": "Closed."},
+		"%s, ripple reeve_notice, the notice surface: clear has no text." % BR)
+	assert_eq(_problems(func(content: Dictionary) -> void:
+		_br(content)["ripples"][0]["surfaces"]["gossip"]["clear"] = {"who": "A drover, at the counter", "text": "Cold."}),
+		[] as Array[String], "a gossip line may name who says it")
+
+
 func test_s12_beats() -> void:
 	_assert_problem(func(content: Dictionary) -> void:
 		_beat(content, "whispers_at_the_mill")["slips"] = [_graves(content).duplicate(true)],
@@ -807,3 +833,23 @@ func test_r12_a_truths_variants_are_checked() -> void:
 
 func after_all() -> void:
 	P.remove_tree("user://plot_tests")
+
+
+func test_s39_the_visit_scenes_make_a_sound_conversation() -> void:
+	# Plot P6 brief, 8: the graph made from the scenes passes the dialog
+	# checks, which catches text with braces the game would try to fill.
+	_assert_problem(func(content: Dictionary) -> void:
+		_beat(content, "quiet_stranger")["visit"]["scene"][0]["text"] = "A {thin} man comes in out of the rain.",
+		"The visit scenes: Dialog plot_visits node barrow_rising/quiet_stranger/line/door uses {thin}, which is not a known value.")
+	_assert_problem(func(content: Dictionary) -> void:
+		P.villain_in(content)["agents"][0]["if_caught"]["scene"][0]["text"] = "Grieve says {nothing}.",
+		"The visit scenes: Dialog plot_visits node held/absalom_grieve/line/cell uses {nothing}, which is not a known value.")
+
+
+func test_s39_waits_for_the_scenes_own_checks() -> void:
+	var problems := _problems(func(content: Dictionary) -> void:
+		var scene: Array = _beat(content, "quiet_stranger")["visit"]["scene"]
+		scene[0]["next"] = "porch"
+		scene[1]["text"] = "Good {day}.")
+	assert_false(problems.any(func(problem: String) -> bool: return problem.begins_with("The visit scenes")),
+		"a scene already wrong is named once, by its own check")

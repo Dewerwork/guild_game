@@ -1,0 +1,15 @@
+{
+  "id": "lesson_learned",
+  "about": "The villain learned a lesson at a plot's end (VIL-2; plot P8 brief, 6.1): the plot that ended and the lesson's id. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told. What the clerk may see is what a later plot does with it.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "lesson"
+  ]
+}

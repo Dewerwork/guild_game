@@ -99,6 +99,10 @@ const HIDDEN := {
 		"withdrawn": "list",
 		"quests": "table",
 		"causes": "table",
+		"ripples": "table",
+		"ripples_waiting": "list",
+		"held": "table",
+		"effects": "list",
 	},
 }
 

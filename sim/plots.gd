@@ -3,10 +3,12 @@ extends RefCounted
 ## The plot runner (plot build brief, section 12): the villain's plot moving
 ## underneath the ordinary job, unseen. Each morning it starts a plot when one
 ## is due, closes the windows of beats nobody answered, chooses each track's
-## route, turns the stage, sets the finale and lets beats appear; each week
-## the routes in use grow their tracks; on the finale's night a stand-in plays
-## it out as if the clerk sent nobody (stage P7 replaces it), and the next
-## plot is chosen.
+## route, turns the stage, sets the finale and lets beats appear (a visit
+## beat brings its visitor to the desk: PlotVisits); each week
+## the routes in use grow their tracks and the plot places its ripples
+## (Ripples); on the finale's night the night is played at the desk
+## (PlotFinale), and at the day's end what is left of it is played out and the
+## next plot is chosen.
 ##
 ## Static functions taking the simulation, called only from Simulation's
 ## step bodies, so no declaration loop reaches Simulation. Every table is in
@@ -43,14 +45,20 @@ static func morning(sim: Simulation) -> void:
 		sim.plot_world = PlotWorld.made_for(PlotContent.villain(sim.data))
 		_start(sim, first, 0)
 	var world: PlotWorld = sim.plot_world
+	VillainArc.morning(sim)
 	if world.running.is_empty() and not world.next.is_empty() and sim.calendar.day >= int(world.next["day"]):
 		var next := world.next
 		world.next = {}
 		_start(sim, str(next["plot"]), int(next["worse_percent"]))
+		if next.has(VillainArc.AFTER_HUNT):
+			world.running[VillainArc.AFTER_HUNT] = next[VillainArc.AFTER_HUNT]
+	PlotVisits.morning(sim)
+	WorldEffects.morning(sim)
 	if world.running.is_empty():
 		Causes.morning(sim)
 		return
 	var plot := PlotContent.plot(sim.data, str(world.running["plot"]))
+	Ripples.morning(sim)
 	_close_windows(sim, plot)
 	_choose_routes(sim, plot)
 	_tick_clocks(sim, plot)
@@ -60,6 +68,7 @@ static func morning(sim: Simulation) -> void:
 	if (world.running["finale"] as Dictionary).is_empty():
 		_anchor_and_draw(sim, plot)
 		_appear(sim, plot)
+	PlotFinale.morning(sim, plot)
 	PlotResults.morning(sim)
 	Causes.morning(sim)
 
@@ -77,7 +86,7 @@ static func _tick_clocks(sim: Simulation, plot: Dictionary) -> void:
 
 
 ## At each week's end (12.4): each track's route in use but a clock's adds its
-## growth.
+## growth, then the stage's ripples are placed (plot P5 brief, 6.1).
 static func week(sim: Simulation) -> void:
 	if not runs(sim) or sim.plot_world == null:
 		return
@@ -92,10 +101,12 @@ static func week(sim: Simulation) -> void:
 		var growth := int(_route(track, str(state["route"])).get("growth", 0))
 		if growth > 0:
 			_add_to_track(state, str(state["route"]), growth)
+	Ripples.place(sim, plot)
 
 
-## Each night, last (12.6, 12.7): on the finale's night, the stand-in night,
-## then the plot ends and the next is chosen.
+## Each night, last (12.6, 12.7): on the finale's night, what is left of the
+## night is played out (PlotFinale.settle), then the plot ends and the next is
+## chosen.
 static func night(sim: Simulation) -> void:
 	if not runs(sim) or sim.plot_world == null:
 		return
@@ -105,8 +116,7 @@ static func night(sim: Simulation) -> void:
 	if int(running["finale"]["night"]) != sim.calendar.day:
 		return
 	var plot := PlotContent.plot(sim.data, str(running["plot"]))
-	var outcome := _stand_in_night(sim, plot)
-	_end(sim, plot, outcome)
+	_end(sim, plot, PlotFinale.settle(sim, plot))
 
 
 # ---------------------------------------------------------------------------
@@ -138,39 +148,14 @@ static func _start(sim: Simulation, plot_id: String, worse_percent: int) -> void
 		routes[track["id"]] = state["route"]
 	PlotDesk.withdraw(sim, plot)
 	_event(sim, "plot_started", {"plot": plot_id, "worse_percent": worse_percent, "routes": routes})
-
-
-## The stand-in finale night (12.6; PB15): every part not removed comes, is
-## met by nobody, and takes its place. {"result", "places_lost"}.
-static func _stand_in_night(sim: Simulation, plot: Dictionary) -> Dictionary:
-	var world: PlotWorld = sim.plot_world
-	var day := sim.calendar.day
-	var finale: Dictionary = plot["finale"]
-	var lost: Array[String] = []
-	for part: Dictionary in finale["parts"]:
-		if (part["removed_by"] as Array).any(func(flag: Variant) -> bool: return world.has_flag(str(flag))):
-			continue
-		var place := str(part["place"])
-		if lost.has(place):
-			continue
-		lost.append(place)
-		Places.fall(sim.fallen_places, place, str(plot["id"]), day)
-		_event(sim, "place_fell", {"plot": plot["id"], "place": place, "part": part["id"]})
-	var results: Array = finale["results"]
-	var result: Dictionary = results.back()
-	for each: Dictionary in results:
-		if int(each["max_places_lost"]) >= lost.size():
-			result = each
-			break
-	for flag: Variant in result["flags"]:
-		_set_flag(world, str(flag), day)
-	_add_awareness(sim, int(result["awareness"]))
-	return {"result": str(result["id"]), "places_lost": lost}
+	WorldEffects.stage_changed(sim, plot, "", str(world.running["stage"]))
 
 
 ## The plot ends (12.7): open slips nobody sent resolve as ignored without
-## their track changes, the history is written, what the plot withdrew from
-## the intake is given back, and the next plot is chosen.
+## their track changes, the villain learns its lessons and agents who don't
+## return are gone (VillainArc), the history is written, what the plot
+## withdrew from the intake is given back, and the next plot is chosen: the
+## hunt, when it is open.
 static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
@@ -182,11 +167,16 @@ static func _end(sim: Simulation, plot: Dictionary, outcome: Dictionary) -> void
 			if not (running["beats"][beat["id"]]["slips"] as Dictionary).has(slip["id"]) \
 					and not PlotDesk.sent(sim, plot, beat, slip):
 				_resolve_ignored(sim, plot, beat, slip, false)
+	var lessons := VillainArc.learn(sim, str(plot["id"]), str(outcome["result"]))
+	VillainArc.agents_after(sim)
 	world.history.append({"plot": plot["id"], "start_day": running["start_day"], "end_day": day,
 		"result": outcome["result"], "places_lost": outcome["places_lost"], "flags": running["flags_set"].duplicate(),
-		"lessons": []})
-	world.next = _next(sim, plot, str(outcome["result"]))
+		"lessons": lessons, "people": outcome.get("people", {})})
+	world.next = VillainArc.next_after(sim, plot, str(outcome["result"]), _next(sim, plot, str(outcome["result"])))
 	world.running = {}
+	Ripples.ended(sim, str(plot["id"]))
+	WorldEffects.ended(sim, str(plot["id"]))
+	PlotVisits.ended(sim, str(plot["id"]))
 	PlotDesk.give_back(sim)
 	_event(sim, "plot_ended", {"plot": plot["id"], "result": outcome["result"], "places_lost": outcome["places_lost"]})
 
@@ -282,9 +272,11 @@ static func _turn_stage(sim: Simulation, plot: Dictionary) -> void:
 			stage = str(each["id"])
 	if stage == str(running["stage"]):
 		return
+	var before := str(running["stage"])
 	running["stage"] = stage
 	running["stage_day"] = sim.calendar.day
 	_event(sim, "stage_changed", {"plot": plot["id"], "stage": stage, "progress": running["progress"]})
+	WorldEffects.stage_changed(sim, plot, before, stage)
 
 
 ## How far along a plot is: the average over its tracks of each one's share
@@ -314,6 +306,7 @@ static func _maybe_set_finale(sim: Simulation, plot: Dictionary) -> void:
 			return
 	var night := PlotResults.finale_night(sim, plot)
 	running["finale"] = {"set_day": sim.calendar.day, "night": night}
+	PlotFinale.compose(sim, plot)
 	PlotResults.warn(sim, plot)
 	_event(sim, "finale_set", {"plot": plot["id"], "night": night})
 
@@ -369,7 +362,7 @@ static func _appear(sim: Simulation, plot: Dictionary) -> void:
 		var state: Dictionary = running["beats"][beat["id"]]
 		if int(state["appeared"]) != NO_DAY or int(state["day"]) == NO_DAY or int(state["day"]) > sim.calendar.day:
 			continue
-		if str(beat["kind"]) == "visit":
+		if str(beat["kind"]) == "visit" and not PlotVisits.may_come(sim, beat):
 			continue
 		if not _flags_hold(world, beat["requires"], beat["excludes"]):
 			continue
@@ -388,6 +381,8 @@ static func _appear(sim: Simulation, plot: Dictionary) -> void:
 			running["groups"][group] = beat["id"]
 		running["beats"][beat["id"]]["appeared"] = sim.calendar.day
 		_event(sim, "beat_appeared", {"plot": plot["id"], "beat": beat["id"], "entry": beat["entry"]})
+		if str(beat["kind"]) == "visit":
+			PlotVisits.arrive(sim, plot, beat)
 
 
 # ---------------------------------------------------------------------------
@@ -419,7 +414,8 @@ static func _set_flag(world: PlotWorld, flag: String, day: int) -> void:
 
 
 ## Adds to the villain's awareness, held between 0 and 100, and fires each
-## reaction whose level it reaches for the first time (RUN-12; PB18).
+## reaction whose level it reaches for the first time (RUN-12; PB18), the
+## villain's and its agents' (VillainArc.react).
 static func _add_awareness(sim: Simulation, by: int) -> void:
 	var world: PlotWorld = sim.plot_world
 	world.awareness = clampi(world.awareness + by, 0, 100)
@@ -427,6 +423,7 @@ static func _add_awareness(sim: Simulation, by: int) -> void:
 		var level := int(reaction["level"])
 		if level <= world.awareness and not world.reactions_fired.has(level):
 			world.reactions_fired.append(level)
+	VillainArc.react(sim)
 
 
 static func _flags_hold(world: PlotWorld, requires: Array, excludes: Array) -> bool:
@@ -492,11 +489,15 @@ static func debug(sim: Simulation) -> Dictionary:
 	var out := {"enabled": bool(sim.tuning.value("plots.enabled")), "day": sim.calendar.day,
 		"villain": str(the_villain.get("name", "")), "awareness": 0, "reactions": [], "agents": {}, "hunt": "",
 		"plot": {}, "flags": {}, "next": {}, "history": [], "fallen_places": sim.fallen_places.duplicate(true),
-		"clerk_knows": []}
+		"clerk_knows": [], "effects": WorldEffects.debug(sim)}
 	var fired: Array = world.reactions_fired if world != null else []
 	for reaction: Dictionary in the_villain.get("awareness", {}).get("reactions", []):
 		out["reactions"].append({"level": int(reaction["level"]), "text": str(reaction["text"]),
 			"fired": fired.has(int(reaction["level"]))})
+	for agent: Dictionary in the_villain.get("agents", []):
+		for reaction: Dictionary in agent.get("reactions", []):
+			out["reactions"].append({"level": int(reaction["level"]), "text": "%s: %s" % [agent["id"], reaction["text"]],
+				"fired": fired.has("%s:%d" % [agent["id"], int(reaction["level"])])})
 	if world == null:
 		return out
 	out.merge({"awareness": world.awareness, "agents": world.agents.duplicate(), "hunt": world.hunt,
@@ -530,7 +531,9 @@ static func _debug_plot(sim: Simulation, plot: Dictionary) -> Dictionary:
 		"deadline_day": plot["deadline_day"], "progress": running["progress"], "best_progress": running["best_progress"],
 		"stage": running["stage"], "stage_name": str(stage.get("name", "")), "stage_day": running["stage_day"],
 		"stage_world": str(stage.get("world", "")), "tells": (plot["tells"] as Array).duplicate(), "tracks": tracks,
-		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate()}
+		"beats": beats, "groups": (running["groups"] as Dictionary).duplicate(), "finale": (running["finale"] as Dictionary).duplicate(),
+		"ripples": Ripples.debug(sim, plot), "visits": PlotVisits.debug(sim),
+		"night": (running.get("night", {}) as Dictionary).duplicate(true)}
 
 
 ## One beat for the inspector: its days, whether it is out, and if not, why.
@@ -561,8 +564,6 @@ static func _debug_beat(sim: Simulation, plot: Dictionary, beat: Dictionary) -> 
 static func _waiting(sim: Simulation, plot: Dictionary, beat: Dictionary, state: Dictionary) -> String:
 	var world: PlotWorld = sim.plot_world
 	var running := world.running
-	if str(beat["kind"]) == "visit":
-		return "a visit: visits come in stage P6"
 	if not (running["finale"] as Dictionary).is_empty():
 		return "the finale is set"
 	var group := str(beat["variant_group"])
@@ -582,4 +583,6 @@ static func _waiting(sim: Simulation, plot: Dictionary, beat: Dictionary, state:
 		if world.has_flag(str(flag)):
 			return "the flag %s keeps it out" % flag
 	var route := str(beat["route"])
-	return "its route %s is not in use" % route if not route.is_empty() else ""
+	if not route.is_empty() and str(running["tracks"][PlotContent.track_of_route(plot, route)]["route"]) != route:
+		return "its route %s is not in use" % route
+	return PlotVisits.why_waiting(sim, beat) if str(beat["kind"]) == "visit" else ""

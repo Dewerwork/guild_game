@@ -6537,6 +6537,16 @@
       ]
     },
     {
+      "id": "generic.overheard.1",
+      "kind": "overheard",
+      "text": [
+        "Two drovers by the door, talking low.",
+        "A carter at the counter end, waiting on his change.",
+        "A woman at the counter end, a basket on her arm.",
+        "An old man by the fire, telling whoever sits near."
+      ]
+    },
+    {
       "id": "generic.opener.town_brawl_started.1",
       "kind": "opener",
       "when": [

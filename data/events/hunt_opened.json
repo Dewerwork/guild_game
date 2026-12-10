@@ -1,0 +1,14 @@
+{
+  "id": "hunt_opened",
+  "about": "The hunt for the villain opened, the clerk knowing every fact it needs (VIL-4; plot P8 brief, 6.3): the hunt's plot. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told. What the clerk sees is the hunt plot starting.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot"
+  ]
+}

@@ -86,6 +86,13 @@ paperwork on the desk below.
 | 67. Plot stage P4, part 1: patience by need (`docs/design/plot-p4-build-brief.md`) | **Done**, with the words approved by David. Every ordinary quest names how badly its client needs the help (`patience`: desperate, urgent, ordinary or brisk; INT-8), as plot slips have since P3, and with `interview.named_patience` (on) the client's patience is that word's number from `interview.patience_words` in place of the draw from 5 to 8. A quest with no word is ordinary. The draw is still made, so everything drawn after it is as before; the client's view of the guild still moves it, and a night's wait still takes one. The onboarding week keeps its curated patience. The golden masters did not move: the tests' own tuning leaves the switch off. |
 | 68. Plot stage P4, part 2: the client's questions at the desk (`docs/design/plot-p4-build-brief.md`) | **Done.** With a plot, a plot client's own questions are on the question sheet at the intake, under "About the job", with the tone dial in its head (`PlotInterview`); an ordinary client's sheet, view and talk are as before (the intake's hub offers topics only while a client has some). The sheet prints a question's prompt; asked, it is narrated as "You ask what he saw.", worded by the dial, and the client answers with the line written for the mood, or the plain answer. A question is asked once, and opens once the questions or facts it waits on are asked or known, a fact counting however the clerk learned it. It costs its patience, one more pressed and one less asked plainly of a disciplined client, and one costing 2 or more says "(long)"; a client whose patience runs out on a question walks out after answering it. Being pressed moves only patience. An answer that reveals a fact writes it in the case notes as heard from the client at the desk ("Osric Pye, at the desk"), at the question's confidence, and it counts at dispatch like any fact. The random player asks up to three of a plot client's questions in a random tone. Checks S33 to S35, and the waiting warning no longer counts interview questions. Lies are said as any answer until part 3. The golden masters did not move. |
 | 69. Plot stage P4, part 3: lies and the truth (`docs/design/plot-p4-build-brief.md`) | **Done, and with it stage P4.** With a plot, a question its writer marked as a lie is answered with the lie, which teaches nothing. The client gives the truth instead when asked pressingly a question that `gives_pressing`, or in any tone once the clerk knows the fact it `gives_fact`, and the truth writes its `truth_fact` in the case notes as heard. Pressing is the dial alone: a question is asked once, so a lie heard warmly or plainly stands. A client's lie shows as a chat's does, read against `interview.liar_charisma` (12): nothing before the clerk's first promotion, the shifty aside ("(Jory Brask answers a little too quickly.)") from rank 1, italics from rank 4. It is not kept in the client's memory or put to them later. A `truth` is a line. Checks S36 and S37, and a warning for a pressing line that a lie which gives way pressed would never say. The Drive is converted again: its four lies give the truth pressed, and no longer copy it into their pressing line. The golden masters did not move. |
+| 70. Plot stage P5: ripples (`docs/design/plot-p5-build-brief.md`) | **Done.** With a plot running, each week's end places as many of its active ripples as the stage's `ripple_cap` allows, chosen by weight on the plot stream (`Ripples`). A ripple is active on its track's route in use, within its progress, its flags holding, not used up, not cooling down and not already waiting. The more are active against the cap, the clearer they come: faint, clear or plain. A ripple's track nudge is applied when it is placed. A hall ripple is a stranger's line at the counter end from the next morning, said by whoever it names or by one of the shared `overheard` lines; a morning ripple is a paper in the next morning's notices. A quest ripple waits a week (`plots.ripple_days`) for the next ordinary job to come to the intake that matches its tags, place, road and client, and surfaces on that job: a question on its client's sheet under "About the job" (with the dial), a line the lead volunteers at the debrief, and evidence brought to the stores; one that finds no job lapses unused. Each teaches the ripple's fact at its clarity's confidence (hearsay, likely, reported), the case notes saying "Overheard in the hall" or "In the morning notices" for the two new ways; a ripple heard twice is one source. Check S38 holds each surface to its shape, the waiting warning no longer counts ripples, and a plot whose stages place none is named. One new event, `ripple_placed`. Not yet run: the tests are written and wait for David's word. |
+| 71. Plot stage P6: visits and chases (`docs/design/plot-p6-build-brief.md`) | **Done.** A visit beat brings the villain or an agent to the desk on its drawn day, once its `when` holds (awareness and flags) and before the finale is set (`PlotVisits`). They wait at the counter as "A stranger", drawn as their record's figure; an agent seen for the first time becomes active. "Hear them out" plays the writer's scene in the talk view: visitor, clerk and narration, and the clerk's choices, each teaching its fact (reported, "Seen at the desk") and setting its flags. At the exit the clerk lets them go (the let-go text and flags) or, for a candle (`slot_costs.chase`), sends someone in the hall after them. The chase adds the pursuer's ratings less the levels and a luck roll of −2 to +2 on the plot stream; the first result reached says what happens: its text, harm to the pursuer (hurt, badly hurt, or a death in town), its fact ("Seen by Tamsin Reed, giving chase"), a piece left at the counter as evidence, flags, track changes and the agent's status. A caught agent, by a chase or a band, is brought by the watch the next morning to be questioned once, and gives their `if_caught` facts ("Questioned at the desk"); with no scene written, the facts come at once. A visitor nobody hears leaves at the day's end, as let go. The scenes are one dialog graph, `plot_visits`, made from the content; check S39 holds it to the dialog checks. Two new events, `plot_visit` and `plot_chase`. Stand-ins: no portrait, the chase slip is two steps of choices, and no sergeant. Not yet run: the tests are written and wait for David's word. |
+| 72. Plot stage P7: the finale (`docs/design/plot-p7-build-brief.md`) | **Done.** The finale is composed the morning it is set: each part's rank and tags follow the route that fed its track most, and a track well over its threshold makes its parts harder (`plots.overflow_step_percent`). When the clerk knew a warning fact then, the guild master is at the counter at the first candle of the night's day; either way, ending that day brings him and the night instead of the morning (`PlotFinale`, `FinaleTalk`). The night is a talk at the desk: the watch's list (a part in full when the clerk knows its facts, else its `unknown` line or its wave's text), then wave by wave the clerk sends one party to each part (up to `plots.finale_party_most`, anyone free to go) and puts the helpers, and waits for word. Each part ends won, costly, lost or disaster: its `defence` (lost when not written), a step for each `weakened_by` and `worse_by` flag, the party's tier (fought as a job with no road on the plot stream: triumph two steps better, clean success one, costly none, worse tiers one worse) and a step for each helper. Parties come back to be sent again, unless met with disaster. A part lost takes its place when its wave ends, and its townsfolk may be hurt or killed (`plots.finale_*_percent`); dawn chooses the result, says it and the town's dead, and applies its flags, awareness and agents' statuses. Deaths on the night go in the inquiry record as the guild master's order and the month review leaves them out. A night not played to the end is played out at the day's end with nobody more sent; the P2 stand-in is gone. Optional finale fields (`PlotContent.OPTIONAL`), typed helpers, check S40 and a new event, `finale_part`. Stand-ins: no staff record or portrait for the guild master, the night in the talk view, dawn said at the end of the night, the town's dead not yet gone from town life, and nothing yet lost with a fallen place. Not yet run: the tests are written and wait for David's word. |
+| 73. Plot stage P8: the villain across plots (`docs/design/plot-p8-build-brief.md`) | **Done.** At a plot's end, after the night, the villain learns each lesson not learned yet whose `after_results` names the result (any result when empty) and whose flags hold: its `sets` flags are set, and the plot's history lists it (`VillainArc`). An active agent whose record says `returns: false` is gone at the plot's end, and a visit never brings an agent who is caught, dead or gone. The hunt opens the morning the clerk knows every fact the villain's `hunt.needs`; it then starts the morning after the running plot ends (or the next morning, between plots) at worse share 0, and the plot it displaced waits in it. At the hunt's end its result's `ending` is the villain's: caught or killed, no plot starts again and the game goes on; escaped (the default), the plot written to follow the hunt comes next, else the one that waited. The hunt never reopens. An agent may carry awareness `reactions`: each fires once, the first time awareness reaches its level while the agent is free, and the hall hears its `hall_talk`. Optional fields `ending` (a result) and `reactions` (an agent), checks for both, and three events: `lesson_learned`, `hunt_opened`, `agent_reacted`. Stand-ins: nothing marks the post-game, and an agent reaction's `effects` wait for P10 (a warning says so). Not yet run: the tests are written and wait for David's word. |
+| 74. Plot stage P9: recon (`docs/design/plot-p9-build-brief.md`) | **Done.** The request of the guild's own has a second part: a plot job on the board and a kind of recon (scout, watch, ask around, bring back a sample, follow; `Recon`). The request lands on the desk and is sent as any slip, the desk budget paying `custom.fee_per_day` a day out: an F-rank job with no tags, at the job's distance and on its road, its kind's `days` at the place (at least one). A party that gets there learns each of the slip's checks of that kind their pooled skill reaches (level 0 always), at reported, noticed by the one best at it; and is seen on the slip's `exposure`, less `plots.recon_stealth_percent` (10) a point of pooled Stealth, which sets its `exposed_flags` and adds `plots.recon_spotted_awareness` (1). The debrief says where they went, what they found or that there was nothing more, and that they were seen. It counts toward the quota as go and look does. The waiting warning for recon checks is gone; one new event, `plot_recon`. Stand-in: a recon back the same day takes a day. The party's words are drafts for David. Not yet run: the tests are written and wait for David's word. |
+| 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
+| 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1449,7 +1456,7 @@ script again. No code needs changing.
 | Section | What it controls |
 | --- | --- |
 | `calendar` | Days in the month, days per week, time slots per day, months in the campaign (0 for no end) |
-| `slot_costs` | Slots used by each stamped action |
+| `slot_costs` | Slots used by each stamped action (`chase`: sending someone after a plot's visitor, P6) |
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits. With pooling, the most a field skill adds to a covered tag's strength (`field_bonus_cap`, 3), and how much of an uncovered tag's cost a field skill pooled at 2 takes off (`gap_softened_percent`, 40) and at 3 (`gap_softened_percent_at_3`, 60) |
@@ -1535,7 +1542,7 @@ script again. No code needs changing.
 | `armour` | The most soak armour and shields give one person on a trip (`max_soak_per_member`, 2) |
 | `hazard` | Hidden hazards (`resolution.hazards`): the chance in 100 of seeing one coming for covering its tag (`covered_discover`, 20) and each point of strength above 1 (`covered_discover_per_point`, 10); what Perception adds at a pooled 1, 2 and 3 (`perception_discover`, 10, 40 and 75), Lore for each pooled point (`lore_per_point`, 5) and Animal handling or Locks and devices for each pooled point on their own tags (`specialist_per_point`, 15); the most the chance can be (`discover_max`, 95); and what a hazard costs the layer's fit: unseen and covered at strength 1, 2 and 3 or more (`undiscovered_covered`, -5, -3 and -1), unseen and not covered (`undiscovered_uncovered`, -10), and seen, not covered and pushed on (`pushed_on`, -5); and what every layer's fit gets back with hidden hazards on (`base_shift`, 3), since a party that turns back completes nothing |
 | `return` | Trouble on the way home (`resolution.return`): the chance in 100 that something follows a party home, from a base (`encounter_base`, 25), each day of the slip's distance (`encounter_per_day`, 5), each rank the road's danger is above the job's true rank (`encounter_per_road_rank_above`, 5), how the work went (`encounter_by_tier`: Triumph -10, Clean 0, Costly 10, Retreat 20; a tier it does not name, worse than a Retreat, counts as the nearest above it), carrying what the party went to fetch or notable loot (`encounter_carrying`, 20, where the brief began at 10), and each pooled point of Stealth (`encounter_per_stealth`, -5, where the brief began at -10), held at 0 to `encounter_max` (90); and the worth in copper from which the loot a party brings is notable (`notable_loot_value`, 60) |
-| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days`. How long a stranger's line is heard in the hall (`passing_days`, 3), how many a day at most (`passing_per_day`, 2), and what a bad result costs the morale of an adventurer tied to the job's client (`tie_morale`, -8) |
+| `plots` | The villain's plots: whether the runner plays them (`enabled`, on; off in the tests' fixture; with no plots in `data/` it does nothing either way), and the most a plot can start worse than written, however its start modifiers add up (`most_worse_percent`, 90). Beats slide past the first `onboarding.days`. How long a stranger's line is heard in the hall (`passing_days`, 3), how many a day at most (`passing_per_day`, 2), how many days a placed ripple waits for an ordinary job to surface on (`ripple_days`, 7), what a bad result costs the morale of an adventurer tied to the job's client (`tie_morale`, -8), and the finale's night (P7): a rank harder for each `overflow_step_percent` (50) of a track's threshold over it, at most `finale_party_most` (4) sent to a part, and for each townsperson living in a fallen place one draw: killed under `finale_killed_percent` (10; `finale_disaster_killed_percent`, 35, in a disaster), else hurt under `finale_hurt_percent` (40); and recon (P9): the chance of being seen lowered `recon_stealth_percent` (10) for each point of the party's pooled Stealth, and `recon_spotted_awareness` (1) added to the villain's awareness when they are |
 | `custom` | A request of the guild's own (plot P3 brief, 10.2): what sending a party costs the desk budget for each day out, for the whole party whatever its size (`fee_per_day`, 20) |
 | `kit` | With `resolution.medicine`, how many healing items a party uses at the end of each layer, after field treatment (`uses_per_layer`, 1) |
 | `medicine` | With `resolution.medicine`, the chance in 100 that a party at Medicine 3 brings home badly hurt, once a quest, someone who would die (`save_life_percent`, 25) |
@@ -5867,8 +5874,8 @@ Stage P2, the runner (`sim/plots.gd`):
   far has reached, so it never goes back.
 - **PB14.** Each beat's day is one keyed draw (`"<seed>|plot:<plot>:<start
   day>:beat:<beat>:day"`), made once and never saved.
-- **PB15.** Until stage P7 a finale night is played by a stand-in, as if the
-  clerk sent nobody: every part none of whose `removed_by` flags is set takes
+- **PB15.** (Replaced by P7, PB117 to PB133.) Until stage P7 a finale night
+  was played by a stand-in, as if the clerk sent nobody: every part none of whose `removed_by` flags is set takes
   its place, and the result is the first whose `max_places_lost` covers the
   places lost. The finale is set the morning every track is full, for that
   night (no fact can warn of it before P3).
@@ -5909,8 +5916,8 @@ Stage P2, the runner (`sim/plots.gd`):
   that made it.
 - **PB29.** F3 turns from hidden to today's page, then to the plot page
   when the data has plots, then back to hidden.
-- **PB40.** A plot's history keeps an empty `lessons` until stage P8; P2
-  triggers no villain lesson.
+- **PB40.** (Replaced by P8, PB134.) A plot's history keeps an empty
+  `lessons` until stage P8; P2 triggers no villain lesson.
 
 `docs/design/plot-p3-build-brief.md` goes on from PB41. Those of its first
 part, the shape of draft 2:
@@ -6145,6 +6152,293 @@ Rules the brief left open, in its third part:
   the `truth`.
 - The shifty aside is drawn with the conversation's own random numbers, so
   a replay draws the same.
+
+`docs/design/plot-p5-build-brief.md` goes on from PB88. Ripples:
+
+- **PB89.** Ripples are placed at the week's end, after growth, never once
+  the finale is set. Active is RIP-1, plus not used up, not cooling down and
+  not already waiting; cooling counts from the day it last surfaced.
+- **PB90.** The nudge is applied when placed (RIP-7), on the ripple's route
+  when it is the track's, else on the track's route in use; never on a
+  clock. `ripple.md`'s "when it surfaces" was wrong.
+- **PB91.** Pressure is active ÷ cap: up to 1 faint, up to 2 clear, over 2
+  plain. Every ripple placed in a week shares its clarity.
+- **PB92.** A quest ripple attaches to an ordinary quest at the intake
+  within `plots.ripple_days` (7) of the morning after placing; every attach
+  field given must match; one ripple a quest, first placed first. It counts
+  as surfaced when it attaches; one that never does lapses unused.
+- **PB93.** Every surface of a quest ripple comes on its job. The debrief
+  line and the find need the party to reach the job, come once, and are the
+  lead's.
+- **PB94.** Each surface has its shape: a debrief line is words; a question
+  is `{"topic", "prompt", "answer"}`; a find is words (its name) or
+  `{"name", "value"}`; gossip is words or `{"who", "text"}`; a notice is
+  words or `{"title", "text"}`. Check S38.
+- **PB95.** Every surface teaches at its clarity's confidence (faint
+  hearsay, clear likely, plain reported), the find appraised and the gossip
+  heard included.
+- **PB96.** Two new ways a fact comes to the clerk: `overheard`, "Overheard
+  in the hall", and `read`, "In the morning notices".
+- **PB97.** A gossip line and a notice are from the ripple
+  (`ripple:<plot>:<ripple>`), so one ripple is one source however often it
+  is heard.
+- **PB98.** A notice is learned when it is posted: it is on the desk that
+  morning.
+- **PB99.** The stranger who says a gossip line, when the writer names none,
+  is a shared line of the new `overheard` kind in `data/lines/generic.json`.
+  The lines are drafts for David.
+- **PB100.** Three PlotWorld tables: `ripples` (times and the last day) and
+  `ripples_waiting`, hidden, and `ripples_on`, seen through its surfaces.
+- **PB101.** One new event, `ripple_placed`, about no one.
+- **PB102.** What waits for a plot is dropped when it ends.
+- **PB103.** A ripple's notice is its own paper, `plot_notice`, headed by
+  its title or "Posted in town", so a slip's ignored word reads as before.
+
+Rules the brief left open, for ripples:
+
+- A ripple whose weight is below 1 is drawn as weight 1.
+- The ripple's question is one more topic under "About the job", with the
+  id `slip:ripple:<id>`, so the random player may ask it as any other.
+- A ripple's find is valued at 0 copper unless its surface says otherwise,
+  and is evidence: it goes to the stores, not the haggle.
+- Placing writes `ripple_placed` for every ripple placed, a hall ripple with
+  nothing to say at that clarity included.
+
+`docs/design/plot-p6-build-brief.md` goes on from PB103. Visits and chases:
+
+- **PB104.** A visit waits for its `when` as a beat waits for its flags,
+  and never comes once the finale is set. An unseen agent becomes active
+  when they come.
+- **PB105.** The visitor is "A stranger" at the counter and in the talk; a
+  caught agent is named. The clerk learns who someone is from the facts,
+  not from a label.
+- **PB106.** Hearing a visitor is free (open question 4). Sending someone
+  after them is stamped work, `slot_costs.chase`, 1.
+- **PB107.** One graph, `plot_visits`, made from the content when the game
+  is made (with plots on), and again before a save is checked or read. Its
+  node ids are made from the plot, beat and line ids.
+- **PB108.** A scene's facts are learned at reported, how `saw`, from the
+  visit. A chase's fact is from the pursuer, so the same fact seen at the
+  desk and in the chase counts twice.
+- **PB109.** Harm is the general `hurt` and `badly_hurt` conditions; `dead`
+  is a death in town of a badly hurt.
+- **PB110.** A chase's dropped piece is left at the counter as evidence,
+  named by the result's text, teaching the result's fact when appraised.
+- **PB111.** A caught agent is questioned at the desk, the morning after the
+  catch (open question 5). The watch holds them until then.
+- **PB112.** The `if_caught` facts are learned when the questioning ends, or
+  at once when no scene is written (VIS-8).
+- **PB113.** A visitor unheard at the day's end leaves as let go, and is
+  written `unheard`. A held agent unheard is there again the next day.
+- **PB114.** Who is in the hall is who could be seen sitting there: on the
+  roster, free to sit (in town, debriefed, not badly hurt or resting), and
+  in the hall room, not a bed or an exam.
+- **PB115.** Two events, `plot_visit` and `plot_chase`, the runner's,
+  unseen.
+- **PB116.** Two PlotWorld tables: `visits`, shown, and `held`, hidden.
+
+Rules the brief left open, for visits:
+
+- The scene's choices are shown as written, as the clerk's line; the game's
+  own choices are the clerk's actions in brackets: "(Let them go.)",
+  "(Send someone after them.)", "(Send Tamsin Reed.)". The held agent's
+  closing choice is "Take them back to the cells." Drafts for David.
+- A chase whose results the margin reaches none of uses the last result.
+- The dropped piece is worth nothing; its loot id is
+  `chase:<plot>:<beat>:<result index>`.
+- A scene line with no text says nothing and goes on; a speaker the game
+  does not know is said as narration.
+- The random player hears a visitor about seven times in ten, picking at
+  random at each step.
+
+- **PB117.** The night is a talk at the desk: one graph, `plot_finale`, made
+  from every plot's finale when the game is made, with the clerk's choices
+  built as they come. Its context, `FinaleTalk`, is reached through
+  `PlotVisits.context`, so `Simulation` gains no line.
+- **PB118.** Dusk is the end of the day. On the night's day, ending the day
+  opens the night; the day ends once it is over. Whatever is not played by
+  the day's end is played out with nobody more sent.
+- **PB119.** Forewarned is a warning fact known when the finale is set.
+  Forewarned, the guild master is at the counter that morning and back at
+  dusk; otherwise he comes at dusk.
+- **PB120.** Composing: the main source is the route that gave the track the
+  most (the first listed on a tie); overflow is a rank for each
+  `plots.overflow_step_percent` (50) of the threshold over it. Removing,
+  weakening and worsening flags are read on the night.
+- **PB121.** `weakened_by` moves the defence a step and takes no rank off
+  (FIN-5 over FIN-3).
+- **PB122.** A part's defence is `lost` when not written.
+- **PB123.** The watch's list: a part in full when known; else its `unknown`
+  line, else its wave's text, once a wave. A part with neither can't be sent
+  to.
+- **PB124.** Anyone free to join a party can be sent, at most
+  `plots.finale_party_most` (4) to a part.
+- **PB125.** A part is fought as a job with no road and no kit, on the plot
+  stream (`finale:<part>`); a roll a test forces comes first.
+- **PB126.** Bad failure counts as retreat and wipe-out as disaster; a party
+  met with either of the last two doesn't come back.
+- **PB127.** Helpers are `{"id", "name", "requires", "suits", "once",
+  "worse_without"}`.
+- **PB128.** A fallen place's people: one draw each on the plot stream,
+  killed under `plots.finale_killed_percent` (10; 35 in a disaster,
+  `finale_disaster_killed_percent`), else hurt under
+  `plots.finale_hurt_percent` (40).
+- **PB129.** A finale result may set agents' statuses (`agent_status`).
+  Lessons wait for P8.
+- **PB130.** Deaths on the night are written `finale_order` in the inquiry
+  record, and the month review's deaths leave them out.
+- **PB131.** Optional fields (`PlotContent.OPTIONAL`): a part's `defence`,
+  `worse_by` and `unknown`; a wave's `hall`; the finale's `master`,
+  `sergeant`, `runner`, `figure` and `entry`; a result's `agent_status`.
+  Helpers are typed.
+- **PB132.** One new event, `finale_part`, the runner's, unseen.
+- **PB133.** The night's state is `running["night"]`, so the finale keeps its
+  P2 shape.
+
+Rules the brief left open, for the finale:
+
+- The clerk's choices are actions in brackets: "(Close the shutters for the
+  night.)", "(Send someone to the temple.)", "(Send Tamsin Reed.)", "(Send
+  Tamsin Reed and Oswin Hale again.)", "(That's all for there.)", "(Put the
+  watch's reserve at the temple.)", "(Wait for word.)". The forewarned
+  morning ends "(Keep everyone in.)". The entry scenes' drafts and these
+  are for David.
+- A known part on the list reads "{name}: rank {rank}, {tags}.", with the
+  hazards the clerk knows among the tags.
+- A party back is "{names} come back to the desk."; the part's result is
+  said by the runner; at dawn, "Dead at {place}: {names}." and "Hurt at
+  {place}: {names}.".
+- Two parts of a wave at one place: the place falls once, to the worse.
+- A part where the clerk began choosing and the day ended still gets whoever
+  was chosen.
+- The random player plays the night a choice at random at each step.
+
+- **PB134.** Lessons are learned at a plot's end, after the night and before
+  its history is written; each once. Their `sets` flags are among the
+  plot's flags.
+- **PB135.** A lesson with no `after_results` follows any result.
+- **PB136.** An active agent who doesn't return (`returns: false`) is gone at
+  the end of the plot. An agent never seen stays unseen.
+- **PB137.** A visit never brings an agent who is caught, dead or gone; the
+  inspector says "the visitor is gone".
+- **PB138.** A hunt result's `ending` (`caught`, `killed` or `escaped`) is
+  optional; left out, the villain escapes. Only the hunt's results may carry
+  one.
+- **PB139.** The hunt starts the morning after the running plot ends, at
+  worse share 0; between plots, the morning after it opens. The plot it
+  displaced waits in it (`after_hunt`) and comes after an escape, unless a
+  plot is written to follow the hunt.
+- **PB140.** Caught or killed, the runner starts nothing again; the hunt
+  never reopens once it has run.
+- **PB141.** Agent reactions fire while the agent is free (unseen or
+  active), each once (`reactions_fired` keeps "agent:level"); their hall
+  talk is heard as a band's. Their `effects` wait for P10.
+- **PB142.** Three events: `lesson_learned`, `hunt_opened`, `agent_reacted`,
+  the runner's, unseen.
+
+Rules the brief left open, for the villain across plots:
+
+- A need is keyed where its fact lives: a plot's fact by the first plot that
+  has it, else the villain's (`villain/<fact>`).
+- The hunt opening writes only its event; what the clerk sees is the hunt
+  plot starting.
+- The plot that waited for the hunt starts on its own day, or the morning
+  after the hunt ends if that day has passed.
+
+- **PB143.** Recon is the request form's second part: a posted plot job and
+  a kind of recon. It is a request of the guild's own in every other way,
+  written with `write_request(job quest id, kind)`.
+- **PB144.** Only a posted job (on the board, not yet sent) can be scouted;
+  every kind is offered, with its days.
+- **PB145.** A recon is an F-rank job with no tags, at the job's distance
+  and on its road.
+- **PB146.** Its days at the place are its kind's `days`, at least one.
+- **PB147.** The checks are judged once, at the debrief, by the survivors'
+  pooled skill; the fact is noticed by the survivor best at it, ties to the
+  lead.
+- **PB148.** The chance of being seen is `exposure` less
+  `plots.recon_stealth_percent` (10) per point of pooled Stealth, rolled on
+  the recon's own stream; seen adds `plots.recon_spotted_awareness` (1) and
+  sets the exposed flags.
+- **PB149.** It counts toward the quota as go and look: reached, on a
+  successful tier.
+- **PB150.** One new event, `plot_recon`, the runner's, unseen.
+
+Rules the brief left open, for recon:
+
+- The form's second part reads "Or, to find out more about a job on the
+  board:", each job as "{title} ({place})", then "How:" and the kinds:
+  Scout, Watch, Ask around, Bring back a sample, Follow. Ringing in one part
+  clears the other.
+- The party's words: "We had a good look round {place}.", "We watched
+  {place} as you asked.", "We asked around {place}.", "We brought back what
+  we could from {place}.", "We kept after whoever came and went at
+  {place}."; each fact found in its own words, or "Nothing there the job
+  didn't tell you already."; and "We were seen, though. Someone had a long
+  look at us on the way out." Drafts for David.
+- A recon on a bad tier that got there still learns what it learned; it
+  counts as failed.
+- The random player writes a recon now and then (one morning in twenty with
+  a job on the board).
+
+- **PB151.** Effects are `{"kind", ...}` of five kinds (road, price, mix,
+  posting, notice), the same shape on a stage, a band and an agent's
+  reaction; a band's standing is `{"group", "by"}`.
+- **PB152.** A road or a mix lasts while its source does: a stage's while
+  the stage lasts, a band's or a reaction's until the plot running ends (a
+  reaction between plots, until the next plot ends). A posting and a notice
+  happen once. `PlotWorld.effects` keeps them.
+- **PB153.** A road is raised through `RoadNotes.raise` as `plot:<id>` and
+  brought down by a matching entry.
+- **PB154.** A mix weights each pool quest 100 plus the mixes it matches,
+  held at 0, with one roll; with none in force it is the old draw.
+- **PB155.** A posting is an ordinary quest, coming in on its day unless
+  that job is in play (this month's, or one in the tray, posted or away).
+- **PB156.** A notice is a plot word in the morning's notices.
+- **PB157.** A stage's hall mood is overheard when the stage begins, the
+  first stage's at the plot's start.
+- **PB158.** A standing is a `plot_standing` event the group remembers,
+  counting toward their view of the guild by its `by`, with repute on.
+- **PB159.** Prices load and wait for the market, with a warning.
+- **PB160.** Each kind is checked; the old waiting machinery goes, as no
+  other part of a plot waits for a stage.
+- **PB161.** One new event, `plot_standing`, about the townsfolk and not
+  tellable; one new PlotWorld variable, `effects`, hidden.
+
+Rules the brief left open, for world effects:
+
+- A band's road lasts past the stage it came in; only the plot's end brings
+  it down.
+- A mix matches a quest's visible tags and hidden hazards alike, since the
+  plot knows what is really out there.
+- A standing moves only the group's own view; nobody else counts it, as no
+  one hears of it.
+- Thrale's burning a farm the guild helped (VIL-6) needs a kind P10 does
+  not have: a place burnt. It stays prose for the inspector.
+
+- **PB162.** The Case notes page is the Field notes page, with the facts
+  that land in the notes (`notes` or `both`). The code keeps the name
+  `CaseNotes`.
+- **PB163.** A fact that lands on the map needs a `place` or a
+  `region_place`.
+- **PB164.** A marker is at its region place's cell, else at its town place
+  on the guild's cell.
+- **PB165.** A marker's spread is 3 cells for hearsay, 2 likely, 1 reported,
+  0 confirmed (MRK-9).
+- **PB166.** The map is worked out from what the clerk knows when it is
+  asked (MAP-2): no new saved state and no new event.
+- **PB167.** Until stage M4 draws it, the map's markers are written out on a
+  page of the tracking book, "The clerk's map", after the field notes. The
+  request form's button is on the first of the two pages.
+- **PB168.** The plots read the guild's cell and each place's cell and
+  survey line from the region map; the rest waits for M1.
+
+Rules the brief left open, for the clerk's map and field notes:
+
+- A town place's marker has no survey line.
+- A marker's line under it is the field notes' own: how sure, from whom,
+  how long ago.
+- The map page reads "The old survey: ..." under a place's name.
 
 ## Writing conversations
 

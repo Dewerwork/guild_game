@@ -154,7 +154,7 @@ static func deaths_in(sim: Simulation, month: int) -> Dictionary:
 	var all := 0
 	var underrated := {}
 	for event: Dictionary in sim.events.of_type("died"):
-		if Summary.month_of_day(sim, int(event["day"])) != month:
+		if Summary.month_of_day(sim, int(event["day"])) != month or _ordered(sim, event):
 			continue
 		all += 1
 		var quest: Quest = sim.quests.get(str(event["quest"]))
@@ -167,6 +167,18 @@ static func deaths_in(sim: Simulation, month: int) -> Dictionary:
 			for id: Variant in entry["who"]:
 				underrated[str(id)] = true
 	return {"all": all, "underrated": underrated.size()}
+
+
+## Whether a death was on a finale's night, sent out on the guild master's
+## order (FIN-19; plot P7 brief, PB130): not the clerk's to answer for.
+static func _ordered(sim: Simulation, event: Dictionary) -> bool:
+	for entry: Dictionary in sim.inquiry_record:
+		if str(entry["kind"]) != PlotFinale.ORDER or int(entry["day"]) != int(event["day"]):
+			continue
+		for id: Variant in event.get("people", {}):
+			if str(event["people"][id]) == "died" and (entry["who"] as Array).has(str(id)):
+				return true
+	return false
 
 
 ## A mark against lowers one part a step: the first fair to poor, else the

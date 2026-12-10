@@ -14,6 +14,9 @@ extends RefCounted
 ## over. What they led to is kept where it belongs: the quest, the party's
 ## report and the minutes, the Journal and what people remember.
 ##
+## A plot's visitor ("visit:<beat>", or "visit:held_<agent>") is let go of
+## the same way once over: nothing reads a visit after the visitor has gone.
+##
 ## Every other kind (a chat in the hall, a sign-up, a request, a story, a
 ## trader's or a member of staff's talk) has one key per person, so a new
 ## talk replaces the old one and nothing piles up.
@@ -38,6 +41,7 @@ static func forget(sim: Simulation) -> void:
 		var conversation: Conversation = sim.conversations[key]
 		if not conversation.ended:
 			continue
-		if text.begins_with("debrief:") or (text.begins_with("intake:") and not sim.intake.has(text.trim_prefix("intake:"))):
+		if text.begins_with("debrief:") or text.begins_with(PlotVisits.KEY) \
+				or (text.begins_with("intake:") and not sim.intake.has(text.trim_prefix("intake:"))):
 			sim.conversations.erase(key)
 			sim.talk_traces.erase(key)

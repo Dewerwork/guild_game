@@ -740,8 +740,13 @@ func _finale(spec: Dictionary) -> Dictionary:
 		record.erase("heading")
 		record["text"] = text
 		results_out.append(record)
-	return {"format": 1, "plot": "the_drive", "parts": parts, "waves": waves, "helpers": [],
+	var out := {"format": 1, "plot": "the_drive", "parts": parts, "waves": waves, "helpers": [],
 		"results": results_out, "draft": true}
+	# Who brings the night and who reports it (plot P7 brief, PB131).
+	for role: String in ["master", "sergeant", "runner"]:
+		if spec.has(role):
+			out[role] = str(spec[role])
+	return out
 
 
 # ---------------------------------------------------------------- records
@@ -753,6 +758,10 @@ func _fill(shape: String, value: Dictionary) -> Dictionary:
 	var out := {}
 	for key: String in spec:
 		out[key] = _typed(str(spec[key]), value.get(key))
+	var optional: Dictionary = PlotContent.OPTIONAL.get(shape, {})
+	for key: String in optional:
+		if value.has(key):
+			out[key] = _typed(str(optional[key]), value[key])
 	for extra: String in PlotContent.FILE_EXTRAS:
 		if value.has(extra):
 			out[extra] = value[extra]

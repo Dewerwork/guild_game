@@ -63,6 +63,25 @@ const REGION_MAP := "res://data/region/map.json"
 ## Where a ripple can surface (RIP-5), and what each must attach to (RIP-4).
 const SURFACES := {"debrief_line": "quest", "interview_question": "quest", "loot": "quest", "gossip": "hall",
 	"notice": "morning"}
+## What each surface's clarity holds (plot P5 brief, 6.3; PB94): the field
+## words alone fill ("" when it must be an object), the fields an object must
+## have, and those it may have. Checked by S38.
+const SURFACE_SHAPES := {
+	"debrief_line": {"words": "text", "needs": ["text"], "takes": ["text"]},
+	"interview_question": {"words": "", "needs": ["topic", "prompt", "answer"], "takes": ["topic", "prompt", "answer"]},
+	"loot": {"words": "name", "needs": ["name"], "takes": ["name", "value"]},
+	"gossip": {"words": "text", "needs": ["text"], "takes": ["who", "text"]},
+	"notice": {"words": "text", "needs": ["text"], "takes": ["title", "text"]},
+}
+## A ripple's three clarities, least first, and how sure each makes the
+## clerk of its fact (RIP-3, RIP-6).
+const CLARITIES: Array[String] = ["faint", "clear", "plain"]
+const CLARITY_CONFIDENCE := {"faint": "hearsay", "clear": "likely", "plain": "reported"}
+## The start of a ripple's find's loot id: "ripple:<plot>:<ripple>:<clarity>".
+const RIPPLE_LOOT := "ripple:"
+## The loot id's start of a piece dropped in a chase (plot P6 brief, 6.3;
+## PB110): "chase:<plot>:<beat>:<result index>".
+const CHASE_LOOT := "chase:"
 ## Fields a file may have beside its shape, and a record anywhere.
 const FILE_EXTRAS: Array[String] = ["draft", "writer"]
 const RECORD_EXTRAS: Array[String] = ["writer"]
@@ -101,6 +120,7 @@ const SHAPES := {
 	"if_caught": {"facts": "refs", "scene": "list:line"},
 	"awareness": {"reactions": "list:reaction"},
 	"reaction": {"level": "pct", "text": "name"},
+	"agent_reaction": {"level": "pct", "text": "name", "hall_talk": "list:hall_line", "effects": "list:effect"},
 	"villain_lesson": {"id": "id", "after_results": "refs", "requires": "refs", "excludes": "refs", "sets": "refs",
 		"text": "text"},
 	"hunt": {"needs": "refs", "plot": "ref"},
@@ -115,7 +135,7 @@ const SHAPES := {
 	"modifier": {"result": "ref", "flags": "refs", "awareness_at_least": "pct", "days": "int", "worse_percent": "pct"},
 	"track": {"id": "id", "name": "name", "threshold": "int1", "routes": "list:route"},
 	"route": {"id": "id", "name": "name", "blocked_by": "refs", "growth": "int0", "fallback": "bool"},
-	"stage": {"id": "id", "name": "name", "from_pct": "pct", "ripple_cap": "int0", "world": "text", "effects": "list",
+	"stage": {"id": "id", "name": "name", "from_pct": "pct", "ripple_cap": "int0", "world": "text", "effects": "list:effect",
 		"hall_mood": "texts"},
 	"facts_file": {"format": "int1", "plot": "id", "facts": "list:fact"},
 	"beat": {"format": "int1", "id": "id", "kind": "enum:quest|visit", "entry": "enum:posted|observed|ripple|",
@@ -156,10 +176,12 @@ const SHAPES := {
 		"endings": "shape:cause_endings", "harms": "lines", "next": "shape:cause_next", "bands": "cause_bands"},
 	"cause_endings": {"done": "line", "driven_off": "line", "went_badly": "list:bad_ending"},
 	"cause_next": {"done": "line", "failure": "line"},
-	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list", "world": "text",
-		"effects": "list", "aftermath": "text", "loot": "list:loot", "hall_talk": "list:hall_line",
+	"band": {"flags": "refs", "tracks": "changes", "awareness": "change", "standing": "list:standing", "world": "text",
+		"effects": "list:effect", "aftermath": "text", "loot": "list:loot", "hall_talk": "list:hall_line",
 		"agent_status": "statuses"},
 	"hall_line": {"who": "text", "text": "line"},
+	"effect": {"kind": "enum:road|price|mix|posting|notice"},
+	"standing": {"group": "text", "by": "int"},
 	"variants": {"text": "text", "variants": "list:variant"},
 	"variant": {"requires": "refs", "excludes": "refs", "text": "text"},
 	"loot": {"id": "id", "name": "name", "kind": "enum:normal|evidence|plot", "fact": "ref", "value": "int0"},
@@ -179,8 +201,11 @@ const SHAPES := {
 		"fact": "id", "track_nudge": "changes", "surfaces": "surfaces"},
 	"attach": {"to": "enum:quest|hall|morning", "tags": "refs", "place": "ref", "road": "ref", "client": "ref"},
 	"clarity": {"faint": "content", "clear": "content", "plain": "content"},
-	"finale": {"format": "int1", "plot": "id", "parts": "list:part", "waves": "list:wave", "helpers": "list",
+	"finale": {"format": "int1", "plot": "id", "parts": "list:part", "waves": "list:wave", "helpers": "list:helper",
 		"results": "list:result"},
+	"helper": {"id": "id", "name": "name", "requires": "refs", "suits": "refs", "once": "bool", "worse_without": "refs"},
+	"entry": {"forewarned": "list:entry_line", "surprise": "list:entry_line"},
+	"entry_line": {"speaker": "enum:master|sergeant|narration", "text": "name"},
 	"part": {"id": "id", "name": "name", "track": "id", "wave": "id", "place": "id", "rank": "rank",
 		"tags": "refs", "hazards": "list:part_hazard", "revealed_by": "refs", "removed_by": "refs",
 		"weakened_by": "refs", "by_route": "map:route_shape", "results": "shape:part_results"},
@@ -191,15 +216,41 @@ const SHAPES := {
 	"result": {"id": "id", "name": "name", "max_places_lost": "int0", "text": "line", "flags": "refs",
 		"awareness": "change"},
 }
+## The kinds of world effect (plot P10 brief; EFF-1 to EFF-6), a
+## standing's group for the whole town, and the most a standing moves.
+const EFFECT_ROAD := "road"
+const EFFECT_PRICE := "price"
+const EFFECT_MIX := "mix"
+const EFFECT_POSTING := "posting"
+const EFFECT_NOTICE := "notice"
+const STANDING_TOWN := "town"
+const STANDING_MOST := 5
+## Where a fact lands (FCT-4): in the field notes, on the clerk's map, or
+## both (plot P11 brief).
+const LANDS_NOTES := "notes"
+const LANDS_MAP := "map"
+const LANDS_BOTH := "both"
+## Fields a shape may leave out (plot P7 brief, PB131): checked like any field
+## when written, and read with a default when not.
+const OPTIONAL := {
+	"finale": {"master": "text", "sergeant": "text", "runner": "text", "figure": "text", "entry": "shape:entry"},
+	"part": {"defence": "enum:won|costly|lost|disaster", "worse_by": "refs", "unknown": "text"},
+	"wave": {"hall": "text"},
+	"result": {"agent_status": "statuses", "ending": "enum:caught|killed|escaped"},
+	"agent": {"reactions": "list:agent_reaction"},
+	"effect": {"road": "text", "danger": "int", "item": "text", "item_kind": "text", "percent": "int", "tag": "text",
+		"place": "text", "weight": "int", "quest": "text", "days": "int0", "text": "line"},
+}
 ## What each shape is called in a message when it is one of a list.
 const LABELS := {
-	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "villain_lesson": "villain lesson",
+	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "agent_reaction": "awareness reaction",
+	"villain_lesson": "villain lesson",
 	"modifier": "start modifier", "track": "track", "route": "route", "stage": "stage", "slip": "slip",
 	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
 	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
-	"result": "result", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
-	"variant": "variant",
+	"result": "result", "helper": "helper", "entry_line": "entry line", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",
+	"variant": "variant", "effect": "effect", "standing": "standing",
 }
 ## The keys a loaded plot gains beside its plot.json fields.
 const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "finale"]
@@ -207,7 +258,7 @@ const LOADED_KEYS: Array[String] = ["facts", "facts_file", "beats", "ripples", "
 const FILE_SHAPES := {"villain": "villain", "plot.json": "plot", "facts.json": "facts_file", "finale.json": "finale",
 	"beats": "beat", "ripples": "ripple"}
 
-static var _region_places := {}
+static var _region_maps := {}
 
 
 ## Whether a track is a clock (DES-4a; PB67): its only route is its fallback.
@@ -381,10 +432,32 @@ static func villain(data: GameData) -> Dictionary:
 	return data.villains[0] if not data.villains.is_empty() else {}
 
 
+## The villain's agent with this id, or {}.
+static func agent(data: GameData, id: String) -> Dictionary:
+	for one: Variant in villain(data).get("agents", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == id:
+			return one
+	return {}
+
+
+## The villain's or an agent's record, by id: whoever visits. {} for neither.
+static func visitor(data: GameData, id: String) -> Dictionary:
+	var the_villain := villain(data)
+	if not the_villain.is_empty() and str(the_villain.get("id", "")) == id:
+		return the_villain
+	return agent(data, id)
+
+
+## The hunt's plot (VIL-4), or "" when the villain has none.
+static func hunt_plot(data: GameData) -> String:
+	var hunt: Variant = villain(data).get("hunt", {})
+	return str((hunt as Dictionary).get("plot", "")) if hunt is Dictionary else ""
+
+
 ## The plot that starts the game: the one with no start.after that is not
 ## the hunt. "" if there is none, or more than one (PlotChecks says so).
 static func first_plot(data: GameData) -> String:
-	var hunt := str(villain(data).get("hunt", {}).get("plot", "")) if villain(data).get("hunt") is Dictionary else ""
+	var hunt := hunt_plot(data)
 	var found: Array[String] = []
 	for one: Dictionary in data.plots:
 		var start: Variant = one.get("start", {})
@@ -467,6 +540,10 @@ static func loot_item_id(loot_id: String) -> String:
 ## and "plot_fact", the key of the fact appraising it teaches, or "".
 static func loot_item(data: GameData, item_id: String) -> Dictionary:
 	var loot_id := item_id.trim_prefix(LOOT_PREFIX)
+	if loot_id.begins_with(RIPPLE_LOOT):
+		return _ripple_find(data, item_id, loot_id)
+	if loot_id.begins_with(CHASE_LOOT):
+		return _chase_find(data, item_id, loot_id)
 	for one: Dictionary in data.plots:
 		for each: Dictionary in one.get("beats", []):
 			for slip: Dictionary in each.get("slips", []):
@@ -481,16 +558,115 @@ static func loot_item(data: GameData, item_id: String) -> Dictionary:
 	return {}
 
 
-## The region map's places (FCT-4a): id -> its name. Read once; {} when
-## there is no map. Nothing else of the map is read before stage M1.
+## A ripple's find (plot P5 brief, 6.3): evidence, named and valued as its
+## loot surface writes it at that clarity, whose appraisal teaches the
+## ripple's fact at the clarity's confidence ("plot_confidence"; PB95).
+static func _ripple_find(data: GameData, item_id: String, loot_id: String) -> Dictionary:
+	var names := loot_id.trim_prefix(RIPPLE_LOOT).split(":")
+	if names.size() != 3:
+		return {}
+	var found := ripple_surface(ripple(data, names[0], names[1]), "loot", names[2])
+	if found.is_empty():
+		return {}
+	var fact_id := str(ripple(data, names[0], names[1]).get("fact", ""))
+	return {"id": item_id, "picture": LOOT_PICTURE.duplicate(), "name": str(found.get("name", "")), "kind": "loot",
+		"category": LOOT_CATEGORY, "value": int(found.get("value", 0)), "helps": [], "bonus": 0, "soak": 0,
+		"description": "", "plot_kind": "evidence",
+		"plot_fact": fact_key(data, names[0], fact_id) if not fact_id.is_empty() else "",
+		"plot_confidence": str(CLARITY_CONFIDENCE.get(names[2], "hearsay"))}
+
+
+## A piece dropped in a chase (plot P6 brief, 6.3; PB110): evidence named
+## by the result's item text, worth nothing, whose appraisal teaches the
+## result's fact (confirmed, as any plot piece's).
+static func _chase_find(data: GameData, item_id: String, loot_id: String) -> Dictionary:
+	var names := loot_id.trim_prefix(CHASE_LOOT).split(":")
+	if names.size() != 3 or not names[2].is_valid_int():
+		return {}
+	var the_beat := beat(plot(data, names[0]), names[1])
+	var chase: Variant = ((the_beat.get("visit", {}) as Dictionary).get("exit", {}) as Dictionary).get("chase", {})
+	var results: Array = (chase as Dictionary).get("results", []) if chase is Dictionary else []
+	var index := int(names[2])
+	if index < 0 or index >= results.size() or str((results[index] as Dictionary).get("item", "")).strip_edges().is_empty():
+		return {}
+	var result: Dictionary = results[index]
+	var fact_id := str(result.get("fact", ""))
+	return {"id": item_id, "picture": LOOT_PICTURE.duplicate(), "name": str(result["item"]), "kind": "loot",
+		"category": LOOT_CATEGORY, "value": 0, "helps": [], "bonus": 0, "soak": 0, "description": "",
+		"plot_kind": "evidence", "plot_fact": fact_key(data, names[0], fact_id) if not fact_id.is_empty() else ""}
+
+
+## The item id of a piece dropped in a chase.
+static func chase_find_id(plot_id: String, beat_id: String, result_index: int) -> String:
+	return loot_item_id("%s%s:%s:%d" % [CHASE_LOOT, plot_id, beat_id, result_index])
+
+
+## The item id of a ripple's find at a clarity.
+static func ripple_find_id(plot_id: String, ripple_id: String, clarity: String) -> String:
+	return loot_item_id("%s%s:%s:%s" % [RIPPLE_LOOT, plot_id, ripple_id, clarity])
+
+
+## A plot's ripple with this id, or {}.
+static func ripple(data: GameData, plot_id: String, ripple_id: String) -> Dictionary:
+	for one: Variant in plot(data, plot_id).get("ripples", []):
+		if one is Dictionary and str((one as Dictionary).get("id", "")) == ripple_id:
+			return one
+	return {}
+
+
+## What a ripple says on one surface at one clarity, as an object of its
+## shape's fields (PB94): words fill the shape's words field. {} when the
+## ripple has no such surface, or nothing usable is written there.
+static func ripple_surface(ripple_record: Dictionary, surface: String, clarity: String) -> Dictionary:
+	var shape: Dictionary = SURFACE_SHAPES.get(surface, {})
+	var written: Variant = (ripple_record.get("surfaces", {}) as Dictionary).get(surface)
+	if shape.is_empty() or not written is Dictionary:
+		return {}
+	var content: Variant = (written as Dictionary).get(clarity)
+	if content is String:
+		if str(shape["words"]).is_empty() or (content as String).strip_edges().is_empty():
+			return {}
+		return {str(shape["words"]): content}
+	if content is Dictionary:
+		var out := {}
+		for field: Variant in shape["takes"]:
+			if (content as Dictionary).has(field):
+				out[field] = content[field]
+		for field: Variant in shape["needs"]:
+			if str(out.get(field, "")).strip_edges().is_empty():
+				return {}
+		return out
+	return {}
+
+
+## The region map's places (FCT-4a): id -> its name. {} when there is no
+## map.
 static func region_places(path: String = REGION_MAP) -> Dictionary:
-	if _region_places.has(path):
-		return _region_places[path]
 	var out := {}
+	var places: Dictionary = region_map(path)["places"]
+	for id: String in places:
+		out[id] = str(places[id]["name"])
+	return out
+
+
+## What the plots read of the region map (FCT-4a; plot P11 brief, 6.1): the
+## guild's cell, {"x", "y"}, and each place by id, {"name", "x", "y",
+## "survey": what the old survey says of it (RGN-3)}. Read once; no places
+## when there is no map. The rest of the map waits for its own stages (M1).
+static func region_map(path: String = REGION_MAP) -> Dictionary:
+	if _region_maps.has(path):
+		return _region_maps[path]
+	var out := {"guild": {"x": 0, "y": 0}, "places": {}}
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if doc is Dictionary and (doc as Dictionary).get("places") is Array:
-		for place: Variant in doc["places"]:
-			if place is Dictionary:
-				out[str((place as Dictionary).get("id", ""))] = str((place as Dictionary).get("name", ""))
-	_region_places[path] = out
+	if doc is Dictionary:
+		var guild: Variant = (doc as Dictionary).get("guild")
+		if guild is Dictionary:
+			out["guild"] = {"x": int((guild as Dictionary).get("x", 0)), "y": int((guild as Dictionary).get("y", 0))}
+		if (doc as Dictionary).get("places") is Array:
+			for place: Variant in doc["places"]:
+				if place is Dictionary:
+					var record := place as Dictionary
+					out["places"][str(record.get("id", ""))] = {"name": str(record.get("name", "")),
+						"x": int(record.get("x", 0)), "y": int(record.get("y", 0)), "survey": str(record.get("survey_text", ""))}
+	_region_maps[path] = out
 	return out

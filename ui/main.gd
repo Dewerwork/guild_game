@@ -1909,6 +1909,8 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 			_on_answer_request(id)
 		"hear_kin":
 			_on_hear_kin(id)
+		"hear_visitor":
+			_on_hear_visitor(id)
 		"debrief":
 			_on_debrief(int(id))
 		"see_client":
@@ -2191,6 +2193,16 @@ func _on_hear_kin(dead_id: String) -> void:
 			return
 
 
+## The plot's visitor walks over to the counter, and what they have said is
+## on the notepad (PlotVisits).
+func _on_hear_visitor(visit_id: String) -> void:
+	for row: Dictionary in sim.view().get("visitors", []):
+		if str(row["id"]) == visit_id:
+			_begin_counter("visitor", visit_id, str(row["key"]), str(row["name"]))
+			refresh()
+			return
+
+
 ## Talk: they walk over to the counter, and the chat starts on the notepad.
 func _on_talk(adventurer_id: String) -> void:
 	var result := sim.talk(adventurer_id)
@@ -2461,7 +2473,7 @@ func _on_choose(key: String, choice_id: String) -> void:
 	else:
 		result = sim.choose(key, choice_id)
 	if key.begins_with("adventurer:") or key.begins_with("request:") or key.begins_with("story:") or key.begins_with("staff:") \
-			or key.begins_with("kin:"):
+			or key.begins_with("kin:") or key.begins_with(PlotVisits.KEY):
 		if not result["ok"]:
 			say(str(result["error"]))
 		refresh()
@@ -2582,6 +2594,8 @@ func _keep_notes(adventurer_id: String, notes: String) -> void:
 
 func _on_end_day() -> void:
 	if _guide_holds_the_bell():
+		return
+	if _night_holds_the_day():
 		return
 	if not _exam.is_empty():
 		_close_exam()
@@ -3265,6 +3279,8 @@ func _ring_for_newcomers(view: Dictionary) -> void:
 		now["trader:%s" % row["id"]] = true
 	for row: Dictionary in view.get("kin", []):
 		now["kin:%s" % row["id"]] = true
+	for row: Dictionary in view.get("visitors", []):
+		now["visitor:%s" % row["id"]] = true
 	for row: Dictionary in view["waiting_debrief"]:
 		now["party:%s" % row["id"]] = true
 	var newcomer := now.keys().any(func(key: String) -> bool: return not _at_counter.has(key))
@@ -3359,6 +3375,19 @@ func hear_guide(now: bool = false) -> bool:
 ## Before the bell, through the tutorial week: a scene of hers not yet heard
 ## is heard first; and once a day, with today's essentials undone, she asks
 ## whether the clerk means it. True when the day is not to end yet.
+## On a plot's finale night, ending the day brings the guild master and the
+## night instead (plot P7 brief, PB118): the day ends once the night is over.
+func _night_holds_the_day() -> bool:
+	var dusk: Dictionary = sim.view().get("dusk", {})
+	if dusk.is_empty():
+		return false
+	if not _exam.is_empty():
+		_close_exam()
+	_begin_counter("visitor", str(dusk["id"]), str(dusk["key"]), str(dusk["name"]))
+	refresh()
+	return true
+
+
 func _guide_holds_the_bell() -> bool:
 	var week := guide.view()
 	if not guide_opens or not bool(week.get("active", false)):
@@ -4035,6 +4064,12 @@ func _people_at_counter(kind: String, id: String, title: String, members: Array)
 				if str(row["id"]) == id:
 					visitor = str(row["visitor"])
 			out.append(_person(id, title, Figures.townsfolk_for(visitor), "Healthy"))
+		"visitor":
+			var figure := ""
+			for row: Dictionary in sim.view().get("visitors", []):
+				if str(row["id"]) == id:
+					figure = str(row["figure"])
+			out.append(_person(id, title, figure if Figures.GRIDS.has(figure) else Figures.townsfolk_for(id), "Healthy"))
 		_:
 			out.append(_person(id, title, Figures.townsfolk_for(id), "Healthy"))
 	if out.is_empty():

@@ -292,11 +292,14 @@ func test_a_route_beat_waits_past_its_day_until_its_route_is_in_use() -> void:
 	assert_eq(_beat(sim, "mill_lights")["appeared"], 17, "the morning its route came into use")
 
 
-func test_a_visit_never_appears_and_a_ripple_entry_appears_with_nothing_to_post() -> void:
+func test_a_visit_appears_on_its_day_and_a_ripple_entry_appears_with_nothing_to_post() -> void:
 	var sim := PlotHelpers.plot_sim(SEED)
 	PlotHelpers.play_to(sim, 40)
 	var appeared := PlotHelpers.plot_events(sim, "beat_appeared")
-	assert_false(_facts(appeared).any(func(f: Dictionary) -> bool: return f["beat"] == "quiet_stranger"))
+	var stranger := appeared.filter(func(event: Dictionary) -> bool: return event["facts"]["beat"] == "quiet_stranger")
+	assert_eq(stranger.size(), 1, "the visit comes once (P6)")
+	assert_eq(_beat(sim, "quiet_stranger")["appeared"], _beat(sim, "quiet_stranger")["day"], "on its drawn day")
+	assert_eq(_beat(sim, "quiet_stranger")["slips"], {}, "a visit posts nothing")
 	var ripple := appeared.filter(func(event: Dictionary) -> bool: return event["facts"]["beat"] == "whispers_at_the_mill")
 	assert_eq(ripple.size(), 1)
 	assert_eq(ripple[0]["facts"]["entry"], "ripple")
@@ -319,7 +322,7 @@ func test_when_a_window_closes_each_slip_resolves_as_ignored() -> void:
 	assert_eq(_beat(sim, "hollin_graves")["slips"], {"graves": {"band": "ignored", "day": closed},
 		"bells": {"band": "ignored", "day": closed}}, "each slip on its own")
 	assert_eq(_world(sim).flags["hollin_left_alone"], closed)
-	assert_eq(PlotHelpers.running(sim)["flags_set"], ["hollin_left_alone"])
+	assert_eq(_without_the_stranger(PlotHelpers.running(sim)["flags_set"]), ["hollin_left_alone"])
 	assert_eq(int(_track(sim, "risen_dead")["value"]), risen + 4, "2 for each slip")
 	assert_eq(int(_track(sim, "risen_dead")["by_route"]["hollin_dead"]), risen + 4, "to the beat's own route")
 	assert_eq(_world(sim).awareness, 2)
@@ -388,7 +391,8 @@ func test_the_sample_played_with_nobody_at_the_desk_is_lost_with_both_its_places
 	var ended: Dictionary = _world(sim).history[0]
 	assert_eq([ended["plot"], ended["start_day"], ended["end_day"], ended["result"], ended["lessons"]],
 		["barrow_rising", 1, FINALE_DAY, "town_broken", []])
-	assert_eq(ended["flags"], ["hollin_left_alone", "stones_all_taken", "barrow_took_thornwick"])
+	assert_has(ended["flags"], "grieve_let_go", "the stranger nobody heard was let go (P6)")
+	assert_eq(_without_the_stranger(ended["flags"]), ["hollin_left_alone", "stones_all_taken", "barrow_took_thornwick"])
 
 
 func test_a_finale_set_early_stops_beats_and_ends_that_night_with_open_slips_ignored() -> void:
@@ -527,3 +531,9 @@ func test_the_loaded_plots_are_the_same_after_a_whole_plot() -> void:
 	PlotHelpers.play_to(sim, FINALE_DAY + 1)
 	assert_eq(JSON.stringify(sim.data.plots, "", true), before)
 	assert_true((sim.data.plots[0]["tracks"] as Array).is_read_only(), "and read-only still")
+
+
+## The flags set, without the let-go flag of the stranger who comes to the
+## desk on a day of his own (P6), which falls among them by the seed.
+func _without_the_stranger(flags: Array) -> Array:
+	return flags.filter(func(flag: Variant) -> bool: return str(flag) != "grieve_let_go")

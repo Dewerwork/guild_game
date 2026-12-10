@@ -163,8 +163,11 @@ static func apply_effects(sim: Simulation, plot: Dictionary, beat: Dictionary, b
 	Plots._add_awareness(sim, int(band["awareness"]))
 	for agent: Variant in band["agent_status"]:
 		world.agents[str(agent)] = str(band["agent_status"][agent])
+		if str(band["agent_status"][agent]) == "caught":
+			PlotVisits.caught(sim, str(agent))
 	for talk: Dictionary in band["hall_talk"]:
 		add_passing(sim, str(talk["who"]), PlotLines.say(talk["text"], world))
+	WorldEffects.from_band(sim, str(plot["id"]), band)
 	return changed
 
 
@@ -205,10 +208,11 @@ static func close_slip(sim: Simulation, party: Party, quest: Quest, outcome: Dic
 ## band applied (if word of it has not come already), and the plot's parts
 ## of the report: {"plot_opening": the lead's words, "plot_observations":
 ## [...], "plot_loot": item ids for the haggle, "plot_held": item ids for the
-## stores}, or {} for a quest that is not a plot's.
+## stores}, or {} for a quest that is not a plot's. An ordinary job a ripple
+## surfaced on gains its line and its find (Ripples.settle).
 static func settle(sim: Simulation, party: Party, quest: Quest, outcome: Dictionary, band_id: String) -> Dictionary:
 	if band_id.is_empty():
-		return Causes.settle(sim, party, quest, outcome)
+		return Ripples.settle(sim, party, quest, Causes.settle(sim, party, quest, outcome))
 	var applied := _apply_once(sim, party, quest, band_id)
 	var slip := PlotDesk.slip_for(sim.data, quest.def_id)
 	var names := Quest.slip_of(quest.def_id)
@@ -480,19 +484,21 @@ static func question(topic: String) -> String:
 
 
 ## After the debrief's talk: each fact told that the clerk has not yet
-## written down goes into the case notes, reported, from whoever said it.
+## written down goes into the case notes, reported (a ripple's line at its
+## clarity's confidence), from whoever said it.
 static func heard(sim: Simulation, party: Party) -> void:
 	var quest: Quest = sim.quests.get(party.quest_id)
 	if quest == null:
 		return
-	var where := CaseNotes.place_words(sim.data, PlotDesk.slip_for(sim.data, quest.def_id))
+	var slip := PlotDesk.slip_for(sim.data, quest.def_id)
+	var where := CaseNotes.place_words(sim.data, slip if not slip.is_empty() else sim.data.quest_def(quest.def_id))
 	if where.begins_with("The "):
 		where = "the " + where.substr(4)
 	for said: Dictionary in party.report.get("plot_observations", []):
 		if bool(said["told"]) and not bool(said["learned"]) and not str(said["fact"]).is_empty():
 			said["learned"] = true
-			CaseNotes.learn(sim, str(said["fact"]), CaseNotes.NOTICED, str(said["who"]), "reported",
-				where if where != "Not placed" else "")
+			CaseNotes.learn(sim, str(said["fact"]), CaseNotes.NOTICED, str(said["who"]),
+				str(said.get("confidence", "reported")), where if where != "Not placed" else "")
 
 
 # ---------------------------------------------------------------------------
@@ -500,21 +506,26 @@ static func heard(sim: Simulation, party: Party) -> void:
 
 
 ## The plots' keys of view(), only once a plot has started (PB61): the
-## tracking book's Case notes page, the strangers' talk at the counter end of
-## the hall, and the form for a request of the guild's own ({} until the
-## case notes have a line; 10.2).
+## tracking book's Field notes page (the Case notes until P11) and the
+## clerk's map (ClerkMap), the strangers' talk at the counter end of the
+## hall, the form for a request of the guild's own ({} until the case notes
+## have a line; 10.2), and the visitors at the desk (PlotVisits.rows).
 static func views(sim: Simulation) -> Dictionary:
-	return {"case_notes": CaseNotes.view(sim), "passing": passing_view(sim), "custom": Causes.form_view(sim)}
+	return {"case_notes": CaseNotes.view(sim), "clerk_map": ClerkMap.view(sim), "passing": passing_view(sim),
+		"custom": Causes.form_view(sim), "visitors": PlotVisits.rows(sim), "dusk": PlotFinale.dusk(sim)}
 
 
 ## A stranger's line, heard in the hall from tomorrow for plots.passing_days
-## days.
-static func add_passing(sim: Simulation, who: String, text: String) -> void:
+## days. teaches: a ripple's gossip's {"fact", "confidence", "source"},
+## learned when the line is heard (plot P5 brief, 6.3).
+static func add_passing(sim: Simulation, who: String, text: String, teaches: Dictionary = {}) -> void:
 	if text.strip_edges().is_empty():
 		return
 	var day := sim.calendar.day
-	(sim.plot_world as PlotWorld).passing.append({"from_day": day + 1,
-		"until_day": day + sim.tuning.get_int("plots.passing_days"), "who": who, "text": text, "heard": false})
+	var line := {"from_day": day + 1, "until_day": day + sim.tuning.get_int("plots.passing_days"), "who": who,
+		"text": text, "heard": false}
+	line.merge(teaches)
+	(sim.plot_world as PlotWorld).passing.append(line)
 
 
 ## Each morning, after the runner: the running plot's hall talk for this
@@ -557,12 +568,14 @@ static func passing_view(sim: Simulation) -> Array[Dictionary]:
 
 
 ## The clerk hears a passing line: it is marked heard and noted as
-## overheard. Its conversation key.
+## overheard, and a ripple's teaches its fact. Its conversation key.
 static func hear(sim: Simulation, index: int) -> String:
 	var line: Dictionary = (sim.plot_world as PlotWorld).passing[index]
 	line["heard"] = true
 	var key := PASSING + str(index)
 	sim.knowledge.add_overheard(sim.calendar.day, key, [], "%s: %s" % [line["who"], line["text"]], 0)
+	if not str(line.get("fact", "")).is_empty():
+		CaseNotes.learn(sim, str(line["fact"]), CaseNotes.OVERHEARD, str(line["source"]), str(line["confidence"]))
 	return key
 
 

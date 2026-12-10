@@ -1,0 +1,17 @@
+{
+  "id": "ripple_placed",
+  "about": "A plot places a ripple at the week's end (RIP-2; plot P5 brief, 6.1): clarity is faint, clear or plain, and attach is where it waits to surface (quest, hall or morning). The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "ripple",
+    "clarity",
+    "attach"
+  ]
+}

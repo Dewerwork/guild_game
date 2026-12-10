@@ -389,6 +389,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: boo
 	money = Money.new(tuning)
 	line_bank = LineBank.new(data)
 	exchange_bank = ExchangeBank.new(data)
+	PlotVisits.ready(data)  # the plot's visit scenes, before a save's talk is read (PB107)
 	if not begin:
 		return
 	for def: Dictionary in data.adventurers:
@@ -4958,6 +4959,8 @@ func _context_for(key: String) -> Object:
 		return DeskVisits.request_context(self, asking, conversation)
 	if key.begins_with("kin:"):
 		return KinVisits.context(self, key.trim_prefix("kin:"), conversation)
+	if key.begins_with(PlotVisits.KEY):
+		return PlotVisits.context(self, key, conversation)
 	if key.begins_with("debrief:"):
 		var party := find_party(int(key.trim_prefix("debrief:")))
 		if party == null or party.is_search() or party.state != Party.State.DEBRIEFED:

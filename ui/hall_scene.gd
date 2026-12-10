@@ -124,6 +124,9 @@ var _applicants: Dictionary = {}
 ## Dead adventurer's id -> the figure of someone come about the death,
 ## waiting at the counter (KinVisits).
 var _kin: Dictionary = {}
+## Visit id -> the figure of the plot's visitor waiting at the counter
+## (PlotVisits): a stranger, or a caught agent brought by the watch.
+var _visitors: Dictionary = {}
 var _day: int = -1
 var _clock: float = 0.0
 ## Whoever is at the talking spot: {"kind", "id", "members": ids} or {}.
@@ -264,6 +267,9 @@ func show_view(view: Dictionary) -> void:
 	var kin: Array = view.get("kin", [])
 	for row: Dictionary in kin:
 		others.append(kin_key(str(row["id"])))
+	var visitors: Array = view.get("visitors", [])
+	for row: Dictionary in visitors:
+		others.append(visitor_key(str(row["id"])))
 	# Anyone asking for work, or wanting a word, queues with everyone else, so
 	# nobody waiting shares a spot (D18).
 	var stories: Array = view["stories"]
@@ -374,6 +380,7 @@ func show_view(view: Dictionary) -> void:
 	_show_applicants(applicants, at_counter, first, view["campaign_over"])
 	_show_traders(traders, at_counter, first, view["campaign_over"])
 	_show_kin(kin, at_counter, first, view["campaign_over"])
+	_show_visitors(visitors, at_counter, first, view["campaign_over"])
 	_show_bubbles(waiting, at_counter, can_stamp)
 	_show_overheard(view.get("overheard", []))
 	_show_passing(view.get("passing", []))
@@ -413,6 +420,10 @@ static func kin_key(dead_id: String) -> String:
 	return "kin_" + dead_id
 
 
+static func visitor_key(visit_id: String) -> String:
+	return "visitor_" + visit_id
+
+
 ## The figure of a tradesperson waiting at the counter, or null.
 func trader_for(trader_id: String) -> Control:
 	return _traders.get(trader_id)
@@ -434,7 +445,7 @@ func _make_person(adventurer: Dictionary) -> HallPerson:
 ## screen: a click there is theirs, as `front` can be clicked anywhere else
 ## on their body and they nowhere else.
 func _someone_behind(front: HallPerson, point: Vector2) -> bool:
-	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin]:
+	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin, _visitors]:
 		for other: HallPerson in group.values():
 			if other == front or not is_instance_valid(other) or not other.visible or other.disabled:
 				continue
@@ -446,7 +457,7 @@ func _someone_behind(front: HallPerson, point: Vector2) -> bool:
 ## The figure a click at a point on screen goes to, or null: for tests.
 func figure_at(point: Vector2) -> HallPerson:
 	var found: HallPerson = null
-	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin]:
+	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin, _visitors]:
 		for person: HallPerson in group.values():
 			if is_instance_valid(person) and person.visible and not person.disabled \
 					and person._has_point(person.get_global_transform().affine_inverse() * point):
@@ -467,6 +478,7 @@ func figures_over(figure: Control) -> Array[Control]:
 	if figure == null:
 		return out
 	var all: Array = _people.values() + _clients.values() + _traders.values() + _applicants.values() + _kin.values() \
+		+ _visitors.values() \
 		+ [guide_figure()]
 	for other: Variant in all:
 		if not is_instance_valid(other) or other == figure:
@@ -490,6 +502,8 @@ func figure_for(kind: String, id: String) -> Control:
 			return _traders.get(id)
 		"kin":
 			return _kin.get(id)
+		"visitor":
+			return _visitors.get(id)
 		"party":
 			return _waiting_cards.get(int(id))
 		"guide":
@@ -685,6 +699,8 @@ func _talk_places() -> Dictionary:
 			out[trader_key(str(_talking["id"]))] = TALK_X
 		"kin":
 			out[kin_key(str(_talking["id"]))] = TALK_X
+		"visitor":
+			out[visitor_key(str(_talking["id"]))] = TALK_X
 		"party", "called":
 			# A returned party, or people called over for a job (L5), side by side.
 			var ids: Array = _talking.get("members", [])
@@ -834,6 +850,8 @@ func _figure_by_key(key: String) -> HallPerson:
 		return _traders.get(key.trim_prefix("trader_"))
 	if key.begins_with("kin_"):
 		return _kin.get(key.trim_prefix("kin_"))
+	if key.begins_with("visitor_"):
+		return _visitors.get(key.trim_prefix("visitor_"))
 	return _people.get(key)
 
 
@@ -941,7 +959,7 @@ func _send_out(person: HallPerson) -> void:
 func show_words() -> void:
 	UiKit.clear(_words)
 	var standing: Array[HallPerson] = []
-	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin]:
+	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin, _visitors]:
 		for person: HallPerson in group.values():
 			if is_instance_valid(person) and not person.is_walking() and not person.counter_word.is_empty() \
 					and is_equal_approx(person.goal_scale, HallPerson.NEAR):
@@ -1141,7 +1159,7 @@ func _show_suppers(groups: Array, enabled: bool) -> void:
 ## nobody at the counter and on no returned party's card.
 func _supper_spot(centre: Vector2, tag_size: Vector2) -> Vector2:
 	var busy: Array[Rect2] = card_areas()
-	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin]:
+	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin, _visitors]:
 		for person: HallPerson in group.values():
 			if is_instance_valid(person) and is_equal_approx(person.goal_scale, HallPerson.NEAR):
 				# About their drawn body, which is narrower than their box.
@@ -1363,9 +1381,52 @@ func _show_kin(rows: Array, at_counter: Dictionary, first: bool, campaign_over: 
 			_go_to(person, person.person_id, target, HallPerson.NEAR, _front)
 
 
+## The plot's visitor stands at the counter, drawn as their record's figure,
+## until they are heard out or leave (PlotVisits). Clicking them offers to
+## hear them out.
+func _show_visitors(rows: Array, at_counter: Dictionary, first: bool, campaign_over: bool) -> void:
+	var here := {}
+	for row: Dictionary in rows:
+		here[str(row["id"])] = row
+	for id: String in _visitors.keys():
+		if not here.has(id):
+			_send_out(_visitors[id])
+			_visitors.erase(id)
+	for id: String in here:
+		var row: Dictionary = here[id]
+		var person: HallPerson = _visitors.get(id)
+		var arriving := person == null
+		if arriving:
+			person = HallPerson.new()
+			person.yields_to = _someone_behind
+			person.name = "Visitor_%s" % id.validate_node_name()
+			var figure := str(row.get("figure", ""))
+			person.setup(visitor_key(id), figure if Figures.GRIDS.has(figure) else Figures.townsfolk_for(id),
+				Figures.look_for(id), "")
+			person.show_tag = false
+			person.pressed.connect(func() -> void: _clicked("visitor", id, person))
+			_visitors[id] = person
+		person.tooltip_text = UiKit.tip("%s, waiting at the counter" % row["name"])
+		person.set_counter_word(str(row["name"]))
+		person.disabled = campaign_over
+		var target := Vector2(at_counter[visitor_key(id)], COUNTER_FEET_Y * S)
+		if arriving and first:
+			person.place_at(target, HallPerson.NEAR)
+			_front.add_child(person)
+		elif arriving:
+			_walk_in(person, target, HallPerson.NEAR, _front)
+		else:
+			_go_to(person, person.person_id, target, HallPerson.NEAR, _front)
+
+
 ## The figure of someone come about a death, waiting at the counter, or null.
 func kin_for(dead_id: String) -> Control:
 	return _kin.get(dead_id)
+
+
+## The figure of the plot's visitor waiting at the counter, or null.
+func visitor_for(visit_id: String) -> Control:
+	return _visitors.get(visit_id)
 
 
 ## The figure of an applicant waiting at the counter, or null.

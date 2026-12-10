@@ -9,7 +9,14 @@ extends RefCounted
 ## "confidence", "sources": [from ids], "stale": false}. In P3 a fact comes
 ## from what a party noticed (reported) and from appraising a piece a party
 ## brought back (confirmed); in P4 from a client's answers at the desk (heard,
-## at the question's confidence); ripples come with P5.
+## at the question's confidence); in P5 from ripples, at their clarity's
+## confidence: overheard in the hall, read in the morning notices, and by
+## the ways above; in P6 from a visit, seen at the desk or in a chase, and
+## from a caught agent's questioning.
+##
+## In P11 the page became the field notes: it holds the facts that land in
+## the notes, and those that land on the map are markers on the clerk's map
+## (ClerkMap). What the clerk knows is the same either way (FCT-8).
 ##
 ## Static functions taking the simulation, as Plots' are. Nothing here runs
 ## without a plot: with no PlotWorld, learn() does nothing and the view is
@@ -23,6 +30,15 @@ const APPRAISED := "appraised"
 ## From a plot client's answer at the desk (PlotInterview): from the client's
 ## id, or "quest:<id>" for someone seen only once.
 const HEARD := "heard"
+## From a ripple's gossip, heard at the counter end of the hall, and from a
+## ripple's morning notice (plot P5 brief, 6.4; PB96): from the ripple.
+const OVERHEARD := "overheard"
+const READ := "read"
+## From a visit (plot P6 brief, 6.2 and 6.3; PB108): seen at the desk, from
+## "visit:<plot>:<beat>", or in a chase, from the one who gave chase.
+const SAW := "saw"
+## From a caught agent's questioning, from "held:<agent>" (VIS-8; PB112).
+const QUESTIONED := "questioned"
 ## The source of an appraisal: the Magic Room's warden.
 const APPRAISAL := "appraisal"
 ## The scope of the villain's facts and their agents'.
@@ -82,11 +98,12 @@ static func knows(sim: Simulation, key: String) -> bool:
 
 
 ## An item laid in the Magic Room's circle and appraised: a piece a plot's
-## band brought back teaches its fact, confirmed (DEB-5).
+## band brought back teaches its fact, confirmed (DEB-5); a ripple's find, at
+## its clarity's confidence (PB95).
 static func appraised(sim: Simulation, item: Dictionary) -> void:
 	var key := str(item.get("plot_fact", ""))
 	if not key.is_empty():
-		learn(sim, key, APPRAISED, APPRAISAL, "confirmed")
+		learn(sim, key, APPRAISED, APPRAISAL, str(item.get("plot_confidence", "confirmed")))
 
 
 # ---------------------------------------------------------------------------
@@ -144,9 +161,22 @@ static func warnings_known(sim: Simulation, plot: Dictionary) -> Array[Dictionar
 # The page (9.3; FCT-5, SCR-3)
 
 
-## The Case notes page, as view()["case_notes"]: [{"place", "lines": [{"text",
-## "sure", "from", "ago", "day", "stale"}]}], grouped by place, newest first
-## within a place, and places by their newest. [] until a fact is known.
+## Whether a fact is written in the field notes (FCT-4): it lands in the
+## notes, or both.
+static func in_notes(each: Dictionary) -> bool:
+	return str(each.get("lands", PlotContent.LANDS_NOTES)) != PlotContent.LANDS_MAP
+
+
+## Whether a fact is a marker on the clerk's map (FCT-4, MAP-10): it lands
+## on the map, or both.
+static func on_map(each: Dictionary) -> bool:
+	return [PlotContent.LANDS_MAP, PlotContent.LANDS_BOTH].has(str(each.get("lands", PlotContent.LANDS_NOTES)))
+
+
+## The Field notes page (the Case notes page until P11), as
+## view()["case_notes"]: [{"place", "lines": [{"text", "sure", "from", "ago",
+## "day", "stale"}]}], grouped by place, newest first within a place, and
+## places by their newest. [] until a fact that lands in the notes is known.
 static func view(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var world: PlotWorld = sim.plot_world
@@ -156,7 +186,7 @@ static func view(sim: Simulation) -> Array[Dictionary]:
 	for key: Variant in world.known:
 		var entry: Dictionary = world.known[key]
 		var each := fact(sim.data, str(key))
-		if each.is_empty():
+		if each.is_empty() or not in_notes(each):
 			continue
 		var place := place_words(sim.data, each)
 		if not places.has(place):
@@ -207,7 +237,9 @@ static func sure_words(confidence: String) -> String:
 
 
 ## Who it is from and how: "Tamsin Reed, back from Upper Hennet",
-## "Appraised in the Magic Room", or "Anne Fairlie, at the desk".
+## "Appraised in the Magic Room", "Anne Fairlie, at the desk", "Overheard in
+## the hall", "In the morning notices", "Seen at the desk", "Seen by Tamsin
+## Reed, giving chase" or "Questioned at the desk".
 static func from_words(sim: Simulation, entry: Dictionary) -> String:
 	match str(entry["how"]):
 		APPRAISED:
@@ -219,6 +251,15 @@ static func from_words(sim: Simulation, entry: Dictionary) -> String:
 			return "%s, back from %s" % [name, where] if not where.is_empty() else name
 		HEARD:
 			return "%s, at the desk" % _client_name(sim, str(entry["from"]))
+		OVERHEARD:
+			return "Overheard in the hall"
+		READ:
+			return "In the morning notices"
+		SAW:
+			var chaser := sim.find_adventurer(str(entry["from"]))
+			return "Seen by %s, giving chase" % chaser.name if chaser != null else "Seen at the desk"
+		QUESTIONED:
+			return "Questioned at the desk"
 	return ""
 
 

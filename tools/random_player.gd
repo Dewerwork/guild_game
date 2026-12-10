@@ -82,6 +82,18 @@ func play_day(sim: Simulation) -> void:
 		if not answers.is_empty() and rng.randf() < 0.85:
 			sim.choose(kin_key, str(answers[rng.randi_range(0, answers.size() - 1)]["id"]))
 
+	# A plot's visitor (P6) is heard out now and then, a choice at random at
+	# each step: let go, or someone sent after them. Left alone, they walk
+	# out at the day's end. There are none without plots.
+	for visitor: Dictionary in sim.view().get("visitors", []):
+		if rng.randf() >= 0.7:
+			continue
+		for step: int in range(12):
+			var offered: Array = sim.conversation_view(str(visitor["key"])).get("choices", [])
+			if offered.is_empty():
+				break
+			sim.choose(str(visitor["key"]), str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
+
 	# Anyone wanting a word gets an answer, picked at random.
 	for story: Dictionary in sim.view()["stories"]:
 		var key := Simulation.story_key(str(story["id"]))
@@ -145,6 +157,17 @@ func play_day(sim: Simulation) -> void:
 		var max_size := mini(sim.tuning.get_int("party.max_size"), available.size())
 		var size := rng.randi_range(sim.tuning.get_int("party.min_size"), max_size)
 		_send(sim, str(quest["id"]), available.slice(0, size), _kit(sim, size))
+
+	# On a plot's finale night (P7), dusk brings the night: played a choice at
+	# random at each step, most nights to the end; what is left is played out
+	# at the day's end. There is none without plots.
+	var dusk: Dictionary = sim.view().get("dusk", {})
+	if not dusk.is_empty():
+		for step: int in range(120):
+			var offered: Array = sim.conversation_view(str(dusk["key"])).get("choices", [])
+			if offered.is_empty():
+				break
+			sim.choose(str(dusk["key"]), str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
 
 	sim.end_day()
 
@@ -712,6 +735,13 @@ func _plots(sim: Simulation) -> void:
 			sim.hear_passing(int(line["index"]))
 	var form: Dictionary = sim.view().get("custom", {})
 	var places: Array = form.get("places", [])
+	var jobs: Array = form.get("jobs", [])
+	if not jobs.is_empty() and rng.randf() < 0.05:
+		var job: Dictionary = jobs[rng.randi_range(0, jobs.size() - 1)]
+		var types: Array = job["types"]
+		var recon := sim.write_request(str(job["quest_id"]), str(types[rng.randi_range(0, types.size() - 1)]["type"]))
+		if recon["ok"]:
+			sim.pin_quest(str(recon["quest_id"]))
 	if places.is_empty() or rng.randf() >= 0.1:
 		return
 	var place := str(places[rng.randi_range(0, places.size() - 1)]["place"])

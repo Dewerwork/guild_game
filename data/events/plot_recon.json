@@ -1,0 +1,18 @@
+{
+  "id": "plot_recon",
+  "about": "A party back from a recon on a plot job (REC-3, REC-4; plot P9 brief, 6.3): the plot, the job's slip, the kind of recon, the facts the party found and whether they were seen. The plot runner's, unseen. About no one, so nobody remembers it and the hall hears nothing; it has no file, so the clerk is never told. What the clerk sees is the party's report and the case notes.",
+  "tellable": false,
+  "parts": [
+    "villain"
+  ],
+  "unremembered_parts": [
+    "villain"
+  ],
+  "hidden_facts": [
+    "plot",
+    "slip",
+    "type",
+    "facts",
+    "spotted"
+  ]
+}

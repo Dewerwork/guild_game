@@ -1,13 +1,13 @@
 extends GutTest
 ## The plot runner's events and the inspector's plot page (plot build brief,
-## 13.3 and 13.4): each of the eight types is written when its rule says,
+## 13.3 and 13.4): each of the eleven types is written when its rule says,
 ## with its facts; none reaches the clerk, anyone's memories or the hall.
 
 const PlotHelpers := preload("res://tests/plot_helpers.gd")
 const DebugText := preload("res://ui/debug_text.gd")
 
 const TYPES: Array[String] = ["plot_started", "route_changed", "stage_changed", "beat_appeared", "beat_resolved",
-	"finale_set", "place_fell", "plot_ended"]
+	"finale_set", "place_fell", "plot_ended", "ripple_placed", "plot_visit", "finale_part"]
 
 
 var _sim: Simulation
@@ -28,6 +28,9 @@ func test_each_type_is_written_with_its_facts() -> void:
 		"finale_set": ["plot", "night"],
 		"place_fell": ["plot", "place", "part"],
 		"plot_ended": ["plot", "result", "places_lost"],
+		"ripple_placed": ["plot", "ripple", "clarity", "attach"],
+		"plot_visit": ["plot", "beat", "visitor", "answer"],
+		"finale_part": ["plot", "part", "sent", "tier", "result"],
 	}
 	for type: String in TYPES:
 		var written := PlotHelpers.plot_events(_sim, type)
@@ -48,7 +51,8 @@ func test_the_types_are_in_the_order_the_plot_ran() -> void:
 	var order: Array = PlotHelpers.plot_events(_sim).map(func(event: Dictionary) -> String: return event["type"])
 	assert_eq(order[0], "plot_started")
 	var ended := order.find("plot_ended")
-	assert_eq(order.slice(ended - 3, ended + 1), ["finale_set", "place_fell", "place_fell", "plot_ended"])
+	assert_eq(order.slice(ended - 5, ended + 1), ["finale_set", "finale_part", "place_fell", "finale_part", "place_fell",
+		"plot_ended"], "each part, then the place it took as its wave ends (P7)")
 	assert_eq(order[ended + 1], "plot_started", "and the next plot")
 
 
@@ -76,7 +80,9 @@ func test_the_inspector_holds_the_tables() -> void:
 	assert_true(page["enabled"])
 	assert_eq(page["villain"], "Vesper Marlow")
 	assert_eq(page["flags"], (sim.plot_world as PlotWorld).flags)
-	assert_eq(page["agents"], {"absalom_grieve": "unseen"})
+	var came := int(PlotHelpers.running(sim)["beats"]["quiet_stranger"]["appeared"])
+	assert_eq(page["agents"], {"absalom_grieve": "active" if came >= 0 else "unseen"},
+		"the stranger's agent is active once he has come to the desk")
 	assert_eq(page["plot"]["id"], "barrow_rising")
 	assert_eq(page["plot"]["plot_day"], 23)
 	assert_eq((page["plot"]["tracks"] as Array).map(func(track: Dictionary) -> String: return track["id"]),
@@ -85,7 +91,8 @@ func test_the_inspector_holds_the_tables() -> void:
 	for beat: Dictionary in page["plot"]["beats"]:
 		beats[beat["id"]] = beat
 	assert_eq(beats["mill_lights"]["waiting"], "its group first_sign went to hollin_graves")
-	assert_eq(beats["quiet_stranger"]["waiting"], "a visit: visits come in stage P6")
+	assert_eq(beats["quiet_stranger"]["waiting"],
+		"" if came >= 0 else "its day is %d" % int(beats["quiet_stranger"]["day"]), "a visit waits only for its day")
 	assert_eq(beats["hollin_graves"]["range"], [8, 12])
 	assert_eq((beats["hollin_graves"]["slips"] as Array).map(func(slip: Dictionary) -> String: return slip["band"]),
 		["ignored", "ignored"])
@@ -98,7 +105,7 @@ func test_the_plot_page_lists_the_tracks_and_beats() -> void:
 	var text := DebugText.plot_text(sim.debug_view())
 	assert_string_contains(text, "DEBUG: the plot page")
 	for word: String in ["TRACKS", "risen_dead: ", "binding_power: ", "BEATS", "hollin_graves (quest, posted)",
-			"graves: ignored on day", "FLAGS hollin_left_alone", "VILLAIN Vesper Marlow", "Facts the clerk knows: none until P3."]:
+			"graves: ignored on day", "FLAGS ", "hollin_left_alone (day", "VILLAIN Vesper Marlow", "Facts the clerk knows: none until P3."]:
 		assert_string_contains(text, word)
 	assert_string_contains(DebugText.overlay_text(sim.debug_view()), "F3 for the plot page")
 
