@@ -132,16 +132,20 @@ static func harm_tags(party: Party, member_id: String, quest: Quest) -> Array:
 
 ## Where a party is on its trip, from the expected dates only (TIM-3), so a
 ## slow party never shows itself early: "on the road out", "at the work" or
-## "on the way home". "" for a trip of one roll or a search.
-static func where(party: Party, quest: Quest, day: int, tuning: Tuning) -> String:
+## "on the way home". "" for a trip of one roll or a search. With the clerk's
+## map growing (M4) and sim given, on the road also where it should be on
+## the route the clerk planned: "on the road out, near Westcombe" (FIX-3).
+static func where(party: Party, quest: Quest, day: int, tuning: Tuning, sim: Simulation = null) -> String:
 	if not Resolver.layers_on(tuning) or party.is_search() or quest.distance_days <= 0:
 		return ""
 	var at_work := party.depart_day + quest.distance_days
+	var near := MapNotes.near(sim, party, quest, day) if sim != null else ""
+	var on_road := ", " + near if not near.is_empty() else ""
 	if day < at_work:
-		return "on the road out"
+		return "on the road out" + on_road
 	if day < at_work + quest.work_days:
 		return "at the work"
-	return "on the way home"
+	return "on the way home" + on_road
 
 
 ## What the party's Deception did for their loot (SKL-6), from the work's

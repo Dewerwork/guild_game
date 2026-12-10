@@ -71,8 +71,10 @@ const SETTINGS := {
 	# its own (M2).
 	"region.enabled": true,
 	"route.enabled": true,
-	# Trips are walked cell by cell, and a party can lose its way (M3).
+	# Trips are walked cell by cell, and a party can lose its way (M3); the
+	# clerk's map fills in from the trips debriefed (M4).
 	"nav.enabled": true,
+	"map.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -145,6 +147,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("region.enabled")
 	settings.erase("route.enabled")
 	settings.erase("nav.enabled")
+	settings.erase("map.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

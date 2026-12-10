@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"road_notes": "clerk", "road_raises": "now",
+	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 	"plot_world": "meta", "fallen_places": "meta",
 }
@@ -241,6 +241,8 @@ var marks_against: int = 0
 ## What the desk last heard of each road: road id -> {"words", "heard_day",
 ## "source", "from"} (RoadNotes, Q7).
 var road_notes: Dictionary = {}
+## The clerk's map as debriefed trips fill it in (regional map M4; MapNotes).
+var map_notes: Dictionary = {}
 ## What has raised each road's danger in the campaign: road id -> [{"source",
 ## "by", "from_day"}] (RoadNotes.raise, RD-4). The clerk never sees it.
 var road_raises: Dictionary = {}
@@ -1107,6 +1109,7 @@ func debrief(party_id: int) -> Dictionary:
 	})
 	_remember_debrief(party, quest, outcome["result"] == "completed")
 	RoadNotes.after_debrief(self, party, quest)
+	MapNotes.after_debrief(self, party, quest)
 	# A walk to a job that was off teaches nothing and leaves nothing to say.
 	var voices: Array[Dictionary] = []
 	if not fell_through:
@@ -2159,7 +2162,7 @@ func _build_view() -> Dictionary:
 				"members": _names_of(party.member_ids),
 				"left_day": party.depart_day,
 				"expected_return_day": party.expected_return_day,
-				"where": Journeys.where(party, quests[party.quest_id], calendar.day, tuning),
+				"where": Journeys.where(party, quests[party.quest_id], calendar.day, tuning, self),
 				"status": party.status_name(calendar.day),
 				"news": party.news,
 				"known_return_day": party.known_return_day,

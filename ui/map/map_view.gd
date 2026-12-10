@@ -166,6 +166,7 @@ func _draw() -> void:
 		_draw_way(way)
 	for crossing: Dictionary in _map.get("crossings", []):
 		_draw_crossing(crossing)
+	_draw_pencil()
 	for place: Dictionary in _map.get("places", []):
 		_draw_place(place)
 	var guild: Array = _map["guild"]
@@ -285,6 +286,19 @@ func _points(cells_of: Array) -> PackedVector2Array:
 	for cell: Array in cells_of:
 		out.append(centre(Vector2i(int(cell[0]), int(cell[1]))))
 	return out
+
+
+## The trips debriefed, in pencil (regional map M4, MAP-7): the way each
+## party really went, with the route the clerk planned faint beside it.
+func _draw_pencil() -> void:
+	var faint := Color(PENCIL, 0.25)
+	for line: Dictionary in _map.get("pencil", []):
+		var planned := _points(line.get("planned", []))
+		if planned.size() > 1:
+			_dashed(planned, faint, 1.0, cell_size() * 0.6)
+		var walked := _points(line.get("cells", []))
+		if walked.size() > 1:
+			draw_polyline(walked, Color(PENCIL, 0.55), 1.2)
 
 
 ## A polyline drawn in dashes of about `dash` long.

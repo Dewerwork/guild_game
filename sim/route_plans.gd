@@ -43,9 +43,9 @@ static func site(quest: Quest) -> Vector2i:
 
 
 ## What the clerk's map shows of each cell, as Region.SURVEY indexes: the
-## old survey's until M4 fills it in.
-static func known(_sim: Simulation) -> PackedByteArray:
-	return Region.map().survey_states()
+## old survey's, filled in by debriefed trips with the map growing (MapNotes).
+static func known(sim: Simulation) -> PackedByteArray:
+	return MapNotes.known(sim)
 
 
 # --- Costs ---------------------------------------------------------------------------
@@ -497,7 +497,8 @@ static func view(sim: Simulation, quest: Quest, members: Array[Adventurer]) -> D
 ## row, "c", "s" or "b", "ways": [{"kind", "cells"}] for each run of a way
 ## the map shows, "crossings": [{"kind", "x", "y"}], "places": [{"name",
 ## "kind", "x", "y", "text": what the survey says of it}] on charted and
-## sketchy cells}. Never the truth of a blank cell, nor a writer's note.
+## sketchy cells, "pencil": the trips debriefed, as MapNotes.lines}. Never
+## the truth of a blank cell, nor a writer's note.
 static func map_view(sim: Simulation) -> Dictionary:
 	var region := Region.map()
 	var survey := known(sim)
@@ -543,4 +544,5 @@ static func map_view(sim: Simulation) -> Dictionary:
 		places.append({"name": place["name"], "kind": place["kind"], "x": place["x"], "y": place["y"],
 			"text": place["survey"]})
 	return {"size": region.size, "cell_days": region.cell_days, "guild": [region.guild.x, region.guild.y],
-		"terrain": terrain, "survey": states, "ways": ways, "crossings": crossings, "places": places}
+		"terrain": terrain, "survey": states, "ways": ways, "crossings": crossings, "places": places,
+		"pencil": MapNotes.lines(sim)}

@@ -229,6 +229,15 @@ The tracking book shows where the party should be on the clerk's route that day,
 - **Layers (MAP-4).** Terrain, ways, the lie of the land, the danger guess, plot markers (from `ClerkMap`), open quests' places, parties away at where they should be, pencil lines, the clerk's notes.
 - **Where it is (MAP-9).** The map hangs on the wall behind the desk in the hall view; clicking it rolls it out on the desk, opened the way the files are. The dispatch form's map is the same drawing.
 
+### 9.1 As built, first part
+
+- `MapNotes` (`sim/map_notes.gd`) keeps only what the map shows beyond the old survey, in `Simulation.map_notes` (saved, the clerk's): `survey` by cell index, and `trips`, the pencil lines.
+- The cells crossed are those walked there and home. Each of the eight cells beside one is at least sketchy, even where the survey had it blank. Nothing is ever made less known.
+- `RoutePlans.known` reads it, so the dispatch form's map and both routes go by it.
+- Pencil lines: the last `map.pencil_most` (20) trips debriefed, each the cells walked and the route there planned. The form's map draws the walk in pencil and the plan faint and dashed. They are kept by trip, newest last, rather than by party id, since a party is heard once.
+- Where they should be: the tracking book's "on the road out" and "on the way home" add "near <place>": the point of the route planned (there or home) at the fraction of the slip's days gone, and the place nearest it as the crow flies among those on cells the map shows. A place the clerk only heard of waits for M5's markers.
+- Still to build: the searches along the route (8.7's second half), the lie of the land (MAP-5), the clerk's notes (MAP-3), the layers (MAP-4) and the map on the wall (MAP-9).
+
 ## 10. M5 to M9, in outline
 
 - **M5 Markers from debriefs and reports.** `ClerkMap`'s markers widen from plot facts to sightings and road notes: each marker `{"x", "y", "text", "confidence", "origins", "first_day", "heard_day", "seen_day", "struck", "raised_by_hand", "heading"}`, kept by `MapNotes`. A debrief's road note becomes a Reported marker on the stretch it names; two independent reports confirm (MRK-1, SRC-1). The clerk can raise a level by hand, drawn in the clerk's own ink (MRK-4, MB50), and strike a marker (MRK-5). Markers fade with age (MRK-6), and the tracking book's Roads page goes (CHG-5).
@@ -239,12 +248,12 @@ The tracking book shows where the party should be on the clerk's route that day,
 
 ## 11. Tuning
 
-`region.enabled` (M1), `route.enabled` (M2), `nav.enabled` (M3), `map.enabled` (M4), each off in the tests' fixed tuning. The rest as sections 6 to 9 give them. `region.*`: `terrain_days`, `way_days`, `seasons`, `terrain_tags`, `terrain_encounters`, `tag_min_cells`. `route.*`: `per_survival` 0.05, `per_wilderness` 0.03, `cross_least` 0.6, `cross_most` 1.3, `blank_days` 1.5, `cautious_off_way` 1.25, `argue_days` 0.5, `prefer_days` 0.25, `keep_base` 60, `keep_per_trust` 0.5, `keep_per_discipline` 0.4, `keep_per_ambition` 0.4, `keep_per_day_saved` 10, `keep_least` 5, `keep_most` 95, `estimate_by_terrain`. `nav.*`: `follow_by_terrain`, `follow_by_way` and `follow_by_chart` as NAV-3, `follow_per_survival` 8, `follow_per_wilderness` 4, `follow_per_perception` 3, `follow_per_wisdom` 2, `follow_min` 30, `follow_max` 98, `lost_follow_factor` 0.5, `bearings_days` 0.25, `drift_side_weight` 0.5, `drift_side_per_survival` 0.1, `drift_side_least` 0.1, `most_days` 30, `tiers`. `arrive.*` and `doubt.*` as section 8.8. `region.terrain_tags`, `region.terrain_encounters` and `region.tag_min_cells` (4) for the road from the trip.
+`region.enabled` (M1), `route.enabled` (M2), `nav.enabled` (M3), `map.enabled` (M4), each off in the tests' fixed tuning. The rest as sections 6 to 9 give them. `region.*`: `terrain_days`, `way_days`, `seasons`, `terrain_tags`, `terrain_encounters`, `tag_min_cells`. `route.*`: `per_survival` 0.05, `per_wilderness` 0.03, `cross_least` 0.6, `cross_most` 1.3, `blank_days` 1.5, `cautious_off_way` 1.25, `argue_days` 0.5, `prefer_days` 0.25, `keep_base` 60, `keep_per_trust` 0.5, `keep_per_discipline` 0.4, `keep_per_ambition` 0.4, `keep_per_day_saved` 10, `keep_least` 5, `keep_most` 95, `estimate_by_terrain`. `nav.*`: `follow_by_terrain`, `follow_by_way` and `follow_by_chart` as NAV-3, `follow_per_survival` 8, `follow_per_wilderness` 4, `follow_per_perception` 3, `follow_per_wisdom` 2, `follow_min` 30, `follow_max` 98, `lost_follow_factor` 0.5, `bearings_days` 0.25, `drift_side_weight` 0.5, `drift_side_per_survival` 0.1, `drift_side_least` 0.1, `most_days` 30, `tiers`. `arrive.*` and `doubt.*` as section 8.8. `region.terrain_tags`, `region.terrain_encounters` and `region.tag_min_cells` (4) for the road from the trip. `map.*`: `pencil_most` 20.
 
 ## 12. Stand-ins
 
 - **Until M3**, and with `nav.enabled` off, a trip's danger and tags come from the quest's road record, and its days from the slip's distance.
-- **Until M4**, the map is drawn only at dispatch; the tracking book writes plot markers out as P11 left it, shows nothing of where a party should be on the clerk's route, and a search does not look along it.
+- **Until M4 is done**, the map is drawn only at dispatch, and the tracking book writes plot markers out as P11 left it. Until its first part, nothing showed where a party should be on the clerk's route; until the rest, a search does not look along it.
 - **Until M8**, nothing but plot causes is on the true map: a wrong place finds nothing, and the road holds no surprises beyond its danger.
 - **Waypoints are clicked**, not dragged (RTE-3's proposal), until play shows dragging is needed.
 

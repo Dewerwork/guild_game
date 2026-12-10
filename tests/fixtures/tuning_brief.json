@@ -1117,5 +1117,9 @@
     "limit_per_courage": 0.5,
     "limit_per_ambition": 0.3,
     "limit_per_discipline": 0.3
+  },
+  "map": {
+    "enabled": false,
+    "pencil_most": 20
   }
 }
