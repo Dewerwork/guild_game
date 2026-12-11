@@ -30,6 +30,8 @@ signal cash_box_pressed
 signal purse_pressed
 ## The outgoing clerk's crib book, beside the others (the tutorial week).
 signal crib_book_pressed
+## The clerk's map, rolled beside the pouch (regional map M4).
+signal map_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
@@ -56,6 +58,8 @@ const BOOKS_AT := Vector2(96, 780)
 const BOOK := Vector2i(60, 42)
 const CASH_BOX_AT := Vector2(840, 804)
 const POUCH_AT := Vector2(1110, 810)
+const MAP_ROLL_AT := Vector2(1290, 840)
+const MAP_ROLL := Vector2i(70, 14)
 const STAMP_DRAWER_AT := Vector2(1410, 978)
 const FOLDER_SIZE := Vector2i(30, 44)
 const S := Pixel.SCALE
@@ -107,6 +111,8 @@ var desk_budget: DeskObject
 var purse: DeskObject
 ## The crib book, or null in a campaign that began without the tutorial.
 var crib_book: DeskObject
+## The clerk's map, rolled: there while the map grows (MapNotes.on).
+var map_roll: DeskObject
 ## The crib book is smaller than the ledgers.
 const CRIB_BOOK := Vector2i(26, 36)
 
@@ -246,6 +252,12 @@ func _build_drawer() -> void:
 	purse.tooltip_text = "The coin pouch"
 	purse.pressed.connect(func() -> void: purse_pressed.emit())
 	add_child(purse)
+	map_roll = DeskObject.new("MapRoll", MAP_ROLL_AT, Vector2(MAP_ROLL) * S)
+	map_roll.set_picture(DeskArt.map_roll(MAP_ROLL.x, MAP_ROLL.y))
+	map_roll.tooltip_text = UiKit.tip("The clerk's map")
+	map_roll.pressed.connect(func() -> void: map_pressed.emit())
+	map_roll.visible = false
+	add_child(map_roll)
 
 
 ## Puts the outgoing clerk's crib book in the drawer, or takes it out: a
@@ -280,6 +292,7 @@ func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObj
 ## The tracking book wears a red ribbon while any party is overdue or
 ## missing. Nothing else here shows what it holds until it is opened.
 func show_view(view: Dictionary) -> void:
+	map_roll.visible = bool(view.get("map_kept", false))
 	var worried := (view["tracking"] as Array).any(func(row: Dictionary) -> bool: return str(row["status"]) in ["Overdue", "Missing"])
 	tracking_book.set_picture(DeskArt.book(BOOK.x, BOOK.y, "red", worried))
 

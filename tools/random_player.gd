@@ -758,6 +758,11 @@ func _send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array
 		if not (offered.get("route", {}) as Dictionary).is_empty() and rng.randf() < 0.5:
 			sim.plan_route(quest_id, [], [], true)
 		sim.dispatch(quest_id, member_ids, kit_uids)
+		# A note on the clerk's map for one job in five (regional map M4),
+		# from the job's id, so the other draws go as they did.
+		var mark := absi(quest_id.hash())
+		if bool(sim.view().get("map_kept", false)) and mark % 5 == 0:
+			sim.note_on_map(20 + mark % 24, 20 + (mark / 24) % 24, "Sent a party out past here")
 
 
 ## A random handful of armoury items for a party of `size`.

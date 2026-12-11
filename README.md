@@ -96,7 +96,7 @@ paperwork on the desk below.
 | 77. The regional map, stage M1: the true map (`docs/design/regional-map-build-brief.md`) | **Done.** `data/region/map.json` is loaded and checked (`Region`): each cell's terrain, what the old survey shows of it, its area and danger, the quickest way through it and any river crossing, with the writers' notes dropped as it is read. Crossing a cell takes its terrain's days, or its way's when quicker, a road a fifth faster than open ground, a lake never crossed, a river waded slowly away from a bridge or ford (`Routes`, tuning `region`). The campaign starts in spring; the seasons change the ground as the requirements' section 15.1 proposes (fords run deep in spring, winter closes the high pass), for the stages that walk trips. Every quest is placed: 37 on the map (`region_place`), 11 at a town place. With `region.enabled` (on), a placed quest's distance is the shortest way from the guild in summer, so country jobs are 1 to 10 days out where their slips said 1 to 3, and a job in town has no travel; plot slips, requests of the guild's own and recon at a region place go by the map too. Until stage M3 a trip's danger and tags still come from its road record. The golden masters are recorded again with the map on; the third everyday campaign plays with player seed 8 in place of 21, since with the longer trips no campaign ran a party exam or heard a lie, and the guards that every room and every kind of belief is covered failed. |
 | 78. The regional map, stage M2: routes and dispatch (`docs/design/regional-map-build-brief.md`) | **Done.** The dispatch form has a page, "The way there and home", with the clerk's map drawn on paper (`MapView`): what the survey shows, framed on the country around the job, the route there in ink and the route home dashed, the days of each, and the desk's guess at each route's danger in words, from the terrain the survey shows and the road notes the desk has. The desk plans on what the clerk's map shows, never the true map: a blank cell costs a day and a half of open ground, with no ways on it. Clicking the map lays waypoints, Shift for the way home (`plan_route`). A party plans its own route on the same map, quicker off the ways for Survival and the wilderness tag, slower for a cautious party; when its own would save half a day or more, or a cautious party's would keep to the ways more, the member with the most Survival argues for it at the counter, and the clerk can take their way. At dispatch a party that prefers its own route keeps to the clerk's on one draw of its own, more often for trust, Discipline and a small saving, less for Ambition and a large one (`RoutePlans`, tuning `route`). The party keeps the route planned and the route taken; until stage M3 walks it, the route taken changes nothing about the trip. The golden masters are recorded again with `route.enabled` on; the random player takes a party's way half the times one argues. The two arguing lines (`route_shorter`, `route_safer` in the default voice) are a draft for David. |
 | 79. The regional map, stage M3: navigation (`docs/design/regional-map-build-brief.md`) | **Done**, with the debrief's two new kinds of line in draft. With `nav.enabled` (on), a party sent to a job on the map walks its trip at dispatch, cell by cell, on a generator of its own (`Navigation`): the Guide offers the next cell of the route it took, and it takes it at a follow chance from the ground, its Survival, wilderness, Perception and Wisdom, and what the clerk's map shows of the cell, halved while it is lost; missing it, it drifts ahead or aside, toward where it believes the job is. It can be lost without knowing it, until a known way or landmark sets it right or it notices at a day's end; doubt adds up as it strays, notices it was lost and runs over the days planned, and past a limit raised by Courage, Ambition and Discipline it turns for home (a heroic member goes on where lives hang). Where it believes the job is, it finds it within two cells, or may see it is the wrong place, more often for Perception, Survival, Lore and what the clerk wrote of the job; not seeing it, it finds nothing there and comes home and says so, honestly. The road is then the cells it crossed (`Roads.from_trip`): the danger out and home is the worst cell crossed each way, in its season, the tags the terrain's where four cells of it were crossed off the ways, the encounters from the cells crossed home; the days on the road are the days walked, Athletics in every step, and so is the road's base. A walk that never reached the work counts as a retreat and is named "Turned back" or "Found nothing there", and the way there in the debrief says which. The trip is kept on the party and never shown. About one trip in eighteen turns back and one in ninety finds nothing in the golden campaigns. Not yet: the tracking book's place for a party on its route and a search along the clerk's route (the brief's 8.7) wait for stage M4's map. The golden masters are recorded again with `nav.enabled` on; the third everyday campaign plays with player seed 3 in place of 8, since with the walks no campaign ran a party exam or heard a lie. |
-| 80. The regional map, stage M4, first part: the clerk's map fills in (`docs/design/regional-map-build-brief.md`) | **In progress.** With `map.enabled` (on), what a debriefed party walked fills in the clerk's map (`MapNotes`, kept with the save): every cell it crossed is charted and every cell beside one at least sketchy, so its terrain, ways and places show on the dispatch form's map and the routes are planned on them; the last twenty trips are drawn on it in pencil, with the route the clerk planned faint beside each. Nothing it shows was not crossed or stood beside. The tracking book says where a party away should be on the clerk's route that day, by the nearest place the map names ("on the road out, near Westcombe"). Not yet: the map on the wall and rolled out on the desk (MAP-9), the lie of the land (MAP-5), the clerk's notes (MAP-3), the layers (MAP-4), and a search looking along the clerk's route. The golden masters are recorded again with `map.enabled` on. |
+| 80. The regional map, stage M4: the clerk's map (`docs/design/regional-map-build-brief.md`) | **Done**, with the map in the drawer as a stand-in for the wall and the searchers' new line in draft. With `map.enabled` (on), what a debriefed party walked fills in the clerk's map (`MapNotes`, kept with the save): every cell it crossed is charted and every cell beside one at least sketchy, so its terrain, ways and places show on the dispatch form's map and the routes are planned on them; the last twenty trips are drawn on it in pencil, with the route the clerk planned faint beside each. Nothing it shows was not crossed or stood beside. The tracking book says where a party away should be on the clerk's route that day, by the nearest place the map names ("on the road out, near Westcombe"). A news run or rescue looks along the clerk's route: where the party's trip went worst more than three cells off it, it finds no trace, and the tracking book says so; the searchers' line for it is a draft for David. The map lies rolled in the drawer beside the coin pouch; taken out, it opens on the desk top as a sheet of its own, the whole map, with a box to tick for each layer: the ground, the ways, the lie of the land (a wash darker for harder ground), the pencil lines, the jobs posted, the parties away where they should be, and the plot's facts the clerk has heard of, the desk's guess at the danger from the terrain, and the clerk's own notes: a click on the map picks a cell, and the line under it takes a note there in the clerk's hand, with the day (`note_on_map`, free). The map lies in the drawer rather than hanging on the wall behind the desk, which the base view never shows; David can overrule. Markers by source and age wait for stage M5. The golden masters are recorded again with `map.enabled` on; the random player writes a note on the map for one job in five, chosen by the job's id so its other draws go as before. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -386,7 +386,7 @@ rack; it goes after a few seconds, or when clicked.
 | The desk lip, below the hall | The snuffer, and a candle for each time slot, lit while it is left, which burns down when a stamp uses it. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
 | The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
 | The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. **Up arrow** or **Esc** to the hall |
-| Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
+| Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; the clerk's map, rolled (with the regional map's stage M4); and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the map to roll it out there, and tick or cross the boxes under it to show or hide its layers. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
 | The Training Yard, the Magic Room and the Testing Room | Jory Brask, Mirabel Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
 | The Infirmary | Its beds, with the name of whoever lies in each, and Sister Thole at her table. What is on file for them is on the papers, not on a hover | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
@@ -2010,7 +2010,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    arrears, and Pay)
   map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
                    terrain hatching, ways, places, and routes in ink and pencil;
-                   a click lays a waypoint)
+                   a click lays a waypoint; the wall map's layers) and
+                   map_paper.gd (the clerk's map rolled out from the drawer, with a
+                   box to tick for each layer)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
                    column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
@@ -6477,8 +6479,7 @@ Rules the brief left open, for the clerk's map and field notes:
 ### The regional map
 
 `docs/design/regional-map-build-brief.md` turns the regional map
-requirements into nine stages, M1 to M9. Stages M1 to M3 are built, and
-the first part of M4.
+requirements into nine stages, M1 to M9. Stages M1 to M4 are built.
 
 **M1, the true map.** `Region.map()` reads `data/region/map.json` once.
 Each cell has its terrain (`terrain`), what the old survey shows of it on
@@ -6650,7 +6651,7 @@ Rules the brief left open, for M3:
   nothing shows where a party should be on the clerk's route, and a search
   does not look along it.
 
-**M4, the clerk's map (first part).** With `map.enabled` (on in the game,
+**M4, the clerk's map.** With `map.enabled` (on in the game,
 off in the tests' fixture; it needs the walks on), `MapNotes` keeps what
 the clerk's map shows beyond the old survey, in `Simulation.map_notes`
 (saved, the clerk's). After a debrief (`MapNotes.after_debrief`, beside the
@@ -6666,7 +6667,19 @@ should be that day on the clerk's route, there or home, as the place
 nearest that point of the route among those the map shows
 (`MapNotes.near`): from the days the slip gives, never from the trip.
 
-Rules the brief left open, for M4's first part:
+A news run or rescue sent after a party looks along the route the clerk
+planned, there and home (`MapNotes.off_route`). The party's trip went
+worst at one true cell (`MapNotes.trouble_cell`): in the layer whose harm
+was worst (the worst fate, then how many it fell on), the most dangerous
+cell crossed on that part of the walk on the day it was crossed, or the
+cell of the work for the work; where nobody was hurt, the cell it turned
+at. More than `search.off_route_cells` (3) from the route, the search
+finds no trace (`Search.SEEN_NO_TRACE`): it confirms no deaths, saves
+nobody (a rescue's result is `no_trace`), and the tracking book has "No
+trace of them along the route marked". A party already home is still
+found gone home.
+
+Rules the brief left open, for M4:
 
 - The cells crossed are those walked there and home; a cell the party
   only stood beside is sketchy, even if the old survey had it blank.
@@ -6675,13 +6688,47 @@ Rules the brief left open, for M4's first part:
 - The tracking book places the party by the fraction of the slip's days
   gone, on the route planned, and names the nearest known place as the
   crow flies.
+- Three cells off is counted in steps, a diagonal one step, from the
+  nearest cell of the route there or home.
+- The map lies in the drawer; the layers are ticked on the sheet itself,
+  and the lie of the land and the danger guess, both washes, start off.
+- A note is one line of sixty letters at most, one to a cell.
+- The danger layer is the terrain's guess alone; what the desk has heard
+  of a road waits for stage M5's markers.
 
-Still to build in M4: the map on the wall behind the desk and rolled out
-on it (MAP-9), the lie of the land (MAP-5), the clerk's own notes (MAP-3),
-the layers to show and hide (MAP-4), and a search sent after a party
-looking along the clerk's route (ROD-5, MB34). Until then the tracking
-book writes the plot's markers out on a page of their own, as stage P11
-left it, and a search goes as before.
+The map itself lies rolled in the drawer under the desk, beside the coin
+pouch, while the map grows (`view()["map_kept"]`). Taken out
+(`Simulation.region_map_view`, `MapNotes.view`), it opens on the desk top
+as a ledger-sized sheet (`ui/map/map_paper.gd`): the whole map, drawn as
+the dispatch form draws it, with a box to tick for each layer (MAP-4).
+The ground (washes and hatching) and the ways; the lie of the land
+(MAP-5), off until ticked, a brown wash over each cell the map shows,
+darker for harder ground, by its days to cross on the clerk's map in
+half-steps from open ground (`"0"`) to three times it (`"4"`); the pencil
+lines; the jobs posted, on the board or on the desk, as small crosses at
+their places; the parties away, rings where they should be on the clerk's
+route, with "on the road out, near ..." under the pointer; and the plot's
+facts the clerk has heard of (`ClerkMap`), a red dot at each place, ringed
+as far as it may be off, faint when stale; the desk's guess at the danger
+(MAP-8), off until ticked, a red wash over each cell the map shows,
+darker for each rank its terrain suggests above F
+(`route.estimate_by_terrain`, as the dispatch form's guess); and the
+clerk's own notes (MAP-3), a short stroke of ink, the note and its day
+under the pointer. A party away or a job on a blank cell is not drawn.
+The boxes keep their ticks until the game is closed.
+
+A click on the map picks a cell, ringed; the line under the boxes then
+takes the clerk's note there, in the clerk's hand, up to sixty letters on
+one line (`Simulation.note_on_map`, free, `MapNotes.write_note`). One
+note a cell: writing again writes over it, and an empty line rubs it
+out. The notes are kept in `map_notes` with the day written.
+
+The map lies in the drawer rather than hanging
+on the wall behind the desk (MAP-9): the base view looks across the
+counter at the hall, so the wall behind the clerk is never seen, and the
+drawer is where the other books are taken from. The tracking book still
+writes the plot's markers out on a page of their own, as stage P11 left
+it, until stage M5 moves them onto the map.
 
 ## Writing conversations
 

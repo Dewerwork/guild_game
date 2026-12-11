@@ -158,6 +158,8 @@ static func build_search(search: Party, target_title: String, finding: Dictionar
 						_names(dead, names), home])
 				else:
 					lines.append("The rest are limping home, about day %d." % home)
+			Search.SEEN_NO_TRACE:
+				lines.append("We went the way you marked, there and back. Nobody we asked had seen them, and we found no sign.")
 			Search.SEEN_ALL_DEAD:
 				if rescue != "too_late":
 					lines.append("We found them. None of them made it. We buried what we could.")

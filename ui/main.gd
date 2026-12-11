@@ -32,6 +32,7 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
+const MapPaper := preload("res://ui/map/map_paper.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
@@ -133,6 +134,8 @@ var hands: Hands
 var slip_reader: Paper
 var tracking_book: TrackingBook
 var day_book: DayBook
+## The clerk's map, rolled out from the drawer (regional map M4).
+var map_paper: MapPaper
 ## The tags beside a clicked person.
 var option_tags: OptionTags
 var roster: Roster
@@ -563,6 +566,7 @@ func _build() -> void:
 	shelf_view.tracking_pressed.connect(func() -> void: _open_book("tracking"))
 	shelf_view.day_book_pressed.connect(func() -> void: _open_book("day"))
 	shelf_view.armoury_pressed.connect(func() -> void: _open_book("stock"))
+	shelf_view.map_pressed.connect(func() -> void: _open_book("map"))
 	shelf_view.cash_box_pressed.connect(open_cash_box)
 	shelf_view.purse_pressed.connect(open_purse)
 	board_view = BoardView.new()
@@ -789,7 +793,10 @@ func _build() -> void:
 
 	day_book = DayBook.new()
 	add_child(day_book)
-	for book: Paper in [tracking_book, day_book, armoury_dialog]:
+	map_paper = MapPaper.new()
+	map_paper.note_written.connect(_on_map_note)
+	add_child(map_paper)
+	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
 		book.put_down.connect(_on_book_put_down)
 
 	notice_dialog = NoticeDialog.new()
@@ -3754,10 +3761,21 @@ func _open_book(which: String) -> void:
 			_on_tracking_book()
 		"day":
 			day_book.open_book(sim.view())
+		"map":
+			map_paper.open_for(sim.region_map_view())
 		"stock":
 			_on_armoury()
 		"crib":
 			guide.open_crib_book()
+
+
+## The clerk's note on the map (MAP-3), written or rubbed out; the map is
+## laid out again with it.
+func _on_map_note(cell: Vector2i, text: String) -> void:
+	var result := sim.note_on_map(cell.x, cell.y, text)
+	_report(result)
+	if result["ok"]:
+		map_paper.open_for(sim.region_map_view())
 
 
 ## A book taken from the drawer under the desk is put down: the view goes
@@ -4462,7 +4480,7 @@ func _marks_by_page(paper: String) -> Dictionary:
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
 	return top
@@ -4505,7 +4523,7 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible:
 			return true
 	return false

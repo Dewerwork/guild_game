@@ -139,3 +139,48 @@ func test_with_routes_off_there_is_no_map() -> void:
 func test_a_job_in_town_has_no_map() -> void:
 	await _start(ON, {})
 	assert_false((_find("RouteMap") as Control).visible)
+
+
+# --- The clerk's map rolled out from the drawer (M4; MAP-4, MAP-5, MAP-9) --------------
+
+const GROWING := {"region.enabled": true, "route.enabled": true, "nav.enabled": true, "map.enabled": true,
+	"resolution.layers": true}
+
+
+func _rolled_out(overrides: Dictionary) -> void:
+	main.use_simulation(H.quiet_sim({"region_place": "westcombe", "party_size": 2, "visible_tags": []},
+		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")], overrides))
+	main.refresh()
+	await main.go_to_shelf()
+
+
+func test_the_map_lies_rolled_in_the_drawer_and_opens_on_the_desk() -> void:
+	await _rolled_out(GROWING)
+	assert_true(main.shelf_view.map_roll.visible, "the roll beside the pouch")
+	main.shelf_view.map_roll.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "desk_top")
+	assert_true(main.map_paper.visible, "rolled out on the desk")
+	var view := main.map_paper.map_view
+	assert_true(view.whole, "the whole map")
+	assert_true(view.shows("terrain"))
+	assert_false(view.shows("lie"), "the lie of the land is ticked on to read it")
+	main.map_paper.boxes["lie"].button_pressed = true
+	assert_true(view.shows("lie"))
+	main.map_paper.boxes["pencil"].button_pressed = false
+	assert_false(view.shows("pencil"), "each layer is ticked off its own box")
+	assert_eq(main.map_paper.overflowed(), [] as Array[String], "it fits its sheet")
+	assert_false(main.map_paper.note_line.editable, "nothing to write at until a cell is picked")
+	view.cell_clicked.emit(Vector2i(30, 31), false)
+	assert_eq(view.picked, Vector2i(30, 31))
+	assert_true(main.map_paper.note_line.editable)
+	main.map_paper.note_line.text_submitted.emit("Ask about the mill")
+	await wait_process_frames(1)
+	assert_eq(str(main.sim.region_map_view()["notes"][0]["text"]), "Ask about the mill", "the clerk's note (MAP-3)")
+	main.map_paper.pick(Vector2i(30, 31))
+	assert_eq(main.map_paper.note_line.text, "Ask about the mill", "the note there, to change")
+
+
+func test_without_the_map_growing_there_is_no_roll() -> void:
+	await _rolled_out(ON)
+	assert_false(main.shelf_view.map_roll.visible)

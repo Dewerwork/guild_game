@@ -128,7 +128,8 @@ const SAVE_OBJECTS := {
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
-	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view"]
+	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
+	"region_map_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -146,7 +147,7 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route",
+	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -921,9 +922,21 @@ func plan_route(quest_id: String, out_points: Array, back_points: Array, theirs:
 	return _refuse(why) if not why.is_empty() else _done()
 
 
+## Writes the clerk's note at a cell of the map, or rubs it out with "" (MAP-3). Free.
+func note_on_map(x: int, y: int, text: String) -> Dictionary:
+	_record("note_on_map", [x, y, text])
+	var why := CAMPAIGN_OVER if campaign_over else MapNotes.write_note(self, Vector2i(x, y), text)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
 ## A posted quest's routes for the dispatch form (RoutePlans.screen).
 func route_view(quest_id: String, member_ids: Array) -> Dictionary:
 	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
+
+
+## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
+func region_map_view() -> Dictionary:
+	return MapNotes.view(self)
 
 
 ## One member's answer to an offer: kept from earlier today in the same
@@ -1828,7 +1841,7 @@ func send_search(party_id: int, kind: String, member_ids: Array) -> Dictionary:
 	if not _stamp("send_search"):
 		return _refuse(NO_SLOTS)
 
-	var search := _resolve_search(target, kind, members)
+	var search := Search.resolve(self, target, kind, members)
 	parties.append(search)
 	target.searched = true
 	_write_sent_out(search, quest, members)
@@ -2228,6 +2241,7 @@ func _build_view() -> Dictionary:
 		"living": living_view(),
 		"furnishings": furnishings_view(),
 		"drills_enabled": bool(tuning.value("drills.enabled")),
+		"map_kept": MapNotes.on(tuning),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -5164,79 +5178,6 @@ func _resolve_context(quest: Quest, members: Array[Adventurer], kit: Array, comb
 		"onboarding": onboarding,
 		"data": data,
 	}
-
-
-## Decides, now and in secret, what a news run or rescue finds and does. A
-## rescue that gets through and reaches a party in trouble in time saves
-## everyone who would have died: they come home with the rescue, badly hurt.
-func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) -> Party:
-	var quest: Quest = quests[target.quest_id]
-	var search := Party.new()
-	search.id = _next_party_id
-	_next_party_id += 1
-	search.kind = kind
-	search.target_party_id = target.id
-	search.quest_id = target.quest_id
-	for adventurer: Adventurer in members:
-		search.member_ids.append(adventurer.id)
-	search.depart_day = calendar.day
-	var finding := Search.assess(target, quest.distance_days, calendar.day + quest.distance_days)
-	var anyone_injured := false
-
-	if kind == Party.KIND_NEWS:
-		search.tier = {"id": Party.KIND_NEWS, "name": "News run", "completed": true, "returns": true, "late_days": 0}
-		search.work_days = 0
-		for adventurer: Adventurer in members:
-			search.fates[adventurer.id] = Outcome.FATE_NONE
-			if quest.true_rank >= adventurer.true_rank + tuning.get_int("search.news_risk_ranks") \
-					and rng.randi_range(1, 100) <= tuning.get_int("search.news_hurt_percent"):
-				search.fates[adventurer.id] = Outcome.FATE_HURT
-				anyone_injured = true
-			elif adventurer.condition != Adventurer.Condition.HEALTHY:
-				anyone_injured = true
-		search.returns = true
-	else:
-		search.fit = _rescue_fit(members, quest)
-		search.roll = _next_roll()
-		search.margin = Outcome.margin(int(search.fit["fit"]), search.roll)
-		var tier := Outcome.tier_for_margin(search.margin, tuning)
-		search.tier = tier.duplicate()
-		search.work_days = tuning.get_int("search.rescue_work_days")
-		search.fates = Outcome.roll_harm(search.member_ids, tier, rng)
-		Onboarding.tell(onboarding, &"soften", [search.fates])
-		for adventurer: Adventurer in members:
-			var fate: String = search.fates[adventurer.id]
-			if fate == Outcome.FATE_DEAD:
-				continue
-			if fate != Outcome.FATE_NONE or adventurer.condition != Adventurer.Condition.HEALTHY:
-				anyone_injured = true
-		search.returns = bool(tier["returns"]) and not search.survivor_ids().is_empty()
-
-	search.return_day = calendar.day + Outcome.days_away(quest.distance_days, search.work_days, anyone_injured, search.tier, tuning)
-	search.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, search.work_days)
-	Onboarding.tell(onboarding, &"search_home", [target, search])
-
-	if kind == Party.KIND_RESCUE:
-		var dead: Array = finding["dead_ids"]
-		if not bool(search.tier["completed"]) or not search.returns:
-			finding["rescue"] = "failed"
-		elif Search.in_time(target, finding, tuning.get_int("search.rescue_window_days")):
-			finding["rescue"] = "saved"
-			var saved: Array[String] = []
-			saved.assign(dead)
-			finding["saved_ids"] = saved
-			for member_id: String in saved:
-				target.fates[member_id] = Outcome.FATE_BADLY_HURT
-				find_adventurer(member_id).alive = true
-			target.rescued_ids = saved
-			target.returns = true
-			target.return_day = search.return_day
-		elif not dead.is_empty() and finding["seen"] != Search.SEEN_GONE_HOME:
-			finding["rescue"] = "too_late"
-		else:
-			finding["rescue"] = "not_needed"
-	search.finding = finding
-	return search
 
 
 ## What the party brings as a whole (Resolver.party_extras), with what the

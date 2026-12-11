@@ -510,7 +510,8 @@
     "news_hurt_percent": 35,
     "rescue_window_days": 4,
     "rescue_fit_bonus": 10,
-    "rescue_work_days": 1
+    "rescue_work_days": 1,
+    "off_route_cells": 3
   },
   "coin": {
     "default_start": 20

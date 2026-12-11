@@ -3,8 +3,8 @@ extends GutTest
 ## regional-map-build-brief.md section 9): a debriefed trip charts the cells
 ## crossed and sketches those beside them, and is drawn in pencil with the
 ## route planned faint beside it. The tracking book says where a party should
-## be on the clerk's route. Nothing shows a cell nobody crossed or stood
-## beside.
+## be on the clerk's route, and a search looks along it. Nothing shows a cell
+## nobody crossed or stood beside.
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"region.enabled": true, "route.enabled": true, "nav.enabled": true, "map.enabled": true,
@@ -135,3 +135,159 @@ func test_the_tracking_book_says_where_they_should_be() -> void:
 	off.offer("q1", ["a1", "a2"], [])
 	off.dispatch("q1", ["a1", "a2"], [])
 	assert_eq(Journeys.where(off.parties[0], off.quests["q1"], party.depart_day + 1, off.tuning, off), "on the road out")
+
+
+# --- Searches along the clerk's route (brief 8.7) ------------------------------------
+
+
+## A walk east of the guild to a wrong place eight cells off, far from the
+## clerk's route north to Westcombe, and slow, so a search catches it away.
+func _far_trip() -> Dictionary:
+	var guild := _region().guild
+	var cells: Array = []
+	for i: int in range(9):
+		cells.append([guild.x + i, guild.y, 0.75 * float(i)])
+	for i: int in range(7, -1, -1):
+		cells.append([guild.x + i, guild.y, 6.0 + 0.75 * float(8 - i)])
+	return {"cells": cells, "turn": 8, "out_days": 6.0, "back_days": 6.0, "out_unhurried": 6.0,
+		"back_unhurried": 6.0, "reached": Navigation.WRONG_PLACE, "wrong_cell": [guild.x + 8, guild.y],
+		"lost_times": 1, "noticed_times": 0, "doubt": 0.0, "planned_out_days": 3.0, "planned_back_days": 3.0}
+
+
+func test_the_trip_went_worst_where_the_worst_harm_was() -> void:
+	var sim := _sim()
+	var guild := _region().guild
+	var party := _party(1, [guild, guild + Vector2i(1, 0), guild + Vector2i(2, 0), guild + Vector2i(3, 0)])
+	party.trip["turn"] = 2
+	assert_eq(MapNotes.trouble_cell(party, sim.data), guild + Vector2i(2, 0), "nobody hurt: where they turned")
+	party.layers = [{"layer": LayerFit.TRAVEL, "harm": {"a1": Outcome.FATE_HURT}},
+		{"layer": LayerFit.MAIN, "harm": {"a1": Outcome.FATE_BADLY_HURT}},
+		{"layer": LayerFit.RETURN, "harm": {"a1": Outcome.FATE_HURT, "a2": Outcome.FATE_HURT}}]
+	assert_eq(MapNotes.trouble_cell(party, sim.data), guild + Vector2i(2, 0), "the work: where they were at it")
+	party.layers[1]["harm"] = {}
+	var cell := MapNotes.trouble_cell(party, sim.data)
+	assert_true(cell.x >= guild.x + 2, "on the way home: one of the cells crossed home")
+	assert_eq(MapNotes.trouble_cell(Party.new(), sim.data), RoutePlans.NO_CELL, "no walk, no cell")
+
+
+func test_a_search_looks_along_the_route_the_clerk_planned() -> void:
+	var sim := _sim()
+	var guild := _region().guild
+	var party := _party(1, [guild, guild + Vector2i(0, -1), guild + Vector2i(0, -2)])
+	party.trip["turn"] = 2
+	assert_false(MapNotes.off_route(sim, party), "on the route")
+	party.trip = _far_trip()
+	assert_true(MapNotes.off_route(sim, party), "eight cells off it")
+	party.trip["turn"] = 3
+	assert_false(MapNotes.off_route(sim, party), "three cells off: search.off_route_cells")
+	party.trip = _far_trip()
+	assert_false(MapNotes.off_route(_sim({"map.enabled": false}), party), "with the map off, as before")
+
+
+func test_a_news_run_finds_no_trace_of_a_party_gone_far_astray() -> void:
+	var sim := H.quiet_sim({"region_place": PLACE, "party_size": 2, "visible_tags": []},
+		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D"), H.adventurer("a3", "Rogue", "D")], ON)
+	H.post(sim, "q1", "D", 2)
+	sim.offer("q1", ["a1", "a2"], [])
+	H.force_layer_rolls(sim, {"travel": 1})
+	sim.forced_layer_rolls[0]["trip"] = _far_trip()
+	assert_true(sim.dispatch("q1", ["a1", "a2"], [])["ok"])
+	var party: Party = sim.parties[0]
+	assert_false(party.reached_work)
+	sim.end_day()
+	var sent := sim.send_search(party.id, "news", ["a3"])
+	assert_true(bool(sent["ok"]), str(sent.get("error", "")))
+	var runner := sim.find_party(int(sent["party_id"]))
+	assert_eq(str(runner.finding["seen"]), Search.SEEN_NO_TRACE)
+	H.end_days_until(sim, runner.return_day)
+	var report: Dictionary = sim.debrief(runner.id)["report"]
+	assert_string_contains(str(report["text"]), "no sign")
+	assert_string_contains(party.news, "No trace of them")
+	assert_eq(party.known_return_day, 0, "nobody knows when they will be back")
+
+
+func test_a_search_for_a_party_home_already_still_says_so() -> void:
+	var guild := _region().guild
+	var party := _party(1, [guild])
+	party.trip = _far_trip()
+	party.return_day = 5
+	assert_eq(str(Search.assess(party, 3, 8, true)["seen"]), Search.SEEN_GONE_HOME)
+	assert_eq(str(Search.assess(party, 3, 4, true)["seen"]), Search.SEEN_NO_TRACE)
+
+
+# --- The map on the wall, its layers (MAP-4, MAP-5) ----------------------------------
+
+
+func test_the_wall_map_has_its_layers_and_none_with_the_map_off() -> void:
+	var sim := _sim()
+	var view := MapNotes.view(sim)
+	for key: String in ["survey", "terrain", "ways", "places", "pencil", "lie", "away", "open", "markers"]:
+		assert_true(view.has(key), key)
+	assert_eq(MapNotes.view(_sim({"map.enabled": false})), {})
+	assert_eq((view["open"] as Array).size(), 1, "the job posted, at its place")
+	assert_eq(int(view["open"][0]["x"]), 28)
+
+
+func test_the_lie_of_the_land_shows_only_what_the_map_shows() -> void:
+	var sim := _sim()
+	var region := _region()
+	var lie: Array = MapNotes.view(sim)["lie"]
+	var blank := _blank_cell()
+	assert_eq(str(lie[blank.y])[blank.x], " ", "a blank cell has no lie")
+	var guild := region.guild
+	assert_eq(str(lie[guild.y])[guild.x], "0", "the guild's cell: a road")
+	for y: int in range(region.size):
+		for x: int in range(region.size):
+			var grade := str(lie[y])[x]
+			assert_true(grade == " " or (int(grade) >= 0 and int(grade) <= 4))
+
+
+func test_a_party_away_is_drawn_where_it_should_be() -> void:
+	var sim := _sim()
+	sim.offer("q1", ["a1", "a2"], [])
+	assert_true(sim.dispatch("q1", ["a1", "a2"], [])["ok"])
+	var away: Array = MapNotes.view(sim)["away"]
+	assert_eq(away.size(), 1)
+	assert_string_contains(str(away[0]["where"]), "on the road out")
+	assert_eq(Vector2i(int(away[0]["x"]), int(away[0]["y"])), MapNotes.spot(sim.parties[0], sim.quests["q1"], sim.calendar.day))
+
+
+# --- The clerk's notes (MAP-3) and the danger guess (MAP-8) --------------------------
+
+
+func test_the_clerk_writes_a_note_on_the_map_and_rubs_it_out() -> void:
+	var sim := _sim()
+	var slots := sim.calendar.slots_left
+	assert_true(bool(sim.note_on_map(30, 30, "  Wolves seen here?  ")["ok"]))
+	var notes: Array = MapNotes.view(sim)["notes"]
+	assert_eq(notes.size(), 1)
+	assert_eq(notes[0], {"x": 30, "y": 30, "text": "Wolves seen here?", "day": sim.calendar.day})
+	assert_true(bool(sim.note_on_map(30, 30, "Wolves, twice now")["ok"]))
+	assert_eq((MapNotes.view(sim)["notes"] as Array).size(), 1, "one note a cell: written over")
+	assert_eq(str(MapNotes.view(sim)["notes"][0]["text"]), "Wolves, twice now")
+	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
+	assert_eq(str(MapNotes.view(loaded)["notes"][0]["text"]), "Wolves, twice now", "saved")
+	assert_true(bool(sim.note_on_map(30, 30, "")["ok"]))
+	assert_eq(MapNotes.view(sim)["notes"], [], "rubbed out")
+	assert_false(bool(sim.note_on_map(99, 0, "Far off")["ok"]), "off the map")
+	assert_eq(sim.calendar.slots_left, slots, "free")
+	assert_false(bool(_sim({"map.enabled": false}).note_on_map(30, 30, "x")["ok"]), "no map to write on")
+
+
+func test_a_note_is_one_line_and_short() -> void:
+	var sim := _sim()
+	sim.note_on_map(30, 30, "One\nTwo " + "x".repeat(100))
+	var text := str(MapNotes.view(sim)["notes"][0]["text"])
+	assert_false(text.contains("\n"))
+	assert_eq(text.length(), MapNotes.NOTE_LENGTH)
+
+
+func test_the_danger_guess_is_from_the_terrain_the_map_shows() -> void:
+	var sim := _sim()
+	var region := _region()
+	var danger: Array = MapNotes.view(sim)["danger"]
+	var blank := _blank_cell()
+	assert_eq(str(danger[blank.y])[blank.x], " ", "nothing guessed of a blank cell")
+	var guild := region.guild
+	var by_terrain: Dictionary = sim.tuning.value("route.estimate_by_terrain")
+	assert_eq(str(danger[guild.y])[guild.x], str(by_terrain[region.terrain(guild)]), "never the true danger")

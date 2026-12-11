@@ -15,6 +15,16 @@ extends Control
 ## the route home (cell_clicked). It draws only the views it is given
 ## (RoutePlans.map_view and RoutePlans.view, through Simulation.route_view)
 ## and asks the game nothing.
+##
+## Rolled out from the drawer (regional map M4, MAP-4, MAP-5), it draws the
+## whole map with the layers MapNotes.view adds, each shown unless `layers`
+## says false: "terrain", "ways", "lie" (the lie of the land as a wash, darker
+## for harder ground), "pencil", "open" (the jobs posted, small
+## crosses), "away" (parties where they should be, small rings),
+## "markers" (the plot's facts, a dot ringed as far as it may be off),
+## "danger" (the desk's guess from the terrain, a red wash darker for worse)
+## and "notes" (the clerk's own, a short stroke of ink). `picked` rings the
+## cell the clerk is writing a note at.
 
 signal cell_clicked(cell: Vector2i, home: bool)
 
@@ -24,6 +34,11 @@ const WASH_SKETCHY := Color(0.55, 0.45, 0.30, 0.10)
 const WASH_CHARTED := Color(0.55, 0.45, 0.30, 0.22)
 const WATER := Color(0.36, 0.47, 0.55, 0.55)
 const PENCIL := Color(0.42, 0.42, 0.42, 0.9)
+## The danger letters from the least, as the game ranks them: a wash for each
+## above the least.
+const DANGER_LETTERS := "FEDCBAS"
+## The lie of the land: a brown wash, darker for harder ground (MAP-5).
+const LIE := Color(0.40, 0.28, 0.16)
 const LABEL_SIZE := UiKit.SMALLEST_TEXT
 ## How far from a place a click still names it, in cells.
 const NEAR := 1
@@ -39,6 +54,12 @@ var _theirs := false
 ## The top-left cell shown, and how many cells across.
 var _origin := Vector2i.ZERO
 var _span := 64
+## Which layers show: a layer is drawn unless its name maps to false.
+var layers: Dictionary = {}
+## The whole map, not the country around what is drawn.
+var whole := false
+## The cell being written at, ringed, or (-1, -1).
+var picked := Vector2i(-1, -1)
 
 
 func _init() -> void:
@@ -66,6 +87,10 @@ func cells() -> int:
 ## Fits the window to the country the survey shows, the routes and the
 ## job's place, with a margin; the whole map when there is none of them.
 func _frame() -> void:
+	if whole:
+		_origin = Vector2i.ZERO
+		_span = cells()
+		return
 	var low := Vector2i(cells(), cells())
 	var high := Vector2i(-1, -1)
 	var states: Array = _map.get("survey", [])
@@ -136,11 +161,26 @@ func _gui_input(event: InputEvent) -> void:
 	cell_clicked.emit(cell, click.shift_pressed)
 
 
-## A place's name and what the old survey says of it, under the pointer.
+## True when a layer is drawn.
+func shows(layer: String) -> bool:
+	return bool(layers.get(layer, true))
+
+
+## A place's name and what the old survey says of it, under the pointer; on
+## the wall map, a party away, a job or a marker there first.
 func _get_tooltip(at_position: Vector2) -> String:
 	var cell := cell_at(at_position)
 	if cell.x < 0:
 		return ""
+	var said: Array[String] = []
+	for key: String in ["notes", "away", "open", "markers"]:
+		if not shows(key):
+			continue
+		for mark: Dictionary in _map.get(key, []):
+			if absi(int(mark["x"]) - cell.x) <= NEAR and absi(int(mark["y"]) - cell.y) <= NEAR:
+				said.append(_mark_words(key, mark))
+	if not said.is_empty():
+		return "\n".join(PackedStringArray(said))
 	for place: Dictionary in _map.get("places", []):
 		if absi(int(place["x"]) - cell.x) <= NEAR and absi(int(place["y"]) - cell.y) <= NEAR:
 			var text := str(place.get("text", ""))
@@ -161,19 +201,73 @@ func _draw() -> void:
 				continue
 			var rect := Rect2(Vector2(x - _origin.x, y - _origin.y) * side, Vector2(side, side))
 			draw_rect(rect, WASH_CHARTED if states[x] == "c" else WASH_SKETCHY)
-			_draw_terrain(terrain[x], rect, 0.7 if states[x] == "c" else 0.35)
-	for way: Dictionary in _map.get("ways", []):
-		_draw_way(way)
-	for crossing: Dictionary in _map.get("crossings", []):
-		_draw_crossing(crossing)
-	_draw_pencil()
+			if shows("lie") and _map.has("lie"):
+				var grade := str(_map["lie"][y])[x]
+				if grade != " " and grade != "0":
+					draw_rect(rect, Color(LIE, 0.09 * float(int(grade))))
+			if shows("danger") and _map.has("danger"):
+				var rank := DANGER_LETTERS.find(str(_map["danger"][y])[x])
+				if rank > 0:
+					draw_rect(rect, Color(UiKit.INK_DANGER, 0.07 * float(rank)))
+			if shows("terrain"):
+				_draw_terrain(terrain[x], rect, 0.7 if states[x] == "c" else 0.35)
+	if shows("ways"):
+		for way: Dictionary in _map.get("ways", []):
+			_draw_way(way)
+		for crossing: Dictionary in _map.get("crossings", []):
+			_draw_crossing(crossing)
+	if shows("pencil"):
+		_draw_pencil()
 	for place: Dictionary in _map.get("places", []):
 		_draw_place(place)
 	var guild: Array = _map["guild"]
 	var at := centre(Vector2i(int(guild[0]), int(guild[1])))
 	draw_rect(Rect2(at - Vector2(side, side) * 0.6, Vector2(side, side) * 1.2), UiKit.INK)
+	_draw_marks()
 	if not _routes.is_empty():
 		_draw_routes()
+
+
+## The wall map's marks (MAP-4): the plot's markers, the jobs on the board and
+## the parties away.
+func _draw_marks() -> void:
+	var side := cell_size()
+	if shows("markers"):
+		for mark: Dictionary in _map.get("markers", []):
+			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
+			var ink := Color(UiKit.INK_DANGER, 0.35 if bool(mark.get("stale", false)) else 0.85)
+			draw_circle(at, side * 0.45, ink)
+			if int(mark.get("spread", 0)) > 0:
+				draw_arc(at, side * (float(mark["spread"]) + 0.5), 0.0, TAU, 24, Color(ink, 0.5), 1.0)
+	if shows("open"):
+		for mark: Dictionary in _map.get("open", []):
+			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
+			var arm := side * 0.6
+			draw_line(at - Vector2(arm, arm), at + Vector2(arm, arm), UiKit.INK, 1.5)
+			draw_line(at - Vector2(arm, -arm), at + Vector2(arm, -arm), UiKit.INK, 1.5)
+	if shows("away"):
+		for mark: Dictionary in _map.get("away", []):
+			draw_arc(centre(Vector2i(int(mark["x"]), int(mark["y"]))), side * 0.7, 0.0, TAU, 16, UiKit.INK, 1.5)
+	if shows("notes"):
+		for mark: Dictionary in _map.get("notes", []):
+			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
+			draw_line(at + Vector2(-side, side) * 0.5, at + Vector2(side, -side) * 0.5, UiKit.INK, 2.0)
+			draw_line(at + Vector2(side, -side) * 0.5, at + Vector2(side * 0.9, -side * 0.1), UiKit.INK, 2.0)
+	if picked.x >= 0:
+		draw_arc(centre(picked), side * 1.2, 0.0, TAU, 20, UiKit.INK, 1.0)
+
+
+## What a mark says under the pointer.
+static func _mark_words(key: String, mark: Dictionary) -> String:
+	match key:
+		"away":
+			return "%s: %s" % [mark["name"], mark.get("where", "")]
+		"open":
+			return "Posted: %s" % mark["title"]
+		"notes":
+			return "Day %d: %s" % [int(mark["day"]), mark["text"]]
+		_:
+			return "%s: %s" % [mark["name"], "; ".join(PackedStringArray(mark.get("texts", [])))]
 
 
 ## A cell's terrain as hatching, in ink as dark as the survey is sure.
