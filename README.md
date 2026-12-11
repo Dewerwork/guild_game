@@ -1686,7 +1686,14 @@ map's stage M1 against every rule and today, with `--rules today,all,map
 --runs 200 --kit none,best,full --cohesion 0,20,-20 --seed 1 --name
 m1-region`: with every quest's distance from the map, a fair party completes
 76.5% against every rule's 81.5%, and is away 5.4 days against 3.8, the
-longer trips the map gives.
+longer trips the map gives. `docs/balance/m3-nav.md` is stage M3's walks
+against the map alone and today, with `--rules today,map,nav --runs 25
+--kit best --cohesion 0 --seed 1 --name m3-nav` (25 runs a party, to
+finish in ten minutes): walking each trip cell by cell on the old
+survey's shortest way, a fair party completes 83.4% against the map's
+83.3%, turns back on the road 5.2% of the time against 5.0%, and is away
+5.8 days against 5.4. The balance tool walks a quest's plain route, with
+no clerk's plan and no argument.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
