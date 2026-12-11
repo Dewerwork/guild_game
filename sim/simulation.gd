@@ -560,6 +560,7 @@ func post_quest(quest_id: String) -> Dictionary:
 	quest.status = Quest.Status.POSTED
 	intake.erase(quest_id)
 	desk_slips.append(quest_id)
+	MapNotes.posted(self, quest)
 	var key := intake_key(quest_id)
 	(conversations[key] as Conversation).interject("posted", _context_for(key))
 	_log("Posted \"%s\", rated %s, for a fee of %d copper." % [
@@ -1309,6 +1310,7 @@ func _debrief_search(party: Party) -> Dictionary:
 		target.known_dead_ids.assign(known["known_dead"])
 		target.known_return_day = int(known["known_return_day"])
 		target.confirmed_lost = target.confirmed_lost or bool(known["lost"])
+	RoadNotes.after_search(self, party, target)
 	var week := _current_week()
 	var outcome := {"injuries": [], "deaths": []}
 	var task := "News run after" if party.kind == Party.KIND_NEWS else "Rescue for"

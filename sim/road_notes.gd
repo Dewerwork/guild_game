@@ -23,9 +23,22 @@ extends RefCounted
 const DEBRIEF := "debrief"
 const CLIENT := "client"
 const TRADER := "trader"
-const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER]
+## The searchers sent after a party, back with what they found (regional map
+## M5): an official report, as a debrief is (MRK-1).
+const SEARCH := "search"
+## A member of staff and a coworker at another desk: official sources too
+## (MRK-3). Nothing hears from either yet: no member of staff walks the roads,
+## and coworkers are still to be designed. Stage M6's talk asks them.
+const STAFF := "staff"
+const COWORKER := "coworker"
+const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER, SEARCH, STAFF, COWORKER]
+## The sources that report in an official capacity (MRK-1, MRK-3).
+const OFFICIAL: Array[String] = [DEBRIEF, SEARCH, STAFF, COWORKER]
 ## What road_notes.json may hold.
-const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader"]
+const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader", "moving"]
+## The entry of road_notes.json's moving for whatever went after a party's
+## loot (debrief.carrying).
+const CARRYING := "carrying"
 ## What its debrief part holds.
 const DEBRIEF_FIELDS: Array[String] = ["travel", "home", "followed", "carrying"]
 
@@ -38,11 +51,11 @@ const DEBRIEF_FIELDS: Array[String] = ["travel", "home", "followed", "carrying"]
 ## on the map too (MapNotes.hear_road), counted once for each origin: who
 ## saw it, or what started the rumour (SRC-2); `from` when none is given.
 static func hear(sim: Simulation, road_id: String, words: String, source: String, from: String, origin: String = "",
-		at: Vector2i = Vector2i(-1, -1)) -> void:
+		at: Vector2i = Vector2i(-1, -1), moves: bool = false) -> void:
 	if road_id.is_empty() or words.is_empty():
 		return
 	sim.road_notes[road_id] = {"words": words, "heard_day": sim.calendar.day, "source": source, "from": from}
-	MapNotes.hear_road(sim, road_id, words, source, from, origin if not origin.is_empty() else from, at)
+	MapNotes.hear_road(sim, road_id, words, source, from, origin if not origin.is_empty() else from, at, moves)
 
 
 ## After a debrief: what the party says of the road, from the last stretch of
@@ -52,7 +65,40 @@ static func after_debrief(sim: Simulation, party: Party, quest: Quest) -> void:
 		return
 	var words := debrief_words(party.layers, sim.data)
 	hear(sim, party.road_id, words, DEBRIEF, "the party back from “%s”" % quest.title, "party:%d" % party.id,
-		MapNotes.trouble_cell(party, sim.data))
+		MapNotes.trouble_cell(party, sim.data), moving(party.layers, sim.data))
+
+
+## After a news run or rescue's report: the searchers who reached the party,
+## or where it fell, say what the road did to it, at the cell where its trip
+## went worst, as their own report (MRK-1): the party's own words later make
+## two. Nothing for a search that found it home, or no trace of it.
+static func after_search(sim: Simulation, search: Party, target: Party) -> void:
+	if target == null or not Resolver.layers_on(sim.tuning) or target.road_id.is_empty() \
+			or not str(search.finding.get("seen", "")) in [Search.SEEN_AT_WORK, Search.SEEN_AFTER_WORK, Search.SEEN_ALL_DEAD]:
+		return
+	var quest: Quest = sim.quests.get(target.quest_id)
+	hear(sim, target.road_id, debrief_words(target.layers, sim.data), SEARCH,
+		"the searchers sent after “%s”" % (quest.title if quest != null else target.quest_id), "search:%d" % search.id,
+		MapNotes.trouble_cell(target, sim.data), moving(target.layers, sim.data))
+
+
+## True when what a party says of its road tells of something that moves
+## (MRK-7): whatever followed them home, by its tag, or went after what they
+## carried, as road_notes.json's moving has them.
+static func moving(layers: Array, data: GameData) -> bool:
+	var kinds: Array = data.road_notes.get("moving", [])
+	var moves := false
+	for layer: Dictionary in layers:
+		if str(layer.get("layer", "")) != LayerFit.RETURN:
+			continue
+		var encounter: Dictionary = layer.get("encounter", {})
+		if encounter.is_empty():
+			moves = false
+		elif str(encounter.get("from", "")) == ReturnTrouble.FROM_LOOT:
+			moves = kinds.has(CARRYING)
+		else:
+			moves = kinds.has(str(encounter.get("tag", "")))
+	return moves
 
 
 ## What a party says of its road from its layers: the road home's, if they
@@ -254,6 +300,13 @@ static func validate(data: GameData) -> Array[String]:
 		problems.append("road_notes.json's worse has no words.")
 	if str(said.get("carrying", "")).strip_edges().is_empty():
 		problems.append("road_notes.json's debrief.carrying has no words.")
+	var moving: Variant = notes.get("moving", [])
+	if not moving is Array:
+		problems.append("road_notes.json's moving must list tags.")
+	else:
+		for kind: Variant in moving:
+			if str(kind) != CARRYING and not data.tags.has(str(kind)):
+				problems.append("road_notes.json's moving names %s, which is not a tag." % kind)
 	for field: String in [CLIENT, TRADER]:
 		var line := str(notes.get(field, ""))
 		if not line.contains("{road}") or not line.contains("{words}"):

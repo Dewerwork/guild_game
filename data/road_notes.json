@@ -1,5 +1,5 @@
 {
-  "about": "What the desk hears said of a road (quest resolution Q7, RD-5, DEB-5), as the few words the clerk writes on the tracking book's Roads page. debrief: what a party back from the road says of it, by the last stretch they walked: travel, by the road out's tier when the road turned them back; home, by the road home's tier; followed, by the tag of whatever followed them home; carrying, for bandits after what they carried. Q9 gives the party its own words. heard: what a client or a tradesperson has heard of a road, by the tag of one thing met on it; worse, for a road a threat has made worse. client and trader: what each says, with {road} for the road's name and {words} for the words. Every line is a draft.",
+  "about": "What the desk hears said of a road (quest resolution Q7, RD-5, DEB-5), as the few words the clerk writes on the tracking book's Roads page. debrief: what a party back from the road says of it, by the last stretch they walked: travel, by the road out's tier when the road turned them back; home, by the road home's tier; followed, by the tag of whatever followed them home; carrying, for bandits after what they carried. Q9 gives the party its own words. heard: what a client or a tradesperson has heard of a road, by the tag of one thing met on it; worse, for a road a threat has made worse. client and trader: what each says, with {road} for the road's name and {words} for the words. moving: the tags of what followed a party home that move about (and carrying, for those after the loot); with the clerk's map, a marker of one is moved to where it was seen last (regional map M5, MRK-7). Every line is a draft.",
   "draft": true,
   "debrief": {
     "travel": {
@@ -44,5 +44,6 @@
   },
   "worse": "worse than it was",
   "client": "I came in by {road}. {words}.",
-  "trader": "Came by {road} on my way here. {words}."
+  "trader": "Came by {road} on my way here. {words}.",
+  "moving": ["beasts", "undead", "heavy_combat", "flying", "carrying"]
 }

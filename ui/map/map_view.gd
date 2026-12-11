@@ -16,16 +16,16 @@ extends Control
 ## (RoutePlans.map_view and RoutePlans.view, through Simulation.route_view)
 ## and asks the game nothing.
 ##
-## Rolled out from the drawer (regional map M4, MAP-4, MAP-5), it draws the
+## As the clerk's own map (regional map M4, MAP-4, MAP-5), it draws the
 ## whole map with the layers MapNotes.view adds, each shown unless `layers`
 ## says false: "terrain", "ways", "lie" (the lie of the land as a wash, darker
 ## for harder ground), "pencil", "open" (the jobs posted, small
 ## crosses), "away" (parties where they should be, small rings),
-## "markers" (the plot's facts, a dot ringed as far as it may be off),
-## "old" (markers not heard of for a month; MRK-6),
-## "danger" (the desk's guess from the terrain, a red wash darker for worse)
-## and "notes" (the clerk's own, a short stroke of ink). `picked` rings the
-## cell the clerk is writing a note at.
+## "markers" (the plot's facts and the desk's own, a dot ringed as far as it
+## may be off, with where a thing that moves was seen before; only those
+## heard of within `within_days`, MRK-8), "danger" (the desk's guess, a red
+## wash darker for worse) and "notes" (the clerk's own, a short stroke of
+## ink). `picked` rings the cell the clerk is writing a note at.
 
 signal cell_clicked(cell: Vector2i, home: bool)
 
@@ -64,6 +64,9 @@ var layers: Dictionary = {}
 var whole := false
 ## The cell being written at, ringed, or (-1, -1).
 var picked := Vector2i(-1, -1)
+## Markers heard of within this many days of the map's day show; 0 shows
+## them all (MRK-8: a cluster of sightings over four weeks).
+var within_days := 0
 
 
 func _init() -> void:
@@ -181,6 +184,8 @@ func _get_tooltip(at_position: Vector2) -> String:
 		if not shows(key):
 			continue
 		for mark: Dictionary in _map.get(key, []):
+			if key == "markers" and not heard_within(mark):
+				continue
 			if absi(int(mark["x"]) - cell.x) <= NEAR and absi(int(mark["y"]) - cell.y) <= NEAR:
 				said.append(_mark_words(key, mark))
 	if not said.is_empty():
@@ -238,10 +243,11 @@ func _draw_marks() -> void:
 	var side := cell_size()
 	if shows("markers"):
 		for mark: Dictionary in _map.get("markers", []):
-			if bool(mark.get("old", false)) and not shows("old"):
+			if not heard_within(mark):
 				continue
 			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
 			var ink := _marker_ink(mark)
+			_draw_was(mark, at)
 			draw_circle(at, side * (0.35 if str(mark.get("level", "")) == "hearsay" else 0.45), ink)
 			if int(mark.get("spread", 0)) > 0:
 				draw_arc(at, side * (float(mark["spread"]) + 0.5), 0.0, TAU, 24, Color(ink, ink.a * 0.5), 1.0)
@@ -265,6 +271,26 @@ func _draw_marks() -> void:
 			draw_line(at + Vector2(side, -side) * 0.5, at + Vector2(side * 0.9, -side * 0.1), UiKit.INK, 2.0)
 	if picked.x >= 0:
 		draw_arc(centre(picked), side * 1.2, 0.0, TAU, 20, UiKit.INK, 1.0)
+
+
+## True when a marker was heard of within the days the map shows (MRK-8).
+func heard_within(mark: Dictionary) -> bool:
+	return within_days <= 0 or int(_map.get("day", 0)) - int(mark.get("heard_day", 0)) < within_days
+
+
+## Where a thing that moves was seen before (MRK-7): a small ring at each, in
+## faint pencil, and a dashed pencil line on to where it was seen last.
+func _draw_was(mark: Dictionary, at: Vector2) -> void:
+	var was: Array = mark.get("was", [])
+	if was.is_empty():
+		return
+	var points := PackedVector2Array()
+	for spot: Dictionary in was:
+		var there := centre(Vector2i(int(spot["x"]), int(spot["y"])))
+		draw_arc(there, cell_size() * 0.35, 0.0, TAU, 12, Color(PENCIL, 0.45), 1.0)
+		points.append(there)
+	points.append(at)
+	_dashed(points, Color(PENCIL, 0.45), 1.0, cell_size() * 0.8)
 
 
 ## A marker's look (MRK-1): the plot's facts in red; hearsay in faint

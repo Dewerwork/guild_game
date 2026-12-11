@@ -111,7 +111,7 @@ func test_a_party_home_and_heard_fills_in_the_map() -> void:
 	sim.offer("q1", ["a1", "a2"], [])
 	assert_true(sim.dispatch("q1", ["a1", "a2"], [])["ok"])
 	var party: Party = sim.parties[0]
-	assert_eq(sim.map_notes, {}, "nothing until they are heard")
+	assert_false(sim.map_notes.has(MapNotes.TRIPS) or sim.map_notes.has(MapNotes.SURVEY), "nothing until they are heard")
 	H.end_days_until(sim, party.return_day)
 	if not party.returns:
 		pending("the party did not come home")
@@ -119,7 +119,8 @@ func test_a_party_home_and_heard_fills_in_the_map() -> void:
 	assert_true(bool(sim.debrief(party.id)["ok"]))
 	assert_eq((sim.map_notes[MapNotes.TRIPS] as Array).size(), 1)
 	if not party.road_id.is_empty():
-		var reported := (sim.map_notes.get(MapNotes.MARKERS, []) as Array)
+		var reported := (sim.map_notes.get(MapNotes.MARKERS, []) as Array).filter(func(each: Dictionary) -> bool:
+			return not str(each["about"]).begins_with(MapNotes.JOB))
 		assert_eq(reported.size(), 1, "what they said of the road, marked")
 		assert_eq(MapNotes.level(reported[0]), "reported")
 	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
@@ -304,9 +305,30 @@ func _road(sim: Simulation) -> String:
 	return str(sim.data.roads[0]["id"])
 
 
+## The index-th marker of what the desk heard of a road (the job posted in
+## _sim is a marker too, of another kind).
 func _marker(sim: Simulation, index: int = 0) -> Dictionary:
-	var own := (MapNotes.view(sim)["markers"] as Array).filter(func(mark: Dictionary) -> bool: return int(mark["id"]) >= 0)
+	var own := _roads(sim)
 	return own[index] if index < own.size() else {}
+
+
+func _roads(sim: Simulation) -> Array:
+	return (MapNotes.view(sim)["markers"] as Array).filter(func(mark: Dictionary) -> bool:
+		return int(mark["id"]) >= 0 and str(mark["kind"]) == "road")
+
+
+## The road marker of these words.
+func _heard(sim: Simulation, words: String) -> Dictionary:
+	for mark: Dictionary in _roads(sim):
+		if str(mark["texts"][0]).begins_with(words + ","):
+			return mark
+	return {}
+
+
+func _job_marker(sim: Simulation) -> Dictionary:
+	var jobs := (MapNotes.view(sim).get("markers", []) as Array).filter(func(mark: Dictionary) -> bool:
+		return str(mark.get("kind", "")) == "job")
+	return jobs[0] if not jobs.is_empty() else {}
 
 
 func test_a_road_heard_of_is_a_marker_on_its_road_and_hearsay_from_one() -> void:
@@ -346,7 +368,7 @@ func test_the_clerk_raises_a_marker_in_their_own_ink_and_strikes_it() -> void:
 	assert_true(bool(sim.mark_on_map(id, "strike")["ok"]))
 	assert_true(bool(_marker(sim)["struck"]), "crossed through, still there (MRK-5)")
 	RoadNotes.hear(sim, _road(sim), "armed men on it", RoadNotes.CLIENT, "Ma Tull", "client:q9")
-	assert_eq((MapNotes.view(sim)["markers"] as Array).size(), 2, "heard again after striking: a new marker")
+	assert_eq(_roads(sim).size(), 2, "heard again after striking: a new marker")
 	assert_false(bool(sim.mark_on_map(999, "strike")["ok"]))
 	assert_false(bool(sim.mark_on_map(id, "burn")["ok"]))
 	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
@@ -364,6 +386,7 @@ func test_a_marker_grows_old_and_the_last_few_are_kept() -> void:
 	RoadNotes.hear(sim, _road(sim), "snares laid across it", RoadNotes.CLIENT, "Ma Tull", "client:q9")
 	var own := (MapNotes.view(sim)["markers"] as Array).filter(func(mark: Dictionary) -> bool: return int(mark["id"]) >= 0)
 	assert_eq(own.size(), 2, "map.markers_most, the oldest heard going first")
+	assert_eq(_roads(sim).size(), 2, "the job posted first went first")
 
 
 func test_with_the_map_off_the_road_is_only_noted() -> void:
@@ -371,3 +394,147 @@ func test_with_the_map_off_the_road_is_only_noted() -> void:
 	RoadNotes.hear(sim, _road(sim), "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q7")
 	assert_true(sim.road_notes.has(_road(sim)), "the old ledger still has it")
 	assert_false(sim.map_notes.has(MapNotes.MARKERS))
+
+
+# --- The rest of stage M5: jobs posted, official sources, things that move ---------
+
+
+func test_a_client_posting_a_job_puts_it_on_the_map_confirmed() -> void:
+	var sim := _sim()
+	var quest: Quest = sim.quests["q1"]
+	var job := _job_marker(sim)
+	assert_false(job.is_empty(), "the job posted is a marker (MRK-2)")
+	assert_eq(str(job["level"]), "confirmed", "a client posting it counts as confirmed")
+	assert_eq(Vector2i(int(job["x"]), int(job["y"])), _region().place_cell(PLACE), "at the job's place")
+	assert_eq(int(job["spread"]), 0, "pinned to its cell")
+	assert_string_contains(str(job["texts"][0]), "for %d copper" % quest.agreed_reward, "what they will pay")
+	assert_eq(int(job["rank"]), quest.player_rating)
+	assert_false(bool(job["by_hand"]))
+	var site := _region().place_cell(PLACE)
+	var danger: Array = MapNotes.view(sim)["danger"]
+	assert_true(Region.DANGERS.find(str(danger[site.y])[site.x]) >= Region.DANGERS.find("D"),
+		"the rank stamped on it is the guess at its place, at least")
+
+
+func test_no_job_marker_for_a_job_in_town_or_with_the_map_off() -> void:
+	assert_true(_job_marker(_sim({"map.enabled": false})).is_empty(), "the map off")
+	var sim := H.quiet_sim({"party_size": 2, "visible_tags": []}, [H.adventurer("a1", "Fighter", "D")], ON)
+	H.post(sim, "q1", "D", 2)
+	assert_true(_job_marker(sim).is_empty(), "a job in town has no place on the map")
+
+
+func test_a_job_done_is_struck_from_the_map() -> void:
+	var sim := _sim()
+	var quest: Quest = sim.quests["q1"]
+	MapNotes.after_debrief(sim, Party.new(), quest)
+	assert_false(bool(_job_marker(sim)["struck"]), "not while it is not done")
+	quest.status = Quest.Status.COMPLETED
+	MapNotes.after_debrief(sim, Party.new(), quest)
+	assert_true(bool(_job_marker(sim)["struck"]), "struck through once done (MRK-5)")
+	sim.mark_on_map(int(_job_marker(sim)["id"]), "strike")
+	assert_false(bool(_job_marker(sim)["struck"]), "the clerk can take the line off")
+
+
+func test_the_searchers_staff_and_coworkers_report_officially() -> void:
+	var sim := _sim()
+	var road := _road(sim)
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.SEARCH, "the searchers", "search:9")
+	assert_eq(str(_marker(sim)["level"]), "reported", "a search party reports (MRK-1)")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.STAFF, "the Yardmaster", "staff:yard_master")
+	assert_eq(str(_marker(sim)["level"]), "confirmed", "staff report too (MRK-3): two different reports")
+	RoadNotes.hear(sim, road, "armed men on it", RoadNotes.COWORKER, "the north desk", "coworker:north")
+	assert_eq(str(_marker(sim, 1)["level"]), "reported", "and coworkers")
+
+
+## A party back from a trip along the first cells of the road, with something
+## following it home.
+func _followed(sim: Simulation, tag: String) -> Party:
+	var cells: Array = _region().ways[_road(sim)]["cells"]
+	var walked: Array[Vector2i] = []
+	for i: int in range(3):
+		walked.append(cells[i])
+	var party := _party(4, walked)
+	party.road_id = _road(sim)
+	party.layers.assign([{"layer": LayerFit.TRAVEL, "tier": {"id": "swift"}}, {"layer": LayerFit.MAIN, "tier": {"id": "triumph"}},
+		{"layer": LayerFit.RETURN, "tier": {"id": "clean_success"}, "encounter": {"tag": tag, "from": ReturnTrouble.FROM_ROAD}}])
+	return party
+
+
+func test_the_searchers_say_what_the_road_did_and_the_party_makes_it_two() -> void:
+	var sim := _sim()
+	var target := _followed(sim, "beasts")
+	var search := Party.new()
+	search.id = 9
+	search.finding = {"seen": Search.SEEN_NO_TRACE}
+	RoadNotes.after_search(sim, search, target)
+	assert_true(_roads(sim).is_empty(), "no trace, nothing to say")
+	search.finding = {"seen": Search.SEEN_AFTER_WORK}
+	RoadNotes.after_search(sim, search, target)
+	var mark := _marker(sim)
+	assert_eq(str(mark["level"]), "reported", "the searchers' own report")
+	assert_string_contains(str(mark["texts"][0]), "wolves in daylight")
+	assert_eq(Vector2i(int(mark["x"]), int(mark["y"])), MapNotes.trouble_cell(target, sim.data), "where it went worst")
+	assert_true(bool(mark["moves"]), "wolves move about (MRK-7)")
+	RoadNotes.after_debrief(sim, target, sim.quests["q1"])
+	assert_eq(str(_marker(sim)["level"]), "confirmed", "the party's own words make two")
+
+
+func test_a_thing_that_moves_is_drawn_where_it_was_seen_last() -> void:
+	var sim := _sim()
+	var road := _road(sim)
+	var cells: Array = _region().ways[road]["cells"]
+	var first_day := sim.calendar.day
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.DEBRIEF, "the party", "party:4", cells[0], true)
+	H.end_days_until(sim, first_day + 2)
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.DEBRIEF, "another party", "party:5", cells[3], true)
+	var mark := _heard(sim, "wolves in daylight")
+	assert_eq(Vector2i(int(mark["x"]), int(mark["y"])), cells[3] as Vector2i, "its last known place (MRK-7)")
+	assert_eq(int(mark["seen_day"]), first_day + 2, "and when")
+	assert_string_contains(str(mark["texts"][0]), "seen day %d" % (first_day + 2))
+	var was: Array = mark["was"]
+	assert_eq(was.size(), 1)
+	assert_eq([int(was[0]["x"]), int(was[0]["y"]), int(was[0]["day"])], [(cells[0] as Vector2i).x, (cells[0] as Vector2i).y, first_day],
+		"where it was seen before")
+	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
+	assert_eq((_heard(loaded, "wolves in daylight")["was"] as Array).size(), 1, "saved")
+	RoadNotes.hear(sim, road, "snares laid across it", RoadNotes.DEBRIEF, "the party", "party:4", cells[0])
+	RoadNotes.hear(sim, road, "snares laid across it", RoadNotes.DEBRIEF, "another party", "party:5", cells[3])
+	var snares := _heard(sim, "snares laid across it")
+	assert_eq(Vector2i(int(snares["x"]), int(snares["y"])), cells[0] as Vector2i, "snares stay put")
+	RoadNotes.hear(sim, road, "half washed out", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	RoadNotes.hear(sim, road, "half washed out", RoadNotes.DEBRIEF, "the party", "party:4", cells[1])
+	var placed := _heard(sim, "half washed out")
+	assert_eq(Vector2i(int(placed["x"]), int(placed["y"])), cells[1] as Vector2i, "word of mouth goes where it is first seen")
+	assert_true((placed["was"] as Array).is_empty())
+
+
+func test_what_moves_is_whatever_followed_them_home_that_moves() -> void:
+	var sim := _sim()
+	assert_true(RoadNotes.moving(_followed(sim, "beasts").layers, sim.data))
+	assert_false(RoadNotes.moving(_followed(sim, "traps").layers, sim.data))
+	var loot := _followed(sim, "heavy_combat")
+	(loot.layers[2]["encounter"] as Dictionary)["from"] = ReturnTrouble.FROM_LOOT
+	assert_true(RoadNotes.moving(loot.layers, sim.data), "those after the loot")
+	assert_false(RoadNotes.moving([{"layer": LayerFit.TRAVEL, "tier": {"id": "swift"}}], sim.data))
+
+
+func test_what_the_desk_was_told_for_certain_raises_the_danger_guess() -> void:
+	var sim := _sim()
+	var road := _road(sim)
+	var region := _region()
+	var cells: Array = region.ways[road]["cells"]
+	var cell: Vector2i = cells[0]
+	assert_ne(MapNotes.known(sim)[region.index(cell)], Region.BLANK, "the road's first cell is on the map")
+	sim.mark_on_map(int(_job_marker(sim)["id"]), "strike")
+	var before := Region.DANGERS.find(str((MapNotes.view(sim)["danger"] as Array)[cell.y])[cell.x])
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7", cell, true)
+	RoadNotes.hear(sim, road, "quiet", RoadNotes.DEBRIEF, "the party", "party:4", cell)
+	var now := Region.DANGERS.find(str((MapNotes.view(sim)["danger"] as Array)[cell.y])[cell.x])
+	assert_eq(now, before, "hearsay and words of the going raise nothing")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.DEBRIEF, "the party", "party:4", cell, true)
+	now = Region.DANGERS.find(str((MapNotes.view(sim)["danger"] as Array)[cell.y])[cell.x])
+	assert_eq(now, mini(before + 1, Region.DANGERS.size() - 1), "a thing that moves, reported: a rank worse (MAP-8)")
+	sim.mark_on_map(int(_heard(sim, "wolves in daylight")["id"]), "strike")
+	now = Region.DANGERS.find(str((MapNotes.view(sim)["danger"] as Array)[cell.y])[cell.x])
+	assert_eq(now, before, "struck, it raises nothing")
+	assert_eq(int(MapNotes.view(sim)["day"]), sim.calendar.day, "the day, for the age filter (MRK-8)")

@@ -206,12 +206,15 @@ func show_things(rows: Array, held: Array = []) -> void:
 
 ## The clerk's map, small on the desk: the whole of it as region_map_view()
 ## gives it, with no words; nothing lies there while the desk keeps no map
-## ({}). The layers are those ticked on the big sheet when it was put down,
-## kept as they were when none are given. A click opens it out big.
-func show_map(map: Dictionary, layers: Dictionary = {}) -> void:
+## ({}). The layers and how far back the markers go are those ticked on the
+## big sheet when it was put down, kept as they were when not given. A click
+## opens it out big.
+func show_map(map: Dictionary, layers: Dictionary = {}, within: int = -1) -> void:
 	desk_map.visible = not map.is_empty()
 	if not layers.is_empty():
 		desk_map_view.layers = layers.duplicate()
+	if within >= 0:
+		desk_map_view.within_days = within
 	desk_map_view.show_map(map)
 
 

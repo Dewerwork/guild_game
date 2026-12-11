@@ -802,7 +802,8 @@ func _build() -> void:
 		if result["ok"]:
 			map_paper.open_for(sim.region_map_view()))
 	# Put down, it lies small on the desk again, as now written and ticked.
-	map_paper.put_down.connect(func() -> void: desk_top_view.show_map(sim.region_map_view(), map_paper.shown()))
+	map_paper.put_down.connect(func() -> void:
+		desk_top_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
 	add_child(map_paper)
 	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
 		book.put_down.connect(_on_book_put_down)

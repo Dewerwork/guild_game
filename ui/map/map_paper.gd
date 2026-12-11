@@ -21,7 +21,10 @@ const Blank := preload("res://ui/paper/blank.gd")
 ## The layers, as the boxes print them, in order.
 const LAYERS := [["terrain", "Ground"], ["ways", "Ways"], ["lie", "Lie of the land"], ["pencil", "Pencil"],
 	["open", "Jobs"], ["away", "Parties away"], ["markers", "Heard of"], ["danger", "Danger guess"],
-	["notes", "My notes"], ["old", "Old news"]]
+	["notes", "My notes"]]
+## How far back the markers go (MRK-8): heard of within so many days, or at
+## any time (0), as the boxes print them.
+const AGES := [[7, "A week"], [28, "Four weeks"], [0, "Any time"]]
 ## Off until ticked: the washes are read one at a time.
 const OFF_AT_FIRST := ["lie", "danger"]
 ## The longest note, as MapNotes.NOTE_LENGTH.
@@ -35,6 +38,10 @@ var map_view: MapView
 var boxes: Dictionary = {}
 ## Which layers show, kept while the map is put away and taken out again.
 var _shown: Dictionary = {}
+## How far back the markers go: AGES' days, kept likewise.
+var _within := 0
+## The age boxes by their days.
+var ages: Dictionary = {}
 ## The line the clerk writes a note on, for the picked cell.
 var note_line: Blank
 var _map: Dictionary = {}
@@ -57,6 +64,7 @@ func open_for(map: Dictionary) -> void:
 	map_view.whole = true
 	map_view.custom_minimum_size = Vector2(MAP_SIDE, MAP_SIDE)
 	map_view.layers = _shown
+	map_view.within_days = _within
 	map_view.show_map(map)
 	_map = map
 	map_view.cell_clicked.connect(func(cell: Vector2i, _home: bool) -> void: pick(cell))
@@ -76,6 +84,7 @@ func open_for(map: Dictionary) -> void:
 		box.toggled.connect(func(on: bool) -> void: show_layer(layer, on))
 		boxes[layer] = box
 		column.add_child(box)
+	column.add_child(_age_boxes())
 	marker_row = UiKit.vbox(4)
 	marker_row.name = "MarkerRow"
 	var space := Control.new()
@@ -139,6 +148,44 @@ func _box(words: String, node_name: String, ticked: bool, marker_id: int, how: S
 ## Which layers show, as the boxes stand (a layer missing is shown).
 func shown() -> Dictionary:
 	return _shown.duplicate()
+
+
+## How far back the markers go, in days (0 for any time).
+func within() -> int:
+	return _within
+
+
+## The markers heard of within a week, four weeks or any time, one ticked.
+func _age_boxes() -> VBoxContainer:
+	var group := ButtonGroup.new()
+	var holder := UiKit.vbox(2)
+	holder.name = "Ages"
+	var space := Control.new()
+	space.custom_minimum_size = Vector2(0, 8)
+	holder.add_child(space)
+	holder.add_child(UiKit.label("Heard of within", UiKit.INK, SMALL_PRINT))
+	ages.clear()
+	for entry: Array in AGES:
+		var days := int(entry[0])
+		var box := TickBox.new(str(entry[1]), "Age_%d" % days)
+		box.keep_on_one_line()
+		box.button_group = group
+		box.button_pressed = days == _within
+		box.toggled.connect(func(on: bool) -> void:
+			if on:
+				show_within(days))
+		ages[days] = box
+		holder.add_child(box)
+	return holder
+
+
+## Shows the markers heard of within so many days (0 for all), as ticking
+## its box does.
+func show_within(days: int) -> void:
+	_within = days
+	if map_view != null and is_instance_valid(map_view):
+		map_view.within_days = days
+		map_view.queue_redraw()
 
 
 func show_layer(layer: String, on: bool) -> void:

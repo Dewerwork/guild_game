@@ -220,6 +220,29 @@ func test_a_marker_on_the_map_is_raised_and_struck_by_hand() -> void:
 	assert_true(bool(mark["struck"]))
 
 
+func test_the_map_shows_the_markers_heard_of_within_the_days_ticked() -> void:
+	await _on_the_desk(GROWING)
+	var road := str(main.sim.data.roads[0]["id"])
+	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	RoadNotes.hear(main.sim, road, "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q8")
+	((main.sim.map_notes[MapNotes.MARKERS] as Array)[0] as Dictionary)["heard_day"] = main.sim.calendar.day - 10
+	main.desk_top_view.desk_map.pressed.emit()
+	await wait_process_frames(2)
+	var view := main.map_paper.map_view
+	var marks: Array = main.sim.region_map_view()["markers"]
+	var old: Dictionary = marks.filter(func(mark: Dictionary) -> bool: return str(mark["texts"][0]).begins_with("wolves"))[0]
+	var new: Dictionary = marks.filter(func(mark: Dictionary) -> bool: return str(mark["texts"][0]).begins_with("quiet"))[0]
+	assert_true(main.map_paper.ages[0].button_pressed, "any time, at first")
+	assert_true(view.heard_within(old) and view.heard_within(new))
+	main.map_paper.ages[7].button_pressed = true
+	assert_false(main.map_paper.ages[0].button_pressed, "one ticked at a time")
+	assert_false(view.heard_within(old), "heard of ten days ago (MRK-8)")
+	assert_true(view.heard_within(new))
+	main.map_paper.put_away()
+	await wait_process_frames(1)
+	assert_eq(main.desk_top_view.desk_map_view.within_days, 7, "the small map as ticked")
+
+
 func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
 	await _on_the_desk(GROWING)
 	RoadNotes.hear(main.sim, str(main.sim.data.roads[0]["id"]), "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q7")
