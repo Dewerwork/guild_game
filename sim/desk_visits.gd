@@ -203,6 +203,9 @@ static func receive_requests(sim: Simulation) -> void:
 			continue
 		if sim.calendar.day - adventurer.last_request_day < sim.tuning.get_int("work_requests.cooldown_days"):
 			continue
+		# One thing on their mind (OnMind): a story scene due today comes first.
+		if OnMind.on(sim.tuning) and not sim.due_beat(adventurer).is_empty():
+			continue
 		# Someone with a partner, a mentor or a close friend may ask to go out
 		# with them; someone with a grudge, a feud or distrust may ask not to.
 		var with_id := would_ask_with(sim, adventurer)
@@ -232,6 +235,7 @@ static func receive_requests(sim: Simulation) -> void:
 static func open_request(sim: Simulation, adventurer: Adventurer, kind: String = "work", person_id: String = "", exam: String = "",
 		quest_id: String = "") -> void:
 	adventurer.last_request_day = sim.calendar.day
+	OnMind.spend_day(sim, adventurer)
 	if not adventurer.in_bed:
 		# They come to the desk, so they spend the day in the hall.
 		adventurer.room_today = "hall"

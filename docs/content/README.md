@@ -20,6 +20,7 @@ record and a field list for each kind.
 | The region map (made in the Region Map Maker, not by hand) | [region-map.md](region-map.md) | `data/region/map.json` |
 | Something that follows a party home | [return_trouble.md](return_trouble.md) | `data/return_trouble.json` |
 | A monster remedy | [remedy.md](remedy.md) | `data/remedies/` |
+| The clerk's replies to what is on someone's mind | [reply.md](reply.md) | `data/replies/` |
 | The villain | [villain.md](villain.md) | `data/villains/` |
 | A plot, and its facts | [plot.md](plot.md) | `data/plots/<id>/plot.json`, `facts.json` |
 | A beat of a plot | [beat.md](beat.md) | `data/plots/<id>/beats/` |

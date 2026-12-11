@@ -662,6 +662,15 @@ func after_action() -> void:
 			return  # the morning has already settled the new day
 		acts.append({"day": sim.calendar.day, "slot": sim.calendar.slots_per_day - sim.calendar.slots_left,
 			"action": name, "args": (action.get("args", []) as Array).duplicate(true)})
+		# A reply to what was on their mind that asks ("What happened out
+		# there?") is asking about that job, or that person (OnMind).
+		if name == "choose" and str((action["args"] as Array)[1]).begins_with(OnMind.REPLY_FLAG):
+			var key := str((action["args"] as Array)[0])
+			var chat: Conversation = sim.conversations.get(key)
+			var who := sim.find_adventurer(key.get_slice(":", 1))
+			var topic := OnMind.asked_topic(sim, who, chat) if chat != null and who != null else ""
+			if not topic.is_empty():
+				acts.back()["asked"] = topic
 		if name == "debrief":
 			_tell_first_sign(int((action["args"] as Array)[0]))
 		if name == "test_move":

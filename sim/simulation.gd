@@ -1497,7 +1497,12 @@ func talk(adventurer_id: String) -> Dictionary:
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
 	conversations[key] = chat
 	talk_traces.erase(key)
-	chat.start(HallTalk.new(self, adventurer, chat), "not_today" if patience_left(adventurer) <= 0 else "")
+	var start := "not_today" if patience_left(adventurer) <= 0 else ""
+	# One thing on their mind (OnMind): a memory not yet told opens the chat,
+	# for the clerk to answer.
+	if start.is_empty() and OnMind.on(tuning) and not HallTalk.mind_memory(self, adventurer).is_empty():
+		start = "on_mind"
+	chat.start(HallTalk.new(self, adventurer, chat), start)
 	_learn_from_lines(key, 0)
 	return _done({"conversation": conversation_view(key)})
 
@@ -3709,15 +3714,22 @@ func _check_stories() -> void:
 			continue
 		if stories.has(adventurer.id) or requests.has(adventurer.id):
 			continue
-		for entry: Variant in adventurer.sheet.get("arc", []):
-			var beat := entry as Dictionary
-			if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
-				continue
-			if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
-				continue
+		var beat := due_beat(adventurer)
+		if not beat.is_empty():
 			_fire_beat(adventurer, beat)
 			fired += 1
-			break
+
+
+## The first beat of their story whose time has come, or {}.
+func due_beat(adventurer: Adventurer) -> Dictionary:
+	for entry: Variant in adventurer.sheet.get("arc", []):
+		var beat := entry as Dictionary
+		if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
+			continue
+		if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
+			continue
+		return beat
+	return {}
 
 
 ## True if every condition holds for this adventurer now. Conditions about a
@@ -3820,6 +3832,7 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 ## with the departure notice.
 func _fire_beat(adventurer: Adventurer, beat: Dictionary) -> void:
 	adventurer.fired_beats.append(str(beat["id"]))
+	OnMind.spend_day(self, adventurer)
 	var scene_people := {adventurer.id: "told"}
 	var scene_with := str(beat.get("with", ""))
 	if not scene_with.is_empty() and find_adventurer(scene_with) != null:
@@ -3982,12 +3995,13 @@ func approach_def(approach: String) -> Dictionary:
 
 
 ## A topic raised in an approach: it costs patience (the topic's cost, moved
-## by the approach, never below 1), and the approach moves liking and trust
-## as their temperament takes it. Pressing that lowers liking is remembered.
-func take_approach(adventurer: Adventurer, topic_id: String, approach: String) -> void:
+## by the approach, never below 1; or topic_cost in its place, as a reply to
+## what was on their mind costs), and the approach moves liking and trust as
+## their temperament takes it. Pressing that lowers liking is remembered.
+func take_approach(adventurer: Adventurer, topic_id: String, approach: String, topic_cost: int = -1) -> void:
 	var def := approach_def(approach)
 	var topic_def: Dictionary = (data.talk_topics.get("topics", {}) as Dictionary).get(topic_id.get_slice(":", 0), {})
-	var base_cost := int(topic_def.get("cost", 1))
+	var base_cost := int(topic_def.get("cost", 1)) if topic_cost < 0 else topic_cost
 	var cost := base_cost + int(def.get("patience", 0))
 	var liking := int(def.get("liking", 0))
 	var trust := int(def.get("trust", 0))

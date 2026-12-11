@@ -1,0 +1,52 @@
+{
+  "id": "progress",
+  "about": "How they are coming on: a rank, an exam, a test, a reading, a week's training, a drill.",
+  "events": [
+    "rose_a_rank",
+    "sat_exam",
+    "attribute_tested",
+    "reading_taken",
+    "trained_week",
+    "drill_run",
+    "chartered"
+  ],
+  "ask": [],
+  "replies": [
+    {
+      "text": "Well done.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "It shows.",
+      "approach": "businesslike",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "There's always the next one.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "Then work at it.",
+      "approach": "pressing",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "Noted.",
+      "approach": "businesslike",
+      "then": "nod",
+      "valence": "even",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

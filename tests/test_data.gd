@@ -214,13 +214,16 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	# D1), and nothing else.
 	var drafts := warnings.filter(func(line: String) -> bool:
 		return line.begins_with("Draft:") and not line.begins_with("Draft: villain") \
-				and not line.begins_with("Draft: plot") and not line.begins_with("Draft: event"))
+				and not line.begins_with("Draft: plot") and not line.begins_with("Draft: event") \
+				and not line.begins_with("Draft: replies"))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)
 		assert_true(["a01", "a02", "a03", "a04", "a05", "a06"].has(line.get_slice(" ", 1)), "%s is one of the six" % line)
 	# The words for how a job ended wait for him too (dialog D1).
 	assert_has(warnings, "Draft: event quest_returned, gist, tier_words.")
+	# And the clerk's replies to what is on someone's mind (dialog D2).
+	assert_has(warnings, "Draft: replies job, 4 of 4.")
 	# A field drafted again is listed, and is still no problem.
 	var hob: Dictionary = data.adventurer_def("hob_garrity")
 	var knees: Dictionary = (hob["conditions"] as Array)[0]

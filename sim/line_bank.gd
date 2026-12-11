@@ -22,7 +22,9 @@ extends RefCounted
 const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
 	"rumour", "shifty", "overheard",
 	# Hall gossip half-heard (Fragments): narration, with the teller as the speaker.
-	"fragment"]
+	"fragment",
+	# What they say back when the clerk acknowledges what was on their mind (OnMind).
+	"reply"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -487,6 +489,10 @@ static func coverage_probes() -> Array[Dictionary]:
 	for caught: String in Fragments.CAUGHT:
 		for band: String in VALENCE_BANDS:
 			add.call("fragment", "", {"caught": caught, "valence": VALENCE_BANDS[band], "about_self": false})
+	# Their answer to the clerk acknowledging what was on their mind (OnMind),
+	# however it sits with them.
+	for band: String in VALENCE_BANDS:
+		add.call("reply", "", {"valence": VALENCE_BANDS[band]})
 	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
 	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
 	for worked: bool in [true, false]:

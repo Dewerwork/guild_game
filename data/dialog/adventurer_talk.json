@@ -8,6 +8,15 @@
       "say": [{"speaker": "adventurer", "bank": "opening"}],
       "next": "hub"
     },
+    "on_mind": {
+      "say": [{"speaker": "adventurer", "bank": "on_mind"}],
+      "choices": [
+        {"id": "say_nothing", "text": "[Say nothing.]", "silent": true, "next": "hub"}
+      ]
+    },
+    "replied": {
+      "say": [{"speaker": "adventurer", "bank": "reply"}]
+    },
     "not_today": {
       "say": [{"speaker": "adventurer", "bank": "not_today"}],
       "next": "end:done"

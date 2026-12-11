@@ -6896,6 +6896,55 @@
       "draft": true
     },
     {
+      "id": "generic.reply.good",
+      "kind": "reply",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Thank you, clerk.",
+        "Kind of you to say."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply.bad",
+      "kind": "reply",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Aye. Thank you.",
+        "Thanks, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply",
+      "kind": "reply",
+      "text": [
+        "Just so you know.",
+        "Aye."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply.pressed",
+      "kind": "reply",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "If you say so.",
+        "Right."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.opener.town_brawl_started.1",
       "kind": "opener",
       "when": [

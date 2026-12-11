@@ -416,10 +416,17 @@ func _is_cast(data: GameData, id: String) -> bool:
 	return FileAccess.file_exists("res://data/cast/%s.json" % id)
 
 
+## The commit the campaigns were played at, and whether files it tracks had
+## changes not yet committed (a stage's report is made before its commit).
 func _commit() -> String:
 	var output: Array = []
 	OS.execute("git", PackedStringArray(["-C", _dir, "rev-parse", "--short", "HEAD"]), output, false)
-	return str(output[0]).strip_edges() if not output.is_empty() else ""
+	var commit := str(output[0]).strip_edges() if not output.is_empty() else ""
+	var changes: Array = []
+	OS.execute("git", PackedStringArray(["-C", _dir, "status", "--porcelain", "--untracked-files=no"]), changes, false)
+	if not commit.is_empty() and not changes.is_empty() and not str(changes[0]).strip_edges().is_empty():
+		commit += " with changes not yet committed"
+	return commit
 
 
 func _readable(record: Dictionary) -> String:

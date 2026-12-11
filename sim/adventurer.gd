@@ -193,6 +193,10 @@ var talk_liking_gained: int = 0
 # --- Asking for work, and the courier -------------------------------------------
 ## The day they last came to the desk asking for work.
 var last_request_day: int = -1000
+## The day they last brought the clerk the one thing on their mind: a story
+## scene, a request at the desk, or a memory they opened a chat with (OnMind,
+## dialog D2). At most one a day.
+var mind_day: int = -1000
 ## How the clerk answered their request today: one of WorkRequest.ANSWERS, or "".
 var request_answer: String = ""
 ## The month the guild last carried their pay home, or 0.
@@ -649,7 +653,7 @@ const FIELD_KINDS := {
 	"trained_skills": "now", "map_drilled_day": "then", "downtime_tastes": "now", "town_thirds": "now",
 	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
 	"heard_lines": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
-	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
+	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then", "mind_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",

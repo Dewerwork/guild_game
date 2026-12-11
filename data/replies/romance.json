@@ -1,0 +1,44 @@
+{
+  "id": "romance",
+  "about": "Courting, a couple, a wedding, a parting, jealousy.",
+  "events": [
+    "courting",
+    "became_couple",
+    "married",
+    "broke_up",
+    "jealous"
+  ],
+  "ask": [
+    "person"
+  ],
+  "replies": [
+    {
+      "text": "And how are things between you?",
+      "approach": "warm",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "Will you still work together?",
+      "approach": "businesslike",
+      "then": "ask",
+      "aspect": "work_with",
+      "draft": true
+    },
+    {
+      "text": "I'm glad for you.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "I'm sorry to hear it.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

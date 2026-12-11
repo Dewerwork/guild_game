@@ -1,0 +1,65 @@
+{
+  "id": "town",
+  "about": "Their time in town: a new taste, a fight, dice, a debt, a catch, a visit home, a hand given, something heard.",
+  "events": [
+    "new_taste",
+    "town_brawl",
+    "heard_in_town",
+    "debt_unpaid",
+    "good_catch",
+    "dice_turn",
+    "family_visit",
+    "helped_out"
+  ],
+  "ask": [],
+  "replies": [
+    {
+      "text": "Keep out of trouble.",
+      "approach": "pressing",
+      "then": "nod",
+      "events": [
+        "town_brawl",
+        "dice_turn",
+        "debt_unpaid"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Good for you.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "events": [
+        "new_taste",
+        "debt_unpaid",
+        "good_catch",
+        "dice_turn",
+        "family_visit",
+        "helped_out"
+      ],
+      "draft": true
+    },
+    {
+      "text": "That's hard.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "events": [
+        "new_taste",
+        "debt_unpaid",
+        "good_catch",
+        "dice_turn",
+        "family_visit",
+        "helped_out"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Is that so?",
+      "approach": "businesslike",
+      "then": "nod",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

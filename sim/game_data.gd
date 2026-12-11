@@ -17,6 +17,7 @@ const TOWNSFOLK_DIR := "res://data/townsfolk"
 ## One road per file: the ways out of town a quest's party takes (see Roads).
 const ROADS_DIR := "res://data/roads"
 const REMEDIES_DIR := "res://data/remedies"
+const REPLIES_DIR := "res://data/replies"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -188,6 +189,9 @@ var roads: Array[Dictionary] = []
 ## Every monster remedy, from data/remedies/, in file-name order (Q6b). Each
 ## is an item as well (Remedies.item_of). See Remedies.
 var remedies: Array[Dictionary] = []
+## The clerk's replies to what is on someone's mind, by kind of event, from
+## data/replies/ in file-name order (OnMind, dialog D2).
+var replies: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -203,7 +207,7 @@ var plot_problems: Array[String] = []
 ## the quest pool, and its staff are on the staff only while it runs.
 var onboarding: Dictionary = {}
 ## For each one-record-per-file folder read from disk ("quests", "cast",
-## "staff", "places", "townsfolk", "roads", "remedies"): [file name, the id inside] for each file,
+## "staff", "places", "townsfolk", "roads", "remedies", "replies"): [file name, the id inside] for each file,
 ## so validate() can check every file is named by its id.
 var record_files: Dictionary = {}
 
@@ -356,7 +360,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		data.treatments = treatments_doc["treatments"]
 	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
 			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads],
-			["remedies", REMEDIES_DIR, data.remedies]]:
+			["remedies", REMEDIES_DIR, data.remedies], ["replies", REPLIES_DIR, data.replies]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -827,6 +831,11 @@ func warnings() -> Array[String]:
 		var drafted: Variant = EventLog.record(type).get("draft", [])
 		if drafted is Array and not (drafted as Array).is_empty():
 			out.append("Draft: event %s, %s." % [type, ", ".join(PackedStringArray(drafted))])
+	for record: Dictionary in replies:
+		var drafted := (record.get("replies", []) as Array).filter(func(reply: Variant) -> bool:
+			return reply is Dictionary and bool((reply as Dictionary).get("draft", false)))
+		if bool(record.get("draft", false)) or not drafted.is_empty():
+			out.append("Draft: replies %s, %d of %d." % [record.get("id", "?"), drafted.size(), (record.get("replies", []) as Array).size()])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1066,6 +1075,7 @@ func validate() -> Array[String]:
 	problems.append_array(DebriefLayers.validate(self))
 	problems.append_array(Medicine.validate(self))
 	problems.append_array(Remedies.validate(self))
+	problems.append_array(OnMind.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))
