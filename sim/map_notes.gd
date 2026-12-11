@@ -18,7 +18,7 @@ extends RefCounted
 ##   client posted), "words", "x", "y", "reports": [{"source", "from",
 ##   "origin", "day"}, and for a posting "fee" and "rank"], "first_day",
 ##   "heard_day", "seen_day" (the day someone saw it where it is drawn, or 0
-##   for word of mouth), "moves" (a thing that moves, MRK-7), "was": [{"x",
+##   when nobody who told of it said where), "moves" (a thing that moves, MRK-7), "was": [{"x",
 ##   "y", "day"}] (where it was seen before, newest last), "struck", "raised"
 ##   (a level raised to by hand, or "")}], what the desk has heard of the
 ##   roads and the jobs posted (stage M5, MRK-1, MRK-2), the last
@@ -44,6 +44,11 @@ const POSTING := "posting"
 const JOB := "job:"
 ## How many earlier sightings a thing that moves keeps (MRK-7).
 const MOVES_KEPT := 3
+## The event a party's sighting on the road is (regional map M6): what it
+## saw on a stretch of its road, which it remembers and gossip passes on.
+const SIGHTING := "road_seen"
+## Its size: small news, told while it is fresh (Gossip.told_below).
+const SIGHTING_SIZE := 2
 const HARM_WEIGHTS := {Outcome.FATE_HURT: 1, Outcome.FATE_BADLY_HURT: 2, Outcome.FATE_DEAD: 3}
 
 
@@ -237,13 +242,16 @@ static func danger_from(sim: Simulation, shown: Array[Dictionary]) -> Dictionary
 ## `at` (where a party's trip went worst) or the middle of the road. A marker
 ## only heard of by word of mouth goes where it is first seen; a thing that
 ## moves (MRK-7) goes where it was seen last, keeping where it was seen
-## before. Nothing with the map off.
+## before. seen_on is the day it was seen at `at`, when that was before today
+## (a sighting passed on by word of mouth, M6): one older than the marker's
+## last sighting moves nothing. Nothing with the map off.
 static func hear_road(sim: Simulation, road_id: String, words: String, source: String, from: String, origin: String,
-		at: Vector2i = RoutePlans.NO_CELL, moves: bool = false) -> void:
+		at: Vector2i = RoutePlans.NO_CELL, moves: bool = false, seen_on: int = -1) -> void:
 	var region := Region.map()
 	if not on(sim.tuning) or not region.ways.has(road_id) or words.is_empty():
 		return
 	var seen := region.in_bounds(at)
+	var when := sim.calendar.day if seen_on < 0 else seen_on
 	var marker := {}
 	for each: Dictionary in sim.map_notes.get(MARKERS, []):
 		if str(each["about"]) == road_id and str(each["words"]) == words and not bool(each["struck"]):
@@ -252,17 +260,20 @@ static func hear_road(sim: Simulation, road_id: String, words: String, source: S
 		var cells: Array = region.ways[road_id]["cells"]
 		marker = _new_marker(sim, road_id, words, at if seen else cells[cells.size() / 2])
 		marker["moves"] = moves
-	elif seen and Vector2i(int(marker["x"]), int(marker["y"])) != at \
-			and (int(marker.get("seen_day", 0)) == 0 or bool(marker.get("moves", false))):
-		if int(marker.get("seen_day", 0)) > 0:
+		marker["seen_day"] = when if seen else 0
+	var last_seen := int(marker.get("seen_day", 0))
+	var newer := when > last_seen or (seen_on < 0 and when >= last_seen)
+	if seen and newer and Vector2i(int(marker["x"]), int(marker["y"])) != at \
+			and (last_seen == 0 or bool(marker.get("moves", false))):
+		if last_seen > 0:
 			var was: Array = marker.get_or_add("was", [])
-			was.append({"x": int(marker["x"]), "y": int(marker["y"]), "day": int(marker["seen_day"])})
+			was.append({"x": int(marker["x"]), "y": int(marker["y"]), "day": last_seen})
 			while was.size() > MOVES_KEPT:
 				was.pop_front()
 		marker["x"] = at.x
 		marker["y"] = at.y
-	if seen:
-		marker["seen_day"] = sim.calendar.day
+	if seen and newer:
+		marker["seen_day"] = when
 	_report(sim, marker, {"source": source, "from": from, "origin": origin, "day": sim.calendar.day})
 
 
@@ -287,6 +298,53 @@ static func job_done(sim: Simulation, quest: Quest) -> void:
 			marker["struck"] = true
 
 
+# --- Markers from conversation (stage M6) -------------------------------------------
+
+
+## What a party saw on each stretch of its road (RoadNotes.stretches), as an
+## event its survivors remember and gossip passes on (SRC-2): the road, the
+## words, the stretch, the cell where that stretch went worst and whether it
+## moves, and the origin, the party, which is copied wherever it is told.
+## The debrief reports the last stretch, which they count as told the
+## clerk; the rest reaches the desk only by talk. Nothing with the map off.
+static func sightings(sim: Simulation, party: Party, quest: Quest) -> void:
+	var survivors := party.survivor_ids()
+	if not on(sim.tuning) or party.road_id.is_empty() or survivors.is_empty():
+		return
+	var people := {}
+	for member_id: String in survivors:
+		people[member_id] = "saw"
+	var said := RoadNotes.stretches(party.layers, sim.data)
+	var debriefed := RoadNotes.debrief_words(party.layers, sim.data)
+	for i: int in range(said.size()):
+		var stretch: Dictionary = said[i]
+		var at := stretch_cell(party, sim.data, str(stretch["layer"]))
+		var event_id := sim._write_event(SIGHTING, SIGHTING_SIZE, people, {"road": party.road_id,
+			"words": str(stretch["words"]), "stretch": str(stretch["stretch"]), "moves": bool(stretch["moves"]),
+			"origin": "party:%d" % party.id, "x": at.x, "y": at.y}, survivors, quest.id, false)
+		if i == said.size() - 1 and str(stretch["words"]) == debriefed:
+			for member_id: String in survivors:
+				sim.knowledge.note_told(member_id, event_id)
+
+
+## The clerk is told of a sighting in conversation (Gossip.clerk_believes:
+## asked in the hall, or overheard): on the map as hearsay from the teller,
+## counted by the sighting's origin however many mouths it passed through
+## (SRC-1, SRC-2), where and when it was seen (MRK-9: hearsay is drawn as a
+## rough area). A member of staff who saw it themselves reports it (MRK-3).
+## Nothing for other news or with the map off.
+static func heard_in_talk(sim: Simulation, teller_id: String, event: Dictionary) -> void:
+	if str(event.get("type", "")) != SIGHTING or not on(sim.tuning):
+		return
+	var facts: Dictionary = event["facts"]
+	var teller := People.find(sim, teller_id)
+	var saw := (event["people"] as Dictionary).has(teller_id)
+	RoadNotes.hear(sim, str(facts.get("road", "")), str(facts.get("words", "")),
+		RoadNotes.STAFF if teller is Staff and saw else RoadNotes.TALK, People.name_of(sim, teller_id),
+		str(facts.get("origin", "")), Vector2i(int(facts.get("x", -1)), int(facts.get("y", -1))),
+		bool(facts.get("moves", false)), int(event["day"]))
+
+
 static func _new_marker(sim: Simulation, about: String, words: String, cell: Vector2i) -> Dictionary:
 	var id := int(sim.map_notes.get(NEXT_MARKER, 1))
 	sim.map_notes[NEXT_MARKER] = id + 1
@@ -298,17 +356,33 @@ static func _new_marker(sim: Simulation, about: String, words: String, cell: Vec
 
 
 ## Hears a report on a marker, unless its origin is counted already (SRC-1),
-## and keeps the last map.markers_most heard of.
+## and keeps the last map.markers_most heard of. An origin counted from
+## hearsay that now reports officially counts as the report (MRK-1): a party
+## talked of in the hall and then debriefed.
 static func _report(sim: Simulation, marker: Dictionary, report: Dictionary) -> void:
 	marker["heard_day"] = sim.calendar.day
 	var reports: Array = marker["reports"]
-	if not reports.any(func(each: Dictionary) -> bool: return str(each["origin"]) == str(report["origin"])):
+	var counted := -1
+	for i: int in range(reports.size()):
+		if str(reports[i]["origin"]) == str(report["origin"]):
+			counted = i
+	if counted < 0:
 		reports.append(report)
+	elif _weight(str(report["source"])) > _weight(str(reports[counted]["source"])):
+		reports[counted] = report
 	var markers: Array = sim.map_notes[MARKERS]
 	markers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["heard_day"]) < int(b["heard_day"]) or (int(a["heard_day"]) == int(b["heard_day"]) and int(a["id"]) < int(b["id"])))
 	while markers.size() > maxi(1, sim.tuning.get_int("map.markers_most")):
 		markers.pop_front()
+
+
+## How much a report from this source counts: a posting most, then an
+## official report, then hearsay.
+static func _weight(source: String) -> int:
+	if source == POSTING:
+		return 2
+	return 1 if RoadNotes.OFFICIAL.has(source) else 0
 
 
 ## How sure the desk is of a marker (MRK-1, SRC-1): confirmed by a client
@@ -469,14 +543,20 @@ static func trouble_cell(party: Party, data: GameData) -> Vector2i:
 		if hurt > most:
 			most = hurt
 			worst = str(layer.get("layer", ""))
-	var part: Array = []
-	match worst:
-		LayerFit.TRAVEL:
-			part = cells.slice(0, turn + 1)
-		LayerFit.RETURN:
-			part = cells.slice(turn)
-		_:
-			return _cell(cells[turn])
+	if worst != LayerFit.TRAVEL and worst != LayerFit.RETURN:
+		return _cell(cells[turn])
+	return stretch_cell(party, data, worst)
+
+
+## The most dangerous cell crossed on one stretch of a party's trip (the
+## road out, LayerFit.TRAVEL, or home, LayerFit.RETURN), on the day it was
+## crossed. RoutePlans.NO_CELL for a party that walked no trip.
+static func stretch_cell(party: Party, data: GameData, layer: String) -> Vector2i:
+	var cells: Array = party.trip.get("cells", [])
+	if cells.is_empty():
+		return RoutePlans.NO_CELL
+	var turn := clampi(int(party.trip.get("turn", cells.size() - 1)), 0, cells.size() - 1)
+	var part: Array = cells.slice(0, turn + 1) if layer == LayerFit.TRAVEL else cells.slice(turn)
 	var region := Region.map()
 	var found := _cell(part[0])
 	var highest := -1

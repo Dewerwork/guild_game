@@ -25,7 +25,7 @@ const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unre
 ## The blanks a tellable type's gist may use (RumourWords.gist): the people
 ## it is about, the other side of it, and these facts as they are believed.
 const GIST_BLANKS: Array[String] = ["people", "other", "quest", "condition", "tier", "rank", "result", "title", "class",
-	"field", "filed", "words"]
+	"field", "filed", "words", "road"]
 const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
 ## The part on a memory of something someone was told of and was not at
 ## (gossip). Nobody plays it in the event, so it is in no type's parts; a

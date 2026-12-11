@@ -27,11 +27,16 @@ const TRADER := "trader"
 ## M5): an official report, as a debrief is (MRK-1).
 const SEARCH := "search"
 ## A member of staff and a coworker at another desk: official sources too
-## (MRK-3). Nothing hears from either yet: no member of staff walks the roads,
-## and coworkers are still to be designed. Stage M6's talk asks them.
+## (MRK-3). A member of staff counts as one for what they saw themselves
+## (MapNotes.heard_in_talk), but none walk the roads yet; coworkers are
+## still to be designed.
 const STAFF := "staff"
 const COWORKER := "coworker"
-const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER, SEARCH, STAFF, COWORKER]
+## Someone who told the clerk in conversation (regional map M6): an
+## adventurer asked about the roads or overheard in the hall, passing on
+## what a party saw. Hearsay (MRK-1).
+const TALK := "talk"
+const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER, SEARCH, STAFF, COWORKER, TALK]
 ## The sources that report in an official capacity (MRK-1, MRK-3).
 const OFFICIAL: Array[String] = [DEBRIEF, SEARCH, STAFF, COWORKER]
 ## What road_notes.json may hold.
@@ -51,11 +56,11 @@ const DEBRIEF_FIELDS: Array[String] = ["travel", "home", "followed", "carrying"]
 ## on the map too (MapNotes.hear_road), counted once for each origin: who
 ## saw it, or what started the rumour (SRC-2); `from` when none is given.
 static func hear(sim: Simulation, road_id: String, words: String, source: String, from: String, origin: String = "",
-		at: Vector2i = Vector2i(-1, -1), moves: bool = false) -> void:
+		at: Vector2i = Vector2i(-1, -1), moves: bool = false, seen_on: int = -1) -> void:
 	if road_id.is_empty() or words.is_empty():
 		return
 	sim.road_notes[road_id] = {"words": words, "heard_day": sim.calendar.day, "source": source, "from": from}
-	MapNotes.hear_road(sim, road_id, words, source, from, origin if not origin.is_empty() else from, at, moves)
+	MapNotes.hear_road(sim, road_id, words, source, from, origin if not origin.is_empty() else from, at, moves, seen_on)
 
 
 ## After a debrief: what the party says of the road, from the last stretch of
@@ -66,6 +71,7 @@ static func after_debrief(sim: Simulation, party: Party, quest: Quest) -> void:
 	var words := debrief_words(party.layers, sim.data)
 	hear(sim, party.road_id, words, DEBRIEF, "the party back from “%s”" % quest.title, "party:%d" % party.id,
 		MapNotes.trouble_cell(party, sim.data), moving(party.layers, sim.data))
+	MapNotes.sightings(sim, party, quest)
 
 
 ## After a news run or rescue's report: the searchers who reached the party,
@@ -99,6 +105,23 @@ static func moving(layers: Array, data: GameData) -> bool:
 		else:
 			moves = kinds.has(str(encounter.get("tag", "")))
 	return moves
+
+
+## What a party saw on each stretch of its road it walked, from its layers,
+## the road out first: [{"stretch": "out" or "home", "layer", "words",
+## "moves"}], with the words a debrief would use for that stretch alone
+## (debrief_words), and none for a stretch with no words.
+static func stretches(layers: Array, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for layer: Dictionary in layers:
+		var kind := str(layer.get("layer", ""))
+		if kind != LayerFit.TRAVEL and kind != LayerFit.RETURN:
+			continue
+		var words := debrief_words([layer], data)
+		if not words.is_empty():
+			out.append({"stretch": "out" if kind == LayerFit.TRAVEL else "home", "layer": kind, "words": words,
+				"moves": kind == LayerFit.RETURN and moving([layer], data)})
+	return out
 
 
 ## What a party says of its road from its layers: the road home's, if they

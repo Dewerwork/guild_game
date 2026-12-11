@@ -5748,6 +5748,33 @@
       ]
     },
     {
+      "id": "generic.roads.nothing.1",
+      "kind": "answer",
+      "topic": "roads.nothing",
+      "text": [
+        "Nothing I've heard. Ask someone who's been out that way lately."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.roads.nothing.2",
+      "kind": "answer",
+      "topic": "roads.nothing",
+      "text": [
+        "Not a word. I've not been out, and nobody's said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.roads.nothing.3",
+      "kind": "answer",
+      "topic": "roads.nothing",
+      "text": [
+        "Nothing new. You'd know as much as me."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.opener.hall_exchange.teller.1",
       "kind": "opener",
       "when": [
@@ -7659,6 +7686,79 @@
       ],
       "text": [
         "The clerk owes me a week's room and board. I'd sooner not have to say it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.road_seen.seen_out",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "road_seen"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "stretch": "out"
+        }
+      ],
+      "text": [
+        "We went out by {road}. {words}.",
+        "We went out by {road} {days_ago}. {words}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.road_seen.seen_home",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "road_seen"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "stretch": "home"
+        }
+      ],
+      "text": [
+        "We came home by {road}. {words}.",
+        "We came home by {road} {days_ago}. {words}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.road_seen.seen",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "road_seen"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "We were on {road} {days_ago}. {words}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.road_seen.heard",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "road_seen"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{source} was telling me about {road}. {words}.",
+        "{about} came by {road}, {source} says. {words}."
       ],
       "draft": true
     },
