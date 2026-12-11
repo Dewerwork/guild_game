@@ -102,6 +102,7 @@ paperwork on the desk below.
 | 83. The regional map, stage M7: on the road (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft and nothing but the plot's open causes on the true map until stage M8. With `notice.enabled` (on, and only with the clerk's map growing), a party back from a trip may have noticed something near its road: whatever the true map held within three cells of a cell it crossed, on the day it crossed it, and not at the job itself (ROD-1, FIX-2). For now that is a plot's cause left open at a place of the region, from the day it opened to the day it closed. One roll a thing, the party's own, from where the trip came closest: likelier for a bigger thing (by rank), a nearer one, and the party's pooled Survival, Perception and Stealth and its Wilderness (ROD-2). Whoever back has the best Perception saw it: clearly at Perception 1 or better ("something big laired up", by the thing's tags), otherwise only "something not right". In the debrief they hint at it ("Going out, we passed something I didn't like the look of, over by Forgotten Rook."), unasked if they would tell the truth and are not reserved, otherwise only when the clerk asks how the road was. The clerk can then ask what it was: the answer is as clear as they saw it, and it goes on the clerk's map as a debrief's report, at the thing when seen clearly and where they passed it when not, named by the nearest place the map shows (ROD-3). Two parties confirm it; a clear report moves a marker only guessed at; a reported one raises the danger guess a rank. Noticing changes nothing about the trip. |
 | 84. The regional map, stage M8: seeding the world (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft, and townspeople's own sightings and seasonal weighting waiting. With `seed.enabled` (on, and only with the region map), a regular job drawn from the pool does not walk in at once: its cause goes on the true map at the job's place, or a town place for a job in town (SEE-2), and how it reaches the desk is its reporting mode, by the kind of its place (SEE-3, SEE-4). A job in town walks in after a day or so. At a village, a hamlet, a farm, an abbey, a mine, a manor or a fort, its client walks in after two to five days, or the day after somebody notices it, whichever is first. Anywhere nobody lives (a cave, a tomb, a cairn), it becomes a job only once somebody notices it: a party passing on the road (stage M7), or someone passing by on a way nearby, at a small chance a day that grows with its size. Nobody noticing makes it worse (SEE-6): after six days it grows a rank, and one that must be noticed and never is strikes on its own after eight to sixteen days, its client walking in with a job a rank harder than it was written. One in five of those ends on its own first (SEE-7). The dead, beasts, armed bands and flying things at a peopled place come from six cells off and reach it the day its client walks in (SEE-5), so a party can see one on the move and a second report moves its marker. Whenever fewer than three jobs wait at the desk, on the desk or on the board, one more walks in that day (SEE-9), and every draw from the pool leans twice over toward places within six cells of a plot at work and toward work in town at rank E or under. The plot's jobs in play stand on the true map at their places as they appear (SEE-8), with its causes left open. What is on the true map makes the country about it dangerous (REG-5): within two cells of a trouble, a trip's cell is as dangerous as the trouble's rank less one, a rank more for each other trouble there, not counting the job's own place. A party at the wrong place that does not see it finds whatever the true map holds within two cells of where it stopped (ARR-3): it comes home with "Found something else", says the job was not what the client told of, and tells what it found unasked, clearly, with the marker at the thing; telling it brings that client in the next day. In the three golden campaigns about as many jobs come in over the two months (69 against 77 a campaign) but fewer are finished (11 against 15): they come in later, some causes end unknown, and grown ones are harder. Setting the `seed.*` numbers waits on the balance tool. The golden masters are recorded again with `seed.enabled` on. |
 | 85. The regional map, stage M9: custom missions (`docs/design/regional-map-build-brief.md`) | **Done** for investigate and resolve, scouting and patrol, with its lines in draft; escort waits. With `mission.enabled` (on, and only with the clerk's map growing), the request of the guild's own offers each marker on the clerk's map, not struck and not a client's job, by its words and the place the map shows nearest it ("something big laired up, near Forgotten Rook") (CUS-1). "Go and look" scouts it: they look, report and keep clear, so only the road is dangerous (CUS-2). "Deal with it" finds out what is there and deals with whatever they can. What is there is the true map's, hidden from the clerk: a seeded cause within three cells of the place on the day they should get there, its rank the job's and its tags hidden hazards, so sending the right party is a judgement call, and a party that meets something beyond it pushes on or turns back by temperament (CUS-4). Back home, something there confirms the marker (CUS-5) and counts as noticed, so its client comes in. Dealt with, it ends and the marker is struck, and a peopled place sends word of thanks three days later, with money for the desk half the time (20 copper for an F-rank trouble, doubling each rank) (CUS-6). Nothing there, or gone before they came, strikes the marker. A road the desk has heard of can be patrolled ("Patrol it"): the party walks it as far as the place along it farthest from the guild, and takes on whatever the true map holds within two cells of it, the worst of them setting the job's rank. Back at a success, it has put an end to those and holds off whatever has raised the road's danger for two weeks; beaten, those count as noticed. Every request of the guild's own counts toward the quota whatever comes of it (CUS-7), its loot is bought at what it is truly worth with no haggling ("What's it worth, what I've ticked?", CUS-3), and anyone sent into danger two ranks or more above their file goes in the inquiry record (CUS-8). A request needs the plots running, and the golden campaigns run without them, so they play no missions: the golden masters change only by the switch. |
+| 86. Dialog stage D0: a measuring stick (`docs/design/dialog-direction-2026-12-04.md`, section 5) | **Done.** Nothing in the game changes. `tools/transcript_dump.gd` plays the eight campaigns the dialog audit read (four months, seeds 3, 7, 11 and 21 to 25) with the random player and with a second, curious player (`tools/curious_player.gd`) that talks to everyone in the hall every day and asks after everything, longest unasked first, until they tire. It listens in on every exchange that can be overheard, keeps each campaign's whole transcript to grade by hand, and reports by the audit's categories (lines heard, the share heard three times or more in one campaign, the share from the generic bank, the share of what is written ever heard) and, for each person, their fresh lines by month and the day they run dry. Section 5, "The transcript report", says how to run it. The baseline is `docs/dialog/transcripts-D0.md`: with the curious player every one of the twelve runs dry between day 19 and day 59, and the generated adventurers between day 10 and 24; "nothing on the roads" lines are said hundreds of times a campaign. |
 
 2701 tests in 233 scripts pass headless, the slow year at scale among them
 (every test run together on 11 December 2026, after the regional map
@@ -1428,6 +1429,37 @@ does as she says: the week's tests and the screenshots play with it.
 godot --headless -s tools/play_month.gd --path . -- --seed=42 --months=6 --tutorial
 ```
 
+### The transcript report
+
+`tools/transcript_dump.gd` is the measuring stick for the dialog work
+(`docs/design/dialog-direction-2026-12-04.md`, stage 0). It plays the eight
+campaigns the dialog audit read, four months each with seeds 3, 7, 11 and 21
+to 25, once with the random player and once with the curious player
+(`tools/curious_player.gd`). The curious player plays as the random one does
+except in the hall: every day it talks to everyone there and asks after
+everything on offer, the topics it has asked that person about longest ago
+first, until they tire, answering first anything they raise. It never makes
+promises, gives advice or passes on gossip; it only listens. Every exchange
+that can be overheard is listened in on, and every line said is written
+down: in chats, at the desk, overheard, and in story notices.
+
+```bash
+godot --headless -s tools/transcript_dump.gd --path . -- --label="D1" --report=docs/dialog/transcripts-D1.md
+```
+
+It plays the campaigns four at a time (about twelve minutes on four
+processors) and writes, for each, the whole transcript to grade by hand
+(`PLAYER_SEED.txt`, outside the project, in `user://transcripts` unless
+`--out` says otherwise), and a report: by the audit's categories, the lines
+heard, the share heard three times or more in one campaign, the share from
+the generic bank, and the share of what is written that was ever heard; for
+each person, their lines in chats, how many were fresh, by month, and the
+day they ran dry (more than half of their lines over two weeks heard
+before); and the lines said most often. `--players`, `--seeds` and
+`--months` play fewer, and `--report-only` builds the report again from the
+transcripts kept. The report after each dialog stage is in `docs/dialog/`,
+beginning with `transcripts-D0.md`, before any stage.
+
 ### Take screenshots
 
 `tools/screenshot.gd` plays a few random days through the screen, waits
@@ -2162,7 +2194,9 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  can be followed); run_tests.gd (runs the tests a change touches,
                  in several processes), test_selection.gd (which tests a change
                  touches, from tests/modules.json) and gut_timing_hook.gd (times
-                 each test script for run_tests.gd)
+                 each test script for run_tests.gd); transcript_dump.gd (the
+                 dialog work's transcript report) with curious_player.gd (a
+                 player who talks to everyone in the hall every day)
                  can be followed), balance.gd with balance_sim.gd (the balance
                  tool, and its workings) and record_resolver_cases.gd (records
                  the resolver's fixed dispatches)

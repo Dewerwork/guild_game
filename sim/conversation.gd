@@ -56,6 +56,11 @@ var ended: bool = false
 var end_reason: String = ""
 var rng := RandomNumberGenerator.new()
 
+## For tools only (tools/transcript_dump.gd): called with the conversation's
+## key and each line as it is said. Never set in play; it is told what was
+## said and changes nothing.
+static var listener: Callable = Callable()
+
 
 func _init(dialog: DialogScript, conversation_key: String, seed_text: String, starting_patience: int = -1) -> void:
 	graph = dialog
@@ -189,6 +194,8 @@ func say(speaker: String, text: String, ctx: Object, extra: Dictionary = {}) -> 
 		if extra.has(key):
 			entry[key] = extra[key].duplicate(true) if extra[key] is Dictionary else extra[key]
 	transcript.append(entry)
+	if listener.is_valid():
+		listener.call(key, entry)
 
 
 func has_patience() -> bool:
