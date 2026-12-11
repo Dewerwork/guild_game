@@ -1,11 +1,12 @@
 extends "res://ui/paper/paper.gd"
-## The clerk's map, rolled out on the desk from the drawer (regional map M4;
-## MAP-4, MAP-9): the whole map as the clerk knows it, drawn as the dispatch
-## form draws it, with the layers the clerk can tick off to read it: the
-## terrain, the ways, the lie of the land, the trips in pencil, the jobs on
-## the board, the parties away where they should be, and what the clerk has
-## heard of the plot, the desk's guess at the danger, and the clerk's own
-## notes. A click on the map picks a cell; the line under it writes the
+## The clerk's map, opened out big on its own sheet from where it lies small
+## on the desk top (regional map M4; MAP-4, MAP-9): the whole map as the
+## clerk knows it, drawn as the dispatch form draws it, with the layers the
+## clerk can tick off in a column beside it to read it: the terrain, the
+## ways, the lie of the land, the trips in pencil, the jobs on the board,
+## the parties away where they should be, and what the clerk has heard of
+## the plot, the desk's guess at the danger, and the clerk's own notes. A
+## click on the map picks a cell; the line under it writes the
 ## clerk's note there, or rubs it out (note_written). It shows
 ## MapNotes.view and asks the game nothing.
 
@@ -16,8 +17,8 @@ signal marker_marked(marker_id: int, how: String)
 const MapView := preload("res://ui/map/map_view.gd")
 const TickBox := preload("res://ui/paper/tick_box.gd")
 
-## The layers, as the boxes print them, in order.
 const Blank := preload("res://ui/paper/blank.gd")
+## The layers, as the boxes print them, in order.
 const LAYERS := [["terrain", "Ground"], ["ways", "Ways"], ["lie", "Lie of the land"], ["pencil", "Pencil"],
 	["open", "Jobs"], ["away", "Parties away"], ["markers", "Heard of"], ["danger", "Danger guess"],
 	["notes", "My notes"], ["old", "Old news"]]
@@ -25,6 +26,9 @@ const LAYERS := [["terrain", "Ground"], ["ways", "Ways"], ["lie", "Lie of the la
 const OFF_AT_FIRST := ["lie", "danger"]
 ## The longest note, as MapNotes.NOTE_LENGTH.
 const NOTE_LENGTH := 60
+## The map's side on the sheet, and the gap between it and the boxes.
+const MAP_SIDE := 720.0
+const GAP := 18
 
 var map_view: MapView
 ## The layer boxes by layer name.
@@ -35,11 +39,11 @@ var _shown: Dictionary = {}
 var note_line: Blank
 var _map: Dictionary = {}
 ## The words to click for the marker by the cell picked: raise it, strike it.
-var marker_row: HBoxContainer
+var marker_row: VBoxContainer
 
 
 func _init() -> void:
-	super("ledger")
+	super("map")
 	name = "MapPaper"
 	for layer: String in OFF_AT_FIRST:
 		_shown[layer] = false
@@ -51,32 +55,34 @@ func open_for(map: Dictionary) -> void:
 	add_heading("The clerk's map")
 	map_view = MapView.new()
 	map_view.whole = true
-	var side := page_width()
-	map_view.custom_minimum_size = Vector2(side, side)
+	map_view.custom_minimum_size = Vector2(MAP_SIDE, MAP_SIDE)
 	map_view.layers = _shown
-	var holder := CenterContainer.new()
-	holder.name = "Map"
-	holder.add_child(map_view)
-	add_block(holder)
 	map_view.show_map(map)
 	_map = map
 	map_view.cell_clicked.connect(func(cell: Vector2i, _home: bool) -> void: pick(cell))
-	var rows := VBoxContainer.new()
-	rows.name = "Layers"
-	var row: HBoxContainer = null
+	var spread := UiKit.hbox(GAP)
+	spread.name = "Map"
+	spread.add_child(map_view)
+	var column := UiKit.vbox(4)
+	column.name = "Layers"
+	column.custom_minimum_size = Vector2(page_width() - MAP_SIDE - GAP, 0)
+	spread.add_child(column)
 	boxes.clear()
-	for i: int in range(LAYERS.size()):
-		if i % 4 == 0:
-			row = UiKit.hbox(14)
-			rows.add_child(row)
-		var layer: String = LAYERS[i][0]
-		var box := TickBox.new(str(LAYERS[i][1]), "Layer_%s" % layer)
+	for entry: Array in LAYERS:
+		var layer: String = entry[0]
+		var box := TickBox.new(str(entry[1]), "Layer_%s" % layer)
 		box.keep_on_one_line()
 		box.button_pressed = bool(_shown.get(layer, true))
 		box.toggled.connect(func(on: bool) -> void: show_layer(layer, on))
 		boxes[layer] = box
-		row.add_child(box)
-	add_block(rows)
+		column.add_child(box)
+	marker_row = UiKit.vbox(4)
+	marker_row.name = "MarkerRow"
+	var space := Control.new()
+	space.custom_minimum_size = Vector2(0, 12)
+	column.add_child(space)
+	column.add_child(marker_row)
+	add_block(spread)
 	note_line = Blank.new("MapNote", NOTE_LENGTH)
 	note_line.placeholder_text = "Click the map, then write a note there"
 	note_line.editable = false
@@ -84,9 +90,6 @@ func open_for(map: Dictionary) -> void:
 		if map_view.picked.x >= 0:
 			note_written.emit(map_view.picked, text))
 	add_block(note_line)
-	marker_row = UiKit.hbox(18)
-	marker_row.name = "MarkerRow"
-	add_block(marker_row)
 	if map.is_empty():
 		add_text("Nothing drawn yet.", "faint")
 	open()
@@ -106,7 +109,8 @@ func pick(cell: Vector2i) -> void:
 	var marker := marker_near(cell)
 	if marker.is_empty():
 		return
-	var name_words := UiKit.label(str(marker["name"]) + ":", UiKit.INK, SMALL_PRINT)
+	var name_words := UiKit.wrapped(str(marker["name"]) + ":", UiKit.INK, SMALL_PRINT)
+	name_words.custom_minimum_size = Vector2(page_width() - MAP_SIDE - GAP, 0)
 	marker_row.add_child(name_words)
 	if str(marker.get("level", "")) != "confirmed":
 		marker_row.add_child(_box("Raise a level", "RaiseMarker", false, int(marker["id"]), "raise"))
@@ -132,6 +136,11 @@ func _box(words: String, node_name: String, ticked: bool, marker_id: int, how: S
 
 
 ## Shows or hides a layer, as ticking its box does.
+## Which layers show, as the boxes stand (a layer missing is shown).
+func shown() -> Dictionary:
+	return _shown.duplicate()
+
+
 func show_layer(layer: String, on: bool) -> void:
 	_shown[layer] = on
 	if map_view != null and is_instance_valid(map_view):

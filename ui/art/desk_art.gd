@@ -158,20 +158,13 @@ static func pouch(w: int, h: int) -> Texture2D:
 		return img)
 
 
-## The clerk's map, rolled and tied (regional map M4): a cream roll lying
-## on its side, its end showing the turns of the paper, a string round it.
-static func map_roll(w: int, h: int) -> Texture2D:
-	return _kept("map_roll_%d_%d" % [w, h], func() -> Image:
+## The clerk's map lying flat on the desk top (regional map M4): a sheet
+## with a shadow. The map itself is drawn over it, live, by the desk top.
+static func desk_map(w: int, h: int) -> Texture2D:
+	return _kept("desk_map_%d_%d" % [w, h], func() -> Image:
 		var img := Pixel.blank(w, h)
-		Pixel.ellipse(img, w / 2.0, h - 2.0, w / 2.0 - 2.0, 1.5, Color(0, 0, 0, 0.25))
-		Pixel.rect(img, 3, 1, w - 7, h - 4, P.CREAM_1)
-		Pixel.hline(img, 3, 1, w - 7, P.CREAM_0)
-		Pixel.hline(img, 3, h - 4, w - 7, P.CREAM_0)
-		Pixel.hline(img, 4, 3, w - 9, P.CREAM_2)
-		Pixel.ellipse(img, w - 4.0, (h - 3) / 2.0, 3.0, (h - 3) / 2.0, P.CREAM_2)
-		Pixel.ellipse(img, w - 4.0, (h - 3) / 2.0, 1.5, (h - 3) / 4.0, P.CREAM_0)
-		Pixel.vline(img, w / 3, 1, h - 4, P.LEATHER_2)
-		Pixel.vline(img, w / 3 + 1, 1, h - 4, P.LEATHER_2)
+		_shadow(img, 0, 0, w - 1, h - 1)
+		_sheet(img, 0, 0, w - 1, h - 1)
 		return img)
 
 

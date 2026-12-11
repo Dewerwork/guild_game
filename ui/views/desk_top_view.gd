@@ -3,7 +3,8 @@ extends "res://ui/views/view.gd"
 ## surface from above, with only what is in use on it. The morning tray, the
 ## slip tray with the slips posted and not pinned (L4), the spike with this
 ## week's filed slips, the crate, the things that have landed on the desk
-## (CAR-1), and whatever paper is laid down outside a conversation.
+## (CAR-1), the clerk's map once the desk keeps one (regional map M4), and
+## whatever paper is laid down outside a conversation.
 ##
 ## The things lying here are pictures only: nothing on the desk carries
 ## printed words (UX-B2). A tray shows its stack; past what fits, things
@@ -24,6 +25,8 @@ signal thing_clicked(uid: int)
 signal crate_pressed
 ## The desk's surface was clicked: put down the thing in hand there.
 signal desk_edge_pressed
+## The clerk's map lying on the desk was clicked: it is opened out big.
+signal map_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallArt := preload("res://ui/art/hall_art.gd")
@@ -33,6 +36,8 @@ const DeskArt := preload("res://ui/art/desk_art.gd")
 const DeskObject := preload("res://ui/desk/desk_object.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const Figures := preload("res://ui/art/figures.gd")
+const MapView := preload("res://ui/map/map_view.gd")
+const MapPaper := preload("res://ui/map/map_paper.gd")
 
 const S := Pixel.SCALE
 const TRAY_SIZE := Vector2i(92, 60)
@@ -47,12 +52,23 @@ const THING_SIZE := 66.0
 const PAPER_PLACE := Rect2(450, 48, 900, 936)
 ## A slip seen small in the tray.
 const SMALL_SLIP := Vector2i(26, 34)
+## The clerk's map, small, below the slip tray; the map drawn inside its
+## margin.
+const MAP_AT := Vector2(72, 570)
+const MAP_ART := Vector2i(110, 110)
+const MAP_MARGIN := 12.0
 
 var tray: DeskObject
 var month_summary: DeskObject
 var slip_tray: DeskObject
 var spike: DeskObject
 var crate: DeskObject
+## The clerk's map lying on the desk, and the map drawn on it.
+var desk_map: DeskObject
+var desk_map_view: MapView
+## Gives the clerk's map to draw small, as region_map_view(): asked only
+## while the desk top is in view or being turned to, for it is not cheap.
+var map_for: Callable
 ## Papers waiting in the morning tray. Main keeps the count.
 var tray_papers: int = 0
 
@@ -136,6 +152,18 @@ func _init() -> void:
 	_spike_fan.visible = false
 	_spike_fan.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_spike_fan)
+	desk_map = _object("DeskMap", MAP_AT, MAP_ART, DeskArt.desk_map(MAP_ART.x, MAP_ART.y), "The clerk's map")
+	desk_map.visible = false
+	desk_map.pressed.connect(func() -> void: map_pressed.emit())
+	desk_map_view = MapView.new()
+	desk_map_view.whole = true
+	for layer: String in MapPaper.OFF_AT_FIRST:
+		desk_map_view.layers[layer] = false
+	desk_map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	desk_map_view.custom_minimum_size = Vector2.ZERO
+	desk_map_view.position = Vector2(MAP_MARGIN, MAP_MARGIN)
+	desk_map_view.size = Vector2(MAP_ART - Vector2i.ONE) * S - Vector2(MAP_MARGIN, MAP_MARGIN) * 2.0
+	desk_map.add_child(desk_map_view)
 	_desk_things = Control.new()
 	_desk_things.name = "DeskThings"
 	_desk_things.position = THINGS.position
@@ -174,6 +202,17 @@ func show_things(rows: Array, held: Array = []) -> void:
 		_desk_things.add_child(thing)
 	crate.set_picture(DeskArt.crate(not on_desk.is_empty() or rows.any(func(row: Dictionary) -> bool:
 		return row["in_store"] and str(row["room"]) == "counter")))
+
+
+## The clerk's map, small on the desk: the whole of it as region_map_view()
+## gives it, with no words; nothing lies there while the desk keeps no map
+## ({}). The layers are those ticked on the big sheet when it was put down,
+## kept as they were when none are given. A click opens it out big.
+func show_map(map: Dictionary, layers: Dictionary = {}) -> void:
+	desk_map.visible = not map.is_empty()
+	if not layers.is_empty():
+		desk_map_view.layers = layers.duplicate()
+	desk_map_view.show_map(map)
 
 
 ## The slips lying in the tray, not held: each a small paper showing its
@@ -249,6 +288,7 @@ func is_spike_fanned() -> bool:
 
 func show_view(view: Dictionary) -> void:
 	show_tray(view)
+	show_map(map_for.call() if bool(view.get("map_kept", false)) and map_for.is_valid() else {})
 
 
 ## The tray shows a stack, one paper for each waiting; once the campaign is

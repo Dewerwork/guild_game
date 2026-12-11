@@ -566,7 +566,6 @@ func _build() -> void:
 	shelf_view.tracking_pressed.connect(func() -> void: _open_book("tracking"))
 	shelf_view.day_book_pressed.connect(func() -> void: _open_book("day"))
 	shelf_view.armoury_pressed.connect(func() -> void: _open_book("stock"))
-	shelf_view.map_pressed.connect(func() -> void: _open_book("map"))
 	shelf_view.cash_box_pressed.connect(open_cash_box)
 	shelf_view.purse_pressed.connect(open_purse)
 	board_view = BoardView.new()
@@ -662,6 +661,8 @@ func _build() -> void:
 	desk_top_view.thing_clicked.connect(pick_up_thing)
 	desk_top_view.crate_pressed.connect(take_crate)
 	desk_top_view.desk_edge_pressed.connect(put_down_on_desk)
+	desk_top_view.map_for = func() -> Dictionary: return sim.region_map_view()
+	desk_top_view.map_pressed.connect(func() -> void: map_paper.open_for(sim.region_map_view()))
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
@@ -800,6 +801,8 @@ func _build() -> void:
 		_report(result)
 		if result["ok"]:
 			map_paper.open_for(sim.region_map_view()))
+	# Put down, it lies small on the desk again, as now written and ticked.
+	map_paper.put_down.connect(func() -> void: desk_top_view.show_map(sim.region_map_view(), map_paper.shown()))
 	add_child(map_paper)
 	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
 		book.put_down.connect(_on_book_put_down)
@@ -3766,8 +3769,6 @@ func _open_book(which: String) -> void:
 			_on_tracking_book()
 		"day":
 			day_book.open_book(sim.view())
-		"map":
-			map_paper.open_for(sim.region_map_view())
 		"stock":
 			_on_armoury()
 		"crib":
