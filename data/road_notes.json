@@ -87,5 +87,31 @@
         "{Words}, there by {place}. We thought it was the job at first, till we got near."
       ]
     }
+  },
+  "mission": {
+    "looked": [
+      "It's there, right enough. {Words}, by {place}. We kept back, and it never knew we'd come.",
+      "We found it by {place}. {Words}. We had a good look from cover and left it be."
+    ],
+    "done": [
+      "{Words}, by {place}. We dealt with it, and nobody out there need worry now.",
+      "We found {words} near {place} and put an end to it."
+    ],
+    "failed": [
+      "{Words}, by {place}, and more than we could manage. It's still out there.",
+      "We found it by {place}. {Words}. We gave it what we had, and it wasn't enough."
+    ],
+    "nothing": [
+      "We went all round {place} and found nothing. Whatever was there, it's gone.",
+      "Nothing near {place}. Not a track, not a sign."
+    ],
+    "thanks": {
+      "paid": [
+        "{place} sent word of thanks for the guild's work out there, with {amount} copper for the desk."
+      ],
+      "thanked": [
+        "{place} sent word of thanks for the guild's work out there, and nothing more."
+      ]
+    }
   }
 }

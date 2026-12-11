@@ -156,11 +156,11 @@
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
     },
     "region": {
-      "about": "The regional map (M1 to M8): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, what parties notice off the road, and the jobs' causes seeded on the true map",
-      "sources": ["sim/region.gd", "sim/routes.gd", "sim/route_plans.gd", "sim/navigation.gd", "sim/map_notes.gd", "sim/road_sights.gd", "sim/seeding.gd", "data/region/map.json", "tests/fixtures/region/*"],
-      "tuning": ["region", "calendar", "route", "nav", "arrive", "doubt", "map", "search", "notice", "seed"],
+      "about": "The regional map (M1 to M9): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, what parties notice off the road, the jobs' causes seeded on the true map, and missions of the guild's own to the markers",
+      "sources": ["sim/region.gd", "sim/routes.gd", "sim/route_plans.gd", "sim/navigation.gd", "sim/map_notes.gd", "sim/road_sights.gd", "sim/seeding.gd", "sim/missions.gd", "data/region/map.json", "tests/fixtures/region/*"],
+      "tuning": ["region", "calendar", "route", "nav", "arrive", "doubt", "map", "search", "notice", "seed", "mission"],
       "keywords": ["route", "region", "navigation", "map_notes"],
-      "tests": ["test_region.gd", "test_routes.gd", "test_route_plans.gd", "test_navigation.gd", "test_map_notes.gd", "test_map_talk.gd", "test_road_sights.gd", "test_seeding.gd"]
+      "tests": ["test_region.gd", "test_routes.gd", "test_route_plans.gd", "test_navigation.gd", "test_map_notes.gd", "test_map_talk.gd", "test_road_sights.gd", "test_seeding.gd", "test_missions.gd"]
     },
     "plots": {
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",

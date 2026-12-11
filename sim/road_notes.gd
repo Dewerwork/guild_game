@@ -40,7 +40,8 @@ const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER, SEARCH, STAFF, COWORKER
 ## The sources that report in an official capacity (MRK-1, MRK-3).
 const OFFICIAL: Array[String] = [DEBRIEF, SEARCH, STAFF, COWORKER]
 ## What road_notes.json may hold.
-const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader", "moving", "seen"]
+const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader", "moving", "seen",
+	"mission"]
 ## The entry of road_notes.json's moving for whatever went after a party's
 ## loot (debrief.carrying).
 const CARRYING := "carrying"
@@ -340,6 +341,7 @@ static func validate(data: GameData) -> Array[String]:
 		if not line.contains("{road}") or not line.contains("{words}"):
 			problems.append("road_notes.json's %s line must hold {road} and {words}." % field)
 	problems.append_array(_seen_problems(notes.get("seen", {}), data))
+	problems.append_array(_mission_problems(notes.get("mission", {})))
 	return problems
 
 
@@ -370,6 +372,32 @@ static func _seen_problems(seen: Variant, data: GameData) -> Array[String]:
 				if not text.contains("{place}") or (table == "detail" and not text.to_lower().contains("{words}")):
 					problems.append("road_notes.json's seen.%s.%s line \"%s\" must hold {place}%s." % [table, part, text,
 						" and the words" if table == "detail" else ""])
+	return problems
+
+
+## What is wrong with mission (regional map M9): what a party back from a
+## mission of the guild's own says, looked, done, failed and nothing, each
+## naming {place}, all but nothing the words too; and the place's word of
+## thanks, paid naming {place} and {amount}, thanked naming {place}.
+static func _mission_problems(mission: Variant) -> Array[String]:
+	if not mission is Dictionary:
+		return ["road_notes.json's mission must hold looked, done, failed, nothing and thanks."]
+	var problems: Array[String] = []
+	var wanted := {"looked": ["{place}", "{words}"], "done": ["{place}", "{words}"], "failed": ["{place}", "{words}"],
+		"nothing": ["{place}"]}
+	var thanks: Variant = (mission as Dictionary).get("thanks", {})
+	for part: String in ["paid", "thanked"]:
+		wanted["thanks." + part] = ["{place}", "{amount}"] if part == "paid" else ["{place}"]
+	for part: String in wanted:
+		var lines: Variant = (thanks as Dictionary).get(part.trim_prefix("thanks."), []) if part.begins_with("thanks.") \
+			and thanks is Dictionary else (mission as Dictionary).get(part, [])
+		if not lines is Array or (lines as Array).is_empty():
+			problems.append("road_notes.json's mission.%s has no lines." % part)
+			continue
+		for line: Variant in lines:
+			for blank: String in wanted[part]:
+				if not str(line).to_lower().contains(blank):
+					problems.append("road_notes.json's mission.%s line \"%s\" must hold %s." % [part, line, blank])
 	return problems
 
 

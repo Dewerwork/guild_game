@@ -1044,6 +1044,15 @@
   "custom": {
     "fee_per_day": 20
   },
+  "mission": {
+    "enabled": true,
+    "search_cells": 3,
+    "beyond_ranks": 2,
+    "thanks_days": 3,
+    "thanks_kinds": ["village", "hamlet", "farm", "abbey", "mine", "manor", "fort", "town"],
+    "pays_percent": 50,
+    "pays_by_rank": {"F": 20, "E": 40, "D": 80, "C": 160, "B": 320, "A": 640, "S": 1280}
+  },
   "region": {
     "enabled": true,
     "terrain_days": {"plains": 1.0, "farmland": 1.0, "forest": 1.5, "deep_forest": 2.0, "hills": 1.5, "mountains": 2.5, "marsh": 2.0, "river": 3.0, "lake": 0, "ruins": 1.25},

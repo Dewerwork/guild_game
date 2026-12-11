@@ -78,6 +78,7 @@ const SETTINGS := {
 	"map.enabled": true,
 	"notice.enabled": true,
 	"seed.enabled": true,
+	"mission.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -153,6 +154,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("map.enabled")
 	settings.erase("notice.enabled")
 	settings.erase("seed.enabled")
+	settings.erase("mission.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

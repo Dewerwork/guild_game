@@ -536,6 +536,7 @@
 		"living.enabled": true,
 		"magic.enabled": true,
 		"map.enabled": true,
+		"mission.enabled": true,
 		"nav.enabled": true,
 		"notice.enabled": true,
 		"region.enabled": true,

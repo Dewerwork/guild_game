@@ -272,6 +272,14 @@ static func _grow(sim: Simulation, record: Dictionary) -> void:
 			sim.data.ranks.size())
 
 
+## A party dealt with a cause (a mission of the guild's own, regional map
+## M9): it ends today, and its client never comes. Nothing for one ended.
+static func resolve(sim: Simulation, thing_id: String) -> void:
+	for record: Dictionary in causes(sim):
+		if str(record["id"]) == thing_id and str(record["stage"]) != ENDED:
+			_end(record, sim.calendar.day)
+
+
 static func _end(record: Dictionary, day: int) -> void:
 	record["stage"] = ENDED
 	record["closed_day"] = day

@@ -4,7 +4,9 @@ extends RefCounted
 ## CAU-5): a slip that came back hollow leaves its cause open at its place,
 ## until the cause's closes_on flags are set or a party deals with it; and
 ## the clerk may send a party to a place of their own choosing, a request of
-## the guild's own, to go and look or to deal with whatever is there.
+## the guild's own, to go and look or to deal with whatever is there. With
+## missions on (regional map M9, Missions), a request may go to a marker on
+## the clerk's map instead.
 ##
 ## A request is a Quest whose def_id is "custom:<n>". What it was written
 ## for (its place, its kind, the day and the cause open there then) is kept
@@ -99,8 +101,9 @@ static func open_at(sim: Simulation, place: String) -> String:
 	return ""
 
 
-## Each morning: a cause whose closes_on flags are set is gone (CAU-3), and
-## a request nobody was sent on yesterday is taken off the desk.
+## Each morning: a cause whose closes_on flags are set is gone (CAU-3), a
+## request nobody was sent on yesterday is taken off the desk, and word of
+## thanks may come for a mission (Missions.morning).
 static func morning(sim: Simulation) -> void:
 	var world: PlotWorld = sim.plot_world
 	if world == null:
@@ -116,6 +119,7 @@ static func morning(sim: Simulation) -> void:
 		sim.board.erase(quest.id)
 		quest.status = Quest.Status.EXPIRED
 		sim._log("Nobody was sent on \"%s\", and the request was torn up." % quest.title)
+	Missions.morning(sim)
 
 
 static func _closes(world: PlotWorld, written: Dictionary) -> bool:
@@ -153,9 +157,15 @@ static func place_name(data: GameData, place: String) -> String:
 ## board to find out more about (Recon.jobs)}, or {} until the case notes
 ## have a line (PB61). The places are those named on the case notes page or
 ## on a plot slip the clerk has seen; nothing marks where a cause is (CAU-4).
+## With missions on (regional map M9), the markers on the clerk's map follow
+## them, "marker:<id>" (Missions.rows), and the form is there once the map
+## has one.
 static func form_view(sim: Simulation) -> Dictionary:
 	var world: PlotWorld = sim.plot_world
-	if world == null or world.known.is_empty():
+	var markers: Array[Dictionary] = []
+	if world != null:
+		markers = Missions.rows(sim)
+	if world == null or (world.known.is_empty() and markers.is_empty()):
 		return {}
 	var places := {}
 	for fact_key: Variant in world.known:
@@ -168,6 +178,7 @@ static func form_view(sim: Simulation) -> Dictionary:
 		rows.append({"place": str(place), "name": str(places[place])})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return str(a["name"]) < str(b["name"]) or (str(a["name"]) == str(b["name"]) and str(a["place"]) < str(b["place"])))
+	rows.append_array(markers)
 	var kinds: Array[Dictionary] = []
 	for kind: String in KINDS:
 		kinds.append({"kind": kind, "name": str(KIND_WORDS[kind])})
@@ -197,6 +208,8 @@ static func write(sim: Simulation, place: String, kind: String) -> Dictionary:
 		return sim._refuse("Ring go and look, or deal with it.")
 	if not (form["places"] as Array).any(func(row: Dictionary) -> bool: return str(row["place"]) == place):
 		return sim._refuse("Name a place from the case notes or a slip.")
+	if place.begins_with(Missions.PREFIX):
+		return Missions.write(sim, place, kind)
 	var world: PlotWorld = sim.plot_world
 	var quest_id := "%s%d" % [PREFIX, world.custom.size() + 1]
 	var entry := {"place": place, "kind": kind, "day": sim.calendar.day, "cause": open_at(sim, place), "known": [],
@@ -248,6 +261,7 @@ static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Qu
 	quest.arrived_day = int(entry["day"])
 	quest.client_name = "The guild"
 	quest.client_about = "a request of its own"
+	Missions.shape(quest, entry)
 	return quest
 
 
@@ -331,6 +345,8 @@ static func result(sim: Simulation, party: Party, quest: Quest) -> String:
 	if not party.reached_work:
 		return "turned_back"
 	var cause_key := str(entry["cause"])
+	if cause_key.is_empty() and Missions.is_mission(entry):
+		return Missions.result(sim, party, entry)
 	if cause_key.is_empty():
 		return "nothing"
 	if not is_open(sim, cause_key):
@@ -359,7 +375,8 @@ static func did_it(sim: Simulation, party: Party, quest: Quest) -> bool:
 
 
 ## Early in the debrief, in place of the client's settling: the request is
-## closed, done or failed, and never goes back on the board.
+## closed, done or failed, and never goes back on the board. Done, it counts
+## toward the quota; with missions on, failed too (CUS-7).
 static func settle_request(sim: Simulation, party: Party, quest: Quest, outcome: Dictionary) -> void:
 	var week := sim._current_week()
 	if did_it(sim, party, quest):
@@ -367,7 +384,11 @@ static func settle_request(sim: Simulation, party: Party, quest: Quest, outcome:
 		week.completed += 1
 	else:
 		quest.status = Quest.Status.FAILED
-		week.failed += 1
+		# With missions on, it counts toward the quota all the same (CUS-7).
+		if Missions.counts_anyway(sim, quest):
+			week.completed += 1
+		else:
+			week.failed += 1
 	outcome["result"] = RESULT
 
 
@@ -384,6 +405,8 @@ static func settle(sim: Simulation, party: Party, quest: Quest, outcome: Diction
 		return Recon.settle(sim, party, quest, outcome, entry)
 	var first := str(entry["band"]).is_empty()
 	entry["band"] = got
+	if Missions.is_mission(entry) and str(entry["cause"]).is_empty():
+		return Missions.settle(sim, party, outcome, entry, got, first)
 	var cause_key := str(entry["cause"])
 	var written := cause(sim.data, cause_key)
 	var plot_id := cause_key.split(":")[0] if not cause_key.is_empty() else ""

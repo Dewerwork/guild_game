@@ -229,11 +229,7 @@ static func _sight(sim: Simulation, thing: Dictionary, who: Adventurer, passed: 
 	var at := passed
 	if clear:
 		at = cell_on(thing, day)
-		var by_tag: Dictionary = seen.get("clear", {})
-		for tag: Variant in by_tag:
-			if (thing["tags"] as Array).has(str(tag)):
-				words = str(by_tag[tag])
-				break
+		words = clear_words(sim, thing["tags"], words)
 	var place := place_near(at)
 	var fill := {"place": place, "words": words, "Words": RoadNotes.capitalised(words)}
 	var hints: Dictionary = seen.get("hint", {})
@@ -247,6 +243,16 @@ static func _sight(sim: Simulation, thing: Dictionary, who: Adventurer, passed: 
 		"question": _line([seen.get("question", "")], fill, rng),
 		"detail": _line(details.get(FOUND if found else ("clear" if clear else "vague"), []), fill, rng),
 		"found": found, "hinted": false, "told": false, "marked": false}
+
+
+## What a thing is, seen clearly: the words of the first of its tags that
+## road_notes.json's seen.clear names, else otherwise.
+static func clear_words(sim: Simulation, tags: Array, otherwise: String) -> String:
+	var by_tag: Dictionary = (sim.data.road_notes.get("seen", {}) as Dictionary).get("clear", {})
+	for tag: Variant in by_tag:
+		if tags.has(str(tag)):
+			return str(by_tag[tag])
+	return otherwise
 
 
 ## One of the lines, with its blanks filled, capitalised.

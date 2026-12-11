@@ -54,6 +54,10 @@ const SIGHTING_SIZE := 2
 ## Something a party saw off its road (regional map M7): a marker's about,
 ## with the thing's id.
 const SIGHT := "sight:"
+## A mission of the guild's own sent to a marker (regional map M9): a
+## report's source that confirms the marker on its own, as a posting does
+## (CUS-5).
+const MISSION := "mission"
 const HARM_WEIGHTS := {Outcome.FATE_HURT: 1, Outcome.FATE_BADLY_HURT: 2, Outcome.FATE_DEAD: 3}
 
 
@@ -431,7 +435,8 @@ static func _weight(source: String) -> int:
 
 
 ## How sure the desk is of a marker (MRK-1, SRC-1): confirmed by a client
-## posting a job about it (MRK-2) or by two independent official reports
+## posting a job about it (MRK-2), by a mission of the guild's own that found
+## it (CUS-5, regional map M9), or by two independent official reports
 ## (a debrief, the searchers, staff, a coworker: MRK-3), reported by one,
 ## likely by hearsay from two sources, hearsay from one; or what the clerk
 ## raised it to by hand, if higher.
@@ -441,7 +446,7 @@ static func level(marker: Dictionary) -> String:
 	var posted := false
 	for report: Dictionary in marker.get("reports", []):
 		var source := str(report["source"])
-		if source == POSTING:
+		if source == POSTING or source == MISSION:
 			posted = true
 		elif RoadNotes.OFFICIAL.has(source):
 			official[str(report["origin"])] = true
@@ -524,6 +529,27 @@ static func mark(sim: Simulation, marker_id: int, how: String) -> String:
 		marker["raised"] = LEVELS[now + 1]
 		return ""
 	return "There is no such marker."
+
+
+## A marker by its id, or {}.
+static func marker(sim: Simulation, marker_id: int) -> Dictionary:
+	for each: Dictionary in sim.map_notes.get(MARKERS, []):
+		if int(each["id"]) == marker_id:
+			return each
+	return {}
+
+
+## What a mission of the guild's own found at a marker (CUS-5, regional map
+## M9): something there confirms it, with the party's own words when it is
+## new to the marker, and struck when it was dealt with; nothing there
+## strikes it. Nothing for a marker gone from the map.
+static func mission_back(sim: Simulation, marker_id: int, found: bool, dealt: bool, from: String, origin: String) -> void:
+	var held := marker(sim, marker_id)
+	if held.is_empty():
+		return
+	if found:
+		_report(sim, held, {"source": MISSION, "from": from, "origin": origin, "day": sim.calendar.day})
+	held["struck"] = dealt or not found
 
 
 ## Writes the clerk's note at a cell (MAP-3): a line in the clerk's hand with
@@ -639,6 +665,13 @@ static func off_route(sim: Simulation, party: Party) -> bool:
 
 ## The name of the place nearest a cell among those the clerk's map shows.
 static func _nearest_place(sim: Simulation, cell: Vector2i) -> String:
+	var place_id := nearest_place_id(sim, cell)
+	return str(Region.map().places[place_id].get("name", place_id)) if not place_id.is_empty() else ""
+
+
+## The id of the place nearest a cell among those the clerk's map shows, or
+## "" when it shows none.
+static func nearest_place_id(sim: Simulation, cell: Vector2i) -> String:
 	var region := Region.map()
 	var survey := known(sim)
 	var best := ""
@@ -653,7 +686,7 @@ static func _nearest_place(sim: Simulation, cell: Vector2i) -> String:
 		var gap := Vector2(at - cell).length()
 		if gap < least:
 			least = gap
-			best = str(place.get("name", place_id))
+			best = place_id
 	return best
 
 

@@ -217,7 +217,8 @@
     "loot": {
       "choices": [
         {"id": "ask_loot", "text": "Where did it all come from?", "once": true, "requires": [{"has_loot": true}], "effects": [{"answer_by": "seller"}, {"tell": "loot"}], "next": "loot_story"},
-        {"id": "talk_price", "text": "What do you want for what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}], "effects": [{"open_price": true}], "next": "price"},
+        {"id": "talk_price", "text": "What do you want for what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": false}], "effects": [{"open_price": true}], "next": "price"},
+        {"id": "talk_worth", "text": "What's it worth, what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": true}], "effects": [{"open_price": true}], "next": "price_worth"},
         {"id": "arg_worn", "text": "Some of this has seen better days.", "once": true, "requires": [{"haggle_phase": "argue"}, {"asked": "ask_loot"}], "effects": [{"argue": "worn"}], "next": "argued"},
         {"id": "arg_guild", "text": "Think of the guild. We look after our own.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "guild"}], "next": "argued"},
         {"id": "arg_pressure", "text": "Take it or leave it. The day's nearly out.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "pressure"}], "next": "argued"},
@@ -236,6 +237,12 @@
       "say": [
         {"speaker": "seller", "text": ["For what you've picked out? {price_words}.", "{price_words}, for that lot. It's a fair price."]},
         {"speaker": "narrator", "text": "Make your case, then stop the needle on the bar."}
+      ],
+      "next": "loot"
+    },
+    "price_worth": {
+      "say": [
+        {"speaker": "seller", "text": ["It was the guild's work, so it goes at what it's worth. {price_words}.", "{price_words}, as it stands. No more than it's worth, seeing it was guild work."]}
       ],
       "next": "loot"
     },
