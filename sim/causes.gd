@@ -158,8 +158,9 @@ static func place_name(data: GameData, place: String) -> String:
 ## have a line (PB61). The places are those named on the case notes page or
 ## on a plot slip the clerk has seen; nothing marks where a cause is (CAU-4).
 ## With missions on (regional map M9), the markers on the clerk's map follow
-## them, "marker:<id>" (Missions.rows), and the form is there once the map
-## has one.
+## them, "marker:<id>", and the roads the desk has heard of, "road:<id>",
+## with patrol it among the kinds (Missions.rows), and the form is there
+## once the map has one or a road is heard of.
 static func form_view(sim: Simulation) -> Dictionary:
 	var world: PlotWorld = sim.plot_world
 	var markers: Array[Dictionary] = []
@@ -182,6 +183,7 @@ static func form_view(sim: Simulation) -> Dictionary:
 	var kinds: Array[Dictionary] = []
 	for kind: String in KINDS:
 		kinds.append({"kind": kind, "name": str(KIND_WORDS[kind])})
+	kinds.append_array(Missions.kinds(markers))
 	return {"places": rows, "kinds": kinds, "fee_per_day": sim.tuning.get_int("custom.fee_per_day"),
 		"jobs": Recon.jobs(sim)}
 
@@ -204,10 +206,12 @@ static func write(sim: Simulation, place: String, kind: String) -> Dictionary:
 		return sim._refuse("There is nothing in the case notes to send anyone after.")
 	if Recon.types().has(kind):
 		return Recon.write(sim, place, kind)
-	if not KINDS.has(kind):
+	if not KINDS.has(kind) and not Missions.patrols(sim.tuning, kind):
 		return sim._refuse("Ring go and look, or deal with it.")
 	if not (form["places"] as Array).any(func(row: Dictionary) -> bool: return str(row["place"]) == place):
 		return sim._refuse("Name a place from the case notes or a slip.")
+	if place.begins_with(Missions.ROAD) or kind == Missions.PATROL:
+		return Missions.write_patrol(sim, place, kind)
 	if place.begins_with(Missions.PREFIX):
 		return Missions.write(sim, place, kind)
 	var world: PlotWorld = sim.plot_world
@@ -261,7 +265,7 @@ static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Qu
 	quest.arrived_day = int(entry["day"])
 	quest.client_name = "The guild"
 	quest.client_about = "a request of its own"
-	Missions.shape(quest, entry)
+	Missions.shape(data, quest, entry)
 	return quest
 
 

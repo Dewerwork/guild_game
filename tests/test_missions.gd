@@ -6,7 +6,8 @@ extends GutTest
 ## back confirms or strikes the marker (CUS-5); a place helped may send
 ## thanks (CUS-6); it counts toward the quota whatever comes of it (CUS-7),
 ## its loot goes at its appraised value (CUS-3), and danger beyond the party
-## goes in the inquiry record (CUS-8).
+## goes in the inquiry record (CUS-8). A patrol walks a road the desk has
+## heard of and deals with whatever troubles it (CUS-2).
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"region.enabled": true, "route.enabled": true, "nav.enabled": true, "map.enabled": true,
@@ -16,6 +17,7 @@ const ON := {"region.enabled": true, "route.enabled": true, "nav.enabled": true,
 	"trade.visit_chance_percent": 0, "work_requests.chance_percent": 0}
 const ROOK := "forgotten_rook"
 const VILLAGE := "westcombe"
+const ROAD := "north_road"
 
 
 func _sim(overrides: Dictionary = {}) -> Simulation:
@@ -312,6 +314,131 @@ func test_sent_and_home_the_debrief_tells_it_and_the_loot_goes_at_its_worth() ->
 	var sent := H.send(sim, quest_id, ["a1", "a2"])
 	assert_true(sent["ok"], "sent: %s" % [sent])
 	var party := sim.find_party(int(sent.get("party_id", 0)))
+	var told := _home(sim, party)
+	assert_string_contains(str(told["report"]["plot_opening"]), "Forgotten Rook")
+	assert_eq(str(record["stage"]), Seeding.ENDED)
+	assert_true(bool(MapNotes.marker(sim, id)["struck"]))
+	assert_false(party.loot.is_empty(), "a clean success brings something back")
+	H.ask(sim, party.id, ["talk_worth"])
+	assert_not_null(party.bargain, "they named a price")
+	assert_eq(party.bargain.phase, Bargain.FINAL, "and there is no haggling over it (CUS-3)")
+	var picks: Array = range(party.loot.size()) if party.loot_picks.is_empty() else party.loot_picks
+	assert_eq(party.loot_price, Missions.appraised(party, picks, sim.data), "worn, and priced as worn")
+	assert_false(H._offered(sim, Simulation.debrief_key(party.id), "talk_price"))
+
+
+
+# --- A patrol (CUS-2) ---------------------------------------------------------------
+
+
+func _hear_road(sim: Simulation) -> void:
+	RoadNotes.hear(sim, ROAD, "quiet", RoadNotes.DEBRIEF, "Someone")
+
+
+## A seeded cause put on the road, halfway along it.
+func _on_the_road(sim: Simulation, def_id: String) -> Dictionary:
+	var record := Seeding.plant(sim, def_id)
+	var cells: Array = Region.map().ways[ROAD]["cells"]
+	var at: Vector2i = cells[cells.size() / 2]
+	record.merge({"x": at.x, "y": at.y, "start_x": at.x, "start_y": at.y}, true)
+	return record
+
+
+func _raised(sim: Simulation, day: int) -> int:
+	return int(Roads.raised_by(ROAD, sim.data.road_def(ROAD), {"day": day, "raised_by": sim.road_raises})["by"])
+
+
+func test_a_road_heard_of_can_be_patrolled_and_nothing_else() -> void:
+	var sim := _sim()
+	assert_true(Causes.form_view(sim).is_empty(), "no road heard of")
+	_hear_road(sim)
+	var form := Causes.form_view(sim)
+	var rows: Array = (form["places"] as Array).filter(func(row: Dictionary) -> bool:
+		return str(row["place"]) == Missions.ROAD + ROAD)
+	assert_eq(rows.size(), 1)
+	assert_eq(str(rows[0]["name"]), "The north road")
+	assert_has(form["kinds"].map(func(row: Dictionary) -> String: return str(row["kind"])), Missions.PATROL)
+	assert_false(Missions.along(sim, ROAD).is_empty(), "somewhere along it to walk to")
+	assert_false(sim.write_request(Missions.ROAD + ROAD, Causes.LOOK)["ok"], "a road is patrolled")
+	var id := _marker(sim, ROOK)
+	assert_false(sim.write_request(Missions.PREFIX + str(id), Missions.PATROL)["ok"], "a marker is not")
+	var quest: Quest = sim.quests[_write_patrol(sim)]
+	assert_eq(quest.title, "Patrol it: The north road")
+	assert_eq(quest.true_rank, sim.data.rank_value("F"), "a quiet road")
+	assert_eq(quest.road, ROAD)
+
+
+func test_with_missions_off_no_road_is_offered() -> void:
+	var sim := _sim({"mission.enabled": false})
+	_hear_road(sim)
+	assert_true(Causes.form_view(sim).is_empty())
+	assert_false(sim.write_request(Missions.ROAD + ROAD, Missions.PATROL)["ok"])
+
+
+func _write_patrol(sim: Simulation) -> String:
+	var written := sim.write_request(Missions.ROAD + ROAD, Missions.PATROL)
+	assert_true(written["ok"], "written: %s" % [written])
+	return str(written.get("quest_id", ""))
+
+
+func test_a_patrol_takes_on_whatever_is_along_the_road() -> void:
+	var sim := _sim()
+	_hear_road(sim)
+	var record := _on_the_road(sim, "cave")
+	var quest: Quest = sim.quests[_write_patrol(sim)]
+	assert_eq(quest.true_rank, sim.data.rank_value("D"), "what is truly there")
+	assert_has(quest.hidden_hazards, "beasts")
+	assert_eq(str((_entry(sim, quest.id)["troubles"] as Array)[0]["id"]), str(record["id"]))
+	var loaded := Simulation.from_save(sim.data, sim.snapshot())
+	assert_eq((loaded.quests[quest.id] as Quest).true_rank, quest.true_rank, "the same after a load")
+
+
+func test_a_patrol_that_wins_ends_it_and_holds_off_the_roads_danger_for_a_while() -> void:
+	var sim := _sim()
+	_hear_road(sim)
+	var record := _on_the_road(sim, "cave")
+	MapNotes.hear_sight(sim, str(record["id"]), "something big laired up", true, RoadNotes.DEBRIEF, "Someone",
+		"party:90", Vector2i(int(record["x"]), int(record["y"])), sim.calendar.day)
+	var marker := MapNotes.marker_about(sim, MapNotes.SIGHT + str(record["id"]))
+	RoadNotes.raise(sim, ROAD, "threat", 2)
+	var quest_id := _write_patrol(sim)
+	var said := _settle(sim, _party(sim, quest_id, "clean_success"))
+	assert_eq((sim.quests[quest_id] as Quest).status, Quest.Status.COMPLETED)
+	assert_eq(str(record["stage"]), Seeding.ENDED, "put an end to")
+	assert_true(bool(marker["struck"]), "and its marker struck")
+	assert_eq(MapNotes.level(marker), "confirmed")
+	var today := sim.calendar.day
+	assert_eq(_raised(sim, today), 0, "the threat held off")
+	assert_eq(_raised(sim, today + sim.tuning.get_int("mission.patrol_days") - 1), 0)
+	assert_eq(_raised(sim, today + sim.tuning.get_int("mission.patrol_days")), 2, "for a while")
+	assert_string_contains(str(said["plot_opening"]), "the north road")
+	assert_string_contains(str(said["plot_opening"]).to_lower(), "something big laired up")
+
+
+func test_a_beaten_patrol_leaves_it_there_and_noticed() -> void:
+	var sim := _sim()
+	_hear_road(sim)
+	var record := _on_the_road(sim, "cave")
+	RoadNotes.raise(sim, ROAD, "threat", 2)
+	var quest_id := _write_patrol(sim)
+	_settle(sim, _party(sim, quest_id, "retreat"))
+	assert_ne(str(record["stage"]), Seeding.ENDED)
+	assert_eq(int(record["noticed"]), sim.calendar.day)
+	assert_eq(_raised(sim, sim.calendar.day), 2, "nothing held off")
+
+
+func test_a_quiet_road_is_walked_and_said_to_be_quiet() -> void:
+	var sim := _sim()
+	_hear_road(sim)
+	var quest_id := _write_patrol(sim)
+	var said := str(_settle(sim, _party(sim, quest_id, "clean_success"))["plot_opening"])
+	assert_true(said.contains("Quiet the whole way") or said.contains("end to end"), said)
+	assert_eq(_raised(sim, sim.calendar.day), 0)
+	assert_true(sim.road_raises.get(ROAD, []).is_empty(), "nothing to hold off")
+
+
+## A party sent and back home tomorrow at a clean success, unhurt, debriefed.
+func _home(sim: Simulation, party: Party) -> Dictionary:
 	for tier: Dictionary in sim.tuning.get_list("tiers"):
 		if str(tier["id"]) == "clean_success":
 			party.tier = tier.duplicate(true)
@@ -325,13 +452,20 @@ func test_sent_and_home_the_debrief_tells_it_and_the_loot_goes_at_its_worth() ->
 	assert_eq(party.state, Party.State.WAITING_DEBRIEF)
 	var told := sim.debrief(party.id)
 	assert_true(told["ok"], "debriefed: %s" % [told])
-	assert_string_contains(str(told["report"]["plot_opening"]), "Forgotten Rook")
+	return told
+
+
+func test_sent_on_a_patrol_and_home_the_debrief_tells_of_the_road() -> void:
+	var sim := _sim()
+	_hear_road(sim)
+	var record := _on_the_road(sim, "cave")
+	var quest_id := _write_patrol(sim)
+	sim.money.desk_budget = 5000
+	var sent := H.send(sim, quest_id, ["a1", "a2"])
+	assert_true(sent["ok"], "sent: %s" % [sent])
+	var told := _home(sim, sim.find_party(int(sent.get("party_id", 0))))
+	assert_string_contains(str(told["report"]["plot_opening"]), "the north road")
 	assert_eq(str(record["stage"]), Seeding.ENDED)
-	assert_true(bool(MapNotes.marker(sim, id)["struck"]))
-	assert_false(party.loot.is_empty(), "a clean success brings something back")
-	H.ask(sim, party.id, ["talk_worth"])
-	assert_not_null(party.bargain, "they named a price")
-	assert_eq(party.bargain.phase, Bargain.FINAL, "and there is no haggling over it (CUS-3)")
-	var picks: Array = range(party.loot.size()) if party.loot_picks.is_empty() else party.loot_picks
-	assert_eq(party.loot_price, Missions.appraised(party, picks, sim.data), "worn, and priced as worn")
-	assert_false(H._offered(sim, Simulation.debrief_key(party.id), "talk_price"))
+	assert_string_contains(str(told["report"]["plot_opening"]), "as far as %s" % Causes.place_name(sim.data,
+		Missions.along(sim, ROAD)))
+	assert_ne(Region.map().places[Missions.along(sim, ROAD)]["kind"], Region.EXIT, "short of the way out")

@@ -539,6 +539,14 @@ static func marker(sim: Simulation, marker_id: int) -> Dictionary:
 	return {}
 
 
+## The marker of a thing, not struck, by what it is about ("sight:<id>"), or {}.
+static func marker_about(sim: Simulation, about: String) -> Dictionary:
+	for each: Dictionary in sim.map_notes.get(MARKERS, []):
+		if str(each["about"]) == about and not bool(each["struck"]):
+			return each
+	return {}
+
+
 ## What a mission of the guild's own found at a marker (CUS-5, regional map
 ## M9): something there confirms it, with the party's own words when it is
 ## new to the marker, and struck when it was dealt with; nothing there

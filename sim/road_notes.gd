@@ -381,16 +381,15 @@ static func _seen_problems(seen: Variant, data: GameData) -> Array[String]:
 ## thanks, paid naming {place} and {amount}, thanked naming {place}.
 static func _mission_problems(mission: Variant) -> Array[String]:
 	if not mission is Dictionary:
-		return ["road_notes.json's mission must hold looked, done, failed, nothing and thanks."]
+		return ["road_notes.json's mission must hold looked, done, failed, nothing, thanks and patrol."]
 	var problems: Array[String] = []
 	var wanted := {"looked": ["{place}", "{words}"], "done": ["{place}", "{words}"], "failed": ["{place}", "{words}"],
-		"nothing": ["{place}"]}
-	var thanks: Variant = (mission as Dictionary).get("thanks", {})
-	for part: String in ["paid", "thanked"]:
-		wanted["thanks." + part] = ["{place}", "{amount}"] if part == "paid" else ["{place}"]
+		"nothing": ["{place}"], "thanks.paid": ["{place}", "{amount}"], "thanks.thanked": ["{place}"],
+		"patrol.done": ["{road}", "{words}"], "patrol.quiet": ["{road}"], "patrol.failed": ["{road}", "{words}"]}
 	for part: String in wanted:
-		var lines: Variant = (thanks as Dictionary).get(part.trim_prefix("thanks."), []) if part.begins_with("thanks.") \
-			and thanks is Dictionary else (mission as Dictionary).get(part, [])
+		var lines: Variant = mission
+		for step: String in part.split("."):
+			lines = (lines as Dictionary).get(step, []) if lines is Dictionary else []
 		if not lines is Array or (lines as Array).is_empty():
 			problems.append("road_notes.json's mission.%s has no lines." % part)
 			continue

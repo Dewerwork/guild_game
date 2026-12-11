@@ -1050,6 +1050,8 @@
     "beyond_ranks": 2,
     "thanks_days": 3,
     "thanks_kinds": ["village", "hamlet", "farm", "abbey", "mine", "manor", "fort", "town"],
+    "patrol_cells": 2,
+    "patrol_days": 14,
     "pays_percent": 50,
     "pays_by_rank": {"F": 20, "E": 40, "D": 80, "C": 160, "B": 320, "A": 640, "S": 1280}
   },

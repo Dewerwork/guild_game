@@ -23,7 +23,15 @@ extends RefCounted
 ## marker is struck, and a peopled place (mission.thanks_kinds) sends word of
 ## thanks after mission.thanks_days, with money for the desk budget at
 ## mission.pays_percent (CUS-6); nothing there, or gone before they came,
-## strikes the marker. With missions on, every request of the guild's own
+## strikes the marker.
+##
+## A patrol (CUS-2) walks a road the desk has heard of, as far as the place
+## along it farthest from the guild: whatever the true map holds within
+## mission.patrol_cells of the road is what it meets, hidden from the clerk
+## as for a marker. Back from it at a success, it has put an end to those
+## and held off whatever has raised the road's danger for
+## mission.patrol_days; beaten, those count as noticed. With missions on,
+## every request of the guild's own
 ## counts toward the quota whatever comes of it (CUS-7), its loot is bought
 ## at its appraised value without haggling (CUS-3), and anyone sent into
 ## danger mission.beyond_ranks or more above their file goes in the inquiry
@@ -32,11 +40,19 @@ extends RefCounted
 ## What a request's entry (PlotWorld.custom) holds besides Causes' fields:
 ## "marker" (the marker's id), "trouble" ({} for nothing there, or {"id",
 ## "rank", "tags", "words"}), "thanks_day" (-1 for none) and "thanks" (""
-## until word came: "paid" or "thanked"). Static functions taking the
-## simulation.
+## until word came: "paid" or "thanked"); a patrol's, "road" (the road's
+## id) and "troubles" (each as "trouble") in place of "marker" and
+## "trouble". Static functions taking the simulation.
 
 ## Where a form row's place begins when it is a marker.
 const PREFIX := "marker:"
+## Where a form row's place begins when it is a road to patrol.
+const ROAD := "road:"
+## The kind of request that patrols a road (CUS-2), and its words on the form.
+const PATROL := "patrol"
+const PATROL_WORDS := "Patrol it"
+## The source of a patrol's hold on a road's danger, before the request's id.
+const CALM := "patrol:"
 ## How word of thanks came.
 const PAID := "paid"
 const THANKED := "thanked"
@@ -49,13 +65,25 @@ static func on(tuning: Tuning) -> bool:
 	return MapNotes.on(tuning) and tuning.has("mission.enabled") and bool(tuning.value("mission.enabled"))
 
 
-## Whether a request's entry is a mission to a marker.
+## Whether a request's entry is a mission: to a marker, or a patrol.
 static func is_mission(entry: Dictionary) -> bool:
-	return entry.has("marker")
+	return entry.has("marker") or entry.has("road")
+
+
+## Whether a request's entry is a patrol.
+static func is_patrol(entry: Dictionary) -> bool:
+	return entry.has("road")
+
+
+## Whether a kind of request is a patrol the desk can write.
+static func patrols(tuning: Tuning, kind: String) -> bool:
+	return on(tuning) and kind == PATROL
 
 
 ## The form's rows for the markers (CUS-1): [{"place": "marker:<id>",
-## "name": "<words>, near <place>"}], by marker; [] with missions off.
+## "name": "<words>, near <place>"}], by marker; then the roads the desk has
+## heard of that a patrol can walk, [{"place": "road:<id>", "name"}], by
+## name (CUS-2); [] with missions off.
 static func rows(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not on(sim.tuning):
@@ -69,7 +97,57 @@ static func rows(sim: Simulation) -> Array[Dictionary]:
 			continue
 		out.append({"place": PREFIX + str(marker["id"]),
 			"name": "%s, near %s" % [marker["words"], region.places[place].get("name", place)]})
+	var roads: Array[Dictionary] = []
+	for road_id: Variant in sim.road_notes:
+		if not along(sim, str(road_id)).is_empty():
+			roads.append({"place": ROAD + str(road_id), "name": RoadNotes.road_name(str(road_id), sim.data)})
+	roads.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
+	out.append_array(roads)
 	return out
+
+
+## The form's kinds past go and look and deal with it: patrol it, when the
+## rows offer a road.
+static func kinds(rows: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if rows.any(func(row: Dictionary) -> bool: return str(row["place"]).begins_with(ROAD)):
+		out.append({"kind": PATROL, "name": PATROL_WORDS})
+	return out
+
+
+## The place a patrol walks a road to: of the places within
+## mission.patrol_cells of it, the farthest from the guild, short of a way
+## out of the region; "" for a road not on the map.
+static func along(sim: Simulation, road_id: String) -> String:
+	var region := Region.map()
+	var way: Dictionary = region.ways.get(road_id, {})
+	if way.is_empty():
+		return ""
+	var reach := sim.tuning.get_int("mission.patrol_cells")
+	var best := ""
+	var far := -1
+	var ids: Array = region.places.keys()
+	ids.sort()
+	for place_id: Variant in ids:
+		var spot: Dictionary = region.places[place_id]
+		if str(spot.get("kind", "")) == Region.EXIT:
+			continue
+		var at := Vector2i(int(spot["x"]), int(spot["y"]))
+		var out := maxi(absi(at.x - region.guild.x), absi(at.y - region.guild.y))
+		if out > far and _gap(at, way["cells"]) <= reach:
+			far = out
+			best = str(place_id)
+	return best
+
+
+## How far a cell is from the nearest of some cells, in cells.
+static func _gap(at: Vector2i, cells: Array) -> int:
+	var best := -1
+	for cell: Vector2i in cells:
+		var gap := maxi(absi(cell.x - at.x), absi(cell.y - at.y))
+		if best < 0 or gap < best:
+			best = gap
+	return best if best >= 0 else 1 << 30
 
 
 ## Writes a mission to a marker onto the desk, as Causes.write: done with
@@ -78,6 +156,8 @@ static func write(sim: Simulation, target: String, kind: String) -> Dictionary:
 	var held := MapNotes.marker(sim, int(target.trim_prefix(PREFIX)))
 	if held.is_empty():
 		return sim._refuse("Name a marker on the map.")
+	if kind == PATROL:
+		return sim._refuse("Ring a road to patrol it, or a place to go and look or deal with it.")
 	var place := MapNotes.nearest_place_id(sim, Vector2i(int(held["x"]), int(held["y"])))
 	var world: PlotWorld = sim.plot_world
 	var quest_id := "%s%d" % [Causes.PREFIX, world.custom.size() + 1]
@@ -85,6 +165,27 @@ static func write(sim: Simulation, target: String, kind: String) -> Dictionary:
 	var entry := {"place": place, "kind": kind, "day": sim.calendar.day, "cause": cause_key, "known": [], "band": "",
 		"marker": int(held["id"]), "trouble": trouble_at(sim, place) if cause_key.is_empty() else {}, "thanks_day": -1,
 		"thanks": ""}
+	return _post(sim, quest_id, entry)
+
+
+## Writes a patrol onto the desk (CUS-2), as write: a road ringed, and
+## patrol it.
+static func write_patrol(sim: Simulation, target: String, kind: String) -> Dictionary:
+	if kind != PATROL or not target.begins_with(ROAD):
+		return sim._refuse("Ring a road to patrol it, or a place to go and look or deal with it.")
+	var road_id := target.trim_prefix(ROAD)
+	var place := along(sim, road_id)
+	if place.is_empty():
+		return sim._refuse("Name a road the desk has heard of.")
+	var world: PlotWorld = sim.plot_world
+	var quest_id := "%s%d" % [Causes.PREFIX, world.custom.size() + 1]
+	var entry := {"place": place, "kind": PATROL, "day": sim.calendar.day, "cause": "", "known": [], "band": "",
+		"road": road_id, "troubles": troubles_along(sim, road_id, place), "thanks_day": -1, "thanks": ""}
+	return _post(sim, quest_id, entry)
+
+
+static func _post(sim: Simulation, quest_id: String, entry: Dictionary) -> Dictionary:
+	var world: PlotWorld = sim.plot_world
 	world.custom[quest_id] = entry
 	var quest := Causes.quest_for(sim.data, quest_id, entry)
 	quest.status = Quest.Status.POSTED
@@ -113,18 +214,52 @@ static func trouble_at(sim: Simulation, place: String) -> Dictionary:
 		if gap < best:
 			best = gap
 			found = thing
-	if found.is_empty():
-		return {}
-	var tags: Array = (found["tags"] as Array).duplicate()
+	return {} if found.is_empty() else _trouble(sim, found)
+
+
+## What a patrol of a road meets (CUS-2): every seeded cause within
+## mission.patrol_cells of it on the day a party sent today should reach its
+## place, each as trouble_at gives it.
+static func troubles_along(sim: Simulation, road_id: String, place: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var way: Dictionary = Region.map().ways.get(road_id, {})
+	if way.is_empty():
+		return out
+	var day := sim.calendar.day + Routes.distance_days(sim.data, place, "", 1)
+	var reach := sim.tuning.get_int("mission.patrol_cells")
+	for thing: Dictionary in RoadSights.things(sim):
+		if str(thing["id"]).begins_with(RoadSights.CAUSE) or not RoadSights.there_on(thing, day):
+			continue
+		if _gap(RoadSights.cell_on(thing, day), way["cells"]) <= reach:
+			out.append(_trouble(sim, thing))
+	return out
+
+
+static func _trouble(sim: Simulation, thing: Dictionary) -> Dictionary:
+	var tags: Array = (thing["tags"] as Array).duplicate()
 	var vague := str((sim.data.road_notes.get("seen", {}) as Dictionary).get("vague", ""))
-	return {"id": str(found["id"]), "rank": int(found["rank"]), "tags": tags,
+	return {"id": str(thing["id"]), "rank": int(thing["rank"]), "tags": tags,
 		"words": RoadSights.clear_words(sim, tags, vague)}
 
 
 ## A mission's quest, from its entry, as Causes.quest_for builds it: sent to
 ## deal with it, what is there sets its true rank and its hidden tags; sent
-## to look, they keep clear of it (CUS-2), and only the road is dangerous.
-static func shape(quest: Quest, entry: Dictionary) -> void:
+## to look, they keep clear of it (CUS-2), and only the road is dangerous; a
+## patrol takes the worst of what is along its road, and all their tags.
+static func shape(data: GameData, quest: Quest, entry: Dictionary) -> void:
+	if is_patrol(entry):
+		var road_id := str(entry["road"])
+		var road := str(data.road_def(road_id).get("name", road_id))
+		quest.title = "%s: %s" % [PATROL_WORDS, RoadNotes.capitalised(road)]
+		quest.client_text = "A request of the guild's own, to walk %s as far as %s and deal with whatever troubles it." % [
+			road, Causes.place_name(data, str(entry["place"]))]
+		quest.road = road_id
+		for trouble: Dictionary in entry["troubles"]:
+			quest.true_rank = maxi(quest.true_rank, int(trouble["rank"]))
+			for tag: Variant in trouble["tags"]:
+				if not quest.hidden_hazards.has(str(tag)):
+					quest.hidden_hazards.append(str(tag))
+		return
 	var trouble: Dictionary = entry.get("trouble", {})
 	if trouble.is_empty() or str(entry.get("kind", "")) != Causes.DEAL:
 		return
@@ -138,20 +273,36 @@ static func shape(quest: Quest, entry: Dictionary) -> void:
 ## there: its cause not ended before the day they reached the place.
 static func present(sim: Simulation, party: Party, entry: Dictionary) -> bool:
 	var trouble: Dictionary = entry.get("trouble", {})
-	if trouble.is_empty():
-		return false
-	var arrived := party.depart_day + ceili(float(party.trip.get("out_days", 0.0)))
+	return not trouble.is_empty() and _still_there(sim, str(trouble["id"]), _arrived(party))
+
+
+## What a patrol met that was still there when it got there.
+static func met(sim: Simulation, party: Party, entry: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for trouble: Dictionary in entry.get("troubles", []):
+		if _still_there(sim, str(trouble["id"]), _arrived(party)):
+			out.append(trouble)
+	return out
+
+
+static func _arrived(party: Party) -> int:
+	return party.depart_day + ceili(float(party.trip.get("out_days", 0.0)))
+
+
+static func _still_there(sim: Simulation, thing_id: String, day: int) -> bool:
 	for record: Dictionary in Seeding.causes(sim):
-		if str(record["id"]) == str(trouble["id"]):
-			return int(record["closed_day"]) < 0 or int(record["closed_day"]) > arrived
+		if str(record["id"]) == thing_id:
+			return int(record["closed_day"]) < 0 or int(record["closed_day"]) > day
 	return false
 
 
 ## What a party's trip on a mission with no plot cause comes to, once it got
 ## there: "nothing" (nothing there), "gone" (ended before they came),
 ## "looked" (go and look), or "done" or "failed" (deal with it, by the main
-## tier).
+## tier; a patrol, always so).
 static func result(sim: Simulation, party: Party, entry: Dictionary) -> String:
+	if is_patrol(entry):
+		return "done" if Causes.SUCCESSES.has(str(party.tier.get("id", ""))) else "failed"
 	if (entry.get("trouble", {}) as Dictionary).is_empty():
 		return "nothing"
 	if not present(sim, party, entry):
@@ -171,6 +322,8 @@ static func settle(sim: Simulation, party: Party, outcome: Dictionary, entry: Di
 	if got == "turned_back":
 		return out
 	var home := party.member_ids.any(func(id: String) -> bool: return str(party.fates.get(id, "")) != Outcome.FATE_DEAD)
+	if is_patrol(entry):
+		return _settle_patrol(sim, party, outcome, entry, got, first and home)
 	var trouble: Dictionary = entry.get("trouble", {})
 	if first and home:
 		var found := got == "looked" or got == "done" or got == "failed"
@@ -188,14 +341,69 @@ static func settle(sim: Simulation, party: Party, outcome: Dictionary, entry: Di
 	var fill := {"place": place, "words": words, "Words": RoadNotes.capitalised(words)}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d|mission:%d" % [sim.rng_seed, party.id]).hash()
+	out["plot_opening"] = _opening(outcome, [RoadSights._line(lines.get("nothing" if got == "gone" else got, []), fill, rng)])
+	return out
+
+
+## A patrol back (CUS-2), as settle: the first time, with anyone home, what
+## it met put an end to and the road's danger held off at a success, or
+## noticed when beaten, the markers of them confirmed, and struck when dealt
+## with; and the lead's words.
+static func _settle_patrol(sim: Simulation, party: Party, outcome: Dictionary, entry: Dictionary, got: String,
+		telling: bool) -> Dictionary:
+	var road_id := str(entry["road"])
+	var there := met(sim, party, entry)
+	if telling:
+		for trouble: Dictionary in there:
+			var held := MapNotes.marker_about(sim, MapNotes.SIGHT + str(trouble["id"]))
+			if not held.is_empty():
+				MapNotes.mission_back(sim, int(held["id"]), true, got == "done", People.name_of(sim, party.lead_id),
+					"party:%d" % party.id)
+			if got == "done":
+				Seeding.resolve(sim, str(trouble["id"]))
+			else:
+				Seeding.noticed(sim, str(trouble["id"]))
+		if got == "done":
+			calm(sim, road_id, party.quest_id)
+	var worst := {}
+	for trouble: Dictionary in there:
+		if worst.is_empty() or int(trouble["rank"]) > int(worst["rank"]):
+			worst = trouble
+	var words := str(worst.get("words", ""))
+	var fill := {"road": str(sim.data.road_def(road_id).get("name", road_id)),
+		"place": Causes.place_name(sim.data, str(entry["place"])), "words": words, "Words": RoadNotes.capitalised(words)}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("%d|mission:%d" % [sim.rng_seed, party.id]).hash()
+	var lines: Dictionary = (sim.data.road_notes.get("mission", {}) as Dictionary).get("patrol", {})
+	var said := "quiet" if there.is_empty() else got
+	return {"plot_opening": _opening(outcome, [RoadSights._line(lines.get(said, []), fill, rng)]), "plot_loot": [],
+		"plot_held": []}
+
+
+## The lead's opening: a death said first, then the words.
+static func _opening(outcome: Dictionary, words: Array) -> String:
 	var parts: Array[String] = []
 	var deaths: Array = outcome.get("deaths", [])
 	if not deaths.is_empty():
 		parts.append("We lost %s." % Debrief._join_names(deaths))
-	parts.append(RoadSights._line(lines.get("nothing" if got == "gone" else got, []), fill, rng))
-	out["plot_opening"] = " ".join(PackedStringArray(parts.filter(func(part: String) -> bool:
-		return not part.strip_edges().is_empty())))
-	return out
+	for part: Variant in words:
+		parts.append(str(part))
+	return " ".join(PackedStringArray(parts.filter(func(part: String) -> bool: return not part.strip_edges().is_empty())))
+
+
+## A road patrolled (CUS-2): whatever has raised its danger is held off for
+## mission.patrol_days, by an entry against it from today and one putting it
+## back after (RoadNotes.raise). Nothing for a road nothing has raised.
+static func calm(sim: Simulation, road_id: String, quest_id: String) -> void:
+	var def := sim.data.road_def(road_id)
+	if def.is_empty():
+		return
+	var by := int(Roads.raised_by(road_id, def, {"day": sim.calendar.day, "raised_by": sim.road_raises})["by"])
+	if by <= 0:
+		return
+	RoadNotes.raise(sim, road_id, CALM + quest_id, -by)
+	(sim.road_raises[road_id] as Array).append({"source": CALM + quest_id, "by": by,
+		"from_day": sim.calendar.day + sim.tuning.get_int("mission.patrol_days")})
 
 
 static func _peopled(sim: Simulation, place: String) -> bool:
