@@ -420,6 +420,9 @@ func test_over_a_campaign_a_mark_falls_only_on_a_lie_the_clerk_can_read() -> voi
 	settings["temperament.honest_at"] = 80
 	settings["honesty.lie_gap"] = 0
 	settings["calendar.months_in_campaign"] = 2
+	# What they hide is a condition from a job, so the jobs come in at once,
+	# not from their causes out on the region map (M8).
+	settings["seed.enabled"] = false
 	var lies := 0
 	var marks := 0
 	for rank: int in range(6):

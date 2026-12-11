@@ -45,8 +45,8 @@ static func from_trip(trip: Dictionary, quest: Quest, data: GameData, state: Var
 	var record := for_quest(quest, data, state)
 	var cells: Array = trip.get("cells", [])
 	var turn := clampi(int(trip.get("turn", 0)), 0, maxi(0, cells.size() - 1))
-	var out := _walked(cells.slice(1, turn + 1), data, state, depart_day)
-	var home := _walked(cells.slice(turn + 1), data, state, depart_day)
+	var out := _walked(cells.slice(1, turn + 1), data, state, depart_day, quest.region_place)
+	var home := _walked(cells.slice(turn + 1), data, state, depart_day, quest.region_place)
 	var road_id := str(out["most"]) if not str(out["most"]).is_empty() else str(record.get("id", ""))
 	var def := data.road_def(road_id)
 	var raised: int = maxi(int(out["raised"]), int(home["raised"]))
@@ -85,8 +85,10 @@ static func home_of(road: Dictionary) -> Dictionary:
 
 ## What a stretch of a trip ([[x, y, day], ...]) crossed: {"cells", "danger",
 ## "raised", "threats", "tags", "encounters", "most" (the data road with the
-## most cells, "" for none)}.
-static func _walked(part: Array, data: GameData, state: Variant, depart_day: int) -> Dictionary:
+## most cells, "" for none)}. A cell is as dangerous as its area and season
+## make it, or as the troubles about it on the day (Seeding.danger_near,
+## REG-5), not counting the job's own place, then whatever raised its road.
+static func _walked(part: Array, data: GameData, state: Variant, depart_day: int, job_place: String = "") -> Dictionary:
 	var region := Region.map()
 	var tuning := data.tuning
 	var terrain_tags: Dictionary = tuning.value("region.terrain_tags") if tuning.has("region.terrain_tags") else {}
@@ -102,7 +104,9 @@ static func _walked(part: Array, data: GameData, state: Variant, depart_day: int
 	for entry: Array in part:
 		var cell := Vector2i(int(entry[0]), int(entry[1]))
 		var season := Navigation.season_on(depart_day + floori(float(entry[2])), tuning)
-		var cell_danger := Routes.danger_at(region, cell, season, data)
+		var day := depart_day + floori(float(entry[2]))
+		var cell_danger := maxi(Routes.danger_at(region, cell, season, data),
+			Seeding.danger_near(state, cell, day, job_place, data))
 		var on_road := ""
 		for way_id: Variant in region.ways_at(cell):
 			var def := data.road_def(str(way_id))

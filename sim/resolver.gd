@@ -205,7 +205,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 			out["fit"] = travel["fit"]
 			out["roll"] = travel["roll"]
 			out["margin"] = travel["margin"]
-			out["tier"] = Navigation.tier(str(trip["reached"]), tuning)
+			out["tier"] = Navigation.tier(str(trip["reached"]), tuning, trip.has("found"))
 			return _finish(out, ctx, state, members, day + days, true)
 		travel["days"] = layer_days(quest, travel, data, trip, false) + int(travel_tier["late_days"])
 		days += int(travel["days"])

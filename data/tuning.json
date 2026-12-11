@@ -1094,7 +1094,7 @@
     "drift_side_per_survival": 0.1,
     "drift_side_least": 0.1,
     "most_days": 30,
-    "tiers": {"turned_back": "Turned back", "wrong_place": "Found nothing there"}
+    "tiers": {"turned_back": "Turned back", "wrong_place": "Found nothing there", "found_other": "Found something else"}
   },
   "arrive": {
     "found_within_cells": 2,
@@ -1139,5 +1139,28 @@
     "most": 90,
     "clear_at": 1,
     "size_by_rank": {"F": 1, "E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 5}
+  },
+  "seed": {
+    "enabled": true,
+    "mode_by_kind": {"village": "either", "hamlet": "either", "farm": "either", "abbey": "either", "mine": "either",
+      "manor": "either", "fort": "either", "town": "either"},
+    "walk_in_days": [0, 1],
+    "either_days": [2, 5],
+    "strike_days": [8, 16],
+    "grow_days": 6,
+    "end_percent": 20,
+    "moving_tags": ["beasts", "undead", "heavy_combat", "flying"],
+    "move_cells": 6,
+    "passing_cells": 2,
+    "passing_base": 3,
+    "passing_per_size": 3,
+    "work_least": 3,
+    "plot_area_cells": 6,
+    "plot_area_weight": 200,
+    "town_low_rank": "E",
+    "town_low_weight": 200,
+    "danger_cells": 2,
+    "danger_less": 1,
+    "keep_days": 30
   }
 }

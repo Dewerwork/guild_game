@@ -66,6 +66,10 @@
       "home": [
         "Coming home we saw something off the road, over by {place}.",
         "On the way back we passed something I didn't like the look of, over by {place}."
+      ],
+      "found": [
+        "It was there by {place}, where we stopped.",
+        "We came on it by {place}, right where we thought the job was."
       ]
     },
     "question": "What was it you saw over by {place}?",
@@ -77,6 +81,10 @@
       "vague": [
         "I couldn't rightly say. {Words}, out by {place}. The birds had gone quiet.",
         "Hard to say what. {Words} out by {place}, and none of us wanted to go and look."
+      ],
+      "found": [
+        "{Words}, close by {place}. Nothing like what the client said. We had a look and came away.",
+        "{Words}, there by {place}. We thought it was the job at first, till we got near."
       ]
     }
   }

@@ -73,10 +73,11 @@ const SETTINGS := {
 	"route.enabled": true,
 	# Trips are walked cell by cell, and a party can lose its way (M3); the
 	# clerk's map fills in from the trips debriefed (M4); parties notice what
-	# is near the road (M7).
+	# is near the road (M7); the jobs' causes are seeded on the true map (M8).
 	"nav.enabled": true,
 	"map.enabled": true,
 	"notice.enabled": true,
+	"seed.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -151,6 +152,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("nav.enabled")
 	settings.erase("map.enabled")
 	settings.erase("notice.enabled")
+	settings.erase("seed.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk",
+	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk", "seeded": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 	"plot_world": "meta", "fallen_places": "meta",
 }
@@ -248,6 +248,8 @@ var map_notes: Dictionary = {}
 ## What has raised each road's danger in the campaign: road id -> [{"source",
 ## "by", "from_day"}] (RoadNotes.raise, RD-4). The clerk never sees it.
 var road_raises: Dictionary = {}
+## The regular jobs' causes on the true map (regional map M8; Seeding). Hidden.
+var seeded: Dictionary = {}
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -3228,8 +3230,9 @@ func _start_month() -> void:
 
 
 ## Puts every quest back in the pool, except those at the desk, on the board,
-## or away, those a running plot withdraws (PlotDesk.withdrawn), and those
-## whose client takes their work elsewhere this month (Repute.goes_back).
+## or away, those a running plot withdraws (PlotDesk.withdrawn), those whose
+## client takes their work elsewhere this month (Repute.goes_back), and those
+## whose cause is out there on the true map (Seeding).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3238,7 +3241,8 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def):
+		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def) \
+				and not Seeding.waiting_defs(self).has(def_id):
 			quest_pool.append(def_id)
 
 

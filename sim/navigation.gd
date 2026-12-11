@@ -23,11 +23,15 @@ extends RefCounted
 ##   "back_unhurried" (the same without Athletics); "reached": "site",
 ##   "wrong_place" or "turned_back"; "wrong_cell": [x, y] or []; "lost_times";
 ##   "noticed_times"; "doubt" (the tally when the walk out ended);
-##   "planned_out_days", "planned_back_days".
+##   "planned_out_days", "planned_back_days"; and with the world seeded,
+##   "found": what the true map held at the wrong place (Seeding.found,
+##   ARR-3), when it held anything.
 
 const SITE := "site"
 const WRONG_PLACE := "wrong_place"
 const TURNED_BACK := "turned_back"
+## The name of a wrong place that held something else (nav.tiers, ARR-3).
+const FOUND_OTHER := "found_other"
 ## The most steps a walk takes either way, so no walk runs forever (MB33).
 const MOST_STEPS := 2000
 ## The eight steps, clockwise from north, for turning a heading aside.
@@ -158,14 +162,16 @@ static func realize_chance(terms: Dictionary, notes: int, tuning: Tuning) -> int
 
 ## The main tier a walk that never reached the work counts as (brief 8.6):
 ## a retreat, safe and with nothing to show, named for how it ended
-## (nav.tiers: "Turned back", "Found nothing there") for the screen.
-static func tier(reached: String, tuning: Tuning) -> Dictionary:
+## (nav.tiers: "Turned back", "Found nothing there", and at a wrong place
+## that held something else, its "found_other", ARR-3) for the screen.
+static func tier(reached: String, tuning: Tuning, found: bool = false) -> Dictionary:
 	var counted := Outcome.tier_by_id(Resolver.RETREAT, tuning).duplicate()
 	counted["loot"] = 0
 	counted["harm"] = "none"
 	counted["returns"] = true
 	counted["road_tier"] = reached
-	counted["road_tier_name"] = str((tuning.value("nav.tiers") as Dictionary).get(reached, reached))
+	var names: Dictionary = tuning.value("nav.tiers")
+	counted["road_tier_name"] = str(names.get(FOUND_OTHER if found and names.has(FOUND_OTHER) else reached, reached))
 	counted["nav"] = reached
 	return counted
 
@@ -183,9 +189,12 @@ static func walk(ctx: Dictionary) -> Dictionary:
 	var quest: Quest = ctx["quest"]
 	var route: Dictionary = ctx["route"]
 	var members := Resolver._members(ctx)
+	var depart := int(route.get("depart_day", ctx.get("day", 1)))
 	var walker := _Walker.new(Region.map(), data.tuning, route, party_terms(members, quest, data),
-		Resolver._generator(ctx, "nav"), int(route.get("depart_day", ctx.get("day", 1))))
-	return walker.trip()
+		Resolver._generator(ctx, "nav"), depart)
+	var trip := walker.trip()
+	Seeding.found(trip, ctx.get("road_state"), quest.region_place, data, depart)
+	return trip
 
 
 ## One trip being walked.

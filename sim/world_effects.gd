@@ -205,12 +205,17 @@ static func mix(sim: Simulation) -> Array[Dictionary]:
 
 ## The index of the next ordinary quest to come in from the pool: drawn
 ## evenly as ever, or, with a mix in force, each quest weighted 100 plus
-## the weights of the mix it matches (EFF-3). One roll either way.
+## the weights of the mix it matches (EFF-3); with the world seeded, that
+## weight is taken in Seeding.weight's percent (SEE-9). One roll either way.
 static func pick(sim: Simulation) -> int:
 	var size := sim.quest_pool.size()
 	var in_force := mix(sim)
-	if in_force.is_empty():
+	var seeding := Seeding.on(sim.tuning)
+	if in_force.is_empty() and not seeding:
 		return sim.rng.randi_range(0, size - 1)
+	var areas: Array[Vector2i] = []
+	if seeding:
+		areas = Seeding.plot_areas(sim)
 	var weights: Array[int] = []
 	var total := 0
 	for def_id: String in sim.quest_pool:
@@ -221,6 +226,8 @@ static func pick(sim: Simulation) -> int:
 			if (not str(each["tag"]).is_empty() and tags.has(each["tag"])) or \
 					(not str(each["place"]).is_empty() and str(def.get("place", "")) == str(each["place"])):
 				weight += int(each["weight"])
+		if seeding:
+			weight = weight * Seeding.weight(sim, def, areas) / 100
 		weights.append(maxi(0, weight))
 		total += maxi(0, weight)
 	if total <= 0:

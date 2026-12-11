@@ -265,6 +265,10 @@ func test_a_click_on_someone_seated_behind_a_figure_at_the_counter_is_theirs() -
 	assert_not_null(seated, "someone sits in the hall")
 	if seated == null:
 		return
+	# Nobody else in the way, whoever the day brought in.
+	for id: String in hall._people:
+		if hall._people[id] != seated:
+			(hall._people[id] as HallPerson).visible = false
 	# Someone stands at the counter right in front of them.
 	var front := HallPerson.new()
 	front.name = "Front"

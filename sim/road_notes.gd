@@ -229,9 +229,14 @@ static func raise(sim: Simulation, road_id: String, source: String, by: int) -> 
 	sim.road_raises[road_id] = entries
 
 
-## What Roads.for_quest reads of the campaign: {"day", "raised_by"}.
+## What Roads.for_quest and the walk read of the campaign: {"day",
+## "raised_by"}, and with the world seeded (Seeding.troubles, REG-5)
+## "troubles", what is on the true map to make the country dangerous.
 static func state(sim: Simulation) -> Dictionary:
-	return {"day": sim.calendar.day, "raised_by": sim.road_raises}
+	var out := {"day": sim.calendar.day, "raised_by": sim.road_raises}
+	if Seeding.on(sim.tuning):
+		out["troubles"] = Seeding.troubles(sim)
+	return out
 
 
 ## A road as it is today, by id, as Roads.for_quest gives it.
@@ -239,7 +244,7 @@ static func road_now(road_id: String, sim: Simulation) -> Dictionary:
 	var def := sim.data.road_def(road_id)
 	if def.is_empty():
 		return {}
-	return Roads.road(road_id, def, sim.data, state(sim))
+	return Roads.road(road_id, def, sim.data, {"day": sim.calendar.day, "raised_by": sim.road_raises})
 
 
 # --- What the screen shows -----------------------------------------------------------
@@ -339,8 +344,9 @@ static func validate(data: GameData) -> Array[String]:
 
 
 ## What is wrong with seen (regional map M7): clear words for every tag,
-## vague words, hints out and home and the clerk's question naming {place},
-## and details clear and vague naming {place} and the words.
+## vague words, hints out and home (and found, at the wrong place, M8) and
+## the clerk's question naming {place}, and details clear, vague and found
+## naming {place} and the words.
 static func _seen_problems(seen: Variant, data: GameData) -> Array[String]:
 	if not seen is Dictionary:
 		return ["road_notes.json's seen must hold clear, vague, hint, question and detail."]
@@ -351,9 +357,9 @@ static func _seen_problems(seen: Variant, data: GameData) -> Array[String]:
 		problems.append("road_notes.json's seen.question must hold {place}.")
 	for table: String in ["hint", "detail"]:
 		var parts: Variant = seen.get(table, {})
-		var wanted := ["out", "home"]
+		var wanted := ["out", "home", "found"]
 		if table == "detail":
-			wanted = ["clear", "vague"]
+			wanted = ["clear", "vague", "found"]
 		for part: String in wanted:
 			var lines: Variant = parts.get(part, []) if parts is Dictionary else []
 			if not lines is Array or (lines as Array).is_empty():

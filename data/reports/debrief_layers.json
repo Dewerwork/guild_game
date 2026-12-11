@@ -65,6 +65,11 @@
     "We looked the place over a full morning. Nothing. Either it's done with, or it was never there.",
     "There was nothing to find. Whatever they told you about, we never saw a sign of it."
   ],
+  "found_other": [
+    "We got where we were sent, and what we found there wasn't what the client told of.",
+    "There was trouble out there right enough. Only it wasn't the trouble we went for.",
+    "We found something out there, but none of it matched what the client said."
+  ],
   "pushed_on": [
     "We saw what was waiting and went on anyway. {led} wouldn't have it otherwise.",
     "We saw what was waiting. {led} said we'd go on, and we went on."

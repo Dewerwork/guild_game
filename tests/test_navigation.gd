@@ -318,6 +318,22 @@ func test_the_wrong_place_finds_nothing_and_says_so_honestly() -> void:
 	assert_true((sim.data.debrief_layers["found_nothing"] as Array).any(func(text: String) -> bool: return said.has(text)))
 
 
+func test_the_wrong_place_can_hold_something_else() -> void:
+	var sim := _sim()
+	sim.offer("q1", ["a1", "a2"], [])
+	H.force_layer_rolls(sim, {"travel": 1})
+	var trip := _fixed_trip(Navigation.WRONG_PLACE)
+	trip["found"] = "seed:1"
+	sim.forced_layer_rolls[0]["trip"] = trip
+	assert_true(sim.dispatch("q1", ["a1", "a2"], [])["ok"])
+	var party: Party = sim.parties[0]
+	assert_eq(party.outcome_name(), "Found something else", "what the true map held there (ARR-3, M8)")
+	assert_eq(str(party.tier["id"]), Resolver.RETREAT)
+	var said := _said(party, sim)
+	assert_true((sim.data.debrief_layers["found_other"] as Array).any(func(text: String) -> bool: return said.has(text)))
+	assert_false((sim.data.debrief_layers["found_nothing"] as Array).any(func(text: String) -> bool: return said.has(text)))
+
+
 func test_a_rough_road_still_turns_them_back_first() -> void:
 	var sim := _sim()
 	sim.offer("q1", ["a1", "a2"], [])

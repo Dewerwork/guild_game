@@ -356,9 +356,11 @@ static func heard_in_talk(sim: Simulation, teller_id: String, event: Dictionary)
 ## saw it put it, with the day it was seen. Another report of the same thing
 ## adds to the marker already there, unless its origin is counted (SRC-1);
 ## one who saw clearly what it was moves a marker only guessed at to the
-## thing, with their words. Nothing with the map off.
+## thing, with their words; a thing that moves (M8) seen later goes where it
+## was seen last, keeping where it was before (MRK-7). Nothing with the map
+## off.
 static func hear_sight(sim: Simulation, thing_id: String, words: String, clear: bool, source: String, from: String,
-		origin: String, at: Vector2i, seen_on: int) -> void:
+		origin: String, at: Vector2i, seen_on: int, moves: bool = false) -> void:
 	if not on(sim.tuning) or not Region.map().in_bounds(at) or words.is_empty():
 		return
 	var marker := {}
@@ -368,10 +370,21 @@ static func hear_sight(sim: Simulation, thing_id: String, words: String, clear: 
 	if marker.is_empty():
 		marker = _new_marker(sim, SIGHT + thing_id, words, at)
 		marker["clear"] = false
-	if clear and not bool(marker.get("clear", false)):
-		marker["words"] = words
+		marker["moves"] = moves
+		marker["seen_day"] = seen_on
+	var here := Vector2i(int(marker["x"]), int(marker["y"]))
+	if moves and seen_on > int(marker["seen_day"]) and here != at:
+		var was: Array = marker.get_or_add("was", [])
+		was.append({"x": here.x, "y": here.y, "day": int(marker["seen_day"])})
+		while was.size() > MOVES_KEPT:
+			was.pop_front()
 		marker["x"] = at.x
 		marker["y"] = at.y
+	if clear and not bool(marker.get("clear", false)):
+		marker["words"] = words
+		if not moves:
+			marker["x"] = at.x
+			marker["y"] = at.y
 		marker["clear"] = true
 	marker["seen_day"] = maxi(int(marker["seen_day"]), seen_on)
 	_report(sim, marker, {"source": source, "from": from, "origin": origin, "day": sim.calendar.day})

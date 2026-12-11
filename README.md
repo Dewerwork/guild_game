@@ -100,6 +100,7 @@ paperwork on the desk below.
 | 81. The regional map, stage M5: markers on the clerk's map (`docs/design/regional-map-build-brief.md`) | **Done**, with staff and coworkers as sources waiting for someone to hear them from. With the clerk's map growing, everything the desk hears of a road is a marker on the map as well as in the old ledger (`MapNotes.hear_road`): what a party back from it says, at the cell where its trip went worst; what the searchers sent after a party say of it, at the same cell; what a client or a tradesperson says, at the middle of the road until someone sees it. The same words of the same road add a report; each report carries where it came from (the party, the searchers, the client's job, the tradesperson), and the same source twice counts once (SRC-1). A marker is hearsay from one, likely from two who only heard, reported from one official source (a party back from the road, the searchers, staff or a coworker: MRK-3), and confirmed from two (MRK-1): faint pencil, heavy pencil, ink, ink boxed as stamped, ringed as far as it may be off. A client's job posted at the desk is a confirmed marker at its place, with the fee they shook on (MRK-2), struck once the job is done. Wolves, the dead, armed men, something in the sky and bandits after the loot move: seen again elsewhere, their marker goes where they were seen last, with the day, and the places they were seen before stay in faint pencil (MRK-7). The danger guess is raised by what the desk was told for certain: a job's place to at least the rank stamped on it, and a thing that moves, reported, one rank over the terrain's guess. The clerk can raise a marker a level by hand, drawn in the clerk's own blue ink, or strike it through (`mark_on_map`, free; MRK-4, MRK-5). A marker not heard of for four weeks is old and drawn faint (MRK-6), and the map shows the markers heard of within a week, four weeks or any time, one ticked at a time (MRK-8). The last sixty are kept. With the map, the tracking book's Roads page goes (CHG-5), and so does its page of the plot's facts that land on the map: the map draws them, with how sure, from whom and how long ago under the pointer (MAP-10). The golden masters are recorded again. Stand-ins: nobody on the staff walks the roads and coworkers are still to be designed, so nothing official is heard from either yet (stage M6 hears the hall's talk); no source says which way a thing was heading; the plot's markers are marked in the case notes, not by hand on the map. |
 | 82. The regional map, stage M6: markers from conversation (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft and townspeople's own sightings waiting for stage M8. With the clerk's map growing, what a party saw on each stretch of its road, the road out and the road home, is something its survivors remember (`road_seen`, written at the debrief), and gossip passes it on like any small news, carrying the party it came from wherever it goes (SRC-2). The debrief tells the clerk only the last stretch, so the rest reaches the desk by talk. The hall chat has "Anything on the roads?" and, on the next page, "Anything on the barrow road?" for each road: asked, someone tells the newest thing they remember of it, seen or heard, that they have not told the clerk, and it goes on the clerk's map as hearsay, where it was seen, ringed as a rough area (MRK-9); overheard in the hall, the same. One party's sighting is one origin however many mouths it passed through (SRC-1), so a second party's makes it likely; heard first as talk, a party's own debrief later counts as the report. A sighting heard of late is placed by the day it was seen: an older one moves nothing. Asked about a road they know nothing of, they say so. A member of staff who saw a thing themselves would report it (MRK-3); none walk the roads yet. The golden masters are recorded again. |
 | 83. The regional map, stage M7: on the road (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft and nothing but the plot's open causes on the true map until stage M8. With `notice.enabled` (on, and only with the clerk's map growing), a party back from a trip may have noticed something near its road: whatever the true map held within three cells of a cell it crossed, on the day it crossed it, and not at the job itself (ROD-1, FIX-2). For now that is a plot's cause left open at a place of the region, from the day it opened to the day it closed. One roll a thing, the party's own, from where the trip came closest: likelier for a bigger thing (by rank), a nearer one, and the party's pooled Survival, Perception and Stealth and its Wilderness (ROD-2). Whoever back has the best Perception saw it: clearly at Perception 1 or better ("something big laired up", by the thing's tags), otherwise only "something not right". In the debrief they hint at it ("Going out, we passed something I didn't like the look of, over by Forgotten Rook."), unasked if they would tell the truth and are not reserved, otherwise only when the clerk asks how the road was. The clerk can then ask what it was: the answer is as clear as they saw it, and it goes on the clerk's map as a debrief's report, at the thing when seen clearly and where they passed it when not, named by the nearest place the map shows (ROD-3). Two parties confirm it; a clear report moves a marker only guessed at; a reported one raises the danger guess a rank. Noticing changes nothing about the trip. |
+| 84. The regional map, stage M8: seeding the world (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft, and townspeople's own sightings and seasonal weighting waiting. With `seed.enabled` (on, and only with the region map), a regular job drawn from the pool does not walk in at once: its cause goes on the true map at the job's place, or a town place for a job in town (SEE-2), and how it reaches the desk is its reporting mode, by the kind of its place (SEE-3, SEE-4). A job in town walks in after a day or so. At a village, a hamlet, a farm, an abbey, a mine, a manor or a fort, its client walks in after two to five days, or the day after somebody notices it, whichever is first. Anywhere nobody lives (a cave, a tomb, a cairn), it becomes a job only once somebody notices it: a party passing on the road (stage M7), or someone passing by on a way nearby, at a small chance a day that grows with its size. Nobody noticing makes it worse (SEE-6): after six days it grows a rank, and one that must be noticed and never is strikes on its own after eight to sixteen days, its client walking in with a job a rank harder than it was written. One in five of those ends on its own first (SEE-7). The dead, beasts, armed bands and flying things at a peopled place come from six cells off and reach it the day its client walks in (SEE-5), so a party can see one on the move and a second report moves its marker. Whenever fewer than three jobs wait at the desk, on the desk or on the board, one more walks in that day (SEE-9), and every draw from the pool leans twice over toward places within six cells of a plot at work and toward work in town at rank E or under. The plot's jobs in play stand on the true map at their places as they appear (SEE-8), with its causes left open. What is on the true map makes the country about it dangerous (REG-5): within two cells of a trouble, a trip's cell is as dangerous as the trouble's rank less one, a rank more for each other trouble there, not counting the job's own place. A party at the wrong place that does not see it finds whatever the true map holds within two cells of where it stopped (ARR-3): it comes home with "Found something else", says the job was not what the client told of, and tells what it found unasked, clearly, with the marker at the thing; telling it brings that client in the next day. In the three golden campaigns about as many jobs come in over the two months (69 against 77 a campaign) but fewer are finished (11 against 15): they come in later, some causes end unknown, and grown ones are harder. Setting the `seed.*` numbers waits on the balance tool. The golden masters are recorded again with `seed.enabled` on. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1577,7 +1578,7 @@ The other data files hold content:
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
 | `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`, `encounters`) or is `true` (`herbs`, `medicine`, for a later stage). Checked by `FieldSkills.validate` |
 | `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet), each with the `source` whose raise of a road (Q7) brings it onto that road's way home. Checked by `ReturnTrouble.validate` |
-| `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`), and the tags of what followed a party home that move about, with `carrying` for bandits after the loot (`moving`: with the clerk's map, regional map M5, a marker of one goes where it was seen last), and what a party says of something it noticed off its road (`seen`, regional map M7: `clear` words by tag, `vague` words, the `hint` out and home, the clerk's `question`, and the `detail`, clear or vague, with `{place}`, `{words}` and `{Words}`). Checked by `RoadNotes.validate` |
+| `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`), and the tags of what followed a party home that move about, with `carrying` for bandits after the loot (`moving`: with the clerk's map, regional map M5, a marker of one goes where it was seen last), and what a party says of something it noticed off its road (`seen`, regional map M7: `clear` words by tag, `vague` words, the `hint` out and home, the clerk's `question`, and the `detail`, clear or vague, with `{place}`, `{words}` and `{Words}`; and with the world seeded, regional map M8, the `hint` and `detail` for what a party `found` at the wrong place). Checked by `RoadNotes.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause` and `season`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. The old `threat` field is retired (plot stage P1): quests made from plots are given their `plot`, `beat` and `slip` by the game, and `Quest.validate` refuses any of the four in a quest file. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
 | `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what makes it worse: `{"source", "by": ranks, "from_day"}` entries, which the campaign's own raises join; none yet) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/remedies/` | Monster remedies (stage Q6b), in draft, one file each named by its id: its `name` and `picture`, its shelf (`category`), the monster `part` it is made from (a loot item), the tradesperson who makes it (`maker`) and its `cost`, what it does without Medicine and with it (`effect`, `with_medicine`: `regrow` grows back one of the losses in `restores`), its `side_effect` (`{"condition" or "mark", "percent"}`, a mark being a lasting condition), `description` and `used_line`. Each is an item as well, a healing item worth its cost. A tradesperson offers to make one, beside their goods, when they visit with `resolution.medicine` and the guild holds the part. Checked by `Remedies.validate` |
@@ -1627,7 +1628,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
-| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
+| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3) or something other than the job (`found_other`, M8); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -1899,6 +1900,9 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    sketches, the trips in pencil, and where a party away should be on it
   road_sights.gd   What the true map holds near a trip, on the day it passed, that a party
                    can notice, who saw it and how clearly, and the marker once it is told
+  seeding.gd       The regular jobs' causes on the true map before anyone hears of them:
+                   how each reaches the desk, growing, striking or ending, a mover's
+                   path, the pacing rule, the danger about them and the wrong place
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
   journeys.gd      A party sent, its outcome decided at dispatch, and what the desk keeps of
@@ -6949,6 +6953,93 @@ Rules the brief left open, for M7:
   much there is to tell.
 - Sightings off the road do not pass in gossip yet, since M6's rumour lines
   are about a road.
+
+**M8, seeding the world.** With `seed.enabled` (on, and only with the
+region map), a regular job drawn from the pool does not walk in at once
+(`DeskVisits.receive_slips` calls `Seeding.plant`). Its cause goes on the
+true map at the job's region place, or at its town place for a job in town
+(SEE-2), as a record in `Simulation.seeded`, and how it reaches the desk
+is its reporting mode (SEE-3, SEE-4): the quest's own `reporting` where it
+has one, `walks_in` for a job in town, otherwise by the kind of its place
+(`seed.mode_by_kind`: every peopled kind is `either`), and `noticed` for
+anywhere nobody lives.
+
+- `walks_in`: its client walks in after `seed.walk_in_days` (0 to 1).
+- `either`: its client walks in after `seed.either_days` (2 to 5), or the
+  day after somebody notices it, whichever is first.
+- `noticed`: it becomes a job only once somebody notices it, and its client
+  walks in the next day.
+
+Somebody notices a cause when a party tells the clerk of it in a debrief
+(stage M7's sightings, now of the seeded causes too, `Seeding.noticed`),
+or when someone passing sees it: a cause within `seed.passing_cells` (2)
+of a way is seen at `seed.passing_base` (3) percent a day, plus
+`seed.passing_per_size` (3) for each step of its size, on a draw of its
+own (`Seeding.morning`, as the desk opens).
+
+Nobody noticing makes it worse (SEE-6). After `seed.grow_days` (6) it grows
+a rank, and its job comes in a rank harder than it was written, held at S.
+A cause that must be noticed and never is strikes on its own after
+`seed.strike_days` (8 to 16), its client walking in with the aftermath.
+`seed.end_percent` (20) of those end on their own first, on a day before
+they would strike (SEE-7), and the job goes back to the pool at the next
+month's refill. A cause whose client walked in ends once its job is done
+with. A cause at a peopled place with a tag of `seed.moving_tags` (the dead,
+beasts, armed bands, flying things) sets out from `seed.move_cells` (6)
+away, at an angle its seed draws, and comes straight on, a little each
+day, to reach the place the day its client walks in (SEE-5): a party that
+sees it twice on the way moves its marker.
+
+The pacing rule (SEE-9): as the desk opens, after the day's slips, while
+fewer than `seed.work_least` (3) jobs wait in the tray, on the desk or on
+the board, one more is drawn from the pool and walks in that day. Every
+draw from the pool (`WorldEffects.pick`) weighs a job twice over
+(`seed.plot_area_weight`) when its place is within `seed.plot_area_cells`
+(6) of a plot job in play or a plot's cause left open, and twice over
+(`seed.town_low_weight`) for a job in town at `seed.town_low_rank` (E) or
+under. A job whose cause is out there stays out of the pool until it
+walks in or ends.
+
+What is on the true map makes the country about it dangerous (REG-5). The
+walk's state (`RoadNotes.state`) carries the troubles (`Seeding.troubles`):
+the plot's causes left open, the seeded causes until they end, and the
+plot's jobs in play at their places, placed there as they appear (SEE-8).
+A trip's cell within `seed.danger_cells` (2) of troubles on the day it was
+crossed is at least as dangerous as the worst of them less
+`seed.danger_less` (1), a rank more for each other one there
+(`Seeding.danger_near`), never counting the job's own place.
+
+A party at the wrong place that does not see it (ARR-3) finds whatever the
+true map holds nearest where it stopped, within `arrive.found_within_cells`
+(2), that day (`Seeding.found`, the trip's `found`). It still counts as a
+retreat, named `nav.tiers`' "Found something else"; the way there in the
+debrief says the job was not what the client told of (`found_other`); and
+the one who saw it says what it was unasked, clearly, with the marker at
+the thing (`seen.hint.found`, `seen.detail.found`). Telling it notices it,
+and a seeded cause's client comes in the next day.
+
+Ended records are kept `seed.keep_days` (30), longer than any trip, and
+then forgotten, but for one that made its job a rank harder: a quest's
+rank comes back from its file on a load, and `Seeding.after_load` makes it
+harder again.
+
+Rules the brief left open, for M8:
+
+- A cause is the job's own: one cause a job, at the job's place, with the
+  job's tags and rank, and the slip comes from the quest's file as before.
+  No cause of its own design waits on the data.
+- Every peopled place is `either`, and every place nobody lives is
+  `noticed`, so the villages bring their own trouble and the wild places
+  wait for a party.
+- A struck cause stays on the true map until its job is done with, so its
+  danger lies about the place while the job waits.
+- Only a mover at a peopled place moves: what must be noticed sits at its
+  place, where somebody can find it.
+- Someone passing is a chance of the world's, not a person; townspeople's
+  own sightings in the hall still wait.
+- The wrong place's find counts as noticing it, and the party's word is a
+  debrief's report: the trip was honest.
+- Seasonal weighting of the pool (SEA-3) waits on the seasons' quests.
 
 ## Writing conversations
 
