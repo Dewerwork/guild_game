@@ -48,7 +48,7 @@
   },
   "milestone_effects": {"E": {"skills": {"heavy_combat": 2}, "voice": {"failure": ["Too slow at the door. I'll be quicker next time."]}}, "D": {"talents": ["shoulder_to_the_door"]}, "C": {"skills": {"beasts": 2}, "temperament": {"ambition": 60}}, "B": {"skills": {"heavy_combat": 3}}},
   "inventory": [
-    {"item": "Aldric's militia sword", "type": "Weapon, poor", "effect": "Takes 5 off her fit. A friendly blacksmith can reforge it and remove the penalty.", "value": 15, "fit": -5, "fix": {"called": "old militia sword", "how": "reforged", "cost": 30, "willing": {"loyalty_at_least": 71, "or_quested_with": "maren_voss"}, "accept": ["If you think so. Grandad would want it to cut properly, I suppose. Thank you."], "refuse": ["It was Grandad's. It's fine, honestly."]}},
+    {"item": "Aldric's militia sword", "type": "Weapon, poor", "effect": "Takes 5 off her fit. A friendly blacksmith can reforge it and remove the penalty.", "value": 15, "fit": -5, "fix": {"called": "old militia sword", "how": "reforged", "offer": {"text": "That old militia sword could be reforged. The guild will pay the smith.", "draft": true}, "cost": 30, "willing": {"loyalty_at_least": 71, "or_quested_with": "maren_voss"}, "accept": ["If you think so. Grandad would want it to cut properly, I suppose. Thank you."], "refuse": ["It was Grandad's. It's fine, honestly."]}},
     {"item": "Padded jack", "type": "Armour, basic", "effect": "None", "value": 30, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Hobnailed boots", "type": "Clothing", "effect": "None", "value": 10},
     {"item": "Oatcakes from home", "type": "Rations", "effect": "Three days of food", "value": 2},

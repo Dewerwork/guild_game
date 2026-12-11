@@ -178,6 +178,10 @@ var masks_morale: bool = false
 # --- Talk ---------------------------------------------------------------------------
 ## "<line id>#<variant>" -> the day the clerk last heard them say it.
 var heard_lines: Dictionary = {}
+## How the clerk last saw them in a chat (HallTalk.SEEN_STATE: their
+## condition, their spirits, how they held the clerk), so a stage direction
+## comes only when one of those has changed (dialog.asides_on_change).
+var seen_at_desk: Dictionary = {}
 ## Patience left for talking today, refilled each morning.
 var patience_left: int = 0
 ## The day trust and liking last moved from talk, and how much each has
@@ -644,7 +648,7 @@ const FIELD_KINDS := {
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
 	"trained_skills": "now", "map_drilled_day": "then", "downtime_tastes": "now", "town_thirds": "now",
 	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
-	"heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
+	"heard_lines": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",

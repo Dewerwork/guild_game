@@ -9,6 +9,7 @@ func _sword(willing: Dictionary = {}, cost: int = 30) -> Dictionary:
 	return {"inventory": [
 		{"item": "Old sword", "type": "Weapon, poor", "effect": "Takes 5 off her fit.", "value": 15, "fit": -5,
 			"fix": {"called": "old sword", "how": "reforged", "cost": cost, "willing": willing,
+				"offer": {"text": "That old sword could be reforged."},
 				"accept": ["Thank you."], "refuse": ["It was Grandad's."]}},
 		{"item": "Boots", "type": "Clothing", "effect": "None", "value": 10},
 	], "loyalty": 60}
@@ -36,7 +37,7 @@ func test_seeing_to_kit_needs_their_say_so_and_the_desk_pays() -> void:
 	sim.talk("a1")
 	assert_has(_choice_ids(sim.conversation_view(key)), "see_to_kit")
 	assert_eq(sim.conversation_view(key)["choices"][_choice_ids(sim.conversation_view(key)).find("see_to_kit")]["text"],
-		"That old sword could do with seeing to.")
+		"That old sword could be reforged.", "the offer names the fix")
 	var refused: Dictionary = sim.choose(key, "see_to_kit")["conversation"]
 	assert_eq(_last_line(refused), "It was Grandad's.")
 	assert_eq(sim.money.desk_budget, 200, "nothing paid")

@@ -21,11 +21,13 @@ const DIR := "res://data/events"
 ## What a record may say. See docs/content/event.md.
 const RECORD_KEYS: Array[String] = ["id", "about", "parts", "clerk_parts", "unremembered_parts", "incident",
 	"witness_subject", "other_side", "reported", "cannot_open", "soft_facts", "hidden_facts", "file", "appraisal",
-	"relations", "tastes", "tellable", "juice", "scales", "reasons", "gist", "reputation", "repute"]
+	"relations", "tastes", "tellable", "juice", "scales", "reasons", "gist", "reputation", "repute", "tier_words",
+	# The fields written for David's review, still drafts (GameData.warnings).
+	"draft"]
 ## The blanks a tellable type's gist may use (RumourWords.gist): the people
 ## it is about, the other side of it, and these facts as they are believed.
 const GIST_BLANKS: Array[String] = ["people", "other", "quest", "condition", "tier", "rank", "result", "title", "class",
-	"field", "filed", "words", "road"]
+	"field", "filed", "words", "road", "outcome"]
 const FILE_KEYS: Array[String] = ["subject", "other", "wording", "wording_by_place"]
 ## The part on a memory of something someone was told of and was not at
 ## (gossip). Nobody plays it in the event, so it is in no type's parts; a
@@ -94,6 +96,14 @@ static func use(records: Array) -> void:
 ## The record for an event type, or {}.
 static func record(type: String) -> Dictionary:
 	return RECORDS.get(type, {})
+
+
+## How a job ended, in words someone would say: the type's tier_words for
+## the tier (quest_returned: "with the job done"), so nobody says the file's
+## word for it ("Clean success") aloud. "" for a type or tier with none.
+static func tier_words(type: String, tier_id: String) -> String:
+	var words: Variant = record(type).get("tier_words", {})
+	return str((words as Dictionary).get(tier_id, "")) if words is Dictionary else ""
 
 
 ## What the clerk's file says of an event type: {"subject": the part of
@@ -264,6 +274,13 @@ static func validate(records: Array, files: Array = []) -> Array[String]:
 		for key: Variant in record:
 			if not RECORD_KEYS.has(str(key)):
 				problems.append("%s has an unknown field, %s; the fields are %s." % [where, key, ", ".join(PackedStringArray(RECORD_KEYS))])
+		var drafted: Variant = (record as Dictionary).get("draft", [])
+		if not drafted is Array or (drafted as Array).any(func(field: Variant) -> bool: return not (record as Dictionary).has(str(field))):
+			problems.append("%s: draft must list fields the record has." % where)
+		var said_tiers: Variant = (record as Dictionary).get("tier_words", {})
+		if not said_tiers is Dictionary or (said_tiers as Dictionary).values().any(func(words: Variant) -> bool:
+				return not words is String or (words as String).is_empty()):
+			problems.append("%s: tier_words must be an object of tier -> the words for how it ended." % where)
 		var parts: Variant = (record as Dictionary).get("parts")
 		if not parts is Array or (parts as Array).is_empty():
 			problems.append("%s needs parts, the list of parts people play in it." % where)

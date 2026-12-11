@@ -973,6 +973,13 @@
     "caught": {"subject_trust": -6, "subject_liking": -4, "subject_loyalty": -2, "subject_favour_morale": 3,
       "others_trust": -2, "others_favour_percent": 20, "others_favour_morale": 1, "return_per_week": 1}
   },
+  "dialog": {
+    "fragments": true,
+    "one_answer": true,
+    "asides_on_change": true,
+    "hazy_rule": true,
+    "hazy_after_days": 84
+  },
   "honesty": {
     "enabled": true,
     "privacy": {"open": 0, "guarded": 20, "secret": 40},

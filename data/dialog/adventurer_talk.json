@@ -15,7 +15,7 @@
     "hub": {
       "topics": true,
       "choices": [
-        {"id": "see_to_kit", "heading": "Business", "text": "That {kit_item} could do with seeing to.", "once": true, "requires": [{"has_kit_to_fix": true}], "effects": [{"see_to_kit": true}], "next": "kit"},
+        {"id": "see_to_kit", "heading": "Business", "text": "{kit_offer}", "once": true, "requires": [{"has_kit_to_fix": true}], "effects": [{"see_to_kit": true}], "next": "kit"},
         {"id": "carry_pay", "heading": "Business", "text": "Shall the guild carry your pay home for you? Our courier goes this week.", "once": true, "requires": [{"can_carry_pay": true}], "effects": [{"carry_pay": true}], "next": "carried"},
         {"id": "goodbye", "text": "That's all, thanks.", "next": "goodbye"}
       ]

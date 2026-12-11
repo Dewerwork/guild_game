@@ -13,6 +13,12 @@ const H := preload("res://tests/helpers.gd")
 const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
 ## The last fixture written before those words changed.
 const SAID_BEFORE_UNTIL := 8
+## The clerk's offer to see to someone's kit, now and as it was worded before
+## dialog D1, when every fixture was written: a save keeps the choices of a
+## conversation as they were offered.
+const OFFERED_BEFORE := {
+	"That old militia sword could be reforged. The guild will pay the smith.": "That old militia sword could do with seeing to.",
+}
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -184,7 +190,8 @@ func _old_save_data() -> GameData:
 ## A rumour a client told before the save is kept in the words they said
 ## then. Where the content has changed those words since the fixtures were
 ## written (SAID_BEFORE: the words now, and then), the campaign played
-## straight through is compared with the old words put back.
+## straight through is compared with the old words put back; so too a choice
+## the clerk was offered before the save (OFFERED_BEFORE).
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, _old_save_data())
@@ -195,6 +202,11 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 	for now: String in SAID_BEFORE:
 		quests = quests.replace(now, str(SAID_BEFORE[now]))
 	expected_then["quests"] = quests.sha256_text()
+	var conversations := JSON.stringify(straight.snapshot()["conversations"], "", true)
+	for now: String in OFFERED_BEFORE:
+		conversations = conversations.replace(now, str(OFFERED_BEFORE[now]))
+	expected_now["conversations"] = conversations.sha256_text()
+	expected_then["conversations"] = conversations.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)

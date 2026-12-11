@@ -66,6 +66,19 @@
         "pressing": [
           "Is there work you won't do? Tell me now, not on the road."
         ]
+      },
+      "aspects": {
+        "warm": [
+          "seek",
+          "seek"
+        ],
+        "businesslike": [
+          "seek",
+          "avoid"
+        ],
+        "pressing": [
+          "avoid"
+        ]
       }
     },
     "quest": {
@@ -103,6 +116,20 @@
         "pressing": [
           "Be honest. What do you think of {person}?",
           "Is there trouble between you and {person}?"
+        ]
+      },
+      "aspects": {
+        "warm": [
+          "feeling",
+          "feeling"
+        ],
+        "businesslike": [
+          "work_with",
+          "feeling"
+        ],
+        "pressing": [
+          "feeling",
+          "trouble"
         ]
       }
     },
