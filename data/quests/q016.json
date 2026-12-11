@@ -17,6 +17,7 @@
   "reward": 180,
   "deadline_days": null,
   "place": "",
+  "region_place": "wardens_cairn",
   "cause": "",
   "season": ""
 }

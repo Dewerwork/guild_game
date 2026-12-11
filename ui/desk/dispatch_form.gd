@@ -13,6 +13,13 @@ extends "res://ui/paper/paper.gd"
 ## stands there, or the kit, clears the marks. The guild seal takes on the
 ## form only once every name has a tick (DSP-7), and sends them.
 ##
+## Under the counter is the way there and home, on the clerk's map (regional
+## map M2): the route there in ink, home dashed, with the days and the desk's
+## guess at the danger of each. A click on the map sends them by a place
+## (with Shift, on the way home); a click on that ring again takes it out. A
+## party that would rather go its own way says so when the job is offered:
+## their way is drawn in pencil, and "Take their way" takes it.
+##
 ## Who is called over and sent back is Main's business, through the tags on
 ## people in the hall; the form is told with show_counter().
 
@@ -23,13 +30,19 @@ signal sign_fit_requested(adventurer_id: String)
 signal charter_requested(member_ids: Array)
 ## "Put it away": the form goes, and those called over go back.
 signal put_away_requested
+## A click on the map, or "Take their way": the clerk's waypoints for the
+## route there and home, or the party's own (Simulation.plan_route).
+signal route_requested(quest_id: String, out_points: Array, back_points: Array, theirs: bool)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
+const MapView := preload("res://ui/map/map_view.gd")
 
 const ANSWER_SIZE := Vector2(22, 22)
+## The map's side on the form, with room under it on the page for the days.
+const MAP_SIDE := 320.0
 
 ## Set by the main screen. Returns the hidden fit breakdown for the F3 overlay;
 ## called only while the overlay is showing.
@@ -42,6 +55,9 @@ var warnings_for: Callable
 ## Returns what sending these people would cost in split charters
 ## (Simulation.charter_split_cost).
 var split_cost: Callable
+## Returns the routes for the quest and the people at the counter
+## (Simulation.route_view).
+var route_for: Callable
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -67,6 +83,17 @@ var _error: Label
 var _debug: Label
 var _offer: Button
 var _stamp: StampBox
+var _route_heading: Label
+## The map and the lines under it, each a block of its own.
+var _route_blocks: Array[Control] = []
+var _map_view: MapView
+var _route_note: Label
+var _route_argued: Label
+var _take_theirs: Button
+## The routes as last shown (Simulation.route_view), and what the party at
+## the counter said for its own when the job was offered.
+var _route_view: Dictionary = {}
+var _argued: Dictionary = {}
 
 
 func _init() -> void:
@@ -141,6 +168,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_debug.name = "FitPreview"
 	_debug.visible = false
 	add_block(_debug)
+	_add_routes()
 
 	_warning = UiKit.wrapped("", UiKit.INK_DANGER, SMALL_PRINT)
 	_warning.name = "PromiseWarning"
@@ -175,7 +203,135 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	foot.add_child(row)
 
 	_update()
+	refresh_routes()
 	open()
+
+
+## The way there and home: the map, the days and guesses, and what the
+## party says for its own way.
+func _add_routes() -> void:
+	_route_view = {}
+	_argued = {}
+	_route_heading = add_section("The way there and home")
+	_route_heading.name = "RouteHeading"
+	_route_blocks.clear()
+	# The map, centred on the page.
+	var holder := CenterContainer.new()
+	holder.name = "RouteMap"
+	_map_view = MapView.new()
+	_map_view.custom_minimum_size = Vector2(MAP_SIDE, MAP_SIDE)
+	_map_view.cell_clicked.connect(_on_map_clicked)
+	holder.add_child(_map_view)
+	_route_blocks.append(holder)
+	_route_note = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
+	_route_note.name = "RouteNote"
+	_route_blocks.append(_route_note)
+	_route_argued = UiKit.wrapped("", UiKit.INK_WARN, SMALL_PRINT)
+	_route_argued.name = "RouteArgued"
+	_route_blocks.append(_route_argued)
+	_take_theirs = UiKit.button("Take their way", "TakeTheirWay")
+	_take_theirs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_take_theirs.pressed.connect(func() -> void:
+		show_error("")
+		route_requested.emit(_quest_id, [], [], true))
+	var row := UiKit.hbox(0)
+	row.name = "TakeTheirRow"
+	row.add_child(_take_theirs)
+	_route_blocks.append(row)
+	var hint := UiKit.wrapped("Click the map to send them by a place; hold Shift for the way home. Click a ring again to take it out.",
+		UiKit.PRINT_FADED, SMALL_PRINT)
+	hint.name = "RouteHint"
+	_route_blocks.append(hint)
+	for block: Control in _route_blocks:
+		add_block(block)
+
+
+## Draws the routes for whoever is at the counter, as the game has them now.
+## Nothing shows for a job with no place on the map, or with routes off.
+func refresh_routes() -> void:
+	if _map_view == null or not is_instance_valid(_map_view):
+		return
+	_route_view = route_for.call(_quest_id, selected_ids()) if route_for.is_valid() else {}
+	var shown := not _route_view.is_empty()
+	_route_heading.visible = shown
+	for block: Control in _route_blocks:
+		block.visible = shown
+	if not shown:
+		return
+	var theirs: Dictionary = _route_view["theirs"]
+	var taken := bool(theirs.get("taken", false))
+	var argued := not _argued.is_empty() and not taken and not theirs.is_empty()
+	_map_view.show_map(_route_view["map"], _route_view, argued or taken)
+	var out: Dictionary = _route_view["out"]
+	var back: Dictionary = _route_view["back"]
+	_route_note.text = "There: %s. %s.\nHome: %s. %s." % [MapView.days_words(float(out["days"])), out["guess"],
+		MapView.days_words(float(back["days"])), back["guess"]]
+	_route_argued.text = ""
+	if taken:
+		_route_argued.text = "Their own way, which you took: %s there, %s home." % [
+			MapView.days_words(float(theirs["days_out"])), MapView.days_words(float(theirs["days_back"]))]
+	elif argued:
+		var who := str((_rows.get(str(_argued["by"]), {}) as Dictionary).get("name", "They"))
+		_route_argued.text = "%s would rather go their own way, in pencil: %s there, %s home." % [who,
+			MapView.days_words(float(theirs["days_out"])), MapView.days_words(float(theirs["days_back"]))]
+		if not str(_argued.get("line", "")).is_empty():
+			_route_argued.text += " “%s”" % _argued["line"]
+	_route_argued.visible = not _route_argued.text.is_empty()
+	_take_theirs.get_parent().visible = argued
+	_take_theirs.visible = argued
+
+
+## What the party said for its own way when the job was offered (the offer's
+## "route"), or {}.
+func show_route_argument(argued: Dictionary) -> void:
+	_argued = argued.duplicate(true)
+	refresh_routes()
+
+
+## A click on the map: a waypoint added, or taken out if one is there.
+func _on_map_clicked(cell: Vector2i, home: bool) -> void:
+	if _route_view.is_empty():
+		return
+	var out_points: Array = _route_view["out"]["points"]
+	var back_points: Array = _route_view["back"]["points"]
+	if home:
+		back_points = waypoints_after_click(_route_view["back"], cell)
+	else:
+		out_points = waypoints_after_click(_route_view["out"], cell)
+	show_error("")
+	route_requested.emit(_quest_id, out_points, back_points, false)
+
+
+## A route's waypoints after a click on a cell: the waypoint at or next to
+## it taken out, or the cell put in among them in the order the route
+## passes them.
+static func waypoints_after_click(route: Dictionary, cell: Vector2i) -> Array:
+	var points: Array = (route["points"] as Array).duplicate(true)
+	for i: int in range(points.size()):
+		if absi(int(points[i][0]) - cell.x) <= 1 and absi(int(points[i][1]) - cell.y) <= 1:
+			points.remove_at(i)
+			return points
+	var cells_of: Array = route["cells"]
+	var along := _nearest(cells_of, cell)
+	var at := points.size()
+	for i: int in range(points.size()):
+		if _nearest(cells_of, Vector2i(int(points[i][0]), int(points[i][1]))) > along:
+			at = i
+			break
+	points.insert(at, [cell.x, cell.y])
+	return points
+
+
+## The index of the route's cell nearest a cell.
+static func _nearest(cells_of: Array, cell: Vector2i) -> int:
+	var best := 0
+	var least := INF
+	for i: int in range(cells_of.size()):
+		var gap := Vector2(int(cells_of[i][0]) - cell.x, int(cells_of[i][1]) - cell.y).length_squared()
+		if gap < least:
+			least = gap
+			best = i
+	return best
 
 
 func quest_id() -> String:
@@ -191,6 +347,7 @@ func show_counter(called: Array, view: Dictionary) -> void:
 	var changed := now != _called
 	if changed:
 		_answers.clear()
+		_argued.clear()
 	_called = now
 	_rows.clear()
 	for row: Dictionary in view["hall"]:
@@ -201,6 +358,8 @@ func show_counter(called: Array, view: Dictionary) -> void:
 			_kit_of.erase(id)
 	_build_rows()
 	_update()
+	if changed:
+		refresh_routes()
 	# The form turns to whoever was called last, where their row is overleaf.
 	if changed and not _row_blocks.is_empty():
 		_turn_to_rows.call_deferred()
@@ -254,6 +413,9 @@ func clear_answers() -> void:
 	_answers.clear()
 	_build_rows()
 	_update()
+	if not _argued.is_empty():
+		_argued.clear()
+		refresh_routes()
 
 
 ## "yes", "no", or "" when not asked since the last change.

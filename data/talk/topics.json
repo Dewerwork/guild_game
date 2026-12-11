@@ -4,6 +4,7 @@
     "Work",
     "Quests",
     "People",
+    "Roads",
     "Business",
     "Promises",
     "Free time",
@@ -199,6 +200,46 @@
         "follows": "went after someone they cared for",
         "grief": "couldn't stay after losing someone",
         "story": "had their own reasons"
+      }
+    },
+    "roads": {
+      "heading": "Roads",
+      "label": "Anything on the roads?",
+      "about": "What someone has seen or heard of on the roads (regional map M6): told, it goes on the clerk's map as hearsay. Draft.",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Anything on the roads lately?",
+          "Heard how the roads are?"
+        ],
+        "businesslike": [
+          "Any word on the roads I should mark down?",
+          "What do you know of the roads just now?"
+        ],
+        "pressing": [
+          "Somebody's seen something out there. What?",
+          "What's out on the roads? Straight, please."
+        ]
+      }
+    },
+    "road": {
+      "heading": "Roads",
+      "label": "Anything on {road}?",
+      "about": "The same, of one road, offered for each road on the next page. Draft.",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Anything on {road} lately?",
+          "Heard how {road} is?"
+        ],
+        "businesslike": [
+          "What do you know of {road} just now?",
+          "Any word on {road} I should mark down?"
+        ],
+        "pressing": [
+          "What's on {road}? Straight, please.",
+          "Somebody's seen something on {road}. What?"
+        ]
       }
     },
     "pass": {

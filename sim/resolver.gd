@@ -19,7 +19,9 @@ extends RefCounted
 ## With layers on it may also hold "carried": {member id: item id} (who
 ## carries what, B46; without it the kit goes out in member order), "road"
 ## (Roads.for_quest; worked out if missing) and "layer_rolls": {"travel": n,
-## "return": n} (rolls a test fixes; the rest are drawn).
+## "return": n} (rolls a test fixes; the rest are drawn; "trip", a walk a
+## test fixes). With navigation on, "route" (Navigation.route_of) and
+## "road_state" (RoadNotes.state); the walk writes "trip" on it.
 ##
 ## The result:
 ##   "fit": Dictionary (Fit.breakdown), "roll": int, "margin": int,
@@ -128,6 +130,14 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 	var day := int(ctx["day"])
 	var road: Dictionary = ctx["road"] if ctx.has("road") else Roads.for_quest(quest, data)
 	var on_road := quest.distance_days > 0 and not road.is_empty()
+	# With navigation the trip is walked first, and the road is the cells it
+	# crossed (CHG-2, CHG-4).
+	var trip := {}
+	if on_road and Navigation.on(tuning) and not (ctx.get("route", {}) as Dictionary).is_empty():
+		var forced: Dictionary = ctx.get("layer_rolls", {})
+		trip = forced["trip"] if forced.has("trip") else Navigation.walk(ctx)
+		ctx["trip"] = trip
+		road = Roads.from_trip(trip, quest, data, ctx.get("road_state"), day)
 	var carried := Gear.pairing(_ids(members), ctx.get("kit", []), ctx.get("carried", {}))
 	var fates := {}
 	for adventurer: Adventurer in members:
@@ -159,6 +169,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		"reached_work": true,
 		"loot_lost": false,
 		"work_days": 0,
+		"trip": trip,
 	}
 	var days := 0
 
@@ -175,7 +186,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		if not bool(travel_tier.get("reaches_work", true)):
 			out["reached_work"] = false
 			# Home the way they came, from wherever they turned (B39).
-			travel["days"] = maxi(1, road_days(quest.distance_days, travel, data)) + int(travel_tier["late_days"])
+			travel["days"] = maxi(1, layer_days(quest, travel, data, trip, false)) + int(travel_tier["late_days"])
 			days += int(travel["days"])
 			out["fit"] = travel["fit"]
 			out["roll"] = travel["roll"]
@@ -183,7 +194,20 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 			out["tier"] = _counted_as(travel_tier, tuning)
 			return _finish(out, ctx, state, members, day + days,
 				bool(travel_tier["returns"]) or not _held(state).is_empty())
-		travel["days"] = road_days(quest.distance_days, travel, data) + int(travel_tier["late_days"])
+		if not trip.is_empty() and str(trip["reached"]) != Navigation.SITE:
+			# Lost heart, or found nothing where they thought the site was:
+			# home again, never reaching the work (ARR-3, DBT-4).
+			out["reached_work"] = false
+			travel["nav"] = str(trip["reached"])
+			travel["days"] = maxi(1, SimMath.round_half_up(float(trip["out_days"]) + float(trip["back_days"]))) \
+				+ int(travel_tier["late_days"])
+			days += int(travel["days"])
+			out["fit"] = travel["fit"]
+			out["roll"] = travel["roll"]
+			out["margin"] = travel["margin"]
+			out["tier"] = Navigation.tier(str(trip["reached"]), tuning, trip.has("found"))
+			return _finish(out, ctx, state, members, day + days, true)
+		travel["days"] = layer_days(quest, travel, data, trip, false) + int(travel_tier["late_days"])
 		days += int(travel["days"])
 		_lore(travel, _with_a_say(ctx, state), data)
 
@@ -202,15 +226,15 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 		var followed := {}
 		if ReturnTrouble.on(tuning):
 			# Whatever follows the party home is one more hazard of the road home (RET).
-			followed = ReturnTrouble.follow(ctx, road, state, main_tier)
-		var home := _road_layer(LayerFit.RETURN, ctx, road, state, _generator(ctx, "return"), tuning.tiers())
+			followed = ReturnTrouble.follow(ctx, Roads.home_of(road), state, main_tier)
+		var home := _road_layer(LayerFit.RETURN, ctx, Roads.home_of(road), state, _generator(ctx, "return"), tuning.tiers())
 		if not followed.is_empty():
 			home["encounter"] = followed["encounter"]
 			home["encounter_chance"] = followed["chance"]
 			home["encounter_carrying"] = followed["carrying"]
 		layers.append(home)
 		var home_tier: Dictionary = home["tier"]
-		home["days"] = road_days(quest.distance_days, home, data) + int(home_tier["late_days"])
+		home["days"] = layer_days(quest, home, data, trip, true) + int(home_tier["late_days"])
 		if bool(home_tier["completed"]):
 			_lore(home, _with_a_say(ctx, state), data)
 		if str(home_tier["id"]) == RETREAT or _held(state).size() > held_before:
@@ -226,7 +250,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 			failed["lost_on_return"] = true
 			out["tier"] = failed
 	elif on_road:
-		days += quest.distance_days
+		days += quest.distance_days if trip.is_empty() else SimMath.round_half_up(float(trip["back_days"]))
 
 	# Whoever turned back comes home with the party, safe (TMP).
 	returns = returns or not _held(state).is_empty()
@@ -465,6 +489,18 @@ static func _tire_one(state: Dictionary, members: Array[Adventurer], rng: Random
 ## Athletics (more for a pool below 0), rounded, at least 1. With pooling
 ## off, the distance.
 static func road_days(distance: int, layer: Dictionary, data: GameData) -> int:
+	return _distance_days(distance, layer, data)
+
+
+## A road layer's days before its tier's: with a trip, the days walked that
+## way, at least 1 (Athletics is in every step, CHG-3); otherwise road_days.
+static func layer_days(quest: Quest, layer: Dictionary, data: GameData, trip: Dictionary, home: bool) -> int:
+	if trip.is_empty():
+		return road_days(quest.distance_days, layer, data)
+	return maxi(1, SimMath.round_half_up(float(trip["back_days" if home else "out_days"])))
+
+
+static func _distance_days(distance: int, layer: Dictionary, data: GameData) -> int:
 	var pools: Dictionary = (layer.get("fit", {}) as Dictionary).get("pools", {})
 	if pools.is_empty():
 		return distance

@@ -55,13 +55,53 @@ static func carried_items(sim: Simulation, kit_pairing: Dictionary) -> Dictionar
 	return out
 
 
+## A party sent on a quest, its outcome decided now and in secret
+## (Simulation.dispatch): the context gathered, the main roll drawn, and what
+## Resolver.resolve gives copied onto it.
+static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventurer], kit: Array[String],
+		carried: Dictionary) -> Party:
+	var party := Party.new()
+	party.id = sim._next_party_id
+	sim._next_party_id += 1
+	party.quest_id = quest.id
+	for adventurer: Adventurer in members:
+		party.member_ids.append(adventurer.id)
+	party.kit = kit.duplicate()
+	party.carried = carried
+	party.depart_day = sim.calendar.day
+	party.talents = Talents.combine(members, sim.data)
+	# The route it takes, chosen before it sets out, for the walk (regional map M2, M3).
+	RoutePlans.note_dispatch(sim, quest, party, members)
+	var ctx := sim._resolve_context(quest, members, kit, party.talents, party.id)
+	ctx["main_roll"] = sim._next_roll()
+	add_context(sim, ctx, party)
+	var result := Resolver.resolve(ctx)
+	party.fit = result["fit"]
+	party.roll = int(result["roll"])
+	party.margin = int(result["margin"])
+	party.tier = result["tier"]
+	party.pressed_on_by = str(result["pressed_on_by"])
+	party.work_days = int(result["work_days"])
+	party.fates = result["fates"]
+	party.spared.assign(result["spared"])
+	party.soaked = int(result["soaked"])
+	party.returns = bool(result["returns"])
+	party.return_day = int(result["return_day"])
+	party.expected_return_day = int(result["expected_return_day"])
+	copy_result(sim, party, quest, result)
+	return party
+
+
 ## What the layers read that only the desk knows: who carries what, the road
 ## as it is today, with whatever has raised its danger (RoadNotes, RD-4), and
 ## any rolls a test has fixed (Simulation.forced_layer_rolls).
 static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 	ctx["carried"] = party.carried
 	if Resolver.layers_on(sim.tuning):
-		ctx["road"] = Roads.for_quest(ctx["quest"], sim.data, RoadNotes.state(sim))
+		ctx["road_state"] = RoadNotes.state(sim)
+		ctx["road"] = Roads.for_quest(ctx["quest"], sim.data, ctx["road_state"])
+		# The route the party takes, for the walk (regional map M3).
+		ctx["route"] = Navigation.route_of(sim, ctx["quest"], party)
 	if not sim.forced_layer_rolls.is_empty():
 		ctx["layer_rolls"] = sim.forced_layer_rolls.pop_front()
 
@@ -71,6 +111,7 @@ static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 static func copy_result(sim: Simulation, party: Party, quest: Quest, result: Dictionary) -> void:
 	party.layers.assign(result.get("layers", []))
 	party.road_id = str(result.get("road_id", ""))
+	party.trip = result.get("trip", {})
 	party.reached_work = bool(result.get("reached_work", true))
 	party.loot_lost = bool(result.get("loot_lost", false))
 	party.harm_tags = result.get("harm_tags", {})
@@ -91,16 +132,20 @@ static func harm_tags(party: Party, member_id: String, quest: Quest) -> Array:
 
 ## Where a party is on its trip, from the expected dates only (TIM-3), so a
 ## slow party never shows itself early: "on the road out", "at the work" or
-## "on the way home". "" for a trip of one roll or a search.
-static func where(party: Party, quest: Quest, day: int, tuning: Tuning) -> String:
+## "on the way home". "" for a trip of one roll or a search. With the clerk's
+## map growing (M4) and sim given, on the road also where it should be on
+## the route the clerk planned: "on the road out, near Westcombe" (FIX-3).
+static func where(party: Party, quest: Quest, day: int, tuning: Tuning, sim: Simulation = null) -> String:
 	if not Resolver.layers_on(tuning) or party.is_search() or quest.distance_days <= 0:
 		return ""
 	var at_work := party.depart_day + quest.distance_days
+	var near := MapNotes.near(sim, party, quest, day) if sim != null else ""
+	var on_road := ", " + near if not near.is_empty() else ""
 	if day < at_work:
-		return "on the road out"
+		return "on the road out" + on_road
 	if day < at_work + quest.work_days:
 		return "at the work"
-	return "on the way home"
+	return "on the way home" + on_road
 
 
 ## What the party's Deception did for their loot (SKL-6), from the work's

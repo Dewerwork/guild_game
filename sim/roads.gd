@@ -31,6 +31,133 @@ static func for_quest(quest: Quest, data: GameData, state: Variant = null) -> Di
 	return out
 
 
+## With navigation (CHG-2, brief 8.6), the road a trip walked (Navigation):
+## "danger_rank" the highest danger among the cells crossed on the way out,
+## on the day each was crossed, and "danger_rank_back" the same on the way
+## home, a data road's raised danger raising the cells of its way; the tags
+## each way are the terrain's (region.terrain_tags) where region.tag_min_cells
+## cells of it were crossed off the ways, and a data road's own where as many
+## of its cells were; the encounters come from the cells crossed home, each
+## cell its terrain's (region.terrain_encounters) or its data road's. The id
+## and name are the data road walked furthest on the way out, or the slip's
+## road when none was. A quest's own road tags still stand.
+static func from_trip(trip: Dictionary, quest: Quest, data: GameData, state: Variant = null, depart_day: int = 1) -> Dictionary:
+	var record := for_quest(quest, data, state)
+	var cells: Array = trip.get("cells", [])
+	var turn := clampi(int(trip.get("turn", 0)), 0, maxi(0, cells.size() - 1))
+	var out := _walked(cells.slice(1, turn + 1), data, state, depart_day, quest.region_place)
+	var home := _walked(cells.slice(turn + 1), data, state, depart_day, quest.region_place)
+	var road_id := str(out["most"]) if not str(out["most"]).is_empty() else str(record.get("id", ""))
+	var def := data.road_def(road_id)
+	var raised: int = maxi(int(out["raised"]), int(home["raised"]))
+	var threats: Array[String] = []
+	for source: String in (out["threats"] as Array) + (home["threats"] as Array):
+		if not threats.has(source):
+			threats.append(source)
+	threats.sort()
+	var road := {
+		"id": road_id,
+		"name": str(def.get("name", record.get("name", road_id))),
+		"danger_rank": int(out["danger"]) if int(out["cells"]) > 0 else int(record.get("danger_rank", 1)),
+		"danger_rank_back": int(home["danger"]) if int(home["cells"]) > 0 else int(record.get("danger_rank", 1)),
+		"raised": raised,
+		"threats": threats,
+		"tags_out": out["tags"],
+		"tags_back": home["tags"],
+		"encounters": home["encounters"] if int(home["cells"]) > 0 else out["encounters"],
+		"trip": true,
+	}
+	if quest.road_tag_overrides.has("road_tags"):
+		road["tags_out"] = quest.road_tag_overrides["road_tags"]
+	if quest.road_tag_overrides.has("return_tags"):
+		road["tags_back"] = quest.road_tag_overrides["return_tags"]
+	return road
+
+
+## The road home of a road from_trip gave: its danger the way home's.
+static func home_of(road: Dictionary) -> Dictionary:
+	if not road.has("danger_rank_back"):
+		return road
+	var home := road.duplicate()
+	home["danger_rank"] = road["danger_rank_back"]
+	return home
+
+
+## What a stretch of a trip ([[x, y, day], ...]) crossed: {"cells", "danger",
+## "raised", "threats", "tags", "encounters", "most" (the data road with the
+## most cells, "" for none)}. A cell is as dangerous as its area and season
+## make it, or as the troubles about it on the day (Seeding.danger_near,
+## REG-5), not counting the job's own place, then whatever raised its road.
+static func _walked(part: Array, data: GameData, state: Variant, depart_day: int, job_place: String = "") -> Dictionary:
+	var region := Region.map()
+	var tuning := data.tuning
+	var terrain_tags: Dictionary = tuning.value("region.terrain_tags") if tuning.has("region.terrain_tags") else {}
+	var terrain_encounters: Dictionary = tuning.value("region.terrain_encounters") \
+		if tuning.has("region.terrain_encounters") else {}
+	var at_least := tuning.get_int("region.tag_min_cells") if tuning.has("region.tag_min_cells") else 1
+	var danger := 1
+	var raised := 0
+	var threats: Array[String] = []
+	var by_terrain := {}
+	var by_road := {}
+	var weights := {}
+	for entry: Array in part:
+		var cell := Vector2i(int(entry[0]), int(entry[1]))
+		var season := Navigation.season_on(depart_day + floori(float(entry[2])), tuning)
+		var day := depart_day + floori(float(entry[2]))
+		var cell_danger := maxi(Routes.danger_at(region, cell, season, data),
+			Seeding.danger_near(state, cell, day, job_place, data))
+		var on_road := ""
+		for way_id: Variant in region.ways_at(cell):
+			var def := data.road_def(str(way_id))
+			if def.is_empty():
+				continue
+			var by := raised_by(str(way_id), def, state)
+			if on_road.is_empty() or int(by["by"]) > 0:
+				on_road = str(way_id)
+			if int(by["by"]) > 0:
+				cell_danger += int(by["by"])
+				raised = maxi(raised, int(by["by"]))
+				for source: String in by["sources"]:
+					if not threats.has(source):
+						threats.append(source)
+		danger = maxi(danger, cell_danger)
+		var met: Array = []
+		if not on_road.is_empty():
+			by_road[on_road] = int(by_road.get(on_road, 0)) + 1
+			met = data.road_def(on_road).get("encounters", [])
+		else:
+			var terrain := region.terrain(cell)
+			if region.way(cell).is_empty():
+				by_terrain[terrain] = int(by_terrain.get(terrain, 0)) + 1
+			met = terrain_encounters.get(terrain, [])
+		for one: Dictionary in met:
+			weights[str(one["tag"])] = int(weights.get(str(one["tag"]), 0)) + int(one.get("weight", 1))
+	var tags: Array[String] = []
+	for terrain: String in by_terrain:
+		if int(by_terrain[terrain]) >= at_least:
+			for tag: Variant in terrain_tags.get(terrain, []):
+				if not tags.has(str(tag)):
+					tags.append(str(tag))
+	var most := ""
+	for road_id: String in by_road:
+		if most.is_empty() or int(by_road[road_id]) > int(by_road[most]) \
+				or (int(by_road[road_id]) == int(by_road[most]) and road_id < most):
+			most = road_id
+		if int(by_road[road_id]) >= at_least:
+			for tag: Variant in data.road_def(road_id).get("tags", []):
+				if not tags.has(str(tag)):
+					tags.append(str(tag))
+	tags.sort()
+	var names := weights.keys()
+	names.sort()
+	var encounters: Array = []
+	for tag: Variant in names:
+		encounters.append({"tag": str(tag), "weight": int(weights[tag])})
+	return {"cells": part.size(), "danger": clampi(danger, 1, maxi(1, data.ranks.size())), "raised": raised,
+		"threats": threats, "tags": tags, "encounters": encounters, "most": most}
+
+
 ## A road from its record: {"id", "name", "danger_rank" (a rank's number,
 ## with what has raised it), "raised" (the ranks it has been raised by),
 ## "threats" (the sources raising it, for RET-5's table), "tags_out",

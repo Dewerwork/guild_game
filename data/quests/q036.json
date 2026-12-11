@@ -19,6 +19,7 @@
   "deadline_days": null,
   "rumours": {"traps": "The brothers sealed the chapel against looters before the water came. They were clever brothers."},
   "place": "",
+  "region_place": "drowned_chapel",
   "cause": "",
   "season": ""
 }

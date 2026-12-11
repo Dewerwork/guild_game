@@ -96,8 +96,9 @@ static func write(sim: Simulation, job_id: String, type: String) -> Dictionary:
 # The quest (6.2; PB145, PB146)
 
 
-## A recon as a quest: F-rank with no tags, at the job's distance and on its
-## road, its kind's days at the place. Nobody pays.
+## A recon as a quest: F-rank with no tags, at the job's distance (the map's,
+## with the map on: regional map MB6) and on its road, its kind's days at
+## the place. Nobody pays.
 static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Quest:
 	var quest := Quest.new()
 	quest.def_id = quest_id
@@ -109,7 +110,8 @@ static func quest_for(data: GameData, quest_id: String, entry: Dictionary) -> Qu
 	quest.client_text = "A request of the guild's own, to find out more at %s before anyone takes the job on." % place
 	quest.claimed_rank = data.rank_value(Causes.PLAIN_RANK)
 	quest.true_rank = quest.claimed_rank
-	quest.distance_days = int(slip.get("distance_days", 1))
+	quest.region_place = str(slip.get("region_place", ""))
+	quest.distance_days = Routes.distance_days(data, quest.region_place, "", int(slip.get("distance_days", 1)))
 	quest.road = str(slip.get("truth", {}).get("road", ""))
 	quest.work_days = _days(slip, type)
 	quest.party_size = 1

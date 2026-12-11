@@ -18,6 +18,7 @@
   "deadline_days": null,
   "rumours": {"undead": "They buried his lordship's whole household in there with him, in the plague. In a hurry, I'm told."},
   "place": "",
+  "region_place": "lord_fennicks_tomb",
   "cause": "",
   "season": ""
 }

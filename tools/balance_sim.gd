@@ -9,14 +9,21 @@ extends RefCounted
 ## chemistry comes only from the sheets (plus --cohesion), talents only from
 ## the sheets, and nobody is tired, hurt or misfiled beyond what the sheet says.
 
-## The rule switches the stages add, in order (resolution.layers and the roll
-## of 100 in Q2, and so on). A rule set turns every switch off, then its own on.
+## Quest resolution's switches, in order (resolution.layers and the roll of
+## 100 in Q2, and so on).
+const RESOLUTION_SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling",
+	"resolution.hazards", "resolution.return", "resolution.medicine", "resolution.misfiled"]
+## Every switch a rule set can turn: quest resolution's, then the regional
+## map's (region.enabled in M1, route.enabled in M2, nav.enabled in M3,
+## ORD-2). A rule set turns every switch off, then its own on.
 const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
-	"resolution.return", "resolution.medicine", "resolution.misfiled"]
+	"resolution.return", "resolution.medicine", "resolution.misfiled", "region.enabled", "route.enabled", "nav.enabled"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
-## every rule this brief adds turned off. Each stage adds its own name here;
-## "all" is every switch, the game as the brief leaves it (Q9 adds words
-## only, so no switch of its own).
+## every rule quest resolution adds turned off, and no map. Each stage adds
+## its own name here; "all" is every switch of quest resolution, the game as
+## its brief left it (Q9 adds words only, so no switch of its own); "map"
+## is all of that with quests placed on the region map (M1); "nav" is "map"
+## with each trip walked on the shortest route the survey shows (M3).
 const RULE_SETS := {
 	"today": [],
 	"layers": ["resolution.layers", "roll.max_drops_tier"],
@@ -27,7 +34,11 @@ const RULE_SETS := {
 		"resolution.medicine"],
 	"misfiled": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
 		"resolution.medicine", "resolution.misfiled"],
-	"all": SWITCHES,
+	"all": RESOLUTION_SWITCHES,
+	"map": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
+		"resolution.medicine", "resolution.misfiled", "region.enabled"],
+	"nav": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
+		"resolution.medicine", "resolution.misfiled", "region.enabled", "route.enabled", "nav.enabled"],
 }
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
@@ -177,6 +188,18 @@ static func all_quests(data: GameData) -> Array[Quest]:
 	for quest_id: Variant in ids:
 		out.append(Quest.from_def(tutorial[quest_id], data, 1))
 	return out
+
+
+## Each quest's distance as the rule set has it: the map's with the map on,
+## the file's without (Routes.distance_days).
+static func place_quests(quest_list: Array[Quest], data: GameData) -> void:
+	var tutorial: Dictionary = data.onboarding.get("quests", {})
+	for quest: Quest in quest_list:
+		var def := data.quest_def(quest.def_id)
+		if def.is_empty():
+			def = tutorial.get(quest.def_id, {})
+		if not def.is_empty():
+			quest.distance_days = Quest.from_def(def, data, 1).distance_days
 
 
 # --- Building parties -----------------------------------------------------------------
@@ -423,6 +446,7 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 	var trouble := {}
 	for rules: String in options["rules"]:
 		data.tuning = base_tuning.with_overrides(rule_overrides(rules))
+		place_quests(quest_list, data)
 		for kit_choice: String in options["kits"]:
 			for cohesion: float in options["cohesion"]:
 				for party: Dictionary in parties:
@@ -481,6 +505,7 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 	var kind := str(party["kind"])
 	var prefix := "%s|%s|%s|%s|" % [rules, kit_choice, _number(cohesion), kind]
 	var easy := easy_road(quest, members, data)
+	var route := Navigation.plain_route(quest, data) if Navigation.on(data.tuning) else {}
 	for run_index: int in range(int(options["runs"])):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("%d|%s|%s|%d" % [int(options["seed"]), quest.id, kind, run_index]).hash()
@@ -488,7 +513,7 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 		var result := Resolver.resolve({
 			"quest": quest, "members": members, "kit": kit, "talents": talents, "extras": extras,
 			"rival_pairs": 0, "day": 1, "seed": int(options["seed"]), "party_id": run_index + 1,
-			"main_roll": main_roll, "rng": rng, "onboarding": null, "data": data,
+			"main_roll": main_roll, "rng": rng, "onboarding": null, "data": data, "route": route,
 		})
 		if not check_key.is_empty():
 			_count(rows, check_key, result, easy)

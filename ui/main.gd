@@ -32,6 +32,7 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
+const MapPaper := preload("res://ui/map/map_paper.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
@@ -133,6 +134,8 @@ var hands: Hands
 var slip_reader: Paper
 var tracking_book: TrackingBook
 var day_book: DayBook
+## The clerk's map, rolled out from the drawer (regional map M4).
+var map_paper: MapPaper
 ## The tags beside a clicked person.
 var option_tags: OptionTags
 var roster: Roster
@@ -332,6 +335,7 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.fit_preview = sim.debug_fit_preview
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
+	dispatch_form.route_for = sim.route_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -657,6 +661,8 @@ func _build() -> void:
 	desk_top_view.thing_clicked.connect(pick_up_thing)
 	desk_top_view.crate_pressed.connect(take_crate)
 	desk_top_view.desk_edge_pressed.connect(put_down_on_desk)
+	desk_top_view.map_for = func() -> Dictionary: return sim.region_map_view()
+	desk_top_view.map_pressed.connect(func() -> void: map_paper.open_for(sim.region_map_view()))
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
@@ -692,6 +698,7 @@ func _build() -> void:
 	dispatch_form.offer_requested.connect(_on_offer)
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.put_away_requested.connect(put_away_form)
+	dispatch_form.route_requested.connect(_on_route)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
@@ -787,7 +794,18 @@ func _build() -> void:
 
 	day_book = DayBook.new()
 	add_child(day_book)
-	for book: Paper in [tracking_book, day_book, armoury_dialog]:
+	map_paper = MapPaper.new()
+	map_paper.note_written.connect(_on_map_note)
+	map_paper.marker_marked.connect(func(marker_id: int, how: String) -> void:
+		var result := sim.mark_on_map(marker_id, how)
+		_report(result)
+		if result["ok"]:
+			map_paper.open_for(sim.region_map_view()))
+	# Put down, it lies small on the desk again, as now written and ticked.
+	map_paper.put_down.connect(func() -> void:
+		desk_top_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
+	add_child(map_paper)
+	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
 		book.put_down.connect(_on_book_put_down)
 
 	notice_dialog = NoticeDialog.new()
@@ -1105,6 +1123,9 @@ func _on_offer(quest_id: String, member_ids: Array, kit_uids: Array) -> void:
 		refresh()
 		return
 	dispatch_form.show_answers(result["answers"])
+	# What they say for their own way, if they would rather take it (M2).
+	var argued: Dictionary = result.get("route", {})
+	dispatch_form.show_route_argument(argued)
 	refresh()
 	_offer_round += 1
 	var round := _offer_round
@@ -1123,6 +1144,24 @@ func _on_offer(quest_id: String, member_ids: Array, kit_uids: Array) -> void:
 		talk_view.bubbles.say({"speaker": str(answer["id"]), "name": name_said, "text": line, "index": said},
 			false, talk_view.head_x(str(answer["id"])), true)
 		said += 1
+	if not argued.is_empty() and not str(argued.get("line", "")).is_empty() and bool(result["all_agree"]):
+		if said > 0 and not hall.skip_moves and is_inside_tree():
+			await get_tree().create_timer(ANSWER_GAP).timeout
+			if round != _offer_round:
+				return
+		talk_view.bring_forward(str(argued["by"]))
+		talk_view.bubbles.say({"speaker": str(argued["by"]), "name": _name_of(str(argued["by"])), "text": str(argued["line"]),
+			"index": said}, false, talk_view.head_x(str(argued["by"])), true)
+
+
+## The clerk's waypoints on the dispatch form's map, or their own way taken
+## (regional map M2). Free.
+func _on_route(quest_id: String, out_points: Array, back_points: Array, theirs: bool) -> void:
+	var result := sim.plan_route(quest_id, out_points, back_points, theirs)
+	if not result["ok"]:
+		dispatch_form.show_error(str(result["error"]))
+	dispatch_form.refresh_routes()
+	refresh()
 
 
 ## Opens the dispatch form for a slip, from the tray or the board: the slip
@@ -3737,6 +3776,15 @@ func _open_book(which: String) -> void:
 			guide.open_crib_book()
 
 
+## The clerk's note on the map (MAP-3), written or rubbed out; the map is
+## laid out again with it.
+func _on_map_note(cell: Vector2i, text: String) -> void:
+	var result := sim.note_on_map(cell.x, cell.y, text)
+	_report(result)
+	if result["ok"]:
+		map_paper.open_for(sim.region_map_view())
+
+
 ## A book taken from the drawer under the desk is put down: the view goes
 ## back under the desk, where the other books and the drawer's stamps are.
 ## What changed on the shelf meanwhile is shown there then.
@@ -4439,7 +4487,7 @@ func _marks_by_page(paper: String) -> Dictionary:
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
 	return top
@@ -4482,7 +4530,7 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
 		if dialog != null and dialog.visible:
 			return true
 	return false

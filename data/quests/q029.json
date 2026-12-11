@@ -18,6 +18,7 @@
   "deadline_days": 10,
   "rumours": {"heavy_combat": "The shepherd found a tooth up there as long as my forearm. That's not the calf's."},
   "place": "",
+  "region_place": "high_pasture",
   "cause": "",
   "season": ""
 }

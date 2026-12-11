@@ -19,7 +19,9 @@ extends "res://ui/paper/paper.gd"
 ## With the road layers on, a Roads page follows (quest resolution Q7): each
 ## road the desk has heard of, with the last words on it in the clerk's hand
 ## and the day they were heard. Never its danger; a road nobody has spoken of
-## is not written in.
+## is not written in. Once the clerk's map grows (regional map M4, M5), what
+## is heard of the roads is marked on the map instead, and the page goes
+## (CHG-5).
 ##
 ## Once the clerk has learned something of a plot, a Field notes page follows
 ## (plot P3 brief, 9.3; the Case notes until P11): each fact that lands in
@@ -103,13 +105,16 @@ func show_view(view: Dictionary) -> void:
 		body.add_child(holder)
 	for candidate: Dictionary in away:
 		body.add_child(_quarry_entry(candidate))
-	if view.has("roads"):
+	if view.has("roads") and not bool(view.get("map_kept", false)):
 		_roads_page(view["roads"])
 	var notes: Array = view.get("case_notes", [])
 	var marked: Array = (view.get("clerk_map", {}) as Dictionary).get("places", [])
-	if not notes.is_empty():
+	# With the clerk's map kept, what lands on it is marked on the map itself
+	# (MAP-10), and the field notes page keeps the request form's button.
+	var on_the_map := bool(view.get("map_kept", false))
+	if not notes.is_empty() or (on_the_map and not marked.is_empty()):
 		_case_notes_page(notes, view.get("custom", {}))
-	if not marked.is_empty():
+	if not marked.is_empty() and not on_the_map:
 		_map_page(marked, view.get("custom", {}), notes.is_empty())
 	_settle()
 
@@ -140,6 +145,9 @@ func _case_notes_page(places: Array, form: Dictionary) -> void:
 	start_page()
 	add_section("Field notes")
 	_request_button(form)
+	if places.is_empty():
+		add_block(UiKit.wrapped("Nothing here yet: what lands on the map is marked on the clerk's map.",
+			UiKit.INK_FAINT, SMALL_PRINT))
 	for i: int in range(places.size()):
 		var place: Dictionary = places[i]
 		var group := UiKit.vbox(1)

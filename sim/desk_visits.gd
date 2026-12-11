@@ -19,8 +19,10 @@ static func open_desk(sim: Simulation) -> void:
 	tire_clients(sim)
 	tire_applicants(sim)
 	PlotDesk.receive(sim)
+	Seeding.morning(sim)
 	if not Onboarding.took_slips(sim.onboarding):
 		receive_slips(sim)
+		Seeding.pace(sim)
 	receive_applicants(sim)
 	expire_quests(sim)
 	KinVisits.receive(sim)
@@ -49,7 +51,11 @@ static func receive_slips(sim: Simulation) -> void:
 		var index := WorldEffects.pick(sim)
 		var def_id := sim.quest_pool[index]
 		sim.quest_pool.remove_at(index)
-		receive_slip(sim, def_id)
+		# With the world seeded, its cause goes on the true map first (M8).
+		if Seeding.on(sim.tuning):
+			Seeding.plant(sim, def_id)
+		else:
+			receive_slip(sim, def_id)
 
 
 ## One ordinary quest comes in and waits at the desk with its client: from

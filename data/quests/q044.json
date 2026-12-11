@@ -18,6 +18,7 @@
   "deadline_days": null,
   "rumours": {"traps": "The old foreman bragged he'd left a surprise for anyone going after the silver seam."},
   "place": "",
+  "region_place": "kestrel_mine",
   "cause": "",
   "season": ""
 }

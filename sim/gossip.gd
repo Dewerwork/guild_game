@@ -241,7 +241,7 @@ static func _ranked(sim: Simulation, teller: Person, listener: Person, bond_with
 		if listener != null and ((not Beliefs.is_unreal(event_id) \
 				and ((event["people"] as Dictionary).has(listener_id) or (event["witnesses"] as Array).has(listener_id)))):
 			continue
-		if listener == null and (told_clerk.has(event_id) or _clerk_heard_from(sim, teller.id, event_id)
+		if listener == null and (told_clerk.has(event_id) or clerk_heard_from(sim, teller.id, event_id)
 				or (not to_the_face and (event["people"] as Dictionary).has(EventLog.CLERK))):
 			continue
 		if is_heard(memory) and (sim.beliefs.is_quashed(teller.id, event_id)
@@ -321,7 +321,7 @@ static func told_below(tuning: Tuning, memory: Dictionary, event: Dictionary) ->
 
 
 ## Whether the clerk already has this rumour from this teller.
-static func _clerk_heard_from(sim: Simulation, teller_id: String, event_id: int) -> bool:
+static func clerk_heard_from(sim: Simulation, teller_id: String, event_id: int) -> bool:
 	for row: Dictionary in sim.beliefs.about(event_id):
 		if row["knower"] == EventLog.CLERK and row["from"] == teller_id:
 			return true
@@ -676,8 +676,10 @@ static func overheard(sim: Simulation, exchange: Dictionary, key: String) -> voi
 
 ## The clerk holds a rumour from this teller, in the version told: a belief
 ## row beside whatever is on file. Hearing it again from them adds nothing.
+## A sighting on the road goes on the clerk's map (MapNotes.heard_in_talk).
 static func clerk_believes(sim: Simulation, teller_id: String, event: Dictionary, changes: Dictionary) -> void:
 	sim.beliefs.add_once(EventLog.CLERK, event, "gossip", teller_id, sim.calendar.day, changes, truth_of(event, changes))
+	MapNotes.heard_in_talk(sim, teller_id, event)
 
 
 ## The true values of the facts these changes name.

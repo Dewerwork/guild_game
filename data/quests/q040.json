@@ -18,6 +18,7 @@
   "deadline_days": 15,
   "rumours": {"flying": "Something roosts on that tower at dusk. It isn't a crow, whatever the drovers say."},
   "place": "",
+  "region_place": "old_signal_tower",
   "cause": "",
   "season": ""
 }

@@ -658,7 +658,7 @@ func _validate_talk() -> Array[String]:
 	var problems: Array[String] = []
 	var topics: Dictionary = talk_topics.get("topics", {})
 	var headings: Array = talk_topics.get("headings", [])
-	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person", "talk"]:
+	for topic_id: String in HallTalk.THEM_TOPICS + ["quest", "person", "talk", "roads", "road"]:
 		if not topics.has(topic_id):
 			problems.append("data/talk/topics.json has no topic %s." % topic_id)
 	var approach_ids: Array = (talk_approaches.get("approaches", {}) as Dictionary).keys()
@@ -1006,7 +1006,7 @@ func validate() -> Array[String]:
 		if (injury_lines.get(key, []) as Array).is_empty():
 			problems.append("adventurers.json has no injury_lines for %s." % key)
 	for key: String in ["keeping", "keeping_low", "ask_work", "refused", "wont_go", "will_go", "grown", "refuses_room",
-			"cannot_pay", "barred", "last_words"]:
+			"cannot_pay", "barred", "last_words", "route_shorter", "route_safer"]:
 		if not default_voice.get(key) is Array or (default_voice[key] as Array).is_empty():
 			problems.append("adventurers.json has no default_voice lines for %s." % key)
 	for event: Variant in default_reactions:
@@ -1041,6 +1041,7 @@ func validate() -> Array[String]:
 	problems.append_array(Staff.validate(self))
 	problems.append_array(Places.validate(self))
 	problems.append_array(Roads.validate(self))
+	problems.append_array(Region.validate(self))
 	problems.append_array(FieldSkills.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))

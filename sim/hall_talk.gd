@@ -101,6 +101,16 @@ func topic_choices() -> Array[Dictionary]:
 		var talk_def: Dictionary = topics.get("talk", {})
 		out.append({"id": "talk", "text": str(talk_def.get("label", "talk")), "heading": str(talk_def.get("heading", "")),
 			"topic": true, "more": false})
+	# Anything on the roads? With the clerk's map growing (regional map M6):
+	# any road, and each road by name, on the next page.
+	if MapNotes.on(sim.tuning):
+		var roads_def: Dictionary = topics.get("roads", {})
+		out.append({"id": "roads", "text": str(roads_def.get("label", "roads")), "heading": str(roads_def.get("heading", "")),
+			"topic": true, "more": false})
+		var road_def: Dictionary = topics.get("road", {})
+		for road: Dictionary in data.roads:
+			out.append({"id": "road:" + str(road["id"]), "text": str(road_def.get("label", "{road}")).replace("{road}", str(road["name"])),
+				"heading": str(road_def.get("heading", "")), "topic": true, "more": true})
 	var quest_def: Dictionary = topics.get("quest", {})
 	var quest_ids := sim.known_quests_of(adventurer.id)
 	for i: int in range(quest_ids.size()):
@@ -248,6 +258,8 @@ func clerk_line(topic_id: String, approach: String) -> String:
 		var version := Gossip.clerk_changes(sim, event) if topic == "pass" \
 			else ClerkKnowledge.version_held(adventurer.id, int(subject), sim.beliefs)
 		return text.replace("{gist}", RumourWords.gist(sim, Gossip.as_told(event, version)))
+	if topic == "road":
+		return text.replace("{road}", str(data.road_def(subject).get("name", subject)))
 	if topic == "quest":
 		text = text.replace("{quest}", sim.quest_title(subject))
 	elif (topic == "person" or topic == "patch") and sim.find_adventurer(subject) != null:
@@ -274,6 +286,10 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _work(approach)
 		"talk":
 			out = _talk(approach)
+		"roads":
+			out = _roads("", approach)
+		"road":
+			out = _roads(subject, approach)
 		"quest":
 			out = _quest(subject, approach)
 		"person":
@@ -375,6 +391,34 @@ func _talk(approach: String) -> Array[Dictionary]:
 	if ranked.is_empty():
 		return _one(_line("answer", "talk.nothing", approach, _self_facts(), {}, {}))
 	return _one(_rumour_line(ranked[0]["memory"], approach))
+
+
+## Anything on the roads, or on one road? (regional map M6) They tell the
+## clerk the newest sighting on it they remember (MapNotes.SIGHTING), seen or
+## heard of, that they have not told the clerk before, as a rumour
+## (_rumour_line), which puts it on the clerk's map as hearsay. Asked
+## straight, they say what they remember, though they might not pass it on
+## unasked (Gossip.told_below). With nothing to tell, they say so.
+func _roads(road_id: String, approach: String) -> Array[Dictionary]:
+	if Reputation.band(sim, adventurer) == "cold":
+		return _one(_line("decline", "talk", approach, _self_facts(), {}, {}))
+	var told := sim.knowledge.told_by(adventurer.id)
+	var best := {}
+	var best_day := -1
+	for memory: Dictionary in adventurer.memories:
+		if Memory.is_faded(memory, sim.calendar.day, sim.tuning):
+			continue
+		var event := Gossip.event_of(sim, int(memory["event"]))
+		if str(event.get("type", "")) != MapNotes.SIGHTING or int(event["day"]) < best_day \
+				or (not road_id.is_empty() and str((event["facts"] as Dictionary).get("road", "")) != road_id):
+			continue
+		if told.has(int(event["id"])) or Gossip.clerk_heard_from(sim, adventurer.id, int(event["id"])):
+			continue
+		best = memory
+		best_day = int(event["day"])
+	if best.is_empty():
+		return _one(_line("answer", "roads.nothing", approach, _self_facts(), {}, {}))
+	return _one(_rumour_line(best, approach))
 
 
 ## How they are keeping. Someone hiding a condition (Conditions.hides)
@@ -643,8 +687,9 @@ func _person(person_id: String, approach: String) -> Array[Dictionary]:
 	for memory: Dictionary in adventurer.memories:
 		var event := Gossip.event_of(sim, int(memory["event"]))
 		var people: Dictionary = event["people"]
+		# What they saw on the road together is the roads' news, not theirs.
 		if not people.has(person_id) or Memory.is_faded(memory, sim.calendar.day, sim.tuning) \
-				or keeping_it and ROMANCE_EVENTS.has(str(event["type"])):
+				or keeping_it and ROMANCE_EVENTS.has(str(event["type"])) or str(event["type"]) == MapNotes.SIGHTING:
 			continue
 		if shared.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(shared, sim.calendar.day):
 			shared = memory

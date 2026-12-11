@@ -4,7 +4,7 @@ The land round Thornwick: a grid of 64 by 64 cells, a quarter of a day's travel 
 
 **Where it goes:** `data/region/map.json`, one file.
 
-**Nothing loads it yet.** It waits for stage M1 of the regional map (`docs/design/regional-map-requirements.md`, section 16). Until then the eight roads in `data/roads/` stand in for it.
+**Who reads it.** `Region` (`sim/region.gd`) reads it once and checks it, from stage M1 of the regional map (`docs/design/regional-map-build-brief.md`). With `region.enabled`, a quest placed on it (`region_place`) takes its distance from the shortest way there (`Routes`, `sim/routes.gd`). With `route.enabled` (stage M2), the dispatch form draws the map as the survey shows it and plans routes on it (`RoutePlans`, `sim/route_plans.gd`): the clerk's map shows only charted and sketchy cells' terrain, ways and places, so what the survey says of a cell is what the player sees, and a blank cell shows nothing. With `nav.enabled` (stage M3), each party walks the true map cell by cell (`Navigation`, `sim/navigation.gd`): the terrain, ways and crossings it really crosses set how long it takes and how often it goes astray, a way or a landmark sets a lost party right, and the areas' danger and the terrain crossed make its road. Getting the survey wrong is then something a party can suffer for. With `map.enabled` (stage M4), what a party walked fills in the clerk's map after its debrief (`MapNotes`, `sim/map_notes.gd`): the cells it crossed become charted and those beside them sketchy, so a blank cell's terrain, ways and places show once someone has been there, and the old survey's word is no longer the last one. The clerk takes the map out of the drawer to read it whole, with its layers, and writes their own notes on it; a search sent after a party looks along the route the clerk planned, so a party that strayed far from it may leave no trace. Until stage M3, the eight roads in `data/roads/` still give a trip its danger and tags; each is a way on the map.
 
 **To change it:** edit the map in the Region Map Maker and save it there, then copy the saved `map.json` over this file and commit it. Do not edit the file here by hand: the tool would not see the change, and the next copy would lose it.
 
@@ -71,7 +71,7 @@ The land round Thornwick: a grid of 64 by 64 cells, a quarter of a day's travel 
 | `x`, `y` | Its cell |
 | `notes` | Notes for writers: the truth about it, quest hooks, secrets. **Never shown to the player** |
 | `survey_text` | What the old survey says: a short, plain line with no secrets and nothing that could go out of date. Shown on the clerk's map from the start if its cell is charted or sketchy, otherwise once the clerk learns of it |
-| `tags` | Free words. Not read yet |
+| `tags` | Free words. Not read |
 
 **Ways** are roads, paths and trails.
 
@@ -84,11 +84,14 @@ The land round Thornwick: a grid of 64 by 64 cells, a quarter of a day's travel 
 
 **Crossings** are where a way crosses a river cell: `kind` is `bridge` or `ford`, and `ways` lists the ids of the ways that cross there.
 
-## Rules for the loader (stage M1)
+## What the loader does (stage M1)
+
+`Region.map()` keeps each cell's terrain, survey state, area, quickest way and crossing, and each place, way and area, and drops the writers' notes as it reads, so nothing can show them. What it finds wrong it reports through `GameData.validate()`.
 
 - `notes` and `about` are writers' notes, like the hidden facts on a sheet: no view may show them (the scramble test).
 - `survey_text` is the only text the clerk's map shows for a place or area.
 - Ids are made from names by the tool. Quests will name places by id, so renaming a place in the tool changes its id: check the quests that name it.
-- What the validator should check: every row is 64 long and uses known letters; every place and way cell is on the grid; every `key` in `area_rows` belongs to an area; ids are unique; each way's cells run step by step with no gaps; every crossing is a river cell on the ways it names; every `exit` is on the edge.
+- What the checks name: a row that is not `size` long or uses a letter its keys do not name; a place or way cell off the grid; a `key` in `area_rows` no area has; an id used twice; an unknown kind of place, way, area or crossing, or a danger that is not a rank letter; a way whose cells jump; a crossing that is not a river cell on the ways it names; an `exit` off the edge; the guild's cell on water. Then a road in `data/roads/` that is not a way on the map, and a quest's `region_place` that is not a place on it.
+- How long a cell takes to cross, and how the seasons change it, is tuning (`region.terrain_days`, `region.way_days`, `region.seasons`), not the map's.
 
 The places, ways and areas as they stand, with the reasons behind them, are listed in `docs/design/region-gazetteer.md`.

@@ -51,7 +51,8 @@ static func settle(sim: Simulation, adventurer: Adventurer) -> void:
 
 ## After a load: what is built again from the rest. Their kit's content and
 ## any attribute their sheet has gained (from their sheets), their backstory,
-## and what counts toward their view of the clerk (Reputation).
+## and what counts toward their view of the clerk (Reputation); and the jobs
+## a grown cause brought in (Seeding).
 static func after_load(sim: Simulation) -> void:
 	for adventurer: Adventurer in sim.adventurers:
 		adventurer.refresh_kit()
@@ -59,6 +60,7 @@ static func after_load(sim: Simulation) -> void:
 	rebuild_backstory(sim)
 	Reputation.rebuild(sim)
 	Repute.rebuild(sim)
+	Seeding.after_load(sim)
 
 
 ## Everyone's backstory, built again from the content.

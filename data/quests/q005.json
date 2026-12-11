@@ -19,6 +19,7 @@
   "deadline_days": 9,
   "rumours": {"beasts": "There's a smell in the hollow now, like a wet dog. A very big wet dog."},
   "place": "",
+  "region_place": "mossback_hollow",
   "cause": "",
   "season": ""
 }

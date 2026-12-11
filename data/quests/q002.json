@@ -17,6 +17,7 @@
   "reward": 100,
   "deadline_days": null,
   "place": "",
+  "region_place": "hennet_bridge",
   "cause": "",
   "season": ""
 }

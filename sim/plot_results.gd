@@ -54,6 +54,7 @@ const ANYTHING_ELSE := "Did anyone notice anything else?"
 ## the clerk briefs them with (RES-3), and one attempt more.
 static func note_dispatch(sim: Simulation, quest: Quest, party: Party) -> void:
 	Causes.note_dispatch(sim, quest)
+	Missions.note_dispatch(sim, quest, party)
 	if sim.plot_world == null or not Quest.is_plot_def(quest.def_id):
 		return
 	var world: PlotWorld = sim.plot_world

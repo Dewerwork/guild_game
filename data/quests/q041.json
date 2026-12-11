@@ -17,6 +17,7 @@
   "reward": 780,
   "deadline_days": null,
   "place": "",
+  "region_place": "high_pass",
   "cause": "",
   "season": ""
 }

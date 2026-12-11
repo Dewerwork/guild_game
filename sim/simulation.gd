@@ -53,7 +53,7 @@ const FIELD_KINDS := {
 	"quests_together": "derived", "sparring": "now", "spar_weeks": "derived", "events": "holds",
 	"knowledge": "holds", "beliefs": "holds", "relations": "holds", "hall_tables": "temporary", "hall_standing": "temporary",
 	"hall_exchanges": "temporary", "telling": "temporary", "exchange_bank": "content", "overheard": "clerk",
-	"request_kinds": "now", "request_people": "now", "farewells_pending": "now",
+	"request_kinds": "now", "request_people": "now", "farewells_pending": "now", "route_plans": "temporary",
 	"farewell_reasons": "now", "refusals_seen": "clerk", "offers": "temporary", "offer_answers": "temporary",
 	"refusals_noted": "temporary", "observations": "temporary", "room_looks": "derived", "_looked_days": "then",
 	"bookings_used": "temporary", "desk_bookings": "temporary", "fixtures_bought": "now", "line_bank": "content",
@@ -67,7 +67,7 @@ const FIELD_KINDS := {
 	"charters": "now", "_next_charter_id": "meta", "ward_state": "now", "warden_purse": "now", "ward_share": "now",
 	"ward_ledger": "clerk", "staff_examined": "derived", "successors": "now", "staff_talk_days": "temporary",
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
-	"road_notes": "clerk", "road_raises": "now",
+	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk", "seeded": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
 	"plot_world": "meta", "fallen_places": "meta",
 }
@@ -128,7 +128,8 @@ const SAVE_OBJECTS := {
 ## what it may read,
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
-	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed"]
+	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
+	"region_map_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -146,7 +147,8 @@ const ACTIONS: Array[String] = [
 	"ask", "overhear", "pick_loot", "haggle_strike", "end_debrief", "set_bill",
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
-	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request",
+	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
+	"mark_on_map",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -241,9 +243,13 @@ var marks_against: int = 0
 ## What the desk last heard of each road: road id -> {"words", "heard_day",
 ## "source", "from"} (RoadNotes, Q7).
 var road_notes: Dictionary = {}
+## The clerk's map as debriefed trips fill it in (regional map M4; MapNotes).
+var map_notes: Dictionary = {}
 ## What has raised each road's danger in the campaign: road id -> [{"source",
 ## "by", "from_day"}] (RoadNotes.raise, RD-4). The clerk never sees it.
 var road_raises: Dictionary = {}
+## The regular jobs' causes on the true map (regional map M8; Seeding). Hidden.
+var seeded: Dictionary = {}
 ## What each pair of people are to each other, and what moves their feelings. See Relations.
 var relations := Relations.new()
 ## Today in the hall (see HallLife): who sits at each table, who stands, and
@@ -284,6 +290,8 @@ var offers: Dictionary = {}
 var offer_answers: Dictionary = {}
 ## "day|quest|member" for each refusal already taken to heart today (DSP-9).
 var refusals_noted: Dictionary = {}
+## Quest id -> the clerk's work on its routes today (regional map M2; RoutePlans.plan).
+var route_plans: Dictionary = {}
 ## What the clerk saw on looking in today (WAT-4), by "day|room|id": the
 ## same words all day.
 var observations: Dictionary = {}
@@ -554,6 +562,7 @@ func post_quest(quest_id: String) -> Dictionary:
 	quest.status = Quest.Status.POSTED
 	intake.erase(quest_id)
 	desk_slips.append(quest_id)
+	MapNotes.posted(self, quest)
 	var key := intake_key(quest_id)
 	(conversations[key] as Conversation).interject("posted", _context_for(key))
 	_log("Posted \"%s\", rated %s, for a fee of %d copper." % [
@@ -907,7 +916,38 @@ func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Diction
 		all_agree = all_agree and bool(answer["agrees"])
 	offers[quest_id] = {"day": calendar.day, "members": _sorted_ids(ids), "kit": _sorted_uids(uids),
 		"answers": answers.duplicate(true), "all_agree": all_agree}
-	return _done({"answers": answers.duplicate(true), "all_agree": all_agree})
+	return _done(RoutePlans.with_argument(self, quest, members, {"answers": answers.duplicate(true), "all_agree": all_agree}))
+
+
+## Lays the clerk's waypoints on a posted quest's routes, or takes the party's own (RoutePlans.plan_action).
+func plan_route(quest_id: String, out_points: Array, back_points: Array, theirs: bool) -> Dictionary:
+	_record("plan_route", [quest_id, out_points.duplicate(true), back_points.duplicate(true), theirs])
+	var why := CAMPAIGN_OVER if campaign_over else RoutePlans.plan_action(self, quest_id, out_points, back_points, theirs)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
+## Writes the clerk's note at a cell of the map, or rubs it out with "" (MAP-3). Free.
+func note_on_map(x: int, y: int, text: String) -> Dictionary:
+	_record("note_on_map", [x, y, text])
+	var why := CAMPAIGN_OVER if campaign_over else MapNotes.write_note(self, Vector2i(x, y), text)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
+## Raises a marker on the map a level by hand, or strikes it (MRK-4, MRK-5). Free.
+func mark_on_map(marker_id: int, how: String) -> Dictionary:
+	_record("mark_on_map", [marker_id, how])
+	var why := CAMPAIGN_OVER if campaign_over else MapNotes.mark(self, marker_id, how)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
+## A posted quest's routes for the dispatch form (RoutePlans.screen).
+func route_view(quest_id: String, member_ids: Array) -> Dictionary:
+	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
+
+
+## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
+func region_map_view() -> Dictionary:
+	return MapNotes.view(self)
 
 
 ## One member's answer to an offer: kept from earlier today in the same
@@ -1093,6 +1133,7 @@ func debrief(party_id: int) -> Dictionary:
 	})
 	_remember_debrief(party, quest, outcome["result"] == "completed")
 	RoadNotes.after_debrief(self, party, quest)
+	MapNotes.after_debrief(self, party, quest)
 	# A walk to a job that was off teaches nothing and leaves nothing to say.
 	var voices: Array[Dictionary] = []
 	if not fell_through:
@@ -1123,11 +1164,13 @@ func debrief(party_id: int) -> Dictionary:
 	for part: String in ["plot_opening", "plot_observations"]:
 		if plot_parts.has(part):
 			party.report[part] = plot_parts[part]
+	RoadSights.report(self, party, quest, survivors)
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
 	minutes_talk.start(_debrief_context(party, minutes_talk))
 	PlotResults.heard(self, party)
+	RoadSights.heard(self, party)
 	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
 	_log("Debriefed the party back from \"%s\": %s." % [quest.title, party.outcome_name().to_lower()])
 	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
@@ -1271,6 +1314,7 @@ func _debrief_search(party: Party) -> Dictionary:
 		target.known_dead_ids.assign(known["known_dead"])
 		target.known_return_day = int(known["known_return_day"])
 		target.confirmed_lost = target.confirmed_lost or bool(known["lost"])
+	RoadNotes.after_search(self, party, target)
 	var week := _current_week()
 	var outcome := {"injuries": [], "deaths": []}
 	var task := "News run after" if party.kind == Party.KIND_NEWS else "Rescue for"
@@ -1613,6 +1657,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_bargain(key)
 		if ctx is DebriefTalk:
 			PlotResults.heard(self, (ctx as DebriefTalk).party)
+			RoadSights.heard(self, (ctx as DebriefTalk).party)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 
@@ -1811,7 +1856,7 @@ func send_search(party_id: int, kind: String, member_ids: Array) -> Dictionary:
 	if not _stamp("send_search"):
 		return _refuse(NO_SLOTS)
 
-	var search := _resolve_search(target, kind, members)
+	var search := Search.resolve(self, target, kind, members)
 	parties.append(search)
 	target.searched = true
 	_write_sent_out(search, quest, members)
@@ -1932,6 +1977,7 @@ func end_day() -> Dictionary:
 	offers.clear()
 	offer_answers.clear()
 	refusals_noted.clear()
+	route_plans.clear()
 	FinishedTalks.forget(self)
 	day_log.clear()
 	day_log.append_array(_carried_log)
@@ -2144,7 +2190,7 @@ func _build_view() -> Dictionary:
 				"members": _names_of(party.member_ids),
 				"left_day": party.depart_day,
 				"expected_return_day": party.expected_return_day,
-				"where": Journeys.where(party, quests[party.quest_id], calendar.day, tuning),
+				"where": Journeys.where(party, quests[party.quest_id], calendar.day, tuning, self),
 				"status": party.status_name(calendar.day),
 				"news": party.news,
 				"known_return_day": party.known_return_day,
@@ -2210,6 +2256,7 @@ func _build_view() -> Dictionary:
 		"living": living_view(),
 		"furnishings": furnishings_view(),
 		"drills_enabled": bool(tuning.value("drills.enabled")),
+		"map_kept": MapNotes.on(tuning),
 		"tracking": tracking,
 		"waiting_debrief": waiting,
 		"log": day_log.duplicate(),
@@ -3183,8 +3230,9 @@ func _start_month() -> void:
 
 
 ## Puts every quest back in the pool, except those at the desk, on the board,
-## or away, those a running plot withdraws (PlotDesk.withdrawn), and those
-## whose client takes their work elsewhere this month (Repute.goes_back).
+## or away, those a running plot withdraws (PlotDesk.withdrawn), those whose
+## client takes their work elsewhere this month (Repute.goes_back), and those
+## whose cause is out there on the true map (Seeding).
 func _refill_quest_pool() -> void:
 	var in_play: Dictionary = {}
 	for quest: Quest in quests.values():
@@ -3193,7 +3241,8 @@ func _refill_quest_pool() -> void:
 	quest_pool.clear()
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
-		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def):
+		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def) \
+				and not Seeding.waiting_defs(self).has(def_id):
 			quest_pool.append(def_id)
 
 
@@ -5125,34 +5174,7 @@ func quested_with(adventurer_id: String) -> Array:
 
 
 func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {}) -> Party:
-	var party := Party.new()
-	party.id = _next_party_id
-	_next_party_id += 1
-	party.quest_id = quest.id
-	for adventurer: Adventurer in members:
-		party.member_ids.append(adventurer.id)
-	party.kit = kit.duplicate()
-	party.carried = carried
-	party.depart_day = calendar.day
-	party.talents = Talents.combine(members, data)
-	var ctx := _resolve_context(quest, members, kit, party.talents, party.id)
-	ctx["main_roll"] = _next_roll()
-	Journeys.add_context(self, ctx, party)
-	var result := Resolver.resolve(ctx)
-	party.fit = result["fit"]
-	party.roll = int(result["roll"])
-	party.margin = int(result["margin"])
-	party.tier = result["tier"]
-	party.pressed_on_by = str(result["pressed_on_by"])
-	party.work_days = int(result["work_days"])
-	party.fates = result["fates"]
-	party.spared.assign(result["spared"])
-	party.soaked = int(result["soaked"])
-	party.returns = bool(result["returns"])
-	party.return_day = int(result["return_day"])
-	party.expected_return_day = int(result["expected_return_day"])
-	Journeys.copy_result(self, party, quest, result)
-	return party
+	return Journeys.resolve_party(self, quest, members, kit, carried)
 
 
 ## Everything Resolver.resolve may read about a party setting out, but the
@@ -5173,79 +5195,6 @@ func _resolve_context(quest: Quest, members: Array[Adventurer], kit: Array, comb
 		"onboarding": onboarding,
 		"data": data,
 	}
-
-
-## Decides, now and in secret, what a news run or rescue finds and does. A
-## rescue that gets through and reaches a party in trouble in time saves
-## everyone who would have died: they come home with the rescue, badly hurt.
-func _resolve_search(target: Party, kind: String, members: Array[Adventurer]) -> Party:
-	var quest: Quest = quests[target.quest_id]
-	var search := Party.new()
-	search.id = _next_party_id
-	_next_party_id += 1
-	search.kind = kind
-	search.target_party_id = target.id
-	search.quest_id = target.quest_id
-	for adventurer: Adventurer in members:
-		search.member_ids.append(adventurer.id)
-	search.depart_day = calendar.day
-	var finding := Search.assess(target, quest.distance_days, calendar.day + quest.distance_days)
-	var anyone_injured := false
-
-	if kind == Party.KIND_NEWS:
-		search.tier = {"id": Party.KIND_NEWS, "name": "News run", "completed": true, "returns": true, "late_days": 0}
-		search.work_days = 0
-		for adventurer: Adventurer in members:
-			search.fates[adventurer.id] = Outcome.FATE_NONE
-			if quest.true_rank >= adventurer.true_rank + tuning.get_int("search.news_risk_ranks") \
-					and rng.randi_range(1, 100) <= tuning.get_int("search.news_hurt_percent"):
-				search.fates[adventurer.id] = Outcome.FATE_HURT
-				anyone_injured = true
-			elif adventurer.condition != Adventurer.Condition.HEALTHY:
-				anyone_injured = true
-		search.returns = true
-	else:
-		search.fit = _rescue_fit(members, quest)
-		search.roll = _next_roll()
-		search.margin = Outcome.margin(int(search.fit["fit"]), search.roll)
-		var tier := Outcome.tier_for_margin(search.margin, tuning)
-		search.tier = tier.duplicate()
-		search.work_days = tuning.get_int("search.rescue_work_days")
-		search.fates = Outcome.roll_harm(search.member_ids, tier, rng)
-		Onboarding.tell(onboarding, &"soften", [search.fates])
-		for adventurer: Adventurer in members:
-			var fate: String = search.fates[adventurer.id]
-			if fate == Outcome.FATE_DEAD:
-				continue
-			if fate != Outcome.FATE_NONE or adventurer.condition != Adventurer.Condition.HEALTHY:
-				anyone_injured = true
-		search.returns = bool(tier["returns"]) and not search.survivor_ids().is_empty()
-
-	search.return_day = calendar.day + Outcome.days_away(quest.distance_days, search.work_days, anyone_injured, search.tier, tuning)
-	search.expected_return_day = Outcome.expected_return_day(calendar.day, quest.distance_days, search.work_days)
-	Onboarding.tell(onboarding, &"search_home", [target, search])
-
-	if kind == Party.KIND_RESCUE:
-		var dead: Array = finding["dead_ids"]
-		if not bool(search.tier["completed"]) or not search.returns:
-			finding["rescue"] = "failed"
-		elif Search.in_time(target, finding, tuning.get_int("search.rescue_window_days")):
-			finding["rescue"] = "saved"
-			var saved: Array[String] = []
-			saved.assign(dead)
-			finding["saved_ids"] = saved
-			for member_id: String in saved:
-				target.fates[member_id] = Outcome.FATE_BADLY_HURT
-				find_adventurer(member_id).alive = true
-			target.rescued_ids = saved
-			target.returns = true
-			target.return_day = search.return_day
-		elif not dead.is_empty() and finding["seen"] != Search.SEEN_GONE_HOME:
-			finding["rescue"] = "too_late"
-		else:
-			finding["rescue"] = "not_needed"
-	search.finding = finding
-	return search
 
 
 ## What the party brings as a whole (Resolver.party_extras), with what the

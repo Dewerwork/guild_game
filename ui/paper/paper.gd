@@ -36,6 +36,8 @@ const SIZES := {
 	"ledger": Vector2i(180, 250),
 	"notice": Vector2i(160, 220),
 	"sheet": Vector2i(130, 210),
+	# The clerk's map, opened out big on the desk top (regional map M4).
+	"map": Vector2i(360, 312),
 	# Loose sheets that lie together on the talk view's desk, each sized to
 	# its place there: the debrief sheet with the loot bill under it; the
 	# bill of sale with the trader's wares under it, and the guild's own

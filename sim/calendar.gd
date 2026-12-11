@@ -7,9 +7,11 @@ extends RefCounted
 ## month 2 in a 28-day month. Weeks are counted within each month and then
 ## numbered across the campaign, so a week never straddles two months.
 
-## The seasons, as content names them (a quest's "season", for one). Nothing
-## in the calendar follows them yet.
+## The seasons, as content names them (a quest's "season", for one), in the
+## order they come. The campaign starts in spring (regional map MB3).
 const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
+## Months in a season.
+const MONTHS_PER_SEASON := 3
 
 ## What kind of thing each variable is (FieldKinds): the world now, what
 ## happened, the clerk's own record, content, work in progress, and so on.
@@ -40,6 +42,23 @@ func _init(tuning: Tuning) -> void:
 
 func month() -> int:
 	return floori(float(day - 1) / float(days_in_month)) + 1
+
+
+## The season of a month of the campaign (regional map MB3): months 1 to 3
+## are spring, 4 to 6 summer, 7 to 9 autumn, 10 to 12 winter, and round
+## again. The window in the clerk's room shows the same.
+static func season_of_month(month_number: int) -> String:
+	return SEASONS[posmod(floori(float(month_number - 1) / float(MONTHS_PER_SEASON)), SEASONS.size())]
+
+
+## Today's season.
+func season() -> String:
+	return season_of_month(month())
+
+
+## The season on a day of the campaign.
+func season_on(on_day: int) -> String:
+	return season_of_month(floori(float(on_day - 1) / float(days_in_month)) + 1)
 
 
 ## 1 to days_in_month.

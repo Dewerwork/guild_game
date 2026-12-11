@@ -8,7 +8,9 @@ extends RefCounted
 ## hidden hazard, the client, what is left out there), about the party (how
 ## each one did, how they got on, how they are holding up, the kit), and about
 ## what they brought back, which they will sell to the guild after a haggle
-## (see Bargain). Asking is free, and each question is asked once.
+## (see Bargain), and, once someone has hinted at something they saw off the
+## road, what it was (regional map M7, RoadSights). Asking is free, and each
+## question is asked once.
 ##
 ## The party are witnesses, not oracles. Someone who would lie about the job
 ## (tells_true, through Honesty) keeps quiet about a hidden hazard and calls
@@ -27,14 +29,16 @@ const LOOT_ARGUMENTS: Array[String] = ["worn", "guild", "pressure", "work", "hal
 
 const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
-		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work", "walked_road", "in_layers"],
+		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work", "walked_road", "in_layers",
+		"guild_work"],
 	"private": ["outcome", "result", "pressed_on", "hazard_choice", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
 		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit", "told_in_parts",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
 		"walked_off", "plot_job"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
-		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer"],
+		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer",
+		"sight_hint", "answer_sight"],
 	"lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words",
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
@@ -188,9 +192,13 @@ static func claimed_wear(wear: Array[String], seller: Adventurer, tuning: Tuning
 
 
 ## What the seller asks for these pieces: loot.asking_percent of what they say
-## they are worth, plus a little for each point of ambition above 50.
+## they are worth, plus a little for each point of ambition above 50; back
+## from the guild's own work with missions on, what they are truly worth
+## (Missions.appraised, CUS-3).
 static func asking(who: Party, picks: Array, seller: Adventurer, game_data: GameData) -> int:
 	var tuning := game_data.tuning
+	if Missions.appraised_only(who, tuning):
+		return Missions.appraised(who, picks, game_data)
 	var extra := 0.0
 	if seller != null:
 		extra = float(seller.temperament("ambition", tuning) - 50) * tuning.get_float("loot.ambition_percent_per_point")
@@ -338,6 +346,12 @@ func party_questions() -> Array[String]:
 
 func pred_price_named(arg: Variant) -> bool:
 	return (party.bargain != null) == bool(arg)
+
+
+## Whether their loot goes at its appraised value, with no haggling: they
+## were on the guild's own work, with missions on (regional map M9, CUS-3).
+func pred_guild_work(arg: Variant) -> bool:
+	return Missions.appraised_only(party, data.tuning) == bool(arg)
 
 
 ## {"haggle_phase": "argue" | "strike" | "final"}
@@ -741,10 +755,43 @@ func eff_plot_answer(arg: Variant) -> void:
 	said["told"] = true
 
 
+## What the party saw off the road (regional map M7, ROD-3): the one who saw
+## each thing hints at it. {"sight_hint": "unasked"} in the opening, for those
+## who would say it unasked; {"sight_hint": "road"} once the clerk asks how
+## the road was, for the rest.
+func eff_sight_hint(arg: Variant) -> void:
+	for sight: Dictionary in party.report.get("road_sights", []):
+		if bool(sight["hinted"]) or (str(arg) == "unasked" and not bool(sight["volunteered"])):
+			continue
+		_voice = _name_of(_member(str(sight["who"])))
+		conversation.say("voice", str(sight["hint"]), self)
+		sight["hinted"] = true
+	_voice = ""
+
+
+## The clerk asks what one of them was: whoever saw it answers, as clearly as
+## they saw it, and it goes on the map (RoadSights.heard).
+func eff_answer_sight(arg: Variant) -> void:
+	var sight: Dictionary = (party.report.get("road_sights", []) as Array)[int(arg)]
+	_answerer = _member(str(sight["who"]))
+	if _answerer == null:
+		_answerer = _lead()
+	_answer_text = str(sight["detail"])
+	sight["told"] = true
+
+
 ## The questions about the job a plot slip adds (8.5; DEB-3): one for each
-## thing the party noticed that waits to be asked, each once.
+## thing the party noticed that waits to be asked, each once. At the hub, a
+## question for each thing hinted at off the road (M7), each once.
 func more_choices(node_id: String) -> Array:
 	var out: Array = []
+	if node_id == "hub":
+		var sights: Array = party.report.get("road_sights", [])
+		for i: int in range(sights.size()):
+			if bool(sights[i]["hinted"]):
+				out.append({"id": "sight_ask_%d" % i, "text": str(sights[i]["question"]), "once": true,
+					"effects": [{"answer_sight": i}], "next": "sight_talk"})
+		return out
 	if node_id != "job":
 		return out
 	var observations: Array = party.report.get("plot_observations", [])
@@ -792,6 +839,9 @@ func eff_open_price(_arg: Variant) -> void:
 	party.bargain = Bargain.new(conversation.key if conversation != null else "", limit, temper, shrink,
 		bargain_seed, tuning)
 	party.loot_price = opening
+	# The guild's own work goes at what it is worth, with no haggling (CUS-3).
+	if Missions.appraised_only(party, tuning):
+		party.bargain.phase = Bargain.FINAL
 
 
 ## {"argue": argument}: the clerk makes a case for a lower price.

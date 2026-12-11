@@ -31,6 +31,8 @@ const TOPICS: Array[String] = [
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
+	# Nothing to tell of the roads (regional map M6).
+	"roads.nothing",
 	# The clerk's advice on how they spend their free time (Advice).
 	"advice",
 	# The clerk passes on news (pass) or makes it up (invent): new to them,
@@ -70,18 +72,20 @@ const CONDITIONS: Array[String] = [
 	"urged",
 	# How they hold the clerk (Reputation.band): warm, wary or cold.
 	"clerk_view",
+	# Which stretch of a road a sighting was on (MapNotes.SIGHTING): out or home.
+	"stretch",
 	# The clerk's advice (Advice): whether it was to do less of something,
 	# and whether they mean to take it.
 	"against", "heeded",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity"]
+	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
 	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
-	"reason": "had their reasons", "activity": "that",
+	"reason": "had their reasons", "activity": "that", "road": "the road", "words": "Nothing to speak of",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -212,7 +216,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
 		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where", \
-				"clerk_view":
+				"clerk_view", "stretch":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
@@ -489,6 +493,7 @@ static func coverage_probes() -> Array[Dictionary]:
 	# A rumour, for every tellable type, as told by each part that remembers
 	# it and by someone told of it, in each valence band.
 	add.call("answer", "talk.nothing", {})
+	add.call("answer", "roads.nothing", {})
 	for type: String in EventLog.TYPES:
 		if not EventLog.is_tellable(type):
 			continue

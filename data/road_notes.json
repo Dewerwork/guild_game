@@ -1,5 +1,5 @@
 {
-  "about": "What the desk hears said of a road (quest resolution Q7, RD-5, DEB-5), as the few words the clerk writes on the tracking book's Roads page. debrief: what a party back from the road says of it, by the last stretch they walked: travel, by the road out's tier when the road turned them back; home, by the road home's tier; followed, by the tag of whatever followed them home; carrying, for bandits after what they carried. Q9 gives the party its own words. heard: what a client or a tradesperson has heard of a road, by the tag of one thing met on it; worse, for a road a threat has made worse. client and trader: what each says, with {road} for the road's name and {words} for the words. Every line is a draft.",
+  "about": "What the desk hears said of a road (quest resolution Q7, RD-5, DEB-5), as the few words the clerk writes on the tracking book's Roads page. debrief: what a party back from the road says of it, by the last stretch they walked: travel, by the road out's tier when the road turned them back; home, by the road home's tier; followed, by the tag of whatever followed them home; carrying, for bandits after what they carried. Q9 gives the party its own words. heard: what a client or a tradesperson has heard of a road, by the tag of one thing met on it; worse, for a road a threat has made worse. client and trader: what each says, with {road} for the road's name and {words} for the words. moving: the tags of what followed a party home that move about (and carrying, for those after the loot); with the clerk's map, a marker of one is moved to where it was seen last (regional map M5, MRK-7). seen: what a party says of something it noticed off its road (regional map M7, ROD-3): clear, the words of one who saw what it was, by the first of the thing's tags in the order written; vague, the words of one who did not; hint, said unasked or when asked how the road was, by the way out or home; question, the clerk's; detail, the answer, clear or vague. {place} is the place nearest it, {words} the words, {Words} the same with a capital. mission: what a party back from a mission of the guild's own says of it (regional map M9): looked, done, failed and nothing, at a place; patrol's done, quiet and failed, on a road, {road} its name; and thanks, the day's word from a place helped, paid or thanked, {amount} the copper. Every line is a draft.",
   "draft": true,
   "debrief": {
     "travel": {
@@ -44,5 +44,88 @@
   },
   "worse": "worse than it was",
   "client": "I came in by {road}. {words}.",
-  "trader": "Came by {road} on my way here. {words}."
+  "trader": "Came by {road} on my way here. {words}.",
+  "moving": ["beasts", "undead", "heavy_combat", "flying", "carrying"],
+  "seen": {
+    "clear": {
+      "undead": "the dead up and walking",
+      "beasts": "something big laired up",
+      "flying": "something big circling",
+      "arcane": "lights where nobody lives",
+      "heavy_combat": "a camp of armed men",
+      "negotiation": "men watching the way",
+      "traps": "snares set all about",
+      "wilderness": "the ground gone bad"
+    },
+    "vague": "something not right",
+    "hint": {
+      "out": [
+        "On the way out we saw something off the road, over by {place}.",
+        "Going out, we passed something I didn't like the look of, over by {place}."
+      ],
+      "home": [
+        "Coming home we saw something off the road, over by {place}.",
+        "On the way back we passed something I didn't like the look of, over by {place}."
+      ],
+      "found": [
+        "It was there by {place}, where we stopped.",
+        "We came on it by {place}, right where we thought the job was."
+      ]
+    },
+    "question": "What was it you saw over by {place}?",
+    "detail": {
+      "clear": [
+        "{Words}, out by {place}. We kept low and went on by.",
+        "{Words}, a short way off from {place}. We didn't go any closer."
+      ],
+      "vague": [
+        "I couldn't rightly say. {Words}, out by {place}. The birds had gone quiet.",
+        "Hard to say what. {Words} out by {place}, and none of us wanted to go and look."
+      ],
+      "found": [
+        "{Words}, close by {place}. Nothing like what the client said. We had a look and came away.",
+        "{Words}, there by {place}. We thought it was the job at first, till we got near."
+      ]
+    }
+  },
+  "mission": {
+    "looked": [
+      "It's there, right enough. {Words}, by {place}. We kept back, and it never knew we'd come.",
+      "We found it by {place}. {Words}. We had a good look from cover and left it be."
+    ],
+    "done": [
+      "{Words}, by {place}. We dealt with it, and nobody out there need worry now.",
+      "We found {words} near {place} and put an end to it."
+    ],
+    "failed": [
+      "{Words}, by {place}, and more than we could manage. It's still out there.",
+      "We found it by {place}. {Words}. We gave it what we had, and it wasn't enough."
+    ],
+    "nothing": [
+      "We went all round {place} and found nothing. Whatever was there, it's gone.",
+      "Nothing near {place}. Not a track, not a sign."
+    ],
+    "thanks": {
+      "paid": [
+        "{place} sent word of thanks for the guild's work out there, with {amount} copper for the desk."
+      ],
+      "thanked": [
+        "{place} sent word of thanks for the guild's work out there, and nothing more."
+      ]
+    },
+    "patrol": {
+      "done": [
+        "We walked {road} as far as {place}. {Words} near it, and we put an end to it. It's quiet now.",
+        "{Words}, off {road}. We dealt with it, and the road's the better for it."
+      ],
+      "quiet": [
+        "We walked {road} as far as {place} and back. Quiet the whole way.",
+        "Nothing on {road} worth the name. We walked it end to end."
+      ],
+      "failed": [
+        "{Words}, off {road}, and more than we could manage. I'd keep folk off it for now.",
+        "We walked {road} and found {words} near it. We couldn't shift it."
+      ]
+    }
+  }
 }

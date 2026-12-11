@@ -62,7 +62,13 @@ static func info(sim: Simulation, speaker: Person, believed: Dictionary, valence
 		"condition": str(facts_in.get("condition", "")).to_lower(),
 		"days_ago": HallTalk.days_ago_words(sim.calendar.day - int(believed["day"])),
 		"title": str(facts_in.get("title", "")),
+		"road": road_words(sim, facts_in),
+		# Said as a sentence of its own: "Wolves in daylight."
+		"words": RoadNotes.capitalised(str(facts_in.get("words", ""))),
 	}
+	# Which stretch of the road a sighting was on (MapNotes.SIGHTING).
+	if facts_in.has("stretch"):
+		facts["stretch"] = str(facts_in["stretch"])
 	var people: Array = others.duplicate()
 	if not blamed.is_empty() and not people.has(blamed):
 		people.append(blamed)
@@ -85,6 +91,12 @@ static func say(sim: Simulation, speaker: Person, believed: Dictionary, valence:
 	var values: Dictionary = said["values"]
 	values["name"] = HallTalk.short_name(speaker.name)
 	return {"text": LineBank.fill(str(picked["text"]), values), "line_id": str(picked["line"]["id"])}
+
+
+## The road an event is of, as a line says it: "the barrow road", or "".
+static func road_words(sim: Simulation, facts: Dictionary) -> String:
+	var road_id := str(facts.get("road", ""))
+	return str(sim.data.road_def(road_id).get("name", "")) if not road_id.is_empty() else ""
 
 
 ## Names, short, joined into a phrase: "Mira", "Mira and Tomas", "Mira, Tomas and Hob".
@@ -164,6 +176,7 @@ static func gist(sim: Simulation, believed: Dictionary) -> String:
 		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "a job",
 		"condition": str(facts.get("condition", "")).to_lower(),
 		"tier": str(facts.get("tier_name", "")).to_lower(),
+		"road": road_words(sim, facts),
 	}
 	var out := str(EventLog.record(type).get("gist", type))
 	for blank: String in EventLog.GIST_BLANKS:

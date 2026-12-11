@@ -155,6 +155,13 @@
         "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
     },
+    "region": {
+      "about": "The regional map (M1 to M9): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, what parties notice off the road, the jobs' causes seeded on the true map, and missions of the guild's own to the markers and the roads",
+      "sources": ["sim/region.gd", "sim/routes.gd", "sim/route_plans.gd", "sim/navigation.gd", "sim/map_notes.gd", "sim/road_sights.gd", "sim/seeding.gd", "sim/missions.gd", "data/region/map.json", "tests/fixtures/region/*"],
+      "tuning": ["region", "calendar", "route", "nav", "arrive", "doubt", "map", "search", "notice", "seed", "mission"],
+      "keywords": ["route", "region", "navigation", "map_notes"],
+      "tests": ["test_region.gd", "test_routes.gd", "test_route_plans.gd", "test_navigation.gd", "test_map_notes.gd", "test_map_talk.gd", "test_road_sights.gd", "test_seeding.gd", "test_missions.gd"]
+    },
     "plots": {
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",
       "sources": ["sim/plot_content.gd", "sim/plot_checks.gd", "sim/plot_lines.gd", "sim/plot_world.gd", "sim/plots.gd", "sim/plot_desk.gd", "sim/plot_results.gd", "sim/case_notes.gd", "sim/plot_interview.gd", "sim/ripples.gd", "sim/plot_visits.gd", "sim/visit_talk.gd", "sim/plot_finale.gd", "sim/finale_talk.gd", "sim/villain_arc.gd", "sim/recon.gd", "sim/world_effects.gd", "sim/clerk_map.gd", "sim/causes.gd",
@@ -199,14 +206,14 @@
     },
     "ui_desk": {
       "about": "The desk and its papers, the shelf, the store, the board, the counter",
-      "sources": ["ui/desk/*", "ui/views/desk_view.gd", "ui/views/desk_top_view.gd", "ui/views/shelf_view.gd",
+      "sources": ["ui/desk/*", "ui/map/*", "ui/views/desk_view.gd", "ui/views/desk_top_view.gd", "ui/views/shelf_view.gd",
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
         "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],
       "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks"],
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
-        "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd"]
+        "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

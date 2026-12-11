@@ -1,8 +1,10 @@
 # A road
 
-A road a party walks to a job and back (quest resolution, stage Q2). The slip and the dispatch form name it and nothing more: its danger rank is never shown, and the desk learns how it is only from what people say of it (the Roads page of the tracking book).
+A road a party walks to a job and back (quest resolution, stage Q2). The slip and the dispatch form name it and nothing more: its danger rank is never shown, and the desk learns how it is only from what people say of it (the Roads page of the tracking book, or, once the clerk's map grows, markers on the road, regional map M5).
 
 **Where it goes:** `data/roads/<id>.json`, one road per file. A quest names its road in `road`; a quest with a distance that names none takes the default for its distance (`roads.default_by_distance` in `data/tuning.json`). Roads count only with `resolution.layers`.
+
+With the regional map's navigation on (`nav.enabled`, stage M3), a party walks the map cell by cell and its road is made from the cells it crossed. A data road then counts where the party walks along it: its `encounters` and `tags` for those cells, and its `raised_by` raising their danger. Its own `danger_rank` is not read: the danger is the map's. Its `name` is the road's in the debrief when it is the data road walked furthest.
 
 ## Blank record
 

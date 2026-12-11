@@ -158,6 +158,16 @@ static func pouch(w: int, h: int) -> Texture2D:
 		return img)
 
 
+## The clerk's map lying flat on the desk top (regional map M4): a sheet
+## with a shadow. The map itself is drawn over it, live, by the desk top.
+static func desk_map(w: int, h: int) -> Texture2D:
+	return _kept("desk_map_%d_%d" % [w, h], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_shadow(img, 0, 0, w - 1, h - 1)
+		_sheet(img, 0, 0, w - 1, h - 1)
+		return img)
+
+
 ## The morning tray: a wooden tray with a stack of papers in it.
 static func tray(w: int, h: int, papers: int) -> Texture2D:
 	return _kept("tray_%d_%d_%d" % [w, h, mini(papers, 5)], func() -> Image:

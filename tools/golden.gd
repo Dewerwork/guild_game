@@ -66,6 +66,19 @@ const SETTINGS := {
 	"resolution.medicine": true,
 	"resolution.misfiled": true,
 	"sheet.field_min": -3,
+	# Quests are placed on the region map and their distances come from it
+	# (regional map M1); routes are planned at dispatch, and a party may take
+	# its own (M2).
+	"region.enabled": true,
+	"route.enabled": true,
+	# Trips are walked cell by cell, and a party can lose its way (M3); the
+	# clerk's map fills in from the trips debriefed (M4); parties notice what
+	# is near the road (M7); the jobs' causes are seeded on the true map (M8).
+	"nav.enabled": true,
+	"map.enabled": true,
+	"notice.enabled": true,
+	"seed.enabled": true,
+	"mission.enabled": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -73,7 +86,7 @@ const SETTINGS := {
 const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99},
 	{"sim_seed": 7, "player_seed": 3},
-	{"sim_seed": 2026, "player_seed": 21},
+	{"sim_seed": 2026, "player_seed": 3},
 ]
 
 ## The full year at scale.
@@ -110,7 +123,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## with the
+## the region map, and with the
 ## examiner's visit, her seniority weights and the clerk's rent and food as
 ## they were before 3 December. They are real saves from older versions, so
 ## they cannot be written again.
@@ -135,6 +148,13 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("resolution.medicine")
 	settings.erase("resolution.misfiled")
 	settings.erase("sheet.field_min")
+	settings.erase("region.enabled")
+	settings.erase("route.enabled")
+	settings.erase("nav.enabled")
+	settings.erase("map.enabled")
+	settings.erase("notice.enabled")
+	settings.erase("seed.enabled")
+	settings.erase("mission.enabled")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

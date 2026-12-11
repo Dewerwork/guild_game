@@ -190,3 +190,23 @@ func test_the_tracking_book_has_field_notes_and_the_map() -> void:
 	assert_not_null(book.find_child("CasePlace_0", true, false), "the field notes")
 	assert_not_null(book.find_child("MapPlace_1", true, false), "two places on the map")
 	assert_eq(book.find_children("RequestForm", "", true, false).size(), 1, "offered once")
+
+
+func test_with_the_clerks_map_its_facts_are_drawn_on_it_not_written_out() -> void:
+	var data := P.plot_data({"calendar.months_in_campaign": 6, "region.enabled": true, "route.enabled": true,
+		"nav.enabled": true, "map.enabled": true})
+	var sim := Simulation.new(P.plot_content_with(_cold_on_the_map, data), 1)
+	P.play_days(sim, 1)
+	CaseNotes.learn(sim, COLD, CaseNotes.APPRAISED, CaseNotes.APPRAISAL, "confirmed")
+	var plot := (sim.region_map_view()["markers"] as Array).filter(func(mark: Dictionary) -> bool:
+		return bool(mark.get("plot", false)))
+	assert_eq(plot.size(), 1, "drawn on the clerk's map (MAP-10)")
+	var said := str(plot[0]["texts"][0])
+	assert_string_contains(said, COLD_TEXT)
+	assert_string_contains(said, CaseNotes.sure_words("confirmed"), "how sure, as the page said")
+	assert_eq(int(plot[0]["heard_day"]), sim.calendar.day, "when, for the age filter")
+	var book := TrackingBook.new()
+	add_child_autofree(book)
+	book.open_book(sim.view())
+	assert_null(book.find_child("MapPlace_0", true, false), "not written out in the tracking book")
+	assert_not_null(book.find_child("RequestForm", true, false), "the request form still offered, from the field notes")

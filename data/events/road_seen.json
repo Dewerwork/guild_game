@@ -1,0 +1,15 @@
+{
+  "id": "road_seen",
+  "about": "What a party saw on a stretch of road it walked, out or home (regional map M6, SRC-2): written at the debrief for each stretch with words, with the clerk's map growing. The party remembers it and gossip passes it on; whoever tells the clerk of it puts it on the map as hearsay, counted by its origin, the party that saw it, however many mouths it passed through. The clerk's own record of the trip is the debrief's, so it is not on file. Not something anyone opens a chat with, and it sits under memory.volunteer_at, so it never would. Draft.",
+  "tellable": true,
+  "juice": 1,
+  "gist": "{road} as {people} found it ({words})",
+  "parts": ["saw"],
+  "witness_subject": "saw",
+  "cannot_open": ["saw"],
+  "hidden_facts": ["origin"],
+  "appraisal": {
+    "saw": {"valence": 0, "strength": 35},
+    "heard_of": {"valence": 0, "strength": 35, "half_life_percent": 50}
+  }
+}

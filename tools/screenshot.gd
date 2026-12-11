@@ -211,7 +211,7 @@ func _papers() -> void:
 	await main.go_to_desk_top()
 	for entry: Array in [["paper_slip_tray", main._on_tray, main.dispatch_form], ["paper_tracking_book", main._on_tracking_book, main.tracking_book],
 			["paper_stock_ledger", main._on_armoury, main.armoury_dialog], ["paper_calendar", main.open_calendar, main.notice_dialog],
-			["paper_tally", main.open_tally, main.notice_dialog]]:
+			["paper_tally", main.open_tally, main.notice_dialog], ["paper_map", main.desk_top_view.map_pressed.emit, main.map_paper]]:
 		(entry[1] as Callable).call()
 		await _paper(str(entry[0]), entry[2])
 		await _leave()

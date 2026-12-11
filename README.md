@@ -93,6 +93,15 @@ paperwork on the desk below.
 | 74. Plot stage P9: recon (`docs/design/plot-p9-build-brief.md`) | **Done.** The request of the guild's own has a second part: a plot job on the board and a kind of recon (scout, watch, ask around, bring back a sample, follow; `Recon`). The request lands on the desk and is sent as any slip, the desk budget paying `custom.fee_per_day` a day out: an F-rank job with no tags, at the job's distance and on its road, its kind's `days` at the place (at least one). A party that gets there learns each of the slip's checks of that kind their pooled skill reaches (level 0 always), at reported, noticed by the one best at it; and is seen on the slip's `exposure`, less `plots.recon_stealth_percent` (10) a point of pooled Stealth, which sets its `exposed_flags` and adds `plots.recon_spotted_awareness` (1). The debrief says where they went, what they found or that there was nothing more, and that they were seen. It counts toward the quota as go and look does. The waiting warning for recon checks is gone; one new event, `plot_recon`. Stand-in: a recon back the same day takes a day. The party's words are drafts for David. Not yet run: the tests are written and wait for David's word. |
 | 75. Plot stage P10: world effects (`docs/design/plot-p10-build-brief.md`) | **Done.** A stage's, a band's and an agent reaction's `effects` are structured now (`WorldEffects`): a road raised or lowered by ranks through `RoadNotes.raise`; a mix that weights the ordinary jobs coming in by tag or place (each 100 plus the weights it matches, one roll; with none in force the draw is as before); a posting that brings an ordinary job to the desk a set number of days later, unless it is in play; and a line in the morning's notices. A road or a mix lasts while its source does: a stage's until the stage turns, a band's or a reaction's until the plot ends. A stage's hall mood is overheard when it begins. A band's `standing` moves the view of the guild held by the town, a place's people or one townsperson, 1 to 5 either way, as a `plot_standing` event they remember (with `repute.enabled`). Each kind is checked. Prices load and wait for a hook in the market, the one waiting warning left. The F3 inspector lists the effects in force. Stand-ins: prices; a posting names an ordinary quest, not a beat; the hall mood is heard from "Someone in the hall", a draft for David. Not yet run: the tests are written and wait for David's word. |
 | 76. Plot stage P11: the clerk's map and field notes (`docs/design/plot-p11-build-brief.md`) | **Done, and with it the plot system.** Where a fact lands counts now (FCT-4). The tracking book's Case notes page is the Field notes page, with the facts that land in the notes. A fact that lands on the map is a marker on the clerk's map (`ClerkMap`, `view()["clerk_map"]`): at its region place's cell of `data/region/map.json`, or at a town place on the guild's cell, with how sure the clerk is, who it came from and how long ago, struck through when stale, and how far from the place it may be (3 cells for hearsay down to 0 confirmed). It is worked out from what the clerk knows each time, with no new saved state. A map fact may be placed by its region place alone. Stand-in: until the regional map's stage M4 draws the map, the tracking book writes its markers out on a page of their own, "The clerk's map", place by place, with what the old survey says of each. Not yet run: the tests are written and wait for David's word. |
+| 77. The regional map, stage M1: the true map (`docs/design/regional-map-build-brief.md`) | **Done.** `data/region/map.json` is loaded and checked (`Region`): each cell's terrain, what the old survey shows of it, its area and danger, the quickest way through it and any river crossing, with the writers' notes dropped as it is read. Crossing a cell takes its terrain's days, or its way's when quicker, a road a fifth faster than open ground, a lake never crossed, a river waded slowly away from a bridge or ford (`Routes`, tuning `region`). The campaign starts in spring; the seasons change the ground as the requirements' section 15.1 proposes (fords run deep in spring, winter closes the high pass), for the stages that walk trips. Every quest is placed: 37 on the map (`region_place`), 11 at a town place. With `region.enabled` (on), a placed quest's distance is the shortest way from the guild in summer, so country jobs are 1 to 10 days out where their slips said 1 to 3, and a job in town has no travel; plot slips, requests of the guild's own and recon at a region place go by the map too. Until stage M3 a trip's danger and tags still come from its road record. The golden masters are recorded again with the map on; the third everyday campaign plays with player seed 8 in place of 21, since with the longer trips no campaign ran a party exam or heard a lie, and the guards that every room and every kind of belief is covered failed. |
+| 78. The regional map, stage M2: routes and dispatch (`docs/design/regional-map-build-brief.md`) | **Done.** The dispatch form has a page, "The way there and home", with the clerk's map drawn on paper (`MapView`): what the survey shows, framed on the country around the job, the route there in ink and the route home dashed, the days of each, and the desk's guess at each route's danger in words, from the terrain the survey shows and the road notes the desk has. The desk plans on what the clerk's map shows, never the true map: a blank cell costs a day and a half of open ground, with no ways on it. Clicking the map lays waypoints, Shift for the way home (`plan_route`). A party plans its own route on the same map, quicker off the ways for Survival and the wilderness tag, slower for a cautious party; when its own would save half a day or more, or a cautious party's would keep to the ways more, the member with the most Survival argues for it at the counter, and the clerk can take their way. At dispatch a party that prefers its own route keeps to the clerk's on one draw of its own, more often for trust, Discipline and a small saving, less for Ambition and a large one (`RoutePlans`, tuning `route`). The party keeps the route planned and the route taken; until stage M3 walks it, the route taken changes nothing about the trip. The golden masters are recorded again with `route.enabled` on; the random player takes a party's way half the times one argues. The two arguing lines (`route_shorter`, `route_safer` in the default voice) are a draft for David. |
+| 79. The regional map, stage M3: navigation (`docs/design/regional-map-build-brief.md`) | **Done**, with the debrief's two new kinds of line in draft. With `nav.enabled` (on), a party sent to a job on the map walks its trip at dispatch, cell by cell, on a generator of its own (`Navigation`): the Guide offers the next cell of the route it took, and it takes it at a follow chance from the ground, its Survival, wilderness, Perception and Wisdom, and what the clerk's map shows of the cell, halved while it is lost; missing it, it drifts ahead or aside, toward where it believes the job is. It can be lost without knowing it, until a known way or landmark sets it right or it notices at a day's end; doubt adds up as it strays, notices it was lost and runs over the days planned, and past a limit raised by Courage, Ambition and Discipline it turns for home (a heroic member goes on where lives hang). Where it believes the job is, it finds it within two cells, or may see it is the wrong place, more often for Perception, Survival, Lore and what the clerk wrote of the job; not seeing it, it finds nothing there and comes home and says so, honestly. The road is then the cells it crossed (`Roads.from_trip`): the danger out and home is the worst cell crossed each way, in its season, the tags the terrain's where four cells of it were crossed off the ways, the encounters from the cells crossed home; the days on the road are the days walked, Athletics in every step, and so is the road's base. A walk that never reached the work counts as a retreat and is named "Turned back" or "Found nothing there", and the way there in the debrief says which. The trip is kept on the party and never shown. About one trip in eighteen turns back and one in ninety finds nothing in the golden campaigns. Not yet: the tracking book's place for a party on its route and a search along the clerk's route (the brief's 8.7) wait for stage M4's map. The golden masters are recorded again with `nav.enabled` on; the third everyday campaign plays with player seed 3 in place of 8, since with the walks no campaign ran a party exam or heard a lie. |
+| 80. The regional map, stage M4: the clerk's map (`docs/design/regional-map-build-brief.md`) | **Done**, with the map on the desk top as a stand-in for the wall and the searchers' new line in draft. With `map.enabled` (on), what a debriefed party walked fills in the clerk's map (`MapNotes`, kept with the save): every cell it crossed is charted and every cell beside one at least sketchy, so its terrain, ways and places show on the dispatch form's map and the routes are planned on them; the last twenty trips are drawn on it in pencil, with the route the clerk planned faint beside each. Nothing it shows was not crossed or stood beside. The tracking book says where a party away should be on the clerk's route that day, by the nearest place the map names ("on the road out, near Westcombe"). A news run or rescue looks along the clerk's route: where the party's trip went worst more than three cells off it, it finds no trace, and the tracking book says so; the searchers' line for it is a draft for David. The map lies small on the desk top, below the slip tray, drawn as it now stands; clicked, it opens out big on a sheet of its own, the whole map, with a box to tick for each layer in a column beside it: the ground, the ways, the lie of the land (a wash darker for harder ground), the pencil lines, the jobs posted, the parties away where they should be, and the plot's facts the clerk has heard of, the desk's guess at the danger from the terrain, and the clerk's own notes: a click on the map picks a cell, and the line under it takes a note there in the clerk's hand, with the day (`note_on_map`, free). The map lies on the desk top rather than hanging on the wall behind the desk, which the base view never shows; David can overrule. Markers by source and age wait for stage M5. The golden masters are recorded again with `map.enabled` on; the random player writes a note on the map for one job in five, chosen by the job's id so its other draws go as before. |
+| 81. The regional map, stage M5: markers on the clerk's map (`docs/design/regional-map-build-brief.md`) | **Done**, with staff and coworkers as sources waiting for someone to hear them from. With the clerk's map growing, everything the desk hears of a road is a marker on the map as well as in the old ledger (`MapNotes.hear_road`): what a party back from it says, at the cell where its trip went worst; what the searchers sent after a party say of it, at the same cell; what a client or a tradesperson says, at the middle of the road until someone sees it. The same words of the same road add a report; each report carries where it came from (the party, the searchers, the client's job, the tradesperson), and the same source twice counts once (SRC-1). A marker is hearsay from one, likely from two who only heard, reported from one official source (a party back from the road, the searchers, staff or a coworker: MRK-3), and confirmed from two (MRK-1): faint pencil, heavy pencil, ink, ink boxed as stamped, ringed as far as it may be off. A client's job posted at the desk is a confirmed marker at its place, with the fee they shook on (MRK-2), struck once the job is done. Wolves, the dead, armed men, something in the sky and bandits after the loot move: seen again elsewhere, their marker goes where they were seen last, with the day, and the places they were seen before stay in faint pencil (MRK-7). The danger guess is raised by what the desk was told for certain: a job's place to at least the rank stamped on it, and a thing that moves, reported, one rank over the terrain's guess. The clerk can raise a marker a level by hand, drawn in the clerk's own blue ink, or strike it through (`mark_on_map`, free; MRK-4, MRK-5). A marker not heard of for four weeks is old and drawn faint (MRK-6), and the map shows the markers heard of within a week, four weeks or any time, one ticked at a time (MRK-8). The last sixty are kept. With the map, the tracking book's Roads page goes (CHG-5), and so does its page of the plot's facts that land on the map: the map draws them, with how sure, from whom and how long ago under the pointer (MAP-10). The golden masters are recorded again. Stand-ins: nobody on the staff walks the roads and coworkers are still to be designed, so nothing official is heard from either yet (stage M6 hears the hall's talk); no source says which way a thing was heading; the plot's markers are marked in the case notes, not by hand on the map. |
+| 82. The regional map, stage M6: markers from conversation (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft and townspeople's own sightings waiting for stage M8. With the clerk's map growing, what a party saw on each stretch of its road, the road out and the road home, is something its survivors remember (`road_seen`, written at the debrief), and gossip passes it on like any small news, carrying the party it came from wherever it goes (SRC-2). The debrief tells the clerk only the last stretch, so the rest reaches the desk by talk. The hall chat has "Anything on the roads?" and, on the next page, "Anything on the barrow road?" for each road: asked, someone tells the newest thing they remember of it, seen or heard, that they have not told the clerk, and it goes on the clerk's map as hearsay, where it was seen, ringed as a rough area (MRK-9); overheard in the hall, the same. One party's sighting is one origin however many mouths it passed through (SRC-1), so a second party's makes it likely; heard first as talk, a party's own debrief later counts as the report. A sighting heard of late is placed by the day it was seen: an older one moves nothing. Asked about a road they know nothing of, they say so. A member of staff who saw a thing themselves would report it (MRK-3); none walk the roads yet. The golden masters are recorded again. |
+| 83. The regional map, stage M7: on the road (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft and nothing but the plot's open causes on the true map until stage M8. With `notice.enabled` (on, and only with the clerk's map growing), a party back from a trip may have noticed something near its road: whatever the true map held within three cells of a cell it crossed, on the day it crossed it, and not at the job itself (ROD-1, FIX-2). For now that is a plot's cause left open at a place of the region, from the day it opened to the day it closed. One roll a thing, the party's own, from where the trip came closest: likelier for a bigger thing (by rank), a nearer one, and the party's pooled Survival, Perception and Stealth and its Wilderness (ROD-2). Whoever back has the best Perception saw it: clearly at Perception 1 or better ("something big laired up", by the thing's tags), otherwise only "something not right". In the debrief they hint at it ("Going out, we passed something I didn't like the look of, over by Forgotten Rook."), unasked if they would tell the truth and are not reserved, otherwise only when the clerk asks how the road was. The clerk can then ask what it was: the answer is as clear as they saw it, and it goes on the clerk's map as a debrief's report, at the thing when seen clearly and where they passed it when not, named by the nearest place the map shows (ROD-3). Two parties confirm it; a clear report moves a marker only guessed at; a reported one raises the danger guess a rank. Noticing changes nothing about the trip. |
+| 84. The regional map, stage M8: seeding the world (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft, and townspeople's own sightings and seasonal weighting waiting. With `seed.enabled` (on, and only with the region map), a regular job drawn from the pool does not walk in at once: its cause goes on the true map at the job's place, or a town place for a job in town (SEE-2), and how it reaches the desk is its reporting mode, by the kind of its place (SEE-3, SEE-4). A job in town walks in after a day or so. At a village, a hamlet, a farm, an abbey, a mine, a manor or a fort, its client walks in after two to five days, or the day after somebody notices it, whichever is first. Anywhere nobody lives (a cave, a tomb, a cairn), it becomes a job only once somebody notices it: a party passing on the road (stage M7), or someone passing by on a way nearby, at a small chance a day that grows with its size. Nobody noticing makes it worse (SEE-6): after six days it grows a rank, and one that must be noticed and never is strikes on its own after eight to sixteen days, its client walking in with a job a rank harder than it was written. One in five of those ends on its own first (SEE-7). The dead, beasts, armed bands and flying things at a peopled place come from six cells off and reach it the day its client walks in (SEE-5), so a party can see one on the move and a second report moves its marker. Whenever fewer than three jobs wait at the desk, on the desk or on the board, one more walks in that day (SEE-9), and every draw from the pool leans twice over toward places within six cells of a plot at work and toward work in town at rank E or under. The plot's jobs in play stand on the true map at their places as they appear (SEE-8), with its causes left open. What is on the true map makes the country about it dangerous (REG-5): within two cells of a trouble, a trip's cell is as dangerous as the trouble's rank less one, a rank more for each other trouble there, not counting the job's own place. A party at the wrong place that does not see it finds whatever the true map holds within two cells of where it stopped (ARR-3): it comes home with "Found something else", says the job was not what the client told of, and tells what it found unasked, clearly, with the marker at the thing; telling it brings that client in the next day. In the three golden campaigns about as many jobs come in over the two months (69 against 77 a campaign) but fewer are finished (11 against 15): they come in later, some causes end unknown, and grown ones are harder. Setting the `seed.*` numbers waits on the balance tool. The golden masters are recorded again with `seed.enabled` on. |
+| 85. The regional map, stage M9: custom missions (`docs/design/regional-map-build-brief.md`) | **Done** for investigate and resolve, scouting and patrol, with its lines in draft; escort waits. With `mission.enabled` (on, and only with the clerk's map growing), the request of the guild's own offers each marker on the clerk's map, not struck and not a client's job, by its words and the place the map shows nearest it ("something big laired up, near Forgotten Rook") (CUS-1). "Go and look" scouts it: they look, report and keep clear, so only the road is dangerous (CUS-2). "Deal with it" finds out what is there and deals with whatever they can. What is there is the true map's, hidden from the clerk: a seeded cause within three cells of the place on the day they should get there, its rank the job's and its tags hidden hazards, so sending the right party is a judgement call, and a party that meets something beyond it pushes on or turns back by temperament (CUS-4). Back home, something there confirms the marker (CUS-5) and counts as noticed, so its client comes in. Dealt with, it ends and the marker is struck, and a peopled place sends word of thanks three days later, with money for the desk half the time (20 copper for an F-rank trouble, doubling each rank) (CUS-6). Nothing there, or gone before they came, strikes the marker. A road the desk has heard of can be patrolled ("Patrol it"): the party walks it as far as the place along it farthest from the guild, and takes on whatever the true map holds within two cells of it, the worst of them setting the job's rank. Back at a success, it has put an end to those and holds off whatever has raised the road's danger for two weeks; beaten, those count as noticed. Every request of the guild's own counts toward the quota whatever comes of it (CUS-7), its loot is bought at what it is truly worth with no haggling ("What's it worth, what I've ticked?", CUS-3), and anyone sent into danger two ranks or more above their file goes in the inquiry record (CUS-8). A request needs the plots running, and the golden campaigns run without them, so they play no missions: the golden masters change only by the switch. |
 
 2330 tests pass headless. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -381,7 +390,7 @@ rack; it goes after a few seconds, or when clicked.
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
 | The desk lip, below the hall | The snuffer, and a candle for each time slot, lit while it is left, which burns down when a stamp uses it. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
 | The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
-| The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. **Up arrow** or **Esc** to the hall |
+| The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. The clerk's map, small, below the slip tray (with the regional map's stage M4). A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. Click the map to open it out big, and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; put down, it lies small again as ticked. **Up arrow** or **Esc** to the hall |
 | Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
 | The Training Yard, the Magic Room and the Testing Room | Jory Brask, Mirabel Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
@@ -960,6 +969,12 @@ chemistry, talents, discipline, drills, rivals, party size, conditions,
 fatigue and the kit from the armoury. A roll of 1 to 100 is taken from it;
 what is left, the margin, picks the tier, best first. A roll of 100 drops a
 tier. None of these numbers is ever shown outside F3.
+
+**Where the job is.** Every quest is placed on the region map
+(`data/region/map.json`), or at a place in town. With `region.enabled`, its
+distance is the shortest way there from the guild, so a job at Westcombe is
+three days out and one at the glass monastery nine; a job in town has no
+travel at all.
 
 **Three layers.** A quest with a distance is walked on a road
 (`data/roads/`), and decided in three layers, each with its own fit, roll,
@@ -1564,7 +1579,7 @@ The other data files hold content:
 | `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
 | `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`, `encounters`) or is `true` (`herbs`, `medicine`, for a later stage). Checked by `FieldSkills.validate` |
 | `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet), each with the `source` whose raise of a road (Q7) brings it onto that road's way home. Checked by `ReturnTrouble.validate` |
-| `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`). Checked by `RoadNotes.validate` |
+| `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`), and the tags of what followed a party home that move about, with `carrying` for bandits after the loot (`moving`: with the clerk's map, regional map M5, a marker of one goes where it was seen last), and what a party says of something it noticed off its road (`seen`, regional map M7: `clear` words by tag, `vague` words, the `hint` out and home, the clerk's `question`, and the `detail`, clear or vague, with `{place}`, `{words}` and `{Words}`; and with the world seeded, regional map M8, the `hint` and `detail` for what a party `found` at the wrong place), and what a party back from a mission of the guild's own says of it (`mission`, regional map M9: `looked`, `done`, `failed` and `nothing`, with `{place}`, `{words}` and `{Words}`, and the day's `thanks`, `paid` or `thanked`, with `{place}` and `{amount}`). Checked by `RoadNotes.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause` and `season`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. The old `threat` field is retired (plot stage P1): quests made from plots are given their `plot`, `beat` and `slip` by the game, and `Quest.validate` refuses any of the four in a quest file. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
 | `data/roads/` | The eight roads out of Thornwick, one file each named by its id: its `name` as a sentence has it ("the Fenn road"), its `danger_rank` (a rank letter, never shown), its `tags` (what it asks of a party both ways), `encounters` (`[{"tag", "weight"}]`, what can follow a party home when the road's danger is above the job's true rank), `raised_by` (what makes it worse: `{"source", "by": ranks, "from_day"}` entries, which the campaign's own raises join; none yet) and `draft`. A quest that names no road takes `roads.default_by_distance` for its distance. Checked by `Roads.validate` |
 | `data/remedies/` | Monster remedies (stage Q6b), in draft, one file each named by its id: its `name` and `picture`, its shelf (`category`), the monster `part` it is made from (a loot item), the tradesperson who makes it (`maker`) and its `cost`, what it does without Medicine and with it (`effect`, `with_medicine`: `regrow` grows back one of the losses in `restores`), its `side_effect` (`{"condition" or "mark", "percent"}`, a mark being a lasting condition), `description` and `used_line`. Each is an item as well, a healing item worth its cost. A tradesperson offers to make one, beside their goods, when they visit with `resolution.medicine` and the guild holds the part. Checked by `Remedies.validate` |
@@ -1579,9 +1594,9 @@ The other data files hold content:
 | `data/dialog/sign_up.json` | The conversation at the sign-up desk |
 | `data/dialog/work_request.json` | Someone from the hall asking for work, or to go out with someone next time, or not to |
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
-| `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle |
+| `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle, or for the guild's own work its worth (regional map M9) |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
-| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
+| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). Under the Roads heading, with the clerk's map growing (regional map M6): `roads` ("Anything on the roads?") and `road`, one for each road, with `{road}`. Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file, and how a client with a history greets the clerk, by band (`client_greetings`), checked by `Clients.validate` |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/inventions.json` | What the clerk can make up about someone: eight templates, four unkind and four favourable, each a tellable event type with the part whom it is about plays, the other person's part or the job it needs, its facts, its label, its gist, and the clerk's words for telling it and others' for passing it on (see `sim/inventions.gd`) |
@@ -1614,7 +1629,7 @@ The other data files hold content:
 | `data/drills.json` | The drills (R6): each one's room, beats and what each reads, Jory's twist and the beat he sets it off at, and what it can leave; the twists; the report's headings; and the words for incidents, the report and supper |
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
-| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
+| `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3) or something other than the job (`found_other`, M8); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -1670,7 +1685,19 @@ today,medicine --name q6-medicine`, and `docs/balance/q8-misfiled.md`
 misfiled growth against medicine and today, with `--rules
 today,medicine,misfiled --name q8-misfiled`. `docs/balance/q9-all.md` is
 every rule against today, with `--rules today,all --name q9-all`, the check
-that quest resolution is done.
+that quest resolution is done. `docs/balance/m1-region.md` is the regional
+map's stage M1 against every rule and today, with `--rules today,all,map
+--runs 200 --kit none,best,full --cohesion 0,20,-20 --seed 1 --name
+m1-region`: with every quest's distance from the map, a fair party completes
+76.5% against every rule's 81.5%, and is away 5.4 days against 3.8, the
+longer trips the map gives. `docs/balance/m3-nav.md` is stage M3's walks
+against the map alone and today, with `--rules today,map,nav --runs 25
+--kit best --cohesion 0 --seed 1 --name m3-nav` (25 runs a party, to
+finish in ten minutes): walking each trip cell by cell on the old
+survey's shortest way, a fair party completes 83.4% against the map's
+83.3%, turns back on the road 5.2% of the time against 5.0%, and is away
+5.8 days against 5.4. The balance tool walks a quest's plain route, with
+no clerk's plan and no argument.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -1859,11 +1886,34 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
                    danger, what the party carries, and the harm taken so far
   roads.gd         The road a quest's party takes, what its danger costs, and the checks on
                    data/roads/ and the travel tiers
+  region.gd        The true map, read once from data/region/map.json: each cell's terrain,
+                   survey state, area, way and crossing, the places, ways and areas, and
+                   the checks on the file; writers' notes are dropped as it is read
+  routes.gd        What crossing a cell costs, in a season and for a party, the shortest
+                   way between two cells, and a quest's distance from the map
+  route_plans.gd   The routes planned at dispatch, on what the clerk's map shows: the
+                   clerk's, through waypoints, the party's own and its argument, the draw
+                   for which one the party takes, the danger guess, and the map the form draws
+  navigation.gd    The trip a party walks at dispatch, cell by cell: the Guide's clue and
+                   the follow chance, drift, being lost and setting it right, the day's end,
+                   doubt, arriving at the right place or the wrong one, and the walk home
+  map_notes.gd     The clerk's map as debriefs fill it in: the survey each trip charts and
+                   sketches, the trips in pencil, and where a party away should be on it
+  road_sights.gd   What the true map holds near a trip, on the day it passed, that a party
+                   can notice, who saw it and how clearly, and the marker once it is told
+  seeding.gd       The regular jobs' causes on the true map before anyone hears of them:
+                   how each reaches the desk, growing, striking or ending, a mover's
+                   path, the pacing rule, the danger about them and the wrong place
+  missions.gd      The guild's own requests aimed at a marker on the clerk's map, or a
+                   road to patrol: what is truly there, what the party finds, the
+                   marker confirmed or struck, the road held quiet, thanks from a
+                   place helped, and the desk's side of it
   gear.gd          What carried things do in each layer: every bonus that meets the layer's
                    tags, consumables spent, and armour and shields soaking for their wearer
-  journeys.gd      What the desk keeps of a trip in layers: who carries what, where a party
-                   is, the road a slip names, the client's word of a job done by a party
-                   nobody has seen since, and what Deception and Lore bring home
+  journeys.gd      A party sent, its outcome decided at dispatch, and what the desk keeps of
+                   a trip in layers: who carries what, where a party is, the road a slip
+                   names, the client's word of a job done by a party nobody has seen
+                   since, and what Deception and Lore bring home
   pooling.gd       A party's rating in a field skill or an attribute: the highest member's
                    plus half of everyone else's, held between a floor and a ceiling
   hazards.gd       Hidden hazards a party may see coming at the start of a layer, what each
@@ -1968,7 +2018,8 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    stamp_holder.gd (a lasting paper with its marks), quest_slip.gd
                    (a posted quest's slip, on the board, in the tray or in hand),
                    dispatch_form.gd (the dispatch form at the counter, with kit
-                   beside each name and a tick or a cross for each answer),
+                   beside each name, a tick or a cross for each answer, and
+                   the way there and home on the clerk's map),
                    search_order.gd (the search order, at the counter), roster.gd
                    (the roster on a clipboard beside either, to tick people
                    over from), send_chit.gd
@@ -1978,6 +2029,11 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (Mirabel's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
+  map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
+                   terrain hatching, ways, places, and routes in ink and pencil;
+                   a click lays a waypoint; the wall map's layers) and
+                   map_paper.gd (the clerk's map opened out big from the desk top,
+                   with a box to tick for each layer)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
                    column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
@@ -5946,9 +6002,10 @@ part, the shape of draft 2:
   `ordinary`, `brisk`: 10, 8, 6 and 4); ordinary quests in P4.
 - **PB48.** The slip's `reward` is retired; the game pays the going rate
   for the claimed rank. A slip that still has one is told so, once.
-- The region map is read for its place ids only, by the checks
-  (`PlotContent.region_places`), until the map's own stage M1 loads it; a
-  change to `data/region/map.json` now runs the plot tests.
+- The region map was read for its place ids only, by the checks
+  (`PlotContent.region_places`), until the map's own stage M1 loaded it
+  (`Region`); a change to `data/region/map.json` runs the plot tests and
+  the region's.
 - A `cause` is allowed only on a slip with a disruption condition, since it
   opens only when the slip comes back hollow; it needs a place, every
   ending, at least one harm and both `next` lines, and its two bands are
@@ -6440,6 +6497,649 @@ Rules the brief left open, for the clerk's map and field notes:
   how long ago.
 - The map page reads "The old survey: ..." under a place's name.
 
+### The regional map
+
+`docs/design/regional-map-build-brief.md` turns the regional map
+requirements into nine stages, M1 to M9. All nine are built, M9 for
+investigate and resolve, scouting and patrol; escort waits.
+
+**M1, the true map.** `Region.map()` reads `data/region/map.json` once.
+Each cell has its terrain (`terrain`), what the old survey shows of it on
+day one (`survey`), its area (`area`, with the area's danger rank), the
+quickest way through it (`way`, `ways_at`) and any river crossing
+(`crossing`). Places keep their name, kind, cell, area and survey line;
+ways their kind and cells; areas their kind, danger and survey line.
+Writers' notes are dropped as the file is read. `PlotContent.region_map()`
+reads through it. What the file gets wrong is reported by
+`GameData.validate()`, and so is a data road that is not a way on the map
+or a quest placed somewhere the map does not have.
+
+`Routes` says what a step costs: a cell's terrain days
+(`region.terrain_days`, in cells of open ground: plains and farmland 1,
+forest and hills 1.5, ruins 1.25, deep forest and marsh 2, mountains 2.5, a
+river waded away from a crossing 3, a lake never), or its way's when that
+is quicker (`region.way_days`: road 0.8, path 0.9, trail 1), times the
+season's factor, a quarter day each, and 1.414 times that for a diagonal. A
+diagonal step never slips between two water cells unless a way runs on
+across it, and a route can always end on its destination (the drowned
+chapel is reached from the shore). `Routes.shortest` finds the quickest way
+between two cells; `Routes.from_guild` the days to every cell, worked out
+once.
+
+The seasons follow the months (`Calendar.season_on`): the campaign starts
+in spring, as the window in the clerk's room shows. Each season's entry in
+`region.seasons` holds factors on crossing days, points on the follow
+chance and steps of danger, each by terrain, way kind or crossing kind, and
+the kinds of place it closes: in spring the fords take twice as long, in
+winter the high pass is closed. Nothing walks a trip day by day until stage
+M3, so for now the seasons are read by the tests and wait for it.
+
+A quest file names its `region_place`, or for a job in town its `place`.
+With `region.enabled` (on in the game, off in the tests' fixture), a
+placed quest's `distance_days` is the shortest way from the guild in
+summer for no party in particular, rounded, at least 1, and a job at a town
+place has none (`Routes.distance_days`). The file's number stays as the
+distance with the map off. Plot slips, requests of the guild's own and
+recon go by their region place the same way; one with no region place
+keeps the distance written. Everything that reads a quest's distance (the
+slip, the posting form, the expected return, the road's fit, the fee for a
+request) reads the map's. The longer trips stand (RGN-6): no deadline falls
+short of its trip and its work, and the checks keep it so.
+
+Rules the brief left open, for M1:
+
+- A quest names `place` or `region_place`, never both.
+- The guild's cell may not be water.
+- Requests of the guild's own at a town place keep the distance of the
+  first slip set there, as before.
+
+**M2, routes and dispatch.** With `route.enabled` (on in the game, off in
+the tests' fixture), a job on the map has a page on the dispatch form, "The
+way there and home". `RoutePlans` plans on the clerk's map, never the true
+one: the survey's terrain and ways on charted and sketchy cells, and
+`route.blank_days` of open ground for a blank cell, with no ways on it, in no
+season (`Routes.NO_SEASON`, a costs table with `survey` and `blank`). The
+first plan there and the plan home are the shortest. The clerk can lay
+either through waypoints, up to eight (`plan_route(quest_id, out_points,
+back_points, theirs)`, replayed like every action); each leg is the shortest
+between its points. Below the map, each route's days and the desk's guess at
+its danger, in words: the worst terrain the survey shows on it
+(`route.estimate_by_terrain`, from "quiet country" to "deadly country"),
+whether some of it is unmapped, and the road notes the desk has for a way it
+follows. Never the true danger.
+
+The party plans on the same map with costs of its own: off the ways a cell
+costs `1 − route.per_survival × Survival − route.per_wilderness ×
+wilderness`, both pooled, held between `route.cross_least` and
+`route.cross_most`; a cautious party (mean Courage below `temperament.low`)
+pays `route.cautious_off_way` more off the ways. Weighed over the trip there
+and home on its own reckoning, its route is quicker or safer (cautious, and
+off the ways for fewer cells). When it saves `route.argue_days` or more, or is
+safer, the member with the most Survival argues for it when the job is
+offered, with a `route_shorter` or `route_safer` line, and the form draws
+their way in pencil with a button to take it. At dispatch a party that
+prefers its own (saves `route.prefer_days` or more, or safer) and was not
+given it keeps to the clerk's on one draw of its own generator (`"route"`):
+`route.keep_base`, plus `keep_per_trust` for each point of mean trust above
+where trust starts, plus `keep_per_discipline` for Discipline above the
+middle, less `keep_per_ambition` for Ambition, less `keep_per_day_saved` for
+each day saved, held between `keep_least` and `keep_most`. The party keeps the
+route planned (`route_out`, `route_back`, `route_days`, `route_theirs`) and,
+hidden, the route taken (`taken_out`, `taken_back`, `route_kept`). Until M3
+walks it, the route taken changes nothing about how the trip goes.
+
+Rules the brief left open, for M2:
+
+- Routes that differ by less than `route.prefer_days` over the trip there and
+  home are the same route to a party: no argument and no draw. On the map as
+  drawn, most skilled parties have nothing to argue; the arguments come
+  mostly from cautious parties keeping to the roads.
+- A waypoint on a cell nobody can cross (a lake) is refused.
+- A plan lasts until the party is sent or the day ends.
+- The map frames the known country around the routes and the job, so a job
+  close by is drawn large; the whole map shows when nothing is known.
+
+**M3, navigation.** With `nav.enabled` (on in the game, off in the tests'
+fixture; it needs the routes on), `Navigation.walk` works out the whole
+trip at dispatch, before the layers, on the party's generator `"nav"`, so
+nothing else draws differently. It starts at the guild on the route the
+party took. At each step the Guide offers a cell: the next of the plan
+while the party is on it, or, when it is lost, the first step of the
+shortest true way from where it really is. The party takes it at its
+follow chance (`nav.follow_by_way` or `nav.follow_by_terrain`, the
+season's change off the ways, `nav.follow_per_survival`,
+`follow_per_wilderness`, `follow_per_perception` and `follow_per_wisdom`
+for the party's pooled ratings, and `nav.follow_by_chart` for what the
+clerk's map shows of the cell, held between `nav.follow_min` and
+`nav.follow_max`), halved while lost (`nav.lost_follow_factor`). Missing
+it, it steps ahead toward where it believes the job is, or aside, the
+sides weighted `nav.drift_side_weight`, less for each point of Survival;
+never back, never into a cell nobody can cross. A step takes its cell's
+days in the season of that day, for this party, less Athletics.
+
+The party believes it is where its plan says. A step off the plan loses
+it; a way or landmark the clerk's map shows sets it right and it plans
+again on what it knows. A day ends each time the steps make a day; a lost
+party then notices at its follow chance for the worst ground of the day,
+spends `nav.bearings_days` getting its bearings, and plans again. Doubt
+(`doubt.*`) adds `farther_per_cell` for each cell a step takes it further
+from the job and takes `closer_per_cell` off for each nearer, adds
+`realize_jump` times the number of times it has had to get its bearings,
+`per_day_over` at each day's end past the days planned, `blank_cell` for a
+cell the map leaves blank and `low_morale_step` each step while the
+party's mean morale is low. At a day's end it is weighed against
+`doubt.limit_base`, more or less for the party's mean Courage, Ambition and
+Discipline from the middle; past it the party turns for home, unless a
+heroic member is with it on a job where lives hang. When the plan ends
+where it believes the job is, it finds it within `arrive.found_within_cells`
+of the true cell and is led the rest of the way; otherwise it sees it is
+wrong at `Navigation.realize_chance` (`arrive.*`, with a point for each
+note the clerk wrote of the job, three at most), gets its bearings and
+goes on, or does not, and finds nothing there. Home is on the route home
+from the job, or on the shortest way it knows from where it is; it is
+found when the party really is at the guild. Past `nav.most_days` out it
+turns, and past as many home it takes every clue, so no walk runs on.
+
+`Roads.from_trip` makes the road from the trip: the danger out the worst
+cell crossed on the way out on the day it was crossed (`Routes.danger_at`:
+its area's rank and the season's step), the danger home the same on the
+way home, a data road's raised danger raising the cells of its way; the
+tags each way the terrain's (`region.terrain_tags`) where
+`region.tag_min_cells` cells of it were crossed off the ways, and a data
+road's own where as many of its cells were; the encounters from the cells
+crossed home (`region.terrain_encounters`, or the data road's); the name
+the data road walked furthest out, or the slip's. The road layers' days
+are the days walked that way, and so is each road layer's base
+(`road.per_day`). A trip that turned on doubt or found the wrong place
+still rolls the road out, on the cells it crossed; if the road lets it
+through, its main tier is a retreat named `nav.tiers`' "Turned back" or
+"Found nothing there", it never reaches the work, and the debrief's way
+there tells it (`lost_heart`, `found_nothing` in
+`data/reports/debrief_layers.json`). The party keeps the trip (`trip`),
+never shown.
+
+Rules the brief left open, for M3:
+
+- The season's change to the follow chance is added, as the tuning's
+  seasons give points, not a factor.
+- The jobs of the tutorial week's own are not walked: they go as the week
+  has them.
+- A plan that runs into a cell nobody can cross (a blank cell that is a
+  lake, a pass closed in winter) is planned again around it.
+- A trip that never reached the work is home after the days it walked,
+  there and back, at least one.
+- Hurts on the way add no doubt in version 1.
+- Until stage M4, the tracking book and the searches go on as before:
+  nothing shows where a party should be on the clerk's route, and a search
+  does not look along it.
+
+**M4, the clerk's map.** With `map.enabled` (on in the game,
+off in the tests' fixture; it needs the walks on), `MapNotes` keeps what
+the clerk's map shows beyond the old survey, in `Simulation.map_notes`
+(saved, the clerk's). After a debrief (`MapNotes.after_debrief`, beside the
+road notes), each cell the party crossed, there and home, is charted and
+each cell beside one is at least sketchy (MB40); nothing is ever made less
+known. `RoutePlans.known` reads it, so the dispatch form's map draws those
+cells' terrain, ways, crossings and places, and both routes are planned on
+them. The trip is kept in pencil with the route there the clerk planned
+(`map.pencil_most`, 20, the newest kept) and the form's map draws each, the
+way walked in pencil and the plan faint and dashed beside it. The tracking
+book's place for a party on the road (`Journeys.where`) adds where it
+should be that day on the clerk's route, there or home, as the place
+nearest that point of the route among those the map shows
+(`MapNotes.near`): from the days the slip gives, never from the trip.
+
+A news run or rescue sent after a party looks along the route the clerk
+planned, there and home (`MapNotes.off_route`). The party's trip went
+worst at one true cell (`MapNotes.trouble_cell`): in the layer whose harm
+was worst (the worst fate, then how many it fell on), the most dangerous
+cell crossed on that part of the walk on the day it was crossed, or the
+cell of the work for the work; where nobody was hurt, the cell it turned
+at. More than `search.off_route_cells` (3) from the route, the search
+finds no trace (`Search.SEEN_NO_TRACE`): it confirms no deaths, saves
+nobody (a rescue's result is `no_trace`), and the tracking book has "No
+trace of them along the route marked". A party already home is still
+found gone home.
+
+Rules the brief left open, for M4:
+
+- The cells crossed are those walked there and home; a cell the party
+  only stood beside is sketchy, even if the old survey had it blank.
+- A place is known when its cell shows; a place the clerk only heard of
+  waits for the markers of stage M5.
+- The tracking book places the party by the fraction of the slip's days
+  gone, on the route planned, and names the nearest known place as the
+  crow flies.
+- Three cells off is counted in steps, a diagonal one step, from the
+  nearest cell of the route there or home.
+- The map lies small on the desk top and opens out big; the layers are
+  ticked on the big sheet, and the lie of the land and the danger guess,
+  both washes, start off.
+- A note is one line of sixty letters at most, one to a cell.
+- The danger layer is the terrain's guess alone; what the desk has heard
+  of a road waits for stage M5's markers.
+
+The map itself lies small on the desk top, below the slip tray, while the
+map grows (`view()["map_kept"]`): the whole map as it now stands
+(`Simulation.region_map_view`, `MapNotes.view`), with no words, drawn
+afresh whenever the desk top is shown. Clicked, it opens out big on a
+sheet of its own (`ui/map/map_paper.gd`, the paper kind `"map"`, 1080 by
+936): the whole map, drawn as the dispatch form draws it, 720 across, with
+a box to tick for each layer in a column beside it (MAP-4). Put down, the
+small map shows the layers as they were ticked.
+The ground (washes and hatching) and the ways; the lie of the land
+(MAP-5), off until ticked, a brown wash over each cell the map shows,
+darker for harder ground, by its days to cross on the clerk's map in
+half-steps from open ground (`"0"`) to three times it (`"4"`); the pencil
+lines; the jobs posted, on the board or on the desk, as small crosses at
+their places; the parties away, rings where they should be on the clerk's
+route, with "on the road out, near ..." under the pointer; and the plot's
+facts the clerk has heard of (`ClerkMap`), a red dot at each place, ringed
+as far as it may be off, faint when stale; the desk's guess at the danger
+(MAP-8), off until ticked, a red wash over each cell the map shows,
+darker for each rank its terrain suggests above F
+(`route.estimate_by_terrain`, as the dispatch form's guess); and the
+clerk's own notes (MAP-3), a short stroke of ink, the note and its day
+under the pointer. A party away or a job on a blank cell is not drawn.
+The boxes keep their ticks until the game is closed.
+
+A click on the map picks a cell, ringed; the line under the boxes then
+takes the clerk's note there, in the clerk's hand, up to sixty letters on
+one line (`Simulation.note_on_map`, free, `MapNotes.write_note`). One
+note a cell: writing again writes over it, and an empty line rubs it
+out. The notes are kept in `map_notes` with the day written.
+
+The map lies on the desk top rather than hanging
+on the wall behind the desk (MAP-9): the base view looks across the
+counter at the hall, so the wall behind the clerk is never seen, and the
+desk top is where the clerk works. The tracking book still
+writes the plot's markers out on a page of their own, as stage P11 left
+it, until stage M5 moves them onto the map.
+
+**M5, markers on the clerk's map.** With the clerk's map growing,
+`RoadNotes.hear` also marks what it hears on the map
+(`MapNotes.hear_road`), kept in `map_notes["markers"]`: `{"id", "about"
+(the road, or `job:<quest id>`), "words", "x", "y", "reports",
+"first_day", "heard_day", "seen_day", "moves", "was", "struck",
+"raised"}`. A debrief's words go at the cell where the party's trip went
+worst (`MapNotes.trouble_cell`), and so do the searchers' when they come
+back from a party they reached, or from where it fell
+(`RoadNotes.after_search`): the same words, so the party's own debrief
+later makes a second report. A client's or a tradesperson's words go at
+the middle cell of the road's way until someone sees the thing, when the
+marker goes where it was seen. Words already marked on that road,
+unstruck, add a report to that marker instead: `{"source", "from",
+"origin", "day"}`, where the origin is the party (`party:<id>`), the
+searchers (`search:<id>`), the client's job (`client:<quest id>`) or the
+tradesperson (`trader:<id>`), and a second report from the same origin is
+not counted (SRC-1, SRC-2).
+
+`MapNotes.level` reads the reports: two different official sources
+confirm, one reports, two other sources make it likely, one is hearsay;
+a level the clerk raised it to by hand (`raised`) stands if higher. The
+official sources (`RoadNotes.OFFICIAL`) are a debrief, the searchers,
+staff and a coworker (MRK-3); nobody on the staff walks the roads yet and
+coworkers are still to be designed, so nothing official is heard from
+either (stage M6's talk counts a member of staff only for what they saw
+themselves). A client posting a job is the surest word the desk gets (MRK-2):
+`post_quest` puts a marker at the job's place (`MapNotes.posted`),
+confirmed by the posting alone, with the fee shaken on and the rank
+stamped, and the debrief of the job done strikes it (MRK-5). A job in
+town has no place on the map, and a request of the guild's own is no
+client's posting.
+
+The map draws hearsay in faint pencil and small, likely in heavy pencil,
+reported in ink, confirmed in ink boxed as a stamp would, raised by hand
+in the clerk's own blue ink (MB50), each ringed as far as it may be off
+(`ClerkMap.SPREAD`: three cells for hearsay down to none confirmed). A
+pick by a marker on the opened map prints two boxes, "Raise a level"
+and "Struck" (`Simulation.mark_on_map`, free): raising goes one level, to
+confirmed at most; striking crosses it through, still readable, and
+ticking it again takes the line off (MRK-5). Heard again after it is
+struck, the same words make a new marker. A marker not heard of for
+`map.marker_old_days` (28) is old and drawn faint (MRK-6). The last
+`map.markers_most` (60) heard of are kept.
+
+Things that move (MRK-7) are whatever followed a party home with a tag
+in `road_notes.json`'s `moving` (beasts, the dead, armed men, something
+in the sky) and bandits after what it carried. Seen again at another
+cell, their marker goes there, with the day it was seen (`seen_day`),
+and keeps the last three places it was seen before (`was`), drawn as
+small rings in faint pencil joined by a dashed line to where it is now.
+Nothing says which way it was heading: no source says so yet.
+
+The map's danger guess (MAP-8) is the terrain's, raised by what the desk
+was told for certain (`MapNotes.danger_from`): a job's place to at least
+the rank stamped on it, and a thing that moves, reported or confirmed,
+one rank over the terrain's guess on the cells it may be off. Words of
+the going ("quiet", "hard going") stay words, and struck, old and
+hearsay markers raise nothing.
+
+The map shows the markers heard of within a week, four weeks or any time
+(MRK-8), ticked in a column beside it, one at a time (any time at first);
+the view carries the day (`region_map_view()["day"]`) to count back from.
+It replaced M5's first "Old news" box. The small map on the desk shows
+what was ticked when the sheet was put down.
+
+The plot's facts that land on the map (MAP-10) are drawn on it in red,
+each with how sure the clerk is, who said it and how long ago under the
+pointer, and with the map growing the tracking book no longer writes them
+out on a page of their own; its field notes page keeps the request form's
+button. Their levels are the case notes' own, and the clerk marks them
+there, not by hand on the map. With the map growing, the tracking book's
+Roads page is not written either (CHG-5). The old ledger (`road_notes`)
+is still kept, for the dispatch form's words on a route.
+
+Rules the brief left open, for M5:
+
+- A debrief and the searchers are official reports; a client and a
+  tradesperson are hearsay about a road. A client's posting confirms the
+  job's own marker.
+- "The same thing" is the same words of the same road, unstruck.
+- "If they are willing to pay, it counts for a lot" (MRK-2): the job's
+  stamped rank is the danger guess at its place.
+- What moves is decided by what followed the party home, from
+  `road_notes.json`; heading waits for a source that says it.
+- The age filter starts at any time, so nothing the clerk knows is hidden
+  until they choose; old markers are faint.
+
+**M6, markers from conversation.** With the clerk's map growing, a
+debrief writes, after the clerk's own marker, what the party saw on each
+stretch of its road it walked (`MapNotes.sightings`): one `road_seen`
+event a stretch, the road out and the road home, each with the words a
+debrief would use for that stretch alone (`RoadNotes.stretches`), the cell
+where that stretch went worst (`MapNotes.stretch_cell`), whether it moves,
+and its origin, `party:<id>`, in its facts. The survivors play `saw`. It is
+small news (juice 1, size 2, strength 35): told while fresh, remembered
+about a week, never a chat opener (under `memory.volunteer_at`, and
+`cannot_open`) and never what someone recalls of a friend. The stretch the
+debrief told counts as told the clerk (`ClerkKnowledge.note_told`), so
+nobody repeats it; the other reaches the desk only by talk. Gossip passes
+it on as it passes anything, and since what passes is the event, its
+origin goes with it: the origin is copied, never traced back (SRC-2).
+
+Whenever the clerk comes to hold a sighting as told by someone
+(`Gossip.clerk_believes`: asked in a chat, or an exchange overheard), it
+goes on the map (`MapNotes.heard_in_talk`) as a report from the teller,
+by name, with the source `talk` (`RoadNotes.TALK`): hearsay, counted by
+the sighting's origin, at the cell where it was seen, ringed three cells
+as hearsay is (MRK-9). A member of staff who was there would be `staff`,
+an official report (MRK-3); none walk the roads yet. A sighting heard of
+late is placed by the day it was seen (`hear_road`'s `seen_on`): it moves
+a thing that moves only when it is newer than the marker's last sighting.
+An origin first counted from hearsay that later reports officially (the
+party's own debrief) counts as the report: a report's weight is a posting,
+then an official source, then hearsay (`MapNotes._weight`).
+
+The chat has "Anything on the roads?" under a new Roads heading (`roads`,
+cost 1), and "Anything on {road}?" for each road on the next page (`road`,
+`road:<road id>`), both only with the map growing. They tell the newest
+sighting they remember of it (of any road, for `roads`), seen or heard,
+unfaded, that they have not told the clerk, as a rumour line
+(`generic.rumour.road_seen.*`, by `stretch` when they were there), with
+`{road}` and `{words}` (the words said as a sentence of their own: "We
+came home by the barrow road. Wolves in daylight."); with nothing to
+tell, `roads.nothing`; someone cold to the clerk declines as they do the
+talk. Asked straight, they say what they remember though they might not
+pass it on unasked.
+
+Rules the brief left open, for M6:
+
+- The sightings that travel are the parties': each stretch of a road a
+  party walked. Townspeople's own sightings wait for stage M8's causes.
+- Hearsay is talk in the hall: a party member telling it in a chat is
+  hearsay, not a report, since only a debrief is official.
+- The rough area of hearsay is the three-cell ring the map already draws
+  (`ClerkMap.SPREAD`); the marker sits on the cell it was seen at.
+- Each road is its own topic, on the next page, so the first page keeps one
+  question for all of them.
+
+**M7, on the road.** With `notice.enabled` (on) and the clerk's map
+growing, the debrief looks over the trip for what the party noticed off
+its road (`RoadSights.look`, called as the report is built). What is on
+the true map (`RoadSights.things`) is, until stage M8, the plot's causes
+left open at a place of the region (`PlotWorld.causes` with the slip's
+`cause.region_place`): each the size its rank gives
+(`notice.size_by_rank`), there from the day it opened to the day it
+closed. Since the true map keeps those days, the trip is checked cell by
+cell against the true map as it stood on the day each cell was crossed
+(FIX-2) without a step of its own each day. A thing is in reach when the
+trip passed within `notice.within_cells` (3) of it on a day it was there;
+one at the job's own place is the debrief's business, not a sighting.
+
+Each thing in reach is noticed on one roll, seeded by the party and the
+thing so nothing else moves, at a chance (`RoadSights.chance`) of
+`notice.base` (25), plus `notice.per_size` (10) for its size, less
+`notice.per_cell_off` (15) for each cell off the path at its nearest, plus
+4, 6 and 3 for each point of the party's pooled Survival, Perception and
+Stealth (`notice.per_survival`, `per_perception`, `per_stealth`) and 3 for
+each of its Wilderness strength (`notice.per_wilderness`), held between
+`notice.least` (2) and `notice.most` (90). A small thing passed at three
+cells is a long shot; a big one beside the path, likely (ROD-2).
+
+Whoever back has the best Perception saw it (ties to the lead, then the
+order sent). At `notice.clear_at` (1) or better they saw what it was: the
+words of the first of the thing's tags in `road_notes.json`'s `seen.clear`
+("something big laired up"), and the marker at the thing. Otherwise
+`seen.vague` ("something not right"), and the marker where they passed it.
+The place named is the region's place nearest where the marker goes. All
+of it, with the hint, the clerk's question and the answer, drawn from
+`seen`'s lines, goes on the debrief report as `road_sights`.
+
+In the debrief (`data/dialog/debrief.json`), the one who saw it hints at it
+after the party's voices (`sight_hint`: "Coming home we saw something off
+the road, over by Newton's Barrow."), unasked if they would tell the truth
+(`DebriefTalk.tells_true`) and are not reserved (Sociability under
+`temperament.low`); otherwise they say it after the answer to "How was the
+road?" (ROD-3). Once hinted, the hub asks "What was it you saw over by
+{place}?" (`sight_ask_<n>`, once): they answer as clearly as they saw it,
+the answer goes in the notes, and `RoadSights.heard` puts it on the map
+(`MapNotes.hear_sight`) as a debrief's report from them, `party:<id>`,
+seen the day the trip came closest. A marker about a thing (`sight:<thing
+id>`, kind `sight`) is named on the map by the nearest place the map
+shows. Another party's report of the same thing confirms it (MRK-3); a
+clear report moves a marker only guessed at, with its words; and a
+reported or confirmed one raises the danger guess a rank over the
+terrain's, as a thing that moves does.
+
+Rules the brief left open, for M7:
+
+- The look is at the debrief, over the trip walked, against the true map's
+  days, not a step each day. It gives the same answer without the daily
+  step, and a party that never comes home tells nothing.
+- What the desk already knows does not stop a party noticing it. The party
+  does not know what the desk knows, and a second report is what confirms.
+- One roll a thing a trip, from its nearest pass, so a long walk beside it
+  is not a sure thing.
+- The pool is the party sent, who all walked out; the one who tells is
+  among those back.
+- Honesty and reserve decide whether it is said unasked, as with what a
+  party noticed on a plot job (plot P3 brief, 8.5); Perception decides how
+  much there is to tell.
+- Sightings off the road do not pass in gossip yet, since M6's rumour lines
+  are about a road.
+
+**M8, seeding the world.** With `seed.enabled` (on, and only with the
+region map), a regular job drawn from the pool does not walk in at once
+(`DeskVisits.receive_slips` calls `Seeding.plant`). Its cause goes on the
+true map at the job's region place, or at its town place for a job in town
+(SEE-2), as a record in `Simulation.seeded`, and how it reaches the desk
+is its reporting mode (SEE-3, SEE-4): the quest's own `reporting` where it
+has one, `walks_in` for a job in town, otherwise by the kind of its place
+(`seed.mode_by_kind`: every peopled kind is `either`), and `noticed` for
+anywhere nobody lives.
+
+- `walks_in`: its client walks in after `seed.walk_in_days` (0 to 1).
+- `either`: its client walks in after `seed.either_days` (2 to 5), or the
+  day after somebody notices it, whichever is first.
+- `noticed`: it becomes a job only once somebody notices it, and its client
+  walks in the next day.
+
+Somebody notices a cause when a party tells the clerk of it in a debrief
+(stage M7's sightings, now of the seeded causes too, `Seeding.noticed`),
+or when someone passing sees it: a cause within `seed.passing_cells` (2)
+of a way is seen at `seed.passing_base` (3) percent a day, plus
+`seed.passing_per_size` (3) for each step of its size, on a draw of its
+own (`Seeding.morning`, as the desk opens).
+
+Nobody noticing makes it worse (SEE-6). After `seed.grow_days` (6) it grows
+a rank, and its job comes in a rank harder than it was written, held at S.
+A cause that must be noticed and never is strikes on its own after
+`seed.strike_days` (8 to 16), its client walking in with the aftermath.
+`seed.end_percent` (20) of those end on their own first, on a day before
+they would strike (SEE-7), and the job goes back to the pool at the next
+month's refill. A cause whose client walked in ends once its job is done
+with. A cause at a peopled place with a tag of `seed.moving_tags` (the dead,
+beasts, armed bands, flying things) sets out from `seed.move_cells` (6)
+away, at an angle its seed draws, and comes straight on, a little each
+day, to reach the place the day its client walks in (SEE-5): a party that
+sees it twice on the way moves its marker.
+
+The pacing rule (SEE-9): as the desk opens, after the day's slips, while
+fewer than `seed.work_least` (3) jobs wait in the tray, on the desk or on
+the board, one more is drawn from the pool and walks in that day. Every
+draw from the pool (`WorldEffects.pick`) weighs a job twice over
+(`seed.plot_area_weight`) when its place is within `seed.plot_area_cells`
+(6) of a plot job in play or a plot's cause left open, and twice over
+(`seed.town_low_weight`) for a job in town at `seed.town_low_rank` (E) or
+under. A job whose cause is out there stays out of the pool until it
+walks in or ends.
+
+What is on the true map makes the country about it dangerous (REG-5). The
+walk's state (`RoadNotes.state`) carries the troubles (`Seeding.troubles`):
+the plot's causes left open, the seeded causes until they end, and the
+plot's jobs in play at their places, placed there as they appear (SEE-8).
+A trip's cell within `seed.danger_cells` (2) of troubles on the day it was
+crossed is at least as dangerous as the worst of them less
+`seed.danger_less` (1), a rank more for each other one there
+(`Seeding.danger_near`), never counting the job's own place.
+
+A party at the wrong place that does not see it (ARR-3) finds whatever the
+true map holds nearest where it stopped, within `arrive.found_within_cells`
+(2), that day (`Seeding.found`, the trip's `found`). It still counts as a
+retreat, named `nav.tiers`' "Found something else"; the way there in the
+debrief says the job was not what the client told of (`found_other`); and
+the one who saw it says what it was unasked, clearly, with the marker at
+the thing (`seen.hint.found`, `seen.detail.found`). Telling it notices it,
+and a seeded cause's client comes in the next day.
+
+Ended records are kept `seed.keep_days` (30), longer than any trip, and
+then forgotten, but for one that made its job a rank harder: a quest's
+rank comes back from its file on a load, and `Seeding.after_load` makes it
+harder again.
+
+Rules the brief left open, for M8:
+
+- A cause is the job's own: one cause a job, at the job's place, with the
+  job's tags and rank, and the slip comes from the quest's file as before.
+  No cause of its own design waits on the data.
+- Every peopled place is `either`, and every place nobody lives is
+  `noticed`, so the villages bring their own trouble and the wild places
+  wait for a party.
+- A struck cause stays on the true map until its job is done with, so its
+  danger lies about the place while the job waits.
+- Only a mover at a peopled place moves: what must be noticed sits at its
+  place, where somebody can find it.
+- Someone passing is a chance of the world's, not a person; townspeople's
+  own sightings in the hall still wait.
+- The wrong place's find counts as noticing it, and the party's word is a
+  debrief's report: the trip was honest.
+- Seasonal weighting of the pool (SEA-3) waits on the seasons' quests.
+
+**M9, custom missions.** With `mission.enabled` (on, and only with the
+clerk's map), a request of the guild's own (`Causes`, plot stage P3) can
+be aimed at a marker on the clerk's map (`Missions`, CUS-1). The form
+(`Causes.form_view`) lists the places from the case notes and the slips as
+before, then each marker the map shows that is not struck and not a
+client's job, as `marker:<id>`, named by its words and the place the map
+shows nearest it (`MapNotes.nearest_place_id`). The request goes to that
+place.
+
+- "Go and look" scouts it (CUS-2): they look, report and keep clear, so the
+  request stays rank F and only the road is dangerous.
+- "Deal with it" is investigate and resolve: whatever is there sets its
+  true rank, and its tags are hidden hazards.
+
+What is there (`Missions.trouble_at`) is the true map's, as the request is
+written: the nearest seeded cause (M8) within `mission.search_cells` (3) of
+the place on the day a party sent today should get there. It is kept on
+the request with its rank, tags and clear words, so the quest is built the
+same again on a load. The clerk sees an F-rank job and none of its tags
+(CUS-4), and a party that meets something beyond it pushes on or turns
+back by temperament, as for any hidden hazard. A plot's cause left open at
+the place is dealt with as any request at a place from the case notes
+deals with one.
+
+When the party is back (`Missions.result`, `Missions.settle`), at the first
+debrief, with anyone home to tell it:
+
+- `looked`: the mission's word confirms the marker (`MapNotes.mission_back`,
+  as sure as a posting, CUS-5), and the cause counts as noticed, so its
+  client comes in the next day.
+- `done` (a success at the main tier): the cause ends (`Seeding.resolve`)
+  and its client never comes, and the marker is confirmed and struck. At a
+  peopled place (`mission.thanks_kinds`), word of thanks comes
+  `mission.thanks_days` (3) later, on a draw of its own: at
+  `mission.pays_percent` (50) with money for the desk budget by the
+  trouble's rank (`mission.pays_by_rank`, 20 copper at F, doubling to 1280
+  at S), otherwise thanks and nothing more (CUS-6). It goes in the day's
+  log.
+- `failed`: the marker is confirmed and the cause noticed. It is still
+  there.
+- `nothing` (nothing there) or `gone` (it ended before they came): the
+  marker is struck.
+- `turned_back`: nothing is learned.
+
+The lead tells it at the start of the debrief, from `road_notes.json`'s
+`mission` lines.
+
+With missions on, every request of the guild's own counts toward the quota
+whatever comes of it (CUS-7, `Missions.counts_anyway`). Its loot is bought
+at what it is truly worth, each piece its value at its true wear
+(`Missions.appraised`, CUS-3): the loot menu offers "What's it worth, what
+I've ticked?" in place of "What do you want for it?", and the price named
+is the last word, with nothing to argue (`Bargain.FINAL`). Anyone sent on
+one into danger `mission.beyond_ranks` (2) or more above their rank on
+file goes in the inquiry record (`mission_beyond`, CUS-8), the clerk not
+knowing it. The fee is the request's (`custom.fee_per_day`), from the desk
+budget at dispatch.
+
+Rules the brief left open, for M9:
+
+- A mission is a request of the guild's own, so it needs the plots running
+  (the plot world). The golden campaigns run without plots and play none.
+- What is there is fixed when the request is written. A request nobody is
+  sent on is torn up the next morning, so it is never more than a day old.
+- Scouting keeps clear: a party sent to look faces the road, not what is
+  there.
+- Only the seeded causes count as something there. A plot's cause at the
+  place is the plot's, as before.
+- Thanks come from a peopled place only, and once.
+- Escort waits (see the brief's stand-ins).
+
+A patrol (CUS-2) is a third kind on the form, "Patrol it", for a fourth
+kind of row: each road the desk has heard of (the tracking book's Roads
+page) that is a way on the map, as `road:<id>`. Patrol goes with a road
+and a road with patrol, and nothing else. The party walks the road as far
+as the place within `mission.patrol_cells` (2) of it farthest from the
+guild, short of a way out of the region (`Missions.along`), and meets
+whatever the true map holds within those cells of it on the day it should
+get there (`Missions.troubles_along`): the worst sets the job's true rank,
+and all their tags are hidden hazards. Back at a success at the main tier,
+it has put an end to each of them still there (their markers confirmed and
+struck), and whatever has raised the road's danger (a plot's threat,
+RD-4) is held off for `mission.patrol_days` (14): an entry against it
+from today, and one putting it back after (`Missions.calm`). Beaten, each
+of them is noticed and its marker confirmed. A quiet road is said to be
+quiet. The lead tells it from `road_notes.json`'s `mission.patrol` lines,
+with `{road}`.
+
+- A patrol holds off what has raised a road's danger, and never makes a
+  road safer than it is: with the map, a road's danger is its country's
+  and the troubles near it, and the patrol deals with the troubles.
+- The fee is the request's, by the days out to the far place, so a long
+  road costs the desk more.
+
 ## Writing conversations
 
 Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
@@ -6603,7 +7303,7 @@ Ferrow's is the model. The JSON holds:
 | `temperament` | Courage, honesty, ambition, discipline, empathy, sociability, 0 to 100 |
 | `greetings`, `goodbyes` | Their lines in the hall |
 | `facts` | Their backstory, as facts (below) |
-| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `will_go` (saying yes to a job offered at the counter), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
+| `voice` | `keeping`, `keeping_low`, `hurt`, `success`, `failure`, `ask_work`, `refused` (their reply to a no), and optionally `wont_go` (refusing a job for the old reasons; a grudge, a spouse or grief use `wont_go` lines in `lines`), `will_go` (saying yes to a job offered at the counter), `route_shorter` and `route_safer` (arguing at the counter for the party's own route, quicker or keeping to the roads, regional map M2), `ask_with` and `ask_not_with` (asking to go out with someone, or not to, with `{person}`), `promised` (their reply to a promise), and `farewell_loyalty`, `farewell_grief`, `farewell_follows`, `farewell_retired`, `farewell_stay`, `farewell_go` and `farewell_parting` (saying goodbye). Anyone's are in `adventurers.json` |
 | `sign_up` | `patience` (optional), and the lines for the sign-up desk: `pitch`, `experience`, `motivation`, `limits` (all required), `react_class_same`, `react_class_other`, `react_rank_same`, `react_rank_above`, `react_rank_below`, `explained`, `signed`, `turned_away`, `leave` |
 | `reactions` | Event name -> `{"loyalty", "morale", "trust", "liking", "once"}`. See `Reactions.EVENTS`. `paired_with:<id>` names someone. What the clerk decides moves trust; what the guild does moves loyalty |
 | `dreads`, `masks_morale`, `never_refuses` | Tags they dread, whether they hide low spirits, whether they ever refuse a job |

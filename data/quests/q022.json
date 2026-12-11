@@ -18,6 +18,7 @@
   "deadline_days": 9,
   "rumours": {"arcane": "The sexton says the soil up there is warm. Warm, in the middle of winter."},
   "place": "",
+  "region_place": "pellow",
   "cause": "",
   "season": ""
 }

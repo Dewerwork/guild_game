@@ -510,7 +510,8 @@
     "news_hurt_percent": 35,
     "rescue_window_days": 4,
     "rescue_fit_bonus": 10,
-    "rescue_work_days": 1
+    "rescue_work_days": 1,
+    "off_route_cells": 3
   },
   "coin": {
     "default_start": 20
@@ -1042,5 +1043,135 @@
   },
   "custom": {
     "fee_per_day": 20
+  },
+  "mission": {
+    "enabled": false,
+    "search_cells": 3,
+    "beyond_ranks": 2,
+    "thanks_days": 3,
+    "thanks_kinds": ["village", "hamlet", "farm", "abbey", "mine", "manor", "fort", "town"],
+    "patrol_cells": 2,
+    "patrol_days": 14,
+    "pays_percent": 50,
+    "pays_by_rank": {"F": 20, "E": 40, "D": 80, "C": 160, "B": 320, "A": 640, "S": 1280}
+  },
+  "region": {
+    "enabled": false,
+    "terrain_days": {"plains": 1.0, "farmland": 1.0, "forest": 1.5, "deep_forest": 2.0, "hills": 1.5, "mountains": 2.5, "marsh": 2.0, "river": 3.0, "lake": 0, "ruins": 1.25},
+    "way_days": {"road": 0.8, "path": 0.9, "trail": 1.0},
+    "terrain_tags": {"forest": ["wilderness"], "deep_forest": ["wilderness"], "hills": ["wilderness"], "mountains": ["wilderness"], "marsh": ["wilderness"], "ruins": ["traps"]},
+    "terrain_encounters": {"plains": [{"tag": "beasts", "weight": 2}, {"tag": "heavy_combat", "weight": 1}], "farmland": [{"tag": "beasts", "weight": 1}, {"tag": "negotiation", "weight": 1}], "forest": [{"tag": "beasts", "weight": 3}, {"tag": "arcane", "weight": 1}], "deep_forest": [{"tag": "beasts", "weight": 3}, {"tag": "arcane", "weight": 1}], "hills": [{"tag": "beasts", "weight": 2}, {"tag": "flying", "weight": 1}], "mountains": [{"tag": "flying", "weight": 2}, {"tag": "beasts", "weight": 1}], "marsh": [{"tag": "beasts", "weight": 2}, {"tag": "undead", "weight": 1}], "river": [{"tag": "beasts", "weight": 2}, {"tag": "negotiation", "weight": 1}], "lake": [{"tag": "beasts", "weight": 1}], "ruins": [{"tag": "undead", "weight": 2}, {"tag": "traps", "weight": 1}]},
+    "tag_min_cells": 4,
+    "seasons": {
+      "spring": {"days": {"ford": 2.0, "marsh": 1.25}, "follow": {"marsh": -5}, "danger": {"river": 1, "ford": 1}, "closed": []},
+      "summer": {"days": {}, "follow": {}, "danger": {}, "closed": []},
+      "autumn": {"days": {"marsh": 1.25}, "follow": {"forest": -5, "deep_forest": -5}, "danger": {}, "closed": []},
+      "winter": {"days": {"hills": 1.25, "mountains": 1.5, "plains": 1.1, "forest": 1.1, "road": 1.1}, "follow": {"plains": -10, "farmland": -10, "forest": -10, "deep_forest": -10, "hills": -10, "mountains": -10, "marsh": -10, "ruins": -10}, "danger": {"hills": 1, "mountains": 1, "deep_forest": 1}, "closed": ["pass"]}
+    }
+  },
+  "route": {
+    "enabled": false,
+    "per_survival": 0.05,
+    "per_wilderness": 0.03,
+    "cross_least": 0.6,
+    "cross_most": 1.3,
+    "blank_days": 1.5,
+    "cautious_off_way": 1.25,
+    "argue_days": 0.5,
+    "prefer_days": 0.25,
+    "keep_base": 60,
+    "keep_per_trust": 0.5,
+    "keep_per_discipline": 0.4,
+    "keep_per_ambition": 0.4,
+    "keep_per_day_saved": 10,
+    "keep_least": 5,
+    "keep_most": 95,
+    "estimate_by_terrain": {"plains": "F", "farmland": "F", "forest": "E", "deep_forest": "D", "hills": "E", "mountains": "D", "marsh": "D", "river": "E", "lake": "E", "ruins": "D"}
+  },
+  "nav": {
+    "enabled": false,
+    "follow_by_terrain": {"plains": 85, "farmland": 85, "forest": 60, "deep_forest": 50, "hills": 75, "mountains": 55, "marsh": 50, "river": 60, "lake": 0, "ruins": 70},
+    "follow_by_way": {"road": 99, "path": 95, "trail": 85},
+    "follow_per_survival": 8,
+    "follow_per_wilderness": 4,
+    "follow_per_perception": 3,
+    "follow_per_wisdom": 2,
+    "follow_by_chart": {"charted": 10, "sketchy": 0, "blank": -15},
+    "follow_min": 30,
+    "follow_max": 98,
+    "lost_follow_factor": 0.5,
+    "bearings_days": 0.25,
+    "drift_side_weight": 0.5,
+    "drift_side_per_survival": 0.1,
+    "drift_side_least": 0.1,
+    "most_days": 30,
+    "tiers": {"turned_back": "Turned back", "wrong_place": "Found nothing there", "found_other": "Found something else"}
+  },
+  "arrive": {
+    "found_within_cells": 2,
+    "realize_base": 40,
+    "realize_per_perception": 8,
+    "realize_per_survival": 5,
+    "realize_per_lore": 5,
+    "realize_per_note": 10,
+    "realize_most_notes": 3,
+    "realize_least": 5,
+    "realize_most": 95
+  },
+  "doubt": {
+    "farther_per_cell": 3,
+    "closer_per_cell": 1,
+    "realize_jump": 8,
+    "per_day_over": 6,
+    "blank_cell": 1,
+    "low_morale_step": 1,
+    "limit_base": 50,
+    "limit_per_courage": 0.5,
+    "limit_per_ambition": 0.3,
+    "limit_per_discipline": 0.3
+  },
+  "map": {
+    "enabled": false,
+    "pencil_most": 20,
+    "markers_most": 60,
+    "marker_old_days": 28
+  },
+  "notice": {
+    "enabled": false,
+    "within_cells": 3,
+    "base": 25,
+    "per_size": 10,
+    "per_cell_off": 15,
+    "per_survival": 4,
+    "per_perception": 6,
+    "per_wilderness": 3,
+    "per_stealth": 3,
+    "least": 2,
+    "most": 90,
+    "clear_at": 1,
+    "size_by_rank": {"F": 1, "E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 5}
+  },
+  "seed": {
+    "enabled": false,
+    "mode_by_kind": {"village": "either", "hamlet": "either", "farm": "either", "abbey": "either", "mine": "either",
+      "manor": "either", "fort": "either", "town": "either"},
+    "walk_in_days": [0, 1],
+    "either_days": [2, 5],
+    "strike_days": [8, 16],
+    "grow_days": 6,
+    "end_percent": 20,
+    "moving_tags": ["beasts", "undead", "heavy_combat", "flying"],
+    "move_cells": 6,
+    "passing_cells": 2,
+    "passing_base": 3,
+    "passing_per_size": 3,
+    "work_least": 3,
+    "plot_area_cells": 6,
+    "plot_area_weight": 200,
+    "town_low_rank": "E",
+    "town_low_weight": 200,
+    "danger_cells": 2,
+    "danger_less": 1,
+    "keep_days": 30
   }
 }

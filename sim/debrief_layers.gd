@@ -29,11 +29,11 @@ extends RefCounted
 const PARTS: Array[String] = [LayerFit.TRAVEL, LayerFit.MAIN, LayerFit.RETURN]
 ## What debrief_layers.json may hold.
 const FIELDS: Array[String] = ["about", "draft", "headings", "road", "fought", "what", "seen", "seen_together", "turned_back",
-	"pushed_on", "split", "led", "held_back", "covered", "softened", "road_found", "morale", "slowed", "found",
-	"treated", "soak", "gear_helped", "gear_unused", "answers"]
+	"lost_heart", "found_nothing", "found_other", "pushed_on", "split", "led", "held_back", "covered", "softened", "road_found",
+	"morale", "slowed", "found", "treated", "soak", "gear_helped", "gear_unused", "answers"]
 ## The banks of plain lines, each a list of lines.
-const LINE_BANKS: Array[String] = ["seen", "seen_together", "turned_back", "pushed_on", "split", "led", "held_back",
-	"covered", "softened", "road_found", "morale", "slowed", "found", "soak", "gear_helped", "gear_unused"]
+const LINE_BANKS: Array[String] = ["seen", "seen_together", "turned_back", "lost_heart", "found_nothing", "found_other", "pushed_on",
+	"split", "led", "held_back", "covered", "softened", "road_found", "morale", "slowed", "found", "soak", "gear_helped", "gear_unused"]
 ## What the debrief's two questions answer from (answers).
 const ANSWERS: Array[String] = ["road_blamed", "seen_self", "seen_other", "seen_none", "seen_nothing", "nothing_met"]
 ## Field treatment's effects, each with words (treated).
@@ -65,9 +65,18 @@ static func record(layer: Dictionary, ctx: Dictionary, tiers: Array) -> void:
 			"morale":
 				note["decided"] = int(pools.get(skill_name, 0)) > 0
 			"speed":
-				var days := Resolver.road_days(quest.distance_days, layer, data)
-				note["decided"] = days != quest.distance_days
-				note["slowed"] = days > quest.distance_days
+				var trip: Dictionary = ctx.get("trip", {})
+				if trip.is_empty():
+					var days := Resolver.road_days(quest.distance_days, layer, data)
+					note["decided"] = days != quest.distance_days
+					note["slowed"] = days > quest.distance_days
+				else:
+					# With navigation, the days walked against the same without Athletics.
+					var way := "back" if str(layer["layer"]) == LayerFit.RETURN else "out"
+					var walked := SimMath.round_half_up(float(trip[way + "_days"]))
+					var unhurried := SimMath.round_half_up(float(trip[way + "_unhurried"]))
+					note["decided"] = walked != unhurried
+					note["slowed"] = walked > unhurried
 			_:
 				var points := _points(note, fit, by_id, data)
 				note["decided"] = not forced and points != 0.0 and _changes_tier(layer, points, tiers, tuning)
@@ -179,6 +188,7 @@ static func parts(party: Party, quest: Quest, members: Array, data: GameData, se
 		teller.part = part
 		if name != LayerFit.MAIN:
 			teller.road_line(layer)
+		teller.nav_line(layer)
 		teller.hazard_lines(layer)
 		teller.skill_lines(layer)
 		teller.found_lines(layer)
@@ -229,6 +239,17 @@ class Teller:
 		if bool(followed["discovered"]):
 			seen_line(followed)
 		say("", draw((words.get("fought", {}) as Dictionary).get(tier_id, [])), {"road": road})
+
+	## A way out that never reached the work for the walk itself (regional
+	## map M3): they lost heart, or found nothing where they thought it was,
+	## or something other than the job (the trip's "found", M8, ARR-3), which
+	## the one who saw it then tells (RoadSights).
+	func nav_line(layer: Dictionary) -> void:
+		match str(layer.get("nav", "")):
+			Navigation.TURNED_BACK:
+				say("", line("lost_heart"))
+			Navigation.WRONG_PLACE:
+				say("", line("found_other" if not str(party.trip.get("found", "")).is_empty() else "found_nothing"))
 
 	## The hazard that followed the party home, as the road home met it: the
 	## last of its hazards, with the encounter's tag. {} for none.

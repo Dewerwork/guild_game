@@ -325,8 +325,10 @@ func test_the_words_are_checked() -> void:
 	(data.road_notes["debrief"]["travel"] as Dictionary).erase("ambushed")
 	(data.road_notes["heard"] as Dictionary)["no_such_tag"] = "words"
 	data.road_notes["client"] = "No road here."
+	data.road_notes["moving"] = ["beasts", "carrying", "no_such_tag"]
 	assert_eq(RoadNotes.validate(data), [
 		"road_notes.json's debrief.travel has no words for ambushed.",
 		"road_notes.json's heard names no_such_tag, which it cannot be.",
+		"road_notes.json's moving names no_such_tag, which is not a tag.",
 		"road_notes.json's client line must hold {road} and {words}.",
 	] as Array[String])
