@@ -1121,6 +1121,8 @@
   },
   "map": {
     "enabled": true,
-    "pencil_most": 20
+    "pencil_most": 20,
+    "markers_most": 60,
+    "marker_old_days": 28
   }
 }

@@ -184,3 +184,37 @@ func test_the_map_lies_rolled_in_the_drawer_and_opens_on_the_desk() -> void:
 func test_without_the_map_growing_there_is_no_roll() -> void:
 	await _rolled_out(ON)
 	assert_false(main.shelf_view.map_roll.visible)
+
+
+func test_a_marker_on_the_map_is_raised_and_struck_by_hand() -> void:
+	await _rolled_out(GROWING)
+	var road := str(main.sim.data.roads[0]["id"])
+	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	main.shelf_view.map_roll.pressed.emit()
+	await wait_process_frames(2)
+	var mark: Dictionary = (main.sim.region_map_view()["markers"] as Array).filter(
+		func(each: Dictionary) -> bool: return int(each["id"]) >= 0)[0]
+	main.map_paper.pick(Vector2i(int(mark["x"]), int(mark["y"])))
+	var raise: BaseButton = main.map_paper.find_child("RaiseMarker", true, false)
+	assert_not_null(raise, "a box to raise it")
+	raise.button_pressed = true
+	await wait_process_frames(1)
+	mark = (main.sim.region_map_view()["markers"] as Array).filter(func(each: Dictionary) -> bool: return int(each["id"]) >= 0)[0]
+	assert_eq(str(mark["level"]), "likely")
+	assert_true(bool(mark["by_hand"]))
+	main.map_paper.pick(Vector2i(int(mark["x"]), int(mark["y"])))
+	(main.map_paper.find_child("StrikeMarker", true, false) as BaseButton).button_pressed = true
+	await wait_process_frames(1)
+	mark = (main.sim.region_map_view()["markers"] as Array).filter(func(each: Dictionary) -> bool: return int(each["id"]) >= 0)[0]
+	assert_true(bool(mark["struck"]))
+
+
+func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
+	await _rolled_out(GROWING)
+	RoadNotes.hear(main.sim, str(main.sim.data.roads[0]["id"]), "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	main.tracking_book.open_book(main.sim.view())
+	await wait_process_frames(1)
+	var said: Array[String] = []
+	for label: Label in main.tracking_book.find_children("*", "Label", true, false):
+		said.append(label.text)
+	assert_false(said.has("Roads"), "the map has what is heard of the roads (CHG-5)")

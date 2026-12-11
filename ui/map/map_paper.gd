@@ -10,6 +10,8 @@ extends "res://ui/paper/paper.gd"
 ## MapNotes.view and asks the game nothing.
 
 signal note_written(cell: Vector2i, text: String)
+## A marker by the cell picked was raised a level or struck (MRK-4, MRK-5).
+signal marker_marked(marker_id: int, how: String)
 
 const MapView := preload("res://ui/map/map_view.gd")
 const TickBox := preload("res://ui/paper/tick_box.gd")
@@ -18,7 +20,7 @@ const TickBox := preload("res://ui/paper/tick_box.gd")
 const Blank := preload("res://ui/paper/blank.gd")
 const LAYERS := [["terrain", "Ground"], ["ways", "Ways"], ["lie", "Lie of the land"], ["pencil", "Pencil"],
 	["open", "Jobs"], ["away", "Parties away"], ["markers", "Heard of"], ["danger", "Danger guess"],
-	["notes", "My notes"]]
+	["notes", "My notes"], ["old", "Old news"]]
 ## Off until ticked: the washes are read one at a time.
 const OFF_AT_FIRST := ["lie", "danger"]
 ## The longest note, as MapNotes.NOTE_LENGTH.
@@ -32,6 +34,8 @@ var _shown: Dictionary = {}
 ## The line the clerk writes a note on, for the picked cell.
 var note_line: Blank
 var _map: Dictionary = {}
+## The words to click for the marker by the cell picked: raise it, strike it.
+var marker_row: HBoxContainer
 
 
 func _init() -> void:
@@ -80,6 +84,9 @@ func open_for(map: Dictionary) -> void:
 		if map_view.picked.x >= 0:
 			note_written.emit(map_view.picked, text))
 	add_block(note_line)
+	marker_row = UiKit.hbox(18)
+	marker_row.name = "MarkerRow"
+	add_block(marker_row)
 	if map.is_empty():
 		add_text("Nothing drawn yet.", "faint")
 	open()
@@ -94,6 +101,34 @@ func pick(cell: Vector2i) -> void:
 	for note: Dictionary in _map.get("notes", []):
 		if int(note["x"]) == cell.x and int(note["y"]) == cell.y:
 			note_line.text = str(note["text"])
+	for child: Node in marker_row.get_children():
+		child.queue_free()
+	var marker := marker_near(cell)
+	if marker.is_empty():
+		return
+	var name_words := UiKit.label(str(marker["name"]) + ":", UiKit.INK, SMALL_PRINT)
+	marker_row.add_child(name_words)
+	if str(marker.get("level", "")) != "confirmed":
+		marker_row.add_child(_box("Raise a level", "RaiseMarker", false, int(marker["id"]), "raise"))
+	marker_row.add_child(_box("Struck", "StrikeMarker", bool(marker.get("struck", false)), int(marker["id"]), "strike"))
+
+
+## The desk's own marker nearest a cell, within a cell of it, or {}: the
+## plot's markers are marked in the case notes, not here.
+func marker_near(cell: Vector2i) -> Dictionary:
+	for mark: Dictionary in _map.get("markers", []):
+		if int(mark.get("id", -1)) >= 0 and absi(int(mark["x"]) - cell.x) <= 1 and absi(int(mark["y"]) - cell.y) <= 1:
+			return mark
+	return {}
+
+
+## A printed box for the marker: ticking it raises or strikes the marker.
+func _box(words: String, node_name: String, ticked: bool, marker_id: int, how: String) -> TickBox:
+	var box := TickBox.new(words, node_name)
+	box.keep_on_one_line()
+	box.button_pressed = ticked
+	box.toggled.connect(func(_on: bool) -> void: marker_marked.emit(marker_id, how))
+	return box
 
 
 ## Shows or hides a layer, as ticking its box does.

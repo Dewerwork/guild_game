@@ -19,7 +19,9 @@ extends "res://ui/paper/paper.gd"
 ## With the road layers on, a Roads page follows (quest resolution Q7): each
 ## road the desk has heard of, with the last words on it in the clerk's hand
 ## and the day they were heard. Never its danger; a road nobody has spoken of
-## is not written in.
+## is not written in. Once the clerk's map grows (regional map M4, M5), what
+## is heard of the roads is marked on the map instead, and the page goes
+## (CHG-5).
 ##
 ## Once the clerk has learned something of a plot, a Field notes page follows
 ## (plot P3 brief, 9.3; the Case notes until P11): each fact that lands in
@@ -103,7 +105,7 @@ func show_view(view: Dictionary) -> void:
 		body.add_child(holder)
 	for candidate: Dictionary in away:
 		body.add_child(_quarry_entry(candidate))
-	if view.has("roads"):
+	if view.has("roads") and not bool(view.get("map_kept", false)):
 		_roads_page(view["roads"])
 	var notes: Array = view.get("case_notes", [])
 	var marked: Array = (view.get("clerk_map", {}) as Dictionary).get("places", [])

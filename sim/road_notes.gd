@@ -34,11 +34,15 @@ const DEBRIEF_FIELDS: Array[String] = ["travel", "home", "followed", "carrying"]
 
 
 ## Writes what the desk has just heard of a road: the last word replaces any
-## before it, whoever said it.
-static func hear(sim: Simulation, road_id: String, words: String, source: String, from: String) -> void:
+## before it, whoever said it. With the clerk's map growing it is a marker
+## on the map too (MapNotes.hear_road), counted once for each origin: who
+## saw it, or what started the rumour (SRC-2); `from` when none is given.
+static func hear(sim: Simulation, road_id: String, words: String, source: String, from: String, origin: String = "",
+		at: Vector2i = Vector2i(-1, -1)) -> void:
 	if road_id.is_empty() or words.is_empty():
 		return
 	sim.road_notes[road_id] = {"words": words, "heard_day": sim.calendar.day, "source": source, "from": from}
+	MapNotes.hear_road(sim, road_id, words, source, from, origin if not origin.is_empty() else from, at)
 
 
 ## After a debrief: what the party says of the road, from the last stretch of
@@ -47,7 +51,8 @@ static func after_debrief(sim: Simulation, party: Party, quest: Quest) -> void:
 	if not Resolver.layers_on(sim.tuning) or party.road_id.is_empty():
 		return
 	var words := debrief_words(party.layers, sim.data)
-	hear(sim, party.road_id, words, DEBRIEF, "the party back from “%s”" % quest.title)
+	hear(sim, party.road_id, words, DEBRIEF, "the party back from “%s”" % quest.title, "party:%d" % party.id,
+		MapNotes.trouble_cell(party, sim.data))
 
 
 ## What a party says of its road from its layers: the road home's, if they
@@ -89,7 +94,7 @@ static func from_client(sim: Simulation, interview: Interview) -> void:
 	var said := interview.heard_road
 	if said.is_empty():
 		return
-	hear(sim, str(said["road_id"]), str(said["words"]), CLIENT, interview.quest.client_name)
+	hear(sim, str(said["road_id"]), str(said["words"]), CLIENT, interview.quest.client_name, "client:%s" % interview.quest.id)
 	interview.heard_road = {}
 
 
@@ -106,7 +111,8 @@ static func from_trader(sim: Simulation, trader: Market.Trader) -> String:
 	var talk := _talk(road, str(sim.data.road_notes.get(TRADER, "")), rng, sim.data)
 	if talk.is_empty():
 		return ""
-	hear(sim, str(talk["road_id"]), str(talk["words"]), TRADER, "%s, the %s" % [trader.name, trader.trade])
+	hear(sim, str(talk["road_id"]), str(talk["words"]), TRADER, "%s, the %s" % [trader.name, trader.trade],
+		"trader:%s" % trader.id)
 	return str(talk["line"])
 
 

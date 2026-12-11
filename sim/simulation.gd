@@ -148,6 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
+	"mark_on_map",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -926,6 +927,13 @@ func plan_route(quest_id: String, out_points: Array, back_points: Array, theirs:
 func note_on_map(x: int, y: int, text: String) -> Dictionary:
 	_record("note_on_map", [x, y, text])
 	var why := CAMPAIGN_OVER if campaign_over else MapNotes.write_note(self, Vector2i(x, y), text)
+	return _refuse(why) if not why.is_empty() else _done()
+
+
+## Raises a marker on the map a level by hand, or strikes it (MRK-4, MRK-5). Free.
+func mark_on_map(marker_id: int, how: String) -> Dictionary:
+	_record("mark_on_map", [marker_id, how])
+	var why := CAMPAIGN_OVER if campaign_over else MapNotes.mark(self, marker_id, how)
 	return _refuse(why) if not why.is_empty() else _done()
 
 

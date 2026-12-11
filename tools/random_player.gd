@@ -763,6 +763,12 @@ func _send(sim: Simulation, quest_id: String, member_ids: Array, kit_uids: Array
 		var mark := absi(quest_id.hash())
 		if bool(sim.view().get("map_kept", false)) and mark % 5 == 0:
 			sim.note_on_map(20 + mark % 24, 20 + (mark / 24) % 24, "Sent a party out past here")
+		# And for one in seven, a marker raised or struck by hand (M5).
+		if bool(sim.view().get("map_kept", false)) and mark % 7 == 3:
+			for marker: Dictionary in sim.region_map_view().get("markers", []):
+				if int(marker["id"]) >= 0:
+					sim.mark_on_map(int(marker["id"]), "raise" if mark % 2 == 0 else "strike")
+					break
 
 
 ## A random handful of armoury items for a party of `size`.

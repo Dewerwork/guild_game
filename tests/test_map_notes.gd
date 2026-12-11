@@ -118,6 +118,10 @@ func test_a_party_home_and_heard_fills_in_the_map() -> void:
 		return
 	assert_true(bool(sim.debrief(party.id)["ok"]))
 	assert_eq((sim.map_notes[MapNotes.TRIPS] as Array).size(), 1)
+	if not party.road_id.is_empty():
+		var reported := (sim.map_notes.get(MapNotes.MARKERS, []) as Array)
+		assert_eq(reported.size(), 1, "what they said of the road, marked")
+		assert_eq(MapNotes.level(reported[0]), "reported")
 	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
 	assert_eq(MapNotes.known(loaded), MapNotes.known(sim), "saved")
 
@@ -291,3 +295,79 @@ func test_the_danger_guess_is_from_the_terrain_the_map_shows() -> void:
 	var guild := region.guild
 	var by_terrain: Dictionary = sim.tuning.value("route.estimate_by_terrain")
 	assert_eq(str(danger[guild.y])[guild.x], str(by_terrain[region.terrain(guild)]), "never the true danger")
+
+
+# --- Markers from what the desk hears (stage M5; MRK-1, MRK-4 to MRK-6, SRC-1) --------
+
+
+func _road(sim: Simulation) -> String:
+	return str(sim.data.roads[0]["id"])
+
+
+func _marker(sim: Simulation, index: int = 0) -> Dictionary:
+	var own := (MapNotes.view(sim)["markers"] as Array).filter(func(mark: Dictionary) -> bool: return int(mark["id"]) >= 0)
+	return own[index] if index < own.size() else {}
+
+
+func test_a_road_heard_of_is_a_marker_on_its_road_and_hearsay_from_one() -> void:
+	var sim := _sim()
+	var road := _road(sim)
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	var mark := _marker(sim)
+	assert_eq(str(mark["level"]), "hearsay")
+	var cells: Array = _region().ways[road]["cells"]
+	assert_eq(Vector2i(int(mark["x"]), int(mark["y"])), cells[cells.size() / 2], "the middle of the road")
+	assert_eq(int(mark["spread"]), 3, "a rough area (MRK-9)")
+	assert_string_contains(str(mark["texts"][0]), "wolves in daylight")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	assert_eq(str(_marker(sim)["level"]), "hearsay", "the same source twice is one source (SRC-1)")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.TRADER, "Jory, the tinker", "trader:jory")
+	assert_eq(str(_marker(sim)["level"]), "likely", "hearsay from two")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.DEBRIEF, "the party", "party:4")
+	assert_eq(str(_marker(sim)["level"]), "reported", "an official report")
+	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.DEBRIEF, "another party", "party:5")
+	assert_eq(str(_marker(sim)["level"]), "confirmed", "two different reports")
+	RoadNotes.hear(sim, road, "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q8")
+	assert_string_contains(str(_marker(sim, 1)["texts"][0]), "quiet", "other words, another marker")
+
+
+func test_the_clerk_raises_a_marker_in_their_own_ink_and_strikes_it() -> void:
+	var sim := _sim()
+	RoadNotes.hear(sim, _road(sim), "armed men on it", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	var id := int(_marker(sim)["id"])
+	assert_true(bool(sim.mark_on_map(id, "raise")["ok"]))
+	var mark := _marker(sim)
+	assert_eq(str(mark["level"]), "likely")
+	assert_true(bool(mark["by_hand"]), "drawn in the clerk's ink (MB50)")
+	sim.mark_on_map(id, "raise")
+	sim.mark_on_map(id, "raise")
+	assert_eq(str(_marker(sim)["level"]), "confirmed")
+	assert_false(bool(sim.mark_on_map(id, "raise")["ok"]), "as sure as it can be")
+	assert_true(bool(sim.mark_on_map(id, "strike")["ok"]))
+	assert_true(bool(_marker(sim)["struck"]), "crossed through, still there (MRK-5)")
+	RoadNotes.hear(sim, _road(sim), "armed men on it", RoadNotes.CLIENT, "Ma Tull", "client:q9")
+	assert_eq((MapNotes.view(sim)["markers"] as Array).size(), 2, "heard again after striking: a new marker")
+	assert_false(bool(sim.mark_on_map(999, "strike")["ok"]))
+	assert_false(bool(sim.mark_on_map(id, "burn")["ok"]))
+	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
+	assert_true(bool(_marker(loaded)["struck"]), "saved")
+
+
+func test_a_marker_grows_old_and_the_last_few_are_kept() -> void:
+	var sim := _sim({"map.marker_old_days": 3, "map.markers_most": 2})
+	RoadNotes.hear(sim, _road(sim), "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	assert_false(bool(_marker(sim)["old"]))
+	H.end_days_until(sim, sim.calendar.day + 3)
+	assert_true(bool(_marker(sim)["old"]), "not heard of for map.marker_old_days (MRK-6)")
+	assert_true(bool(_marker(sim)["stale"]))
+	RoadNotes.hear(sim, _road(sim), "hard going", RoadNotes.CLIENT, "Ma Tull", "client:q8")
+	RoadNotes.hear(sim, _road(sim), "snares laid across it", RoadNotes.CLIENT, "Ma Tull", "client:q9")
+	var own := (MapNotes.view(sim)["markers"] as Array).filter(func(mark: Dictionary) -> bool: return int(mark["id"]) >= 0)
+	assert_eq(own.size(), 2, "map.markers_most, the oldest heard going first")
+
+
+func test_with_the_map_off_the_road_is_only_noted() -> void:
+	var sim := _sim({"map.enabled": false})
+	RoadNotes.hear(sim, _road(sim), "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q7")
+	assert_true(sim.road_notes.has(_road(sim)), "the old ledger still has it")
+	assert_false(sim.map_notes.has(MapNotes.MARKERS))

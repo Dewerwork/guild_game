@@ -795,6 +795,11 @@ func _build() -> void:
 	add_child(day_book)
 	map_paper = MapPaper.new()
 	map_paper.note_written.connect(_on_map_note)
+	map_paper.marker_marked.connect(func(marker_id: int, how: String) -> void:
+		var result := sim.mark_on_map(marker_id, how)
+		_report(result)
+		if result["ok"]:
+			map_paper.open_for(sim.region_map_view()))
 	add_child(map_paper)
 	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
 		book.put_down.connect(_on_book_put_down)

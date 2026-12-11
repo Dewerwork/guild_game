@@ -22,6 +22,7 @@ extends Control
 ## for harder ground), "pencil", "open" (the jobs posted, small
 ## crosses), "away" (parties where they should be, small rings),
 ## "markers" (the plot's facts, a dot ringed as far as it may be off),
+## "old" (markers not heard of for a month; MRK-6),
 ## "danger" (the desk's guess from the terrain, a red wash darker for worse)
 ## and "notes" (the clerk's own, a short stroke of ink). `picked` rings the
 ## cell the clerk is writing a note at.
@@ -34,6 +35,9 @@ const WASH_SKETCHY := Color(0.55, 0.45, 0.30, 0.10)
 const WASH_CHARTED := Color(0.55, 0.45, 0.30, 0.22)
 const WATER := Color(0.36, 0.47, 0.55, 0.55)
 const PENCIL := Color(0.42, 0.42, 0.42, 0.9)
+## The clerk's own ink, for a level raised by hand (MB50): judgement told
+## apart from evidence.
+const CLERK_INK := Color(0.12, 0.30, 0.52)
 ## The danger letters from the least, as the game ranks them: a wash for each
 ## above the least.
 const DANGER_LETTERS := "FEDCBAS"
@@ -234,11 +238,17 @@ func _draw_marks() -> void:
 	var side := cell_size()
 	if shows("markers"):
 		for mark: Dictionary in _map.get("markers", []):
+			if bool(mark.get("old", false)) and not shows("old"):
+				continue
 			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
-			var ink := Color(UiKit.INK_DANGER, 0.35 if bool(mark.get("stale", false)) else 0.85)
-			draw_circle(at, side * 0.45, ink)
+			var ink := _marker_ink(mark)
+			draw_circle(at, side * (0.35 if str(mark.get("level", "")) == "hearsay" else 0.45), ink)
 			if int(mark.get("spread", 0)) > 0:
-				draw_arc(at, side * (float(mark["spread"]) + 0.5), 0.0, TAU, 24, Color(ink, 0.5), 1.0)
+				draw_arc(at, side * (float(mark["spread"]) + 0.5), 0.0, TAU, 24, Color(ink, ink.a * 0.5), 1.0)
+			if str(mark.get("level", "")) == "confirmed":
+				draw_rect(Rect2(at - Vector2(side, side) * 0.8, Vector2(side, side) * 1.6), ink, false, 1.5)
+			if bool(mark.get("struck", false)):
+				draw_line(at - Vector2(side, 0) * 1.2, at + Vector2(side, 0) * 1.2, UiKit.INK, 1.5)
 	if shows("open"):
 		for mark: Dictionary in _map.get("open", []):
 			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
@@ -257,6 +267,26 @@ func _draw_marks() -> void:
 		draw_arc(centre(picked), side * 1.2, 0.0, TAU, 20, UiKit.INK, 1.0)
 
 
+## A marker's look (MRK-1): the plot's facts in red; hearsay in faint
+## pencil, likely in heavy pencil, reported and confirmed in ink (confirmed
+## boxed, as stamped); raised by hand in the clerk's own ink (MB50); faint
+## when struck or old (MRK-5, MRK-6).
+static func _marker_ink(mark: Dictionary) -> Color:
+	var ink := UiKit.INK
+	match str(mark.get("level", "")):
+		"hearsay":
+			ink = Color(PENCIL, 0.45)
+		"likely":
+			ink = Color(PENCIL, 0.9)
+	if bool(mark.get("plot", false)):
+		ink = UiKit.INK_DANGER
+	elif bool(mark.get("by_hand", false)):
+		ink = CLERK_INK
+	if bool(mark.get("stale", false)):
+		ink.a *= 0.4
+	return ink
+
+
 ## What a mark says under the pointer.
 static func _mark_words(key: String, mark: Dictionary) -> String:
 	match key:
@@ -267,7 +297,11 @@ static func _mark_words(key: String, mark: Dictionary) -> String:
 		"notes":
 			return "Day %d: %s" % [int(mark["day"]), mark["text"]]
 		_:
-			return "%s: %s" % [mark["name"], "; ".join(PackedStringArray(mark.get("texts", [])))]
+			var said := "%s: %s" % [mark["name"], "; ".join(PackedStringArray(mark.get("texts", [])))]
+			if mark.has("level"):
+				said += ". " + str(mark["level"]).capitalize() + (", by my hand" if bool(mark.get("by_hand", false)) else "") \
+					+ (", struck" if bool(mark.get("struck", false)) else "")
+			return said
 
 
 ## A cell's terrain as hatching, in ink as dark as the survey is sure.

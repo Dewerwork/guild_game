@@ -13,13 +13,24 @@ extends RefCounted
 ##   walked, there and home), "planned": [[x, y], ...] (the route there shown
 ##   at dispatch), "day"}], the last map.pencil_most debriefed, oldest first;
 ##   "notes": [{"x", "y", "text", "day"}], the clerk's own (MAP-3), a cell
-##   each.
+##   each;
+##   "markers": [{"id", "about" (a road id), "words", "x", "y", "reports":
+##   [{"source", "from", "origin", "day"}], "first_day", "heard_day",
+##   "struck", "raised" (a level raised to by hand, or "")}], what the desk
+##   has heard of the roads (stage M5, MRK-1), the last map.markers_most;
+##   "next_marker": the next marker's id.
 ## The map is what the clerk knows: what the parties saw, never the true
 ## state of a cell they did not cross or stand beside.
 
 const SURVEY := "survey"
 const TRIPS := "trips"
 const NOTES := "notes"
+const MARKERS := "markers"
+const NEXT_MARKER := "next_marker"
+## A marker's four levels, least sure first (MRK-1), as the case notes have them.
+const LEVELS: Array[String] = ["hearsay", "likely", "reported", "confirmed"]
+## What the clerk can do to a marker by hand (MRK-4, MRK-5).
+const MARKS: Array[String] = ["raise", "strike"]
 ## The longest note the clerk writes on the map.
 const NOTE_LENGTH := 60
 const HARM_WEIGHTS := {Outcome.FATE_HURT: 1, Outcome.FATE_BADLY_HURT: 2, Outcome.FATE_DEAD: 3}
@@ -89,8 +100,9 @@ static func lines(sim: Simulation) -> Array[Dictionary]:
 ##   "open": [{"title", "x", "y"}], each job posted and not taken (on the
 ##   board or its slip on the desk), at its
 ##   place, where the map shows it;
-##   "markers": [{"name", "x", "y", "spread", "texts", "stale"}], the plot's
-##   facts that land on the map (ClerkMap), a place each;
+##   "markers": [{"id", "name", "x", "y", "spread", "texts", "stale",
+##   "plot": true, "level"}], the plot's facts that land on the map (ClerkMap), a
+##   place each; then the desk's own markers, as marker_view gives them;
 ##   "danger": a string per row, the desk's guess at each cell's danger from
 ##   its terrain (route.estimate_by_terrain, MAP-8), as Region.DANGERS
 ##   letters, " " for a blank cell;
@@ -138,8 +150,12 @@ static func view(sim: Simulation) -> Dictionary:
 			texts.append(str(marker.get("text", "")))
 			stale = stale and bool(marker.get("stale", false))
 			spread = maxi(spread, int(marker.get("spread", 0)))
-		markers.append({"name": str(place.get("name", "")), "x": int(place["x"]), "y": int(place["y"]),
-			"spread": spread, "texts": texts, "stale": stale})
+		var newest: Array = place.get("markers", [])
+		markers.append({"id": -1, "name": str(place.get("name", "")), "x": int(place["x"]), "y": int(place["y"]),
+			"spread": spread, "texts": texts, "stale": stale, "plot": true,
+			"level": str(newest[0].get("confidence", "")) if not newest.is_empty() else ""})
+	for marker: Dictionary in sim.map_notes.get(MARKERS, []):
+		markers.append(marker_view(sim, marker))
 	out["markers"] = markers
 	var by_terrain: Dictionary = sim.tuning.value("route.estimate_by_terrain")
 	var danger: Array[String] = []
@@ -152,6 +168,103 @@ static func view(sim: Simulation) -> Dictionary:
 	out["danger"] = danger
 	out["notes"] = (sim.map_notes.get(NOTES, []) as Array).duplicate(true)
 	return out
+
+
+# --- Markers from what the desk hears (stage M5) -----------------------------------
+
+
+## What the desk has heard of a road, on the map (MRK-1, SRC-1): the same
+## words of the same road add a report to the marker already there, unless
+## it comes from a source already counted; other words make a new one, at
+## `at` (where a party's trip went worst) or the middle of the road. Nothing
+## with the map off.
+static func hear_road(sim: Simulation, road_id: String, words: String, source: String, from: String, origin: String,
+		at: Vector2i = RoutePlans.NO_CELL) -> void:
+	var region := Region.map()
+	if not on(sim.tuning) or not region.ways.has(road_id) or words.is_empty():
+		return
+	var markers: Array = sim.map_notes.get_or_add(MARKERS, [])
+	var marker := {}
+	for each: Dictionary in markers:
+		if str(each["about"]) == road_id and str(each["words"]) == words and not bool(each["struck"]):
+			marker = each
+	if marker.is_empty():
+		var cells: Array = region.ways[road_id]["cells"]
+		var cell: Vector2i = at if region.in_bounds(at) else cells[cells.size() / 2]
+		var id := int(sim.map_notes.get(NEXT_MARKER, 1))
+		sim.map_notes[NEXT_MARKER] = id + 1
+		marker = {"id": id, "about": road_id, "words": words, "x": cell.x, "y": cell.y, "reports": [],
+			"first_day": sim.calendar.day, "heard_day": sim.calendar.day, "struck": false, "raised": ""}
+		markers.append(marker)
+	marker["heard_day"] = sim.calendar.day
+	var reports: Array = marker["reports"]
+	if not reports.any(func(report: Dictionary) -> bool: return str(report["origin"]) == origin):
+		reports.append({"source": source, "from": from, "origin": origin, "day": sim.calendar.day})
+	markers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["heard_day"]) < int(b["heard_day"]) or (int(a["heard_day"]) == int(b["heard_day"]) and int(a["id"]) < int(b["id"])))
+	while markers.size() > maxi(1, sim.tuning.get_int("map.markers_most")):
+		markers.pop_front()
+
+
+## How sure the desk is of a marker (MRK-1, SRC-1): confirmed by two
+## independent reports, reported by one, likely by hearsay from two sources,
+## hearsay from one; or what the clerk raised it to by hand, if higher.
+static func level(marker: Dictionary) -> String:
+	var official := {}
+	var heard := {}
+	for report: Dictionary in marker.get("reports", []):
+		if str(report["source"]) == RoadNotes.DEBRIEF:
+			official[str(report["origin"])] = true
+		else:
+			heard[str(report["origin"])] = true
+	var at := 0
+	if official.size() >= 2:
+		at = 3
+	elif official.size() == 1:
+		at = 2
+	elif heard.size() >= 2:
+		at = 1
+	return LEVELS[maxi(at, LEVELS.find(str(marker.get("raised", ""))))]
+
+
+## A marker as the map draws it: {"id", "name", "x", "y", "spread" (cells it
+## may be off, MRK-9), "texts", "level", "by_hand" (raised by the clerk, in
+## their own ink), "struck", "old" (not heard of for map.marker_old_days,
+## MRK-6), "stale" (struck or old), "heard_day", "first_day"}.
+static func marker_view(sim: Simulation, marker: Dictionary) -> Dictionary:
+	var at := level(marker)
+	var old := sim.calendar.day - int(marker["heard_day"]) >= sim.tuning.get_int("map.marker_old_days")
+	var from: Array[String] = []
+	for report: Dictionary in marker["reports"]:
+		if not from.has(str(report["from"])):
+			from.append(str(report["from"]))
+	var text := "%s, heard day %d (%s)" % [marker["words"], int(marker["heard_day"]), ", ".join(PackedStringArray(from))]
+	return {"id": int(marker["id"]), "name": RoadNotes.road_name(str(marker["about"]), sim.data), "x": int(marker["x"]),
+		"y": int(marker["y"]), "spread": int(ClerkMap.SPREAD.get(at, 0)), "texts": [text] as Array[String], "level": at,
+		"by_hand": not str(marker.get("raised", "")).is_empty(), "struck": bool(marker["struck"]), "old": old,
+		"stale": bool(marker["struck"]) or old, "heard_day": int(marker["heard_day"]), "first_day": int(marker["first_day"])}
+
+
+## The clerk's hand on a marker (MRK-4, MRK-5): "raise" lifts it a level, as
+## far as confirmed, drawn in the clerk's own ink (MB50); "strike" crosses it
+## through, or a struck one back. Returns why it cannot be done, or "".
+static func mark(sim: Simulation, marker_id: int, how: String) -> String:
+	if not on(sim.tuning):
+		return "There is no map to mark."
+	if not MARKS.has(how):
+		return "The clerk can raise a marker or strike it."
+	for marker: Dictionary in sim.map_notes.get(MARKERS, []):
+		if int(marker["id"]) != marker_id:
+			continue
+		if how == "strike":
+			marker["struck"] = not bool(marker["struck"])
+			return ""
+		var now := LEVELS.find(level(marker))
+		if now >= LEVELS.size() - 1:
+			return "It is as sure as it can be."
+		marker["raised"] = LEVELS[now + 1]
+		return ""
+	return "There is no such marker."
 
 
 ## Writes the clerk's note at a cell (MAP-3): a line in the clerk's hand with
