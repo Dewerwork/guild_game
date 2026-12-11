@@ -534,6 +534,7 @@
 		"magic.enabled": true,
 		"map.enabled": true,
 		"nav.enabled": true,
+		"notice.enabled": true,
 		"region.enabled": true,
 		"reputation.heard_by_closeness": true,
 		"repute.enabled": true,

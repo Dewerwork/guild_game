@@ -62,7 +62,7 @@
           {"when": [{"has_share": true}], "text": "That comes to {share} copper each for us."}
         ]}
       ],
-      "effects": [{"voices": true}],
+      "effects": [{"voices": true}, {"sight_hint": "unasked"}],
       "next": "offer"
     },
     "offer": {
@@ -87,6 +87,11 @@
     },
     "road_talk": {
       "say": [{"speaker": "answerer", "text": "{answer_text}"}],
+      "effects": [{"sight_hint": "road"}],
+      "next": "hub"
+    },
+    "sight_talk": {
+      "say": [{"speaker": "answerer", "note": true, "text": "{answer_text}"}],
       "next": "hub"
     },
     "seen_talk": {

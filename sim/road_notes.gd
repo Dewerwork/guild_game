@@ -40,7 +40,7 @@ const SOURCES: Array[String] = [DEBRIEF, CLIENT, TRADER, SEARCH, STAFF, COWORKER
 ## The sources that report in an official capacity (MRK-1, MRK-3).
 const OFFICIAL: Array[String] = [DEBRIEF, SEARCH, STAFF, COWORKER]
 ## What road_notes.json may hold.
-const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader", "moving"]
+const FIELDS: Array[String] = ["about", "draft", "debrief", "heard", "worse", "client", "trader", "moving", "seen"]
 ## The entry of road_notes.json's moving for whatever went after a party's
 ## loot (debrief.carrying).
 const CARRYING := "carrying"
@@ -334,6 +334,36 @@ static func validate(data: GameData) -> Array[String]:
 		var line := str(notes.get(field, ""))
 		if not line.contains("{road}") or not line.contains("{words}"):
 			problems.append("road_notes.json's %s line must hold {road} and {words}." % field)
+	problems.append_array(_seen_problems(notes.get("seen", {}), data))
+	return problems
+
+
+## What is wrong with seen (regional map M7): clear words for every tag,
+## vague words, hints out and home and the clerk's question naming {place},
+## and details clear and vague naming {place} and the words.
+static func _seen_problems(seen: Variant, data: GameData) -> Array[String]:
+	if not seen is Dictionary:
+		return ["road_notes.json's seen must hold clear, vague, hint, question and detail."]
+	var problems := _words_for("seen.clear", seen.get("clear", {}), data.tags)
+	if str(seen.get("vague", "")).strip_edges().is_empty():
+		problems.append("road_notes.json's seen.vague has no words.")
+	if not str(seen.get("question", "")).contains("{place}"):
+		problems.append("road_notes.json's seen.question must hold {place}.")
+	for table: String in ["hint", "detail"]:
+		var parts: Variant = seen.get(table, {})
+		var wanted := ["out", "home"]
+		if table == "detail":
+			wanted = ["clear", "vague"]
+		for part: String in wanted:
+			var lines: Variant = parts.get(part, []) if parts is Dictionary else []
+			if not lines is Array or (lines as Array).is_empty():
+				problems.append("road_notes.json's seen.%s.%s has no lines." % [table, part])
+				continue
+			for line: Variant in lines:
+				var text := str(line)
+				if not text.contains("{place}") or (table == "detail" and not text.to_lower().contains("{words}")):
+					problems.append("road_notes.json's seen.%s.%s line \"%s\" must hold {place}%s." % [table, part, text,
+						" and the words" if table == "detail" else ""])
 	return problems
 
 

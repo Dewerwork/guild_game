@@ -156,11 +156,11 @@
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
     },
     "region": {
-      "about": "The regional map (M1 to M6): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, and markers from what the desk hears, at the desk and in the hall's talk",
-      "sources": ["sim/region.gd", "sim/routes.gd", "sim/route_plans.gd", "sim/navigation.gd", "sim/map_notes.gd", "data/region/map.json", "tests/fixtures/region/*"],
-      "tuning": ["region", "calendar", "route", "nav", "arrive", "doubt", "map", "search"],
+      "about": "The regional map (M1 to M7): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, and what parties notice off the road",
+      "sources": ["sim/region.gd", "sim/routes.gd", "sim/route_plans.gd", "sim/navigation.gd", "sim/map_notes.gd", "sim/road_sights.gd", "data/region/map.json", "tests/fixtures/region/*"],
+      "tuning": ["region", "calendar", "route", "nav", "arrive", "doubt", "map", "search", "notice"],
       "keywords": ["route", "region", "navigation", "map_notes"],
-      "tests": ["test_region.gd", "test_routes.gd", "test_route_plans.gd", "test_navigation.gd", "test_map_notes.gd", "test_map_talk.gd"]
+      "tests": ["test_region.gd", "test_routes.gd", "test_route_plans.gd", "test_navigation.gd", "test_map_notes.gd", "test_map_talk.gd", "test_road_sights.gd"]
     },
     "plots": {
       "about": "The villain and the plots: their files in data/villains/ and data/plots/, the checks, and the runner that plays them unseen",

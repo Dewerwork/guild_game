@@ -8,7 +8,9 @@ extends RefCounted
 ## hidden hazard, the client, what is left out there), about the party (how
 ## each one did, how they got on, how they are holding up, the kit), and about
 ## what they brought back, which they will sell to the guild after a haggle
-## (see Bargain). Asking is free, and each question is asked once.
+## (see Bargain), and, once someone has hinted at something they saw off the
+## road, what it was (regional map M7, RoadSights). Asking is free, and each
+## question is asked once.
 ##
 ## The party are witnesses, not oracles. Someone who would lie about the job
 ## (tells_true, through Honesty) keeps quiet about a hidden hazard and calls
@@ -34,7 +36,8 @@ const SPEC := {
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
 		"walked_off", "plot_job"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
-		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer"],
+		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer",
+		"sight_hint", "answer_sight"],
 	"lookups": ["first_member", "second_member", "third_member", "fourth_member", "price_words",
 		"pressed_on_name", "pushed_on_name", "held_back_names", "dead_names", "rescued_names", "hurt_report", "payment", "guild_fee", "share",
 		"loot_list", "asking", "true_job", "claimed", "true_size", "form_size", "hazard_report",
@@ -741,10 +744,43 @@ func eff_plot_answer(arg: Variant) -> void:
 	said["told"] = true
 
 
+## What the party saw off the road (regional map M7, ROD-3): the one who saw
+## each thing hints at it. {"sight_hint": "unasked"} in the opening, for those
+## who would say it unasked; {"sight_hint": "road"} once the clerk asks how
+## the road was, for the rest.
+func eff_sight_hint(arg: Variant) -> void:
+	for sight: Dictionary in party.report.get("road_sights", []):
+		if bool(sight["hinted"]) or (str(arg) == "unasked" and not bool(sight["volunteered"])):
+			continue
+		_voice = _name_of(_member(str(sight["who"])))
+		conversation.say("voice", str(sight["hint"]), self)
+		sight["hinted"] = true
+	_voice = ""
+
+
+## The clerk asks what one of them was: whoever saw it answers, as clearly as
+## they saw it, and it goes on the map (RoadSights.heard).
+func eff_answer_sight(arg: Variant) -> void:
+	var sight: Dictionary = (party.report.get("road_sights", []) as Array)[int(arg)]
+	_answerer = _member(str(sight["who"]))
+	if _answerer == null:
+		_answerer = _lead()
+	_answer_text = str(sight["detail"])
+	sight["told"] = true
+
+
 ## The questions about the job a plot slip adds (8.5; DEB-3): one for each
-## thing the party noticed that waits to be asked, each once.
+## thing the party noticed that waits to be asked, each once. At the hub, a
+## question for each thing hinted at off the road (M7), each once.
 func more_choices(node_id: String) -> Array:
 	var out: Array = []
+	if node_id == "hub":
+		var sights: Array = party.report.get("road_sights", [])
+		for i: int in range(sights.size()):
+			if bool(sights[i]["hinted"]):
+				out.append({"id": "sight_ask_%d" % i, "text": str(sights[i]["question"]), "once": true,
+					"effects": [{"answer_sight": i}], "next": "sight_talk"})
+		return out
 	if node_id != "job":
 		return out
 	var observations: Array = party.report.get("plot_observations", [])

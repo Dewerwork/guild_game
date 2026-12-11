@@ -1162,11 +1162,13 @@ func debrief(party_id: int) -> Dictionary:
 	for part: String in ["plot_opening", "plot_observations"]:
 		if plot_parts.has(part):
 			party.report[part] = plot_parts[part]
+	RoadSights.report(self, party, quest, survivors)
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
 	minutes_talk.start(_debrief_context(party, minutes_talk))
 	PlotResults.heard(self, party)
+	RoadSights.heard(self, party)
 	party.report["text"] = Debrief.minutes(minutes_talk.transcript)
 	_log("Debriefed the party back from \"%s\": %s." % [quest.title, party.outcome_name().to_lower()])
 	return _done({"report": party.report.duplicate(true), "conversation": conversation_view(key)})
@@ -1653,6 +1655,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		_settle_bargain(key)
 		if ctx is DebriefTalk:
 			PlotResults.heard(self, (ctx as DebriefTalk).party)
+			RoadSights.heard(self, (ctx as DebriefTalk).party)
 	extra["conversation"] = conversation_view(key)
 	return _done(extra)
 

@@ -1,0 +1,227 @@
+class_name RoadSights
+extends RefCounted
+## Stage M7 of the regional map (brief section 10): on the road. Whatever the
+## true map holds near a party's trip on the day it passed can be noticed
+## (ROD-1, ROD-2), checked cell by cell against the true map as it stood the
+## day each cell was crossed (FIX-2); noticing it changes nothing about the
+## trip. The trip is looked over when the party is debriefed, since the true
+## map keeps when each thing on it began and ended.
+##
+## What is on the true map, for now: the plot's causes left open at a place
+## of the region (Causes), each the size its rank gives. Stage M8 seeds more.
+##
+## What a party noticed goes on its debrief report as "road_sights":
+## [{"thing", "who" (the survivor who saw it), "clear" (saw what it was),
+## "words", "place" (the place named), "x", "y" (where the marker goes: the
+## thing itself when seen clearly, else where the party was), "day" (the day
+## it was seen), "stretch" ("out" or "home"), "volunteered", "hint",
+## "question", "detail", "hinted", "told", "marked"}]. The one who saw it
+## hints at it in the debrief, unasked when they would tell the truth and are
+## not reserved; otherwise only when the clerk asks how the road was. Asking
+## what it was gives the detail, and the marker goes on the clerk's map
+## (ROD-3). Static functions taking the simulation.
+
+## A thing on the true map: a cause's id begins with this.
+const CAUSE := "cause:"
+## Whether it was seen on the way out or the way home.
+const OUT := "out"
+const HOME := "home"
+
+
+## True when parties notice things on the road (notice.enabled): needs the
+## clerk's map to put them on (MapNotes.on).
+static func on(tuning: Tuning) -> bool:
+	return MapNotes.on(tuning) and tuning.has("notice.enabled") and bool(tuning.value("notice.enabled"))
+
+
+## What is on the true map, each thing {"id", "x", "y", "size", "tags",
+## "place" (the region place it is at), "from" (the day it began), "to" (the
+## day it ended, or -1)}, sorted by id. For now, the plot's causes left open
+## at a place of the region, whenever they opened.
+static func things(sim: Simulation) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var world: PlotWorld = sim.plot_world
+	if world == null:
+		return out
+	var region := Region.map()
+	var sizes: Dictionary = sim.tuning.value("notice.size_by_rank")
+	var keys: Array = world.causes.keys()
+	keys.sort()
+	for key: Variant in keys:
+		var entry: Dictionary = world.causes[key]
+		var record := Causes.cause(sim.data, str(key))
+		var place := str(record.get("region_place", ""))
+		if not region.has_place(place):
+			continue
+		var at: Dictionary = region.places[place]
+		out.append({"id": CAUSE + str(key), "x": int(at["x"]), "y": int(at["y"]),
+			"size": int(sizes.get(str(record.get("rank", "")), 1)), "tags": (record.get("tags", []) as Array).duplicate(),
+			"place": place, "from": int(entry["opened"]),
+			"to": int(entry["closed_day"]) if not str(entry["closed"]).is_empty() else -1})
+	return out
+
+
+## True when a thing was on the true map on a day.
+static func there_on(thing: Dictionary, day: int) -> bool:
+	return int(thing["from"]) <= day and (int(thing["to"]) < 0 or day < int(thing["to"]))
+
+
+## What a party back from a trip noticed on the road (ROD-1, ROD-2, FIX-2),
+## as road_sights' entries. Each thing nearer the trip than
+## notice.within_cells on a day it was there, and not at the job itself, is
+## noticed on one roll, from where the trip came closest to it: its size, how
+## far off it was, and the party's pooled Survival, Perception and Stealth and
+## its Wilderness strength. The roll is the party's and the thing's own, so
+## nothing else moves. Whoever back has the best Perception saw it (ties to
+## the lead, then the order sent), clearly at notice.clear_at or better.
+## [] with noticing off, for a party that walked no trip or with nobody back.
+static func look(sim: Simulation, party: Party, quest: Quest, survivors: Array[Adventurer]) -> Array[Dictionary]:
+	if not on(sim.tuning) or (party.trip.get("cells", []) as Array).is_empty() or survivors.is_empty():
+		return [] as Array[Dictionary]
+	return look_among(sim, party, quest, survivors, things(sim))
+
+
+## What a party noticed, on its debrief report as road_sights, when it
+## noticed anything.
+static func report(sim: Simulation, party: Party, quest: Quest, survivors: Array[Adventurer]) -> void:
+	var seen := look(sim, party, quest, survivors)
+	if not seen.is_empty():
+		party.report["road_sights"] = seen
+
+
+## look, among these things.
+static func look_among(sim: Simulation, party: Party, quest: Quest, survivors: Array[Adventurer],
+		found: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cells: Array = party.trip.get("cells", [])
+	if not on(sim.tuning) or cells.is_empty() or survivors.is_empty() or found.is_empty():
+		return out
+	var tuning := sim.tuning
+	var sent: Array[Adventurer] = []
+	for member_id: String in party.member_ids:
+		var member := sim.find_adventurer(member_id)
+		if member != null:
+			sent.append(member)
+	var pools := FieldSkills.pools(sent, sim.data)
+	var wilderness := int(RoutePlans.party_terms(sent, sim.data)["wilderness"])
+	var within := tuning.get_int("notice.within_cells")
+	var turn := clampi(int(party.trip.get("turn", cells.size() - 1)), 0, cells.size() - 1)
+	var who := _sharpest(sim, survivors, party.lead_id)
+	for thing: Dictionary in found:
+		if str(thing["place"]) == quest.region_place:
+			continue
+		var spot := Vector2i(int(thing["x"]), int(thing["y"]))
+		var closest := within + 1
+		var nearest := -1
+		for i: int in range(cells.size()):
+			var entry: Array = cells[i]
+			var gap := maxi(absi(int(entry[0]) - spot.x), absi(int(entry[1]) - spot.y))
+			if gap < closest and there_on(thing, party.depart_day + floori(float(entry[2]))):
+				closest = gap
+				nearest = i
+		if nearest < 0:
+			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("%d|sight:%d:%s" % [sim.rng_seed, party.id, thing["id"]]).hash()
+		if rng.randi_range(1, 100) > chance(tuning, int(thing["size"]), closest, pools, wilderness):
+			continue
+		var passed: Array = cells[nearest]
+		out.append(_sight(sim, thing, who, Vector2i(int(passed[0]), int(passed[1])),
+			party.depart_day + floori(float(passed[2])), OUT if nearest <= turn else HOME, rng))
+	return out
+
+
+## The chance in percent of noticing a thing (ROD-2): notice.base, more for
+## its size, less for each cell it was off the path, more for the party's
+## pooled Survival, Perception and Stealth and its Wilderness strength, held
+## between notice.least and notice.most.
+static func chance(tuning: Tuning, size: int, gap: int, pools: Dictionary, wilderness: int) -> int:
+	var points := tuning.get_float("notice.base") + tuning.get_float("notice.per_size") * float(size) \
+		- tuning.get_float("notice.per_cell_off") * float(gap) \
+		+ tuning.get_float("notice.per_survival") * float(pools.get("survival", 0)) \
+		+ tuning.get_float("notice.per_perception") * float(pools.get("perception", 0)) \
+		+ tuning.get_float("notice.per_stealth") * float(pools.get("stealth", 0)) \
+		+ tuning.get_float("notice.per_wilderness") * float(wilderness)
+	return clampi(roundi(points), tuning.get_int("notice.least"), tuning.get_int("notice.most"))
+
+
+## Whoever back has the best Perception: ties to the lead, then the order.
+static func _sharpest(sim: Simulation, survivors: Array[Adventurer], lead_id: String) -> Adventurer:
+	var best: Adventurer = null
+	var best_rating := 0
+	for member: Adventurer in survivors:
+		var rating := FieldSkills.for_quest(member, "perception", sim.data)
+		if best == null or rating > best_rating or (rating == best_rating and member.id == lead_id):
+			best = member
+			best_rating = rating
+	return best
+
+
+## One thing noticed, as road_sights holds it: seen clearly, its words by the
+## first of its tags that road_notes.json's seen.clear names, and the marker
+## at the thing; else the vague words, and the marker where the party was.
+## The place named is the nearest to where the marker goes.
+static func _sight(sim: Simulation, thing: Dictionary, who: Adventurer, passed: Vector2i, day: int, stretch: String,
+		rng: RandomNumberGenerator) -> Dictionary:
+	var tuning := sim.tuning
+	var seen: Dictionary = sim.data.road_notes.get("seen", {})
+	var clear := FieldSkills.for_quest(who, "perception", sim.data) >= tuning.get_int("notice.clear_at")
+	var words := str(seen.get("vague", ""))
+	var at := passed
+	if clear:
+		at = Vector2i(int(thing["x"]), int(thing["y"]))
+		var by_tag: Dictionary = seen.get("clear", {})
+		for tag: Variant in by_tag:
+			if (thing["tags"] as Array).has(str(tag)):
+				words = str(by_tag[tag])
+				break
+	var place := place_near(at)
+	var fill := {"place": place, "words": words, "Words": RoadNotes.capitalised(words)}
+	var hints: Dictionary = seen.get("hint", {})
+	var details: Dictionary = seen.get("detail", {})
+	return {"thing": str(thing["id"]), "who": who.id, "clear": clear, "words": words, "place": place,
+		"x": at.x, "y": at.y, "day": day, "stretch": stretch,
+		"volunteered": DebriefTalk.tells_true(who, tuning)
+			and who.temperament("sociability", tuning) >= tuning.get_int("temperament.low"),
+		"hint": _line(hints.get(stretch, []), fill, rng),
+		"question": _line([seen.get("question", "")], fill, rng),
+		"detail": _line(details.get("clear" if clear else "vague", []), fill, rng),
+		"hinted": false, "told": false, "marked": false}
+
+
+## One of the lines, with its blanks filled, capitalised.
+static func _line(lines: Variant, fill: Dictionary, rng: RandomNumberGenerator) -> String:
+	var choices: Array = lines if lines is Array else [lines]
+	if choices.is_empty():
+		return ""
+	return RoadNotes.capitalised(str(choices[rng.randi_range(0, choices.size() - 1)]).format(fill))
+
+
+## The name of the region's place nearest a cell, as the party knows the
+## country it walked.
+static func place_near(cell: Vector2i) -> String:
+	var region := Region.map()
+	var best := ""
+	var least := INF
+	var ids := region.places.keys()
+	ids.sort()
+	for place_id: String in ids:
+		var place: Dictionary = region.places[place_id]
+		var gap := Vector2(Vector2i(int(place["x"]), int(place["y"])) - cell).length()
+		if gap < least:
+			least = gap
+			best = str(place.get("name", place_id))
+	return best
+
+
+## Each sighting the clerk has asked about and been told goes on the clerk's
+## map once (ROD-3): reported by the party, where the one who saw it put it,
+## seen the day it was. Called as the debrief goes on.
+static func heard(sim: Simulation, party: Party) -> void:
+	for sight: Dictionary in party.report.get("road_sights", []):
+		if not bool(sight["told"]) or bool(sight["marked"]):
+			continue
+		sight["marked"] = true
+		MapNotes.hear_sight(sim, str(sight["thing"]), str(sight["words"]), bool(sight["clear"]), RoadNotes.DEBRIEF,
+			People.name_of(sim, str(sight["who"])), "party:%d" % party.id, Vector2i(int(sight["x"]), int(sight["y"])),
+			int(sight["day"]))

@@ -1124,5 +1124,20 @@
     "pencil_most": 20,
     "markers_most": 60,
     "marker_old_days": 28
+  },
+  "notice": {
+    "enabled": true,
+    "within_cells": 3,
+    "base": 25,
+    "per_size": 10,
+    "per_cell_off": 15,
+    "per_survival": 4,
+    "per_perception": 6,
+    "per_wilderness": 3,
+    "per_stealth": 3,
+    "least": 2,
+    "most": 90,
+    "clear_at": 1,
+    "size_by_rank": {"F": 1, "E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 5}
   }
 }
