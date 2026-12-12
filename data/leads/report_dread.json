@@ -1,0 +1,19 @@
+{
+  "id": "report_dread",
+  "about": "They met something they dread on a job.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "found_dread"
+  ],
+  "parts": [
+    "faced"
+  ],
+  "target": "quest",
+  "weight": 2,
+  "text": [
+    "The report says \"{quest}\" was hard going for you."
+  ],
+  "draft": true
+}

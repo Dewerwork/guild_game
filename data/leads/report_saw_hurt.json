@@ -1,0 +1,22 @@
+{
+  "id": "report_saw_hurt",
+  "about": "They saw someone else hurt on a job.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "hurt"
+  ],
+  "parts": [
+    "saw"
+  ],
+  "other": [
+    "hurt"
+  ],
+  "target": "person",
+  "weight": 2,
+  "text": [
+    "You saw {person} get hurt."
+  ],
+  "draft": true
+}

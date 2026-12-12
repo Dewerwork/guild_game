@@ -1,6 +1,7 @@
 {
   "headings": [
     "Them",
+    "Lately",
     "Work",
     "Quests",
     "People",
@@ -401,6 +402,91 @@
           "You ask {topic}, and don't look away."
         ]
       }
+    },
+    "lead": {
+      "heading": "Lately",
+      "label": "{lead}",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "{lead}"
+        ],
+        "businesslike": [
+          "{lead}"
+        ],
+        "pressing": [
+          "{lead}"
+        ]
+      },
+      "draft": true
+    },
+    "go_on": {
+      "heading": "",
+      "label": "Go on.",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Go on."
+        ],
+        "businesslike": [
+          "Go on."
+        ],
+        "pressing": [
+          "And?"
+        ]
+      },
+      "draft": true
+    },
+    "two_of_you": {
+      "heading": "",
+      "label": "And the two of you?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "And the two of you?"
+        ],
+        "businesslike": [
+          "And the two of you?"
+        ],
+        "pressing": [
+          "What are they to you?"
+        ]
+      },
+      "draft": true
+    },
+    "rather_not": {
+      "heading": "",
+      "label": "Anything you'd rather not do?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "Anything you'd rather not do?"
+        ],
+        "businesslike": [
+          "Anything I should keep you off?"
+        ],
+        "pressing": [
+          "What won't you do?"
+        ]
+      },
+      "draft": true
+    },
+    "suits_you": {
+      "heading": "",
+      "label": "And what would suit you?",
+      "cost": 1,
+      "ask": {
+        "warm": [
+          "And what would suit you?"
+        ],
+        "businesslike": [
+          "What should I put you down for?"
+        ],
+        "pressing": [
+          "Then what will you do?"
+        ]
+      },
+      "draft": true
     }
   }
 }

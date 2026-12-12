@@ -1,0 +1,13 @@
+{
+  "id": "told",
+  "about": "Someone passed the clerk news of them.",
+  "knowledge": [
+    "told"
+  ],
+  "target": "person",
+  "weight": 2,
+  "text": [
+    "{person} was telling me about you."
+  ],
+  "draft": true
+}

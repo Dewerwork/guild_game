@@ -1,0 +1,19 @@
+{
+  "id": "saw_found",
+  "about": "The infirmary found something they had kept back.",
+  "knowledge": [
+    "saw"
+  ],
+  "events": [
+    "condition_found"
+  ],
+  "parts": [
+    "found"
+  ],
+  "target": "keeping",
+  "weight": 3,
+  "text": [
+    "The infirmary found something on you."
+  ],
+  "draft": true
+}

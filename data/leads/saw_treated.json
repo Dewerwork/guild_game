@@ -1,0 +1,19 @@
+{
+  "id": "saw_treated",
+  "about": "They were treated in the infirmary.",
+  "knowledge": [
+    "saw"
+  ],
+  "events": [
+    "treated"
+  ],
+  "parts": [
+    "treated"
+  ],
+  "target": "keeping",
+  "weight": 2,
+  "text": [
+    "You've been seen to in the infirmary."
+  ],
+  "draft": true
+}

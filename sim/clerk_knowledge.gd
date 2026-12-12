@@ -25,10 +25,12 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
 	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
-	"memories_told": "clerk", "_hall_index_kept": "derived",
+	"memories_told": "clerk", "_hall_index_kept": "derived", "asked": "clerk", "_by_person": "derived",
+	"_new_kept": "derived", "_first_learned": "derived",
 }
 ## The variables a save leaves out, and why (SaveState).
-const SAVE_SKIP := {"_known_events": SaveState.DERIVED, "_hall_index_kept": SaveState.DERIVED}
+const SAVE_SKIP := {"_known_events": SaveState.DERIVED, "_hall_index_kept": SaveState.DERIVED,
+	"_by_person": SaveState.DERIVED, "_new_kept": SaveState.DERIVED, "_first_learned": SaveState.DERIVED}
 
 ## Read these through the questions below; add to them only through the
 ## add_ functions, one for each way the clerk can learn something.
@@ -41,6 +43,20 @@ var _known_events: Dictionary = {}
 ## many there were, the last of them, since, the answer]. Entries are only
 ## ever added, never changed, so while those hold the answer does too.
 var _hall_index_kept: Array = []
+## What the clerk last asked each person about, and when (Leads, dialog D3):
+## person id -> {subject ("quest:<id>", "person:<id>", "keeping"...): how
+## many entries the clerk held once their answer was heard}. An entry at or
+## past that is new since the clerk asked.
+var asked: Dictionary = {}
+## Person id -> the indices of the entries about them or from them, oldest
+## first. Kept up as entries are added and built again after a load.
+var _by_person: Dictionary = {}
+## newest_subjects' last answer for each person: [how many entries there
+## were, the answer]. Entries are only ever added, never changed.
+var _new_kept: Dictionary = {}
+## Event id -> the index of the first entry that told the clerk of it. Kept
+## up as entries are added and built again after a load.
+var _first_learned: Dictionary = {}
 
 
 ## The conditions on the clerk's file: holder id -> {condition uid: true}.
@@ -124,6 +140,7 @@ func file_open_conditions(person: Person) -> void:
 ## Someone does not bring up again what they have already told.
 var memories_told: Dictionary = {}
 const _NONE := {}
+const _NO_ENTRIES := []
 
 
 ## The events this person has told the clerk their memory of: {event id:
@@ -145,15 +162,136 @@ func _add(entry: Dictionary) -> void:
 	_know(entry)
 
 
-func _know(entry: Dictionary) -> void:
+func _know(entry: Dictionary, index: int = -1) -> void:
+	var at := entries.size() - 1 if index < 0 else index
 	for event_id: Variant in entry["events"]:
 		_known_events[int(event_id)] = bool(_known_events.get(int(event_id), false)) or entry["how"] != "rumour"
+		if not _first_learned.has(int(event_id)):
+			_first_learned[int(event_id)] = at
+	var people: Array = (entry["about"] as Array).duplicate()
+	if not str(entry.get("from", "")).is_empty() and not people.has(str(entry["from"])):
+		people.append(str(entry["from"]))
+	for id: Variant in people:
+		if not _by_person.has(str(id)):
+			_by_person[str(id)] = []
+		(_by_person[str(id)] as Array).append(at)
 
 
 func load_extra(_saved: Dictionary) -> void:
 	_known_events.clear()
-	for entry: Dictionary in entries:
-		_know(entry)
+	_by_person.clear()
+	_new_kept.clear()
+	_first_learned.clear()
+	for i: int in range(entries.size()):
+		_know(entries[i], i)
+
+
+## How many entries the clerk holds: what was learned from here on is new.
+func count() -> int:
+	return entries.size()
+
+
+## The entries about this person or from them learned on or after a day,
+## newest first, each as [its index, the entry] (Leads). Read them; never
+## change them.
+func of_person_since(person_id: String, since: int) -> Array:
+	var out: Array = []
+	var mine: Array = _by_person.get(person_id, _NO_ENTRIES)
+	for j: int in range(mine.size() - 1, -1, -1):
+		var entry: Dictionary = entries[int(mine[j])]
+		if int(entry["day"]) < since:
+			break
+		out.append([int(mine[j]), entry])
+	return out
+
+
+## For each job and person the clerk has learned of along with this person,
+## the newest entry to name it: {"quest:<id>" or "person:<id>": index}
+## (Leads.new_since_asked). Kept while no entry is added.
+func newest_subjects(person_id: String, journal: EventLog) -> Dictionary:
+	var kept: Array = _new_kept.get(person_id, [])
+	if not kept.is_empty() and int(kept[0]) == entries.size():
+		return kept[1]
+	var newest := {}
+	for i: Variant in _by_person.get(person_id, _NO_ENTRIES):
+		var entry: Dictionary = entries[int(i)]
+		for event_id: Variant in entry["events"]:
+			var event := journal.find(int(event_id))
+			if not str(event.get("quest", "")).is_empty():
+				newest["quest:" + str(event["quest"])] = int(i)
+		for id: Variant in entry["about"]:
+			if str(id) != person_id:
+				newest["person:" + str(id)] = int(i)
+		if str(entry.get("from", "")) != person_id and not str(entry.get("from", "")).is_empty():
+			newest["person:" + str(entry["from"])] = int(i)
+	_new_kept[person_id] = [entries.size(), newest]
+	return newest
+
+
+## Whether the clerk knows, other than by hearsay, of an event of one of these
+## types on this job with this person in it, that they have not told the
+## clerk of themselves (Leads: "Go on." after a job).
+func knows_untold_on(person_id: String, quest_id: String, types: Array, journal: EventLog) -> bool:
+	var told := told_by(person_id)
+	for i: Variant in _by_person.get(person_id, _NO_ENTRIES):
+		var entry: Dictionary = entries[int(i)]
+		if entry["how"] == "heard" or entry["how"] == "rumour":
+			continue
+		for event_id: Variant in entry["events"]:
+			if told.has(int(event_id)):
+				continue
+			var event := journal.find(int(event_id))
+			if str(event.get("quest", "")) == quest_id and types.has(str(event.get("type", ""))) \
+					and (event["people"] as Dictionary).has(person_id):
+				return true
+	return false
+
+
+## Whether the clerk knows, other than by hearsay, of something these two
+## were both in (Leads: "Go on." after a person).
+func knows_both_in(person_id: String, other_id: String, journal: EventLog) -> bool:
+	for i: Variant in _by_person.get(person_id, _NO_ENTRIES):
+		var entry: Dictionary = entries[int(i)]
+		if entry["how"] == "heard" or entry["how"] == "rumour":
+			continue
+		for event_id: Variant in entry["events"]:
+			var people: Dictionary = journal.find(int(event_id)).get("people", {})
+			if people.has(person_id) and people.has(other_id):
+				return true
+	return false
+
+
+## Whether the clerk has seen or heard these two together other than on a
+## job (events of the types in jobs): at a table, one naming the other, or
+## something between them on file (Leads: "And the two of you?").
+func knows_together(person_id: String, other_id: String, jobs: Array, journal: EventLog) -> bool:
+	for i: Variant in _by_person.get(person_id, _NO_ENTRIES):
+		var entry: Dictionary = entries[int(i)]
+		if not (entry["about"] as Array).has(other_id) and str(entry.get("from", "")) != other_id:
+			continue
+		var events: Array = entry["events"]
+		if events.is_empty() or entry["how"] == "heard" or entry["how"] == "overheard":
+			return true
+		for event_id: Variant in events:
+			if not jobs.has(str(journal.find(int(event_id)).get("type", ""))):
+				return true
+	return false
+
+
+## The clerk has asked this person about a subject, and heard the answer:
+## what the clerk learns from here on is new on it.
+func note_asked(person_id: String, subject: String) -> void:
+	if subject.is_empty():
+		return
+	if not asked.has(person_id):
+		asked[person_id] = {}
+	asked[person_id][subject] = entries.size()
+
+
+## The first entry that is new on a subject since the clerk asked this
+## person about it: 0 if never asked.
+func asked_floor(person_id: String, subject: String) -> int:
+	return int((asked.get(person_id, _NONE) as Dictionary).get(subject, 0))
 
 
 ## The clerk learns of an event as it is written: being there, or from the
@@ -232,6 +370,12 @@ func add_overheard(day: int, key: String, about: Array, words: String, event_id:
 		ids.append(str(id))
 	_add({"day": day, "how": "overheard", "from": "", "events": [event_id] if event_id > 0 else [], "facts": [],
 		"about": ids, "conversation": key, "line": -1, "words": words})
+
+
+## The index of the entry that first told the clerk of this event, or -1 if
+## no entry has.
+func first_learned(event_id: int) -> int:
+	return int(_first_learned.get(event_id, -1))
 
 
 ## True if the clerk knows of this event.

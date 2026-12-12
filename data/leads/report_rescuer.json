@@ -1,0 +1,22 @@
+{
+  "id": "report_rescuer",
+  "about": "They brought someone home from a job.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "rescued"
+  ],
+  "parts": [
+    "rescuer"
+  ],
+  "other": [
+    "rescued"
+  ],
+  "target": "person",
+  "weight": 3,
+  "text": [
+    "You brought {person} home."
+  ],
+  "draft": true
+}

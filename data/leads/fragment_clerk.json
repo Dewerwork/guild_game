@@ -1,0 +1,16 @@
+{
+  "id": "fragment_clerk",
+  "about": "The clerk caught their own name in gossip at their table.",
+  "knowledge": [
+    "fragment"
+  ],
+  "caught": [
+    "clerk"
+  ],
+  "target": "talk",
+  "weight": 2,
+  "text": [
+    "I heard my name at your table."
+  ],
+  "draft": true
+}
