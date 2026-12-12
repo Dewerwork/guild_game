@@ -218,7 +218,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 				and not line.begins_with("Draft: replies") and not line.begins_with("Draft: leads") \
 				and not line.begins_with("Draft: stances") and not line.begins_with("Draft: voice types") \
 				and not line.begins_with("Draft: facts") and not line.begins_with("Draft: misremembering") \
-				and not line.begins_with("Draft: glimpses") and not line.begins_with("Draft: turning points"))
+				and not line.begins_with("Draft: glimpses") and not line.begins_with("Draft: turning points") \
+				and not line.begins_with("Draft: questions"))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)
@@ -239,6 +240,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	assert_has(warnings, "Draft: glimpses, %d of %d." % [data.glimpses.size(), data.glimpses.size()])
 	# And the cast's turning points (dialog D6).
 	assert_has(warnings, "Draft: turning points, %d of %d." % [data.turns.size(), data.turns.size()])
+	# And the questions for the clerk (dialog D7).
+	assert_has(warnings, "Draft: questions, %d of %d." % [data.questions.size(), data.questions.size()])
 	# A field drafted again is listed, and is still no problem.
 	var hob: Dictionary = data.adventurer_def("hob_garrity")
 	var knees: Dictionary = (hob["conditions"] as Array)[0]

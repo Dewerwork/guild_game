@@ -1,0 +1,67 @@
+{
+  "id": "new_here",
+  "about": "advice",
+  "when": {
+    "days_signed_at_most": 10
+  },
+  "ask": {
+    "default": [
+      "Any advice for someone new, clerk?"
+    ],
+    "timid": [
+      "I'm new. Is there anything I should know? Anything at all."
+    ],
+    "warm": [
+      "You must see a lot of new faces, clerk. Any advice for one more?"
+    ],
+    "proud": [
+      "I don't expect I'll need much advice, clerk, but I'd hear yours."
+    ],
+    "bold": [
+      "I'm new. What's the one thing I need to know, clerk?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "Fine. I'll work it out."
+    ]
+  },
+  "answers": [
+    {
+      "id": "read_twice",
+      "text": "Read the slip twice, and ask about anything it doesn't say.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Twice. Right."
+        ]
+      },
+      "later": {
+        "default": [
+          "I read the slip twice, like you said. Caught something the second time."
+        ]
+      }
+    },
+    {
+      "id": "look_after",
+      "text": "Look after the people you go out with. They'll look after you.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "I will."
+        ]
+      }
+    },
+    {
+      "id": "do_the_job",
+      "text": "Do the job, come back, collect your pay.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Simple enough."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

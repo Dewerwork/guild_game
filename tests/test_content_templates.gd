@@ -20,6 +20,7 @@ var _kinds := {
 	"misremembering": [Misremember.FIELDS, Misremember.OPTIONAL],
 	"glimpse": [Glimpses.FIELDS, Glimpses.OPTIONAL],
 	"turn": [Turns.FIELDS, Turns.OPTIONAL],
+	"question": [Questions.FIELDS, Questions.OPTIONAL],
 	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",
 		"goodbyes", "facts", "people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament", "voice",
 		"sign_up", "reactions", "chemistry"] as Array[String], [] as Array[String]],

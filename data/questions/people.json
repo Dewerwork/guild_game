@@ -1,0 +1,62 @@
+{
+  "id": "people",
+  "about": "family",
+  "when": {
+    "days_signed_at_least": 50
+  },
+  "ask": {
+    "default": [
+      "Have you got people at home, clerk?"
+    ],
+    "timid": [
+      "Have you got family, clerk? Sorry. I was only wondering."
+    ],
+    "warm": [
+      "Have you got people at home, clerk? Someone who writes to you?"
+    ],
+    "proud": [
+      "Do you have family, clerk? Mine never quite understood why I came here."
+    ],
+    "bold": [
+      "Anyone waiting at home for you, clerk?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "Sorry. I shouldn't have asked."
+    ]
+  },
+  "answers": [
+    {
+      "id": "a_sister",
+      "text": "A sister. She writes when she remembers.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "That's something. Mine don't write at all."
+        ]
+      }
+    },
+    {
+      "id": "nobody",
+      "text": "Nobody close, any more.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Sorry. I'll not ask again."
+        ]
+      }
+    },
+    {
+      "id": "not_here",
+      "text": "That's not something I talk about here.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "No. Course not."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

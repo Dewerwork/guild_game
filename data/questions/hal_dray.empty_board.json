@@ -1,0 +1,44 @@
+{
+  "id": "hal_dray.empty_board",
+  "who": "hal_dray",
+  "about": "the work",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Clerk. What do you do all day when the board's empty?"
+  ],
+  "silence": [
+    "Fine. Don't tell me."
+  ],
+  "answers": [
+    {
+      "id": "papers",
+      "text": "Paperwork. There's always paperwork.",
+      "lands": "plain",
+      "reply": [
+        "Sounds slow."
+      ]
+    },
+    {
+      "id": "find_work",
+      "text": "Look for work for you lot.",
+      "lands": "warm",
+      "reply": [
+        "Look faster."
+      ],
+      "later": [
+        "You said you look for work for us. I've checked the board twice today."
+      ]
+    },
+    {
+      "id": "not_your_concern",
+      "text": "Whatever needs doing. It's not your concern.",
+      "lands": "cold",
+      "reply": [
+        "Fair. Just asking."
+      ]
+    }
+  ],
+  "draft": true
+}

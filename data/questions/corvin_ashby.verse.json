@@ -1,0 +1,47 @@
+{
+  "id": "corvin_ashby.verse",
+  "who": "corvin_ashby",
+  "about": "a song",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Clerk! I'm putting the guild in a song. If you're in it, what would you want said?"
+  ],
+  "silence": [
+    "Modest. I'll put that in. \"The clerk said nothing, and said it well.\""
+  ],
+  "answers": [
+    {
+      "id": "leave_out",
+      "text": "Leave me out of it, please.",
+      "lands": "cold",
+      "reply": [
+        "Out it is. Shame. I had a rhyme for \"clerk\"."
+      ]
+    },
+    {
+      "id": "books",
+      "text": "That I kept the books straight.",
+      "lands": "plain",
+      "reply": [
+        "Kept the books straight. It doesn't sing yet, but I'll make it sing."
+      ],
+      "later": [
+        "I've got your verse. \"Kept the books straight\" goes in the second line. It sings now."
+      ]
+    },
+    {
+      "id": "here",
+      "text": "That I was here when you all came back.",
+      "lands": "warm",
+      "reply": [
+        "Oh, that's good. That's better than anything I had."
+      ],
+      "later": [
+        "I sang your verse at the Lantern. The bit about being here when we came back. Nobody talked through it."
+      ]
+    }
+  ],
+  "draft": true
+}

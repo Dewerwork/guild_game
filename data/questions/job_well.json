@@ -1,0 +1,78 @@
+{
+  "id": "job_well",
+  "about": "a job",
+  "when": {
+    "last_job": {
+      "within_days": 3,
+      "tier": [
+        "triumph",
+        "clean_success"
+      ]
+    }
+  },
+  "ask": {
+    "default": [
+      "What did you make of \"{quest}\", clerk? How it went, I mean."
+    ],
+    "timid": [
+      "Was \"{quest}\" all right? How we did, I mean. Nobody's said."
+    ],
+    "warm": [
+      "What did you think of how \"{quest}\" went, clerk? I'd like to know."
+    ],
+    "proud": [
+      "I thought we handled \"{quest}\" rather well. What did you make of it, clerk?"
+    ],
+    "bold": [
+      "\"{quest}\". We did that well, didn't we, clerk?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "Right. Never mind."
+    ]
+  },
+  "answers": [
+    {
+      "id": "well_done",
+      "text": "You did it properly. I was glad to see you back.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "Thank you. I'll tell the others you said so."
+        ]
+      },
+      "later": {
+        "default": [
+          "I told the others what you said about \"{quest}\"."
+        ]
+      }
+    },
+    {
+      "id": "on_time",
+      "text": "It was done, and on time. That's what the client wanted.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "That's the main thing."
+        ]
+      }
+    },
+    {
+      "id": "slow",
+      "text": "It could have been quicker.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Could it? Next time, then."
+        ]
+      },
+      "later": {
+        "default": [
+          "You said \"{quest}\" could have been quicker. The next one will be."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,72 @@
+{
+  "id": "names",
+  "about": "the people",
+  "when": {
+    "days_signed_at_least": 30
+  },
+  "ask": {
+    "default": [
+      "Do you remember everyone's name, clerk? There's a lot of us."
+    ],
+    "timid": [
+      "Do you know my name? Sorry. I wondered if you did."
+    ],
+    "warm": [
+      "How do you keep all our names straight, clerk? There must be dozens."
+    ],
+    "proud": [
+      "You know all our names, I suppose, clerk? I should hope mine stands out."
+    ],
+    "bold": [
+      "I'd bet you don't know half the names in this hall, clerk."
+    ]
+  },
+  "silence": {
+    "default": [
+      "Fair enough. There's a lot of us."
+    ]
+  },
+  "answers": [
+    {
+      "id": "try",
+      "text": "I try. It's most of the job.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "You've got mine right, anyway."
+        ]
+      }
+    },
+    {
+      "id": "file",
+      "text": "I keep a file on everyone.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "A file. I'd like to see what's in mine."
+        ]
+      },
+      "later": {
+        "default": [
+          "I'd still like a look at that file of mine, one day."
+        ]
+      }
+    },
+    {
+      "id": "not_all",
+      "text": "Not all of them, no.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Well. I'll make sure you know mine."
+        ]
+      },
+      "later": {
+        "default": [
+          "It's {name}, clerk. In case you'd forgotten."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

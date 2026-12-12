@@ -1,0 +1,44 @@
+{
+  "id": "ivo_kesh.linna",
+  "who": "ivo_kesh",
+  "about": "his sister",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Does Linna ever talk about me, clerk? When I'm not here?"
+  ],
+  "silence": [
+    "Fine. I'll ask her. She won't tell me either."
+  ],
+  "answers": [
+    {
+      "id": "where_are_you",
+      "text": "Only to ask where you are.",
+      "lands": "plain",
+      "reply": [
+        "That sounds like her."
+      ]
+    },
+    {
+      "id": "worries",
+      "text": "She worries about you.",
+      "lands": "warm",
+      "reply": [
+        "She shouldn't. I'm the careful one. Don't tell her I said that."
+      ],
+      "later": [
+        "I did something careful today. You can tell Linna, if you like."
+      ]
+    },
+    {
+      "id": "ask_her",
+      "text": "Ask her yourself.",
+      "lands": "cold",
+      "reply": [
+        "I would, but she'd answer. That's the trouble."
+      ]
+    }
+  ],
+  "draft": true
+}
