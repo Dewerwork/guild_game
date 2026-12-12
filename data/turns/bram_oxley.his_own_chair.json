@@ -1,0 +1,81 @@
+{
+  "id": "bram_oxley.his_own_chair",
+  "who": "bram_oxley",
+  "title": "His own chair",
+  "about": "Once the hall has taken to him, somebody makes him a chair big enough, and he stops apologising for his size.",
+  "when": {
+    "days_signed_at_least": 45,
+    "completed_quests_at_least": 4,
+    "morale_at_least": 60
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "There is a new chair by the hearth, twice the size of the others, made from old roof beams. Nobody will say who made it. Bram sits in it carefully, and it holds."
+    },
+    {
+      "speaker": "self",
+      "text": "Somebody made me a chair. I've asked everyone. They all say it was there when they came in."
+    },
+    {
+      "speaker": "self",
+      "text": "I'm going to stop saying sorry about the doorways."
+    }
+  ],
+  "effects": {
+    "morale": 6,
+    "temperament": {
+      "sociability": 55
+    }
+  },
+  "lines": [
+    {
+      "replaces": "bram.excuse",
+      "text": [
+        "I'll go and sit by the hearth. In my chair.",
+        "I'll be in the yard. Thank you for talking."
+      ]
+    },
+    {
+      "replaces": "bram.excuse.low",
+      "text": [
+        "I'll go and sit in my chair a while. The cat sits with me."
+      ]
+    },
+    {
+      "replaces": "bram.person.warm",
+      "text": [
+        "{person}'s good company. We sit by the hearth of an evening."
+      ]
+    },
+    {
+      "replaces": "bram.aside.patience",
+      "text": [
+        "(He shifts his weight from one foot to the other, and looks over at the hearth.)"
+      ]
+    },
+    {
+      "replaces": "bram.not_today",
+      "text": [
+        "I've said all I've got in me today. I'll be by the hearth, if you want me."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Morning, clerk. Anything need lifting?",
+      "Morning. The sparrow over the door has chicks now. Four.",
+      "Hello. I've been by the hearth. It's warm there in the mornings."
+    ],
+    "goodbyes": [
+      "I'll be by the hearth, if you need me.",
+      "Thank you. I'll go and see to the horses.",
+      "Right. Mind the sparrow on your way out."
+    ],
+    "keeping": [
+      "Well. Warm, by the hearth. Thank you for asking.",
+      "Fine. The horses in the yard like me. The hall does too, I think."
+    ]
+  },
+  "draft": true
+}

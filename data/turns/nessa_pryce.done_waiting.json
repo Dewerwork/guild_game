@@ -1,0 +1,112 @@
+{
+  "id": "nessa_pryce.done_waiting",
+  "who": "nessa_pryce",
+  "title": "Done waiting",
+  "about": "After jobs go wrong around her, she stops waiting to be blamed for them, and says so.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "retreat",
+          "bad_failure",
+          "disaster"
+        ]
+      },
+      "at_least": 2
+    },
+    "days_signed_at_least": 30
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Nessa sits down at the desk without waiting to be asked."
+    },
+    {
+      "speaker": "self",
+      "text": "Jobs have gone wrong with me on them. Every time, I've stood at the back of the yard waiting for someone to say it was me. Nobody has. I've said it for them, in my head, half the night."
+    },
+    {
+      "speaker": "self",
+      "text": "I'm done waiting. If anyone thinks it, they can say it to my face, and I'll answer them."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Good. And if anyone does, send them to me.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I'll not need to. But thank you."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "Nobody here thinks it was you.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Then I've been listening for nothing. I'll stop."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 80
+    }
+  },
+  "lines": [
+    {
+      "replaces": "nessa.opener.quest.bad",
+      "text": [
+        "\"{quest}\" went wrong. I'll carry my share of it. Not anyone else's."
+      ]
+    },
+    {
+      "replaces": "nessa.quest.bad",
+      "text": [
+        "It went wrong. I did my part. Ask the others about theirs.",
+        "Badly. You'll hear it from me first, and you'll hear it straight."
+      ]
+    },
+    {
+      "replaces": "nessa.quest.bad.pressed",
+      "text": [
+        "Plainly? I stood where I was put and did what I came to do. It still went wrong. That happens to everyone, not just to me."
+      ]
+    },
+    {
+      "replaces": "nessa.stance.unease",
+      "text": [
+        "If anyone wants to say it was me, they can say it where I can hear."
+      ]
+    },
+    {
+      "replaces": "nessa.stance.guilt",
+      "text": [
+        "I was there. I'll own my share. Only my share."
+      ]
+    },
+    {
+      "replaces": "nessa.opener.saw_hurt",
+      "text": [
+        "{person} was hurt on \"{quest}\", right beside me. It was a bad job. It wasn't the eyes."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping_low": [
+      "Tired. I'll not apologise for it.",
+      "Low. I'll come up again. I always do."
+    ]
+  },
+  "draft": true
+}

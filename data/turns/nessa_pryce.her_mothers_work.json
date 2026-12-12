@@ -1,0 +1,102 @@
+{
+  "id": "nessa_pryce.her_mothers_work",
+  "who": "nessa_pryce",
+  "title": "Her mother's work",
+  "about": "After a death in the guild, someone asks her to lay out the dead the way it is done in the fen, and she takes the work on, as her mother did.",
+  "when": {
+    "been_through": {
+      "type": "died",
+      "part": [
+        "saw",
+        "in_hall"
+      ]
+    },
+    "days_signed_at_least": 14
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Nessa is at the desk with a basin and a folded sheet under her arm."
+    },
+    {
+      "speaker": "self",
+      "text": "Someone asked me to lay out the dead. Properly, the way it's done in the fen. My mother did it for the whole village. I used to hold the lamp."
+    },
+    {
+      "speaker": "self",
+      "text": "They asked. Nobody's ever asked me for that. I'd like to do it for the guild from now on, if you'll let me."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Do it. The guild's dead should have someone.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. I'll want the cold room in the cellar. I'll keep it clean."
+        }
+      ],
+      "effects": {
+        "loyalty": 6,
+        "morale": 5
+      }
+    },
+    {
+      "text": "If the families want it. Ask them first.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I always ask. My mother always asked."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 70
+    }
+  },
+  "lines": [
+    {
+      "replaces": "nessa.opener.died",
+      "text": [
+        "I laid {person} out last night, the way my mother taught me. Someone came and held the lamp."
+      ]
+    },
+    {
+      "replaces": "nessa.opener.marked_dead",
+      "text": [
+        "They've marked {person} dead. When they bring them home, I'll see to them. Pennies and all."
+      ]
+    },
+    {
+      "replaces": "nessa.stance.grief_close",
+      "text": [
+        "I'll see to them myself. I'd not trust anyone else with it."
+      ]
+    },
+    {
+      "replaces": "nessa.stance.grief_distant",
+      "text": [
+        "I didn't know {person}. I'll say the old words for them tonight. I don't hide it now."
+      ]
+    },
+    {
+      "replaces": "nessa.work.seek",
+      "text": [
+        "Anything with the dead in it. Somebody has to, and I'd rather it was me."
+      ]
+    }
+  ],
+  "voice": {
+    "goodbyes": [
+      "I'll be down in the cellar, if anyone needs me.",
+      "Call me for the dead ones. I'll see to them.",
+      "Goodnight. Lock the churchyard gate, if you pass it."
+    ]
+  },
+  "draft": true
+}

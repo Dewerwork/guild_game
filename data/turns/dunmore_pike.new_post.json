@@ -1,0 +1,83 @@
+{
+  "id": "dunmore_pike.new_post",
+  "who": "dunmore_pike",
+  "title": "A new post",
+  "about": "Once the guild has been good to him for a while, he stops carrying his pension papers about and starts calling the hall his post.",
+  "when": {
+    "loyalty_at_least": 75,
+    "days_signed_at_least": 40,
+    "completed_quests_at_least": 4
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Dunmore Pike has left his pension papers in his room this morning. They have been in his coat every day since he signed on."
+    },
+    {
+      "speaker": "self",
+      "text": "Clerk. Twenty years my post was the north wall. I've been asking myself where it is now. It's here, I reckon. I wanted you to know."
+    }
+  ],
+  "effects": {
+    "morale": 6,
+    "temperament": {
+      "sociability": 55
+    }
+  },
+  "lines": [
+    {
+      "replaces": "dunmore.aside.low",
+      "text": [
+        "(He straightens a notice on the board that was already straight.)"
+      ]
+    },
+    {
+      "replaces": "dunmore.excuse",
+      "text": [
+        "With your leave, Clerk. I'll be on my bench in the hall.",
+        "That's my report. I'll be in the hall, if I'm wanted."
+      ]
+    },
+    {
+      "replaces": "dunmore.excuse.low",
+      "text": [
+        "I'll go and see to the hall lamps. Somebody ought to."
+      ]
+    },
+    {
+      "replaces": "dunmore.not_today",
+      "text": [
+        "Stood down for today, Clerk. I'm in the hall, if anything comes up."
+      ]
+    },
+    {
+      "replaces": "dunmore.person.warm",
+      "text": [
+        "{person}'s one of ours. I'd stand a watch beside them any night."
+      ]
+    },
+    {
+      "replaces": "dunmore.opener.marked_dead",
+      "text": [
+        "{person}'s name is off our roster. I'll stand a watch for them tonight, here in the hall."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Clerk. Pike, on post. Any orders?",
+      "Morning, Clerk. Board's been read. Hall's in order.",
+      "Pike. Present and fit. Kettle's on in the hall."
+    ],
+    "goodbyes": [
+      "Dismissed, then. I'll be in the hall.",
+      "Understood. I'll be on my bench.",
+      "Send for me. I'm only across the hall."
+    ],
+    "keeping": [
+      "Fit for duty. Settled, Clerk.",
+      "Well, thank you. Better for having somewhere to be."
+    ]
+  },
+  "draft": true
+}

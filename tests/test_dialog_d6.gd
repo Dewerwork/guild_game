@@ -314,14 +314,15 @@ func test_turning_points_are_checked() -> void:
 	assert_eq(Turns.validate(good), [])
 
 
-func test_the_first_batch_is_written_and_waits_for_review() -> void:
+func test_the_written_ones_wait_for_review() -> void:
 	var data := H.content_data()
 	assert_eq(Turns.validate(data), [])
 	var by_who := {}
 	for turn: Dictionary in data.turns:
 		by_who[turn["who"]] = int(by_who.get(turn["who"], 0)) + 1
 		assert_true(bool(turn.get("draft", false)), "%s is a draft" % turn["id"])
-	for who: String in ["tamsin_ferrow", "hob_garrity", "corvin_ashby", "edda_quill"]:
+	for who: String in ["tamsin_ferrow", "hob_garrity", "corvin_ashby", "edda_quill",
+			"hal_dray", "dunmore_pike", "bram_oxley", "nessa_pryce"]:
 		assert_between(int(by_who.get(who, 0)), 3, 4, "%s has three or four" % who)
 	var bank := LineBank.new(data)
 	assert_eq(bank.validate(data), [])

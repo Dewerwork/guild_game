@@ -1,0 +1,111 @@
+{
+  "id": "dunmore_pike.speaking_up",
+  "who": "dunmore_pike",
+  "title": "Speaking up",
+  "about": "After plans have failed him on the road, he asks leave to say when he thinks a plan is wrong, and from then on says it.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "retreat",
+          "bad_failure",
+          "disaster"
+        ]
+      },
+      "at_least": 2
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Dunmore Pike comes to the counter with a sheet of paper, folded in four."
+    },
+    {
+      "speaker": "self",
+      "text": "Clerk. A request. Before a party goes out, I'd like leave to say if I think the plan's wrong. Not to change it. To say it."
+    },
+    {
+      "speaker": "self",
+      "text": "Twenty years I followed plans I knew were wrong, because nobody asked me. I've followed a few more of them here. That'll do."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Granted. Say it to me, and say it to the party.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you, Clerk. I'll keep it short."
+        }
+      ],
+      "effects": {
+        "loyalty": 6,
+        "morale": 4
+      }
+    },
+    {
+      "text": "Say it to me. I'll decide what the party hears.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Understood. That's more than the garrison gave me."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "discipline": 85
+    }
+  },
+  "lines": [
+    {
+      "replaces": "dunmore.quest.bad.pressed",
+      "text": [
+        "You want it straight. The plan was wrong. From now on I'll say so before we go, and I'll say it plain."
+      ]
+    },
+    {
+      "replaces": "dunmore.quest.bad",
+      "text": [
+        "Bad job. I'll not dress it up. I'll have something to say about the plan, though.",
+        "Didn't go to plan. I've notes on the plan, when you've a minute."
+      ]
+    },
+    {
+      "replaces": "dunmore.opener.quest.bad",
+      "text": [
+        "About \"{quest}\", Clerk. I've a few words on the plan. You'll want them before the next one goes out."
+      ]
+    },
+    {
+      "replaces": "dunmore.quest.mixed",
+      "text": [
+        "Half the plan held. The other half I'd have changed. Both go in the report."
+      ]
+    },
+    {
+      "replaces": "dunmore.stance.told_you_so",
+      "text": [
+        "That party was never formed properly. Next time I'll say so before it goes out."
+      ]
+    },
+    {
+      "replaces": "dunmore.work.seek",
+      "text": [
+        "Guard work. Escort. Anything with a plan I've had a look at first."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Give me a job and a plan. I'll read the plan first, if that's all the same to you."
+    ]
+  },
+  "draft": true
+}

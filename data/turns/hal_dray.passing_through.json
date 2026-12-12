@@ -1,0 +1,111 @@
+{
+  "id": "hal_dray.passing_through",
+  "who": "hal_dray",
+  "title": "Passing through",
+  "about": "When the guild has not won him over, he says plainly that he is only here until he is rated high enough for somewhere better.",
+  "when": {
+    "loyalty_below": 45,
+    "days_signed_at_least": 35,
+    "completed_quests_at_least": 2
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hal leans on the counter with both elbows."
+    },
+    {
+      "speaker": "self",
+      "text": "Straight out, clerk. I'm not stopping here. Soon as I'm rated high enough, I'm off to a city guild. Better jobs, better pay. Nobody waiting about."
+    },
+    {
+      "speaker": "self",
+      "text": "Thought you should hear it from me. Not from the hall."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I'd sooner you stayed. What would it take?",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "You know what I want. Harder work, and sooner."
+        }
+      ],
+      "effects": {
+        "loyalty": 4
+      }
+    },
+    {
+      "text": "Then use the time well while you're here.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I am. Watch me."
+        }
+      ],
+      "effects": {
+        "morale": 2
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 35
+    }
+  },
+  "lines": [
+    {
+      "replaces": "hal.opener.filed.bad",
+      "text": [
+        "You've got me down too low. Doesn't matter. Someone else'll rate me properly."
+      ]
+    },
+    {
+      "replaces": "hal.quest.fight",
+      "text": [
+        "Proper fight at the end. Good. That's what the city guilds want to hear."
+      ]
+    },
+    {
+      "replaces": "hal.person.keeps_up",
+      "text": [
+        "{person} keeps up. I'd take them with me, if they wanted."
+      ]
+    },
+    {
+      "replaces": "hal.excuse.low",
+      "text": [
+        "Can't sit still. Not here, anyway. I'll go."
+      ]
+    },
+    {
+      "replaces": "hal.not_today",
+      "text": [
+        "Talked out. Shout tomorrow. I'll still be here. For now."
+      ]
+    },
+    {
+      "replaces": "hal.stance.pride",
+      "text": [
+        "{person}'s quick. They should come with me when I go."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Clerk. Anything quick? Anything that'll get me rated up?",
+      "Morning. Ran to the market and back already. What have you got?",
+      "Hal Dray. Still here."
+    ],
+    "goodbyes": [
+      "Gone. Shout when there's something worth doing.",
+      "Off for a run.",
+      "Gone. For now."
+    ],
+    "keeping": [
+      "Fine. Bored. Counting the days.",
+      "Good. Fast. Ready to go."
+    ]
+  },
+  "draft": true
+}
