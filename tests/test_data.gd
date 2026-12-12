@@ -217,7 +217,7 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 				and not line.begins_with("Draft: plot") and not line.begins_with("Draft: event") \
 				and not line.begins_with("Draft: replies") and not line.begins_with("Draft: leads") \
 				and not line.begins_with("Draft: stances") and not line.begins_with("Draft: voice types") \
-				and not line.begins_with("Draft: facts"))
+				and not line.begins_with("Draft: facts") and not line.begins_with("Draft: misremembering"))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)
@@ -232,6 +232,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	assert_has(warnings, "Draft: stances, %d of %d." % [data.stances.size(), data.stances.size()])
 	assert_has(warnings, "Draft: voice types, %d of %d." % [data.voices.size(), data.voices.size()])
 	assert_has(warnings, "Draft: facts, %d of %d." % [data.facts.size(), data.facts.size()])
+	# And the ways people misremember.
+	assert_has(warnings, "Draft: misremembering, %d of %d." % [data.misremembering.size(), data.misremembering.size()])
 	# A field drafted again is listed, and is still no problem.
 	var hob: Dictionary = data.adventurer_def("hob_garrity")
 	var knees: Dictionary = (hob["conditions"] as Array)[0]

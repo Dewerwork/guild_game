@@ -680,6 +680,8 @@
     "strong_feeling_stretch_percent": 50,
     "faded_below": 15,
     "volunteer_at": 40,
+    "misremember": true,
+    "misremember_after_days": 7,
     "morale_pull_percent": 20,
     "morale_pull_cap": 15,
     "floor": {

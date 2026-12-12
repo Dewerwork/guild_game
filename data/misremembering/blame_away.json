@@ -1,0 +1,14 @@
+{
+  "id": "blame_away",
+  "about": "The hard-hearted come to remember the blame as someone else's: blame that was theirs moves to another who was there.",
+  "when": [
+    {
+      "trait_at_most": {
+        "empathy": 40
+      }
+    }
+  ],
+  "change": "blame_away",
+  "percent": 50,
+  "draft": true
+}

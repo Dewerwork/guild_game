@@ -95,6 +95,7 @@
         "sim/memory.gd", "sim/reactions.gd", "sim/romance.gd", "sim/grief.gd", "sim/hall_life.gd", "sim/story.gd",
         "sim/staff.gd", "sim/staff_story.gd", "sim/staff_reactions.gd", "sim/staff_posts.gd", "sim/staff_talk.gd",
         "sim/honesty.gd", "sim/contradictions.gd", "sim/beliefs.gd", "sim/event_log.gd", "sim/promises.gd",
+        "sim/misremember.gd", "data/misremembering/*",
         "data/cast/*", "data/staff/*", "data/memory/*", "data/relations/*", "data/events/*", "data/adventurers.json"],
       "tuning": ["loyalty", "morale", "chemistry", "temperament", "refusal", "stories", "memory", "bond", "relations",
         "compatibility", "romance", "hall", "dialog", "feud", "mentor", "rivals", "mediate", "grief", "leave", "promise", "honesty"],
@@ -104,6 +105,7 @@
         "promise", "hall_life"],
       "tests": ["test_person.gd", "test_people.gd", "test_relations.gd", "test_bond.gd", "test_memory.gd",
         "test_reactions.gd", "test_temperament.gd", "test_chemistry.gd", "test_romance.gd", "test_hall_life.gd",
+        "test_misremember.gd",
         "test_departures.gd", "test_backstory.gd", "test_story.gd", "test_staff_story.gd", "test_staff_reactions.gd",
         "test_staff_posts.gd", "test_staff_talk.gd", "test_honesty.gd", "test_beliefs.gd", "test_event_log.gd",
         "test_promises.gd", "test_farewell.gd"]

@@ -17,6 +17,7 @@ var _kinds := {
 	"stance": [Stances.STANCE_FIELDS, Stances.STANCE_OPTIONAL],
 	"voice": [Stances.VOICE_FIELDS, Stances.VOICE_OPTIONAL],
 	"fact": [Stances.FACT_FIELDS, Stances.FACT_OPTIONAL],
+	"misremembering": [Misremember.FIELDS, Misremember.OPTIONAL],
 	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",
 		"goodbyes", "facts", "people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament", "voice",
 		"sign_up", "reactions", "chemistry"] as Array[String], [] as Array[String]],

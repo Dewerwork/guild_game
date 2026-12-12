@@ -25,6 +25,7 @@ record and a field list for each kind.
 | How someone takes news, and the earlier job they tie it to | [stance.md](stance.md) | `data/stances/` |
 | A shared voice for stance lines | [voice.md](voice.md) | `data/voices/` |
 | The plain sentence that says what happened | [fact.md](fact.md) | `data/facts/` |
+| A way people misremember | [misremembering.md](misremembering.md) | `data/misremembering/` |
 | The villain | [villain.md](villain.md) | `data/villains/` |
 | A plot, and its facts | [plot.md](plot.md) | `data/plots/<id>/plot.json`, `facts.json` |
 | A beat of a plot | [beat.md](beat.md) | `data/plots/<id>/beats/` |

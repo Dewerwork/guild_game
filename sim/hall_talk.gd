@@ -1364,7 +1364,9 @@ func _rumour_line(memory: Dictionary, approach: String) -> Dictionary:
 	facts.merge(said["facts"], true)
 	var line := _line("rumour", "", approach, facts, said["values"], said["refs"])
 	if not line.is_empty():
-		Gossip.clerk_believes(sim, adventurer.id, event, row.get("changes", {}))
+		# Something they were at, in their version (Misremember), unmarked.
+		Gossip.clerk_believes(sim, adventurer.id, event,
+			row.get("changes", {}) if heard else Misremember.changes(sim, adventurer, event))
 	return line
 
 
@@ -1373,6 +1375,9 @@ func _rumour_line(memory: Dictionary, approach: String) -> Dictionary:
 ## event has someone else in it. Never for a heard memory: see _rumour_line.
 func _memory_info(memory: Dictionary, about_id: String = "") -> Dictionary:
 	var event := sim.events.find(int(memory["event"]))
+	# Something they were at, as they now remember it (Misremember).
+	if not Gossip.is_heard(memory):
+		event = Misremember.version(sim, adventurer, event)
 	var event_facts: Dictionary = event["facts"]
 	var day := sim.calendar.day
 	var facts := _self_facts()

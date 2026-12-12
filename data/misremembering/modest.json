@@ -1,0 +1,25 @@
+{
+  "id": "modest",
+  "about": "The kind and unassuming play their own part down: the blow they took saved nobody's life, to hear them.",
+  "when": [
+    {
+      "trait_at_least": {
+        "empathy": 65
+      }
+    },
+    {
+      "trait_at_most": {
+        "ambition": 40
+      }
+    }
+  ],
+  "parts": [
+    "shielded"
+  ],
+  "change": "set",
+  "set": {
+    "life": false
+  },
+  "percent": 50,
+  "draft": true
+}

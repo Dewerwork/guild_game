@@ -1,0 +1,21 @@
+{
+  "id": "recast_lead",
+  "about": "The ambitious recast their own part: a push on they led, or pressed on the party, went well enough, by their account.",
+  "when": [
+    {
+      "trait_at_least": {
+        "ambition": 65
+      }
+    }
+  ],
+  "parts": [
+    "led",
+    "pressed_on"
+  ],
+  "change": "set",
+  "set": {
+    "went_badly": false
+  },
+  "percent": 50,
+  "draft": true
+}
