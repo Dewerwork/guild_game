@@ -859,11 +859,13 @@ static func _asked_of(ob: Onboarding, role_name: String, answers: bool, topic: S
 		return out
 	for act: Dictionary in ob.acts:
 		var args: Array = act["args"]
-		if act["action"] == "ask" and str(args[0]) == Simulation.chat_key(who.id):
+		# A reply to what was on their mind that asks counts as asking it.
+		var asked := str(args[1]) if act["action"] == "ask" else str(act.get("asked", ""))
+		if not asked.is_empty() and str(args[0]) == Simulation.chat_key(who.id):
 			if int(act["day"]) != ob.sim.calendar.day and not answers:
 				continue
-			if topic.is_empty() or str(args[1]).get_slice(":", 0) == topic:
-				out.append(str(args[1]))
+			if topic.is_empty() or asked.get_slice(":", 0) == topic:
+				out.append(asked)
 		elif answers and act["action"] == "choose" and str(args[0]).get_slice(":", 1) == who.id:
 			out.append(str(args[1]))
 	return out

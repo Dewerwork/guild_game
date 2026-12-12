@@ -29,7 +29,7 @@ extends RefCounted
 const SPEC := {
 	"public": ["can_carry_pay", "has_kit_to_fix"],
 	"private": ["kit_fixed"],
-	"effects": ["carry_pay", "see_to_kit"],
+	"effects": ["carry_pay", "see_to_kit", "reply"],
 	"lookups": ["name", "kit_item", "kit_offer", "kit_accept", "kit_refuse"],
 	"public_lookups": ["name", "kit_item", "kit_offer"],
 	"speakers": ["clerk", "adventurer"],
@@ -38,7 +38,7 @@ const SPEC := {
 	"notes": false,
 	"patience_costs": "",
 	"topics": true,
-	"banks": ["opening", "goodbye", "excuse", "not_today"],
+	"banks": ["opening", "on_mind", "reply", "goodbye", "excuse", "not_today"],
 }
 ## The topics always on offer, before quests and people.
 const THEM_TOPICS: Array[String] = ["keeping", "yourself", "work"]
@@ -69,6 +69,9 @@ var _short_when_asked: bool = false
 ## What the question just put asks (ASPECTS), from the words the clerk used
 ## (clerk_line), for the one answer that fits it (dialog.one_answer).
 var _aspect: String = ""
+## What answering a topic costs of their patience, or -1 for the topic's own
+## cost: a reply to what was on their mind costs dialog.reply_patience.
+var _cost: int = -1
 
 
 func _init(world: Simulation, who: Adventurer, chat: Conversation) -> void:
@@ -287,7 +290,7 @@ func clerk_line(topic_id: String, approach: String) -> String:
 ## lands first, so the reply hears both.
 func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 	_short_when_asked = sim.patience_band(adventurer) == "low"
-	sim.take_approach(adventurer, topic_id, approach)
+	sim.take_approach(adventurer, topic_id, approach, _cost)
 	var out: Array[Dictionary] = []
 	var subject := subject_of(topic_id)
 	match topic_id.get_slice(":", 0):
@@ -393,6 +396,14 @@ func _aside_on_change(said: Array[Dictionary]) -> void:
 ## the clerk greets them that way before their own sheet's greeting
 ## (Reputation.band).
 func bank_line(kind: String) -> Dictionary:
+	if kind == "on_mind":
+		return _on_mind()
+	if kind == "reply":
+		return _reply()
+	# With one thing on their mind (OnMind), a memory opens at the on_mind
+	# node; the opening is a greeting.
+	if kind == "opening" and OnMind.on(sim.tuning):
+		return _first_line(_greeting())
 	if kind == "opening":
 		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
 		if not memory.is_empty():
@@ -405,6 +416,74 @@ func bank_line(kind: String) -> Dictionary:
 	if kind == "not_today":
 		return _first_line(_line(kind, "", "", _self_facts(), {}, {}))
 	return _line(kind, "", "", _self_facts(), {}, {})
+
+
+## What is on their mind today (OnMind): the memory they would open a chat
+## with, unless they have brought the clerk something already today. {} if
+## nothing.
+static func mind_memory(sim: Simulation, who: Adventurer) -> Dictionary:
+	if OnMind.spoken_today(sim, who):
+		return {}
+	return opener_memory(who, sim.calendar.day, sim.tuning, sim.knowledge.told_by(who.id))
+
+
+## The chat opens with what is on their mind: the memory's opener line. The
+## day is spent, and the conversation keeps which memory it was, for the
+## replies.
+func _on_mind() -> Dictionary:
+	var memory := mind_memory(sim, adventurer)
+	if memory.is_empty():
+		return _first_line(_greeting())
+	var said := _memory_line("opener", "", "", memory)
+	if said.is_empty():
+		return _first_line(_greeting())
+	OnMind.spend_day(sim, adventurer)
+	conversation.flags.append(OnMind.MIND_FLAG + str(int(memory["event"])))
+	return _first_line(said)
+
+
+## The clerk's replies to what is on their mind, before saying nothing.
+func more_choices(node_id: String) -> Array:
+	var out: Array = []
+	if node_id != "on_mind":
+		return out
+	var memory := OnMind.memory_of(adventurer, conversation)
+	if memory.is_empty():
+		return out
+	var replies := OnMind.replies_for(sim, adventurer, memory)
+	for i: int in range(replies.size()):
+		out.append({"id": "reply:%d" % i, "text": str(replies[i]["text"]), "effects": [{"reply": i}], "next": "replied"})
+	return out
+
+
+## The clerk picked a reply to what was on their mind.
+func eff_reply(arg: Variant) -> void:
+	conversation.flags.append(OnMind.REPLY_FLAG + str(int(arg)))
+
+
+## Their answer to the clerk's reply: one that asks is answered as that topic
+## would be ("What happened?" with the lines written for the job, the person
+## or how they are), at the reply's cost; one that acknowledges it gets a
+## short reply, and the approach lands as asked.
+func _reply() -> Dictionary:
+	var memory := OnMind.memory_of(adventurer, conversation)
+	var index := OnMind.picked(conversation)
+	var replies := OnMind.replies_for(sim, adventurer, memory) if not memory.is_empty() else [] as Array[Dictionary]
+	if index < 0 or index >= replies.size():
+		return {}
+	var reply: Dictionary = replies[index]
+	var approach := str(reply["approach"])
+	_cost = sim.tuning.get_int("dialog.reply_patience")
+	if not str(reply["topic"]).is_empty():
+		_aspect = str(reply.get("aspect", ""))
+		var said := answer(str(reply["topic"]), approach)
+		_cost = -1
+		return said[0] if not said.is_empty() else {}
+	sim.take_approach(adventurer, "reply", approach, _cost)
+	_cost = -1
+	var facts := _self_facts()
+	facts["valence"] = int(memory["valence"])
+	return _line("reply", "", approach, facts, {}, {})
 
 
 ## The first thing they say in a chat, with a stage direction if something

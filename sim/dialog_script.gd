@@ -20,7 +20,9 @@ extends RefCounted
 ## is a list the context looks up. "{name}" is replaced with a looked-up value.
 ## "note": true means the clerk writes the line down.
 ##
-## A choice is {"id", "text", "once", "requires", "effects", "next", "heading"}.
+## A choice is {"id", "text", "once", "requires", "effects", "next", "heading", "silent"}.
+## A silent choice is not said aloud: its text is only how the sheet shows it
+## ("[Say nothing.]").
 ## Its text is what the player says; its optional heading groups it on screen.
 ## Choice ids are unique across the whole graph.
 ##
@@ -43,7 +45,7 @@ const BUILTIN_EFFECTS: Array[String] = ["flag", "spend_patience"]
 const NODE_KEYS: Array[String] = ["say", "effects", "next", "choices", "topics"]
 const LINE_KEYS: Array[String] = ["speaker", "text", "one_of", "note", "bank"]
 const ENTRY_KEYS: Array[String] = ["when", "text", "note"]
-const CHOICE_KEYS: Array[String] = ["id", "text", "once", "requires", "effects", "next", "heading"]
+const CHOICE_KEYS: Array[String] = ["id", "text", "once", "requires", "effects", "next", "heading", "silent"]
 
 var id: String = ""
 var start: String = ""

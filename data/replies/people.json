@@ -1,0 +1,38 @@
+{
+  "id": "people",
+  "about": "Something between them and someone else: a word in the hall, a falling-out patched, a rescue, a confidence.",
+  "events": [
+    "hall_exchange",
+    "mediated",
+    "relation_changed",
+    "rescued",
+    "took_the_blow",
+    "story_scene"
+  ],
+  "ask": [
+    "person"
+  ],
+  "replies": [
+    {
+      "text": "And the two of you, now?",
+      "approach": "warm",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "Will you still work together?",
+      "approach": "businesslike",
+      "then": "ask",
+      "aspect": "work_with",
+      "draft": true
+    },
+    {
+      "text": "Good to hear.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

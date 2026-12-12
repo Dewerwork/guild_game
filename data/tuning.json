@@ -978,7 +978,9 @@
     "one_answer": true,
     "asides_on_change": true,
     "hazy_rule": true,
-    "hazy_after_days": 84
+    "hazy_after_days": 84,
+    "one_thing": true,
+    "reply_patience": 0
   },
   "honesty": {
     "enabled": true,

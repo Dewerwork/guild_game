@@ -1,0 +1,38 @@
+{
+  "id": "hurt",
+  "about": "A hurt, a condition found or worse, a treatment.",
+  "events": [
+    "hurt",
+    "condition_found",
+    "condition_worsened",
+    "treated"
+  ],
+  "ask": [
+    "quest",
+    "keeping"
+  ],
+  "replies": [
+    {
+      "text": "What happened?",
+      "approach": "warm",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "Are you fit for work?",
+      "approach": "businesslike",
+      "then": "ask",
+      "ask": [
+        "keeping"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Rest up. The work will keep.",
+      "approach": "warm",
+      "then": "nod",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

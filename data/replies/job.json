@@ -1,0 +1,47 @@
+{
+  "id": "job",
+  "about": "Something that happened on a job: how it ended, a hard call on the road, what they faced.",
+  "events": [
+    "quest_returned",
+    "came_back",
+    "pressed_on",
+    "pushed_on",
+    "found_dread",
+    "job_done_word",
+    "party_overdue",
+    "overrule_went_badly",
+    "road_seen"
+  ],
+  "ask": [
+    "quest"
+  ],
+  "replies": [
+    {
+      "text": "What happened out there?",
+      "approach": "warm",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "Anything for the report?",
+      "approach": "businesslike",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "Good work.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "I'm sorry it went that way.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    }
+  ],
+  "draft": true
+}
