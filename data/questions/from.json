@@ -1,0 +1,67 @@
+{
+  "id": "from",
+  "about": "home",
+  "when": {
+    "days_signed_at_least": 10
+  },
+  "ask": {
+    "default": [
+      "Where are you from, clerk? Not from round here, I'd say."
+    ],
+    "timid": [
+      "Can I ask where you're from? You don't have to say."
+    ],
+    "warm": [
+      "Where is home for you, clerk? I've never heard you say."
+    ],
+    "proud": [
+      "Where are you from, clerk? I can usually place a voice, and I can't place yours."
+    ],
+    "bold": [
+      "Where are you from, clerk? I've been trying to work it out."
+    ]
+  },
+  "silence": {
+    "default": [
+      "Fair enough. Some people don't say."
+    ]
+  },
+  "answers": [
+    {
+      "id": "coast",
+      "text": "From the coast. A long way from here.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "The coast. I've never seen the sea."
+        ]
+      },
+      "later": {
+        "default": [
+          "A fishmonger came up from the coast this morning. I thought of you."
+        ]
+      }
+    },
+    {
+      "id": "town",
+      "text": "From here. I grew up three streets over.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Then you'll know where to get a decent pie."
+        ]
+      }
+    },
+    {
+      "id": "nowhere",
+      "text": "Nowhere you'd know.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Right. I'll not ask again."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

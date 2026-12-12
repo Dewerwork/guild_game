@@ -1,0 +1,44 @@
+{
+  "id": "hal_dray.for_who",
+  "who": "hal_dray",
+  "about": "family",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Who's it all for, clerk? The work. Everybody's got someone."
+  ],
+  "silence": [
+    "Fine. Me, it's my sister Rosie. That's all you're getting."
+  ],
+  "answers": [
+    {
+      "id": "myself",
+      "text": "Myself, mostly.",
+      "lands": "plain",
+      "reply": [
+        "Fair. Me, it's my sister Rosie. That's all you're getting."
+      ]
+    },
+    {
+      "id": "someone",
+      "text": "Someone back home.",
+      "lands": "warm",
+      "reply": [
+        "Same. My sister Rosie. Don't ask."
+      ],
+      "later": [
+        "Sent Rosie's money off this morning. Thought of yours."
+      ]
+    },
+    {
+      "id": "the_guild",
+      "text": "The guild.",
+      "lands": "cold",
+      "reply": [
+        "The guild. Right."
+      ]
+    }
+  ],
+  "draft": true
+}

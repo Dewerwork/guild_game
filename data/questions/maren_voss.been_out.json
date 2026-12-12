@@ -1,0 +1,41 @@
+{
+  "id": "maren_voss.been_out",
+  "who": "maren_voss",
+  "about": "the road",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "You ever been out there, clerk? Past the last farm?"
+  ],
+  "silence": [
+    "Thought not."
+  ],
+  "answers": [
+    {
+      "id": "once",
+      "text": "Once. That was enough.",
+      "lands": "warm",
+      "reply": [
+        "Once is enough for most. You came back. That counts."
+      ]
+    },
+    {
+      "id": "never",
+      "text": "No. Never.",
+      "lands": "plain",
+      "reply": [
+        "Keep it that way."
+      ]
+    },
+    {
+      "id": "read_enough",
+      "text": "I've read enough slips to know what's out there.",
+      "lands": "cold",
+      "reply": [
+        "Reading's not the same. You know that."
+      ]
+    }
+  ],
+  "draft": true
+}

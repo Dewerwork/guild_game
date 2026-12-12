@@ -1,0 +1,44 @@
+{
+  "id": "linna_kesh.watch_ivo",
+  "who": "linna_kesh",
+  "about": "her brother",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Will you keep an eye on Ivo for me, clerk? When I'm out and he isn't."
+  ],
+  "silence": [
+    "Fine. I'll leave him a list. He won't read it."
+  ],
+  "answers": [
+    {
+      "id": "will",
+      "text": "I will.",
+      "lands": "warm",
+      "reply": [
+        "Thank you. He listens to you more than to me. Don't tell him I said so."
+      ],
+      "later": [
+        "Thank you for keeping an eye on Ivo."
+      ]
+    },
+    {
+      "id": "grown_man",
+      "text": "He's a grown man.",
+      "lands": "plain",
+      "reply": [
+        "He's a grown man who climbs on roofs for money."
+      ]
+    },
+    {
+      "id": "everyone",
+      "text": "I keep an eye on everyone. He gets no more than that.",
+      "lands": "cold",
+      "reply": [
+        "That's fair. It's more than he gets from most."
+      ]
+    }
+  ],
+  "draft": true
+}

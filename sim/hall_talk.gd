@@ -29,7 +29,7 @@ extends RefCounted
 const SPEC := {
 	"public": ["can_carry_pay", "has_kit_to_fix"],
 	"private": ["kit_fixed"],
-	"effects": ["carry_pay", "see_to_kit", "reply"],
+	"effects": ["carry_pay", "see_to_kit", "reply", "answer"],
 	"lookups": ["name", "kit_item", "kit_offer", "kit_accept", "kit_refuse"],
 	"public_lookups": ["name", "kit_item", "kit_offer"],
 	"speakers": ["clerk", "adventurer"],
@@ -38,7 +38,7 @@ const SPEC := {
 	"notes": false,
 	"patience_costs": "",
 	"topics": true,
-	"banks": ["opening", "on_mind", "reply", "goodbye", "excuse", "not_today"],
+	"banks": ["opening", "on_mind", "reply", "question", "answered", "goodbye", "excuse", "not_today"],
 }
 ## The topics always on offer, before quests and people.
 const THEM_TOPICS: Array[String] = ["keeping", "yourself", "work"]
@@ -570,10 +570,16 @@ func bank_line(kind: String) -> Dictionary:
 		return _on_mind()
 	if kind == "reply":
 		return _reply()
+	if kind == "question":
+		return _question()
+	if kind == "answered":
+		return _answered()
 	# With one thing on their mind (OnMind), a memory opens at the on_mind
-	# node; the opening is a greeting.
+	# node; the opening is a greeting, or an answer of the clerk's coming
+	# back (Questions).
 	if kind == "opening" and OnMind.on(sim.tuning):
-		return _first_line(_greeting())
+		var later := _later()
+		return _first_line(later if not later.is_empty() else _greeting())
 	if kind == "opening":
 		var memory := opener_memory(adventurer, sim.calendar.day, sim.tuning, sim.knowledge.told_by(adventurer.id))
 		if not memory.is_empty():
@@ -710,9 +716,17 @@ func _news_values(event: Dictionary, subject_id: String) -> Dictionary:
 	return values
 
 
-## The clerk's replies to what is on their mind, before saying nothing.
+## The clerk's replies to what is on their mind, or answers to the question
+## they asked (Questions), before saying nothing.
 func more_choices(node_id: String) -> Array:
 	var out: Array = []
+	if node_id == "question":
+		var question := Questions.asked_in(sim, conversation)
+		var answers: Array = question.get("answers", [])
+		for i: int in range(answers.size()):
+			out.append({"id": "answer:%d" % i, "text": Questions.answer_text(answers[i]), "effects": [{"answer": i}],
+				"next": "answered"})
+		return out
 	if node_id != "on_mind":
 		return out
 	var memory := OnMind.memory_of(adventurer, conversation)
@@ -727,6 +741,53 @@ func more_choices(node_id: String) -> Array:
 ## The clerk picked a reply to what was on their mind.
 func eff_reply(arg: Variant) -> void:
 	conversation.flags.append(OnMind.REPLY_FLAG + str(int(arg)))
+
+
+## The clerk answered the question they asked (an index), or said nothing (-1).
+func eff_answer(arg: Variant) -> void:
+	Questions.answer(sim, adventurer, conversation, int(arg))
+
+
+## The chat opens with a question for the clerk (Questions): theirs, asked
+## once. The day is spent, and the conversation keeps which it was, for the
+## answers.
+func _question() -> Dictionary:
+	var question := Questions.due(sim, adventurer)
+	if question.is_empty():
+		return _first_line(_greeting())
+	var id := str(question["id"])
+	Questions.ask(sim, adventurer, question, conversation)
+	var said := _line(Questions.KIND, id + ".ask", "", _question_facts(), Questions.values(sim, adventurer, id), {})
+	return _first_line(said if not said.is_empty() else _greeting())
+
+
+## What they say back to the clerk's answer, or to the clerk saying nothing.
+func _answered() -> Dictionary:
+	var question := Questions.asked_in(sim, conversation)
+	var index := Questions.answered_in(conversation)
+	if question.is_empty() or index < -1:
+		return {}
+	var id := str(question["id"])
+	var part := "silence" if index < 0 else "%s.reply" % str((question["answers"] as Array)[index]["id"])
+	return _line(Questions.KIND, "%s.%s" % [id, part], "", _question_facts(), Questions.values(sim, adventurer, id), {})
+
+
+## An answer of the clerk's coming back, once, in place of a greeting
+## (Questions.later_due). {} if none is due or no line fits.
+func _later() -> Dictionary:
+	var due := Questions.later_due(sim, adventurer)
+	if due.is_empty():
+		return {}
+	var said := _line(Questions.KIND, "%s.%s.later" % due, "", _question_facts(), Questions.values(sim, adventurer, str(due[0])), {})
+	(adventurer.asked_clerk[str(due[0])] as Dictionary)["later"] = sim.calendar.day
+	return said
+
+
+## What a question's lines are chosen by: how they are, and their voice type.
+func _question_facts() -> Dictionary:
+	var facts := _self_facts()
+	facts["voice"] = Stances.voice_type(sim, adventurer)
+	return facts
 
 
 ## Their answer to the clerk's reply: one that asks is answered as that topic

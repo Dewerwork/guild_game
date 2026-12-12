@@ -1,0 +1,47 @@
+{
+  "id": "hob_garrity.too_old",
+  "who": "hob_garrity",
+  "about": "his age",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Straight question, clerk. Am I too old for this?"
+  ],
+  "silence": [
+    "Aye. That's an answer too."
+  ],
+  "answers": [
+    {
+      "id": "no",
+      "text": "No. You know more than any of them.",
+      "lands": "warm",
+      "reply": [
+        "Kind of you. My knees don't agree, mind."
+      ],
+      "later": [
+        "Knees are still grumbling. I told them what you said. They didn't listen."
+      ]
+    },
+    {
+      "id": "not_yet",
+      "text": "Not yet. I'll tell you when.",
+      "lands": "plain",
+      "reply": [
+        "Fair. You'll tell me straight, I know that."
+      ],
+      "later": [
+        "You've not told me yet. I'm taking that as good news."
+      ]
+    },
+    {
+      "id": "knees",
+      "text": "Your knees seem to think so.",
+      "lands": "cold",
+      "reply": [
+        "Aye. They've been saying it for years. I don't listen to them either."
+      ]
+    }
+  ],
+  "draft": true
+}

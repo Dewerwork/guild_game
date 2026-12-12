@@ -1,0 +1,74 @@
+{
+  "id": "job_badly",
+  "about": "a job",
+  "when": {
+    "last_job": {
+      "within_days": 3,
+      "tier": [
+        "retreat",
+        "bad_failure",
+        "disaster"
+      ]
+    }
+  },
+  "ask": {
+    "default": [
+      "\"{quest}\". Was that us, clerk, or was it the job?"
+    ],
+    "timid": [
+      "\"{quest}\". Was it my fault? You can tell me."
+    ],
+    "warm": [
+      "\"{quest}\". Could we have done better, clerk? I'd sooner hear it from you."
+    ],
+    "proud": [
+      "\"{quest}\" was not our doing, was it, clerk? The slip was wrong."
+    ],
+    "bold": [
+      "\"{quest}\". Tell me straight, clerk. Was it us?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "Right. I'll stop asking."
+    ]
+  },
+  "answers": [
+    {
+      "id": "the_job",
+      "text": "The job. It was worse than the slip said.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "That's what I told the others."
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "text": "A bit of both.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Fair. I'll take my half."
+        ]
+      }
+    },
+    {
+      "id": "you",
+      "text": "You should have turned back sooner.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Maybe. It's easy to say from in here."
+        ]
+      },
+      "later": {
+        "default": [
+          "I've been over \"{quest}\" again. You were right. We should have turned back sooner."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

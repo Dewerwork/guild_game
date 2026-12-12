@@ -17,6 +17,15 @@
     "replied": {
       "say": [{"speaker": "adventurer", "bank": "reply"}]
     },
+    "question": {
+      "say": [{"speaker": "adventurer", "bank": "question"}],
+      "choices": [
+        {"id": "no_answer", "text": "[Say nothing.]", "silent": true, "effects": [{"answer": -1}], "next": "answered"}
+      ]
+    },
+    "answered": {
+      "say": [{"speaker": "adventurer", "bank": "answered"}]
+    },
     "not_today": {
       "say": [{"speaker": "adventurer", "bank": "not_today"}],
       "next": "end:done"

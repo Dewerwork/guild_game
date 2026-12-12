@@ -293,10 +293,11 @@ func _play_exam(sim: Simulation, run_id: int) -> void:
 ## quashes one instead (the gossip topics, drawn for apart so that a chat
 ## with none on offer plays as it always did).
 func _chat(sim: Simulation, key: String) -> void:
-	# What was on their mind (OnMind): a reply, or nothing, picked at random.
+	# What was on their mind (OnMind), or a question for the clerk
+	# (Questions): a reply or an answer, or nothing, picked at random.
 	var opened := sim.conversation_view(key)
 	var replies: Array = (opened.get("choices", []) as Array).filter(func(c: Dictionary) -> bool:
-		return str(c["id"]).begins_with("reply:") or str(c["id"]) == "say_nothing")
+		return str(c["id"]).begins_with("reply:") or str(c["id"]).begins_with("answer:") or str(c["id"]) in ["say_nothing", "no_answer"])
 	if not replies.is_empty():
 		sim.choose(key, str(replies[rng.randi_range(0, replies.size() - 1)]["id"]))
 	for i: int in range(rng.randi_range(0, 4)):

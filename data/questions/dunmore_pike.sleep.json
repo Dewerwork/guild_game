@@ -1,0 +1,44 @@
+{
+  "id": "dunmore_pike.sleep",
+  "who": "dunmore_pike",
+  "about": "sending them out",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Clerk. When you send us out, do you lose any sleep over it?"
+  ],
+  "silence": [
+    "Understood. Not a question for the ranks."
+  ],
+  "answers": [
+    {
+      "id": "every_time",
+      "text": "Every time.",
+      "lands": "warm",
+      "reply": [
+        "Good. Means you're thinking about it. Not good for you, though."
+      ],
+      "later": [
+        "Clerk. You said you lose sleep. I sleep fine. That's one less for you to lie awake over."
+      ]
+    },
+    {
+      "id": "some_nights",
+      "text": "Some nights.",
+      "lands": "plain",
+      "reply": [
+        "Honest answer. I'll take it."
+      ]
+    },
+    {
+      "id": "cannot",
+      "text": "No. I can't afford to.",
+      "lands": "cold",
+      "reply": [
+        "Understood. My captain said the same. He was a good captain."
+      ]
+    }
+  ],
+  "draft": true
+}

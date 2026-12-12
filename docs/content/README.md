@@ -28,6 +28,7 @@ record and a field list for each kind.
 | A way people misremember | [misremembering.md](misremembering.md) | `data/misremembering/` |
 | What the clerk sees two people at a table do | [glimpse.md](glimpse.md) | `data/glimpses/` |
 | A lasting change in one of the cast | [turn.md](turn.md) | `data/turns/` |
+| A question someone asks the clerk | [question.md](question.md) | `data/questions/` |
 | The villain | [villain.md](villain.md) | `data/villains/` |
 | A plot, and its facts | [plot.md](plot.md) | `data/plots/<id>/plot.json`, `facts.json` |
 | A beat of a plot | [beat.md](beat.md) | `data/plots/<id>/beats/` |

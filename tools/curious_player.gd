@@ -22,6 +22,8 @@ const APPROACH := "warm"
 
 ## "<person id>|<topic id>" -> the day it last asked them about it.
 var _asked: Dictionary = {}
+## How many questions for the clerk it has answered.
+var _answers_given: int = 0
 
 
 func _hall_talk(sim: Simulation) -> void:
@@ -60,8 +62,13 @@ func _listen(sim: Simulation, adventurer_id: String) -> void:
 
 
 ## The first choice that answers something they said: not a topic, not
-## business and not the goodbye. "" if there is none.
+## business and not the goodbye. "" if there is none. A question for the
+## clerk (Questions) gets each answer in turn, so every answer is heard.
 func _reply(choices: Array) -> String:
+	var answers := choices.filter(func(c: Dictionary) -> bool: return str(c["id"]).begins_with("answer:"))
+	if not answers.is_empty():
+		_answers_given += 1
+		return str(answers[(_answers_given - 1) % answers.size()]["id"])
 	for choice: Dictionary in choices:
 		if choice.get("topic", false) or choice.has("heading") and str(choice.get("heading", "")) == "Business":
 			continue

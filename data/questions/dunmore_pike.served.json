@@ -1,0 +1,44 @@
+{
+  "id": "dunmore_pike.served",
+  "who": "dunmore_pike",
+  "about": "the past",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Permission to ask a question, Clerk. Did you ever serve?"
+  ],
+  "silence": [
+    "Understood. I'll not ask again."
+  ],
+  "answers": [
+    {
+      "id": "books",
+      "text": "No. I've only ever kept books.",
+      "lands": "plain",
+      "reply": [
+        "No shame in that. An army runs on its books as much as its boots."
+      ],
+      "later": [
+        "Thought on what you said, Clerk. A good clerk is worth a sergeant. I'd not say so to a sergeant."
+      ]
+    },
+    {
+      "id": "not_your_way",
+      "text": "Not the way you mean.",
+      "lands": "warm",
+      "reply": [
+        "Understood. There's more than one way to serve."
+      ]
+    },
+    {
+      "id": "wont_say",
+      "text": "That's not something I talk about.",
+      "lands": "cold",
+      "reply": [
+        "Understood, Clerk. Nor do most who did."
+      ]
+    }
+  ],
+  "draft": true
+}

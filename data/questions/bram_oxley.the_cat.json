@@ -1,0 +1,44 @@
+{
+  "id": "bram_oxley.the_cat",
+  "who": "bram_oxley",
+  "about": "animals",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Do you like animals, clerk? There's a cat by the back door. I've been feeding it."
+  ],
+  "silence": [
+    "That's all right. The cat's not fussy who likes it."
+  ],
+  "answers": [
+    {
+      "id": "scraps",
+      "text": "I'll keep some scraps back for it.",
+      "lands": "warm",
+      "reply": [
+        "It'll like that. It likes the fish ends best."
+      ],
+      "later": [
+        "The cat by the back door's getting fat. I think that's you as well as me."
+      ]
+    },
+    {
+      "id": "dogs",
+      "text": "I'm more of a dog person.",
+      "lands": "plain",
+      "reply": [
+        "There's a dog that comes round on market days. I'll point it out."
+      ]
+    },
+    {
+      "id": "the_files",
+      "text": "As long as it keeps out of the files.",
+      "lands": "cold",
+      "reply": [
+        "I'll tell it. It doesn't listen much, but I'll tell it."
+      ]
+    }
+  ],
+  "draft": true
+}

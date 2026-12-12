@@ -31,7 +31,11 @@ const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse
 	"fact", "stance", "link",
 	# Asked again with nothing new since: something short and plain, its
 	# topic the subject (SpentLines, dialog D5).
-	"plain"]
+	"plain",
+	# A question they ask the clerk, what they say back to the answer, and
+	# what they say when it comes back; the topic is the question and part
+	# (Questions, dialog D7).
+	"question"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -162,6 +166,11 @@ func _init(data: GameData = null) -> void:
 				def["draft"] = bool(def.get("draft", record.get("draft", false)))
 				_add(def, "", "generic")
 	_add_turns(data)
+	# The questions people ask the clerk: the cast's in their own voice, the
+	# rest shared, by voice type (Questions).
+	for record: Dictionary in data.questions:
+		for def: Dictionary in Questions.lines_of(record):
+			_add(def, str(record.get("who", "")), "sheet" if record.has("who") else "generic")
 
 
 ## The lines this person has in their voice now, read from their sheet and
@@ -496,6 +505,9 @@ func validate(data: GameData) -> Array[String]:
 		elif line["kind"] == "link":
 			if not Stances.LINKS.has(str(line["topic"])):
 				problems.append("%s is a link by \"%s\"; a link is by %s." % [where, line["topic"], ", ".join(PackedStringArray(Stances.LINKS))])
+		elif line["kind"] == Questions.KIND:
+			# Made from a question's record, so its topic is right (Questions.validate).
+			pass
 		elif not str(line["topic"]).is_empty():
 			problems.append("%s is a %s, which takes no topic." % [where, line["kind"]])
 		for approach: Variant in line["approach"]:

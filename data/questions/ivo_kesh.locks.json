@@ -1,0 +1,44 @@
+{
+  "id": "ivo_kesh.locks",
+  "who": "ivo_kesh",
+  "about": "his trade",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Clerk. Ever picked a lock? Go on. I won't tell."
+  ],
+  "silence": [
+    "That's a yes. I can always tell."
+  ],
+  "answers": [
+    {
+      "id": "own_door",
+      "text": "Once. My own front door.",
+      "lands": "warm",
+      "reply": [
+        "Your own door! That's how it starts, clerk."
+      ],
+      "later": [
+        "If you lock yourself out again, I'm only round the corner."
+      ]
+    },
+    {
+      "id": "never",
+      "text": "Never.",
+      "lands": "plain",
+      "reply": [
+        "Shame. I'll show you sometime. Not here. Linna would have my hide."
+      ]
+    },
+    {
+      "id": "wouldnt_say",
+      "text": "I'd not tell you if I had.",
+      "lands": "cold",
+      "reply": [
+        "Ha! Good answer. You'd make a fair thief."
+      ]
+    }
+  ],
+  "draft": true
+}
