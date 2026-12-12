@@ -64,6 +64,17 @@ static func heard_exchange_days(sim: Simulation) -> Dictionary:
 	return out
 
 
+## How many times the clerk has overheard each exchange, by its id, for how
+## long a written scene is spent (SpentLines, dialog D5).
+static func heard_exchange_times(sim: Simulation) -> Dictionary:
+	var out := {}
+	for key: Variant in sim.overheard:
+		var exchange_id := str((sim.overheard[key] as Dictionary).get("exchange_id", ""))
+		if not exchange_id.is_empty():
+			out[exchange_id] = int(out.get(exchange_id, 0)) + 1
+	return out
+
+
 ## Whether the clerk asked this person today to make it up with the other.
 static func mediated_today(sim: Simulation, adventurer_id: String, other_id: String) -> bool:
 	for event: Dictionary in sim.events.with(adventurer_id, "mediated"):

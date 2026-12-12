@@ -3517,9 +3517,9 @@ func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: Strin
 		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash() if ask_key.is_empty() \
 			else ("%d|wont_go:%s" % [rng_seed, ask_key]).hash()
 		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
-			tuning.get_int("talk.repeat_days"), rng)
+			tuning.get_int("talk.repeat_days"), rng, SpentLines.terms(tuning, adventurer))
 		if picked.has("line"):
-			adventurer.heard_lines["%s#%d" % [picked["line"]["id"], int(picked["variant"])]] = calendar.day
+			SpentLines.note(tuning, adventurer, "%s#%d" % [picked["line"]["id"], int(picked["variant"])], calendar.day)
 			return LineBank.fill(str(picked["text"]), {"name": HallTalk.short_name(adventurer.name),
 				"person": HallTalk.short_name(other.name) if other != null else "them"})
 	var lines := adventurer.voice_lines("wont_go")
@@ -4701,7 +4701,12 @@ func _hall_life() -> void:
 	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
 	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
 	var heard := JournalLookups.heard_exchange_days(self)
-	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
+	# With glimpses (dialog D5), a pair's own scene is spent for long and gets
+	# first call while it is not; the generic scenes are glimpses instead.
+	var glimpses := Glimpses.on(tuning)
+	var spent := SpentLines.scene_terms(tuning, JournalLookups.heard_exchange_times(self)) if glimpses else {}
+	var first := Glimpses.first_call(self, heard, spent) if glimpses else {}
+	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day"), first):
 		var exchange := hall_exchanges[index]
 		var a := find_adventurer(str(exchange["a"]))
 		var b := find_adventurer(str(exchange["b"]))
@@ -4714,6 +4719,9 @@ func _hall_life() -> void:
 			exchange["exchange_id"] = fragment["exchange_id"]
 			exchange["lines"] = fragment["lines"]
 			exchange["fragment"] = fragment["fragment"]
+			continue
+		if glimpses and str(exchange["interaction"]) != Gossip.EXCHANGE:
+			Glimpses.overhear(self, exchange, a, b, heard, spent, picker)
 			continue
 		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard,
 			calendar.day, tuning.get_int("talk.repeat_days"), picker)

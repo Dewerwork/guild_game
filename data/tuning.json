@@ -725,6 +725,8 @@
     },
     "patience_low_at": 2,
     "repeat_days": 7,
+    "spent_days": 84,
+    "spent_max_days": 168,
     "bond_cap_per_day": 2,
     "guarded_trust_at": 60,
     "pressing_trust_discount": 15,
@@ -992,7 +994,9 @@
     "stance_at": 25,
     "link_at": 40,
     "stance_close_at": 4,
-    "stance_rival_at": -3
+    "stance_rival_at": -3,
+    "long_gaps": true,
+    "glimpses": true
   },
   "honesty": {
     "enabled": true,

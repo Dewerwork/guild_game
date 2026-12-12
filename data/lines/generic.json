@@ -8192,6 +8192,213 @@
         "We had one like that: \"{earlier}\"."
       ],
       "draft": true
+    },
+    {
+      "id": "generic.plain.quest.any",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [],
+      "text": [
+        "I've told you what there is to tell about that one.",
+        "Nothing more on that job, clerk.",
+        "That's all there is on that one.",
+        "Nothing since I last told you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.bold",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "That one's done with. Nothing to add."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.timid",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "There's nothing new about that one. I'd sooner leave it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.warm",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "You've had all of it, clerk. Nothing's changed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.proud",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "You've had my account of it. It stands."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.any",
+      "kind": "plain",
+      "topic": "person",
+      "when": [],
+      "text": [
+        "Nothing's changed with {person} since you asked.",
+        "Same as before, with {person}.",
+        "I've nothing new on {person}.",
+        "{person}'s the same as ever, far as I know."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.bold",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "{person}? Nothing new."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.timid",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I don't know anything new about {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.warm",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Nothing new with {person}, that I know of."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.proud",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I've said what I think of {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.any",
+      "kind": "plain",
+      "topic": "work",
+      "when": [],
+      "text": [
+        "Same as I said before.",
+        "Nothing's changed on that, clerk.",
+        "No change there.",
+        "I'd say the same as last time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.bold",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Same as ever. Send me out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.timid",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "Same as I said. I've not changed my mind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.warm",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Nothing's changed. Wherever I'm needed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.proud",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "You know what I want, clerk."
+      ],
+      "draft": true
     }
   ]
 }

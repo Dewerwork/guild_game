@@ -51,6 +51,13 @@ const JOB_EVENTS: Array[String] = ["sent_out", "quest_returned", "came_back", "p
 const LAST_FLAG := "last:"
 const SAID_FLAG := "said:"
 const ASKING_FLAG := "asking:"
+## A subject they had nothing new on, to be noted once its lines are learned (SpentLines).
+const DRY_FLAG := "dry:"
+## The kinds of knowledge that count as something new having happened to
+## someone, for a subject they had nothing new on (SpentLines): a report,
+## something the clerk saw, someone's word or news of them. Not what the
+## clerk sees or catches of them at a table, which is every day.
+const NEW_OF_SELF: Array[String] = ["report", "saw", "heard", "told"]
 
 
 static func on(tuning: Tuning) -> bool:
@@ -283,6 +290,16 @@ static func new_since_asked(sim: Simulation, adventurer: Adventurer) -> Dictiona
 	return out
 
 
+## Whether the clerk has learned, at or past an entry, of something that
+## happened to this person: a report, something seen, someone's word or
+## news of them (NEW_OF_SELF).
+static func new_of_self(sim: Simulation, person_id: String, mark: int) -> bool:
+	for pair: Array in sim.knowledge.of_person_from(person_id, mark):
+		if NEW_OF_SELF.has(kind_of(sim, pair[1], person_id, int(pair[0]))):
+			return true
+	return false
+
+
 ## Marks as asked the subjects asked in a conversation since the last time,
 ## now that the clerk has learned what was said: the clerk's record of what
 ## was new runs from here.
@@ -291,6 +308,8 @@ static func settle(sim: Simulation, conversation: Conversation, person_id: Strin
 	for flag: String in conversation.flags:
 		if flag.begins_with(ASKING_FLAG):
 			sim.knowledge.note_asked(person_id, flag.trim_prefix(ASKING_FLAG))
+		elif flag.begins_with(DRY_FLAG):
+			sim.knowledge.note_dry(person_id, flag.trim_prefix(DRY_FLAG))
 		else:
 			kept.append(flag)
 	conversation.flags = kept

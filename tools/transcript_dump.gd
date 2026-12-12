@@ -251,10 +251,15 @@ func _day_end(sim: Simulation) -> void:
 		var exchange_id := str(record.get("exchange_id", ""))
 		var category := "Overheard: gossip" if str(record["interaction"]) == Gossip.EXCHANGE \
 			else ("Overheard: written pair scenes" if _meta.get(exchange_id, {}).get("source", "") == "sheet" else "Overheard: generic scenes")
+		# A glimpse (dialog D5): one line of narration, counted by its line.
+		var glimpse := exchange_id.begins_with("glimpse.")
+		if glimpse:
+			category = "Hall glimpses"
+			exchange_id = exchange_id.get_slice("#", 0)
 		for line: Dictionary in record["lines"]:
 			# A narrated line (a half-heard rumour) counts as the teller's, the one at "a".
 			var who := str(record["b"]) if str(line.get("speaker", "")) == "b" else str(record["a"])
-			var source := "exchange_" + str(_meta.get(exchange_id, {}).get("source", ""))
+			var source := "exchange_generic" if glimpse else "exchange_" + str(_meta.get(exchange_id, {}).get("source", ""))
 			_add("overheard:%d:%d" % [day, index], category, who, str(line.get("name", "")), str(line.get("text", "")),
 				exchange_id, source)
 			if not str(line.get("aside", "")).is_empty():
@@ -435,6 +440,9 @@ func _written(sim: Simulation) -> Dictionary:
 		var category := "Overheard: gossip" if str(exchange["interaction"]) == Gossip.EXCHANGE \
 			else ("Overheard: written pair scenes" if str(exchange["source"]) == "sheet" else "Overheard: generic scenes")
 		add.call(category, str(exchange["id"]))
+	for record: Dictionary in sim.data.glimpses:
+		for i: int in range((record.get("lines", []) as Array).size()):
+			add.call("Hall glimpses", "glimpse.%s.%d" % [record["id"], i])
 	return out
 
 

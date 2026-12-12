@@ -109,19 +109,23 @@ static func run(sim: Simulation, exchanges_today: bool = true, telling: Dictiona
 	return {"tables": tables, "standing": seating["standing"], "exchanges": exchanges, "rng_state": rng.state}
 
 
-## Which of the day's exchanges the clerk could overhear: notable ones first,
-## then pairs with an exchange written for them, then the rest, each group
-## in roster order; up to limit. Returns their indexes.
-static func audible(exchanges: Array[Dictionary], bank: ExchangeBank, roster: Array, limit: int) -> Array[int]:
+## Which of the day's exchanges the clerk could overhear: those in first
+## (with dialog.glimpses, a pair whose written scene fits and is not spent:
+## Glimpses), then notable ones, then pairs with an exchange written for
+## them, then the rest, each group in roster order; up to limit. Returns
+## their indexes.
+static func audible(exchanges: Array[Dictionary], bank: ExchangeBank, roster: Array, limit: int,
+		first: Dictionary = {}) -> Array[int]:
 	var ranked: Array[int] = []
 	var place := func(id: Variant) -> int:
 		var at := roster.find(str(id))
 		return at if at >= 0 else roster.size()
-	for tier: int in range(3):
+	for tier: int in range(4):
 		var group: Array[int] = []
 		for i: int in range(exchanges.size()):
 			var exchange := exchanges[i]
-			var own := 0 if bool(exchange["notable"]) else (1 if bank.has_written(str(exchange["a"]), str(exchange["b"])) else 2)
+			var own := 0 if first.has(i) else (1 if bool(exchange["notable"]) \
+				else (2 if bank.has_written(str(exchange["a"]), str(exchange["b"])) else 3))
 			if own == tier:
 				group.append(i)
 		group.sort_custom(func(x: int, y: int) -> bool:

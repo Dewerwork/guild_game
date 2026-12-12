@@ -28,7 +28,10 @@ const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse
 	# Something that happened, said plainly (data/facts/), then how they take
 	# it (their stance: the topic is the stance's id), or the earlier job they
 	# tie it to (the topic is the kind of link) (Stances, dialog D4).
-	"fact", "stance", "link"]
+	"fact", "stance", "link",
+	# Asked again with nothing new since: something short and plain, its
+	# topic the subject (SpentLines, dialog D5).
+	"plain"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -109,7 +112,9 @@ const PLACEHOLDER_DEFAULTS := {
 	"reason": "had their reasons", "activity": "that", "road": "the road", "words": "Nothing to speak of",
 	"listener": "the other", "outcome": "in the end", "earlier": "the last one",
 }
-const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
+const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft",
+	# Said over and over by nature, so never spent for long (SpentLines).
+	"repeatable"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
 
 ## Every line, compiled: the fields above plus "speaker" ("" for anyone) and
@@ -170,9 +175,11 @@ static func voice_lines_of(adventurer: Adventurer) -> Array[Dictionary]:
 ## Chooses a line. query: {"speaker": id, "kind", "topic", "approach", "facts": {...},
 ## "need_condition": bool}. extra: lines to consider beside the bank's (their
 ## voice). heard: "<line id>#<variant>" -> the day the clerk last heard it.
+## spent: SpentLines.terms(), for spending their own lines for long (dialog
+## D5): then a wording of theirs never heard beats one that has come back.
 ## Returns {"line", "variant", "text", "trace"}, or {} if nothing fits.
 func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day: int, repeat_days: int,
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, spent: Dictionary = {}) -> Dictionary:
 	var trace := {"query": query.duplicate(true), "candidates": [], "winner": "", "note": ""}
 	var candidates: Array[Dictionary] = []
 	for line: Dictionary in _matching(query) + extra.filter(func(l: Dictionary) -> bool: return _fits(l, query)):
@@ -184,20 +191,40 @@ func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day:
 	var oldest_line: Dictionary = {}
 	var oldest_variant := -1
 	var oldest_day := 1 << 30
+	# With long gaps, a line said again for want of any other is a shared
+	# one if any fits, not one of theirs still spent.
+	var any_short := not spent.is_empty() and candidates.any(func(line: Dictionary) -> bool:
+		return not SpentLines.long_gap(line))
 	for line: Dictionary in candidates:
 		var score := score_of(line, query)
 		var fresh_variants: Array[int] = []
+		var long := SpentLines.long_gap(line)
 		for i: int in range((line["text"] as Array).size()):
-			var last := int(heard.get("%s#%d" % [line["id"], i], -100000))
-			if day - last >= repeat_days:
+			var key := "%s#%d" % [line["id"], i]
+			var last := int(heard.get(key, -100000))
+			if SpentLines.is_fresh(key, last, day, repeat_days, spent, long):
 				fresh_variants.append(i)
-			if last < oldest_day:
+			if last < oldest_day and not (any_short and long):
 				oldest_day = last
 				oldest_line = line
 				oldest_variant = i
 		(trace["candidates"] as Array).append({"id": line["id"], "score": score, "dropped": fresh_variants.is_empty()})
 		if not fresh_variants.is_empty():
-			fresh.append({"line": line, "score": score, "variants": fresh_variants, "last": _last_heard(line, heard)})
+			fresh.append({"line": line, "score": score, "variants": fresh_variants, "last": _last_heard(line, heard),
+				"long": long})
+	# Spent for long, a wording of theirs never heard beats one come back.
+	if not spent.is_empty():
+		var unheard := func(entry: Dictionary) -> bool:
+			return bool(entry["long"]) and (entry["variants"] as Array).any(func(i: int) -> bool:
+				return not heard.has("%s#%d" % [entry["line"]["id"], i]))
+		if fresh.any(unheard):
+			fresh.assign(fresh.filter(func(entry: Dictionary) -> bool: return not bool(entry["long"]) or unheard.call(entry)))
+			for entry: Dictionary in fresh:
+				if bool(entry["long"]):
+					var kept: Array[int] = []
+					kept.assign((entry["variants"] as Array).filter(func(i: int) -> bool:
+						return not heard.has("%s#%d" % [entry["line"]["id"], i])))
+					entry["variants"] = kept
 	if fresh.is_empty():
 		trace["note"] = "every line heard within %d days: the one heard longest ago" % repeat_days
 		trace["winner"] = oldest_line["id"]
@@ -346,6 +373,7 @@ func _add(def: Dictionary, speaker: String, source: String) -> void:
 		"text": (text as Array).duplicate() if text is Array else [str(text)],
 		"aside": str(def.get("aside", "")),
 		"draft": bool(def.get("draft", false)),
+		"repeatable": bool(def.get("repeatable", false)),
 		"source": source,
 	}
 	lines.append(line)
@@ -406,6 +434,10 @@ func validate(data: GameData) -> Array[String]:
 		elif line["kind"] == "stance":
 			if not data.stances.any(func(record: Dictionary) -> bool: return str(record["id"]) == str(line["topic"])):
 				problems.append("%s is for stance \"%s\", which data/stances/ does not have." % [where, line["topic"]])
+		elif line["kind"] == "plain":
+			if not SpentLines.PLAIN_SUBJECTS.has(str(line["topic"])):
+				problems.append("%s is plain for \"%s\"; a plain line is for %s." % [where, line["topic"],
+					", ".join(PackedStringArray(SpentLines.PLAIN_SUBJECTS))])
 		elif line["kind"] == "link":
 			if not Stances.LINKS.has(str(line["topic"])):
 				problems.append("%s is a link by \"%s\"; a link is by %s." % [where, line["topic"], ", ".join(PackedStringArray(Stances.LINKS))])
@@ -480,6 +512,9 @@ static func coverage_probes() -> Array[Dictionary]:
 			"work.none", "follow.none"]:
 		add.call("answer", topic, {})
 	add.call("decline", "yourself", {"fact_kind": "secret"})
+	# Asked again with nothing new since (SpentLines, dialog D5).
+	for subject: String in SpentLines.PLAIN_SUBJECTS:
+		add.call("plain", subject, {})
 	# How they hold the clerk (Reputation.band), and the cold who will not
 	# say what the talk is.
 	for view: String in ["warm", "wary", "cold"]:

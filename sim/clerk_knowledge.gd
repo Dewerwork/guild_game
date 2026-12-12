@@ -26,7 +26,7 @@ const BLANKS: Array[String] = ["people", "other", "quest", "tier", "condition", 
 const FIELD_KINDS := {
 	"entries": "clerk", "_known_events": "derived", "conditions_on_file": "clerk", "conditions_unnamed": "clerk",
 	"memories_told": "clerk", "_hall_index_kept": "derived", "asked": "clerk", "_by_person": "derived",
-	"_new_kept": "derived", "_first_learned": "derived",
+	"_new_kept": "derived", "_first_learned": "derived", "dry": "clerk",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"_known_events": SaveState.DERIVED, "_hall_index_kept": SaveState.DERIVED,
@@ -48,6 +48,10 @@ var _hall_index_kept: Array = []
 ## many entries the clerk held once their answer was heard}. An entry at or
 ## past that is new since the clerk asked.
 var asked: Dictionary = {}
+## The subjects someone told the clerk they had nothing new on, so they are
+## off the sheet until something new comes in (SpentLines, dialog D5):
+## person id -> {subject: how many entries the clerk held once it was heard}.
+var dry: Dictionary = {}
 ## Person id -> the indices of the entries about them or from them, oldest
 ## first. Kept up as entries are added and built again after a load.
 var _by_person: Dictionary = {}
@@ -286,6 +290,33 @@ func note_asked(person_id: String, subject: String) -> void:
 	if not asked.has(person_id):
 		asked[person_id] = {}
 	asked[person_id][subject] = entries.size()
+
+
+## Notes that they had nothing new on a subject (SpentLines): it is off
+## their sheet until an entry at or past this one brings something new.
+func note_dry(person_id: String, subject: String) -> void:
+	if subject.is_empty():
+		return
+	if not dry.has(person_id):
+		dry[person_id] = {}
+	dry[person_id][subject] = entries.size()
+
+
+## Where the clerk noted they had nothing new on a subject, or -1.
+func dry_mark(person_id: String, subject: String) -> int:
+	return int((dry.get(person_id, _NONE) as Dictionary).get(subject, -1))
+
+
+## The entries about this person or from them at or past an index, newest
+## first, each as [its index, the entry] (SpentLines). Read them; never change them.
+func of_person_from(person_id: String, from_index: int) -> Array:
+	var out: Array = []
+	var mine: Array = _by_person.get(person_id, _NO_ENTRIES)
+	for j: int in range(mine.size() - 1, -1, -1):
+		if int(mine[j]) < from_index:
+			break
+		out.append([int(mine[j]), entries[int(mine[j])]])
+	return out
 
 
 ## The first entry that is new on a subject since the clerk asked this

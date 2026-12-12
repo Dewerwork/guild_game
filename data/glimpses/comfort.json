@@ -1,0 +1,25 @@
+{
+  "id": "comfort",
+  "about": "{a} comforting {b}.",
+  "lines": [
+    {
+      "when": [
+        {
+          "grieving": true
+        }
+      ],
+      "text": [
+        "{a} brings {b} a bowl and sits down beside them without a word.",
+        "{b} sits over a bowl gone cold. {a} stays at the table until {b} eats some of it."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} sits by {b} a while. Not much is said.",
+        "{a} puts a hand on {b}'s shoulder on the way past, and leaves it there a moment."
+      ]
+    }
+  ],
+  "draft": true
+}

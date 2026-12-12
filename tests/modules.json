@@ -77,7 +77,8 @@
         "sim/farewell.gd", "sim/line_bank.gd", "data/dialog/*", "data/talk/*", "data/lines/*",
         "tools/transcript_dump.gd", "tools/curious_player.gd",
         "sim/fragments.gd", "sim/on_mind.gd", "data/replies/*", "sim/leads.gd", "data/leads/*",
-        "sim/stances.gd", "data/stances/*", "data/voices/*", "data/facts/*"],
+        "sim/stances.gd", "data/stances/*", "data/voices/*", "data/facts/*",
+        "sim/spent_lines.gd", "sim/glimpses.gd", "data/glimpses/*"],
       "tuning": ["interview", "haggle", "sign_up", "work_requests", "bargain", "loot_bargain", "trade_bargain",
         "debrief_talk", "talk", "dialog", "farewell", "promise", "clerk"],
       "keywords": ["talk", "chat", "conversation", "dialog", "debrief", "interview", "sign_up", "applicant", "haggle",
@@ -87,7 +88,8 @@
         "test_sign_up.gd", "test_work_requests.gd", "test_finished_talks.gd", "test_recall.gd", "test_haggle.gd",
         "test_trade_haggle.gd", "test_bargain.gd", "test_promises.gd", "test_overheard.gd", "test_files.gd",
         "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd", "test_transcript_dump.gd",
-        "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd"]
+        "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd",
+        "test_dialog_d5.gd"]
     },
     "people": {
       "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",

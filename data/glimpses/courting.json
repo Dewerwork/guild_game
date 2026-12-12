@@ -1,0 +1,25 @@
+{
+  "id": "courting",
+  "about": "Two people sweet on each other.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_below": 40
+        }
+      ],
+      "text": [
+        "{a} keeps finding reasons to talk to {b}. {b} answers, polite."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} share a table and don't notice anyone else at it.",
+        "{a} saves {b} the end of the bench. {b} takes it.",
+        "{a} walks {b} to the door and comes back alone."
+      ]
+    }
+  ],
+  "draft": true
+}
