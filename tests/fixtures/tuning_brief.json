@@ -1006,7 +1006,8 @@
     "question_warm_liking": 2,
     "question_plain_liking": 0,
     "question_cold_liking": -2,
-    "question_silence_liking": -1
+    "question_silence_liking": -1,
+    "voiced_answers": false
   },
   "honesty": {
     "enabled": false,

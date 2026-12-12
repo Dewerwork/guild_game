@@ -1619,6 +1619,11 @@ func _self_facts() -> Dictionary:
 	}
 	if bool(sim.tuning.value("gossip.enabled")):
 		facts["clerk_view"] = Reputation.band(sim, adventurer)
+	# Their voice type for every line of the chat, so the shared answers have
+	# wordings by voice type as well as the default (dialog D8). The cast
+	# speak none (Stances.voice_type), so they are not heard in them.
+	if bool(sim.tuning.value("dialog.voiced_answers")):
+		facts["voice"] = Stances.voice_type(sim, adventurer)
 	return facts
 
 

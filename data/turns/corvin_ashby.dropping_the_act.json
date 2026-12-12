@@ -84,6 +84,18 @@
       "text": [
         "It's in the report as it happened. I've nothing to dress it up with, this time."
       ]
+    },
+    {
+      "replaces": "corvin.dodge",
+      "text": [
+        "I'd sooner not, clerk. I'm not dressing it up. I just don't want to."
+      ]
+    },
+    {
+      "replaces": "corvin.dodge.pressed",
+      "text": [
+        "You're right to ask, and I'm still not telling you. That's the honest answer."
+      ]
     }
   ],
   "voice": {
