@@ -8,7 +8,8 @@ extends Control
 ## whoever said it; the clerk's lean right, with the tail pointing toward the
 ## desk. One opaque style a side. Narration is a centred line in italics on
 ## a dark band across the column, with no bubble. Clicking one of their bubbles asks to recall
-## what the clerk knows about it (REC-1).
+## what the clerk knows about it (REC-1), and so does clicking narration that
+## can be recalled.
 
 signal recall_requested(line_index: int)
 
@@ -92,6 +93,17 @@ func _narration(line: Dictionary) -> Control:
 	said.size = Vector2(RIGHT - LEFT, said.size.y + band.content_margin_top + band.content_margin_bottom)
 	said.set_meta("wide", RIGHT - LEFT)
 	said.set_meta("tall", said.size.y)
+	# Narration of something seen (a glimpse in the hall) can be recalled too.
+	if line.get("can_recall", false):
+		var index := int(line.get("index", -1))
+		said.name = "Bubble_%d" % index
+		said.mouse_filter = Control.MOUSE_FILTER_STOP
+		said.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		said.tooltip_text = "What do you know about this?"
+		said.gui_input.connect(func(event: InputEvent) -> void:
+			var click := event as InputEventMouseButton
+			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+				recall_requested.emit(index))
 	return said
 
 

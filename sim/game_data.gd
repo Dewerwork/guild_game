@@ -23,6 +23,7 @@ const STANCES_DIR := "res://data/stances"
 const VOICES_DIR := "res://data/voices"
 const FACTS_DIR := "res://data/facts"
 const MISREMEMBERING_DIR := "res://data/misremembering"
+const GLIMPSES_DIR := "res://data/glimpses"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -209,6 +210,9 @@ var facts: Array[Dictionary] = []
 ## The ways people misremember, by temperament (data/misremembering/, in
 ## file-name order; Misremember).
 var misremembering: Array[Dictionary] = []
+## What the clerk glimpses of two people at a table, by interaction
+## (data/glimpses/; Glimpses, dialog D5).
+var glimpses: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -380,7 +384,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["remedies", REMEDIES_DIR, data.remedies], ["replies", REPLIES_DIR, data.replies],
 			["leads", LEADS_DIR, data.leads], ["stances", STANCES_DIR, data.stances],
 			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts],
-			["misremembering", MISREMEMBERING_DIR, data.misremembering]]:
+			["misremembering", MISREMEMBERING_DIR, data.misremembering],
+			["glimpses", GLIMPSES_DIR, data.glimpses]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -861,7 +866,7 @@ func warnings() -> Array[String]:
 	if not leads_drafted.is_empty():
 		out.append("Draft: leads, %d of %d." % [leads_drafted.size(), leads.size()])
 	for folder: Array in [["stances", stances], ["voice types", voices], ["facts", facts],
-			["misremembering", misremembering]]:
+			["misremembering", misremembering], ["glimpses", glimpses]]:
 		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 		if not drafted_records.is_empty():
 			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
@@ -1108,6 +1113,7 @@ func validate() -> Array[String]:
 	problems.append_array(Leads.validate(self))
 	problems.append_array(Stances.validate(self))
 	problems.append_array(Misremember.validate(self))
+	problems.append_array(Glimpses.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

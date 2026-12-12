@@ -1,0 +1,35 @@
+{
+  "id": "argument",
+  "about": "Two people at odds.",
+  "lines": [
+    {
+      "when": [
+        {
+          "feud": true
+        }
+      ],
+      "text": [
+        "{a} and {b} sit as far apart as one table allows. Neither looks at the other."
+      ]
+    },
+    {
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "text": [
+        "{a} and {b} disagree about something, loudly, and are friends again by the end of the cup."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} are at it again, low and sharp. {b} gets up first.",
+        "Voices rise at {a} and {b}'s table, then drop when they see you looking.",
+        "{a} and {b} argue about the last job, keeping their voices down."
+      ]
+    }
+  ],
+  "draft": true
+}

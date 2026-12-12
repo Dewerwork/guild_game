@@ -1,0 +1,25 @@
+{
+  "id": "mentoring",
+  "about": "{a} teaching {b}.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_below": 20
+        }
+      ],
+      "text": [
+        "{a} tells {b} how it should be done. {b} nods and doesn't look convinced."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} is showing {b} a grip, over and over, until {b} has it.",
+        "{b} listens to {a} through the whole meal and asks two questions.",
+        "{a} draws something on the table with a wet finger. {b} copies it."
+      ]
+    }
+  ],
+  "draft": true
+}

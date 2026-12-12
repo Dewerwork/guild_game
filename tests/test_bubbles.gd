@@ -195,6 +195,21 @@ func test_a_line_the_clerk_can_think_back_on_is_clickable() -> void:
 	assert_signal_emitted_with_parameters(bubbles, "recall_requested", [7])
 
 
+func test_narration_the_clerk_can_think_back_on_is_clickable_too() -> void:
+	var seen := bubbles.say({"speaker": "narrator", "name": "", "text": "Mira and Tomas share a table.", "index": 0,
+		"can_recall": true}, Vector2(600, 500))
+	var told := bubbles.say({"speaker": "narrator", "name": "", "text": "They gather their things.", "index": 1},
+		Vector2(600, 500))
+	assert_eq(seen.mouse_filter, Control.MOUSE_FILTER_STOP, "a glimpse in the hall takes the click")
+	assert_eq(told.mouse_filter, Control.MOUSE_FILTER_IGNORE, "narration that cannot be recalled does not")
+	watch_signals(bubbles)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	seen.gui_input.emit(click)
+	assert_signal_emitted_with_parameters(bubbles, "recall_requested", [0])
+
+
 func test_clear_takes_them_all_away() -> void:
 	bubbles.say(_line("One.", 0), Vector2(600, 500))
 	bubbles.say(_line("Two.", 1), Vector2(900, 500))

@@ -75,6 +75,14 @@ var _cost: int = -1
 ## Which piece of a topic's answer was just said ("relation", "shared",
 ## "seek"...), so a follow-up does not say it again (Leads).
 var _piece: String = ""
+## Whether the answer just given had nothing new on its subject, so it drops
+## off the sheet (SpentLines, dialog D5); and the kind of plain line said in
+## place of an answer whose lines are all spent ("quest", "person", "work").
+var _dry: bool = false
+var _plain_kind: String = ""
+var _plain_subject: String = ""
+## Whether they had nothing on any road, so every road drops off the sheet.
+var _all_roads: bool = false
 
 
 func _init(world: Simulation, who: Adventurer, chat: Conversation) -> void:
@@ -188,6 +196,17 @@ func topic_choices() -> Array[Dictionary]:
 		Contradictions.choices(self, out, topics)
 	if bool(sim.tuning.value("gossip.enabled")):
 		_gossip_choices(out, topics, shown)
+	# What they had nothing new on is off the sheet until something new comes
+	# in (SpentLines, dialog D5).
+	# A road comes back when they have a sighting on it to tell.
+	if SpentLines.on(sim.tuning):
+		var kept: Array[Dictionary] = []
+		for choice: Dictionary in out:
+			var subject := SpentLines.subject_of(str(choice["id"]))
+			if not SpentLines.is_dry(sim, adventurer.id, subject) \
+					or (subject.begins_with("road") and not _sighting(subject.trim_prefix("road:").trim_prefix("roads")).is_empty()):
+				kept.append(choice)
+		out = kept
 	return out
 
 
@@ -332,8 +351,49 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 	if topic_id.begins_with("lead:"):
 		topic_id = topic_id.trim_prefix("lead:")
 	_piece = ""
-	var out: Array[Dictionary] = []
+	_dry = false
+	_all_roads = false
 	var subject := subject_of(topic_id)
+	# Asked again with nothing new since, they say something plain and the
+	# question drops off the sheet (SpentLines, dialog D5). Not for a lead,
+	# which is made from something new.
+	var dry_subject := SpentLines.subject_of(topic_id) if SpentLines.on(sim.tuning) else ""
+	_plain_kind = dry_subject.get_slice(":", 0) if SpentLines.PLAIN_SUBJECTS.has(dry_subject.get_slice(":", 0)) else ""
+	_plain_subject = subject
+	var out: Array[Dictionary] = []
+	var plain := not asked_id.begins_with("lead:") and SpentLines.nothing_new(sim, adventurer.id, dry_subject)
+	if plain:
+		out = _one(_plain(_plain_kind, subject, approach))
+		_dry = true
+	else:
+		out = _answer_topic(topic_id, subject, approach)
+	_plain_kind = ""
+	var said: Array[Dictionary] = []
+	for line: Dictionary in out:
+		if not line.is_empty():
+			said.append(line)
+	_note_asked(asked_id, topic_id)
+	# Nothing new said, there is nothing to follow up.
+	if plain and conversation != null and Leads.follow_ups_on(sim.tuning):
+		Leads.answered(conversation, "plain")
+	if _all_roads and not dry_subject.is_empty():
+		dry_subject = "roads"
+	# Nothing new on it (a lie that there is nothing is not taken for one).
+	if _dry and not dry_subject.is_empty() and conversation != null \
+			and not said.any(func(line: Dictionary) -> bool: return bool(line.get("lie", false))):
+		conversation.flags.append(Leads.DRY_FLAG + dry_subject)
+	if bool(sim.tuning.value("dialog.asides_on_change")):
+		_aside_on_change(said)
+	elif not said.is_empty() and said.all(func(line: Dictionary) -> bool: return str(line.get("aside", "")).is_empty()):
+		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true, false)
+		if not mood.is_empty():
+			said[said.size() - 1]["aside"] = mood["text"]
+	return said
+
+
+## The answer to a topic, by its kind (answer()).
+func _answer_topic(topic_id: String, subject: String, approach: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	match topic_id.get_slice(":", 0):
 		"go_on", "two_of_you", "rather_not", "suits_you":
 			out = _one(_follow(topic_id, approach))
@@ -372,18 +432,26 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 			out = _one(Quash.drop(self, int(subject), approach)["line"])
 		"heard_otherwise", "file_says":
 			out = _one(Contradictions.answer(self, topic_id, approach))
-	var said: Array[Dictionary] = []
-	for line: Dictionary in out:
-		if not line.is_empty():
-			said.append(line)
-	_note_asked(asked_id, topic_id)
-	if bool(sim.tuning.value("dialog.asides_on_change")):
-		_aside_on_change(said)
-	elif not said.is_empty() and said.all(func(line: Dictionary) -> bool: return str(line.get("aside", "")).is_empty()):
-		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true, false)
-		if not mood.is_empty():
-			said[said.size() - 1]["aside"] = mood["text"]
-	return said
+	return out
+
+
+## Something short and plain: asked again about a job, a person or what work
+## they want with nothing new on it since (SpentLines, dialog D5), or their
+## own lines on it all spent. By their voice type, or for anyone.
+func _plain(kind: String, subject: String, approach: String) -> Dictionary:
+	var facts := _self_facts()
+	facts["voice"] = Stances.voice_type(sim, adventurer)
+	var values := {}
+	var refs := {}
+	match kind:
+		"quest":
+			values["quest"] = sim.quest_title(subject)
+		"person":
+			var other := People.find_rememberer(sim, subject)
+			if other != null:
+				values["person"] = short_name(other.name)
+				refs = {"people": [other.id]}
+	return _line("plain", kind, approach, facts, values, refs)
 
 
 ## Keeps what was asked on the conversation (Leads): a follow-up taken, or
@@ -599,9 +667,13 @@ func _stance_opening(memory: Dictionary) -> Dictionary:
 			return {}
 		second_kind = "stance"
 		second_topic = stance
+	# How they take it is spent for long, like their own lines (SpentLines):
+	# with all of it spent, they do not bring the news up.
+	var second := _line(second_kind, second_topic, "", voice_facts, values, refs, false, not SpentLines.on(sim.tuning))
+	if second.is_empty():
+		return {}
 	var fact := _line("fact", "", "", fact_facts, values, refs)
-	var second := _line(second_kind, second_topic, "", voice_facts, values, refs)
-	if fact.is_empty() or second.is_empty():
+	if fact.is_empty():
 		return {}
 	if heard:
 		# News they were told is passed on as a rumour: the clerk has it as
@@ -747,6 +819,18 @@ func _talk(approach: String) -> Array[Dictionary]:
 func _roads(road_id: String, approach: String) -> Array[Dictionary]:
 	if Reputation.band(sim, adventurer) == "cold":
 		return _one(_line("decline", "talk", approach, _self_facts(), {}, {}))
+	var best := _sighting(road_id)
+	if best.is_empty():
+		# Nothing on one road takes every road without a sighting off the
+		# sheet (SpentLines).
+		_all_roads = true
+		return _one(_line("answer", "roads.nothing", approach, _self_facts(), {}, {}))
+	return _one(_rumour_line(best, approach))
+
+
+## The newest sighting on a road (any, if road_id is "") they remember and
+## have not told the clerk, or {}.
+func _sighting(road_id: String) -> Dictionary:
 	var told := sim.knowledge.told_by(adventurer.id)
 	var best := {}
 	var best_day := -1
@@ -761,9 +845,7 @@ func _roads(road_id: String, approach: String) -> Array[Dictionary]:
 			continue
 		best = memory
 		best_day = int(event["day"])
-	if best.is_empty():
-		return _one(_line("answer", "roads.nothing", approach, _self_facts(), {}, {}))
-	return _one(_rumour_line(best, approach))
+	return best
 
 
 ## How they are keeping. Someone hiding a condition (Conditions.hides)
@@ -823,7 +905,8 @@ func _yourself(approach: String) -> Array[Dictionary]:
 				return _one(as_lie(_line("answer", "yourself.nothing", approach, _self_facts(), {}, {}), approach))
 		if privacy == "guarded":
 			return _one(_line("decline", "yourself", approach, facts, {}, {}))
-	if not told.is_empty():
+	# With long gaps, what they have told already is nothing new (SpentLines).
+	if not told.is_empty() and not SpentLines.on(sim.tuning):
 		var fact := told[conversation.rng.randi_range(0, told.size() - 1)]
 		var facts := _self_facts()
 		facts["told_before"] = true
@@ -840,12 +923,19 @@ func _yourself(approach: String) -> Array[Dictionary]:
 func _tell_fact(fact: Dictionary) -> Dictionary:
 	var tells: Array = fact["tell"]
 	var day := sim.calendar.day
+	var spent := SpentLines.terms(sim.tuning, adventurer)
 	var fresh: Array[int] = []
 	for i: int in range(tells.size()):
-		if day - int(adventurer.heard_lines.get("%s#%d" % [fact["id"], i], -100000)) >= sim.tuning.get_int("talk.repeat_days"):
+		var key := "%s#%d" % [fact["id"], i]
+		if SpentLines.is_fresh(key, int(adventurer.heard_lines.get(key, -100000)), day,
+				sim.tuning.get_int("talk.repeat_days"), spent, true):
 			fresh.append(i)
+	# Spent for long, a telling never heard beats one come back.
+	var unheard := fresh.filter(func(i: int) -> bool: return not adventurer.heard_lines.has("%s#%d" % [fact["id"], i]))
+	if not spent.is_empty() and not unheard.is_empty():
+		fresh.assign(unheard)
 	var variant := fresh[conversation.rng.randi_range(0, fresh.size() - 1)] if not fresh.is_empty() else 0
-	adventurer.heard_lines["%s#%d" % [fact["id"], variant]] = day
+	SpentLines.note(sim.tuning, adventurer, "%s#%d" % [fact["id"], variant], day)
 	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": "answer", "topic": "yourself",
 		"line": str(fact["id"]), "variant": variant, "source": "fact"})
 	if not adventurer.told_facts.has(str(fact["id"])):
@@ -1479,17 +1569,28 @@ func _line(kind: String, topic: String, approach: String, facts: Dictionary, val
 	var query := {"speaker": adventurer.id, "kind": kind, "topic": topic, "approach": approach, "facts": facts,
 		"need_condition": need_condition}
 	var day := sim.calendar.day
+	var spent := SpentLines.terms(sim.tuning, adventurer)
 	var picked := sim.line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, day,
-		sim.tuning.get_int("talk.repeat_days"), conversation.rng)
+		sim.tuning.get_int("talk.repeat_days"), conversation.rng, spent)
 	var filled := values.duplicate()
 	filled["name"] = short_name(adventurer.name)
 	sim.trace_line(conversation.key, picked.get("trace", {}), filled)
 	if not picked.has("line"):
 		return {}
-	if not may_repeat and str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard"):
+	var forced := str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard")
+	if not may_repeat and forced:
 		return {}
 	var line: Dictionary = picked["line"]
-	adventurer.heard_lines["%s#%d" % [line["id"], int(picked["variant"])]] = day
+	# Their own lines on it all spent, they say something plain (SpentLines).
+	if forced and not spent.is_empty() and kind == "answer" and not _plain_kind.is_empty() and SpentLines.long_gap(line):
+		var subject := _plain_subject
+		var plain_kind := _plain_kind
+		_plain_kind = ""
+		_dry = true
+		return _plain(plain_kind, subject, approach)
+	if SpentLines.NOTHING_TOPICS.has(topic) and kind == "answer":
+		_dry = true
+	SpentLines.note(sim.tuning, adventurer, "%s#%d" % [line["id"], int(picked["variant"])], day)
 	sim.line_log.append({"day": day, "speaker": adventurer.id, "kind": kind, "topic": topic, "line": str(line["id"]),
 		"variant": int(picked["variant"]), "source": str(line["source"]),
 		"forced": str((picked.get("trace", {}) as Dictionary).get("note", "")).begins_with("every line heard")})

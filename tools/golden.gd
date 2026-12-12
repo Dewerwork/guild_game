@@ -98,6 +98,11 @@ const SETTINGS := {
 	"dialog.links": true,
 	# People misremember what they were at, by temperament (MEM-7).
 	"memory.misremember": true,
+	# Their own lines are spent for a long gap, and what has nothing new
+	# drops off the sheet; the hall is glimpsed, and a pair's own scene gets
+	# first call (dialog D5).
+	"dialog.long_gaps": true,
+	"dialog.glimpses": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -142,7 +147,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## the region map, the first four stages of the dialog rework and
+## the region map, the first five stages of the dialog rework and
 ## misremembering, and with the examiner's visit, her seniority weights and
 ## the clerk's rent and food as they were before 3 December. They are real
 ## saves from older versions, so they cannot be written again.
@@ -184,6 +189,8 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.stances")
 	settings.erase("dialog.links")
 	settings.erase("memory.misremember")
+	settings.erase("dialog.long_gaps")
+	settings.erase("dialog.glimpses")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

@@ -1,0 +1,36 @@
+{
+  "id": "banter",
+  "about": "Two people easy in each other's company.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "text": [
+        "{a} says something, and {b} laughs loud enough to turn heads.",
+        "{a} and {b} share a table and a joke. {b} laughs into the cup.",
+        "{a} and {b} come in laughing at something and keep it up through the meal."
+      ]
+    },
+    {
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "text": [
+        "{a} tries a joke on {b}. {b} doesn't laugh, and {a} lets it go."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} talk across the table, easy enough.",
+        "{a} and {b} trade a few words over the bread. Both smile at something."
+      ]
+    }
+  ],
+  "draft": true
+}
