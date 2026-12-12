@@ -246,7 +246,7 @@
     "hall3d": {
       "about": "The 3D hall look test in prototype/hall3d, which no game code uses. *hall3d* takes in prototype/hall3d/ (a folder test_modules.gd does not scan) and its docs and test",
       "sources": ["*hall3d*", "art/palette/*"],
-      "tests": ["test_hall3d_prototype.gd"]
+      "tests": ["test_hall3d_prototype.gd", "test_hall3d_guild_hall.gd"]
     },
     "test_runner": {
       "about": "This tooling: the module map, the selection and the runner. Its test also checks every new file has a place in the map",

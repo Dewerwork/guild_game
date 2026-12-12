@@ -1,0 +1,527 @@
+{
+  "asset_groups": 47,
+  "triangles": 91036,
+  "vertices": 180176,
+  "material_surfaces": 95,
+  "collision_boxes": 32,
+  "markers": 10,
+  "assets": [
+    {
+      "group": "01_Floor__Foundation",
+      "file": "foundation.glb",
+      "pivot": [
+        0.0,
+        -0.4,
+        0.0
+      ],
+      "triangles": 2552,
+      "surfaces": 1
+    },
+    {
+      "group": "01_Floor__Wide_oak_planks",
+      "file": "wide_oak_planks.glb",
+      "pivot": [
+        0.0,
+        0.049999999999999996,
+        0.0
+      ],
+      "triangles": 21316,
+      "surfaces": 1
+    },
+    {
+      "group": "02_Walls__Back_wall",
+      "file": "back_wall.glb",
+      "pivot": [
+        0.0,
+        0.13999999999999999,
+        -4.795
+      ],
+      "triangles": 5224,
+      "surfaces": 3
+    },
+    {
+      "group": "02_Walls__Left_wall",
+      "file": "left_wall.glb",
+      "pivot": [
+        -5.994999999999999,
+        0.13999999999999999,
+        0.0
+      ],
+      "triangles": 4568,
+      "surfaces": 3
+    },
+    {
+      "group": "90_Cutaway__Right_wall",
+      "file": "right_wall.glb",
+      "pivot": [
+        5.994999999999999,
+        0.13999999999999999,
+        0.0
+      ],
+      "triangles": 5488,
+      "surfaces": 3
+    },
+    {
+      "group": "90_Cutaway__Front_wall",
+      "file": "front_wall.glb",
+      "pivot": [
+        0.0,
+        0.135,
+        4.8445
+      ],
+      "triangles": 5560,
+      "surfaces": 3
+    },
+    {
+      "group": "90_Cutaway__Door_Right",
+      "file": "door_right.glb",
+      "pivot": [
+        1.12,
+        0.16,
+        4.8
+      ],
+      "triangles": 1312,
+      "surfaces": 2
+    },
+    {
+      "group": "90_Cutaway__Door_Left",
+      "file": "door_left.glb",
+      "pivot": [
+        -1.12,
+        0.16,
+        4.8
+      ],
+      "triangles": 1312,
+      "surfaces": 2
+    },
+    {
+      "group": "03_Hearth__Stone_fireplace",
+      "file": "stone_fireplace.glb",
+      "pivot": [
+        -5.125,
+        0.14500000000000002,
+        -0.3962511929847776
+      ],
+      "triangles": 3832,
+      "surfaces": 5
+    },
+    {
+      "group": "04_Reception__Main_counter",
+      "file": "main_counter.glb",
+      "pivot": [
+        2.7699999999999996,
+        0.16000000000000003,
+        -2.5862499999999997
+      ],
+      "triangles": 1076,
+      "surfaces": 2
+    },
+    {
+      "group": "04_Reception__Return_counter",
+      "file": "return_counter.glb",
+      "pivot": [
+        4.6,
+        0.16000000000000003,
+        -3.34
+      ],
+      "triangles": 176,
+      "surfaces": 1
+    },
+    {
+      "group": "04_Reception__Ledger_and_supplies",
+      "file": "ledger_and_supplies.glb",
+      "pivot": [
+        2.8464671046590313,
+        1.468,
+        -2.8422046880283185
+      ],
+      "triangles": 1984,
+      "surfaces": 4
+    },
+    {
+      "group": "04_Reception__Archive_shelves",
+      "file": "archive_shelves.glb",
+      "pivot": [
+        2.74,
+        0.20999999999999996,
+        -4.25425
+      ],
+      "triangles": 3008,
+      "surfaces": 2
+    },
+    {
+      "group": "05_Quest_board__Noticeboard",
+      "file": "noticeboard.glb",
+      "pivot": [
+        -2.82,
+        1.415,
+        -4.3325
+      ],
+      "triangles": 2508,
+      "surfaces": 2
+    },
+    {
+      "group": "06_Decor__Guild_banners",
+      "file": "guild_banners.glb",
+      "pivot": [
+        -2.9867,
+        2.33,
+        -1.1580000000000001
+      ],
+      "triangles": 1272,
+      "surfaces": 2
+    },
+    {
+      "group": "06_Decor__Wall_sconces",
+      "file": "wall_sconces.glb",
+      "pivot": [
+        -0.80125,
+        2.54,
+        -1.1612499999999997
+      ],
+      "triangles": 1400,
+      "surfaces": 4
+    },
+    {
+      "group": "90_Cutaway__Right_sconces",
+      "file": "right_sconces.glb",
+      "pivot": [
+        5.549431326440814,
+        2.55,
+        1.1102230246251565e-16
+      ],
+      "triangles": 560,
+      "surfaces": 4
+    },
+    {
+      "group": "90_Cutaway__Front_sconces",
+      "file": "front_sconces.glb",
+      "pivot": [
+        0.0,
+        2.55,
+        4.349431326440815
+      ],
+      "triangles": 560,
+      "surfaces": 4
+    },
+    {
+      "group": "07_Rugs__Entrance_runner",
+      "file": "entrance_runner.glb",
+      "pivot": [
+        0.0,
+        0.1695,
+        2.94
+      ],
+      "triangles": 644,
+      "surfaces": 1
+    },
+    {
+      "group": "07_Rugs__Reception_runner",
+      "file": "reception_runner.glb",
+      "pivot": [
+        2.7,
+        0.1695,
+        -1.34
+      ],
+      "triangles": 1004,
+      "surfaces": 1
+    },
+    {
+      "group": "07_Rugs__Hearth_rug",
+      "file": "hearth_rug.glb",
+      "pivot": [
+        -3.91,
+        0.1695,
+        -0.45000000000000007
+      ],
+      "triangles": 572,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_01",
+      "file": "table_01.glb",
+      "pivot": [
+        -2.62,
+        0.16999999999999998,
+        1.9099999999999997
+      ],
+      "triangles": 960,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_01_bench_1",
+      "file": "table_01_bench_1.glb",
+      "pivot": [
+        -2.62,
+        0.15500000000000003,
+        2.82
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_01_bench_2",
+      "file": "table_01_bench_2.glb",
+      "pivot": [
+        -2.62,
+        0.15500000000000003,
+        0.9999999999999998
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "09_Props__Table_01_setting",
+      "file": "table_01_setting.glb",
+      "pivot": [
+        -2.5285328953409687,
+        1.14,
+        1.93
+      ],
+      "triangles": 1656,
+      "surfaces": 5
+    },
+    {
+      "group": "08_Furniture__Table_02",
+      "file": "table_02.glb",
+      "pivot": [
+        -2.5,
+        0.16999999999999998,
+        -1.04
+      ],
+      "triangles": 960,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_02_bench_1",
+      "file": "table_02_bench_1.glb",
+      "pivot": [
+        -2.5,
+        0.15500000000000003,
+        -0.13
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_02_bench_2",
+      "file": "table_02_bench_2.glb",
+      "pivot": [
+        -2.5,
+        0.15500000000000003,
+        -1.9500000000000002
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "09_Props__Table_02_setting",
+      "file": "table_02_setting.glb",
+      "pivot": [
+        -2.4085082244615545,
+        1.138,
+        -1.036365925532697
+      ],
+      "triangles": 1656,
+      "surfaces": 4
+    },
+    {
+      "group": "08_Furniture__Table_03",
+      "file": "table_03.glb",
+      "pivot": [
+        3.3,
+        0.16999999999999998,
+        2.19
+      ],
+      "triangles": 960,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_03_bench_1",
+      "file": "table_03_bench_1.glb",
+      "pivot": [
+        4.21,
+        0.15500000000000003,
+        2.19
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Table_03_bench_2",
+      "file": "table_03_bench_2.glb",
+      "pivot": [
+        2.3899999999999997,
+        0.15500000000000003,
+        2.19
+      ],
+      "triangles": 308,
+      "surfaces": 1
+    },
+    {
+      "group": "09_Props__Table_03_setting",
+      "file": "table_03_setting.glb",
+      "pivot": [
+        3.3029559020516808,
+        1.14,
+        2.1005918684193308
+      ],
+      "triangles": 2072,
+      "surfaces": 4
+    },
+    {
+      "group": "08_Furniture__Clerk_chair",
+      "file": "clerk_chair.glb",
+      "pivot": [
+        2.02,
+        0.16,
+        -3.6750000000000003
+      ],
+      "triangles": 396,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Waiting_chair_A",
+      "file": "waiting_chair_a.glb",
+      "pivot": [
+        -1.3,
+        0.16,
+        -3.725
+      ],
+      "triangles": 396,
+      "surfaces": 1
+    },
+    {
+      "group": "08_Furniture__Waiting_chair_B",
+      "file": "waiting_chair_b.glb",
+      "pivot": [
+        -0.54,
+        0.16,
+        -3.725
+      ],
+      "triangles": 396,
+      "surfaces": 1
+    },
+    {
+      "group": "10_Equipment__Weapon_rack",
+      "file": "weapon_rack.glb",
+      "pivot": [
+        -4.9525,
+        0.15,
+        3.58
+      ],
+      "triangles": 688,
+      "surfaces": 2
+    },
+    {
+      "group": "11_Storage__Barrel_01",
+      "file": "barrel_01.glb",
+      "pivot": [
+        -4.97,
+        0.16,
+        -3.67
+      ],
+      "triangles": 376,
+      "surfaces": 2
+    },
+    {
+      "group": "11_Storage__Barrel_02",
+      "file": "barrel_02.glb",
+      "pivot": [
+        -4.22,
+        0.16,
+        -3.92
+      ],
+      "triangles": 376,
+      "surfaces": 2
+    },
+    {
+      "group": "11_Storage__Barrel_03",
+      "file": "barrel_03.glb",
+      "pivot": [
+        5.13,
+        0.16,
+        -3.87
+      ],
+      "triangles": 376,
+      "surfaces": 2
+    },
+    {
+      "group": "11_Storage__Crate_stack_01",
+      "file": "crate_stack_01.glb",
+      "pivot": [
+        -4.83,
+        0.16,
+        -2.85875
+      ],
+      "triangles": 1168,
+      "surfaces": 1
+    },
+    {
+      "group": "11_Storage__Crate_stack_02",
+      "file": "crate_stack_02.glb",
+      "pivot": [
+        4.98,
+        0.16,
+        3.97125
+      ],
+      "triangles": 1168,
+      "surfaces": 1
+    },
+    {
+      "group": "11_Storage__Chest",
+      "file": "chest.glb",
+      "pivot": [
+        5.0145,
+        0.175,
+        0.53
+      ],
+      "triangles": 340,
+      "surfaces": 2
+    },
+    {
+      "group": "91_Roof__Gables",
+      "file": "gables.glb",
+      "pivot": [
+        0.0,
+        4.238521687067476,
+        0.0
+      ],
+      "triangles": 504,
+      "surfaces": 1
+    },
+    {
+      "group": "91_Roof__Timber_trusses",
+      "file": "timber_trusses.glb",
+      "pivot": [
+        0.0,
+        3.209689110867545,
+        0.0
+      ],
+      "triangles": 2012,
+      "surfaces": 4
+    },
+    {
+      "group": "91_Roof__Shingled_roof",
+      "file": "shingled_roof.glb",
+      "pivot": [
+        0.0,
+        4.211181175353288,
+        0.006250000000000089
+      ],
+      "triangles": 6404,
+      "surfaces": 1
+    },
+    {
+      "group": "91_Roof__Exterior_chimney",
+      "file": "exterior_chimney.glb",
+      "pivot": [
+        -5.59,
+        4.340000000000001,
+        -0.44999999999999996
+      ],
+      "triangles": 396,
+      "surfaces": 1
+    }
+  ]
+}

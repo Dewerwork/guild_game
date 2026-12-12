@@ -22,6 +22,11 @@ const ShaftShader := preload("res://prototype/hall3d/shaders/sun_shaft.gdshader"
 	set(value):
 		fill_range = value
 		_rebuild()
+## How wide the fill light's cone is, in degrees from its middle.
+@export_range(10.0, 80.0, 1.0) var fill_angle := 60.0:
+	set(value):
+		fill_angle = value
+		_rebuild()
 @export_range(0, 64) var motes := 14:
 	set(value):
 		motes = value
@@ -102,7 +107,7 @@ func _rebuild() -> void:
 	_fill = SpotLight3D.new()
 	_fill.name = "Fill"
 	_fill.spot_range = fill_range
-	_fill.spot_angle = 60.0
+	_fill.spot_angle = fill_angle
 	_fill.spot_attenuation = 1.0
 	_fill.shadow_enabled = false
 	_fill.position = Vector3(0.0, opening.y * 0.6, -0.3)

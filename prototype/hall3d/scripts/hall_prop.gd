@@ -173,13 +173,34 @@ func _load_model() -> Node3D:
 	if prop_name.is_empty():
 		return null
 	var path := model_file()
+	var model: Node3D = null
 	if ResourceLoader.exists(path):
 		var scene := load(path) as PackedScene
 		if scene != null:
-			return scene.instantiate() as Node3D
-	if FileAccess.file_exists(path):
-		return _raw_model(path)
-	return null
+			model = scene.instantiate() as Node3D
+	if model == null and FileAccess.file_exists(path):
+		model = _raw_model(path)
+	if model != null:
+		use_vertex_colours(model)
+	return model
+
+
+## Colours a model by its vertex colours where it has them. A glTF file's
+## vertex colours (COLOR_0) tint its base colour, but Godot's glTF import
+## leaves them off on the file's first material, so a model coloured that way
+## (as the guild hall's are) comes in mostly white.
+static func use_vertex_colours(model: Node) -> void:
+	var meshes: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
+	if model is MeshInstance3D:
+		meshes.append(model)
+	for node: Node in meshes:
+		var mesh := (node as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for surface: int in mesh.get_surface_count():
+			var material := mesh.surface_get_material(surface) as BaseMaterial3D
+			if material != null and (mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0:
+				material.vertex_color_use_as_albedo = true
 
 
 ## A .glb read with GLTFDocument, for a file the editor has not imported (or
