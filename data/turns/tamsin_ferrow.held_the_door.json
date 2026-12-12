@@ -1,0 +1,100 @@
+{
+  "id": "tamsin_ferrow.held_the_door",
+  "who": "tamsin_ferrow",
+  "title": "Holding the door",
+  "about": "The first time she takes a blow meant for someone else, she stops saying she was too slow.",
+  "when": {
+    "been_through": {
+      "type": "took_the_blow",
+      "part": "shielded"
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Tamsin comes to the desk and stands up straight, as if somebody had told her to."
+    },
+    {
+      "speaker": "self",
+      "text": "I held the door this time. Something came through at us, and I put my shoulder in the way, and nobody behind me got so much as a scratch."
+    },
+    {
+      "speaker": "self",
+      "text": "I've been saying I'm too slow at the door since my first week. I don't think I'm going to say it any more."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Good. You've earned the right to stop saying it.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I've written it down so I don't forget. Is that daft?"
+        }
+      ],
+      "effects": {
+        "morale": 5
+      }
+    },
+    {
+      "text": "Was anyone hurt? You included?",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "A bruise the size of a dinner plate. Mum would make a fuss. I'm not going to."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 75
+    }
+  },
+  "lines": [
+    {
+      "replaces": "tamsin.quest.bad",
+      "text": [
+        "It went wrong. Not at my end, though. I'm allowed to say that, I think.",
+        "Badly. I did my part. The rest I'll think about properly, instead of just being sorry."
+      ]
+    },
+    {
+      "replaces": "tamsin.stance.guilt",
+      "text": [
+        "I was there. I'll go over it tonight, and then I'll stop. Going over it never once made me quicker."
+      ]
+    },
+    {
+      "replaces": "tamsin.person.hal",
+      "text": [
+        "Hal used to say I was slow. He's stopped. I didn't ask him to."
+      ]
+    },
+    {
+      "replaces": "tamsin.opener.grew",
+      "text": [
+        "I'm getting quicker. I'm not going to ask if that's daft to say. I am."
+      ]
+    },
+    {
+      "replaces": "tamsin.quest.mixed",
+      "text": [
+        "Half good, half not. My half was the good half, for once."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "I'll take what's going. The heavy end, if there's a choice."
+    ],
+    "keeping": [
+      "Fine. Properly fine, not the other sort.",
+      "Never better. I mean it this time."
+    ]
+  },
+  "draft": true
+}

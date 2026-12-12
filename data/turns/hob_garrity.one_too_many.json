@@ -1,0 +1,100 @@
+{
+  "id": "hob_garrity.one_too_many",
+  "who": "hob_garrity",
+  "title": "One too many",
+  "about": "After a second death he has been near, he stops learning the new ones' names until they have lasted a season, as he did at Harrow Fort.",
+  "when": {
+    "been_through": {
+      "type": "died",
+      "part": [
+        "saw",
+        "in_hall"
+      ],
+      "at_least": 2
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hob is at the desk before the hall fills, with a cup of tea gone cold in his hand."
+    },
+    {
+      "speaker": "self",
+      "text": "Did this at Harrow, after the second winter. Stopped learning the new lads' names till they'd done a season."
+    },
+    {
+      "speaker": "self",
+      "text": "Not proud of it. It's how you keep going."
+    }
+  ],
+  "choices": [
+    {
+      "text": "They'd want you to know their names.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Maybe. I'll learn them. Slower, that's all."
+        }
+      ],
+      "effects": {
+        "morale": 2
+      }
+    },
+    {
+      "text": "Do what keeps you going.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "That's a sergeant's answer. Thank you for it."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 60,
+      "sociability": 40
+    }
+  },
+  "lines": [
+    {
+      "replaces": "hob.person.warm",
+      "text": [
+        "{person}'s steady. That's as far as I'll go, these days."
+      ]
+    },
+    {
+      "replaces": "hob.opener.died",
+      "text": [
+        "{person}. I'll go to the burying. Then back to work. Only way I know."
+      ]
+    },
+    {
+      "replaces": "hob.opener.saw_hurt",
+      "text": [
+        "{person} came back hurt from \"{quest}\". Looked in once. They'll mend. Most do."
+      ]
+    },
+    {
+      "replaces": "hob.excuse",
+      "text": [
+        "That'll do. Arrows want fletching.",
+        "Enough talk for me. I'll be out back."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Morning. Rain by noon.",
+      "Morning. Board's thin."
+    ],
+    "keeping_low": [
+      "Tired. Leave it there.",
+      "I've had better seasons."
+    ]
+  },
+  "draft": true
+}

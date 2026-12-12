@@ -1,0 +1,96 @@
+{
+  "id": "edda_quill.the_second_name",
+  "who": "edda_quill",
+  "title": "The second name",
+  "about": "After a second death she has been near, she waits a night before writing the losses up, and grows sharper with the desk about risk.",
+  "when": {
+    "after_beat": "the_names",
+    "been_through": {
+      "type": "died",
+      "part": [
+        "saw",
+        "in_hall"
+      ],
+      "at_least": 2
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Edda puts her ledger on the desk and opens it at a page with two names on it."
+    },
+    {
+      "speaker": "self",
+      "text": "I used to write the losses up the same night. I've stopped. I wait until morning, so my hand is steady and I'm fair to everyone in it."
+    },
+    {
+      "speaker": "self",
+      "text": "That includes you. I'd like the reasons for the next few slips, please, before anyone signs them."
+    }
+  ],
+  "choices": [
+    {
+      "text": "You'll have them. Ask me whenever you like.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I will. I'm sorry to be a nuisance. I'd be sorrier not to be."
+        }
+      ],
+      "effects": {
+        "trust": 4
+      }
+    },
+    {
+      "text": "The slips are mine to set. I'll not argue them with you.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Then I'll write that down too. In fairness, I'll also write down when you were right."
+        }
+      ],
+      "effects": {
+        "loyalty": -3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 60,
+      "discipline": 80
+    }
+  },
+  "lines": [
+    {
+      "replaces": "edda.opener.died",
+      "text": [
+        "I've entered {person}. I waited a night first. I wanted to be fair to them, and to everyone else in it."
+      ]
+    },
+    {
+      "replaces": "edda.quest.bad",
+      "text": [
+        "Badly. I'll write it up when I can be fair about it. Not before.",
+        "It went wrong. I've a list of where. Some of it is the slip, and some of it is us."
+      ]
+    },
+    {
+      "replaces": "edda.quest.slip",
+      "text": [
+        "The slip had it a rank easier than it was. I've written down who set it. I'd write the same of anyone."
+      ]
+    },
+    {
+      "replaces": "edda.excuse.low",
+      "text": [
+        "I'll sit with the losses ledger a while. Someone ought to."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping_low": [
+      "I've been better. I wait a night before I write the names now. It helps a little."
+    ]
+  },
+  "draft": true
+}

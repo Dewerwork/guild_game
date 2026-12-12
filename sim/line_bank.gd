@@ -116,6 +116,8 @@ const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "te
 	# Said over and over by nature, so never spent for long (SpentLines).
 	"repeatable"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
+## What _turn_fits reads when a query has no turning points. Never written to.
+const NO_TURNS := {}
 
 ## Every line, compiled: the fields above plus "speaker" ("" for anyone) and
 ## "source" ("generic", "sheet" or "voice").
@@ -124,6 +126,8 @@ var lines: Array[Dictionary] = []
 var _by_key: Dictionary = {}
 ## Approach ids, for validation.
 var approaches: Array[String] = []
+## Speaker id -> their turning points' lines (_add_turns).
+var _turn_lines: Dictionary = {}
 
 
 func _init(data: GameData = null) -> void:
@@ -157,6 +161,7 @@ func _init(data: GameData = null) -> void:
 				def["when"] = [{"event_type": str(record["id"])}] + (def.get("when", []) as Array)
 				def["draft"] = bool(def.get("draft", record.get("draft", false)))
 				_add(def, "", "generic")
+	_add_turns(data)
 
 
 ## The lines this person has in their voice now, read from their sheet and
@@ -332,6 +337,8 @@ func _matching(query: Dictionary) -> Array[Dictionary]:
 static func _fits(line: Dictionary, query: Dictionary) -> bool:
 	if line["kind"] != query.get("kind", "") or line["topic"] != query.get("topic", ""):
 		return false
+	if (line.has("turn") or query.has("replaced")) and not _turn_fits(line, query):
+		return false
 	if not str(line["speaker"]).is_empty() and line["speaker"] != query.get("speaker", ""):
 		return false
 	var named: Array = line["approach"]
@@ -361,7 +368,15 @@ static func _one_of(arg: Variant) -> Array:
 	return out
 
 
-func _add(def: Dictionary, speaker: String, source: String) -> void:
+## A turning point's line only once it has happened (query "turned"), and
+## no line a turning point has replaced (query "replaced"; Turns.for_query).
+static func _turn_fits(line: Dictionary, query: Dictionary) -> bool:
+	if line.has("turn") and not (query.get("turned", NO_TURNS) as Dictionary).has(line["turn"]):
+		return false
+	return not (query.get("replaced", NO_TURNS) as Dictionary).has(line["id"])
+
+
+func _add(def: Dictionary, speaker: String, source: String) -> Dictionary:
 	var text: Variant = def.get("text", [])
 	var line := {
 		"id": str(def.get("id", "")),
@@ -381,6 +396,7 @@ func _add(def: Dictionary, speaker: String, source: String) -> void:
 	if not _by_key.has(key):
 		_by_key[key] = []
 	(_by_key[key] as Array).append(lines.size() - 1)
+	return line
 
 
 ## The voice fields as lines. speaker "" reads adventurers.json's
@@ -404,6 +420,45 @@ func _add_voice(speaker: String, voice: Dictionary, injury: Dictionary, greeting
 		_add({"id": prefix + "greetings", "kind": "greeting", "text": greetings}, speaker, "voice")
 	if not goodbyes.is_empty():
 		_add({"id": prefix + "goodbyes", "kind": "goodbye", "text": goodbyes}, speaker, "voice")
+
+
+## The lines of the turning points (Turns), each with its "turn" and, for
+## one said in place of a line of theirs, "replaces". A changed voice field
+## replaces that field's line.
+func _add_turns(data: GameData) -> void:
+	var own := {}
+	for line: Dictionary in lines:
+		if not str(line["speaker"]).is_empty():
+			own[line["id"]] = line
+	for turn: Dictionary in data.turns:
+		var who := str(turn.get("who", ""))
+		var short := str(turn.get("id", "")).get_slice(".", 1)
+		var draft := bool(turn.get("draft", false))
+		var made: Array[Dictionary] = []
+		for def: Dictionary in Turns.lines_of(turn, own):
+			var said := _add(def, who, "sheet")
+			if not str(def.get("replaces", "")).is_empty():
+				said["replaces"] = str(def["replaces"])
+			made.append(said)
+		var voice: Dictionary = turn.get("voice", {}) if turn.get("voice") is Dictionary else {}
+		var spoken := LineBank.new()
+		spoken._add_voice(who, voice, {}, voice.get("greetings", []), voice.get("goodbyes", []))
+		for compiled: Dictionary in spoken.lines:
+			var line := _add(compiled, who, "voice")
+			line["replaces"] = compiled["id"]
+			line["id"] = "%s@%s" % [compiled["id"], short]
+			line["draft"] = draft
+			made.append(line)
+		for line: Dictionary in made:
+			line["turn"] = str(turn.get("id", ""))
+			if not _turn_lines.has(who):
+				_turn_lines[who] = []
+			(_turn_lines[who] as Array).append(line)
+
+
+## Their turning points' lines (Turns.for_query).
+func turn_lines(who_id: String) -> Array:
+	return _turn_lines.get(who_id, [])
 
 
 # --- Checks --------------------------------------------------------------------

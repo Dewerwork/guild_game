@@ -1,0 +1,69 @@
+{
+  "id": "corvin_ashby.souring",
+  "who": "corvin_ashby",
+  "title": "Souring",
+  "about": "When his spirits and his loyalty both run low, the charm goes sour. He still talks, but there is an edge on it.",
+  "when": {
+    "morale_below": 35,
+    "loyalty_below": 45,
+    "days_signed_at_least": 30
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Corvin passes the desk without stopping. A moment later he comes back."
+    },
+    {
+      "speaker": "self",
+      "text": "You'll have noticed I've stopped telling you how well I'm doing. I've run out of ways to make it sound true."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "corvin.work.seek",
+      "text": [
+        "Whatever pays. I've stopped minding what."
+      ]
+    },
+    {
+      "replaces": "corvin.person.warm",
+      "text": [
+        "{person}'s all right. Most people are, until they aren't."
+      ]
+    },
+    {
+      "replaces": "corvin.quest.good",
+      "text": [
+        "It went well. Nobody at the Lantern will care. That's the trade."
+      ]
+    },
+    {
+      "replaces": "corvin.opener.quest.good",
+      "text": [
+        "\"{quest}\" came off. I've not bothered with a song. Nobody was asking."
+      ]
+    },
+    {
+      "replaces": "corvin.excuse",
+      "text": [
+        "I'll be at the Lantern. Where else would I be?",
+        "That'll do for today, clerk."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Clerk.",
+      "Morning. Don't trouble yourself, I can read a board."
+    ],
+    "keeping": [
+      "Fine. Don't ask again, you'll only get the same answer."
+    ]
+  },
+  "draft": true
+}

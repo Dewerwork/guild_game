@@ -1568,6 +1568,7 @@ func _line(kind: String, topic: String, approach: String, facts: Dictionary, val
 		need_condition: bool = false, may_repeat: bool = true) -> Dictionary:
 	var query := {"speaker": adventurer.id, "kind": kind, "topic": topic, "approach": approach, "facts": facts,
 		"need_condition": need_condition}
+	query.merge(Turns.for_query(sim, adventurer))
 	var day := sim.calendar.day
 	var spent := SpentLines.terms(sim.tuning, adventurer)
 	var picked := sim.line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, day,

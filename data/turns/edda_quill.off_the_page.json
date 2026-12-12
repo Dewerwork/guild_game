@@ -1,0 +1,103 @@
+{
+  "id": "edda_quill.off_the_page",
+  "who": "edda_quill",
+  "title": "Off the page",
+  "about": "After a run of jobs that went well, she stops asking for what she has read about and starts asking for what she hasn't.",
+  "when": {
+    "completed_quests_at_least": 6,
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "triumph",
+          "clean_success"
+        ]
+      },
+      "at_least": 4
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Edda comes to the desk without her writing case."
+    },
+    {
+      "speaker": "self",
+      "text": "I left it in the reading room on purpose. I wanted to see if I could talk to you without taking notes."
+    },
+    {
+      "speaker": "self",
+      "text": "Eighteen years I asked for what I'd read about. I'd like to be sent somewhere I haven't."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then I'll find you something nobody's written down yet.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. I'll write it down afterwards. I'm not a different woman."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    },
+    {
+      "text": "Leave the case at home more often.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I'll try. I'll not promise."
+        }
+      ],
+      "effects": {
+        "loyalty": 2
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 55,
+      "ambition": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "edda.work.seek",
+      "text": [
+        "Anything I haven't read about. I used to ask for what I knew. I learn more from what I don't."
+      ]
+    },
+    {
+      "replaces": "edda.quest.good",
+      "text": [
+        "It went well. I didn't take a single note on the road. I was too busy. I've written it all up since, mind."
+      ]
+    },
+    {
+      "replaces": "edda.opener.quest.good",
+      "text": [
+        "I've written up \"{quest}\". Half of it isn't in any book I own. I've started a new ledger for that half."
+      ]
+    },
+    {
+      "replaces": "edda.excuse",
+      "text": [
+        "I've the day's notes to copy out. Fewer than there used to be. Excuse me.",
+        "I'll leave you to it. I want the light for my notes."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Something I haven't read about, if you have it."
+    ],
+    "keeping": [
+      "Well, thank you. I've been out more than I've been reading.",
+      "Busy. Tired. Content, more than mostly."
+    ]
+  },
+  "draft": true
+}

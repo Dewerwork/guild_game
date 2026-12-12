@@ -996,7 +996,9 @@
     "stance_close_at": 4,
     "stance_rival_at": -3,
     "long_gaps": false,
-    "glimpses": false
+    "glimpses": false,
+    "turns": false,
+    "turn_gap_days": 84
   },
   "honesty": {
     "enabled": false,
