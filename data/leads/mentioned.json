@@ -1,0 +1,13 @@
+{
+  "id": "mentioned",
+  "about": "They named someone to the clerk.",
+  "knowledge": [
+    "mentioned"
+  ],
+  "target": "person",
+  "text": [
+    "You mentioned {person}.",
+    "You spoke of {person}."
+  ],
+  "draft": true
+}

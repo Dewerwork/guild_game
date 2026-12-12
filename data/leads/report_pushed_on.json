@@ -1,0 +1,21 @@
+{
+  "id": "report_pushed_on",
+  "about": "They would not turn back on a job.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "pushed_on",
+    "pressed_on"
+  ],
+  "parts": [
+    "led",
+    "pressed_on"
+  ],
+  "target": "quest",
+  "weight": 2,
+  "text": [
+    "You wouldn't turn back on \"{quest}\"."
+  ],
+  "draft": true
+}

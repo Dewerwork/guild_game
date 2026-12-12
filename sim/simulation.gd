@@ -1531,6 +1531,8 @@ func ask(key: String, topic_id: String, approach: String) -> Dictionary:
 		DeskVisits.settle_interview(self, (ctx as Interview).quest)
 	else:
 		_learn_from_lines(key, before)
+	if ctx is HallTalk:
+		Leads.settle(self, conversation, (ctx as HallTalk).adventurer.id)
 	return _done({"conversation": conversation_view(key)})
 
 
@@ -1640,6 +1642,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		return _refuse("That is not something you can say now.")
 	if ctx is HallTalk:
 		_learn_from_lines(key, before)
+		Leads.settle(self, conversation, (ctx as HallTalk).adventurer.id)
 	var extra := {}
 	if ctx is Interview:
 		RoadNotes.from_client(self, ctx as Interview)

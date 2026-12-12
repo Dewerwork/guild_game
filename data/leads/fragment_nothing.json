@@ -1,0 +1,15 @@
+{
+  "id": "fragment_nothing",
+  "about": "Gossip at their table the clerk caught nothing of.",
+  "knowledge": [
+    "fragment"
+  ],
+  "caught": [
+    "nothing"
+  ],
+  "target": "person",
+  "text": [
+    "You and {person} had your heads together."
+  ],
+  "draft": true
+}

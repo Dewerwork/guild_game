@@ -72,6 +72,9 @@ var _aspect: String = ""
 ## What answering a topic costs of their patience, or -1 for the topic's own
 ## cost: a reply to what was on their mind costs dialog.reply_patience.
 var _cost: int = -1
+## Which piece of a topic's answer was just said ("relation", "shared",
+## "seek"...), so a follow-up does not say it again (Leads).
+var _piece: String = ""
 
 
 func _init(world: Simulation, who: Adventurer, chat: Conversation) -> void:
@@ -102,39 +105,65 @@ static func short_name(full: String) -> String:
 
 ## The topics on offer: {"id", "text", "heading", "topic": true, "more": bool}.
 ## Quests and people past the most recent few have "more": true.
+##
+## With leads (dialog D3), the first page is the follow-ups to the last
+## answer, how they are keeping, the leads (Leads), and business; the rest
+## is the index on the second page ("more": true), each job and person
+## there marked "new" when the clerk has learned something of it since
+## last asking them.
 func topic_choices() -> Array[Dictionary]:
 	var topics: Dictionary = data.talk_topics.get("topics", {})
 	var shown := sim.tuning.get_int("talk.recent_topics_shown")
+	var leads_on := Leads.on(sim.tuning)
 	var out: Array[Dictionary] = []
+	if Leads.follow_ups_on(sim.tuning) and conversation != null:
+		var last := Leads.last_topic(conversation)
+		for follow: String in Leads.follow_ups(sim, adventurer, conversation):
+			# "Go on." after a person only when they have something lived
+			# through with them to tell.
+			if follow == "go_on" and last.begins_with("person:") \
+					and _shared_memory(subject_of(last), _keeping_it(subject_of(last))).is_empty():
+				continue
+			out.append(_topic(follow, topics, follow, "", false))
 	for topic_id: String in THEM_TOPICS:
 		var def: Dictionary = topics.get(topic_id, {})
 		out.append({"id": topic_id, "text": str(def.get("label", topic_id)), "heading": str(def.get("heading", "")),
-			"topic": true, "more": false})
+			"topic": true, "more": leads_on and topic_id != "keeping"})
+	if leads_on:
+		var lead_def: Dictionary = topics.get("lead", {})
+		for lead: Dictionary in Leads.for_person(sim, adventurer):
+			out.append({"id": str(lead["id"]), "text": str(lead_def.get("label", "{lead}")).replace("{lead}", str(lead["text"])),
+				"heading": str(lead_def.get("heading", "")), "topic": true, "more": false})
 	# What's the talk? Offered to everyone: what they say depends on what they believe.
 	if bool(sim.tuning.value("gossip.enabled")):
 		var talk_def: Dictionary = topics.get("talk", {})
 		out.append({"id": "talk", "text": str(talk_def.get("label", "talk")), "heading": str(talk_def.get("heading", "")),
-			"topic": true, "more": false})
+			"topic": true, "more": leads_on})
 	# Anything on the roads? With the clerk's map growing (regional map M6):
 	# any road, and each road by name, on the next page.
 	if MapNotes.on(sim.tuning):
 		var roads_def: Dictionary = topics.get("roads", {})
 		out.append({"id": "roads", "text": str(roads_def.get("label", "roads")), "heading": str(roads_def.get("heading", "")),
-			"topic": true, "more": false})
+			"topic": true, "more": leads_on})
 		var road_def: Dictionary = topics.get("road", {})
 		for road: Dictionary in data.roads:
 			out.append({"id": "road:" + str(road["id"]), "text": str(road_def.get("label", "{road}")).replace("{road}", str(road["name"])),
 				"heading": str(road_def.get("heading", "")), "topic": true, "more": true})
+	var fresh := Leads.new_since_asked(sim, adventurer) if leads_on else {}
 	var quest_def: Dictionary = topics.get("quest", {})
 	var quest_ids := sim.known_quests_of(adventurer.id)
 	for i: int in range(quest_ids.size()):
 		out.append({"id": "quest:" + quest_ids[i], "text": str(quest_def.get("label", "{quest}")).replace("{quest}", sim.quest_title(quest_ids[i])),
-			"heading": str(quest_def.get("heading", "")), "topic": true, "more": i >= shown})
+			"heading": str(quest_def.get("heading", "")), "topic": true, "more": leads_on or i >= shown})
+		if leads_on:
+			out.back()["new"] = fresh.has("quest:" + quest_ids[i])
 	var person_def: Dictionary = topics.get("person", {})
 	var person_ids := sim.known_people_of(adventurer.id)
 	for i: int in range(person_ids.size()):
 		out.append({"id": "person:" + person_ids[i], "text": str(person_def.get("label", "{person}")).replace("{person}", sim.find_adventurer(person_ids[i]).name),
-			"heading": str(person_def.get("heading", "")), "topic": true, "more": i >= shown})
+			"heading": str(person_def.get("heading", "")), "topic": true, "more": leads_on or i >= shown})
+		if leads_on:
+			out.back()["new"] = fresh.has("person:" + person_ids[i])
 	# A falling-out the clerk knows of can be patched up, once a day per pair.
 	var patch_def: Dictionary = topics.get("patch", {})
 	for other_id: String in sim.known_fallings_out(adventurer.id):
@@ -247,6 +276,13 @@ func offers(topic_id: String) -> bool:
 ## What the clerk says to raise the topic, in the chosen approach.
 func clerk_line(topic_id: String, approach: String) -> String:
 	var topic := topic_id.get_slice(":", 0)
+	# A lead is said as worded (Leads), and asks what its record says.
+	if topic == "lead":
+		for lead: Dictionary in Leads.for_person(sim, adventurer):
+			if lead["id"] == topic_id:
+				_aspect = str(lead["aspect"])
+				return str(lead["text"])
+		return ""
 	var def: Dictionary = (data.talk_topics.get("topics", {}) as Dictionary).get(topic, {})
 	var lines: Array = (def.get("ask", {}) as Dictionary).get(approach, [])
 	var asked := conversation.rng.randi_range(0, lines.size() - 1) if not lines.is_empty() else -1
@@ -291,9 +327,16 @@ func clerk_line(topic_id: String, approach: String) -> String:
 func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 	_short_when_asked = sim.patience_band(adventurer) == "low"
 	sim.take_approach(adventurer, topic_id, approach, _cost)
+	# A lead is answered as the subject it asks about (Leads).
+	var asked_id := topic_id
+	if topic_id.begins_with("lead:"):
+		topic_id = topic_id.trim_prefix("lead:")
+	_piece = ""
 	var out: Array[Dictionary] = []
 	var subject := subject_of(topic_id)
 	match topic_id.get_slice(":", 0):
+		"go_on", "two_of_you", "rather_not", "suits_you":
+			out = _one(_follow(topic_id, approach))
 		"keeping":
 			out = _keeping(approach)
 		"yourself":
@@ -333,12 +376,71 @@ func answer(topic_id: String, approach: String) -> Array[Dictionary]:
 	for line: Dictionary in out:
 		if not line.is_empty():
 			said.append(line)
+	_note_asked(asked_id, topic_id)
 	if bool(sim.tuning.value("dialog.asides_on_change")):
 		_aside_on_change(said)
 	elif not said.is_empty() and said.all(func(line: Dictionary) -> bool: return str(line.get("aside", "")).is_empty()):
 		var mood := _line("aside", "", approach, _self_facts(), {}, {}, true, false)
 		if not mood.is_empty():
 			said[said.size() - 1]["aside"] = mood["text"]
+	return said
+
+
+## Keeps what was asked on the conversation (Leads): a follow-up taken, or
+## the topic answered and the piece of it said, so the follow-ups on offer
+## are the ones still to ask; and the subject asked about, marked asked once
+## the clerk has learned the answer (Leads.settle).
+func _note_asked(asked_id: String, topic_id: String) -> void:
+	if conversation == null:
+		return
+	if Leads.FOLLOW_TOPICS.has(topic_id):
+		Leads.note_said(conversation, "follow:" + topic_id)
+		# A follow-up asks more of the same subject.
+		asked_id = Leads.last_topic(conversation)
+	elif Leads.follow_ups_on(sim.tuning):
+		Leads.answered(conversation, topic_id)
+	if Leads.follow_ups_on(sim.tuning):
+		Leads.note_said(conversation, _piece)
+	if Leads.on(sim.tuning) and not Leads.target_of(asked_id).is_empty():
+		conversation.flags.append(Leads.ASKING_FLAG + Leads.target_of(asked_id))
+
+
+## A follow-up to the last answer (Leads; dialog direction 3.3), one level
+## deeper: "Go on." for the incident behind a job or something they lived
+## through with someone; "And the two of you?" for what the two of them are;
+## "Anything you'd rather not do?" and "And what would suit you?" for the
+## other side of what work they want. What was said already, or nothing
+## behind it, gets a plain line.
+func _follow(follow: String, approach: String) -> Dictionary:
+	var last := Leads.last_topic(conversation)
+	var subject := subject_of(last)
+	var said: Dictionary = {}
+	match follow:
+		"go_on":
+			if last.begins_with("quest:"):
+				said = _quest_incident(subject, approach)
+			elif last.begins_with("person:") and not Leads.was_said(conversation, "shared"):
+				said = _shared_line(subject, approach)
+				_piece = "shared" if not said.is_empty() else ""
+		"two_of_you":
+			# What the two of them are, if anything; else how they feel.
+			var other := sim.find_adventurer(subject)
+			var pair := sim.relations.pair_of(adventurer.id, subject)
+			if other != null and (str(pair.get("kind", "none")) != "none" or not str(pair.get("romance", "")).is_empty()):
+				said = _relation_line(other, sim.feeling_toward(adventurer, other), approach)
+				_piece = "relation" if not said.is_empty() else ""
+			if other != null and said.is_empty():
+				said = _line("answer", "person", approach, _with_facts(other, sim.feeling_toward(adventurer, other)),
+					{"person": short_name(other.name)}, {"people": [other.id]})
+				_piece = "feeling"
+		"rather_not":
+			if not Leads.was_said(conversation, "avoid"):
+				said = _work_answer("avoid", approach)
+		"suits_you":
+			if not Leads.was_said(conversation, "seek"):
+				said = _work_answer("seek", approach)
+	if said.is_empty():
+		said = _line("answer", "follow.none", approach, _self_facts(), {}, {})
 	return said
 
 
@@ -710,6 +812,7 @@ func _work(approach: String) -> Array[Dictionary]:
 ## something they avoid, else that there is nothing.
 func _work_answer(aspect: String, approach: String) -> Dictionary:
 	var facts := _self_facts()
+	_piece = "avoid" if aspect == "avoid" else "seek"
 	if aspect == "avoid":
 		if not adventurer.dreads.is_empty() and adventurer.trust >= sim.tuning.get_int("talk.dread_trust_at"):
 			facts["tags"] = adventurer.dreads.duplicate()
@@ -804,15 +907,65 @@ func _quest(quest_id: String, approach: String) -> Array[Dictionary]:
 		info["facts"]["faded"] = false
 		info["facts"]["valence"] = int(back["valence"])
 	var out := _one(_line("answer", "quest", approach, info["facts"], info["values"], info["refs"]))
+	_piece = "quest"
+	# With follow-ups (Leads), the incident behind it waits for "Go on.".
+	if not Leads.follow_ups_on(sim.tuning):
+		var strongest := _strongest_incident(incidents)
+		if not strongest.is_empty():
+			out.append(_memory_line("answer", "quest.incident", approach, strongest))
+	return out
+
+
+## The strongest of these incidents they have not told the clerk and still
+## hold clearly, or {}.
+func _strongest_incident(incidents: Array[Dictionary]) -> Dictionary:
 	var strongest: Dictionary = {}
 	for memory: Dictionary in incidents:
 		if sim.knowledge.told_by(adventurer.id).has(int(memory["event"])) or Memory.is_faded(memory, sim.calendar.day, sim.tuning):
 			continue
 		if strongest.is_empty() or Memory.effective(memory, sim.calendar.day) > Memory.effective(strongest, sim.calendar.day):
 			strongest = memory
-	if not strongest.is_empty():
-		out.append(_memory_line("answer", "quest.incident", approach, strongest))
-	return out
+	return strongest
+
+
+## "Go on." after a job (Leads): the incident behind it that sits strongest
+## with them, from the day they came back, or {}.
+func _quest_incident(quest_id: String, approach: String) -> Dictionary:
+	var back := _latest_memory(func(event: Dictionary) -> bool: return event["quest"] == quest_id and event["type"] == "quest_returned")
+	if back.is_empty():
+		back = _latest_memory(func(event: Dictionary) -> bool: return event["quest"] == quest_id)
+	if back.is_empty():
+		return {}
+	var day := int(sim.events.find(int(back["event"]))["day"])
+	var incidents: Array[Dictionary] = []
+	for memory: Dictionary in adventurer.memories:
+		if Gossip.is_heard(memory):
+			continue
+		var event := sim.events.find(int(memory["event"]))
+		if event["quest"] == quest_id and int(event["day"]) == day and EventLog.INCIDENTS.has(str(event["type"])):
+			incidents.append(memory)
+	var strongest := _strongest_incident(incidents)
+	return {} if strongest.is_empty() else _memory_line("answer", "quest.incident", approach, strongest)
+
+
+## "Go on." after a person (Leads): something they lived through with them
+## that still sits with them, or heard of them, but never a romance they
+## keep from the clerk; {} if nothing.
+func _shared_line(person_id: String, approach: String) -> Dictionary:
+	var shared := _shared_memory(person_id, _keeping_it(person_id))
+	if shared.is_empty():
+		return {}
+	if Gossip.is_heard(shared):
+		return _rumour_line(shared, approach)
+	var info := _memory_info(shared, person_id)
+	return _line("answer", "person.shared", approach, info["facts"], info["values"], info["refs"])
+
+
+## Whether they are keeping a romance with this person from the clerk.
+func _keeping_it(person_id: String) -> bool:
+	var romance := str(sim.relations.pair_of(adventurer.id, person_id).get("romance", ""))
+	return not romance.is_empty() and bool(sim.tuning.value("honesty.enabled")) \
+		and not sim.knowledge.knows_couple(adventurer.id, person_id, sim.events)
 
 
 func _hazy_rule() -> bool:
@@ -910,25 +1063,31 @@ func _person_answer(other: Adventurer, aspect: String, approach: String) -> Dict
 	var kind := str(pair.get("kind", "none"))
 	if aspect == "work_with" or aspect == "trouble":
 		if shunned == other:
+			_piece = "not_with"
 			return _line("answer", "work.not_with", approach, _with_facts(other, feeling), {"person": short_name(other.name)},
 				{"people": [other.id], "falling_out": [other.id]})
 		if aspect == "trouble" and ["grudge", "feud", "rivals"].has(kind):
 			var trouble := _relation_line(other, feeling, approach)
 			if not trouble.is_empty():
+				_piece = "relation"
 				return trouble
 		if aspect == "work_with" and sim.dearest_of(adventurer) == other:
+			_piece = "with"
 			return _line("answer", "work.with", approach, _with_facts(other, feeling), {"person": short_name(other.name)},
 				{"people": [other.id]})
 	if kind != "none" or not str(pair.get("romance", "")).is_empty():
 		var relation := _relation_line(other, feeling, approach)
 		if not relation.is_empty():
+			_piece = "relation"
 			return relation
 	var shared := _shared_memory(other.id, false, false)
 	if not shared.is_empty() and Memory.effective(shared, sim.calendar.day) >= sim.tuning.get_float("memory.volunteer_at"):
 		var info := _memory_info(shared, other.id)
 		var said := _line("answer", "person.shared", approach, info["facts"], info["values"], info["refs"])
 		if not said.is_empty():
+			_piece = "shared"
 			return said
+	_piece = "feeling"
 	return _line("answer", "person", approach, _with_facts(other, feeling), {"person": short_name(other.name)},
 		{"people": [other.id]})
 

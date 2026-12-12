@@ -1,0 +1,21 @@
+{
+  "id": "report_job",
+  "about": "A job they came back from, in the debrief report.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "quest_returned"
+  ],
+  "parts": [
+    "member"
+  ],
+  "target": "quest",
+  "weight": 2,
+  "text": [
+    "I read the report on \"{quest}\".",
+    "I've the report on \"{quest}\" here.",
+    "About \"{quest}\"."
+  ],
+  "draft": true
+}

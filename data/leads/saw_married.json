@@ -1,0 +1,22 @@
+{
+  "id": "saw_married",
+  "about": "They married someone in the guild.",
+  "knowledge": [
+    "saw"
+  ],
+  "events": [
+    "married"
+  ],
+  "parts": [
+    "spouse"
+  ],
+  "other": [
+    "spouse"
+  ],
+  "target": "person",
+  "weight": 2,
+  "text": [
+    "You and {person} are married now."
+  ],
+  "draft": true
+}

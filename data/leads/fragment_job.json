@@ -1,0 +1,16 @@
+{
+  "id": "fragment_job",
+  "about": "The clerk caught the name of a job in gossip at their table.",
+  "knowledge": [
+    "fragment"
+  ],
+  "caught": [
+    "job"
+  ],
+  "target": "talk",
+  "weight": 2,
+  "text": [
+    "I heard talk of \"{quest}\" at your table."
+  ],
+  "draft": true
+}

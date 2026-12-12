@@ -35,6 +35,8 @@ const TOPICS: Array[String] = [
 	"work.seek", "work.avoid", "work.dread", "work.open",
 	# Asked what to keep them off, with nothing they will say (dialog.one_answer).
 	"work.none",
+	# A follow-up with nothing more behind it (Leads, dialog D3).
+	"follow.none",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
 	# Nothing to tell of the roads (regional map M6).
@@ -434,7 +436,7 @@ static func coverage_probes() -> Array[Dictionary]:
 		for band: String in ["low", "steady", "high"]:
 			add.call("answer", "keeping", {"condition": condition, "morale_band": band})
 	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open",
-			"work.none"]:
+			"work.none", "follow.none"]:
 		add.call("answer", topic, {})
 	add.call("decline", "yourself", {"fact_kind": "secret"})
 	# How they hold the clerk (Reputation.band), and the cold who will not

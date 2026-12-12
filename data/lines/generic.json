@@ -292,6 +292,28 @@
       "draft": true
     },
     {
+      "id": "generic.answer.follow.none.1",
+      "kind": "answer",
+      "topic": "follow.none",
+      "text": [
+        "That's all there is to it.",
+        "There's no more to it than that.",
+        "That's the whole of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.follow.none.pressed",
+      "kind": "answer",
+      "topic": "follow.none",
+      "approach": "pressing",
+      "text": [
+        "Nothing more, clerk.",
+        "That's all of it."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.quest.good.1",
       "kind": "answer",
       "topic": "quest",

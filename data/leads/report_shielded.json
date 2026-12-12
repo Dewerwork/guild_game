@@ -1,0 +1,22 @@
+{
+  "id": "report_shielded",
+  "about": "They took a blow meant for someone.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "took_the_blow"
+  ],
+  "parts": [
+    "shielded"
+  ],
+  "other": [
+    "spared"
+  ],
+  "target": "person",
+  "weight": 3,
+  "text": [
+    "You took a blow meant for {person}."
+  ],
+  "draft": true
+}

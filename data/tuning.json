@@ -980,7 +980,11 @@
     "hazy_rule": true,
     "hazy_after_days": 84,
     "one_thing": true,
-    "reply_patience": 0
+    "reply_patience": 0,
+    "leads": true,
+    "leads_shown": 3,
+    "lead_days": 28,
+    "follow_ups": true
   },
   "honesty": {
     "enabled": true,

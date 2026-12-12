@@ -284,6 +284,9 @@ func _show_front() -> void:
 	# What they have just brought up comes first, so it can be answered: a
 	# quest or a person named in their last line is asked about from the top.
 	var raised := _raised(choices)
+	# A lead that asks the same (dialog D3) stands in for it.
+	raised = raised.filter(func(choice: Dictionary) -> bool:
+		return not choices.any(func(other: Dictionary) -> bool: return str(other.get("id", "")) == "lead:" + str(choice["id"])))
 	if not raised.is_empty():
 		# One line in the clerk's hand, with no heading: it takes little room.
 		for choice: Dictionary in raised.slice(0, 1):
@@ -309,7 +312,7 @@ func _show_front() -> void:
 		heading = ""
 		for choice: Dictionary in older:
 			heading = _head_for(choice, heading, "More")
-			add_block(_line(choice, false))
+			add_block(_marked_new(_line(choice, false), choice))
 	# What is not a topic is in the clerk's hand at the foot.
 	if has_topics:
 		for choice: Dictionary in choices:
@@ -350,6 +353,23 @@ func _marked_long(line: Button, choice: Dictionary) -> Control:
 	row.add_child(line)
 	var mark := UiKit.label("(long)", UiKit.INK_FAINT, SMALL_PRINT)
 	mark.name = "Long_%s" % str(choice["id"]).replace(":", "_")
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(mark)
+	return row
+
+
+## A subject on the index with something new on it since the clerk last
+## asked (dialog D3), with "(new)" after it in faint ink; any other line as
+## it is.
+func _marked_new(line: Button, choice: Dictionary) -> Control:
+	if not bool(choice.get("new", false)):
+		return line
+	var row := HBoxContainer.new()
+	row.name = "NewRow_%s" % str(choice["id"]).replace(":", "_")
+	row.add_theme_constant_override("separation", 4)
+	row.add_child(line)
+	var mark := UiKit.label("(new)", UiKit.INK_FAINT, SMALL_PRINT)
+	mark.name = "New_%s" % str(choice["id"]).replace(":", "_")
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(mark)
 	return row
