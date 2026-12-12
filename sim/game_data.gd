@@ -19,6 +19,9 @@ const ROADS_DIR := "res://data/roads"
 const REMEDIES_DIR := "res://data/remedies"
 const REPLIES_DIR := "res://data/replies"
 const LEADS_DIR := "res://data/leads"
+const STANCES_DIR := "res://data/stances"
+const VOICES_DIR := "res://data/voices"
+const FACTS_DIR := "res://data/facts"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -196,6 +199,12 @@ var replies: Array[Dictionary] = []
 ## How the clerk words a lead, by kind of thing learned, from data/leads/ in
 ## file-name order (Leads, dialog D3).
 var leads: Array[Dictionary] = []
+## How people take what happens (data/stances/), the voice types shared
+## lines are written in (data/voices/), and the plain fact said first, by
+## event type (data/facts/), in file-name order (Stances, dialog D4).
+var stances: Array[Dictionary] = []
+var voices: Array[Dictionary] = []
+var facts: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -365,7 +374,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
 			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads],
 			["remedies", REMEDIES_DIR, data.remedies], ["replies", REPLIES_DIR, data.replies],
-			["leads", LEADS_DIR, data.leads]]:
+			["leads", LEADS_DIR, data.leads], ["stances", STANCES_DIR, data.stances],
+			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -845,6 +855,10 @@ func warnings() -> Array[String]:
 	var leads_drafted := leads.filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 	if not leads_drafted.is_empty():
 		out.append("Draft: leads, %d of %d." % [leads_drafted.size(), leads.size()])
+	for folder: Array in [["stances", stances], ["voice types", voices], ["facts", facts]]:
+		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
+		if not drafted_records.is_empty():
+			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1086,6 +1100,7 @@ func validate() -> Array[String]:
 	problems.append_array(Remedies.validate(self))
 	problems.append_array(OnMind.validate(self))
 	problems.append_array(Leads.validate(self))
+	problems.append_array(Stances.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

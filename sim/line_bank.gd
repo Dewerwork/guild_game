@@ -24,7 +24,11 @@ const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse
 	# Hall gossip half-heard (Fragments): narration, with the teller as the speaker.
 	"fragment",
 	# What they say back when the clerk acknowledges what was on their mind (OnMind).
-	"reply"]
+	"reply",
+	# Something that happened, said plainly (data/facts/), then how they take
+	# it (their stance: the topic is the stance's id), or the earlier job they
+	# tie it to (the topic is the kind of link) (Stances, dialog D4).
+	"fact", "stance", "link"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -87,19 +91,23 @@ const CONDITIONS: Array[String] = [
 	"against", "heeded",
 	# What the clerk caught of a half-heard rumour (Fragments.CAUGHT).
 	"caught",
+	# The voice type someone speaks shared lines in (Stances.voice_type).
+	"voice",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
 	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words",
 	# Whom a half-heard rumour was told to (Fragments), and how a job ended,
 	# in plain words rather than the file's (EventLog.tier_words).
-	"listener", "outcome"]
+	"listener", "outcome",
+	# The earlier job a link ties this one to (Stances.link_for).
+	"earlier"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
 	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
 	"reason": "had their reasons", "activity": "that", "road": "the road", "words": "Nothing to speak of",
-	"listener": "the other", "outcome": "in the end",
+	"listener": "the other", "outcome": "in the end", "earlier": "the last one",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -126,6 +134,24 @@ func _init(data: GameData = null) -> void:
 		for line: Variant in sheet.get("lines", []):
 			if line is Dictionary:
 				_add(line, sid, "sheet")
+	# The shared stance lines, by voice type, and the fact lines, by event
+	# type (Stances).
+	for record: Dictionary in data.stances:
+		for line: Variant in record.get("lines", []):
+			if line is Dictionary:
+				var def: Dictionary = (line as Dictionary).duplicate(true)
+				def["kind"] = "stance"
+				def["topic"] = str(record["id"])
+				def["draft"] = bool(def.get("draft", record.get("draft", false)))
+				_add(def, "", "generic")
+	for record: Dictionary in data.facts:
+		for line: Variant in record.get("lines", []):
+			if line is Dictionary:
+				var def: Dictionary = (line as Dictionary).duplicate(true)
+				def["kind"] = "fact"
+				def["when"] = [{"event_type": str(record["id"])}] + (def.get("when", []) as Array)
+				def["draft"] = bool(def.get("draft", record.get("draft", false)))
+				_add(def, "", "generic")
 
 
 ## The lines this person has in their voice now, read from their sheet and
@@ -191,6 +217,15 @@ func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day:
 	return {"line": picked["line"], "variant": variant, "text": str(picked["line"]["text"][variant]), "trace": trace}
 
 
+## Whether any line in the bank fits the query; with own_only, any of the
+## speaker's own.
+func fits_any(query: Dictionary, own_only: bool = false) -> bool:
+	for line: Dictionary in _matching(query):
+		if not own_only or str(line["speaker"]) == str(query.get("speaker", "")):
+			return true
+	return false
+
+
 ## One point per condition, two for being their own, one for naming the approach.
 static func score_of(line: Dictionary, query: Dictionary) -> int:
 	var score := (line["when"] as Array).size()
@@ -230,7 +265,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
 		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where", \
-				"clerk_view", "stretch", "caught":
+				"clerk_view", "stretch", "caught", "voice":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
@@ -368,6 +403,12 @@ func validate(data: GameData) -> Array[String]:
 		if TOPIC_KINDS.has(line["kind"]):
 			if not TOPICS.has(line["topic"]):
 				problems.append("%s has unknown topic \"%s\"." % [where, line["topic"]])
+		elif line["kind"] == "stance":
+			if not data.stances.any(func(record: Dictionary) -> bool: return str(record["id"]) == str(line["topic"])):
+				problems.append("%s is for stance \"%s\", which data/stances/ does not have." % [where, line["topic"]])
+		elif line["kind"] == "link":
+			if not Stances.LINKS.has(str(line["topic"])):
+				problems.append("%s is a link by \"%s\"; a link is by %s." % [where, line["topic"], ", ".join(PackedStringArray(Stances.LINKS))])
 		elif not str(line["topic"]).is_empty():
 			problems.append("%s is a %s, which takes no topic." % [where, line["kind"]])
 		for approach: Variant in line["approach"]:

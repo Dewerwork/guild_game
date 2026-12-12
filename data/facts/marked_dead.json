@@ -1,0 +1,32 @@
+{
+  "id": "marked_dead",
+  "about": "Someone was given up for dead.",
+  "lines": [
+    {
+      "id": "fact.marked_dead.job",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} never came back from \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.marked_dead.any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} never came back."
+      ]
+    }
+  ],
+  "draft": true
+}

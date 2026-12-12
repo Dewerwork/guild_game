@@ -1,0 +1,85 @@
+{
+  "id": "told_you_so",
+  "about": "Something went badly for someone they are not close to, and they saw it coming.",
+  "weight": 2,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "bad"
+    },
+    {
+      "bond": [
+        "distant",
+        "rival"
+      ]
+    },
+    {
+      "alive": true
+    },
+    {
+      "trait_at_most": {
+        "empathy": 45
+      }
+    },
+    {
+      "on_job": true
+    },
+    {
+      "was_there": false
+    },
+    {
+      "not_event_type": [
+        "came_back"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.told_you_so.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I thought something like that might happen."
+      ]
+    },
+    {
+      "id": "stance.told_you_so.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I said that job wanted a steadier hand."
+      ]
+    },
+    {
+      "id": "stance.told_you_so.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I'd have done it differently. Just saying."
+      ]
+    },
+    {
+      "id": "stance.told_you_so.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I said that one looked wrong."
+      ]
+    }
+  ],
+  "draft": true
+}

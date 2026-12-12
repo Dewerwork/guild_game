@@ -261,6 +261,7 @@
     {
       "id": "a01",
       "name": "Bryn Ashdown",
+      "voice_type": "steady",
       "people": "Human",
       "age": 24,
       "gender": "man",
@@ -334,6 +335,7 @@
     {
       "id": "a02",
       "name": "Sister Maelis",
+      "voice_type": "warm",
       "people": "Human",
       "age": 38,
       "gender": "woman",
@@ -408,6 +410,7 @@
     {
       "id": "a03",
       "name": "Kit Reed",
+      "voice_type": "bold",
       "people": "Human",
       "age": 22,
       "gender": "woman",
@@ -482,6 +485,7 @@
     {
       "id": "a04",
       "name": "Odo Pell",
+      "voice_type": "proud",
       "collegium": true,
       "people": "Human",
       "age": 45,
@@ -556,6 +560,7 @@
     {
       "id": "a05",
       "name": "Wren",
+      "voice_type": "timid",
       "people": "Human",
       "age": 19,
       "gender": "woman",
@@ -630,6 +635,23 @@
     {
       "id": "a06",
       "name": "Garrick Stone",
+      "lines": [
+        {"id": "garrick.stance.grateful", "kind": "stance", "topic": "grateful", "text": ["Garrick owes {person}. Garrick pays."], "draft": true},
+        {"id": "garrick.stance.pleased", "kind": "stance", "topic": "pleased", "text": ["Garrick did well. Garrick knows."], "draft": true},
+        {"id": "garrick.stance.shaken", "kind": "stance", "topic": "shaken", "text": ["Garrick will rest. Then Garrick goes back out."], "draft": true},
+        {"id": "garrick.stance.worry", "kind": "stance", "topic": "worry", "text": ["Garrick will go and sit with {person}."], "draft": true},
+        {"id": "garrick.stance.relief", "kind": "stance", "topic": "relief", "text": ["Good. Garrick was going to go and look."], "draft": true},
+        {"id": "garrick.stance.pride", "kind": "stance", "topic": "pride", "text": ["{person} is strong. Garrick says so."], "draft": true},
+        {"id": "garrick.stance.envy", "kind": "stance", "topic": "envy", "text": ["Garrick wanted that job."], "draft": true},
+        {"id": "garrick.stance.admiration", "kind": "stance", "topic": "admiration", "text": ["{person} did well. Garrick will tell them."], "draft": true},
+        {"id": "garrick.stance.told_you_so", "kind": "stance", "topic": "told_you_so", "text": ["Garrick said that job was bad."], "draft": true},
+        {"id": "garrick.stance.unease", "kind": "stance", "topic": "unease", "text": ["Could have been Garrick."], "draft": true},
+        {"id": "garrick.stance.grief_close", "kind": "stance", "topic": "grief_close", "text": ["Garrick will drink for {person} tonight."], "draft": true},
+        {"id": "garrick.stance.grief_distant", "kind": "stance", "topic": "grief_distant", "text": ["Garrick did not know {person}. Still bad."], "draft": true},
+        {"id": "garrick.stance.guilt", "kind": "stance", "topic": "guilt", "text": ["Garrick was there. Garrick was too slow."], "draft": true},
+        {"id": "garrick.link.person", "kind": "link", "topic": "person", "text": ["{person} was on \"{earlier}\" with Garrick."], "draft": true},
+        {"id": "garrick.link.job", "kind": "link", "topic": "job", "text": ["Same as \"{earlier}\". Garrick remembers."], "draft": true}
+      ],
       "people": "Human",
       "age": 33,
       "gender": "man",

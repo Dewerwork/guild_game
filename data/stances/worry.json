@@ -1,0 +1,82 @@
+{
+  "id": "worry",
+  "about": "Something bad befell someone close to them, who is alive.",
+  "weight": 2,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "bad"
+    },
+    {
+      "bond": "close"
+    },
+    {
+      "alive": true
+    },
+    {
+      "not_event_type": [
+        "came_back"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.worry.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I'll take {person} some soup later. If they want it."
+      ]
+    },
+    {
+      "id": "stance.worry.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I shall sit with {person} this evening, if they will have me."
+      ]
+    },
+    {
+      "id": "stance.worry.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I shall look in on {person} after the library."
+      ]
+    },
+    {
+      "id": "stance.worry.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I'm going to see {person} as soon as I'm done here."
+      ]
+    },
+    {
+      "id": "stance.worry.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I'll look in on {person} tonight."
+      ]
+    }
+  ],
+  "draft": true
+}

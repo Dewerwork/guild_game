@@ -1,0 +1,77 @@
+{
+  "id": "pleased",
+  "about": "Something went well for them.",
+  "weight": 1,
+  "when": [
+    {
+      "whose": "self"
+    },
+    {
+      "fortune": "good"
+    },
+    {
+      "not_event_type": [
+        "came_back",
+        "marked_dead"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.pleased.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I didn't think I could. I did, though."
+      ]
+    },
+    {
+      "id": "stance.pleased.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I am grateful for it. Truly."
+      ]
+    },
+    {
+      "id": "stance.pleased.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "As I expected, of course."
+      ]
+    },
+    {
+      "id": "stance.pleased.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Told you I'm good at this."
+      ]
+    },
+    {
+      "id": "stance.pleased.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I'll take that."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -984,7 +984,13 @@
     "leads": true,
     "leads_shown": 3,
     "lead_days": 28,
-    "follow_ups": true
+    "follow_ups": true,
+    "stances": true,
+    "links": true,
+    "stance_at": 25,
+    "link_at": 40,
+    "stance_close_at": 4,
+    "stance_rival_at": -3
   },
   "honesty": {
     "enabled": true,

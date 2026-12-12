@@ -8171,6 +8171,27 @@
         "There's money I owe {person}. It's been weighing on me."
       ],
       "draft": true
+    },
+    {
+      "id": "generic.link.person.1",
+      "kind": "link",
+      "topic": "person",
+      "text": [
+        "{person} was on \"{earlier}\" with me.",
+        "First \"{earlier}\", now this. {person} again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.link.job.1",
+      "kind": "link",
+      "topic": "job",
+      "text": [
+        "Same as \"{earlier}\".",
+        "It's \"{earlier}\" all over again.",
+        "We had one like that: \"{earlier}\"."
+      ],
+      "draft": true
     }
   ]
 }

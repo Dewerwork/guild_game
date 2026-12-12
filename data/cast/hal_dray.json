@@ -74,6 +74,18 @@
     {"id": "hal.sends_money", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "sends money home to his mother and pretends he does not", "tell": ["I send a bit home. Don't tell her it's from me."]}
   ],
   "lines": [
+    {"id": "hal.stance.grateful", "kind": "stance", "topic": "grateful", "text": ["Don't tell anyone I needed it. I owe {person}, though."], "draft": true},
+    {"id": "hal.stance.worry", "kind": "stance", "topic": "worry", "text": ["{person}'ll be fine. I'm going to see them anyway."], "draft": true},
+    {"id": "hal.stance.relief", "kind": "stance", "topic": "relief", "text": ["Knew it. Somebody owes me a drink."], "draft": true},
+    {"id": "hal.stance.pride", "kind": "stance", "topic": "pride", "text": ["{person}'s quick. Nearly as quick as me."], "draft": true},
+    {"id": "hal.stance.envy", "kind": "stance", "topic": "envy", "text": ["Should've been me. Next one's mine. Write that down."], "draft": true},
+    {"id": "hal.stance.told_you_so", "kind": "stance", "topic": "told_you_so", "text": ["Too slow. I said so. Nobody listens."], "draft": true},
+    {"id": "hal.stance.grief_close", "kind": "stance", "topic": "grief_close", "text": ["Don't. Just don't. Give me a job."], "draft": true},
+    {"id": "hal.stance.grief_distant", "kind": "stance", "topic": "grief_distant", "text": ["Didn't know {person}. Shame. Is there work?"], "draft": true},
+    {"id": "hal.stance.pleased", "kind": "stance", "topic": "pleased", "text": ["Fast, too. Write that down."], "draft": true},
+    {"id": "hal.stance.shaken", "kind": "stance", "topic": "shaken", "text": ["Next one, then. Don't give my job away."], "draft": true},
+    {"id": "hal.link.person", "kind": "link", "topic": "person", "text": ["{person} was on \"{earlier}\". With me. Remember?"], "draft": true},
+    {"id": "hal.link.job", "kind": "link", "topic": "job", "text": ["Same as \"{earlier}\". Same kind of job."], "draft": true},
     {"id": "hal.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["\"{quest}\". Done fast. Did you write that down?", "That's one more on the file. How many before I'm rated up?"]},
     {"id": "hal.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["\"{quest}\". Someone was slow. Not me.", "Don't ask about \"{quest}\". Or do. I'll tell you who was slow."]},
     {"id": "hal.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\". Got done. Should've been quicker."]},

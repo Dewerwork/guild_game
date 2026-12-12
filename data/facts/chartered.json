@@ -1,0 +1,29 @@
+{
+  "id": "chartered",
+  "about": "A party was chartered.",
+  "lines": [
+    {
+      "id": "fact.chartered.self",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We were chartered as {title}."
+      ]
+    },
+    {
+      "id": "fact.chartered.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person}'s lot were chartered as {title}."
+      ]
+    }
+  ],
+  "draft": true
+}
