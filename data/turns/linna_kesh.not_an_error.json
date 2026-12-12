@@ -1,0 +1,100 @@
+{
+  "id": "linna_kesh.not_an_error",
+  "who": "linna_kesh",
+  "title": "Not an error",
+  "about": "The first time she is hurt, she stops writing it up as an error and admits she was frightened.",
+  "when": {
+    "been_through": {
+      "type": "hurt",
+      "part": "hurt"
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Linna comes to the counter with her notebook open at a page with nothing on it."
+    },
+    {
+      "speaker": "self",
+      "text": "I've been trying to write up how I got hurt. As an error. A step I got wrong. It won't come out that way."
+    },
+    {
+      "speaker": "self",
+      "text": "I was frightened. I've never been frightened on paper. I don't know where in the plan that goes."
+    }
+  ],
+  "choices": [
+    {
+      "text": "It doesn't go in the plan. It goes with you.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Then I'll carry it. I've carried worse up the tannery stairs."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    },
+    {
+      "text": "Take a few days. The plans will keep.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. I'll read something that isn't about wards."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 40,
+      "empathy": 65
+    }
+  },
+  "lines": [
+    {
+      "replaces": "linna.opener.hurt",
+      "text": [
+        "I came back from \"{quest}\" {condition}. I haven't written it up as an error this time. It was frightening, and I'm allowed that."
+      ]
+    },
+    {
+      "replaces": "linna.incident.hurt",
+      "text": [
+        "I came back {condition}. Ivo's been bringing me tea and reading me the board wrong. I didn't correct him once."
+      ]
+    },
+    {
+      "replaces": "linna.aside.low",
+      "text": [
+        "(She turns a page of her notes, and then turns it back.)"
+      ]
+    },
+    {
+      "replaces": "linna.excuse.low",
+      "text": [
+        "I'm going to see where Ivo's got to. Then I'm going to sit down, and not plan anything."
+      ]
+    },
+    {
+      "replaces": "linna.stance.shaken",
+      "text": [
+        "I've gone over it on paper. It doesn't help as much as it used to. I'm going over it anyway."
+      ]
+    }
+  ],
+  "voice": {
+    "hurt": [
+      "It hurts. I know what I did. I'm not going to pretend it was only that."
+    ],
+    "keeping_low": [
+      "Fine. No. Tired. I'm allowed tired.",
+      "Ivo's fine. I'm less fine. I'll mend."
+    ]
+  },
+  "draft": true
+}

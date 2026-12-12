@@ -1,0 +1,76 @@
+{
+  "id": "isaura_vell.nobody_listening",
+  "who": "isaura_vell",
+  "title": "Nobody listening",
+  "about": "When the guild has not won her, she stops explaining things in the hall, and finds she minds less than she expected.",
+  "when": {
+    "loyalty_below": 45,
+    "days_signed_at_least": 30,
+    "completed_quests_at_least": 2
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Isaura sits at the window table with her books closed and a cup of tea she does not drink."
+    },
+    {
+      "speaker": "self",
+      "text": "I have stopped explaining things in the hall. Nobody was listening. I find I mind less than I expected, which is a disappointment in itself."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 25
+    }
+  },
+  "lines": [
+    {
+      "replaces": "isaura.quest.lecture",
+      "text": [
+        "I did not explain the plan before we set out. They managed without it. I am still deciding what I think of that."
+      ]
+    },
+    {
+      "replaces": "isaura.opener.quest.bad",
+      "text": [
+        "\"{quest}\". I have been through my notes. I shall keep my conclusions to myself, since that seems to be the custom."
+      ]
+    },
+    {
+      "replaces": "isaura.not_today",
+      "text": [
+        "I have said enough for one day, Clerk. More than anyone was listening to."
+      ]
+    },
+    {
+      "replaces": "isaura.person.warm",
+      "text": [
+        "{person} listens. I had begun to think nobody here did."
+      ]
+    },
+    {
+      "replaces": "isaura.excuse.low",
+      "text": [
+        "Forgive me. I shall go and sit with my notes. They at least attend."
+      ]
+    },
+    {
+      "replaces": "isaura.decline",
+      "text": [
+        "That is not a subject on which I lecture. I lecture on very little, these days."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Clerk.",
+      "Good morning. The board is thin again, I see.",
+      "Clerk. Is Master Pell in? Then I shall sit on the other side."
+    ],
+    "keeping": [
+      "Adequately, thank you.",
+      "Well. Quiet. It suits me better than I thought it would."
+    ]
+  },
+  "draft": true
+}

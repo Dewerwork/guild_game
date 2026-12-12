@@ -1,0 +1,108 @@
+{
+  "id": "isaura_vell.field_notes",
+  "who": "isaura_vell",
+  "title": "Field notes",
+  "about": "After some good work in the field, she starts writing up what happened rather than the theory of it, and admits she enjoyed it.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "triumph",
+          "clean_success"
+        ]
+      },
+      "at_least": 2
+    },
+    "days_signed_at_least": 35,
+    "morale_at_least": 55
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Isaura puts a notebook on the counter. It is not in cipher."
+    },
+    {
+      "speaker": "self",
+      "text": "Clerk. I have begun a new set of notes. Not the theory. What happened, in the order it happened, with the weather."
+    },
+    {
+      "speaker": "self",
+      "text": "It is a lesser form. I am enjoying it a great deal more than I should. Please do not mention it to anyone with a Collegium ring."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I'd read them, if you'd let me.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Perhaps. When they are fit to be read. Which is to say never, but I may relent."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "You're allowed to enjoy the work, Isaura.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "So I am told. I shall take it under advisement."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "isaura.opener.quest.good",
+      "text": [
+        "\"{quest}\" went well. I have written it up as it happened. Four pages, and two of them are about the river.",
+        "I have notes on \"{quest}\". Field notes. They are shorter than my usual, and I think better."
+      ]
+    },
+    {
+      "replaces": "isaura.quest.good",
+      "text": [
+        "It went well. I enjoyed it, which I am told is permitted.",
+        "Satisfactory. More than that, if I am honest. I have it all written down, in order."
+      ]
+    },
+    {
+      "replaces": "isaura.opener.quest.mixed",
+      "text": [
+        "\"{quest}\" was adequate. I have written down what went wrong, rather than why it should not have. It is more useful."
+      ]
+    },
+    {
+      "replaces": "isaura.excuse",
+      "text": [
+        "I have notes to write up while I still remember the order of things.",
+        "The light at the window table is going. I should use it while it lasts."
+      ]
+    },
+    {
+      "replaces": "isaura.work.seek",
+      "text": [
+        "Something with a puzzle in it. Or simply something out of doors. I find I do not mind which, as long as it is not with Master Pell."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "Well. Busy. I have a great deal to write up.",
+      "Adequately. Better than adequately, though I will deny saying so."
+    ]
+  },
+  "draft": true
+}

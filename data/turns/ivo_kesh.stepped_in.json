@@ -1,0 +1,102 @@
+{
+  "id": "ivo_kesh.stepped_in",
+  "who": "ivo_kesh",
+  "title": "Somebody stepped in",
+  "about": "When someone takes a blow meant for him, he stops saying he'd have been fine, and wants to be the one who steps in next time.",
+  "when": {
+    "been_through": {
+      "type": "took_the_blow",
+      "part": "spared"
+    },
+    "days_signed_at_least": 20
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Ivo comes to the counter and doesn't pick anything up."
+    },
+    {
+      "speaker": "self",
+      "text": "Somebody took a hit meant for me. I've been telling everyone I'd have been fine. Funny story, I'd say. It isn't a funny story."
+    },
+    {
+      "speaker": "self",
+      "text": "I want to be the one who does that. For Linna, for anyone. Can you put me somewhere I'll learn how?"
+    }
+  ],
+  "choices": [
+    {
+      "text": "You'll learn it on the road. Stay close to the ones who know.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Close. Right. I can do close. I'm very good at close."
+        }
+      ],
+      "effects": {
+        "loyalty": 4
+      }
+    },
+    {
+      "text": "Say thank you to whoever it was first.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I did. Badly. I made a joke. I'll do it again properly."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "discipline": 40,
+      "empathy": 55
+    }
+  },
+  "lines": [
+    {
+      "replaces": "ivo.incident.spared",
+      "text": [
+        "{person} stepped in front of me. I wouldn't have been fine. I've said thank you twice. Once properly."
+      ]
+    },
+    {
+      "replaces": "ivo.quest.bad.pressed",
+      "text": [
+        "All right. I went through first and I didn't look. I've stopped doing that. Mostly. Ask Linna. Actually, don't."
+      ]
+    },
+    {
+      "replaces": "ivo.quest.bad",
+      "text": [
+        "Some of that was bad luck. Some of it was me. I'll tell you which bits, if you want.",
+        "It went sideways. Everyone's still standing. I checked. I check now."
+      ]
+    },
+    {
+      "replaces": "ivo.opener.saw_hurt",
+      "text": [
+        "{person} got hurt on \"{quest}\". I didn't make a joke about it. I went and stood next to them instead."
+      ]
+    },
+    {
+      "replaces": "ivo.stance.grateful",
+      "text": [
+        "I owe {person}. Properly. Not the cards kind of owing."
+      ]
+    }
+  ],
+  "voice": {
+    "hurt": [
+      "It's a scratch. You can tell Linna. I'd rather she heard it from you than guessed."
+    ],
+    "keeping": [
+      "Never better. Have you seen my hair today?",
+      "Good. Keeping my eyes open. Someone has to."
+    ]
+  },
+  "draft": true
+}

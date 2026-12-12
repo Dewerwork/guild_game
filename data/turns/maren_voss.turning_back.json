@@ -1,0 +1,102 @@
+{
+  "id": "maren_voss.turning_back",
+  "who": "maren_voss",
+  "title": "Turning back",
+  "about": "When she leads a party on and it goes badly, she admits she is not the fighter the song is about, and starts turning back sooner.",
+  "when": {
+    "been_through": {
+      "type": "pushed_on",
+      "part": "led",
+      "facts": {
+        "went_badly": true
+      }
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Maren comes to the desk with her shield on her back, and sets it down against the counter."
+    },
+    {
+      "speaker": "self",
+      "text": "We could have turned back. I took them on. Ten years ago, on the coast, I'd have been right. I'm not that fighter now, and they weren't that party."
+    },
+    {
+      "speaker": "self",
+      "text": "I'll turn them round sooner from now on. I'd rather bring you a job half done than a name for the book."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I'd rather that too.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Good. Then we agree, and you can hold me to it when I don't want to."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "You're still the best I have, Maren.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Maybe. The best I have isn't what it was. That's the part I'm learning."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 75,
+      "discipline": 85
+    }
+  },
+  "lines": [
+    {
+      "replaces": "maren.quest.bad",
+      "text": [
+        "It went wrong. I turned us round when I saw it, and not a moment sooner. I'm working on the sooner.",
+        "I won't dress it up for you. It went badly."
+      ]
+    },
+    {
+      "replaces": "maren.quest.bad.pressed",
+      "text": [
+        "You want it plain? I misread it. I turned them round before it got worse. That's new, for me."
+      ]
+    },
+    {
+      "replaces": "maren.opener.quest.bad",
+      "text": [
+        "\"{quest}\". I've been over it every way there is. I turn back sooner now, and it still wasn't soon enough.",
+        "About \"{quest}\". I want my own account on the file, clerk. The mistakes in it are mine."
+      ]
+    },
+    {
+      "replaces": "maren.stance.guilt",
+      "text": [
+        "I was there. I should have turned them round. I do now."
+      ]
+    },
+    {
+      "replaces": "maren.quest.mixed",
+      "text": [
+        "Done, but not well. I called a halt at one point, and I'd call it again."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping_low": [
+      "I've been better. Leave it there.",
+      "Some days I wonder what the song would say about me now. Less, I hope."
+    ]
+  },
+  "draft": true
+}

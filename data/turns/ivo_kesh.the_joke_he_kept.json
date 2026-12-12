@@ -1,0 +1,80 @@
+{
+  "id": "ivo_kesh.the_joke_he_kept",
+  "who": "ivo_kesh",
+  "title": "The joke he kept",
+  "about": "After a death in the guild, he stops joking about getting hurt, though not about anything else.",
+  "when": {
+    "been_through": {
+      "type": "died",
+      "part": [
+        "saw",
+        "in_hall"
+      ]
+    },
+    "days_signed_at_least": 20
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Ivo sits on the step by the door instead of on the counter."
+    },
+    {
+      "speaker": "self",
+      "text": "I had a joke ready for when they got back. A good one. I've been carrying it round, and there's nowhere to put it down."
+    },
+    {
+      "speaker": "self",
+      "text": "I'm still going to be funny. I'm just not going to be funny about that. Getting hurt. Coming back. I'll leave that one alone."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 60
+    }
+  },
+  "lines": [
+    {
+      "replaces": "ivo.opener.died",
+      "text": [
+        "{person}. I had a joke ready. I'm keeping it. It's theirs now."
+      ]
+    },
+    {
+      "replaces": "ivo.incident.hurt",
+      "text": [
+        "I came back {condition}. I'm not going to joke about it. The healer's very relieved."
+      ]
+    },
+    {
+      "replaces": "ivo.opener.hurt",
+      "text": [
+        "Healer's got me down as {condition}. I'm not going to say I fell off a cart. I got hurt."
+      ]
+    },
+    {
+      "replaces": "ivo.quest.mixed",
+      "text": [
+        "Could've been cleaner. Everyone came back. That's the bit I'm not joking about."
+      ]
+    },
+    {
+      "replaces": "ivo.opener.marked_dead",
+      "text": [
+        "{person}'s marked dead. I'm not going to say anything clever. I just wanted to say their name."
+      ]
+    },
+    {
+      "replaces": "ivo.stance.grief_distant",
+      "text": [
+        "Didn't really know {person}. I'm not going to say anything funny. That's all I've got."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping_low": [
+      "Not great. I'm allowed not great.",
+      "Quiet. Don't get used to it."
+    ]
+  },
+  "draft": true
+}
