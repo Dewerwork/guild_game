@@ -1,0 +1,112 @@
+{
+  "id": "maren_voss.goats_included",
+  "who": "maren_voss",
+  "title": "Goats included",
+  "about": "After a season of plain work done well, she stops expecting to be known, and asks for whatever needs doing.",
+  "when": {
+    "completed_quests_at_least": 5,
+    "days_signed_at_least": 45,
+    "loyalty_at_least": 55
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Maren comes to the counter, reads the board, and doesn't ask what's worth her time."
+    },
+    {
+      "speaker": "self",
+      "text": "I walked in here wanting to be known. Nobody inland has heard the song, or cares. I've had more good days this season than in ten years of being sung about."
+    },
+    {
+      "speaker": "self",
+      "text": "Give me what needs doing, clerk. Goats included, if it comes to that."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then you'll get the work nobody else will take.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Good. That's the work that matters, mostly."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "You'll still get the hard ones. You're the best I have.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I know. Send me anyway, when it's goats."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "ambition": 50
+    }
+  },
+  "lines": [
+    {
+      "replaces": "maren.opener.quest.good",
+      "text": [
+        "\"{quest}\". I counted heads at every rest, and the number never changed. That's a good job, whatever the job was.",
+        "\"{quest}\" was done properly, start to finish. Small work. I'd do it again."
+      ]
+    },
+    {
+      "replaces": "maren.quest.good",
+      "text": [
+        "Done properly, start to finish. Nobody will sing about it, and I don't mind.",
+        "The party earned that one. You can tell them I said so."
+      ]
+    },
+    {
+      "replaces": "maren.work.seek",
+      "text": [
+        "Whatever needs doing. Barrows, if you have them. Fences, if you don't."
+      ]
+    },
+    {
+      "replaces": "maren.opener.refused",
+      "text": [
+        "You turned me down the other day. Fine. If it's that the work's too small for me, it isn't. Just tell me."
+      ]
+    },
+    {
+      "replaces": "maren.excuse",
+      "text": [
+        "My mail wants oiling. Good day, clerk.",
+        "There's a fence down in the yard. I said I'd see to it."
+      ]
+    },
+    {
+      "replaces": "maren.stance.envy",
+      "text": [
+        "Good. Somebody should have it. I've had my share of the big ones."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Clerk. What needs doing?",
+      "Morning. Anything on the board nobody wants?",
+      "Maren Voss. Still here. Not going anywhere."
+    ],
+    "ask_work": [
+      "Whatever needs doing. I mean it. Goats included."
+    ],
+    "keeping": [
+      "Well, thank you. Useful. That suits me better than I expected.",
+      "Fit. The arm's fine. Ask me about the work instead."
+    ]
+  },
+  "draft": true
+}

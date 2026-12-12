@@ -1,0 +1,112 @@
+{
+  "id": "ivo_kesh.paying_her_back",
+  "who": "ivo_kesh",
+  "title": "Paying her back",
+  "about": "Once the work is going well for him, he starts paying his sister back the Collegium money she gave up for him.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "triumph",
+          "clean_success"
+        ]
+      },
+      "at_least": 5
+    },
+    "days_signed_at_least": 40,
+    "close_died": false
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Ivo puts a tin on the counter. It has a lid that doesn't fit, and it rattles."
+    },
+    {
+      "speaker": "self",
+      "text": "I'm paying Linna back. The Collegium money she spent on me. A bit every job. Not all at once. I'm good, but not that good."
+    },
+    {
+      "speaker": "self",
+      "text": "Don't tell her it's from me. She'll know. Don't tell her anyway."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I'll not say a word.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "You're a good clerk. I'll say that to anyone. Not to Linna."
+        }
+      ],
+      "effects": {
+        "loyalty": 6
+      }
+    },
+    {
+      "text": "She'd rather hear it from you, Ivo.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "She would. That's why I'm not going to tell her. Not yet."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "discipline": 35
+    }
+  },
+  "lines": [
+    {
+      "replaces": "ivo.excuse",
+      "text": [
+        "Pay's going in the tin. Linna's tin. I'm not allowed near it, and I'm the one who made the rule.",
+        "I'd better go before I rearrange your desk again."
+      ]
+    },
+    {
+      "replaces": "ivo.opener.quest.good",
+      "text": [
+        "\"{quest}\"! You heard? That's another bit in the tin.",
+        "Did you see us come in from \"{quest}\"? Not a scratch. Well. One scratch. Not mine."
+      ]
+    },
+    {
+      "replaces": "ivo.quest.good",
+      "text": [
+        "Told you I'd be good at this. Paid, too. Most of it's spoken for.",
+        "In, out, paid. Like the cellar, only nobody's chasing me."
+      ]
+    },
+    {
+      "replaces": "ivo.person.linna",
+      "text": [
+        "Linna's the clever one. I'm the handsome one. I'm working on not being the expensive one."
+      ]
+    },
+    {
+      "replaces": "ivo.stance.envy",
+      "text": [
+        "Why wasn't I on that one? Paid well, I bet. I'd have put it in the tin."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Got anything with a lock on it? Or a reward on it? Reward, this week."
+    ],
+    "goodbyes": [
+      "Right, I'm off. Straight home. Ask anyone.",
+      "Back soon. Probably.",
+      "Keep the good one for me. You know the one."
+    ]
+  },
+  "draft": true
+}

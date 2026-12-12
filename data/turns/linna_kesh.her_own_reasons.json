@@ -1,0 +1,102 @@
+{
+  "id": "linna_kesh.her_own_reasons",
+  "who": "linna_kesh",
+  "title": "Her own reasons",
+  "about": "She signed on to keep Ivo out of trouble. Some weeks in, she finds she would stay for the work if he left.",
+  "when": {
+    "loyalty_at_least": 55,
+    "days_signed_at_least": 40,
+    "completed_quests_at_least": 3
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Linna comes to the counter alone, and doesn't look round for Ivo."
+    },
+    {
+      "speaker": "self",
+      "text": "I signed on to keep my brother out of trouble. I've been working it out on paper, and if he left tomorrow, I'd stay."
+    },
+    {
+      "speaker": "self",
+      "text": "I don't know what to do with that yet. I wanted it written down somewhere other than my notes."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then I'll write it down here.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. Not in his file, please."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "He's lucky to have you either way.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "He is. I'd like to be lucky too, now and then."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "ambition": 75
+    }
+  },
+  "lines": [
+    {
+      "replaces": "linna.excuse",
+      "text": [
+        "I should get on. I've a plan to finish, and it isn't Ivo's.",
+        "Master Hale has written again. I owe him four pages on wards."
+      ]
+    },
+    {
+      "replaces": "linna.person.ivo",
+      "text": [
+        "Ivo's doing well. I've stopped watching him every minute. He's noticed, and he doesn't like it."
+      ]
+    },
+    {
+      "replaces": "linna.opener.quest.good",
+      "text": [
+        "\"{quest}\" went exactly as written. I wrote it. I'd like that on the file, if it's no trouble.",
+        "\"{quest}\". Home on the day the slip said, everyone walking. That's what a plan is for."
+      ]
+    },
+    {
+      "replaces": "linna.work.seek",
+      "text": [
+        "Wards and traps. Anything someone built carefully. I'll go with Ivo or without him."
+      ]
+    },
+    {
+      "replaces": "linna.stance.unease",
+      "text": [
+        "I'll check my own kit tonight. Ivo can check his. He's old enough."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Morning. I've read the board. Three of those are mislabelled.",
+      "Good morning. I have a question about the rating on the second slip.",
+      "Morning. I'm here for the work. Ivo's somewhere."
+    ],
+    "keeping": [
+      "Busy. I'm working out a better way to file the hazards.",
+      "Well. I like this work. I hadn't expected to."
+    ]
+  },
+  "draft": true
+}

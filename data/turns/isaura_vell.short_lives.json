@@ -1,0 +1,102 @@
+{
+  "id": "isaura_vell.short_lives",
+  "who": "isaura_vell",
+  "title": "Short lives",
+  "about": "After a death in the guild, the elf who has outlived everyone she knew sees she has been putting things off, and starts saying them.",
+  "when": {
+    "been_through": {
+      "type": "died",
+      "part": [
+        "saw",
+        "in_hall"
+      ]
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Isaura comes to the counter without a book in her hand."
+    },
+    {
+      "speaker": "self",
+      "text": "Clerk. I am a hundred and forty. I have been treating everyone in this hall as if there would be time to talk to them properly later. Most of them will not have a hundred and forty."
+    },
+    {
+      "speaker": "self",
+      "text": "I intend to stop putting things off. I thought I would begin with someone who would not make a fuss. You have been fair to me. Thank you."
+    }
+  ],
+  "choices": [
+    {
+      "text": "You're welcome. And thank you for saying it.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "There. That was not as painful as I had feared."
+        }
+      ],
+      "effects": {
+        "loyalty": 6
+      }
+    },
+    {
+      "text": "What brought this on?",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Arithmetic. I did it last night, and I did not like the answer."
+        }
+      ],
+      "effects": {
+        "loyalty": 3,
+        "morale": 2
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 55,
+      "sociability": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "isaura.opener.died",
+      "text": [
+        "{person} is gone. I had meant to tell them something, and I thought there was time. I am telling people now."
+      ]
+    },
+    {
+      "replaces": "isaura.opener.marked_dead",
+      "text": [
+        "They have marked {person} dead. I find I have one or two things to say about it after all, and I intend to say them."
+      ]
+    },
+    {
+      "replaces": "isaura.person.cool",
+      "text": [
+        "I have nothing to say about {person} that would improve either of us. I may try harder. Life is short. Theirs, at any rate."
+      ]
+    },
+    {
+      "replaces": "isaura.opener.saw_hurt",
+      "text": [
+        "{person} was hurt on \"{quest}\". I sat with them on the road home. I did not mention the half day."
+      ]
+    },
+    {
+      "replaces": "isaura.stance.grief_distant",
+      "text": [
+        "I did not know {person}. I should have made the time. I am making it for the others."
+      ]
+    }
+  ],
+  "voice": {
+    "goodbyes": [
+      "I shall be reading. Do come and find me, if you have a minute.",
+      "Good day, Clerk. Thank you.",
+      "Send for me when there is something worth my time. Or simply send for me."
+    ]
+  },
+  "draft": true
+}

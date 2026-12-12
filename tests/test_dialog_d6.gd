@@ -321,8 +321,11 @@ func test_the_written_ones_wait_for_review() -> void:
 	for turn: Dictionary in data.turns:
 		by_who[turn["who"]] = int(by_who.get(turn["who"], 0)) + 1
 		assert_true(bool(turn.get("draft", false)), "%s is a draft" % turn["id"])
-	for who: String in ["tamsin_ferrow", "hob_garrity", "corvin_ashby", "edda_quill",
-			"hal_dray", "dunmore_pike", "bram_oxley", "nessa_pryce"]:
+	# Every hand-written character of the cast has three or four.
+	var cast: Array = data.record_files["cast"]
+	assert_eq(cast.size(), 12)
+	for entry: Variant in cast:
+		var who := str((entry as Array)[1])
 		assert_between(int(by_who.get(who, 0)), 3, 4, "%s has three or four" % who)
 	var bank := LineBank.new(data)
 	assert_eq(bank.validate(data), [])
