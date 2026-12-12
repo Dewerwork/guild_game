@@ -1,0 +1,44 @@
+{
+  "id": "isaura_vell.reading",
+  "who": "isaura_vell",
+  "about": "reading",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Clerk, do you read? Beyond the slips, I mean."
+  ],
+  "silence": [
+    "I see. I shan't press."
+  ],
+  "answers": [
+    {
+      "id": "when_i_can",
+      "text": "When I get the chance.",
+      "lands": "warm",
+      "reply": [
+        "Then I shall lend you something. Return it unmarked."
+      ],
+      "later": [
+        "You have not returned my book. I shall assume that means you are reading it."
+      ]
+    },
+    {
+      "id": "almanacs",
+      "text": "The almanacs on the shelf, mostly.",
+      "lands": "plain",
+      "reply": [
+        "The almanacs. Yes. I have read them too. Twice, for want of anything else."
+      ]
+    },
+    {
+      "id": "slips_enough",
+      "text": "The slips are plenty.",
+      "lands": "cold",
+      "reply": [
+        "I suppose they would be, for some."
+      ]
+    }
+  ],
+  "draft": true
+}

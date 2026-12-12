@@ -54,6 +54,24 @@
         "I'll be at the Lantern. Where else would I be?",
         "That'll do for today, clerk."
       ]
+    },
+    {
+      "replaces": "corvin.dodge",
+      "text": [
+        "That's mine, clerk. Leave it."
+      ]
+    },
+    {
+      "replaces": "corvin.dodge.pressed",
+      "text": [
+        "Lean all you like. You'll get nothing for it."
+      ]
+    },
+    {
+      "replaces": "corvin.person.middling",
+      "text": [
+        "{person}? Decent enough. I've stopped trying to win people over."
+      ]
     }
   ],
   "voice": {

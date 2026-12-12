@@ -1,0 +1,44 @@
+{
+  "id": "maren_voss.worst_part",
+  "who": "maren_voss",
+  "about": "the work",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "What's the worst part of your job, clerk? Straight answer."
+  ],
+  "silence": [
+    "Fair. I'd not answer that either."
+  ],
+  "answers": [
+    {
+      "id": "letters",
+      "text": "Writing the letters home.",
+      "lands": "warm",
+      "reply": [
+        "Aye. I've carried a few of those. I don't know which is worse."
+      ],
+      "later": [
+        "If you've a letter to go out my way, I'll carry it. Better from someone who was there."
+      ]
+    },
+    {
+      "id": "late",
+      "text": "Waiting on the ones who are late back.",
+      "lands": "plain",
+      "reply": [
+        "I've seen you watch the door. I didn't know that's what it was."
+      ]
+    },
+    {
+      "id": "paperwork",
+      "text": "The paperwork.",
+      "lands": "cold",
+      "reply": [
+        "Liar. But all right."
+      ]
+    }
+  ],
+  "draft": true
+}

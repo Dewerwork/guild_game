@@ -1,0 +1,72 @@
+{
+  "id": "why_here",
+  "about": "work",
+  "when": {
+    "days_signed_at_least": 14
+  },
+  "ask": {
+    "default": [
+      "How did you end up behind that counter, clerk?"
+    ],
+    "timid": [
+      "Did you always want to work here? Sorry. I wondered."
+    ],
+    "warm": [
+      "How did you come to work here, clerk? I've always wondered."
+    ],
+    "proud": [
+      "How did you come to the guild, clerk? It isn't the obvious place for someone who reads as well as you do."
+    ],
+    "bold": [
+      "Why the counter, clerk? Why not go out on the jobs yourself?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "All right. Another time, maybe."
+    ]
+  },
+  "answers": [
+    {
+      "id": "needed_work",
+      "text": "I needed the work, and the guild was hiring.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Same as most of us, then."
+        ]
+      }
+    },
+    {
+      "id": "near_it",
+      "text": "I wanted to be near the work without going out on it.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "Somebody has to be here when we come back."
+        ]
+      },
+      "later": {
+        "default": [
+          "Back again, clerk. You did say you wanted to be near the work."
+        ]
+      }
+    },
+    {
+      "id": "long_story",
+      "text": "It's a long story, and not one for the hall.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Fair enough. Keep it, then."
+        ]
+      },
+      "later": {
+        "default": [
+          "You still owe me that long story. I'm in no hurry."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

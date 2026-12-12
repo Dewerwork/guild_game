@@ -998,7 +998,16 @@
     "long_gaps": true,
     "glimpses": true,
     "turns": true,
-    "turn_gap_days": 84
+    "turn_gap_days": 84,
+    "questions": true,
+    "question_gap_days": 28,
+    "question_shared_gap_days": 7,
+    "question_later_days": 10,
+    "question_warm_liking": 2,
+    "question_plain_liking": 0,
+    "question_cold_liking": -2,
+    "question_silence_liking": -1,
+    "voiced_answers": true
   },
   "honesty": {
     "enabled": true,

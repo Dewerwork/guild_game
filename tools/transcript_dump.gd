@@ -205,7 +205,7 @@ func _play_one(options: Dictionary) -> int:
 	var base := _abs(options["out"]).path_join("%s_%d" % [player_name, seed_value])
 	var record := {"player": player_name, "seed": seed_value, "months": int(options["months"]), "days": _sim.calendar.day,
 		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim),
-		"misremembered": _misremembered(_sim), "turned": _turned(_sim)}
+		"misremembered": _misremembered(_sim), "turned": _turned(_sim), "asked_clerk": _asked_clerk(_sim)}
 	_write(base + ".json", JSON.stringify(record))
 	_write(base + ".txt", _readable(record))
 	return 0
@@ -457,6 +457,19 @@ func _is_turn(who_id: String, beat_id: String, title: String) -> bool:
 	return false
 
 
+## The questions asked of the clerk (Questions), by whom, when, and what
+## the clerk answered, and whether it came back, in day order.
+func _asked_clerk(sim: Simulation) -> Array:
+	var out: Array = []
+	for adventurer: Adventurer in sim.adventurers:
+		for id: Variant in adventurer.asked_clerk:
+			var entry: Dictionary = adventurer.asked_clerk[id]
+			out.append({"who": adventurer.id, "id": str(id), "day": int(entry["day"]), "answer": str(entry["answer"]),
+				"later": int(entry["later"])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
+	return out
+
+
 ## The turning points that came (Turns), by whom and when, in day order.
 func _turned(sim: Simulation) -> Array:
 	var out: Array = []
@@ -546,7 +559,49 @@ func build_report(options: Dictionary) -> String:
 	out.append_array(_repeated(runs, "curious"))
 	out.append_array(_misremembering_table(runs))
 	out.append_array(_turns_table(runs))
+	out.append_array(_questions_table(runs))
 	return "\n".join(out) + "\n"
+
+
+## The questions asked of the clerk, by player, over the campaigns: how many
+## were asked, answered, met with silence and came back later, and how many
+## different ones were asked (dialog D7 on; earlier transcripts have none).
+func _questions_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	var which := {}
+	for run: Dictionary in runs:
+		if not run.has("asked_clerk"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"asked": 0, "answered": 0, "silence": 0, "later": 0}
+			which[player] = {}
+		for entry: Dictionary in run["asked_clerk"]:
+			sums[player]["asked"] += 1
+			sums[player]["answered" if not str(entry["answer"]).is_empty() else "silence"] += 1
+			sums[player]["later"] += 1 if int(entry["later"]) >= 0 else 0
+			which[player][str(entry["id"])] = true
+	if sums.is_empty():
+		return out
+	out.append("## Questions for the clerk")
+	out.append("")
+	out.append("Summed over the campaigns: the questions people asked the clerk (`Questions`, `data/questions/`), " +
+		"what the clerk did with them, and the answers that came back in a later chat.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"asked": "Questions asked", "answered": "Answered", "silence": "Met with silence (or left)",
+		"later": "Answers that came back later", "different": "Different questions asked"}
+	for field: String in ["asked", "answered", "silence", "later", "different"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			var value := (which.get(player, {}) as Dictionary).size() if field == "different" \
+				else int((sums.get(player, {}) as Dictionary).get(field, 0))
+			row.append(str(value))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	return out
 
 
 ## The turning points that came, by player, over the campaigns, and the lines

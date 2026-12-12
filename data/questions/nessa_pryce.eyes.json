@@ -1,0 +1,44 @@
+{
+  "id": "nessa_pryce.eyes",
+  "who": "nessa_pryce",
+  "about": "her eyes",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Do my eyes bother you, clerk? You can say. I'd rather know."
+  ],
+  "silence": [
+    "That's all right. Most people don't know what to say."
+  ],
+  "answers": [
+    {
+      "id": "no",
+      "text": "No. They don't.",
+      "lands": "warm",
+      "reply": [
+        "Thank you. Most people say that and look at the floor. You didn't."
+      ]
+    },
+    {
+      "id": "at_first",
+      "text": "They did the first time. Not now.",
+      "lands": "plain",
+      "reply": [
+        "That's fair. And honest. I'll take honest."
+      ],
+      "later": [
+        "You said my eyes don't bother you now. I've stopped looking at the floor in here."
+      ]
+    },
+    {
+      "id": "not_my_place",
+      "text": "It's not my place to say.",
+      "lands": "cold",
+      "reply": [
+        "No. I suppose it isn't."
+      ]
+    }
+  ],
+  "draft": true
+}

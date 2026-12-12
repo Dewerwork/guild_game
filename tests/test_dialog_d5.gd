@@ -234,8 +234,9 @@ func test_the_plain_line_is_in_their_voice_type() -> void:
 	sim.talk("a1")
 	_ask(sim, "quest:q1")
 	var said := _ask(sim, "quest:q1")
-	assert_eq(str(_last_line(sim)["id"]), "generic.plain.quest.bold", said)
-	assert_eq(said, "That one's done with. Nothing to add.")
+	# Two records in the bold voice since stage D8: either may be said.
+	assert_true(str(_last_line(sim)["id"]).begins_with("generic.plain.quest.bold"), said)
+	assert_has(_last_line(sim)["when"], {"voice": "bold"}, said)
 
 
 func test_a_plain_line_about_a_person_names_them() -> void:

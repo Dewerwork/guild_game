@@ -77,6 +77,18 @@
       "text": [
         "{person}? Good company. I've stopped putting people in verses. I tell them instead."
       ]
+    },
+    {
+      "replaces": "corvin.dodge",
+      "text": [
+        "Not today, clerk. I haven't the voice for stories."
+      ]
+    },
+    {
+      "replaces": "corvin.dodge.pressed",
+      "text": [
+        "Please, clerk. Not today."
+      ]
     }
   ],
   "voice": {

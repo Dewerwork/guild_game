@@ -1498,9 +1498,11 @@ func talk(adventurer_id: String) -> Dictionary:
 	conversations[key] = chat
 	talk_traces.erase(key)
 	var start := "not_today" if patience_left(adventurer) <= 0 else ""
-	# One thing on their mind (OnMind): a memory not yet told opens the chat,
-	# for the clerk to answer.
-	if start.is_empty() and OnMind.on(tuning) and not HallTalk.mind_memory(self, adventurer).is_empty():
+	# One thing on their mind (OnMind): a question for the clerk (Questions),
+	# or a memory not yet told, opens the chat, for the clerk to answer.
+	if start.is_empty() and not Questions.due(self, adventurer).is_empty():
+		start = "question"
+	elif start.is_empty() and OnMind.on(tuning) and not HallTalk.mind_memory(self, adventurer).is_empty():
 		start = "on_mind"
 	chat.start(HallTalk.new(self, adventurer, chat), start)
 	_learn_from_lines(key, 0)

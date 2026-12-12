@@ -105,6 +105,10 @@ const SETTINGS := {
 	"dialog.glimpses": true,
 	# The cast change for good when their turning points come (dialog D6).
 	"dialog.turns": true,
+	# People ask the clerk things, and some answers come back (dialog D7).
+	"dialog.questions": true,
+	# The generated people answer in their voice types (dialog D8).
+	"dialog.voiced_answers": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -149,7 +153,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## the region map, the first five stages of the dialog rework and
+## the region map, the eight stages of the dialog rework and
 ## misremembering, and with the examiner's visit, her seniority weights and
 ## the clerk's rent and food as they were before 3 December. They are real
 ## saves from older versions, so they cannot be written again.
@@ -194,6 +198,8 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.long_gaps")
 	settings.erase("dialog.glimpses")
 	settings.erase("dialog.turns")
+	settings.erase("dialog.questions")
+	settings.erase("dialog.voiced_answers")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

@@ -1,0 +1,44 @@
+{
+  "id": "nessa_pryce.in_the_ground",
+  "who": "nessa_pryce",
+  "about": "her burial",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "If I don't come back one day, clerk, will you see someone puts me in the ground proper?"
+  ],
+  "silence": [
+    "Sorry. That's not a thing to ask across a counter."
+  ],
+  "answers": [
+    {
+      "id": "my_word",
+      "text": "I will. You have my word.",
+      "lands": "warm",
+      "reply": [
+        "Thank you. I'll not hold you to it for a long while yet."
+      ],
+      "later": [
+        "I've been thinking on what you promised. I'll not need it soon. I just like knowing it's there."
+      ]
+    },
+    {
+      "id": "youll_be_back",
+      "text": "You'll come back.",
+      "lands": "plain",
+      "reply": [
+        "Everyone says that. You might be the first one who means it."
+      ]
+    },
+    {
+      "id": "long_way_off",
+      "text": "That's a long way off. Let's not talk about it.",
+      "lands": "cold",
+      "reply": [
+        "All right. People never do."
+      ]
+    }
+  ],
+  "draft": true
+}
