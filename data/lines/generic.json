@@ -282,6 +282,16 @@
       ]
     },
     {
+      "id": "generic.answer.work.none.1",
+      "kind": "answer",
+      "topic": "work.none",
+      "text": [
+        "Nothing I won't do, if it pays.",
+        "Nothing comes to mind. Send me where you need me."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.quest.good.1",
       "kind": "answer",
       "topic": "quest",
@@ -4067,11 +4077,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "left_them"
         }
       ],
       "text": [
         "I've ended it with {about}. It's done."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "It's over for {about}. I saw it end."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.broke_up.self",
@@ -4354,11 +4393,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "spared"
         }
       ],
       "text": [
         "{about} took a blow meant for me. I owe them for that."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "{about} took a blow meant for someone else. I saw it."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.took_the_blow.self",
@@ -4423,11 +4491,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "rescuer"
         }
       ],
       "text": [
         "I got {about} out of there. It was close."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "{about} had to be pulled out of it. I saw them brought in."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.rescued.self",
@@ -4513,8 +4610,9 @@
         }
       ],
       "text": [
-        "I wouldn't turn back. I'd make the same call again."
-      ]
+        "I wouldn't let us turn back on \"{quest}\". I'd make the same call again."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.pushed_on.heard",
@@ -4585,7 +4683,7 @@
         }
       ],
       "text": [
-        "We'd seen what was waiting and I went on. I'd make the same call again."
+        "We saw what was waiting on \"{quest}\", and I went on. I'd make the same call again."
       ],
       "draft": true
     },
@@ -4824,11 +4922,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "approached_by"
         }
       ],
       "text": [
         "{about} and I have been walking out. Early days."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "Someone's sweet on {about}. I've seen the two of them."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.courting.self",
@@ -4998,8 +5125,9 @@
         }
       ],
       "text": [
-        "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
-      ]
+        "{source} says {about} came back from \"{quest}\" {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.quest_returned.heard_tied",
@@ -5016,7 +5144,7 @@
         }
       ],
       "text": [
-        "{source} says the whole town knows how \"{quest}\" went for {about}. {tier}, they're saying."
+        "{source} says the whole town knows {about} came back from \"{quest}\" {outcome}."
       ],
       "draft": true
     },
@@ -5053,8 +5181,9 @@
         }
       ],
       "text": [
-        "{about} came back from \"{quest}\". {tier}."
-      ]
+        "{about} came back from \"{quest}\" {outcome}. I saw them come in."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.quest_returned.self",
@@ -5071,8 +5200,9 @@
         }
       ],
       "text": [
-        "We came back from \"{quest}\". {tier}, if you want it in a word."
-      ]
+        "We came back from \"{quest}\" {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.overruled_infirmary.heard",
@@ -5720,8 +5850,9 @@
         }
       ],
       "text": [
-        "{source} says \"{quest}\" went badly for {about}. {tier}."
-      ]
+        "{source} says \"{quest}\" went badly for {about}. They came back {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.talk.nothing.1",
@@ -6572,6 +6703,197 @@
         "A woman at the counter end, a basket on her arm.",
         "An old man by the fire, telling whoever sits near."
       ]
+    },
+    {
+      "id": "generic.fragment.name.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} goes still.",
+        "{name} has {listener}'s ear, voice down. {about}'s name, then {listener} sets the cup down and leaves it there.",
+        "Something passes from {name} to {listener} across the table. You hear {about}'s name. {listener} looks at the floor."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.name.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} grins.",
+        "{name} is telling {listener} something, quiet. {about}'s name comes up, and {listener} laughs, short and surprised."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.name",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} only nods.",
+        "{name} has {listener}'s ear for a while. You hear {about}'s name. {listener} shrugs and goes back to eating."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about a job, voice down. You catch \"{quest}\". {listener} winces.",
+        "{name} says something to {listener} about \"{quest}\" and nothing else carries. {listener} stops eating."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about \"{quest}\", hands going. {listener} sits back, pleased.",
+        "You catch \"{quest}\" from {name}'s end of the table. {listener} laughs and slaps the board."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about a job. You catch \"{quest}\" and nothing else. {listener} nods along.",
+        "\"{quest}\", you hear {name} say. {listener} listens and doesn't say much."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} says something low to {listener} and looks over at you. {listener} looks too, then away.",
+        "{name} leans in to {listener}, and you hear yourself talked of. {listener} frowns into the cup."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} says something to {listener} and nods your way. {listener} looks over and smiles."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        }
+      ],
+      "text": [
+        "{name} says something low to {listener} and glances your way. {listener} doesn't look up.",
+        "You hear yourself talked of between {name} and {listener}, and then they talk of something else."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it, but {listener} goes quiet after.",
+        "{name} leans in to {listener}. You don't catch it. {listener} pushes the plate away."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it. {listener} laughs."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it.",
+        "{name} and {listener} put their heads together for a while. Nothing carries."
+      ],
+      "draft": true
     },
     {
       "id": "generic.opener.town_brawl_started.1",

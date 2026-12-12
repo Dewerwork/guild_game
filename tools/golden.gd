@@ -79,6 +79,13 @@ const SETTINGS := {
 	"notice.enabled": true,
 	"seed.enabled": true,
 	"mission.enabled": true,
+	# Gossip in the hall is half-heard; a question gets the one answer it
+	# asked for; an aside only when something about them has changed; a
+	# memory is hazy only when it is long past (dialog D1).
+	"dialog.fragments": true,
+	"dialog.one_answer": true,
+	"dialog.asides_on_change": true,
+	"dialog.hazy_rule": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -123,7 +130,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## the region map, and with the
+## the region map, and the first stage of the dialog rework, and with the
 ## examiner's visit, her seniority weights and the clerk's rent and food as
 ## they were before 3 December. They are real saves from older versions, so
 ## they cannot be written again.
@@ -155,6 +162,10 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("notice.enabled")
 	settings.erase("seed.enabled")
 	settings.erase("mission.enabled")
+	settings.erase("dialog.fragments")
+	settings.erase("dialog.one_answer")
+	settings.erase("dialog.asides_on_change")
+	settings.erase("dialog.hazy_rule")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

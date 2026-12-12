@@ -671,6 +671,20 @@ func _validate_talk() -> Array[String]:
 		for approach: Variant in approach_ids:
 			if not (def.get("ask", {}) as Dictionary).get(approach) is Array:
 				problems.append("Topic %s has nothing for the clerk to say %s." % [topic_id, approach])
+		# What each wording asks (HallTalk.ASPECTS), one for each "ask" line.
+		var aspects: Variant = def.get("aspects", {})
+		if not aspects is Dictionary or (not (aspects as Dictionary).is_empty() and not HallTalk.ASPECTS.has(str(topic_id))):
+			problems.append("Topic %s has aspects, which only %s take." % [topic_id, ", ".join(PackedStringArray(HallTalk.ASPECTS.keys()))])
+			continue
+		for approach: Variant in aspects:
+			var asks: Variant = (def.get("ask", {}) as Dictionary).get(approach, [])
+			var said: Variant = aspects[approach]
+			if not said is Array or not asks is Array or (said as Array).size() != (asks as Array).size():
+				problems.append("Topic %s's aspects for %s need one for each of its ask lines." % [topic_id, approach])
+				continue
+			for aspect: Variant in said:
+				if not (HallTalk.ASPECTS[str(topic_id)] as Array).has(str(aspect)):
+					problems.append("Topic %s has unknown aspect %s." % [topic_id, aspect])
 	for approach: Variant in approach_ids:
 		var def: Dictionary = talk_approaches["approaches"][approach]
 		if str(def.get("label", "")).is_empty():
@@ -809,6 +823,10 @@ func warnings() -> Array[String]:
 			if value is float and is_equal_approx(value, roundf(value)):
 				value = int(value)
 			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
+	for type: String in EventLog.TYPES:
+		var drafted: Variant = EventLog.record(type).get("draft", [])
+		if drafted is Array and not (drafted as Array).is_empty():
+			out.append("Draft: event %s, %s." % [type, ", ".join(PackedStringArray(drafted))])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1273,6 +1291,10 @@ func _validate_adventurers() -> Array[String]:
 			for key: String in ["accept", "refuse"]:
 				if not fix.get(key) is Array or (fix[key] as Array).is_empty():
 					problems.append("Cast member %s's %s fix has no %s lines." % [label, what, key])
+			# What the clerk says to offer it, naming the fix (HallTalk.lookup_kit_offer).
+			var offer: Variant = fix.get("offer")
+			if not offer is Dictionary or str((offer as Dictionary).get("text", "")).is_empty():
+				problems.append("Cast member %s's %s fix needs an offer: {\"text\"}, what the clerk says to offer it." % [label, what])
 			var rule: Variant = fix.get("willing", {})
 			if rule is Dictionary:
 				for key: Variant in rule:

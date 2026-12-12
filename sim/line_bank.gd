@@ -20,7 +20,9 @@ extends RefCounted
 ## the conversation's generator.
 
 const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
-	"rumour", "shifty", "overheard"]
+	"rumour", "shifty", "overheard",
+	# Hall gossip half-heard (Fragments): narration, with the teller as the speaker.
+	"fragment"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -29,6 +31,8 @@ const BANK_REASONS: Array[String] = ["grudge", "never_split", "grieving"]
 const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
+	# Asked what to keep them off, with nothing they will say (dialog.one_answer).
+	"work.none",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
 	# Nothing to tell of the roads (regional map M6).
@@ -77,15 +81,21 @@ const CONDITIONS: Array[String] = [
 	# The clerk's advice (Advice): whether it was to do less of something,
 	# and whether they mean to take it.
 	"against", "heeded",
+	# What the clerk caught of a half-heard rumour (Fragments.CAUGHT).
+	"caught",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words"]
+	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words",
+	# Whom a half-heard rumour was told to (Fragments), and how a job ended,
+	# in plain words rather than the file's (EventLog.tier_words).
+	"listener", "outcome"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
 	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
 	"reason": "had their reasons", "activity": "that", "road": "the road", "words": "Nothing to speak of",
+	"listener": "the other", "outcome": "in the end",
 }
 const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
@@ -216,7 +226,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
 		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where", \
-				"clerk_view", "stretch":
+				"clerk_view", "stretch", "caught":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
@@ -421,7 +431,8 @@ static func coverage_probes() -> Array[Dictionary]:
 	for condition: String in ["healthy", "hurt", "badly_hurt"]:
 		for band: String in ["low", "steady", "high"]:
 			add.call("answer", "keeping", {"condition": condition, "morale_band": band})
-	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open"]:
+	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open",
+			"work.none"]:
 		add.call("answer", topic, {})
 	add.call("decline", "yourself", {"fact_kind": "secret"})
 	# How they hold the clerk (Reputation.band), and the cold who will not
@@ -471,6 +482,11 @@ static func coverage_probes() -> Array[Dictionary]:
 	# Who is talking at the counter end, for a plot's ripple heard in the hall
 	# that names nobody (Ripples; plot P5 brief, PB99).
 	add.call("overheard", "", {})
+	# A rumour half-heard in the hall (Fragments), whatever was caught of it
+	# and however the listener took it.
+	for caught: String in Fragments.CAUGHT:
+		for band: String in VALENCE_BANDS:
+			add.call("fragment", "", {"caught": caught, "valence": VALENCE_BANDS[band], "about_self": false})
 	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
 	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
 	for worked: bool in [true, false]:

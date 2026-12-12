@@ -251,7 +251,8 @@ func _day_end(sim: Simulation) -> void:
 		var category := "Overheard: gossip" if str(record["interaction"]) == Gossip.EXCHANGE \
 			else ("Overheard: written pair scenes" if _meta.get(exchange_id, {}).get("source", "") == "sheet" else "Overheard: generic scenes")
 		for line: Dictionary in record["lines"]:
-			var who := str(record["a"]) if str(line.get("speaker", "")) == "a" else str(record["b"])
+			# A narrated line (a half-heard rumour) counts as the teller's, the one at "a".
+			var who := str(record["b"]) if str(line.get("speaker", "")) == "b" else str(record["a"])
 			var source := "exchange_" + str(_meta.get(exchange_id, {}).get("source", ""))
 			_add("overheard:%d:%d" % [day, index], category, who, str(line.get("name", "")), str(line.get("text", "")),
 				exchange_id, source)

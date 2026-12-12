@@ -1547,13 +1547,18 @@ func overhear(day: int, index: int) -> Dictionary:
 		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
 			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
 			"exchange_id": str(exchange.get("exchange_id", ""))}
+		# Half-heard gossip (Fragments): who told whom, and of whom.
+		if exchange.has("fragment"):
+			overheard[key]["fragment"] = (exchange["fragment"] as Dictionary).duplicate(true)
 		var words := PackedStringArray()
 		for line: Dictionary in lines:
 			if not str(line.get("text", "")).is_empty():
-				words.append("%s: %s" % [line["name"], line["text"]])
+				words.append("%s: %s" % [line["name"], line["text"]] if not str(line["name"]).is_empty() else str(line["text"]))
 		knowledge.add_overheard(day, key, [exchange["a"], exchange["b"]],
 			" ".join(words) if not words.is_empty() else "They sat together without saying much.", int(exchange.get("event", 0)))
-		Gossip.overheard(self, exchange, key)
+		# Half-heard, the rumour itself is not the clerk's to hold.
+		if not exchange.has("fragment"):
+			Gossip.overheard(self, exchange, key)
 		exchange["read"] = true
 	return _done({"conversation": conversation_view(key)})
 
@@ -4682,6 +4687,16 @@ func _hall_life() -> void:
 		var exchange := hall_exchanges[index]
 		var a := find_adventurer(str(exchange["a"]))
 		var b := find_adventurer(str(exchange["b"]))
+		# With dialog.fragments, gossip is half-heard: a line of narration.
+		var fragment := Fragments.say(self, exchange, picker) \
+			if Fragments.on(tuning) and str(exchange["interaction"]) == Gossip.EXCHANGE else {}
+		if not fragment.is_empty():
+			exchange["audible"] = true
+			exchange["read"] = false
+			exchange["exchange_id"] = fragment["exchange_id"]
+			exchange["lines"] = fragment["lines"]
+			exchange["fragment"] = fragment["fragment"]
+			continue
 		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard,
 			calendar.day, tuning.get_int("talk.repeat_days"), picker)
 		exchange["audible"] = true

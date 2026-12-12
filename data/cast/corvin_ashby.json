@@ -50,7 +50,7 @@
   "inventory": [
     {"item": "Cracked lute", "type": "Instrument", "effect": "None", "value": 20},
     {"item": "Good coat, carefully mended", "type": "Clothing", "effect": "None", "value": 25},
-    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3, "fix": {"called": "rapier", "how": "lessons taken", "cost": 20, "willing": {"loyalty_at_least": 50}, "accept": ["Lessons? Well. If the guild is paying, I suppose I could stand to look less decorative."], "refuse": ["Lessons? I'm a natural. Ask anyone."]}},
+    {"item": "Rapier, mostly for show", "type": "Weapon, poor", "effect": "Takes 3 off his fit. He has never had a proper lesson.", "value": 18, "fit": -3, "fix": {"called": "rapier", "how": "lessons taken", "offer": {"text": "The guild will pay for proper lessons with that rapier, if you'll take them.", "draft": true}, "cost": 20, "willing": {"loyalty_at_least": 50}, "accept": ["Lessons? Well. If the guild is paying, I suppose I could stand to look less decorative."], "refuse": ["Lessons? I'm a natural. Ask anyone."]}},
     {"item": "Deck of marked cards", "type": "Tool", "effect": "None", "value": 3},
     {"item": "Mother Grell's last letter", "type": "Keepsake", "effect": "He keeps it folded small and never rereads it", "value": 0},
     {"item": "Coin", "type": "Money", "effect": "None", "value": 4}
@@ -83,7 +83,7 @@
     {"id": "corvin.opener.quest.fight", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}, {"tag": "heavy_combat"}], "text": ["\"{quest}\". Swords, clerk. Nothing but swords. I feel a cold coming on just thinking about it."]},
     {"id": "corvin.opener.found_dread", "kind": "opener", "when": [{"event_type": "found_dread"}, {"role": "faced"}], "text": ["\"{quest}\" turned into a stand-up fight nobody had mentioned. I came down with a chill at that exact moment. Dreadful timing."], "aside": "(He coughs, a little late.)"},
     {"id": "corvin.opener.hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "hurt"}], "text": ["I came back {condition}. Be honest, clerk. From across a room, in a kind light, does it show?"]},
-    {"id": "corvin.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"role": "saw"}], "text": ["{person} got hurt on \"{quest}\". I was nowhere near. I'm never near. I'd like that to change."]},
+    {"id": "corvin.opener.saw_hurt", "kind": "opener", "when": [{"event_type": "hurt"}, {"where": "quest"}, {"role": "saw"}], "text": ["{person} got hurt on \"{quest}\". I was nowhere near. I'm never near. I'd like that to change."]},
     {"id": "corvin.opener.died", "kind": "opener", "when": [{"event_type": "died"}], "text": ["I keep starting a song for {person}, and stopping. It isn't good enough yet. It has to be good enough."]},
     {"id": "corvin.opener.filed.good", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_least": 20}], "text": ["I've read what you put on my file. Three times. I may have it framed."]},
     {"id": "corvin.opener.filed.bad", "kind": "opener", "when": [{"event_type": "filed"}, {"valence_at_most": -20}], "text": ["I read my file. It's a very sober document. I'd have written me a shade warmer."]},

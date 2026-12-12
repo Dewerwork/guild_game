@@ -103,10 +103,11 @@ paperwork on the desk below.
 | 84. The regional map, stage M8: seeding the world (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft, and townspeople's own sightings and seasonal weighting waiting. With `seed.enabled` (on, and only with the region map), a regular job drawn from the pool does not walk in at once: its cause goes on the true map at the job's place, or a town place for a job in town (SEE-2), and how it reaches the desk is its reporting mode, by the kind of its place (SEE-3, SEE-4). A job in town walks in after a day or so. At a village, a hamlet, a farm, an abbey, a mine, a manor or a fort, its client walks in after two to five days, or the day after somebody notices it, whichever is first. Anywhere nobody lives (a cave, a tomb, a cairn), it becomes a job only once somebody notices it: a party passing on the road (stage M7), or someone passing by on a way nearby, at a small chance a day that grows with its size. Nobody noticing makes it worse (SEE-6): after six days it grows a rank, and one that must be noticed and never is strikes on its own after eight to sixteen days, its client walking in with a job a rank harder than it was written. One in five of those ends on its own first (SEE-7). The dead, beasts, armed bands and flying things at a peopled place come from six cells off and reach it the day its client walks in (SEE-5), so a party can see one on the move and a second report moves its marker. Whenever fewer than three jobs wait at the desk, on the desk or on the board, one more walks in that day (SEE-9), and every draw from the pool leans twice over toward places within six cells of a plot at work and toward work in town at rank E or under. The plot's jobs in play stand on the true map at their places as they appear (SEE-8), with its causes left open. What is on the true map makes the country about it dangerous (REG-5): within two cells of a trouble, a trip's cell is as dangerous as the trouble's rank less one, a rank more for each other trouble there, not counting the job's own place. A party at the wrong place that does not see it finds whatever the true map holds within two cells of where it stopped (ARR-3): it comes home with "Found something else", says the job was not what the client told of, and tells what it found unasked, clearly, with the marker at the thing; telling it brings that client in the next day. In the three golden campaigns about as many jobs come in over the two months (69 against 77 a campaign) but fewer are finished (11 against 15): they come in later, some causes end unknown, and grown ones are harder. Setting the `seed.*` numbers waits on the balance tool. The golden masters are recorded again with `seed.enabled` on. |
 | 85. The regional map, stage M9: custom missions (`docs/design/regional-map-build-brief.md`) | **Done** for investigate and resolve, scouting and patrol, with its lines in draft; escort waits. With `mission.enabled` (on, and only with the clerk's map growing), the request of the guild's own offers each marker on the clerk's map, not struck and not a client's job, by its words and the place the map shows nearest it ("something big laired up, near Forgotten Rook") (CUS-1). "Go and look" scouts it: they look, report and keep clear, so only the road is dangerous (CUS-2). "Deal with it" finds out what is there and deals with whatever they can. What is there is the true map's, hidden from the clerk: a seeded cause within three cells of the place on the day they should get there, its rank the job's and its tags hidden hazards, so sending the right party is a judgement call, and a party that meets something beyond it pushes on or turns back by temperament (CUS-4). Back home, something there confirms the marker (CUS-5) and counts as noticed, so its client comes in. Dealt with, it ends and the marker is struck, and a peopled place sends word of thanks three days later, with money for the desk half the time (20 copper for an F-rank trouble, doubling each rank) (CUS-6). Nothing there, or gone before they came, strikes the marker. A road the desk has heard of can be patrolled ("Patrol it"): the party walks it as far as the place along it farthest from the guild, and takes on whatever the true map holds within two cells of it, the worst of them setting the job's rank. Back at a success, it has put an end to those and holds off whatever has raised the road's danger for two weeks; beaten, those count as noticed. Every request of the guild's own counts toward the quota whatever comes of it (CUS-7), its loot is bought at what it is truly worth with no haggling ("What's it worth, what I've ticked?", CUS-3), and anyone sent into danger two ranks or more above their file goes in the inquiry record (CUS-8). A request needs the plots running, and the golden campaigns run without them, so they play no missions: the golden masters change only by the switch. |
 | 86. Dialog stage D0: a measuring stick (`docs/design/dialog-direction-2026-12-04.md`, section 5) | **Done.** Nothing in the game changes. `tools/transcript_dump.gd` plays the eight campaigns the dialog audit read (four months, seeds 3, 7, 11 and 21 to 25) with the random player and with a second, curious player (`tools/curious_player.gd`) that talks to everyone in the hall every day and asks after everything, longest unasked first, until they tire. It listens in on every exchange that can be overheard, keeps each campaign's whole transcript to grade by hand, and reports by the audit's categories (lines heard, the share heard three times or more in one campaign, the share from the generic bank, the share of what is written ever heard) and, for each person, their fresh lines by month and the day they run dry. Section 5, "The transcript report", says how to run it. The baseline is `docs/dialog/transcripts-D0.md`: with the curious player every one of the twelve runs dry between day 19 and day 59, and the generated adventurers between day 10 and 24; "nothing on the roads" lines are said hundreds of times a campaign. |
+| 87. Dialog stage D1: the worst lines stopped (`docs/design/dialog-direction-2026-12-04.md`, section 5) | **Done, in draft.** Every bullet of stage 1, each behind a switch in `dialog` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns): gossip in the hall is half-heard narration (who told whom, the name or job caught, how the listener took it) and teaches the clerk no rumour (`Fragments`); a question about someone or about work gets one answer, the one that wording asks for; a stage direction only when something about them has changed since the clerk last saw them, once a conversation; "gone hazy" only for a job a season old, never to a pressing question; the kit offer is the fix's own words; how a job ended is said in words ("without finishing it"), not as a tier's name, and lines told by someone who only saw it are no longer in the first person; the six generated adventurers have their own words for being hurt. With it, a plot job's name is no longer cut at its first colon, and a cast member hurt in the yard no longer talks of "that job". Every new or rewritten line is marked a draft for David. The report (`docs/dialog/transcripts-D1.md`, against `transcripts-D0.md`): overheard gossip lines heard 3+ times fall from 41% to 0% (curious player), asides from 4,980 lines to 430, answers about people from 10,560 lines to 5,376, "gone a bit hazy" from 1,121 times to 27, `"that job"` from 431 to 0 and `Tell me about ""` from 487 to 0. When people run dry is unchanged: that is stages D2 to D5 and D8. "Rules the brief left open" has the details. |
 
-2707 tests in 234 scripts pass headless, the slow year at scale among them
+2726 tests in 235 scripts pass headless, the slow year at scale among them
 (every test run together on 11 December 2026, after the regional map
-merged and with dialog stage D0). Every phase of `docs/design/full-build-plan.md`
+merged and with dialog stage D1). Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
 (`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
 "How quests are decided", at the end of section 3, says how it plays. The
@@ -1052,7 +1053,7 @@ It compares your branch with the default branch, from where the branch left
 it, counting uncommitted and untracked files too. It works out which tests
 those changes touch (see "Which tests a change runs", below) and runs them in
 several Godot processes at once, as many as the machine has processors, up to
-eight. A change to one part of the game usually runs 30 to 60 of the 234
+eight. A change to one part of the game usually runs 30 to 60 of the 235
 scripts, in one to three minutes on four processors; a whole feature, which
 touches the simulation, the tuning and the screens at once, runs more of
 them. To see what it would run, and why, without running anything:
@@ -1581,6 +1582,7 @@ script again. No code needs changing.
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
+| `dialog` | The dialog rework (`docs/design/dialog-direction-2026-12-04.md`), stage D1, each part off in the tests' fixture: gossip overheard in the hall as half-heard narration (`fragments`); one answer to a question about someone or about work, the one asked for (`one_answer`); an aside only when something about them has changed since the clerk last saw them, once a conversation (`asides_on_change`); a job "gone hazy" only when it was at least `hazy_after_days` (84, a season) ago, and never to a pressing question (`hazy_rule`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 | `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
@@ -1630,7 +1632,7 @@ The other data files hold content:
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle, or for the guild's own work its worth (regional map M9) |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
-| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). Under the Roads heading, with the clerk's map growing (regional map M6): `roads` ("Anything on the roads?") and `road`, one for each road, with `{road}`. Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
+| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). The `work` and `person` topics say what each of their wordings asks (`aspects`, one for each line in `ask` by approach: `seek` or `avoid` for work; `feeling`, `work_with` or `trouble` for a person), so the answer is to the question asked (dialog D1). Under the Roads heading, with the clerk's map growing (regional map M6): `roads` ("Anything on the roads?") and `road`, one for each road, with `{road}`. Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
 | `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file, and how a client with a history greets the clerk, by band (`client_greetings`), checked by `Clients.validate` |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/inventions.json` | What the clerk can make up about someone: eight templates, four unkind and four favourable, each a tellable event type with the part whom it is about plays, the other person's part or the job it needs, its facts, its label, its gist, and the clerk's words for telling it and others' for passing it on (see `sim/inventions.gd`) |
@@ -4670,6 +4672,59 @@ Who reads what this stores (rule 14):
   holds news of the clerk back unless the teller trusts the clerk or is
   undisciplined, and the view of the clerk (`Reputation`).
 
+**The dialog rework, stage D1: the worst lines stopped** (`docs/design/dialog-direction-2026-12-04.md`, section 5; each is a default David can change, and every new or rewritten line is a draft)
+
+- Hall gossip is half-heard (`dialog.fragments`). An exchange that passes a
+  rumour is one line of narration, not a spoken scene: who told whom, what
+  the clerk caught (`Fragments.caught_of`: a third person's name, the job's
+  name when it is the teller's own news from one, the clerk when it is about
+  the clerk, or nothing) and how the listener took it, by how they feel
+  about the news (lines in `data/lines/generic.json` of kind `fragment`,
+  with the condition `caught` and a valence band of 20 either side). The
+  clerk learns no rumour from a fragment: only that the two talked. The
+  record keeps who, whom, about whom and the event (`fragment` on the
+  overheard record), for leads in stage D3. The written pair exchanges
+  (`data/lines/exchanges.json`) are not used for gossip while it is on.
+- One answer to a question (`dialog.one_answer`). Asked about someone, they
+  answer what that wording asks (`aspects` in `data/talk/topics.json`):
+  "how do they seem to you" is how they feel about them; "would you work
+  with them" is whether they would (someone they shun first, then the one
+  they hold dearest, then a relationship, then a job they shared, then how
+  they feel); "any trouble" is a grudge, feud or rivalry if there is one,
+  else how they feel. Asked about work, "what should I keep you off?" is
+  answered with what they dread (when they trust the clerk enough) or will
+  not take, or with a plain "nothing" (`work.none`); the other wordings
+  with what they want.
+- An aside only on a change (`dialog.asides_on_change`): the clerk sees how
+  they are, their mood and how they take the clerk (`Adventurer.seen_at_desk`,
+  as first met: healthy, steady and wary), and a stage direction comes only
+  when one of those has changed since, at most once a conversation.
+- A job is "gone hazy" (`dialog.hazy_rule`) only when it was at least
+  `dialog.hazy_after_days` ago (84, a season), and never to a pressing
+  question; until then a faded memory is answered as it felt.
+- How a job ended is said in words, not as its tier's name: `{outcome}` in
+  the event's gist and the rumour lines, from `tier_words` on
+  `data/events/quest_returned.json` ("with the job done", "without
+  finishing it", "having lost everyone"). Lines told by someone who only saw
+  it are no longer in the first person (a `role` condition on them, and a
+  witness line for each).
+- The kit offer is the fix's own words: each `fix` on a sheet's kit has an
+  `offer` with its `text` ("The guild will pay for proper lessons with that
+  rapier, if you'll take them."), and GameData.validate() requires one.
+- The six generated adventurers have their own words for being hurt and
+  badly hurt (`voice.hurt`, `voice.badly_hurt` on their sheets), in the
+  voices their sheets already have. Lark Penhallow, a staff member's
+  returning adventurer, still uses the shared ones.
+- A cast opener that names a job (`{quest}`) about being hurt needs one
+  (`{"where": "quest"}`), so a hurt from the yard or an exam is not "that
+  job".
+- A plot job's name is read whole in talk (`HallTalk.subject_of`): it was cut
+  at its first colon, so "Tell me about" a plot job named nothing.
+- Each line written or rewritten is marked `"draft": true`; a fix's offer
+  has its own `draft`; an event record lists its drafted fields in `draft`
+  (`GameData.warnings()` names them); the six sheets list `voice` in
+  `draft_fields`.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -7236,11 +7291,15 @@ them) and in each sheet's `lines` (theirs alone):
 - `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
   `excuse`, `goodbye`, `not_today`, `aside`, `wont_go` (refusing a job
   for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`),
-  `rumour` (passing news on: see "Writing a rumour line"), or `shifty` (the
-  aside after a lie the clerk reads, from the clerk's first promotion).
+  `rumour` (passing news on: see "Writing a rumour line"), `shifty` (the
+  aside after a lie the clerk reads, from the clerk's first promotion), or
+  `fragment` (gossip overheard in the hall, with `dialog.fragments`: one
+  line of narration with no topic, by `caught`, with `{name}` the teller,
+  `{listener}`, `{about}` and `{quest}`; never a spoken line).
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
-  `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
+  `work.dread`, `work.open`, `work.none` (asked what to keep them off,
+  with nothing they will say), `work.with`, `work.not_with`, `quest`,
   `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
   `promise` (their reply to a promise, by `promise_kind`), `talk.nothing`
   (no news to pass on), `dodge.backstory`, `dodge.relationship`,
@@ -7259,8 +7318,13 @@ them) and in each sheet's `lines` (theirs alone):
   `fact_kind`, `told_before`. About what they are to the person asked about:
   `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
   `romance_guarded`, `romance_denied` (a lie); about patching things up: `worked`; about a refusal:
-  `reason`; about a promise just made: `promise_kind`.
+  `reason`; about a promise just made: `promise_kind`; about a fragment of
+  gossip: `caught` (`name`, `job`, `clerk` or `nothing`: what the clerk
+  catches of it).
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
+  `{outcome}` (how a job ended, in words: "with the job done", from the
+  event's `tier_words`; say this rather than `{tier}`), `{listener}` (in a
+  fragment),
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
   `{until}` (the day a promise runs to), `{title}` (the exam an event happened
   in, or the clerk's new rank). For something done in town, `{place}` is the
@@ -7361,7 +7425,7 @@ Ferrow's is the model. The JSON holds:
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance. A score the sheet leaves out is `attributes.default_score` (10, a modifier of 0) |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
 | `field_skills` | All ten, rated `sheet.field_min` (-3) to 3; a missing one is 0. Without pooling an expert's relieve hidden hazards; with it, each is pooled with the party's and does what `data/field_skills.json` says. The twelve cast's ratings are as they were written, 0 to 3 (B35) |
-| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}`. Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
+| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse", "offer": {"text"}}`; `offer` is what the clerk says to suggest it, and names the fix ("The guild will pay for proper lessons with that rapier, if you'll take them."). Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
 | `last_words` | Optional: what they say if they die in a bed in the infirmary |
