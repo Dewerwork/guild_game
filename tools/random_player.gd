@@ -11,6 +11,10 @@ const GOSSIP_TOPICS: Array[String] = ["pass", "invent", "deny", "correct", "drop
 const GOSSIP_CHANCE := 0.1
 
 var rng := RandomNumberGenerator.new()
+## Called with the simulation as each day's play is done, just before the
+## day ends, so a tool can read what was said (tools/transcript_dump.gd).
+## Takes no rolls of the player's own.
+var on_day_end: Callable = Callable()
 
 
 func _init(player_seed: int) -> void:
@@ -116,12 +120,7 @@ func play_day(sim: Simulation) -> void:
 			sim.overhear(int(overheard["day"]), int(overheard["index"]))
 	_plots(sim)
 
-	if rng.randf() < 0.3:
-		var hall: Array = sim.view()["hall"]
-		if not hall.is_empty():
-			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
-			sim.talk(adventurer_id)
-			_chat(sim, Simulation.chat_key(adventurer_id))
+	_hall_talk(sim)
 
 	# Now and then, update someone's file: a re-rating near their claim, or
 	# filing them in another class.
@@ -169,7 +168,20 @@ func play_day(sim: Simulation) -> void:
 				break
 			sim.choose(str(dusk["key"]), str(offered[rng.randi_range(0, offered.size() - 1)]["id"]))
 
+	if on_day_end.is_valid():
+		on_day_end.call(sim)
 	sim.end_day()
+
+
+## Now and then, a chat with someone in the hall. A player that talks more
+## (tools/curious_player.gd) has its own.
+func _hall_talk(sim: Simulation) -> void:
+	if rng.randf() < 0.3:
+		var hall: Array = sim.view()["hall"]
+		if not hall.is_empty():
+			var adventurer_id := str(hall[rng.randi_range(0, hall.size() - 1)]["id"])
+			sim.talk(adventurer_id)
+			_chat(sim, Simulation.chat_key(adventurer_id))
 
 
 ## Now and then, the infirmary: someone assessed (sometimes for a hurt of the
