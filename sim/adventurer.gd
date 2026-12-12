@@ -181,6 +181,9 @@ var heard_lines: Dictionary = {}
 ## "<line id>#<variant>" -> how many times the clerk has heard them say it,
 ## for how long it is spent (SpentLines, dialog D5).
 var heard_times: Dictionary = {}
+## Their turning points taken: turn id -> the day (Turns, dialog D6). Lines
+## of theirs those replaced are not said again.
+var turned: Dictionary = {}
 ## How the clerk last saw them in a chat (HallTalk.SEEN_STATE: their
 ## condition, their spirits, how they held the clerk), so a stage direction
 ## comes only when one of those has changed (dialog.asides_on_change).
@@ -655,7 +658,7 @@ const FIELD_KINDS := {
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
 	"trained_skills": "now", "map_drilled_day": "then", "downtime_tastes": "now", "town_thirds": "now",
 	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
-	"heard_lines": "then", "heard_times": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
+	"heard_lines": "then", "heard_times": "then", "turned": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then", "mind_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",

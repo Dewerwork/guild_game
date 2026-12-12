@@ -1,0 +1,67 @@
+{
+  "id": "edda_quill.the_pupil",
+  "who": "edda_quill",
+  "title": "Taking a pupil",
+  "about": "When she becomes someone's mentor, she starts teaching, and the reading room stops being quiet.",
+  "when": {
+    "mentoring": true
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Edda stops at the desk with two cups of tea, and only one of them is hers."
+    },
+    {
+      "speaker": "self",
+      "text": "I've a pupil. I didn't ask for one. They kept turning up in the reading room with questions, and I kept answering, and now it's a habit."
+    },
+    {
+      "speaker": "self",
+      "text": "I'd forgotten that teaching is mostly reading out loud and being interrupted. I'd forgotten I liked it."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 65
+    },
+    "morale": 4
+  },
+  "lines": [
+    {
+      "replaces": "edda.excuse",
+      "text": [
+        "I've a lesson to set before the light goes. Excuse me.",
+        "The reading room shuts at six, and I've someone waiting there."
+      ]
+    },
+    {
+      "replaces": "edda.opener.quest.good",
+      "text": [
+        "I've written up \"{quest}\" with my pupil. They spell better than I expected."
+      ]
+    },
+    {
+      "replaces": "edda.quest.good",
+      "text": [
+        "It went well. I'll be teaching it in the reading room tonight, so I've had to get it right."
+      ]
+    },
+    {
+      "replaces": "edda.person.warm",
+      "text": [
+        "{person} answers the question I ask. I've been trying to teach that. It can't be taught, I'm finding."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "Well, thank you. I've been teaching, which is mostly being interrupted.",
+      "Busy. Tired. Content."
+    ],
+    "goodbyes": [
+      "I'll be in the reading room. Not on my own, these days.",
+      "Good day. I've a lesson to set."
+    ]
+  },
+  "draft": true
+}

@@ -1,0 +1,99 @@
+{
+  "id": "corvin_ashby.dropping_the_act",
+  "who": "corvin_ashby",
+  "title": "Dropping the act",
+  "about": "Once he has done honest work for a long while and trusts the desk, he stops dressing up his answers.",
+  "when": {
+    "loyalty_at_least": 65,
+    "completed_quests_at_least": 4,
+    "days_signed_at_least": 45
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Corvin waits his turn at the desk, which he has never done before."
+    },
+    {
+      "speaker": "self",
+      "text": "Can I tell you something without dressing it up? I've not had the practice, so bear with me."
+    },
+    {
+      "speaker": "self",
+      "text": "Half the songs about me, I wrote. The other half I paid for in drinks. I'd like to be in one I didn't pay for."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then keep doing the work. The song will come.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "That's the dullest advice I've ever been given. I think it's right."
+        }
+      ],
+      "effects": {
+        "loyalty": 4
+      }
+    },
+    {
+      "text": "Why tell me?",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Because you write things down, and you write them down true. I'd like to be worth writing down."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "honesty": 55
+    }
+  },
+  "lines": [
+    {
+      "replaces": "corvin.quest.good",
+      "text": [
+        "It went well. I did my part, which was the talking. The others did the rest, and I'd like that written down.",
+        "Good. Properly good. I'll not add anything to it."
+      ]
+    },
+    {
+      "replaces": "corvin.quest.bad",
+      "text": [
+        "It went badly. I was at the back for the worst of it. I'm not proud of that, and I'm saying so, which is new."
+      ]
+    },
+    {
+      "replaces": "corvin.work.dread",
+      "text": [
+        "Not the {tag} jobs, if you can help it. It isn't a cold. It never was. They frighten me. There."
+      ]
+    },
+    {
+      "replaces": "corvin.opener.quest.good",
+      "text": [
+        "\"{quest}\" went well. I'm telling it at the Lantern as it happened. I'm curious how it goes down."
+      ]
+    },
+    {
+      "replaces": "corvin.quest.report",
+      "text": [
+        "It's in the report as it happened. I've nothing to dress it up with, this time."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Morning, clerk. Anything that wants talking round?",
+      "Corvin Ashby. Just that, today."
+    ],
+    "keeping": [
+      "Well. Honestly well. I'm hoping you can tell the difference now."
+    ]
+  },
+  "draft": true
+}

@@ -103,6 +103,8 @@ const SETTINGS := {
 	# first call (dialog D5).
 	"dialog.long_gaps": true,
 	"dialog.glimpses": true,
+	# The cast change for good when their turning points come (dialog D6).
+	"dialog.turns": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -191,6 +193,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("memory.misremember")
 	settings.erase("dialog.long_gaps")
 	settings.erase("dialog.glimpses")
+	settings.erase("dialog.turns")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

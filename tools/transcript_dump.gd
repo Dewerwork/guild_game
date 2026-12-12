@@ -205,7 +205,7 @@ func _play_one(options: Dictionary) -> int:
 	var base := _abs(options["out"]).path_join("%s_%d" % [player_name, seed_value])
 	var record := {"player": player_name, "seed": seed_value, "months": int(options["months"]), "days": _sim.calendar.day,
 		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim),
-		"misremembered": _misremembered(_sim)}
+		"misremembered": _misremembered(_sim), "turned": _turned(_sim)}
 	_write(base + ".json", JSON.stringify(record))
 	_write(base + ".txt", _readable(record))
 	return 0
@@ -275,6 +275,8 @@ func _notices(seen: int) -> int:
 	for i: int in range(seen, notices.size()):
 		var notice: Dictionary = notices[i]
 		var category := "Story scenes" if str(notice.get("type", "")) == "story" else "Staff talk"
+		if category == "Story scenes" and _is_turn(str(notice.get("id", "")), "", str(notice.get("title", ""))):
+			category = "Turning points"
 		for line: Variant in notice.get("lines", []):
 			if line is Dictionary:
 				_add("notice:" + str(notice.get("type", "")), category, str(notice.get("id", "")),
@@ -370,7 +372,8 @@ func _category(key: String, line_id: String) -> String:
 				return "Farewells & last words"
 			return "Work, requests & refusals"
 		"story":
-			return "Story scenes"
+			var teller := _sim.find_adventurer(key.trim_prefix("story:")) if _sim != null else null
+			return "Turning points" if teller != null and _is_turn(teller.id, teller.story_beat, "") else "Story scenes"
 		"debrief":
 			return "Debrief"
 		"intake":
@@ -443,6 +446,24 @@ func _written(sim: Simulation) -> Dictionary:
 	for record: Dictionary in sim.data.glimpses:
 		for i: int in range((record.get("lines", []) as Array).size()):
 			add.call("Hall glimpses", "glimpse.%s.%d" % [record["id"], i])
+	return out
+
+
+## Whether a story beat of theirs, by its id or its title, is a turning point (Turns).
+func _is_turn(who_id: String, beat_id: String, title: String) -> bool:
+	for turn: Dictionary in _sim.data.turns:
+		if str(turn["who"]) == who_id and (str(turn["id"]) == beat_id or (not title.is_empty() and str(turn["title"]) == title)):
+			return true
+	return false
+
+
+## The turning points that came (Turns), by whom and when, in day order.
+func _turned(sim: Simulation) -> Array:
+	var out: Array = []
+	for adventurer: Adventurer in sim.adventurers:
+		for id: Variant in adventurer.turned:
+			out.append({"who": adventurer.id, "id": str(id), "day": int(adventurer.turned[id])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
 	return out
 
 
@@ -524,7 +545,57 @@ func build_report(options: Dictionary) -> String:
 	out.append_array(_dry_table(runs, "random"))
 	out.append_array(_repeated(runs, "curious"))
 	out.append_array(_misremembering_table(runs))
+	out.append_array(_turns_table(runs))
 	return "\n".join(out) + "\n"
+
+
+## The turning points that came, by player, over the campaigns, and the lines
+## said afterwards in their new words (dialog D6 on; earlier transcripts
+## have none).
+func _turns_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	var which := {}
+	for run: Dictionary in runs:
+		if not run.has("turned"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"came": 0, "new_words": 0}
+		sums[player]["came"] += (run["turned"] as Array).size()
+		for turn: Dictionary in run["turned"]:
+			var counts: Dictionary = which.get(str(turn["id"]), {})
+			counts[player] = int(counts.get(player, 0)) + 1
+			which[str(turn["id"])] = counts
+		for line: Dictionary in run["lines"]:
+			if str(line["id"]).contains("@"):
+				sums[player]["new_words"] += 1
+	if sums.is_empty():
+		return out
+	out.append("## Turning points")
+	out.append("")
+	out.append("Summed over the campaigns: the turning points that came (`Turns`, `data/turns/`), and the lines said " +
+		"afterwards in their new words, in place of the lines they replaced.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"came": "Turning points that came", "new_words": "Lines said in their new words"}
+	for field: String in ["came", "new_words"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			row.append(str(int((sums.get(player, {}) as Dictionary).get(field, 0))))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	if not which.is_empty():
+		var ids := which.keys()
+		ids.sort()
+		out.append("Campaigns each came in (random, curious):")
+		out.append("")
+		for id: Variant in ids:
+			var counts: Dictionary = which[id]
+			out.append("- `%s`: %d, %d" % [id, int(counts.get("random", 0)), int(counts.get("curious", 0))])
+		out.append("")
+	return out
 
 
 ## How much people misremembered, by player, over the campaigns (from the

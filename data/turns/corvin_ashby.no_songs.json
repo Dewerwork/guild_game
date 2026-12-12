@@ -1,0 +1,93 @@
+{
+  "id": "corvin_ashby.no_songs",
+  "who": "corvin_ashby",
+  "title": "No songs",
+  "about": "Once he is through the worst of losing someone close, he stops singing at the Lantern for a while, and stops performing at the desk.",
+  "when": {
+    "close_died": true,
+    "grieving": false
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Corvin comes to the desk without the lute."
+    },
+    {
+      "speaker": "self",
+      "text": "I've told the Lantern I'm not singing for a while. They took it well. Too well, if I'm honest."
+    },
+    {
+      "speaker": "self",
+      "text": "I had a song half finished. I can't finish it, and I can't sing anything else over the top of it."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Finish it when you can. There's no hurry.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "There's always a hurry. But thank you."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    },
+    {
+      "text": "Sing something else. It might help.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "It might. Not yet. Ask me in a month."
+        }
+      ],
+      "effects": {
+        "loyalty": 2
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 75
+    }
+  },
+  "lines": [
+    {
+      "replaces": "corvin.opener.quest.good",
+      "text": [
+        "\"{quest}\" went well. I haven't made a song of it. I'm off songs for a while."
+      ]
+    },
+    {
+      "replaces": "corvin.quest.good",
+      "text": [
+        "It went well. Everyone did their part. Once I'd have told it better than that, but that's how it went."
+      ]
+    },
+    {
+      "replaces": "corvin.excuse",
+      "text": [
+        "I'll go for a walk. I've taken up walking. Don't spread it about.",
+        "I'll let you get on. I've nowhere to be, which is new."
+      ]
+    },
+    {
+      "replaces": "corvin.person.warm",
+      "text": [
+        "{person}? Good company. I've stopped putting people in verses. I tell them instead."
+      ]
+    }
+  ],
+  "voice": {
+    "goodbyes": [
+      "I'll be about. Not at the Lantern.",
+      "Off for a walk. I'm told it helps."
+    ],
+    "keeping": [
+      "Well enough. Quieter. People keep telling me I'm quieter.",
+      "Fine. Out of voice, but fine."
+    ]
+  },
+  "draft": true
+}

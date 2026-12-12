@@ -1,0 +1,66 @@
+{
+  "id": "hob_garrity.last_season",
+  "who": "hob_garrity",
+  "title": "One more year",
+  "about": "After a long good stretch of work, he decides this year is his last, and starts choosing his jobs for the country.",
+  "when": {
+    "days_signed_at_least": 60,
+    "completed_quests_at_least": 5,
+    "morale_at_least": 55
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hob stops at the desk on his way out to the yard."
+    },
+    {
+      "speaker": "self",
+      "text": "Made my mind up. One more year of this, then I'm done. Knees have been telling me a while. I've started listening."
+    },
+    {
+      "speaker": "self",
+      "text": "Don't make a fuss. I'll still do the work."
+    }
+  ],
+  "effects": {
+    "morale": 5
+  },
+  "lines": [
+    {
+      "replaces": "hob.work.seek",
+      "text": [
+        "Anything with a long view at the end of it. I'm choosing them now. Not so many left to choose."
+      ]
+    },
+    {
+      "replaces": "hob.quest.good",
+      "text": [
+        "Good trip. I'm keeping count of the good ones now. Add that one.",
+        "Easy enough. Saw country I'd not seen before. That's worth more to me than it was."
+      ]
+    },
+    {
+      "replaces": "hob.quest.country",
+      "text": [
+        "Proper country. Sat up an hour after my watch, just looking at it. Don't tell the young ones."
+      ]
+    },
+    {
+      "replaces": "hob.not_today",
+      "text": [
+        "No more talk today. There's time yet."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "Well enough. Making the most of it.",
+      "Fine. Knees and all."
+    ],
+    "goodbyes": [
+      "I'll be in the corner, if you want me.",
+      "Off to sit in the sun while there's sun."
+    ]
+  },
+  "draft": true
+}

@@ -3516,6 +3516,7 @@ func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: Strin
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash() if ask_key.is_empty() \
 			else ("%d|wont_go:%s" % [rng_seed, ask_key]).hash()
+		query.merge(Turns.for_query(self, adventurer))
 		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
 			tuning.get_int("talk.repeat_days"), rng, SpentLines.terms(tuning, adventurer))
 		if picked.has("line"):
@@ -3732,7 +3733,7 @@ func due_beat(adventurer: Adventurer) -> Dictionary:
 		if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
 			continue
 		return beat
-	return {}
+	return Turns.due(self, adventurer)
 
 
 ## True if every condition holds for this adventurer now. Conditions about a
@@ -3835,6 +3836,7 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 ## with the departure notice.
 func _fire_beat(adventurer: Adventurer, beat: Dictionary) -> void:
 	adventurer.fired_beats.append(str(beat["id"]))
+	Turns.taken(self, adventurer, beat)
 	OnMind.spend_day(self, adventurer)
 	var scene_people := {adventurer.id: "told"}
 	var scene_with := str(beat.get("with", ""))
@@ -3883,7 +3885,7 @@ func _settle_story(adventurer: Adventurer) -> void:
 	if not conversation.ended or not stories.has(adventurer.id):
 		return
 	stories.erase(adventurer.id)
-	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat)
+	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat, data.turns)
 	var choices: Array = beat.get("choices", [])
 	var pick := adventurer.story_pick
 	adventurer.story_beat = ""
@@ -5160,7 +5162,7 @@ func _close_debriefs() -> void:
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
-	var beat := Story.beat_of(teller.sheet, teller.story_beat)
+	var beat := Story.beat_of(teller.sheet, teller.story_beat, data.turns)
 	var with_id := str(beat.get("with", ""))
 	return Story.new(data, teller, beat, conversation, find_adventurer(with_id) if not with_id.is_empty() else null)
 
