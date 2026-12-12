@@ -1,0 +1,83 @@
+{
+  "id": "relief",
+  "about": "Someone close to them came home after all.",
+  "weight": 4,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "bond": "close"
+    },
+    {
+      "event_type": [
+        "came_back",
+        "rescued"
+      ]
+    },
+    {
+      "their_part": [
+        "came_back",
+        "rescued"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.relief.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I've been watching the door all week."
+      ]
+    },
+    {
+      "id": "stance.relief.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I lit a candle for {person}. I shall light another to give thanks."
+      ]
+    },
+    {
+      "id": "stance.relief.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I had begun to write something for {person}. I shall not need it."
+      ]
+    },
+    {
+      "id": "stance.relief.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I knew {person} would make it. First round's on me."
+      ]
+    },
+    {
+      "id": "stance.relief.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Good. I'll sleep tonight."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,87 @@
+{
+  "id": "guilt",
+  "about": "They were there when it went badly for someone else.",
+  "weight": 3,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "bad"
+    },
+    {
+      "was_there": true
+    },
+    {
+      "trait_at_least": {
+        "empathy": 50
+      }
+    },
+    {
+      "on_job": true
+    },
+    {
+      "not_event_type": [
+        "came_back"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.guilt.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I was right there. I should have done something."
+      ]
+    },
+    {
+      "id": "stance.guilt.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I was there, and I could not stop it."
+      ]
+    },
+    {
+      "id": "stance.guilt.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I was there. I ought to have seen it coming."
+      ]
+    },
+    {
+      "id": "stance.guilt.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I was right next to {person}. I should've been faster."
+      ]
+    },
+    {
+      "id": "stance.guilt.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I was there. I should have been quicker."
+      ]
+    }
+  ],
+  "draft": true
+}

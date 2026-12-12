@@ -1,0 +1,77 @@
+{
+  "id": "grief_close",
+  "about": "Someone close to them is dead.",
+  "weight": 5,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "bond": "close"
+    },
+    {
+      "event_type": [
+        "died",
+        "marked_dead"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.grief_close.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I don't know what to do now."
+      ]
+    },
+    {
+      "id": "stance.grief_close.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I shall say the words for {person} tonight."
+      ]
+    },
+    {
+      "id": "stance.grief_close.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "{person} was worth more than most in this hall."
+      ]
+    },
+    {
+      "id": "stance.grief_close.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I'm drinking to {person} tonight. Nobody had better stop me."
+      ]
+    },
+    {
+      "id": "stance.grief_close.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I'll miss {person}."
+      ]
+    }
+  ],
+  "draft": true
+}

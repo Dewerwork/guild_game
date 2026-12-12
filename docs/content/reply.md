@@ -30,6 +30,7 @@ Replies are written by kind of event, not per event: one record covers every eve
 | `replies` | yes | What the clerk may say: see below. The clerk is offered at most three that fit, those that ask first, then "[Say nothing.]" |
 | `ask` | no | What a reply that asks is answered as, the first that fits: `quest` (the job the memory is of: its answer lines), `person` (someone else in it, alive: what they think of them), `keeping` (how they are). `[]` or left out: no reply of this kind can ask |
 | `default` | no | `true` for the one record that answers any event the others do not name |
+| `news` | no | `true` for the one record that answers news of someone else, seen or heard of, when `dialog.stances` is on (dialog D4); its `ask` is `person`, the one it happened to |
 | `about` | no | A sentence for other writers |
 | `draft` | no | `true` while the record awaits approval |
 

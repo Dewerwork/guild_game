@@ -1,0 +1,13 @@
+{
+  "id": "warm",
+  "about": "Kindly and careful; offers to help, speaks gently.",
+  "order": 2,
+  "when": [
+    {
+      "trait_at_least": {
+        "empathy": 65
+      }
+    }
+  ],
+  "draft": true
+}

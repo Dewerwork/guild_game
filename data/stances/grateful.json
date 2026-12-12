@@ -1,0 +1,74 @@
+{
+  "id": "grateful",
+  "about": "Someone brought them home, or took a blow meant for them.",
+  "weight": 4,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "my_part": [
+        "rescued",
+        "spared"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.grateful.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I don't know how I'll ever pay {person} back."
+      ]
+    },
+    {
+      "id": "stance.grateful.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I owe {person} more than I can say. I shall find a way to say it anyway."
+      ]
+    },
+    {
+      "id": "stance.grateful.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I'd have managed, I expect. Still, I'll see {person} right for it."
+      ]
+    },
+    {
+      "id": "stance.grateful.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I owe {person} one. I'll pay it back on the next job."
+      ]
+    },
+    {
+      "id": "stance.grateful.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I owe {person} for that."
+      ]
+    }
+  ],
+  "draft": true
+}

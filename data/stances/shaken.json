@@ -1,0 +1,77 @@
+{
+  "id": "shaken",
+  "about": "Something went badly for them.",
+  "weight": 1,
+  "when": [
+    {
+      "whose": "self"
+    },
+    {
+      "fortune": "bad"
+    },
+    {
+      "not_event_type": [
+        "came_back",
+        "marked_dead"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.shaken.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I'd like something small next. If that's all right."
+      ]
+    },
+    {
+      "id": "stance.shaken.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I would like a quiet day or two, if the board allows."
+      ]
+    },
+    {
+      "id": "stance.shaken.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "A setback. I shall want a better job next time."
+      ]
+    },
+    {
+      "id": "stance.shaken.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I'll be back out before you know it."
+      ]
+    },
+    {
+      "id": "stance.shaken.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Next one'll go better."
+      ]
+    }
+  ],
+  "draft": true
+}

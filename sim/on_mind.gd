@@ -26,7 +26,7 @@ extends RefCounted
 
 const DIR := "res://data/replies"
 const FIELDS: Array[String] = ["id", "events", "replies"]
-const OPTIONAL: Array[String] = ["default", "ask", "draft", "about"]
+const OPTIONAL: Array[String] = ["default", "ask", "draft", "about", "news"]
 const REPLY_FIELDS: Array[String] = ["text", "approach", "then", "valence", "events", "aspect", "ask", "draft"]
 const THEN: Array[String] = ["ask", "nod"]
 const TARGETS: Array[String] = ["quest", "person", "keeping"]
@@ -82,10 +82,15 @@ static func valence_band(valence: int) -> String:
 ## about. Asking ones first, at most MOST. Each is the reply's record with
 ## "topic" (the topic an asking reply is answered as, or "").
 static func replies_for(sim: Simulation, adventurer: Adventurer, memory: Dictionary) -> Array[Dictionary]:
-	var event := sim.events.find(int(memory["event"]))
+	var event := Gossip.event_of(sim, int(memory["event"]))
 	if event.is_empty():
 		return []
-	var record := record_for(sim.data, str(event["type"]))
+	var via := str(memory.get("via", "lived"))
+	# News of someone else they did not live through (Stances, dialog D4)
+	# has replies of its own, about the one it happened to.
+	var record := news_record(sim.data) if Stances.on(sim.tuning) and via != "lived" else {}
+	if record.is_empty():
+		record = record_for(sim.data, str(event["type"]))
 	var band := valence_band(int(memory["valence"]))
 	var asking: Array[Dictionary] = []
 	var nods: Array[Dictionary] = []
@@ -96,7 +101,7 @@ static func replies_for(sim: Simulation, adventurer: Adventurer, memory: Diction
 			continue
 		var shown := reply.duplicate()
 		if str(reply["then"]) == "ask":
-			var topic := ask_topic(sim, adventurer, event, reply.get("ask", record.get("ask", [])))
+			var topic := ask_topic(sim, adventurer, event, reply.get("ask", record.get("ask", [])), via)
 			if topic.is_empty():
 				continue
 			shown["topic"] = topic
@@ -110,9 +115,19 @@ static func replies_for(sim: Simulation, adventurer: Adventurer, memory: Diction
 	return out.slice(0, MOST)
 
 
+## The replies to news of someone else (Stances): the record marked "news".
+## {} if there is none.
+static func news_record(data: GameData) -> Dictionary:
+	for record: Dictionary in data.replies:
+		if bool(record.get("news", false)):
+			return record
+	return {}
+
+
 ## The topic "What happened?" is answered as: the first of targets that fits,
 ## or "" if none does.
-static func ask_topic(sim: Simulation, adventurer: Adventurer, event: Dictionary, targets: Array) -> String:
+static func ask_topic(sim: Simulation, adventurer: Adventurer, event: Dictionary, targets: Array,
+		via: String = "lived") -> String:
 	for target: Variant in targets:
 		match str(target):
 			"quest":
@@ -120,7 +135,7 @@ static func ask_topic(sim: Simulation, adventurer: Adventurer, event: Dictionary
 				if not quest_id.is_empty() and sim.quests.has(quest_id):
 					return "quest:" + quest_id
 			"person":
-				for person_id: String in EventLog.subjects_for(event, adventurer.id):
+				for person_id: String in Stances.subjects_of(event, adventurer.id, via):
 					var other := sim.find_adventurer(person_id)
 					if other != null and other.alive and person_id != adventurer.id:
 						return "person:" + person_id

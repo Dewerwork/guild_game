@@ -92,6 +92,10 @@ const SETTINGS := {
 	# The question sheet is leads, follow-ups and the index (dialog D3).
 	"dialog.leads": true,
 	"dialog.follow_ups": true,
+	# News of others is on their mind, said as a plain fact and how they
+	# take it, or tied to an earlier job (dialog D4).
+	"dialog.stances": true,
+	"dialog.links": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -136,7 +140,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## the region map, and the first three stages of the dialog rework, and with the
+## the region map, and the first four stages of the dialog rework, and with the
 ## examiner's visit, her seniority weights and the clerk's rent and food as
 ## they were before 3 December. They are real saves from older versions, so
 ## they cannot be written again.
@@ -175,6 +179,8 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.one_thing")
 	settings.erase("dialog.leads")
 	settings.erase("dialog.follow_ups")
+	settings.erase("dialog.stances")
+	settings.erase("dialog.links")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

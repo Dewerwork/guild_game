@@ -1,0 +1,46 @@
+{
+  "id": "broke_up",
+  "about": "A couple parted.",
+  "lines": [
+    {
+      "id": "fact.broke_up.heard",
+      "when": [
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{person}'s sweetheart has broken it off."
+      ]
+    },
+    {
+      "id": "fact.broke_up.left_me",
+      "when": [
+        {
+          "role": "left_them"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "{person} has broken it off with me."
+      ]
+    },
+    {
+      "id": "fact.broke_up.left_them",
+      "when": [
+        {
+          "role": "was_left"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "I've broken it off with {person}."
+      ]
+    }
+  ],
+  "draft": true
+}

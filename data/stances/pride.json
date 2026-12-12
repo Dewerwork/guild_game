@@ -1,0 +1,79 @@
+{
+  "id": "pride",
+  "about": "Something went well for someone close to them.",
+  "weight": 1,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "good"
+    },
+    {
+      "bond": "close"
+    },
+    {
+      "not_event_type": [
+        "took_the_blow"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.pride.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "{person} has always been good to me. They deserve it."
+      ]
+    },
+    {
+      "id": "stance.pride.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I am glad for {person}. They have worked for it."
+      ]
+    },
+    {
+      "id": "stance.pride.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I taught {person} a thing or two, you know."
+      ]
+    },
+    {
+      "id": "stance.pride.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "That's {person} for you. I said so from the start."
+      ]
+    },
+    {
+      "id": "stance.pride.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "{person} earned that."
+      ]
+    }
+  ],
+  "draft": true
+}

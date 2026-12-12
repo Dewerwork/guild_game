@@ -526,7 +526,15 @@ func bank_line(kind: String) -> Dictionary:
 static func mind_memory(sim: Simulation, who: Adventurer) -> Dictionary:
 	if OnMind.spoken_today(sim, who):
 		return {}
-	return opener_memory(who, sim.calendar.day, sim.tuning, sim.knowledge.told_by(who.id))
+	var own := opener_memory(who, sim.calendar.day, sim.tuning, sim.knowledge.told_by(who.id))
+	if not Stances.on(sim.tuning):
+		return own
+	# With stances (dialog D4), news of someone else they take a stance on
+	# is on their mind too: whichever sits stronger with them.
+	var news := Stances.news_memory(sim, who)
+	if news.is_empty() or not own.is_empty() and Memory.effective(own, sim.calendar.day) >= Memory.effective(news, sim.calendar.day):
+		return own
+	return news
 
 
 ## The chat opens with what is on their mind: the memory's opener line. The
@@ -536,12 +544,98 @@ func _on_mind() -> Dictionary:
 	var memory := mind_memory(sim, adventurer)
 	if memory.is_empty():
 		return _first_line(_greeting())
-	var said := _memory_line("opener", "", "", memory)
+	var said := _stance_opening(memory) if Stances.on(sim.tuning) else {}
+	if said.is_empty():
+		said = _memory_line("opener", "", "", memory)
 	if said.is_empty():
 		return _first_line(_greeting())
 	OnMind.spend_day(sim, adventurer)
 	conversation.flags.append(OnMind.MIND_FLAG + str(int(memory["event"])))
 	return _first_line(said)
+
+
+## What is on their mind said as a plain fact and how they take it
+## (Stances, dialog D4): the fact line, then their stance line, or the
+## earlier job they tie it to (a link), as one thing said. For news of
+## someone else; for their own, only when no opener of their own fits (the
+## shared openers word a feeling for anyone). {} when no stance is taken or
+## no line fits.
+func _stance_opening(memory: Dictionary) -> Dictionary:
+	var at := Stances.situation(sim, adventurer, memory)
+	if at.is_empty():
+		return {}
+	var heard := Gossip.is_heard(memory)
+	if not heard:
+		var info := _memory_info(memory)
+		if sim.line_bank.fits_any({"speaker": adventurer.id, "kind": "opener", "topic": "", "approach": "",
+				"facts": info["facts"]}, true):
+			return {}
+	var event := Stances.believed_event(sim, adventurer, memory)
+	var subject := str(at.get("subject", ""))
+	var values := _news_values(event, subject)
+	var refs := {"events": [int(event["id"])], "people": [subject] if not subject.is_empty() else []}
+	var self_facts := _self_facts()
+	var fact_facts := self_facts.duplicate()
+	fact_facts.merge(Stances.fact_facts(sim, adventurer, memory, at), true)
+	if not sim.line_bank.fits_any({"speaker": adventurer.id, "kind": "fact", "topic": "", "approach": "", "facts": fact_facts}):
+		return {}
+	var voice_facts := self_facts.duplicate()
+	voice_facts["voice"] = Stances.voice_type(sim, adventurer)
+	var second_kind := ""
+	var second_topic := ""
+	if Stances.links_on(sim.tuning):
+		var link := Stances.link_for(sim, adventurer, memory)
+		if not link.is_empty() and sim.line_bank.fits_any({"speaker": adventurer.id, "kind": "link",
+				"topic": str(link["link"]), "approach": "", "facts": voice_facts}):
+			second_kind = "link"
+			second_topic = str(link["link"])
+			values["earlier"] = sim.quest_title(str(link["earlier"]))
+			if subject.is_empty() and not str(link["person"]).is_empty():
+				values["person"] = _news_values(event, str(link["person"]))["person"]
+	if second_kind.is_empty():
+		var stance := Stances.pick(sim, adventurer, memory)
+		if stance.is_empty() or not sim.line_bank.fits_any({"speaker": adventurer.id, "kind": "stance", "topic": stance,
+				"approach": "", "facts": voice_facts}):
+			return {}
+		second_kind = "stance"
+		second_topic = stance
+	var fact := _line("fact", "", "", fact_facts, values, refs)
+	var second := _line(second_kind, second_topic, "", voice_facts, values, refs)
+	if fact.is_empty() or second.is_empty():
+		return {}
+	if heard:
+		# News they were told is passed on as a rumour: the clerk has it as
+		# they believe it.
+		refs["rumour"] = true
+		var row := sim.beliefs.latest(adventurer.id, int(event["id"]))
+		Gossip.clerk_believes(sim, adventurer.id, Gossip.event_of(sim, int(memory["event"])), row.get("changes", {}))
+	return {"speaker": "adventurer", "text": "%s %s" % [fact["text"], second["text"]], "line_id": second["line_id"],
+		"fact_id": fact["line_id"], "aside": "", "refs": refs}
+
+
+## The words a fact or stance line about this event is filled with, as the
+## speaker believes it: whom it happened to, the job, how it ended, and so on.
+func _news_values(event: Dictionary, subject_id: String) -> Dictionary:
+	var event_facts: Dictionary = event["facts"]
+	var values := {
+		"quest": sim.quest_title(str(event["quest"])) if not str(event["quest"]).is_empty() else "",
+		"outcome": EventLog.tier_words(str(event["type"]), str(event_facts.get("tier", ""))),
+		"condition": str(event_facts.get("condition", "")).to_lower(),
+		"title": str(event_facts.get("title", "")),
+		"days_ago": days_ago_words(sim.calendar.day - int(event["day"])),
+		"person": "",
+	}
+	# A condition the type's scale does not name (a sprained ankle) reads as
+	# "hurt" in a fact.
+	var scale := EventLog.scale_of(str(event["type"]), "condition")
+	if not scale.is_empty() and not scale.has(str(event_facts.get("condition", ""))):
+		values["condition"] = ""
+	if not subject_id.is_empty():
+		var named := People.find_rememberer(sim, subject_id)
+		if named != null:
+			var titled := named is Townsperson and Townsfolk.first_name(named.name) != named.name.get_slice(" ", 0)
+			values["person"] = named.name if titled else short_name(named.name)
+	return values
 
 
 ## The clerk's replies to what is on their mind, before saying nothing.

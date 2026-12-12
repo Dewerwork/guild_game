@@ -1,0 +1,29 @@
+{
+  "id": "overrule_went_badly",
+  "about": "Someone went out against the infirmary's advice, and it went badly.",
+  "lines": [
+    {
+      "id": "fact.overrule_went_badly.self",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I went out against the infirmary's advice, and it went badly."
+      ]
+    },
+    {
+      "id": "fact.overrule_went_badly.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} went out against the infirmary's advice, and it went badly."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,94 @@
+{
+  "id": "rescued",
+  "about": "Someone had to be brought home.",
+  "lines": [
+    {
+      "id": "fact.rescued.heard",
+      "when": [
+        {
+          "role": "rescued"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} had to be brought home from \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.rescued.heard_any",
+      "when": [
+        {
+          "role": "rescued"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{person} had to be brought home."
+      ]
+    },
+    {
+      "id": "fact.rescued.carried",
+      "when": [
+        {
+          "role": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "I brought {person} home from \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.rescued.carried_any",
+      "when": [
+        {
+          "role": "rescued"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "I brought {person} home."
+      ]
+    },
+    {
+      "id": "fact.rescued.carried_me",
+      "when": [
+        {
+          "role": "rescuer"
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} brought me home from \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.rescued.carried_me_any",
+      "when": [
+        {
+          "role": "rescuer"
+        }
+      ],
+      "text": [
+        "{person} brought me home."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "married",
+  "about": "Someone was married.",
+  "lines": [
+    {
+      "id": "fact.married.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} is married now."
+      ]
+    }
+  ],
+  "draft": true
+}

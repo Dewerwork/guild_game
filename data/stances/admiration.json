@@ -1,0 +1,88 @@
+{
+  "id": "admiration",
+  "about": "Someone they are not close to did something worth doing.",
+  "weight": 2,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "good"
+    },
+    {
+      "bond": "distant"
+    },
+    {
+      "trait_at_most": {
+        "ambition": 59
+      }
+    },
+    {
+      "event_type": [
+        "took_the_blow",
+        "rose_a_rank",
+        "chartered",
+        "quest_returned",
+        "good_catch"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.admiration.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I couldn't have done that."
+      ]
+    },
+    {
+      "id": "stance.admiration.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "That took courage. I shall tell {person} so."
+      ]
+    },
+    {
+      "id": "stance.admiration.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "Credit where it is due. {person} did well."
+      ]
+    },
+    {
+      "id": "stance.admiration.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Fair play to {person}."
+      ]
+    },
+    {
+      "id": "stance.admiration.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Good for {person}."
+      ]
+    }
+  ],
+  "draft": true
+}
