@@ -90,7 +90,7 @@
         "test_trade_haggle.gd", "test_bargain.gd", "test_promises.gd", "test_overheard.gd", "test_files.gd",
         "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd", "test_transcript_dump.gd",
         "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd",
-        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd"]
+        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd"]
     },
     "people": {
       "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",
