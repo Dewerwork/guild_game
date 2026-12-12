@@ -204,7 +204,8 @@ func _play_one(options: Dictionary) -> int:
 		people[adventurer.id] = {"name": adventurer.name, "own": _own_lines(adventurer), "cast": _is_cast(data, adventurer.id)}
 	var base := _abs(options["out"]).path_join("%s_%d" % [player_name, seed_value])
 	var record := {"player": player_name, "seed": seed_value, "months": int(options["months"]), "days": _sim.calendar.day,
-		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim)}
+		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim),
+		"misremembered": _misremembered(_sim)}
 	_write(base + ".json", JSON.stringify(record))
 	_write(base + ".txt", _readable(record))
 	return 0
@@ -384,6 +385,35 @@ func _category(key: String, line_id: String) -> String:
 
 ## How many lines are written of each category, by id: the line bank (with
 ## every voice), the backstory facts and the exchanges.
+## How much misremembering there was (Misremember): at the end, the
+## memories people held of something they were at, and how many had
+## drifted; and the versions of something someone was at that they told the
+## clerk, or passed on to others, other than as it was.
+func _misremembered(sim: Simulation) -> Dictionary:
+	var memories := 0
+	var drifted := 0
+	for adventurer: Adventurer in sim.adventurers:
+		for memory: Dictionary in adventurer.memories:
+			var event := sim.events.find(int(memory["event"]))
+			if Gossip.is_heard(memory) or event.is_empty():
+				continue
+			memories += 1
+			if not Misremember.changes(sim, adventurer, event).is_empty():
+				drifted += 1
+	var told_clerk := 0
+	var passed_on := 0
+	for row: Dictionary in sim.beliefs.rows:
+		var event := sim.events.find(int(row["event"]))
+		if str(row["how"]) != "gossip" or (row["changes"] as Dictionary).is_empty() or event.is_empty() \
+				or not (event["people"] as Dictionary).has(str(row["from"])):
+			continue
+		if str(row["knower"]) == EventLog.CLERK:
+			told_clerk += 1
+		else:
+			passed_on += 1
+	return {"memories": memories, "drifted": drifted, "told_clerk": told_clerk, "passed_on": passed_on}
+
+
 func _written(sim: Simulation) -> Dictionary:
 	var out := {}
 	var seen := {}
@@ -485,7 +515,42 @@ func build_report(options: Dictionary) -> String:
 	out.append_array(_dry_table(runs, "curious"))
 	out.append_array(_dry_table(runs, "random"))
 	out.append_array(_repeated(runs, "curious"))
+	out.append_array(_misremembering_table(runs))
 	return "\n".join(out) + "\n"
+
+
+## How much people misremembered, by player, over the campaigns (from the
+## misremembering pull request on; earlier transcripts have none).
+func _misremembering_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	for run: Dictionary in runs:
+		if not run.has("misremembered"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"memories": 0, "drifted": 0, "told_clerk": 0, "passed_on": 0}
+		for field: Variant in sums[player]:
+			sums[player][field] += int((run["misremembered"] as Dictionary).get(field, 0))
+	if sums.is_empty():
+		return out
+	out.append("## Misremembering")
+	out.append("")
+	out.append("Summed over the campaigns: the memories people held at the end of something they were at, and how many " +
+		"had drifted with them (`Misremember`); and the accounts of something someone was at that they told the clerk, " +
+		"or passed on to someone else, in a version other than how it went.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"memories": "Memories of something they were at", "drifted": "Drifted with them",
+		"told_clerk": "Told the clerk in their version", "passed_on": "Passed on in their version"}
+	for field: String in ["memories", "drifted", "told_clerk", "passed_on"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			row.append(str(int((sums.get(player, {}) as Dictionary).get(field, 0))))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	return out
 
 
 func _category_table(runs: Array[Dictionary], options: Dictionary) -> PackedStringArray:

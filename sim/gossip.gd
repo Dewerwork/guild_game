@@ -43,10 +43,13 @@ static func event_of(sim: Simulation, event_id: int) -> Dictionary:
 
 ## A copy of the event as this person believes it: their newest belief's
 ## changes laid over its facts, and its size from them if set. For someone
-## with no belief about it, the event itself. "drifted" is true when their
-## version has changes, whatever the truth is now.
+## with no belief about it, the event itself, or, for someone who was there,
+## the event as they now remember it (Misremember). "drifted" is true when
+## their version has changes, whatever the truth is now.
 static func believed(sim: Simulation, person_id: String, event: Dictionary) -> Dictionary:
 	var row := sim.beliefs.latest(person_id, int(event["id"]))
+	if row.is_empty() and Misremember.on(sim.tuning):
+		return as_told(event, Misremember.changes(sim, People.find_rememberer(sim, person_id), event))
 	return as_told(event, row.get("changes", {}))
 
 
@@ -477,12 +480,13 @@ static func tie_kind(sim: Simulation, id: String, other_id: String) -> String:
 
 
 ## The changes the listener receives (design 1.5). Someone who was there
-## tells it as it was, so passes none. A retelling passes the teller's own
+## tells it as they remember it (Misremember: as it was, unless it has
+## drifted with them), and passes that. A retelling passes the teller's own
 ## version, and may drift: each kind is rolled once. Only soft facts move.
 static func drift(sim: Simulation, teller: Person, memory: Dictionary, event: Dictionary,
 		rng: RandomNumberGenerator) -> Dictionary:
 	if not is_heard(memory):
-		return {}
+		return Misremember.changes(sim, teller, event)
 	var tuning := sim.tuning
 	var type := str(event["type"])
 	var changes: Dictionary = (sim.beliefs.latest(teller.id, int(event["id"])).get("changes", {}) as Dictionary).duplicate(true)
@@ -795,13 +799,15 @@ static func write_caught(sim: Simulation, listener: Person, event: Dictionary, r
 
 
 ## Whether this person knows better than this version of the event: they
-## were at the true event, and this is not how it went; or it never
+## were at the true event, and this is neither how it went nor how they
+## remember it (Misremember); or it never
 ## happened, and it names them, or stands in for something they were at, or
 ## is about a job they were on.
 static func knows_better(sim: Simulation, person_id: String, event: Dictionary, changes: Dictionary) -> bool:
 	var people: Dictionary = event["people"]
 	if not Beliefs.is_unreal(int(event["id"])):
-		return people.has(person_id) and not changes.is_empty()
+		return people.has(person_id) and not changes.is_empty() \
+			and changes != Misremember.changes(sim, People.find_rememberer(sim, person_id), event)
 	if people.has(person_id):
 		return true
 	var truth := sim.events.find(int(event.get("stands_for", 0)))

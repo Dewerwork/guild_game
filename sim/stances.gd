@@ -126,12 +126,13 @@ static func subjects_of(event: Dictionary, person_id: String, via: String) -> Ar
 
 
 ## The event as this person believes it: their version of news they were
-## told, the event itself otherwise.
+## told, and of something they were at as they now remember it
+## (Misremember); the event itself otherwise.
 static func believed_event(sim: Simulation, speaker: Adventurer, memory: Dictionary) -> Dictionary:
 	var event := Gossip.event_of(sim, int(memory["event"]))
 	if event.is_empty():
 		return {}
-	return Gossip.believed(sim, speaker.id, event) if Gossip.is_heard(memory) else event
+	return Gossip.believed(sim, speaker.id, event) if Gossip.is_heard(memory) else Misremember.version(sim, speaker, event)
 
 
 static func band_of(valence: int) -> String:
@@ -177,7 +178,7 @@ static func holds(name: String, arg: Variant, at: Dictionary) -> bool:
 		"strength_at_least":
 			return float(at.get("strength", 0.0)) >= float(arg)
 		"trait_at_least", "trait_at_most":
-			var speaker: Adventurer = at.get("speaker")
+			var speaker: Person = at.get("speaker")
 			if speaker == null or not arg is Dictionary:
 				return false
 			for trait_name: Variant in arg:

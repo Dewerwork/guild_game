@@ -4070,6 +4070,7 @@ func _learn_from_lines(key: String, from_index: int) -> void:
 		if told.is_empty() and (refs.get("facts", []) as Array).is_empty() and (refs.get("people", []) as Array).is_empty():
 			continue
 		knowledge.add_heard(calendar.day, speaker.id, key, i, str(line["text"]), refs)
+		Misremember.told_clerk(self, speaker, told)
 		for memory: Dictionary in speaker.memories:
 			if told.has(int(memory["event"])):
 				knowledge.note_told(speaker.id, int(memory["event"]))
