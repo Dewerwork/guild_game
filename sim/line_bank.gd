@@ -20,7 +20,22 @@ extends RefCounted
 ## the conversation's generator.
 
 const KINDS: Array[String] = ["greeting", "opener", "answer", "decline", "excuse", "goodbye", "aside", "not_today", "wont_go",
-	"rumour", "shifty", "overheard"]
+	"rumour", "shifty", "overheard",
+	# Hall gossip half-heard (Fragments): narration, with the teller as the speaker.
+	"fragment",
+	# What they say back when the clerk acknowledges what was on their mind (OnMind).
+	"reply",
+	# Something that happened, said plainly (data/facts/), then how they take
+	# it (their stance: the topic is the stance's id), or the earlier job they
+	# tie it to (the topic is the kind of link) (Stances, dialog D4).
+	"fact", "stance", "link",
+	# Asked again with nothing new since: something short and plain, its
+	# topic the subject (SpentLines, dialog D5).
+	"plain",
+	# A question they ask the clerk, what they say back to the answer, and
+	# what they say when it comes back; the topic is the question and part
+	# (Questions, dialog D7).
+	"question"]
 ## The reasons a refusal to go out may give, for wont_go lines (see Simulation._refusal).
 const REFUSAL_REASONS: Array[String] = ["solo", "low_spirits", "dread", "rank", "grudge", "never_split", "grieving"]
 ## Refusals said from the bank rather than the sheet's voice: the ones that name someone.
@@ -29,6 +44,10 @@ const BANK_REASONS: Array[String] = ["grudge", "never_split", "grieving"]
 const TOPICS: Array[String] = [
 	"keeping", "yourself", "yourself.reminder", "yourself.nothing",
 	"work.seek", "work.avoid", "work.dread", "work.open",
+	# Asked what to keep them off, with nothing they will say (dialog.one_answer).
+	"work.none",
+	# A follow-up with nothing more behind it (Leads, dialog D3).
+	"follow.none",
 	"quest", "quest.incident", "person", "person.shared",
 	"person.relation", "work.with", "work.not_with", "mediate", "promise", "talk", "talk.nothing",
 	# Nothing to tell of the roads (regional map M6).
@@ -77,18 +96,32 @@ const CONDITIONS: Array[String] = [
 	# The clerk's advice (Advice): whether it was to do less of something,
 	# and whether they mean to take it.
 	"against", "heeded",
+	# What the clerk caught of a half-heard rumour (Fragments.CAUGHT).
+	"caught",
+	# The voice type someone speaks shared lines in (Stances.voice_type).
+	"voice",
 ]
 const PLACEHOLDERS: Array[String] = ["name", "quest", "person", "tier", "days_ago", "share", "condition", "place",
-	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words"]
+	"fact", "tag", "item", "until", "title", "about", "source", "blamed", "reason", "activity", "road", "words",
+	# Whom a half-heard rumour was told to (Fragments), and how a job ended,
+	# in plain words rather than the file's (EventLog.tier_words).
+	"listener", "outcome",
+	# The earlier job a link ties this one to (Stances.link_for).
+	"earlier"]
 ## What a placeholder says when the line is about nothing that fills it.
 const PLACEHOLDER_DEFAULTS := {
 	"name": "They", "quest": "that job", "person": "someone", "tier": "done", "days_ago": "a while back",
 	"share": "my share", "condition": "hurt", "place": "home", "fact": "that", "tag": "that kind of",
 	"item": "kit", "title": "the exam", "about": "someone", "source": "someone", "blamed": "someone",
 	"reason": "had their reasons", "activity": "that", "road": "the road", "words": "Nothing to speak of",
+	"listener": "the other", "outcome": "in the end", "earlier": "the last one",
 }
-const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft"]
+const LINE_KEYS: Array[String] = ["id", "kind", "topic", "approach", "when", "text", "aside", "draft",
+	# Said over and over by nature, so never spent for long (SpentLines).
+	"repeatable"]
 const VALENCE_BANDS := {"bad": -60, "mixed": 0, "good": 60}
+## What _turn_fits reads when a query has no turning points. Never written to.
+const NO_TURNS := {}
 
 ## Every line, compiled: the fields above plus "speaker" ("" for anyone) and
 ## "source" ("generic", "sheet" or "voice").
@@ -97,6 +130,8 @@ var lines: Array[Dictionary] = []
 var _by_key: Dictionary = {}
 ## Approach ids, for validation.
 var approaches: Array[String] = []
+## Speaker id -> their turning points' lines (_add_turns).
+var _turn_lines: Dictionary = {}
 
 
 func _init(data: GameData = null) -> void:
@@ -112,6 +147,30 @@ func _init(data: GameData = null) -> void:
 		for line: Variant in sheet.get("lines", []):
 			if line is Dictionary:
 				_add(line, sid, "sheet")
+	# The shared stance lines, by voice type, and the fact lines, by event
+	# type (Stances).
+	for record: Dictionary in data.stances:
+		for line: Variant in record.get("lines", []):
+			if line is Dictionary:
+				var def: Dictionary = (line as Dictionary).duplicate(true)
+				def["kind"] = "stance"
+				def["topic"] = str(record["id"])
+				def["draft"] = bool(def.get("draft", record.get("draft", false)))
+				_add(def, "", "generic")
+	for record: Dictionary in data.facts:
+		for line: Variant in record.get("lines", []):
+			if line is Dictionary:
+				var def: Dictionary = (line as Dictionary).duplicate(true)
+				def["kind"] = "fact"
+				def["when"] = [{"event_type": str(record["id"])}] + (def.get("when", []) as Array)
+				def["draft"] = bool(def.get("draft", record.get("draft", false)))
+				_add(def, "", "generic")
+	_add_turns(data)
+	# The questions people ask the clerk: the cast's in their own voice, the
+	# rest shared, by voice type (Questions).
+	for record: Dictionary in data.questions:
+		for def: Dictionary in Questions.lines_of(record):
+			_add(def, str(record.get("who", "")), "sheet" if record.has("who") else "generic")
 
 
 ## The lines this person has in their voice now, read from their sheet and
@@ -130,9 +189,11 @@ static func voice_lines_of(adventurer: Adventurer) -> Array[Dictionary]:
 ## Chooses a line. query: {"speaker": id, "kind", "topic", "approach", "facts": {...},
 ## "need_condition": bool}. extra: lines to consider beside the bank's (their
 ## voice). heard: "<line id>#<variant>" -> the day the clerk last heard it.
+## spent: SpentLines.terms(), for spending their own lines for long (dialog
+## D5): then a wording of theirs never heard beats one that has come back.
 ## Returns {"line", "variant", "text", "trace"}, or {} if nothing fits.
 func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day: int, repeat_days: int,
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, spent: Dictionary = {}) -> Dictionary:
 	var trace := {"query": query.duplicate(true), "candidates": [], "winner": "", "note": ""}
 	var candidates: Array[Dictionary] = []
 	for line: Dictionary in _matching(query) + extra.filter(func(l: Dictionary) -> bool: return _fits(l, query)):
@@ -144,20 +205,40 @@ func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day:
 	var oldest_line: Dictionary = {}
 	var oldest_variant := -1
 	var oldest_day := 1 << 30
+	# With long gaps, a line said again for want of any other is a shared
+	# one if any fits, not one of theirs still spent.
+	var any_short := not spent.is_empty() and candidates.any(func(line: Dictionary) -> bool:
+		return not SpentLines.long_gap(line))
 	for line: Dictionary in candidates:
 		var score := score_of(line, query)
 		var fresh_variants: Array[int] = []
+		var long := SpentLines.long_gap(line)
 		for i: int in range((line["text"] as Array).size()):
-			var last := int(heard.get("%s#%d" % [line["id"], i], -100000))
-			if day - last >= repeat_days:
+			var key := "%s#%d" % [line["id"], i]
+			var last := int(heard.get(key, -100000))
+			if SpentLines.is_fresh(key, last, day, repeat_days, spent, long):
 				fresh_variants.append(i)
-			if last < oldest_day:
+			if last < oldest_day and not (any_short and long):
 				oldest_day = last
 				oldest_line = line
 				oldest_variant = i
 		(trace["candidates"] as Array).append({"id": line["id"], "score": score, "dropped": fresh_variants.is_empty()})
 		if not fresh_variants.is_empty():
-			fresh.append({"line": line, "score": score, "variants": fresh_variants, "last": _last_heard(line, heard)})
+			fresh.append({"line": line, "score": score, "variants": fresh_variants, "last": _last_heard(line, heard),
+				"long": long})
+	# Spent for long, a wording of theirs never heard beats one come back.
+	if not spent.is_empty():
+		var unheard := func(entry: Dictionary) -> bool:
+			return bool(entry["long"]) and (entry["variants"] as Array).any(func(i: int) -> bool:
+				return not heard.has("%s#%d" % [entry["line"]["id"], i]))
+		if fresh.any(unheard):
+			fresh.assign(fresh.filter(func(entry: Dictionary) -> bool: return not bool(entry["long"]) or unheard.call(entry)))
+			for entry: Dictionary in fresh:
+				if bool(entry["long"]):
+					var kept: Array[int] = []
+					kept.assign((entry["variants"] as Array).filter(func(i: int) -> bool:
+						return not heard.has("%s#%d" % [entry["line"]["id"], i])))
+					entry["variants"] = kept
 	if fresh.is_empty():
 		trace["note"] = "every line heard within %d days: the one heard longest ago" % repeat_days
 		trace["winner"] = oldest_line["id"]
@@ -175,6 +256,15 @@ func choose(query: Dictionary, extra: Array[Dictionary], heard: Dictionary, day:
 	var variant: int = variants[rng.randi_range(0, variants.size() - 1)] if variants.size() > 1 else variants[0]
 	trace["winner"] = picked["line"]["id"]
 	return {"line": picked["line"], "variant": variant, "text": str(picked["line"]["text"][variant]), "trace": trace}
+
+
+## Whether any line in the bank fits the query; with own_only, any of the
+## speaker's own.
+func fits_any(query: Dictionary, own_only: bool = false) -> bool:
+	for line: Dictionary in _matching(query):
+		if not own_only or str(line["speaker"]) == str(query.get("speaker", "")):
+			return true
+	return false
 
 
 ## One point per condition, two for being their own, one for naming the approach.
@@ -216,7 +306,7 @@ static func holds(name: String, arg: Variant, facts: Dictionary) -> bool:
 		"faded":
 			return facts.has("faded") and bool(facts["faded"]) == bool(arg)
 		"tier", "role", "person", "morale_band", "condition", "patience_band", "fact_kind", "event_type", "kind", "romance", "reason", "promise_kind", "where", \
-				"clerk_view", "stretch":
+				"clerk_view", "stretch", "caught", "voice":
 			var key := "role" if name == "role" else name
 			return facts.has(key) and _one_of(arg).has(str(facts[key]))
 		"holds_grudge", "feud", "mentor_of", "pupil_of", "kin", "romance_guarded", "worked", "first_hand", "drifted", \
@@ -256,6 +346,8 @@ func _matching(query: Dictionary) -> Array[Dictionary]:
 static func _fits(line: Dictionary, query: Dictionary) -> bool:
 	if line["kind"] != query.get("kind", "") or line["topic"] != query.get("topic", ""):
 		return false
+	if (line.has("turn") or query.has("replaced")) and not _turn_fits(line, query):
+		return false
 	if not str(line["speaker"]).is_empty() and line["speaker"] != query.get("speaker", ""):
 		return false
 	var named: Array = line["approach"]
@@ -285,7 +377,15 @@ static func _one_of(arg: Variant) -> Array:
 	return out
 
 
-func _add(def: Dictionary, speaker: String, source: String) -> void:
+## A turning point's line only once it has happened (query "turned"), and
+## no line a turning point has replaced (query "replaced"; Turns.for_query).
+static func _turn_fits(line: Dictionary, query: Dictionary) -> bool:
+	if line.has("turn") and not (query.get("turned", NO_TURNS) as Dictionary).has(line["turn"]):
+		return false
+	return not (query.get("replaced", NO_TURNS) as Dictionary).has(line["id"])
+
+
+func _add(def: Dictionary, speaker: String, source: String) -> Dictionary:
 	var text: Variant = def.get("text", [])
 	var line := {
 		"id": str(def.get("id", "")),
@@ -297,6 +397,7 @@ func _add(def: Dictionary, speaker: String, source: String) -> void:
 		"text": (text as Array).duplicate() if text is Array else [str(text)],
 		"aside": str(def.get("aside", "")),
 		"draft": bool(def.get("draft", false)),
+		"repeatable": bool(def.get("repeatable", false)),
 		"source": source,
 	}
 	lines.append(line)
@@ -304,6 +405,7 @@ func _add(def: Dictionary, speaker: String, source: String) -> void:
 	if not _by_key.has(key):
 		_by_key[key] = []
 	(_by_key[key] as Array).append(lines.size() - 1)
+	return line
 
 
 ## The voice fields as lines. speaker "" reads adventurers.json's
@@ -327,6 +429,45 @@ func _add_voice(speaker: String, voice: Dictionary, injury: Dictionary, greeting
 		_add({"id": prefix + "greetings", "kind": "greeting", "text": greetings}, speaker, "voice")
 	if not goodbyes.is_empty():
 		_add({"id": prefix + "goodbyes", "kind": "goodbye", "text": goodbyes}, speaker, "voice")
+
+
+## The lines of the turning points (Turns), each with its "turn" and, for
+## one said in place of a line of theirs, "replaces". A changed voice field
+## replaces that field's line.
+func _add_turns(data: GameData) -> void:
+	var own := {}
+	for line: Dictionary in lines:
+		if not str(line["speaker"]).is_empty():
+			own[line["id"]] = line
+	for turn: Dictionary in data.turns:
+		var who := str(turn.get("who", ""))
+		var short := str(turn.get("id", "")).get_slice(".", 1)
+		var draft := bool(turn.get("draft", false))
+		var made: Array[Dictionary] = []
+		for def: Dictionary in Turns.lines_of(turn, own):
+			var said := _add(def, who, "sheet")
+			if not str(def.get("replaces", "")).is_empty():
+				said["replaces"] = str(def["replaces"])
+			made.append(said)
+		var voice: Dictionary = turn.get("voice", {}) if turn.get("voice") is Dictionary else {}
+		var spoken := LineBank.new()
+		spoken._add_voice(who, voice, {}, voice.get("greetings", []), voice.get("goodbyes", []))
+		for compiled: Dictionary in spoken.lines:
+			var line := _add(compiled, who, "voice")
+			line["replaces"] = compiled["id"]
+			line["id"] = "%s@%s" % [compiled["id"], short]
+			line["draft"] = draft
+			made.append(line)
+		for line: Dictionary in made:
+			line["turn"] = str(turn.get("id", ""))
+			if not _turn_lines.has(who):
+				_turn_lines[who] = []
+			(_turn_lines[who] as Array).append(line)
+
+
+## Their turning points' lines (Turns.for_query).
+func turn_lines(who_id: String) -> Array:
+	return _turn_lines.get(who_id, [])
 
 
 # --- Checks --------------------------------------------------------------------
@@ -354,6 +495,19 @@ func validate(data: GameData) -> Array[String]:
 		if TOPIC_KINDS.has(line["kind"]):
 			if not TOPICS.has(line["topic"]):
 				problems.append("%s has unknown topic \"%s\"." % [where, line["topic"]])
+		elif line["kind"] == "stance":
+			if not data.stances.any(func(record: Dictionary) -> bool: return str(record["id"]) == str(line["topic"])):
+				problems.append("%s is for stance \"%s\", which data/stances/ does not have." % [where, line["topic"]])
+		elif line["kind"] == "plain":
+			if not SpentLines.PLAIN_SUBJECTS.has(str(line["topic"])):
+				problems.append("%s is plain for \"%s\"; a plain line is for %s." % [where, line["topic"],
+					", ".join(PackedStringArray(SpentLines.PLAIN_SUBJECTS))])
+		elif line["kind"] == "link":
+			if not Stances.LINKS.has(str(line["topic"])):
+				problems.append("%s is a link by \"%s\"; a link is by %s." % [where, line["topic"], ", ".join(PackedStringArray(Stances.LINKS))])
+		elif line["kind"] == Questions.KIND:
+			# Made from a question's record, so its topic is right (Questions.validate).
+			pass
 		elif not str(line["topic"]).is_empty():
 			problems.append("%s is a %s, which takes no topic." % [where, line["kind"]])
 		for approach: Variant in line["approach"]:
@@ -421,9 +575,13 @@ static func coverage_probes() -> Array[Dictionary]:
 	for condition: String in ["healthy", "hurt", "badly_hurt"]:
 		for band: String in ["low", "steady", "high"]:
 			add.call("answer", "keeping", {"condition": condition, "morale_band": band})
-	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open"]:
+	for topic: String in ["yourself.reminder", "yourself.nothing", "work.seek", "work.avoid", "work.dread", "work.open",
+			"work.none", "follow.none"]:
 		add.call("answer", topic, {})
 	add.call("decline", "yourself", {"fact_kind": "secret"})
+	# Asked again with nothing new since (SpentLines, dialog D5).
+	for subject: String in SpentLines.PLAIN_SUBJECTS:
+		add.call("plain", subject, {})
 	# How they hold the clerk (Reputation.band), and the cold who will not
 	# say what the talk is.
 	for view: String in ["warm", "wary", "cold"]:
@@ -471,6 +629,15 @@ static func coverage_probes() -> Array[Dictionary]:
 	# Who is talking at the counter end, for a plot's ripple heard in the hall
 	# that names nobody (Ripples; plot P5 brief, PB99).
 	add.call("overheard", "", {})
+	# A rumour half-heard in the hall (Fragments), whatever was caught of it
+	# and however the listener took it.
+	for caught: String in Fragments.CAUGHT:
+		for band: String in VALENCE_BANDS:
+			add.call("fragment", "", {"caught": caught, "valence": VALENCE_BANDS[band], "about_self": false})
+	# Their answer to the clerk acknowledging what was on their mind (OnMind),
+	# however it sits with them.
+	for band: String in VALENCE_BANDS:
+		add.call("reply", "", {"valence": VALENCE_BANDS[band]})
 	add.call("answer", "work.with", {"feeling": 5, "person": "x"})
 	add.call("answer", "work.not_with", {"feeling": -5, "person": "x"})
 	for worked: bool in [true, false]:

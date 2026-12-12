@@ -167,7 +167,8 @@ func choose(choice_id: String, ctx: Object) -> bool:
 		return false
 	if not asked.has(choice_id):
 		asked.append(choice_id)
-	say(graph.player, _fill(str(picked["text"]), ctx, true), ctx)
+	if not bool(picked.get("silent", false)):
+		say(graph.player, _fill(str(picked["text"]), ctx, true), ctx)
 	_apply(picked.get("effects", []), ctx)
 	if ended:
 		return true

@@ -1,0 +1,53 @@
+{
+  "id": "standing",
+  "about": "The clerk's own standing: promoted, warned, caught out, behind with the rent, complained about.",
+  "events": [
+    "clerk_promoted",
+    "clerk_warned",
+    "clerk_caught",
+    "rent_owed",
+    "complained_overdue"
+  ],
+  "ask": [],
+  "replies": [
+    {
+      "text": "Thank you.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "clerk_promoted"
+      ],
+      "draft": true
+    },
+    {
+      "text": "It's in hand.",
+      "approach": "businesslike",
+      "then": "nod",
+      "events": [
+        "clerk_warned",
+        "rent_owed",
+        "complained_overdue"
+      ],
+      "draft": true
+    },
+    {
+      "text": "I had it wrong.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "clerk_caught"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Someone told me otherwise.",
+      "approach": "businesslike",
+      "then": "nod",
+      "events": [
+        "clerk_caught"
+      ],
+      "draft": true
+    }
+  ],
+  "draft": true
+}

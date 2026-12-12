@@ -7,12 +7,31 @@ extends GutTest
 
 const Golden := preload("res://tools/golden.gd")
 const H := preload("res://tests/helpers.gd")
+## The cast's and Garrick's own lines written in dialog stage D8, after the
+## fixtures: the campaigns they were saved from were played without them.
+## The shared lines of that stage are known by their ids (_written_since).
+const WRITTEN_SINCE: Array[String] = ["hob.person.middling", "hob.person.shared.fire", "hob.keeping.more", "hob.work.none",
+	"hob.work.seek.far", "hob.yourself.nothing", "hob.quest.mixed.more", "hob.plain.quest", "hob.plain.person",
+	"hob.excuse.kettle", "tamsin.person.middling", "tamsin.person.shared.road", "tamsin.keeping.more",
+	"tamsin.work.seek.carry", "tamsin.work.dread.graves", "tamsin.yourself.nothing", "tamsin.quest.mixed.more",
+	"tamsin.relation.hob.family", "tamsin.plain.quest", "tamsin.plain.person", "tamsin.excuse.chores", "corvin.dodge",
+	"corvin.dodge.pressed", "corvin.person.middling", "corvin.person.shared.road", "corvin.yourself.nothing",
+	"corvin.quest.mixed.more", "corvin.plain.quest", "corvin.plain.person", "garrick.keeping", "garrick.person.middling",
+	"garrick.person.shared", "garrick.excuse", "garrick.work.open", "garrick.work.none", "garrick.yourself.nothing",
+	"garrick.quest.good", "garrick.quest.mixed", "garrick.quest.bad", "garrick.plain.quest", "garrick.plain.person",
+	"garrick.plain.work"]
 ## Words a client may have said in the fixtures that the content has changed
 ## since: the words now -> the words then. The town renamed old Pell (q010),
 ## since Odo Pell is on the roster, after save_v8 and before save_v9.
 const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
 ## The last fixture written before those words changed.
 const SAID_BEFORE_UNTIL := 8
+## The clerk's offer to see to someone's kit, now and as it was worded before
+## dialog D1, when every fixture was written: a save keeps the choices of a
+## conversation as they were offered.
+const OFFERED_BEFORE := {
+	"That old militia sword could be reforged. The guild will pay the smith.": "That old militia sword could do with seeing to.",
+}
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -172,7 +191,21 @@ func _old_save_data() -> GameData:
 	for id: String in ["a01", "a02", "a03", "a04", "a05", "a06"]:
 		for field: String in ["attributes", "field_skills", "inventory", "draft_fields"]:
 			data.adventurer_def(id).erase(field)
+	# Nor the lines of dialog stage D8's writing pass.
+	var kept := func(line: Variant) -> bool: return not (line is Dictionary and _written_since(str(line.get("id", ""))))
+	data.lines_generic["lines"] = (data.lines_generic["lines"] as Array).filter(kept)
+	for sheet: Dictionary in data.adventurers:
+		if sheet.get("lines") is Array:
+			sheet["lines"] = (sheet["lines"] as Array).filter(kept)
+	for turn: Dictionary in data.turns:
+		turn["lines"] = (turn["lines"] as Array).filter(func(line: Dictionary) -> bool:
+			return not _written_since(str(line.get("replaces", ""))))
 	return data
+
+
+static func _written_since(id: String) -> bool:
+	return WRITTEN_SINCE.has(id) or id.begins_with("generic.voiced.") or id == "generic.answer.person.shared.any.2" \
+		or (id.begins_with("generic.plain.") and id.ends_with(".more"))
 
 
 ## tests/fixtures/save_v1.save to save_v15.save were written by the game as
@@ -184,7 +217,8 @@ func _old_save_data() -> GameData:
 ## A rumour a client told before the save is kept in the words they said
 ## then. Where the content has changed those words since the fixtures were
 ## written (SAID_BEFORE: the words now, and then), the campaign played
-## straight through is compared with the old words put back.
+## straight through is compared with the old words put back; so too a choice
+## the clerk was offered before the save (OFFERED_BEFORE).
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, _old_save_data())
@@ -195,6 +229,11 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 	for now: String in SAID_BEFORE:
 		quests = quests.replace(now, str(SAID_BEFORE[now]))
 	expected_then["quests"] = quests.sha256_text()
+	var conversations := JSON.stringify(straight.snapshot()["conversations"], "", true)
+	for now: String in OFFERED_BEFORE:
+		conversations = conversations.replace(now, str(OFFERED_BEFORE[now]))
+	expected_now["conversations"] = conversations.sha256_text()
+	expected_then["conversations"] = conversations.sha256_text()
 	for version: int in range(1, SaveFile.VERSION):
 		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/save_v%d.save" % version)
 		assert_eq(int(SaveFile.header_of(bytes)["version"]), version)

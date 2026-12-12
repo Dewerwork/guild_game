@@ -1,0 +1,12 @@
+{
+  "id": "overheard",
+  "about": "The clerk listened in at their table.",
+  "knowledge": [
+    "overheard"
+  ],
+  "target": "person",
+  "text": [
+    "I heard you and {person} at your table."
+  ],
+  "draft": true
+}

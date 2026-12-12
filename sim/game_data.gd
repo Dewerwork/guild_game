@@ -17,6 +17,15 @@ const TOWNSFOLK_DIR := "res://data/townsfolk"
 ## One road per file: the ways out of town a quest's party takes (see Roads).
 const ROADS_DIR := "res://data/roads"
 const REMEDIES_DIR := "res://data/remedies"
+const REPLIES_DIR := "res://data/replies"
+const LEADS_DIR := "res://data/leads"
+const STANCES_DIR := "res://data/stances"
+const VOICES_DIR := "res://data/voices"
+const FACTS_DIR := "res://data/facts"
+const MISREMEMBERING_DIR := "res://data/misremembering"
+const GLIMPSES_DIR := "res://data/glimpses"
+const TURNS_DIR := "res://data/turns"
+const QUESTIONS_DIR := "res://data/questions"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -188,6 +197,30 @@ var roads: Array[Dictionary] = []
 ## Every monster remedy, from data/remedies/, in file-name order (Q6b). Each
 ## is an item as well (Remedies.item_of). See Remedies.
 var remedies: Array[Dictionary] = []
+## The clerk's replies to what is on someone's mind, by kind of event, from
+## data/replies/ in file-name order (OnMind, dialog D2).
+var replies: Array[Dictionary] = []
+## How the clerk words a lead, by kind of thing learned, from data/leads/ in
+## file-name order (Leads, dialog D3).
+var leads: Array[Dictionary] = []
+## How people take what happens (data/stances/), the voice types shared
+## lines are written in (data/voices/), and the plain fact said first, by
+## event type (data/facts/), in file-name order (Stances, dialog D4).
+var stances: Array[Dictionary] = []
+var voices: Array[Dictionary] = []
+var facts: Array[Dictionary] = []
+## The ways people misremember, by temperament (data/misremembering/, in
+## file-name order; Misremember).
+var misremembering: Array[Dictionary] = []
+## What the clerk glimpses of two people at a table, by interaction
+## (data/glimpses/; Glimpses, dialog D5).
+var glimpses: Array[Dictionary] = []
+## The cast's turning points, one a file (data/turns/<who>.<name>.json; Turns,
+## dialog D6).
+var turns: Array[Dictionary] = []
+## The questions people ask the clerk, one a file (data/questions/; Questions,
+## dialog D7).
+var questions: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -203,7 +236,7 @@ var plot_problems: Array[String] = []
 ## the quest pool, and its staff are on the staff only while it runs.
 var onboarding: Dictionary = {}
 ## For each one-record-per-file folder read from disk ("quests", "cast",
-## "staff", "places", "townsfolk", "roads", "remedies"): [file name, the id inside] for each file,
+## "staff", "places", "townsfolk", "roads", "remedies", "replies", "leads"): [file name, the id inside] for each file,
 ## so validate() can check every file is named by its id.
 var record_files: Dictionary = {}
 
@@ -356,7 +389,12 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		data.treatments = treatments_doc["treatments"]
 	for folder: Array in [["staff", STAFF_DIR, data.staff_defs], ["places", PLACES_DIR, data.places],
 			["townsfolk", TOWNSFOLK_DIR, data.townsfolk], ["roads", ROADS_DIR, data.roads],
-			["remedies", REMEDIES_DIR, data.remedies]]:
+			["remedies", REMEDIES_DIR, data.remedies], ["replies", REPLIES_DIR, data.replies],
+			["leads", LEADS_DIR, data.leads], ["stances", STANCES_DIR, data.stances],
+			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts],
+			["misremembering", MISREMEMBERING_DIR, data.misremembering],
+			["glimpses", GLIMPSES_DIR, data.glimpses], ["turns", TURNS_DIR, data.turns],
+			["questions", QUESTIONS_DIR, data.questions]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -664,13 +702,28 @@ func _validate_talk() -> Array[String]:
 	var approach_ids: Array = (talk_approaches.get("approaches", {}) as Dictionary).keys()
 	for topic_id: Variant in topics:
 		var def: Dictionary = topics[topic_id]
-		if not headings.has(str(def.get("heading", ""))):
+		# A follow-up has no heading: it comes first on the sheet (Leads).
+		if not headings.has(str(def.get("heading", ""))) and not Leads.FOLLOW_TOPICS.has(str(topic_id)):
 			problems.append("Topic %s has an unknown heading." % topic_id)
 		if int(def.get("cost", -1)) < 0:
 			problems.append("Topic %s needs a patience cost of 0 or more." % topic_id)
 		for approach: Variant in approach_ids:
 			if not (def.get("ask", {}) as Dictionary).get(approach) is Array:
 				problems.append("Topic %s has nothing for the clerk to say %s." % [topic_id, approach])
+		# What each wording asks (HallTalk.ASPECTS), one for each "ask" line.
+		var aspects: Variant = def.get("aspects", {})
+		if not aspects is Dictionary or (not (aspects as Dictionary).is_empty() and not HallTalk.ASPECTS.has(str(topic_id))):
+			problems.append("Topic %s has aspects, which only %s take." % [topic_id, ", ".join(PackedStringArray(HallTalk.ASPECTS.keys()))])
+			continue
+		for approach: Variant in aspects:
+			var asks: Variant = (def.get("ask", {}) as Dictionary).get(approach, [])
+			var said: Variant = aspects[approach]
+			if not said is Array or not asks is Array or (said as Array).size() != (asks as Array).size():
+				problems.append("Topic %s's aspects for %s need one for each of its ask lines." % [topic_id, approach])
+				continue
+			for aspect: Variant in said:
+				if not (HallTalk.ASPECTS[str(topic_id)] as Array).has(str(aspect)):
+					problems.append("Topic %s has unknown aspect %s." % [topic_id, aspect])
 	for approach: Variant in approach_ids:
 		var def: Dictionary = talk_approaches["approaches"][approach]
 		if str(def.get("label", "")).is_empty():
@@ -809,6 +862,24 @@ func warnings() -> Array[String]:
 			if value is float and is_equal_approx(value, roundf(value)):
 				value = int(value)
 			out.append("Draft: %s %s is %s." % [adventurer.get("id", "?"), field, value])
+	for type: String in EventLog.TYPES:
+		var drafted: Variant = EventLog.record(type).get("draft", [])
+		if drafted is Array and not (drafted as Array).is_empty():
+			out.append("Draft: event %s, %s." % [type, ", ".join(PackedStringArray(drafted))])
+	for record: Dictionary in replies:
+		var drafted := (record.get("replies", []) as Array).filter(func(reply: Variant) -> bool:
+			return reply is Dictionary and bool((reply as Dictionary).get("draft", false)))
+		if bool(record.get("draft", false)) or not drafted.is_empty():
+			out.append("Draft: replies %s, %d of %d." % [record.get("id", "?"), drafted.size(), (record.get("replies", []) as Array).size()])
+	var leads_drafted := leads.filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
+	if not leads_drafted.is_empty():
+		out.append("Draft: leads, %d of %d." % [leads_drafted.size(), leads.size()])
+	for folder: Array in [["stances", stances], ["voice types", voices], ["facts", facts],
+			["misremembering", misremembering], ["glimpses", glimpses], ["turning points", turns],
+			["questions", questions]]:
+		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
+		if not drafted_records.is_empty():
+			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1048,6 +1119,13 @@ func validate() -> Array[String]:
 	problems.append_array(DebriefLayers.validate(self))
 	problems.append_array(Medicine.validate(self))
 	problems.append_array(Remedies.validate(self))
+	problems.append_array(OnMind.validate(self))
+	problems.append_array(Leads.validate(self))
+	problems.append_array(Stances.validate(self))
+	problems.append_array(Misremember.validate(self))
+	problems.append_array(Glimpses.validate(self))
+	problems.append_array(Turns.validate(self))
+	problems.append_array(Questions.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))
@@ -1273,6 +1351,10 @@ func _validate_adventurers() -> Array[String]:
 			for key: String in ["accept", "refuse"]:
 				if not fix.get(key) is Array or (fix[key] as Array).is_empty():
 					problems.append("Cast member %s's %s fix has no %s lines." % [label, what, key])
+			# What the clerk says to offer it, naming the fix (HallTalk.lookup_kit_offer).
+			var offer: Variant = fix.get("offer")
+			if not offer is Dictionary or str((offer as Dictionary).get("text", "")).is_empty():
+				problems.append("Cast member %s's %s fix needs an offer: {\"text\"}, what the clerk says to offer it." % [label, what])
 			var rule: Variant = fix.get("willing", {})
 			if rule is Dictionary:
 				for key: Variant in rule:

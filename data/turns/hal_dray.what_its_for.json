@@ -1,0 +1,110 @@
+{
+  "id": "hal_dray.what_its_for",
+  "who": "hal_dray",
+  "title": "What it's for",
+  "about": "A couple of months in, a letter from his sister turns him from counting how fast he rises to counting what he sends home.",
+  "when": {
+    "days_signed_at_least": 60,
+    "completed_quests_at_least": 5
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hal is at the desk with a letter, written in large, careful letters that aren't his."
+    },
+    {
+      "speaker": "self",
+      "text": "Rosie wrote. My sister. She's eleven. The courier house came asking for her, and Mum said no, because of what I send home."
+    },
+    {
+      "speaker": "self",
+      "text": "I've been counting the wrong thing. How fast. Nobody at home cares how fast."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then we'll keep the pay coming.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Steady work, then. I can do steady. I think."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "You can count both, Hal.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I will. Rosie first, though."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "ambition": 60
+    }
+  },
+  "lines": [
+    {
+      "replaces": "hal.opener.quest.good",
+      "text": [
+        "\"{quest}\". Done. That's Rosie's boots for the winter.",
+        "\"{quest}\". Done, and paid. Paid's the bit I count now."
+      ]
+    },
+    {
+      "replaces": "hal.opener.grew",
+      "text": [
+        "Notice anything? I'm quicker. Pays better too, I hear. That's the bit going in my letter."
+      ]
+    },
+    {
+      "replaces": "hal.stance.envy",
+      "text": [
+        "Good for them. I'd have liked it. Rosie would've liked it more."
+      ]
+    },
+    {
+      "replaces": "hal.decline",
+      "text": [
+        "Not your business. I'll say this much: it's all going home to Rosie."
+      ]
+    },
+    {
+      "replaces": "hal.excuse",
+      "text": [
+        "Right. I'm off. I've a letter to write.",
+        "That's enough talk. Shout if something comes in that pays."
+      ]
+    },
+    {
+      "replaces": "hal.quest.good",
+      "text": [
+        "Done. Faster than the slip said. Pays the same, mind.",
+        "Easy. Paid. Give me another."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Whatever pays. Hard's fine. Paid's better."
+    ],
+    "keeping": [
+      "Fine. Saving. Don't tell anyone.",
+      "Good. Rosie wrote again. She can spell my name now."
+    ],
+    "keeping_low": [
+      "Sick of waiting. Rosie's letters help.",
+      "Stuck. Read the letter again. Fine, though."
+    ]
+  },
+  "draft": true
+}

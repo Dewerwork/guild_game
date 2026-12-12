@@ -1,0 +1,44 @@
+{
+  "id": "linna_kesh.filing",
+  "who": "linna_kesh",
+  "about": "the files",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "How do you file the hazards, clerk? By kind, or by place?"
+  ],
+  "silence": [
+    "You don't know. That's all right. I'll work it out from the drawers."
+  ],
+  "answers": [
+    {
+      "id": "by_place",
+      "text": "By place. That's how the roads go.",
+      "lands": "plain",
+      "reply": [
+        "By place. Then I'll copy my notes out that way."
+      ],
+      "later": [
+        "I've redone my notes by place, the way you file them. It's better. I've added a column."
+      ]
+    },
+    {
+      "id": "by_kind",
+      "text": "By kind. That's how the trouble comes.",
+      "lands": "warm",
+      "reply": [
+        "By kind. Good. That's what I'd have done."
+      ]
+    },
+    {
+      "id": "as_before",
+      "text": "However the last clerk did it.",
+      "lands": "cold",
+      "reply": [
+        "Then it's probably wrong. I'll show you a better way when you've time."
+      ]
+    }
+  ],
+  "draft": true
+}

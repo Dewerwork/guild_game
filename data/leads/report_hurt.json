@@ -1,0 +1,19 @@
+{
+  "id": "report_hurt",
+  "about": "They were hurt on a job, in the report.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "hurt"
+  ],
+  "parts": [
+    "hurt"
+  ],
+  "target": "keeping",
+  "weight": 3,
+  "text": [
+    "The report says you were hurt."
+  ],
+  "draft": true
+}

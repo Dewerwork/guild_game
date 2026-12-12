@@ -1,0 +1,20 @@
+{
+  "id": "recast_shield",
+  "about": "The ambitious recast their own part: the blow they took saved a life.",
+  "when": [
+    {
+      "trait_at_least": {
+        "ambition": 65
+      }
+    }
+  ],
+  "parts": [
+    "shielded"
+  ],
+  "change": "set",
+  "set": {
+    "life": true
+  },
+  "percent": 50,
+  "draft": true
+}

@@ -575,12 +575,15 @@ static func worst_tracking() -> Array:
 	return out
 
 
-## The longest scene in any of the cast's stories, as a story notice.
+## The longest scene in any of the cast's stories, their turning points
+## included, as a story notice.
 static func longest_story_notice(data: GameData) -> Dictionary:
 	var best: Dictionary = {}
 	var best_length := -1
 	for sheet: Dictionary in data.adventurers:
-		for beat: Variant in sheet.get("arc", []):
+		var beats: Array = (sheet.get("arc", []) as Array).duplicate()
+		beats.append_array(Turns.of(data, str(sheet.get("id", ""))))
+		for beat: Variant in beats:
 			if not beat is Dictionary:
 				continue
 			var branches: Array = (beat as Dictionary).get("branches", [])

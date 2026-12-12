@@ -1,0 +1,72 @@
+{
+  "id": "eaten",
+  "about": "meals",
+  "when": {
+    "days_signed_at_least": 5
+  },
+  "ask": {
+    "default": [
+      "Have you eaten today, clerk?"
+    ],
+    "timid": [
+      "Sorry, can I ask? Have you eaten today? You were here before I came in."
+    ],
+    "warm": [
+      "Have you eaten today, clerk? You've not left that counter all morning."
+    ],
+    "proud": [
+      "I always eat before I come in. Have you eaten today, clerk?"
+    ],
+    "bold": [
+      "Have you eaten yet, clerk? Straight answer."
+    ]
+  },
+  "silence": {
+    "default": [
+      "None of my business. Fair enough."
+    ]
+  },
+  "answers": [
+    {
+      "id": "not_yet",
+      "text": "Not yet. It's been a long morning.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "There's a baker two streets down. Her rolls are a penny."
+        ]
+      },
+      "later": {
+        "default": [
+          "You'd not eaten, the day I asked. That baker two streets down is open till dark."
+        ]
+      }
+    },
+    {
+      "id": "have",
+      "text": "I have, thanks.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Good. That's all I wanted to know."
+        ]
+      }
+    },
+    {
+      "id": "board_clear",
+      "text": "When the board's clear. What do you need?",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Nothing. I only asked."
+        ]
+      },
+      "later": {
+        "default": [
+          "I brought you an apple. The board's not clear yet."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

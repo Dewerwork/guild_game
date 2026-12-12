@@ -1,0 +1,47 @@
+{
+  "id": "tamsin_ferrow.liking_it",
+  "who": "tamsin_ferrow",
+  "about": "the work",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Can I ask you something? Is it all right that I like it here? People get hurt, and I still like it."
+  ],
+  "silence": [
+    "Sorry. Forget I asked. It's a silly thing to ask."
+  ],
+  "answers": [
+    {
+      "id": "all_right",
+      "text": "It's all right. The ones who last usually do.",
+      "lands": "warm",
+      "reply": [
+        "Oh, good. I thought it might be odd."
+      ],
+      "later": [
+        "I've been watching the ones who've been here longest. You're right. They like it too."
+      ]
+    },
+    {
+      "id": "eyes_open",
+      "text": "Like it all you want. Just keep your eyes open while you do.",
+      "lands": "plain",
+      "reply": [
+        "I will. Eyes open, every time."
+      ],
+      "later": [
+        "Eyes open, every time. I've not forgotten."
+      ]
+    },
+    {
+      "id": "work_it_out",
+      "text": "That's for you to work out, not me.",
+      "lands": "cold",
+      "reply": [
+        "Right. Sorry. I'll work it out."
+      ]
+    }
+  ],
+  "draft": true
+}

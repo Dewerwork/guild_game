@@ -1,0 +1,94 @@
+{
+  "id": "took_the_blow",
+  "about": "Someone took a blow meant for someone else.",
+  "lines": [
+    {
+      "id": "fact.took_the_blow.heard",
+      "when": [
+        {
+          "role": "shielded"
+        },
+        {
+          "first_hand": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} stepped in front of a blow on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.took_the_blow.heard_any",
+      "when": [
+        {
+          "role": "shielded"
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{person} took a blow meant for someone else."
+      ]
+    },
+    {
+      "id": "fact.took_the_blow.for_me",
+      "when": [
+        {
+          "role": "shielded"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} took a blow meant for me on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.took_the_blow.for_me_any",
+      "when": [
+        {
+          "role": "shielded"
+        },
+        {
+          "first_hand": true
+        }
+      ],
+      "text": [
+        "{person} took a blow meant for me."
+      ]
+    },
+    {
+      "id": "fact.took_the_blow.for_them",
+      "when": [
+        {
+          "role": "spared"
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "I took a blow meant for {person} on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.took_the_blow.for_them_any",
+      "when": [
+        {
+          "role": "spared"
+        }
+      ],
+      "text": [
+        "I took a blow meant for {person}."
+      ]
+    }
+  ],
+  "draft": true
+}

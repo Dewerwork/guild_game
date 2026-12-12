@@ -1,0 +1,67 @@
+{
+  "id": "day_off",
+  "about": "rest",
+  "when": {
+    "days_signed_at_least": 21
+  },
+  "ask": {
+    "default": [
+      "Do they ever give you a day off, clerk?"
+    ],
+    "timid": [
+      "Do you ever get a day off? I've never seen the counter empty."
+    ],
+    "warm": [
+      "Do you ever get a day to yourself, clerk? You're here every time I come in."
+    ],
+    "proud": [
+      "Do they ever let you off, clerk? I spend mine in the library. I'd recommend it."
+    ],
+    "bold": [
+      "When's your day off, clerk? You should come down to the river with us."
+    ]
+  },
+  "silence": {
+    "default": [
+      "Right. Not my business."
+    ]
+  },
+  "answers": [
+    {
+      "id": "not_often",
+      "text": "Not often. I don't mind it.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "You should take one. The river's quiet of an evening."
+        ]
+      },
+      "later": {
+        "default": [
+          "The river's still there, clerk, for when you get that day off."
+        ]
+      }
+    },
+    {
+      "id": "once_a_week",
+      "text": "One a week. I sleep through most of it.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "Can't blame you."
+        ]
+      }
+    },
+    {
+      "id": "no_stopping",
+      "text": "The work doesn't stop, so neither do I.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "That's how people wear out."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

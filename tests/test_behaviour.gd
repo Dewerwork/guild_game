@@ -13,7 +13,7 @@ const NEVER_VISIBLE: Array[String] = [
 	"class_best", "skills", "loyalty", "morale", "morale_base", "funds", "fired_once", "applicant_patience",
 	"temperament", "chemistry", "reactions", "dreads", "masks_morale",
 	"trust", "liking", "memories", "pending_memories", "valence", "holds_on", "seeks", "avoids", "events",
-	"refs", "line_id", "heard_lines", "patience_left", "knowledge",
+	"refs", "line_id", "heard_lines", "heard_times", "turned", "asked_clerk", "patience_left", "knowledge",
 	"relations", "pairs", "respect", "attraction", "compatibility", "liking_start",
 	"heard_exchanges", "mediated_on", "patched", "exchange_id", "interaction",
 	"grieving_until", "grieving_for", "grieving_bereaved", "away_since", "romance_since", "mode",

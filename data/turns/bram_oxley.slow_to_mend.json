@@ -1,0 +1,95 @@
+{
+  "id": "bram_oxley.slow_to_mend",
+  "who": "bram_oxley",
+  "title": "Slow to mend",
+  "about": "The first time he comes back badly hurt, he finds he does not heal as quick as he always said, and lets other people look after him for once.",
+  "when": {
+    "been_through": {
+      "type": "hurt",
+      "part": "hurt",
+      "facts": {
+        "condition": "Badly hurt"
+      }
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Bram comes to the counter slowly, leaning on a stick he has cut from the hedge."
+    },
+    {
+      "speaker": "self",
+      "text": "I always said I heal quick. I do. Not this time. Somebody's been bringing my dinner up the stairs, and I've let them. I've never let anyone."
+    },
+    {
+      "speaker": "self",
+      "text": "It's strange, being the one that's carried. I don't mind it as much as I thought I would."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Let them. You've carried enough for everyone.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I'll try. It's harder than carrying."
+        }
+      ],
+      "effects": {
+        "morale": 5
+      }
+    },
+    {
+      "text": "Take the time you need. The board will wait.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. I'll be slow on the stairs a while."
+        }
+      ],
+      "effects": {
+        "loyalty": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 50
+    }
+  },
+  "lines": [
+    {
+      "replaces": "bram.incident.hurt",
+      "text": [
+        "It hurt. I'll say so, now. It's mending."
+      ]
+    },
+    {
+      "replaces": "bram.stance.worry",
+      "text": [
+        "I'll go and sit with {person}. I know what the lying still is like now."
+      ]
+    },
+    {
+      "replaces": "bram.quest.mixed",
+      "text": [
+        "It got done. Some of us came back sore. I'll own I was one of them."
+      ]
+    },
+    {
+      "replaces": "bram.aside.low",
+      "text": [
+        "(He leans on the counter, which he never used to do.)"
+      ]
+    }
+  ],
+  "voice": {
+    "hurt": [
+      "It hurts. I'll let somebody look at it."
+    ],
+    "badly_hurt": [
+      "It's bad. I'll lie still and do as I'm told. I know how, now."
+    ]
+  },
+  "draft": true
+}

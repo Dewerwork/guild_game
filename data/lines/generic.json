@@ -134,6 +134,81 @@
       ]
     },
     {
+      "id": "generic.voiced.excuse.bold",
+      "kind": "excuse",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Right, that's enough talk. I'll be in the yard.",
+        "I'm off. Shout if something comes in.",
+        "Enough for now, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.excuse.timid",
+      "kind": "excuse",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I've kept you long enough. Sorry.",
+        "I'll go now, if that's all right.",
+        "I should let you work."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.excuse.warm",
+      "kind": "excuse",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I'll let you get on. You've others waiting.",
+        "I'll leave you be. Call me if you need a hand.",
+        "That's me. Look after yourself, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.excuse.proud",
+      "kind": "excuse",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I've other things to see to, clerk.",
+        "That'll do. My kit won't keep itself.",
+        "I'll leave it there. I've work to do."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.excuse.steady",
+      "kind": "excuse",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I'll get on.",
+        "That's all from me, clerk.",
+        "Right. Back to it."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.not_today.1",
       "kind": "not_today",
       "text": [
@@ -191,6 +266,131 @@
       ]
     },
     {
+      "id": "generic.voiced.keeping.bold",
+      "kind": "answer",
+      "topic": "keeping",
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        },
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Ready. Point me at something.",
+        "Never better. When do I go out?",
+        "Sharp as I've ever been."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.keeping.timid",
+      "kind": "answer",
+      "topic": "keeping",
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        },
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "All right, I think. Thank you for asking.",
+        "Well enough. I slept, for once.",
+        "I'm all right. Is that what you needed to know?"
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.keeping.warm",
+      "kind": "answer",
+      "topic": "keeping",
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        },
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Well, thank you. Rested, and ready to help.",
+        "Very well. Is anyone in the hall in need of a hand?",
+        "Well. Better for being asked."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.keeping.proud",
+      "kind": "answer",
+      "topic": "keeping",
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        },
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "In good form. Better than most in that hall.",
+        "Fit, and sharper than last month.",
+        "Well. I keep myself ready. Not everyone does."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.keeping.steady",
+      "kind": "answer",
+      "topic": "keeping",
+      "when": [
+        {
+          "condition": "healthy"
+        },
+        {
+          "morale_band": [
+            "steady",
+            "high"
+          ]
+        },
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Well enough.",
+        "No complaints.",
+        "Fit to go out."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.answer.yourself.reminder.1",
       "kind": "answer",
       "topic": "yourself.reminder",
@@ -207,6 +407,81 @@
         "There's not much to tell.",
         "Nothing worth putting in a file."
       ]
+    },
+    {
+      "id": "generic.voiced.yourself_nothing.bold",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Nothing to tell. I'd sooner be doing than talking.",
+        "Ask me after the next job."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.yourself_nothing.timid",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "There's not much, honestly. Sorry.",
+        "I'm not very interesting, I'm afraid."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.yourself_nothing.warm",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "There's little to say about me. How are you keeping?",
+        "Nothing worth your time, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.yourself_nothing.proud",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "What's worth knowing, you'll see on the next job.",
+        "I let the work speak for me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.yourself_nothing.steady",
+      "kind": "answer",
+      "topic": "yourself.nothing",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Not much to say.",
+        "Nothing you'd want for your notes."
+      ],
+      "draft": true
     },
     {
       "id": "generic.decline.yourself.1",
@@ -280,6 +555,188 @@
         "Whatever's going. I'm not fussy.",
         "Anything that pays."
       ]
+    },
+    {
+      "id": "generic.voiced.work_open.bold",
+      "kind": "answer",
+      "topic": "work.open",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Anything. Put me on the hardest you've got.",
+        "I'm not choosy. Just don't leave me sat here."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_open.timid",
+      "kind": "answer",
+      "topic": "work.open",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "Whatever you think I'm fit for.",
+        "Something I won't make a mess of, if you have it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_open.warm",
+      "kind": "answer",
+      "topic": "work.open",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Wherever someone needs help most.",
+        "Whatever's left when the others have chosen."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_open.proud",
+      "kind": "answer",
+      "topic": "work.open",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "Something worth my time, clerk.",
+        "Something that wants doing properly."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_open.steady",
+      "kind": "answer",
+      "topic": "work.open",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Whatever's on the board.",
+        "Anything with pay at the end."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.work.none.1",
+      "kind": "answer",
+      "topic": "work.none",
+      "text": [
+        "Nothing I won't do, if it pays.",
+        "Nothing comes to mind. Send me where you need me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_none.bold",
+      "kind": "answer",
+      "topic": "work.none",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Nothing frightens me off. Try me.",
+        "I'll do any of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_none.timid",
+      "kind": "answer",
+      "topic": "work.none",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I don't like to say no to anything. I'll try.",
+        "Nothing, I think. I'd tell you if there was."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_none.warm",
+      "kind": "answer",
+      "topic": "work.none",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "If it helps someone, I'll do it.",
+        "Nothing I'd turn down, if it's needed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_none.proud",
+      "kind": "answer",
+      "topic": "work.none",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "There's nothing on that board beyond me.",
+        "I'll take any of it, and do it well."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.work_none.steady",
+      "kind": "answer",
+      "topic": "work.none",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I've no objection to any of it.",
+        "Send me where you like."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.follow.none.1",
+      "kind": "answer",
+      "topic": "follow.none",
+      "text": [
+        "That's all there is to it.",
+        "There's no more to it than that.",
+        "That's the whole of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.follow.none.pressed",
+      "kind": "answer",
+      "topic": "follow.none",
+      "approach": "pressing",
+      "text": [
+        "Nothing more, clerk.",
+        "That's all of it."
+      ],
+      "draft": true
     },
     {
       "id": "generic.answer.quest.good.1",
@@ -403,6 +860,291 @@
       "text": [
         "The slip said one thing. The job was another."
       ]
+    },
+    {
+      "id": "generic.voiced.quest_good.bold",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        },
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Went well. Send me again.",
+        "Easy. I'd have taken a harder one."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_good.timid",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        },
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "It went well, I think. I didn't let anyone down.",
+        "It went well. I did my part."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_good.warm",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        },
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "It went well. Everyone came back in one piece.",
+        "Good. The client was pleased to see us."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_good.proud",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        },
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "Well. I'd expect nothing less.",
+        "It went well. I made sure of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_good.steady",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": 20
+        },
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Went well.",
+        "It got done, and done right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_mixed.bold",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        },
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Done. Not pretty.",
+        "We got there. Slower than I'd like."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_mixed.timid",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        },
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "Some of it went right. I'm not sure about the rest.",
+        "It was all right, I think."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_mixed.warm",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        },
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "It got done. Some of us came back sore.",
+        "It got done. I'd have liked it tidier, for the client's sake."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_mixed.proud",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        },
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "Done, but not as well as I'd have done it alone.",
+        "Passable. I'd not put my name to all of it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_mixed.steady",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_least": -19
+        },
+        {
+          "valence_at_most": 19
+        },
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Done. That's the most of it.",
+        "Middling."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_bad.bold",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Badly. I'll not dress it up.",
+        "It went wrong. Send me back and I'll put it right."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_bad.timid",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "Not well. I'd sooner not say more.",
+        "It went wrong. I don't know what I could have done."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_bad.warm",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Badly. The client deserved better.",
+        "It went wrong. I'd like another try, for their sake."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_bad.proud",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "Badly, and not through any fault of mine.",
+        "It went wrong. I'd have done it differently."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.quest_bad.steady",
+      "kind": "answer",
+      "topic": "quest",
+      "when": [
+        {
+          "valence_at_most": -20
+        },
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Badly.",
+        "Went wrong, start to finish."
+      ],
+      "draft": true
     },
     {
       "id": "generic.answer.quest.incident.pressed_on_pressed_on.1",
@@ -691,6 +1433,116 @@
       "text": [
         "{person} does the work. That's what matters."
       ]
+    },
+    {
+      "id": "generic.voiced.person.bold",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        },
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "{person}? Haven't made my mind up yet.",
+        "{person}'s fine. I'll know more after a job together.",
+        "I've no quarrel with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.person.timid",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        },
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "{person}? I don't really know. We've hardly spoken.",
+        "{person} seems all right. I keep to myself, mostly.",
+        "I wouldn't want to say anything unfair about {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.person.warm",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        },
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "{person}? I'd like to know them better.",
+        "I've said good morning to {person}. Not much more, yet.",
+        "There's more to {person} than I've seen, I expect."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.person.proud",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        },
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "{person}? Competent enough. I've seen better.",
+        "{person} hasn't shown me much yet.",
+        "{person} will do, I suppose."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.voiced.person.steady",
+      "kind": "answer",
+      "topic": "person",
+      "when": [
+        {
+          "feeling_at_least": -1
+        },
+        {
+          "feeling_at_most": 2
+        },
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "{person}? Fair enough.",
+        "Nothing against {person}.",
+        "We've not had much to do with each other, {person} and me."
+      ],
+      "draft": true
     },
     {
       "id": "generic.answer.person.shared.sent_out_quest_returned.1",
@@ -4067,11 +4919,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "left_them"
         }
       ],
       "text": [
         "I've ended it with {about}. It's done."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.broke_up.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "broke_up"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "It's over for {about}. I saw it end."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.broke_up.self",
@@ -4354,11 +5235,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "spared"
         }
       ],
       "text": [
         "{about} took a blow meant for me. I owe them for that."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.took_the_blow.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "took_the_blow"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "{about} took a blow meant for someone else. I saw it."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.took_the_blow.self",
@@ -4423,11 +5333,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "rescuer"
         }
       ],
       "text": [
         "I got {about} out of there. It was close."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.rescued.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "rescued"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "{about} had to be pulled out of it. I saw them brought in."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.rescued.self",
@@ -4513,8 +5452,9 @@
         }
       ],
       "text": [
-        "I wouldn't turn back. I'd make the same call again."
-      ]
+        "I wouldn't let us turn back on \"{quest}\". I'd make the same call again."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.pushed_on.heard",
@@ -4585,7 +5525,7 @@
         }
       ],
       "text": [
-        "We'd seen what was waiting and I went on. I'd make the same call again."
+        "We saw what was waiting on \"{quest}\", and I went on. I'd make the same call again."
       ],
       "draft": true
     },
@@ -4824,11 +5764,40 @@
         },
         {
           "about_self": false
+        },
+        {
+          "role": "approached_by"
         }
       ],
       "text": [
         "{about} and I have been walking out. Early days."
-      ]
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.rumour.courting.saw",
+      "kind": "rumour",
+      "when": [
+        {
+          "event_type": "courting"
+        },
+        {
+          "first_hand": true
+        },
+        {
+          "about_self": false
+        },
+        {
+          "role": [
+            "saw",
+            "in_hall"
+          ]
+        }
+      ],
+      "text": [
+        "Someone's sweet on {about}. I've seen the two of them."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.courting.self",
@@ -4998,8 +5967,9 @@
         }
       ],
       "text": [
-        "{source} told me how \"{quest}\" went for {about}. {tier}, they say."
-      ]
+        "{source} says {about} came back from \"{quest}\" {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.quest_returned.heard_tied",
@@ -5016,7 +5986,7 @@
         }
       ],
       "text": [
-        "{source} says the whole town knows how \"{quest}\" went for {about}. {tier}, they're saying."
+        "{source} says the whole town knows {about} came back from \"{quest}\" {outcome}."
       ],
       "draft": true
     },
@@ -5053,8 +6023,9 @@
         }
       ],
       "text": [
-        "{about} came back from \"{quest}\". {tier}."
-      ]
+        "{about} came back from \"{quest}\" {outcome}. I saw them come in."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.quest_returned.self",
@@ -5071,8 +6042,9 @@
         }
       ],
       "text": [
-        "We came back from \"{quest}\". {tier}, if you want it in a word."
-      ]
+        "We came back from \"{quest}\" {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.rumour.overruled_infirmary.heard",
@@ -5720,8 +6692,9 @@
         }
       ],
       "text": [
-        "{source} says \"{quest}\" went badly for {about}. {tier}."
-      ]
+        "{source} says \"{quest}\" went badly for {about}. They came back {outcome}."
+      ],
+      "draft": true
     },
     {
       "id": "generic.talk.nothing.1",
@@ -6574,6 +7547,246 @@
       ]
     },
     {
+      "id": "generic.fragment.name.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} goes still.",
+        "{name} has {listener}'s ear, voice down. {about}'s name, then {listener} sets the cup down and leaves it there.",
+        "Something passes from {name} to {listener} across the table. You hear {about}'s name. {listener} looks at the floor."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.name.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} grins.",
+        "{name} is telling {listener} something, quiet. {about}'s name comes up, and {listener} laughs, short and surprised."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.name",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "name"
+        }
+      ],
+      "text": [
+        "{name} leans across to {listener} and says something low. You catch {about}'s name. {listener} only nods.",
+        "{name} has {listener}'s ear for a while. You hear {about}'s name. {listener} shrugs and goes back to eating."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about a job, voice down. You catch \"{quest}\". {listener} winces.",
+        "{name} says something to {listener} about \"{quest}\" and nothing else carries. {listener} stops eating."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about \"{quest}\", hands going. {listener} sits back, pleased.",
+        "You catch \"{quest}\" from {name}'s end of the table. {listener} laughs and slaps the board."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.job",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "job"
+        }
+      ],
+      "text": [
+        "{name} is telling {listener} about a job. You catch \"{quest}\" and nothing else. {listener} nods along.",
+        "\"{quest}\", you hear {name} say. {listener} listens and doesn't say much."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} says something low to {listener} and looks over at you. {listener} looks too, then away.",
+        "{name} leans in to {listener}, and you hear yourself talked of. {listener} frowns into the cup."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} says something to {listener} and nods your way. {listener} looks over and smiles."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.clerk",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "clerk"
+        }
+      ],
+      "text": [
+        "{name} says something low to {listener} and glances your way. {listener} doesn't look up.",
+        "You hear yourself talked of between {name} and {listener}, and then they talk of something else."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing.bad",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        },
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it, but {listener} goes quiet after.",
+        "{name} leans in to {listener}. You don't catch it. {listener} pushes the plate away."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing.good",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        },
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it. {listener} laughs."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.fragment.nothing",
+      "kind": "fragment",
+      "when": [
+        {
+          "caught": "nothing"
+        }
+      ],
+      "text": [
+        "{name} talks low to {listener}. You don't catch a word of it.",
+        "{name} and {listener} put their heads together for a while. Nothing carries."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply.good",
+      "kind": "reply",
+      "when": [
+        {
+          "valence_at_least": 20
+        }
+      ],
+      "text": [
+        "Thank you, clerk.",
+        "Kind of you to say."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply.bad",
+      "kind": "reply",
+      "when": [
+        {
+          "valence_at_most": -20
+        }
+      ],
+      "text": [
+        "Aye. Thank you.",
+        "Thanks, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply",
+      "kind": "reply",
+      "text": [
+        "Just so you know.",
+        "Aye."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.reply.pressed",
+      "kind": "reply",
+      "approach": [
+        "pressing"
+      ],
+      "text": [
+        "If you say so.",
+        "Right."
+      ],
+      "draft": true
+    },
+    {
       "id": "generic.opener.town_brawl_started.1",
       "kind": "opener",
       "when": [
@@ -6772,6 +7985,17 @@
       ],
       "text": [
         "I saw {person} start a fight in town."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.answer.person.shared.any.2",
+      "kind": "answer",
+      "topic": "person.shared",
+      "text": [
+        "{person} and I have been out together a time or two.",
+        "I've shared a road with {person}.",
+        "{person} and I know each other from the work."
       ],
       "draft": true
     },
@@ -7776,6 +9000,459 @@
       "text": [
         "I owe {person} money, and I can't pay it.",
         "There's money I owe {person}. It's been weighing on me."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.link.person.1",
+      "kind": "link",
+      "topic": "person",
+      "text": [
+        "{person} was on \"{earlier}\" with me.",
+        "First \"{earlier}\", now this. {person} again."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.link.job.1",
+      "kind": "link",
+      "topic": "job",
+      "text": [
+        "Same as \"{earlier}\".",
+        "It's \"{earlier}\" all over again.",
+        "We had one like that: \"{earlier}\"."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.any",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [],
+      "text": [
+        "I've told you what there is to tell about that one.",
+        "Nothing more on that job, clerk.",
+        "That's all there is on that one.",
+        "Nothing since I last told you."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.bold",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "That one's done with. Nothing to add."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.timid",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "There's nothing new about that one. I'd sooner leave it."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.warm",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "You've had all of it, clerk. Nothing's changed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.proud",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "You've had my account of it. It stands."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.bold.more",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "I've told you about that one. What's next?",
+        "Nothing more on it. Ask me about the next."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.timid.more",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I think I've told you all of it.",
+        "There's nothing else, honestly."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.warm.more",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "That's all there is to it, I'm afraid.",
+        "I've nothing to add, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.proud.more",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "My account hasn't changed.",
+        "Nothing to add to what I said."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.quest.steady.more",
+      "kind": "plain",
+      "topic": "quest",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "That's the lot, on that one.",
+        "No more to tell."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.any",
+      "kind": "plain",
+      "topic": "person",
+      "when": [],
+      "text": [
+        "Nothing's changed with {person} since you asked.",
+        "Same as before, with {person}.",
+        "I've nothing new on {person}.",
+        "{person}'s the same as ever, far as I know."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.bold",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "{person}? Nothing new."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.timid",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I don't know anything new about {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.warm",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Nothing new with {person}, that I know of."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.proud",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I've said what I think of {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.bold.more",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "{person}? Same as I said.",
+        "Nothing new. Ask {person} yourself."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.timid.more",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I haven't heard anything new about {person}.",
+        "{person}'s the same, I think."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.warm.more",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "{person}'s doing as before, far as I know.",
+        "Nothing new. {person} seems well enough."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.proud.more",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "My view of {person} hasn't changed.",
+        "I've told you what I make of {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.person.steady.more",
+      "kind": "plain",
+      "topic": "person",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Same with {person}.",
+        "No change with {person}."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.any",
+      "kind": "plain",
+      "topic": "work",
+      "when": [],
+      "text": [
+        "Same as I said before.",
+        "Nothing's changed on that, clerk.",
+        "No change there.",
+        "I'd say the same as last time."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.bold",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Same as ever. Send me out."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.timid",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "Same as I said. I've not changed my mind."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.warm",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Nothing's changed. Wherever I'm needed."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.proud",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "You know what I want, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.bold.more",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "You know what I want. Put me down for it.",
+        "No change. I want to be out there."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.timid.more",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I'd still say the same, if that's all right.",
+        "Nothing's changed, I don't think."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.warm.more",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Same as before. Wherever helps.",
+        "I'd still go wherever I'm wanted."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.proud.more",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "My answer stands.",
+        "I said it once, clerk."
+      ],
+      "draft": true
+    },
+    {
+      "id": "generic.plain.work.steady.more",
+      "kind": "plain",
+      "topic": "work",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Same answer as before.",
+        "No different."
       ],
       "draft": true
     }

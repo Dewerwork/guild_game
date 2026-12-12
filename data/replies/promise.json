@@ -1,0 +1,49 @@
+{
+  "id": "promise",
+  "about": "A promise the clerk made them: made, kept or broken.",
+  "events": [
+    "promise_made",
+    "promise_kept",
+    "promise_broken"
+  ],
+  "ask": [],
+  "replies": [
+    {
+      "text": "I meant it.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "promise_made"
+      ],
+      "draft": true
+    },
+    {
+      "text": "I said I would.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "promise_kept"
+      ],
+      "draft": true
+    },
+    {
+      "text": "I know. I'm sorry.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "promise_broken"
+      ],
+      "draft": true
+    },
+    {
+      "text": "It couldn't be helped.",
+      "approach": "businesslike",
+      "then": "nod",
+      "events": [
+        "promise_broken"
+      ],
+      "draft": true
+    }
+  ],
+  "draft": true
+}

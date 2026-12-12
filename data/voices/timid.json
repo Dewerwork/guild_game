@@ -1,0 +1,13 @@
+{
+  "id": "timid",
+  "about": "Unsure of themselves; says little, apologises, asks if it is all right.",
+  "order": 1,
+  "when": [
+    {
+      "trait_at_most": {
+        "courage": 40
+      }
+    }
+  ],
+  "draft": true
+}

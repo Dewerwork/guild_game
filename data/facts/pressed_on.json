@@ -1,0 +1,57 @@
+{
+  "id": "pressed_on",
+  "about": "Someone would not let the party turn back.",
+  "lines": [
+    {
+      "id": "fact.pressed_on.self",
+      "when": [
+        {
+          "about_self": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "I wouldn't let us turn back on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.pressed_on.self_any",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I wouldn't let us turn back."
+      ]
+    },
+    {
+      "id": "fact.pressed_on.other",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} wouldn't let their party turn back on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.pressed_on.other_any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} wouldn't let their party turn back."
+      ]
+    }
+  ],
+  "draft": true
+}

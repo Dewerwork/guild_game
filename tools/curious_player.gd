@@ -7,7 +7,8 @@ extends "res://tools/random_player.gd"
 ## first. It never makes promises, gives advice, patches up quarrels or
 ## passes on, starts or quashes gossip, and it leaves kit and pay alone: it
 ## only listens. So "lines heard" reflects a curious player, and shows when
-## each character runs out of fresh lines (tools/transcript_dump.gd).
+## each character runs out of fresh lines (tools/transcript_dump.gd). With
+## leads (dialog D3) it follows every follow-up and lead first.
 
 ## Topics with consequences beyond hearing an answer, which it leaves alone.
 const LEAVES: Array[String] = ["pass", "invent", "deny", "correct", "drop", "patch", "promise", "advice",
@@ -21,6 +22,8 @@ const APPROACH := "warm"
 
 ## "<person id>|<topic id>" -> the day it last asked them about it.
 var _asked: Dictionary = {}
+## How many questions for the clerk it has answered.
+var _answers_given: int = 0
 
 
 func _hall_talk(sim: Simulation) -> void:
@@ -59,8 +62,13 @@ func _listen(sim: Simulation, adventurer_id: String) -> void:
 
 
 ## The first choice that answers something they said: not a topic, not
-## business and not the goodbye. "" if there is none.
+## business and not the goodbye. "" if there is none. A question for the
+## clerk (Questions) gets each answer in turn, so every answer is heard.
 func _reply(choices: Array) -> String:
+	var answers := choices.filter(func(c: Dictionary) -> bool: return str(c["id"]).begins_with("answer:"))
+	if not answers.is_empty():
+		_answers_given += 1
+		return str(answers[(_answers_given - 1) % answers.size()]["id"])
 	for choice: Dictionary in choices:
 		if choice.get("topic", false) or choice.has("heading") and str(choice.get("heading", "")) == "Business":
 			continue
@@ -70,9 +78,15 @@ func _reply(choices: Array) -> String:
 	return ""
 
 
-## The topic asked of them longest ago, or never: in the order offered among
-## equals, not yet asked in this chat, and not one it leaves alone.
+## A follow-up to the last answer, or a lead, first (dialog D3: it follows
+## every lead), in the order offered. Then the topic asked of them longest
+## ago, or never: in the order offered among equals, not yet asked in this
+## chat, and not one it leaves alone.
 func _next_topic(sim: Simulation, adventurer_id: String, choices: Array, asked_now: Array[String]) -> String:
+	for choice: Dictionary in choices:
+		var id := str(choice["id"])
+		if choice.get("topic", false) and (Leads.FOLLOW_TOPICS.has(id) or id.begins_with("lead:")):
+			return id
 	var best := ""
 	var best_day := 1 << 30
 	for choice: Dictionary in choices:

@@ -1,0 +1,13 @@
+{
+  "id": "proud",
+  "about": "Thinks well of themselves; measures things against their own gifts.",
+  "order": 3,
+  "when": [
+    {
+      "trait_at_least": {
+        "ambition": 65
+      }
+    }
+  ],
+  "draft": true
+}

@@ -261,6 +261,7 @@
     {
       "id": "a01",
       "name": "Bryn Ashdown",
+      "voice_type": "steady",
       "people": "Human",
       "age": 24,
       "gender": "man",
@@ -268,7 +269,7 @@
       "class": "Fighter",
       "true_rank": "D",
       "claimed_rank": "D",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 15, "growth": 20}, "dexterity": {"score": 12, "growth": 15}, "constitution": {"score": 14, "growth": 20}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 11, "growth": 10}, "charisma": {"score": 11, "growth": 10}},
       "field_skills": {"athletics": 2, "animal_handling": 1, "locks_and_devices": 0, "survival": 1, "medicine": 1, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
       "inventory": [
@@ -285,6 +286,16 @@
         "Don't send me to herd goats again.",
         "Keep the good ones for me."
       ],
+      "voice": {
+        "hurt": [
+          "Took a knock. I've had worse.",
+          "It's a cut. It'll close."
+        ],
+        "badly_hurt": [
+          "Ribs. Every breath reminds me.",
+          "No shield for a fortnight, the healer says. I'll do as I'm told."
+        ]
+      },
       "facts": [
         {
           "id": "bryn.hill_troll",
@@ -324,6 +335,7 @@
     {
       "id": "a02",
       "name": "Sister Maelis",
+      "voice_type": "warm",
       "people": "Human",
       "age": 38,
       "gender": "woman",
@@ -331,7 +343,7 @@
       "class": "Cleric",
       "true_rank": "E",
       "claimed_rank": "E",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 10, "growth": 10}, "dexterity": {"score": 10, "growth": 10}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 15, "growth": 25}, "charisma": {"score": 13, "growth": 15}},
       "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 0, "survival": 0, "medicine": 3, "perception": 1, "persuasion": 2, "stealth": 0, "lore": 2, "deception": 0},
       "inventory": [
@@ -349,6 +361,16 @@
         "Send for me if the dead start walking.",
         "I will be at the chapel, mending."
       ],
+      "voice": {
+        "hurt": [
+          "A bruise or two. I have dressed worse on other people.",
+          "It is mending. I change the bandage and say my prayers over it."
+        ],
+        "badly_hurt": [
+          "I am told to keep still. I am not good at keeping still.",
+          "The infirmary says a fortnight. I asked for less, and they said no."
+        ]
+      },
       "facts": [
         {
           "id": "maelis.restless_spirits",
@@ -388,6 +410,7 @@
     {
       "id": "a03",
       "name": "Kit Reed",
+      "voice_type": "bold",
       "people": "Human",
       "age": 22,
       "gender": "woman",
@@ -395,7 +418,7 @@
       "class": "Ranger",
       "true_rank": "F",
       "claimed_rank": "E",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 11, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 12, "growth": 15}, "intelligence": {"score": 10, "growth": 10}, "wisdom": {"score": 13, "growth": 15}, "charisma": {"score": 10, "growth": 10}},
       "field_skills": {"athletics": 1, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 1, "lore": 0, "deception": 1},
       "inventory": [
@@ -413,6 +436,16 @@
         "Send me somewhere with trees.",
         "Don't give my griffin job to anyone else."
       ],
+      "voice": {
+        "hurt": [
+          "Scratched up. Brambles, mostly. Not all of it was brambles.",
+          "Turned my ankle on a root. I'll be back in the trees in a few days."
+        ],
+        "badly_hurt": [
+          "I can't draw a bow with this arm yet. Don't tell anyone.",
+          "The healer says a week before I'm properly on my feet. I say four days."
+        ]
+      },
       "facts": [
         {
           "id": "kit.dire_wolf",
@@ -452,6 +485,7 @@
     {
       "id": "a04",
       "name": "Odo Pell",
+      "voice_type": "proud",
       "collegium": true,
       "people": "Human",
       "age": 45,
@@ -460,7 +494,7 @@
       "class": "Wizard",
       "true_rank": "E",
       "claimed_rank": "D",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 8, "growth": 5}, "dexterity": {"score": 11, "growth": 10}, "constitution": {"score": 10, "growth": 10}, "intelligence": {"score": 16, "growth": 20}, "wisdom": {"score": 12, "growth": 15}, "charisma": {"score": 11, "growth": 10}},
       "field_skills": {"athletics": 0, "animal_handling": 0, "locks_and_devices": 1, "survival": 0, "medicine": 1, "perception": 0, "persuasion": 1, "stealth": 0, "lore": 3, "deception": 0},
       "inventory": [
@@ -477,6 +511,16 @@
         "Do send for me before anyone more expensive.",
         "Mind the eyebrows. Mine grow back slowly."
       ],
+      "voice": {
+        "hurt": [
+          "A small burn. The experiment was, broadly, a success.",
+          "Singed. My notes survived, which is what matters."
+        ],
+        "badly_hurt": [
+          "I am not to cast anything for a fortnight. My master will be delighted.",
+          "I shall be in bed a while. I have brought books."
+        ]
+      },
       "facts": [
         {
           "id": "odo.north_bridge",
@@ -516,6 +560,7 @@
     {
       "id": "a05",
       "name": "Wren",
+      "voice_type": "timid",
       "people": "Human",
       "age": 19,
       "gender": "woman",
@@ -523,7 +568,7 @@
       "class": "Rogue",
       "true_rank": "F",
       "claimed_rank": "F",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 9, "growth": 10}, "dexterity": {"score": 15, "growth": 25}, "constitution": {"score": 11, "growth": 10}, "intelligence": {"score": 12, "growth": 15}, "wisdom": {"score": 10, "growth": 15}, "charisma": {"score": 10, "growth": 15}},
       "field_skills": {"athletics": 1, "animal_handling": 0, "locks_and_devices": 2, "survival": 0, "medicine": 0, "perception": 2, "persuasion": 0, "stealth": 2, "lore": 0, "deception": 0},
       "inventory": [
@@ -541,6 +586,16 @@
         "Thanks for, um. Thanks.",
         "If anything small comes in, I'm around."
       ],
+      "voice": {
+        "hurt": [
+          "It's nothing. Just a cut. Sorry.",
+          "I'm all right. It only hurts when I walk."
+        ],
+        "badly_hurt": [
+          "I can't really climb anything for a bit. Sorry.",
+          "The healer says I was lucky. I don't feel lucky."
+        ]
+      },
       "facts": [
         {
           "id": "wren.cellars",
@@ -580,6 +635,36 @@
     {
       "id": "a06",
       "name": "Garrick Stone",
+      "lines": [
+        {"id": "garrick.stance.grateful", "kind": "stance", "topic": "grateful", "text": ["Garrick owes {person}. Garrick pays."], "draft": true},
+        {"id": "garrick.stance.pleased", "kind": "stance", "topic": "pleased", "text": ["Garrick did well. Garrick knows."], "draft": true},
+        {"id": "garrick.stance.shaken", "kind": "stance", "topic": "shaken", "text": ["Garrick will rest. Then Garrick goes back out."], "draft": true},
+        {"id": "garrick.stance.worry", "kind": "stance", "topic": "worry", "text": ["Garrick will go and sit with {person}."], "draft": true},
+        {"id": "garrick.stance.relief", "kind": "stance", "topic": "relief", "text": ["Good. Garrick was going to go and look."], "draft": true},
+        {"id": "garrick.stance.pride", "kind": "stance", "topic": "pride", "text": ["{person} is strong. Garrick says so."], "draft": true},
+        {"id": "garrick.stance.envy", "kind": "stance", "topic": "envy", "text": ["Garrick wanted that job."], "draft": true},
+        {"id": "garrick.stance.admiration", "kind": "stance", "topic": "admiration", "text": ["{person} did well. Garrick will tell them."], "draft": true},
+        {"id": "garrick.stance.told_you_so", "kind": "stance", "topic": "told_you_so", "text": ["Garrick said that job was bad."], "draft": true},
+        {"id": "garrick.stance.unease", "kind": "stance", "topic": "unease", "text": ["Could have been Garrick."], "draft": true},
+        {"id": "garrick.stance.grief_close", "kind": "stance", "topic": "grief_close", "text": ["Garrick will drink for {person} tonight."], "draft": true},
+        {"id": "garrick.stance.grief_distant", "kind": "stance", "topic": "grief_distant", "text": ["Garrick did not know {person}. Still bad."], "draft": true},
+        {"id": "garrick.stance.guilt", "kind": "stance", "topic": "guilt", "text": ["Garrick was there. Garrick was too slow."], "draft": true},
+        {"id": "garrick.link.person", "kind": "link", "topic": "person", "text": ["{person} was on \"{earlier}\" with Garrick."], "draft": true},
+        {"id": "garrick.link.job", "kind": "link", "topic": "job", "text": ["Same as \"{earlier}\". Garrick remembers."], "draft": true},
+        {"id": "garrick.keeping", "kind": "answer", "topic": "keeping", "when": [{"condition": "healthy"}, {"morale_band": ["steady", "high"]}], "text": ["Garrick is good. Garrick is bored.", "Strong. Garrick could lift the counter.", "Garrick slept. Garrick ate. Garrick is ready."], "draft": true},
+        {"id": "garrick.person.middling", "kind": "answer", "topic": "person", "when": [{"feeling_at_least": -1}, {"feeling_at_most": 2}], "text": ["{person} is all right. Garrick does not know more.", "{person}? Garrick will see, on a job.", "Garrick has no trouble with {person}."], "draft": true},
+        {"id": "garrick.person.shared", "kind": "answer", "topic": "person.shared", "text": ["Garrick and {person} have been out. Garrick remembers."], "draft": true},
+        {"id": "garrick.excuse", "kind": "excuse", "text": ["Enough words. Garrick goes.", "Garrick is done talking."], "draft": true},
+        {"id": "garrick.work.open", "kind": "answer", "topic": "work.open", "text": ["Big work. Garrick wants big work.", "Anything with something to hit."], "draft": true},
+        {"id": "garrick.work.none", "kind": "answer", "topic": "work.none", "text": ["Garrick does all of it.", "Nothing. Garrick is not afraid."], "draft": true},
+        {"id": "garrick.yourself.nothing", "kind": "answer", "topic": "yourself.nothing", "text": ["Garrick is Garrick. That is all.", "Garrick does not talk about Garrick."], "draft": true},
+        {"id": "garrick.quest.good", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": 20}], "text": ["Good job. Garrick hit things.", "It went well. Garrick wants another."], "draft": true},
+        {"id": "garrick.quest.mixed", "kind": "answer", "topic": "quest", "when": [{"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["Done. Not all good. Garrick has seen worse.", "Half good. Garrick is still hungry."], "draft": true},
+        {"id": "garrick.quest.bad", "kind": "answer", "topic": "quest", "when": [{"valence_at_most": -20}], "text": ["Bad job. Garrick does not want to talk about it.", "It went wrong. Garrick was angry the whole way home."], "draft": true},
+        {"id": "garrick.plain.quest", "kind": "plain", "topic": "quest", "text": ["Garrick told you already.", "Nothing more. Garrick said it all."], "draft": true},
+        {"id": "garrick.plain.person", "kind": "plain", "topic": "person", "text": ["Same as before. {person} is {person}.", "Garrick has nothing new on {person}."], "draft": true},
+        {"id": "garrick.plain.work", "kind": "plain", "topic": "work", "text": ["Same as before. Big work, for Garrick."], "draft": true}
+      ],
       "people": "Human",
       "age": 33,
       "gender": "man",
@@ -587,7 +672,7 @@
       "class": "Barbarian",
       "true_rank": "D",
       "claimed_rank": "D",
-      "draft_fields": ["attributes", "field_skills", "inventory"],
+      "draft_fields": ["attributes", "field_skills", "inventory", "voice"],
       "attributes": {"strength": {"score": 17, "growth": 25}, "dexterity": {"score": 12, "growth": 10}, "constitution": {"score": 16, "growth": 25}, "intelligence": {"score": 8, "growth": 5}, "wisdom": {"score": 10, "growth": 10}, "charisma": {"score": 9, "growth": 5}},
       "field_skills": {"athletics": 3, "animal_handling": 1, "locks_and_devices": 0, "survival": 2, "medicine": 0, "perception": 1, "persuasion": 0, "stealth": 0, "lore": 0, "deception": 0},
       "inventory": [
@@ -604,6 +689,16 @@
         "Find Garrick a big one.",
         "Garrick will be at the river, throwing rocks."
       ],
+      "voice": {
+        "hurt": [
+          "Garrick is cut. Garrick has been cut before.",
+          "Small hurt. Garrick does not mind it."
+        ],
+        "badly_hurt": [
+          "Garrick cannot lift his axe. Garrick is angry about it.",
+          "The healer says Garrick must sit. Garrick is sitting."
+        ]
+      },
       "facts": [
         {
           "id": "garrick.thornwood",

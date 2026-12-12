@@ -20,6 +20,15 @@ record and a field list for each kind.
 | The region map (made in the Region Map Maker, not by hand) | [region-map.md](region-map.md) | `data/region/map.json` |
 | Something that follows a party home | [return_trouble.md](return_trouble.md) | `data/return_trouble.json` |
 | A monster remedy | [remedy.md](remedy.md) | `data/remedies/` |
+| The clerk's replies to what is on someone's mind | [reply.md](reply.md) | `data/replies/` |
+| How the clerk words a lead | [lead.md](lead.md) | `data/leads/` |
+| How someone takes news, and the earlier job they tie it to | [stance.md](stance.md) | `data/stances/` |
+| A shared voice for stance lines | [voice.md](voice.md) | `data/voices/` |
+| The plain sentence that says what happened | [fact.md](fact.md) | `data/facts/` |
+| A way people misremember | [misremembering.md](misremembering.md) | `data/misremembering/` |
+| What the clerk sees two people at a table do | [glimpse.md](glimpse.md) | `data/glimpses/` |
+| A lasting change in one of the cast | [turn.md](turn.md) | `data/turns/` |
+| A question someone asks the clerk | [question.md](question.md) | `data/questions/` |
 | The villain | [villain.md](villain.md) | `data/villains/` |
 | A plot, and its facts | [plot.md](plot.md) | `data/plots/<id>/plot.json`, `facts.json` |
 | A beat of a plot | [beat.md](beat.md) | `data/plots/<id>/beats/` |

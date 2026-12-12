@@ -1,0 +1,32 @@
+{
+  "id": "died",
+  "about": "Someone died.",
+  "lines": [
+    {
+      "id": "fact.died.job",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} died on \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.died.any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} is dead."
+      ]
+    }
+  ],
+  "draft": true
+}

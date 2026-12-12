@@ -1,0 +1,110 @@
+{
+  "id": "linna_kesh.a_second_plan",
+  "who": "linna_kesh",
+  "title": "A second plan",
+  "about": "After a plan of hers fails on the road, she starts writing a second plan for when the first goes wrong.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "retreat",
+          "bad_failure",
+          "disaster"
+        ]
+      }
+    },
+    "completed_quests_at_least": 3
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Linna lays two sheets of paper on the counter, side by side, both in her writing."
+    },
+    {
+      "speaker": "self",
+      "text": "The plan, and the other plan. For when the first one goes wrong. I used to think writing the second was admitting the first wasn't good enough."
+    },
+    {
+      "speaker": "self",
+      "text": "It isn't that. People aren't steps. I've stopped expecting them to be."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Two plans it is. Pin them both to the slip.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I will. Ivo will read neither, but I'll know they're there."
+        }
+      ],
+      "effects": {
+        "loyalty": 4
+      }
+    },
+    {
+      "text": "Your plans are good, Linna. The road isn't.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "That's what the second one is for."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "discipline": 75
+    }
+  },
+  "lines": [
+    {
+      "replaces": "linna.quest.bad",
+      "text": [
+        "It went wrong at a step I'd marked as safe. We went to the second plan. It held, mostly.",
+        "I'd rather not talk it through until I've written it down properly."
+      ]
+    },
+    {
+      "replaces": "linna.quest.bad.pressed",
+      "text": [
+        "All right. Some of it was mine. I wrote the plan for the party I wanted, and the second plan for the one I had. Next time I'll start with the second."
+      ]
+    },
+    {
+      "replaces": "linna.opener.quest.mixed",
+      "text": [
+        "\"{quest}\" came out even. We were on the second plan by the end. That's what it's for."
+      ]
+    },
+    {
+      "replaces": "linna.incident.pressed_on",
+      "text": [
+        "The plan said turn back at the second door. We didn't. I had a plan for that too, this time. We still shouldn't have."
+      ]
+    },
+    {
+      "replaces": "linna.opener.saw_hurt",
+      "text": [
+        "{person} got hurt on \"{quest}\". Neither plan covered it. I'm not sure a plan could have, and I'm trying to be all right with that."
+      ]
+    },
+    {
+      "replaces": "linna.quest.mixed",
+      "text": [
+        "Done, and late at one step. The second plan took up the slack."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Have you anything that needs thinking through first? I'll bring two plans."
+    ]
+  },
+  "draft": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "other",
+  "about": "Anything no other record names.",
+  "default": true,
+  "events": [],
+  "ask": [],
+  "replies": [
+    {
+      "text": "Is that so?",
+      "approach": "businesslike",
+      "then": "nod",
+      "draft": true
+    },
+    {
+      "text": "Thank you for telling me.",
+      "approach": "warm",
+      "then": "nod",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

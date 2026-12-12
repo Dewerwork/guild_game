@@ -1,0 +1,80 @@
+{
+  "id": "grief_distant",
+  "about": "Someone they were not close to is dead.",
+  "weight": 3,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "bond": [
+        "distant",
+        "rival"
+      ]
+    },
+    {
+      "event_type": [
+        "died",
+        "marked_dead"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.grief_distant.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I didn't really know {person}. I'm sorry anyway."
+      ]
+    },
+    {
+      "id": "stance.grief_distant.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I did not know {person} well. I shall pray for them all the same."
+      ]
+    },
+    {
+      "id": "stance.grief_distant.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I barely knew {person}. Still."
+      ]
+    },
+    {
+      "id": "stance.grief_distant.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Didn't know {person} much. Still a rotten thing."
+      ]
+    },
+    {
+      "id": "stance.grief_distant.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Didn't know {person} well. Still."
+      ]
+    }
+  ],
+  "draft": true
+}

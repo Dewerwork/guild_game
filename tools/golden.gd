@@ -79,6 +79,36 @@ const SETTINGS := {
 	"notice.enabled": true,
 	"seed.enabled": true,
 	"mission.enabled": true,
+	# Gossip in the hall is half-heard; a question gets the one answer it
+	# asked for; an aside only when something about them has changed; a
+	# memory is hazy only when it is long past (dialog D1).
+	"dialog.fragments": true,
+	"dialog.one_answer": true,
+	"dialog.asides_on_change": true,
+	"dialog.hazy_rule": true,
+	# Someone brings the clerk one thing a day, and a memory they open with
+	# is answered (dialog D2).
+	"dialog.one_thing": true,
+	# The question sheet is leads, follow-ups and the index (dialog D3).
+	"dialog.leads": true,
+	"dialog.follow_ups": true,
+	# News of others is on their mind, said as a plain fact and how they
+	# take it, or tied to an earlier job (dialog D4).
+	"dialog.stances": true,
+	"dialog.links": true,
+	# People misremember what they were at, by temperament (MEM-7).
+	"memory.misremember": true,
+	# Their own lines are spent for a long gap, and what has nothing new
+	# drops off the sheet; the hall is glimpsed, and a pair's own scene gets
+	# first call (dialog D5).
+	"dialog.long_gaps": true,
+	"dialog.glimpses": true,
+	# The cast change for good when their turning points come (dialog D6).
+	"dialog.turns": true,
+	# People ask the clerk things, and some answers come back (dialog D7).
+	"dialog.questions": true,
+	# The generated people answer in their voice types (dialog D8).
+	"dialog.voiced_answers": true,
 	"calendar.months_in_campaign": 2,
 }
 
@@ -123,10 +153,10 @@ static func settings_for(scale: bool) -> Dictionary:
 ## career, the clients, downtime, the town's talk, advice, the family at
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
-## the region map, and with the
-## examiner's visit, her seniority weights and the clerk's rent and food as
-## they were before 3 December. They are real saves from older versions, so
-## they cannot be written again.
+## the region map, the eight stages of the dialog rework and
+## misremembering, and with the examiner's visit, her seniority weights and
+## the clerk's rent and food as they were before 3 December. They are real
+## saves from older versions, so they cannot be written again.
 static func old_save_settings() -> Dictionary:
 	var settings := SETTINGS.duplicate()
 	settings["gossip.enabled"] = false
@@ -155,6 +185,21 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("notice.enabled")
 	settings.erase("seed.enabled")
 	settings.erase("mission.enabled")
+	settings.erase("dialog.fragments")
+	settings.erase("dialog.one_answer")
+	settings.erase("dialog.asides_on_change")
+	settings.erase("dialog.hazy_rule")
+	settings.erase("dialog.one_thing")
+	settings.erase("dialog.leads")
+	settings.erase("dialog.follow_ups")
+	settings.erase("dialog.stances")
+	settings.erase("dialog.links")
+	settings.erase("memory.misremember")
+	settings.erase("dialog.long_gaps")
+	settings.erase("dialog.glimpses")
+	settings.erase("dialog.turns")
+	settings.erase("dialog.questions")
+	settings.erase("dialog.voiced_answers")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

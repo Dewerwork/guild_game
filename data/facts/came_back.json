@@ -1,0 +1,32 @@
+{
+  "id": "came_back",
+  "about": "Someone given up for dead walked back in.",
+  "lines": [
+    {
+      "id": "fact.came_back.job",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} walked back in from \"{quest}\" after everyone had given them up."
+      ]
+    },
+    {
+      "id": "fact.came_back.any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} walked back in after everyone had given them up."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -103,10 +103,19 @@ paperwork on the desk below.
 | 84. The regional map, stage M8: seeding the world (`docs/design/regional-map-build-brief.md`) | **Done**, with its lines in draft, and townspeople's own sightings and seasonal weighting waiting. With `seed.enabled` (on, and only with the region map), a regular job drawn from the pool does not walk in at once: its cause goes on the true map at the job's place, or a town place for a job in town (SEE-2), and how it reaches the desk is its reporting mode, by the kind of its place (SEE-3, SEE-4). A job in town walks in after a day or so. At a village, a hamlet, a farm, an abbey, a mine, a manor or a fort, its client walks in after two to five days, or the day after somebody notices it, whichever is first. Anywhere nobody lives (a cave, a tomb, a cairn), it becomes a job only once somebody notices it: a party passing on the road (stage M7), or someone passing by on a way nearby, at a small chance a day that grows with its size. Nobody noticing makes it worse (SEE-6): after six days it grows a rank, and one that must be noticed and never is strikes on its own after eight to sixteen days, its client walking in with a job a rank harder than it was written. One in five of those ends on its own first (SEE-7). The dead, beasts, armed bands and flying things at a peopled place come from six cells off and reach it the day its client walks in (SEE-5), so a party can see one on the move and a second report moves its marker. Whenever fewer than three jobs wait at the desk, on the desk or on the board, one more walks in that day (SEE-9), and every draw from the pool leans twice over toward places within six cells of a plot at work and toward work in town at rank E or under. The plot's jobs in play stand on the true map at their places as they appear (SEE-8), with its causes left open. What is on the true map makes the country about it dangerous (REG-5): within two cells of a trouble, a trip's cell is as dangerous as the trouble's rank less one, a rank more for each other trouble there, not counting the job's own place. A party at the wrong place that does not see it finds whatever the true map holds within two cells of where it stopped (ARR-3): it comes home with "Found something else", says the job was not what the client told of, and tells what it found unasked, clearly, with the marker at the thing; telling it brings that client in the next day. In the three golden campaigns about as many jobs come in over the two months (69 against 77 a campaign) but fewer are finished (11 against 15): they come in later, some causes end unknown, and grown ones are harder. Setting the `seed.*` numbers waits on the balance tool. The golden masters are recorded again with `seed.enabled` on. |
 | 85. The regional map, stage M9: custom missions (`docs/design/regional-map-build-brief.md`) | **Done** for investigate and resolve, scouting and patrol, with its lines in draft; escort waits. With `mission.enabled` (on, and only with the clerk's map growing), the request of the guild's own offers each marker on the clerk's map, not struck and not a client's job, by its words and the place the map shows nearest it ("something big laired up, near Forgotten Rook") (CUS-1). "Go and look" scouts it: they look, report and keep clear, so only the road is dangerous (CUS-2). "Deal with it" finds out what is there and deals with whatever they can. What is there is the true map's, hidden from the clerk: a seeded cause within three cells of the place on the day they should get there, its rank the job's and its tags hidden hazards, so sending the right party is a judgement call, and a party that meets something beyond it pushes on or turns back by temperament (CUS-4). Back home, something there confirms the marker (CUS-5) and counts as noticed, so its client comes in. Dealt with, it ends and the marker is struck, and a peopled place sends word of thanks three days later, with money for the desk half the time (20 copper for an F-rank trouble, doubling each rank) (CUS-6). Nothing there, or gone before they came, strikes the marker. A road the desk has heard of can be patrolled ("Patrol it"): the party walks it as far as the place along it farthest from the guild, and takes on whatever the true map holds within two cells of it, the worst of them setting the job's rank. Back at a success, it has put an end to those and holds off whatever has raised the road's danger for two weeks; beaten, those count as noticed. Every request of the guild's own counts toward the quota whatever comes of it (CUS-7), its loot is bought at what it is truly worth with no haggling ("What's it worth, what I've ticked?", CUS-3), and anyone sent into danger two ranks or more above their file goes in the inquiry record (CUS-8). A request needs the plots running, and the golden campaigns run without them, so they play no missions: the golden masters change only by the switch. |
 | 86. Dialog stage D0: a measuring stick (`docs/design/dialog-direction-2026-12-04.md`, section 5) | **Done.** Nothing in the game changes. `tools/transcript_dump.gd` plays the eight campaigns the dialog audit read (four months, seeds 3, 7, 11 and 21 to 25) with the random player and with a second, curious player (`tools/curious_player.gd`) that talks to everyone in the hall every day and asks after everything, longest unasked first, until they tire. It listens in on every exchange that can be overheard, keeps each campaign's whole transcript to grade by hand, and reports by the audit's categories (lines heard, the share heard three times or more in one campaign, the share from the generic bank, the share of what is written ever heard) and, for each person, their fresh lines by month and the day they run dry. Section 5, "The transcript report", says how to run it. The baseline is `docs/dialog/transcripts-D0.md`: with the curious player every one of the twelve runs dry between day 19 and day 59, and the generated adventurers between day 10 and 24; "nothing on the roads" lines are said hundreds of times a campaign. |
+| 87. Dialog stage D1: the worst lines stopped (`docs/design/dialog-direction-2026-12-04.md`, section 5) | **Done, in draft.** Every bullet of stage 1, each behind a switch in `dialog` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns): gossip in the hall is half-heard narration (who told whom, the name or job caught, how the listener took it) and teaches the clerk no rumour (`Fragments`); a question about someone or about work gets one answer, the one that wording asks for; a stage direction only when something about them has changed since the clerk last saw them, once a conversation; "gone hazy" only for a job a season old, never to a pressing question; the kit offer is the fix's own words; how a job ended is said in words ("without finishing it"), not as a tier's name, and lines told by someone who only saw it are no longer in the first person; the six generated adventurers have their own words for being hurt. With it, a plot job's name is no longer cut at its first colon, and a cast member hurt in the yard no longer talks of "that job". Every new or rewritten line is marked a draft for David. The report (`docs/dialog/transcripts-D1.md`, against `transcripts-D0.md`): overheard gossip lines heard 3+ times fall from 41% to 0% (curious player), asides from 4,980 lines to 430, answers about people from 10,560 lines to 5,376, "gone a bit hazy" from 1,121 times to 27, `"that job"` from 431 to 0 and `Tell me about ""` from 487 to 0. When people run dry is unchanged: that is stages D2 to D5 and D8. "Rules the brief left open" has the details. |
+| 88. Dialog stage D2: one thing on their mind (`docs/design/dialog-direction-2026-12-04.md`, 3.1 and section 5) | **Done, in draft.** With `dialog.one_thing` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), a person brings the clerk at most one thing a day: a story scene, a request at the desk, or the strongest memory they have not told the clerk. A story scene due that morning comes first, so they do not also ask for work that day. The memory opens a chat in the hall as a beat: what is on their mind, then two or three replies written by kind of event (`data/replies/`, 45 in eleven kinds, all drafts) and "[Say nothing.]", before the question sheet. A reply that asks ("What happened out there?", "Were you close?", "Are you fit for work?") is answered with the lines already written for that job, the other person or how they are; one that nods ("I'm sorry.", "Good work.") gets a short plain line back. "Were you close?" is never asked about the dead. Whoever has brought their one thing greets the clerk plainly for the rest of the day. The test players answer it: the curious one with the first reply, the random one with any reply or nothing. The report (`docs/dialog/transcripts-D2.md`, against `transcripts-D1.md`): openers heard by the curious player fall from 1,224 to 1,120, as each person brings one a day; 1,050 replies are made (679 of them "What happened out there?"); with the random player, answers about jobs rise from 56 lines to 103 and story scenes from 395 to 455. The replies' own answers are a small shared set and come round often (88% heard 3+ times, curious player): stage D5's plain filler and stage D8's writing pass are for that. When people run dry hardly moves: that is stages D3 to D5 and D8. "Rules the brief left open" has the details. |
+| 89. Dialog stage D3: leads, follow-ups and the index (`docs/design/dialog-direction-2026-12-04.md`, 3.2, 3.3 and section 5) | **Done, in draft.** With `dialog.leads` and `dialog.follow_ups` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), the question sheet opens on how they are keeping, up to three leads under "Lately" and business; themselves, work, the talk, the roads and every job and person are the index on the second page (David's decision 3), each job and person marked "(new)" in faint ink when the clerk has learned something of it since last asking. A lead (`Leads`, `data/leads/`, 24 records and 28 wordings, all drafts) is made from one thing the clerk learned of them in the last four weeks: a report, the infirmary, sitting with someone, someone else's word, news passed on, a table listened in at or gossip half-heard there. It is in the clerk's words ("The report says you were hurt.", "Odo brought you home.") and is answered as its subject. Asking spends it (`ClerkKnowledge.asked`, saved), and so does asking the same subject from the index. After an answer, a follow-up goes one level deeper: "Go on." (the incident behind a job, or something lived through with a person), "And the two of you?", and the other side of work. Each is offered only when the clerk knows there is something behind it. The report (`docs/dialog/transcripts-D3.md`, against `transcripts-D2.md`): the curious player asks 1,062 leads and 4,372 follow-ups; the share of fresh lines rises for 17 of 19 people, and the hand-written cast run dry later (Hob day 21 to 29, Tamsin 21 to 27, Edda 34 to 45). The generated people still run dry within three weeks: their answers are shared lines, which is stages D4, D5 and D8. "Rules the brief left open" has the details. |
+| 90. Dialog stage D4: stances and links (`docs/design/dialog-direction-2026-12-04.md`, 3.8, 3.10 and section 5) | **Done, in draft.** With `dialog.stances` and `dialog.links` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), what is on someone's mind is said as a plain fact sentence and then how they take it: "Tomas got badly hurt. I'll look in on Tomas tonight." The game picks the event, works out the speaker's stance from the situation (whose it is, how it went, how close they are, how they know it, their part and their temperament) and fills in names; the writing supplies the feeling. News of someone else, seen or heard of, is on their mind too, and their own news is said this way when no opener of their own fits. Thirteen stances (`Stances`, `data/stances/`: pleased, shaken, worry, relief, grateful, pride, envy, admiration, unease, told-you-so, guilt, grief close and at a distance), fact sentences for 20 event types (`data/facts/`), five voice types for generated people (`data/voices/`) and 155 stance and link lines for the hand-written cast in their own voices, all drafts. A neutral stance is not said. With links, news that shares a person or a kind of job with an earlier job they remember strongly is tied to it in place of the stance ("First "Spiders in the Weaving Shed", now this. Edda again."). The clerk's replies to news of someone else are their own (`data/replies/news.json`). The report (`docs/dialog/transcripts-D4.md`, against `transcripts-D3.md`): the curious player hears 534 stance turns and 38 links (the random player 83 and 1), none of them the same words three times in a campaign; openers fall from 1,108 to 770 as fact and stance take their place; the share of fresh lines rises for 16 of 19 people and holds for 3, and Hob, Nessa, Linna and Garrick run dry later. Shared stance lines come round often for the generated people ("Next one'll go better."): stage D5's long gaps are for that. "Rules the brief left open" has the details. |
+| 91. Misremembering (`docs/design/conversation-system-requirements.md`, MEM-7, MEM-8, MEM-12, MEM-13 and HON-7) | **Done, in draft.** With `memory.misremember` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), a week after something they were at, someone may remember it their own way, by temperament (`Misremember`, `data/misremembering/`, six ways, all drafts): the undisciplined tell it bigger, the brave play their own hurts down, the hard-hearted put the blame on someone else who was there, the ambitious recast their part (a push on they led did not go badly; a blow they took for someone saved a life), and the kind and unassuming play that blow down (no life hung on it). Only soft facts drift; who died, who was there, which job and every hard fact stay as they were (MEM-8, MEM-12). Whether a way takes hold for a person and an event is fixed, so they keep the same version and believe it: it is what they say in stances, links and answers, what they pass on in gossip, and what the clerk is told and holds as their account, never marked as a lie at any clerk rank (HON-7). Someone who was there and remembers it otherwise is not caught out by their own version. The report (`docs/dialog/transcripts-misremembering.md`, against `transcripts-D4.md`): 351 of 6,686 memories drift with the random player (175 of 5,686 with the curious one), 28 accounts are told the clerk in someone's own version and 104 are passed on that way; the line counts hardly move. "Rules the brief left open" has the details. |
+| 92. Dialog stage D5: long gaps, plain filler, the hall (`docs/design/dialog-direction-2026-12-04.md`, 3.4, 3.5 and section 5) | **Done, in draft.** With `dialog.long_gaps` and `dialog.glimpses` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), a character's own line, and any stance or link line, once heard is spent for a season (`talk.spent_days`, 84), the gap doubling with each hearing up to two seasons (`talk.spent_max_days`, 168); a line never heard beats one that has come back (`SpentLines`). Shared lines, greetings, goodbyes and excuses keep the week. Asked again about a job, a person or work with nothing new since, they say something plain (24 `plain` lines by voice type, all drafts: "Nothing's changed with Tomas since you asked."), and that question, or the talk, the roads or themselves with nothing to tell, drops off their sheet until something new comes in; how they are keeping never does. The hall is watched more than heard: the generic scenes are retired, a scene written for the pair gets first call while it is not spent, and otherwise the clerk sees a glimpse, one line of narration about who sat with whom (`Glimpses`, `data/glimpses/`, 40 lines in nine interactions, all drafts), which can be clicked to recall what the clerk knows of the two; gossip stays half-heard. The report (`docs/dialog/transcripts-D5.md`, against `transcripts-misremembering.md`): with the curious player, no line of a character's own (excuses aside), stance or link is heard twice within a season (2,620 times before); the most-said line in a campaign falls from 688 times ("Nothing I've heard. Ask someone who's been out that way lately.") to 108; the share of fresh lines rises for all 19 people and 18 run dry later (Hal day 26 to 52, Maren 47 to 82); the generic scenes overheard fall from 529 and 373 to none, with 189 and 112 glimpses seen. What repeats now is the plain filler, the excuses and how they are keeping: stage D8's writing pass is for those. "Rules the brief left open" has the details. |
+| 93. Dialog stage D6: turning points (`docs/design/dialog-direction-2026-12-04.md`, 3.9 and section 5) | **Done for all twelve of the cast, in draft.** With `dialog.turns` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), each of the hand-written cast can change for good when something has happened to them (`Turns`, `data/turns/`, one turning point a file). A turning point waits on a story beat's conditions and on its own: what they had a part in (`been_through`, counted from the event log), another turning point of theirs taken or not, someone close dying, having a pupil. It plays as a beat when it comes, after any beat of their arc that is due: at the desk with choices, or as a notice. Its effects change them (most often a temperament trait), and from then on some of their lines and voice are said in new words in place of the old, which are not said again; where two replace the same line, the later one's words are said. At most one a person a season (`dialog.turn_gap_days`, 84). The first batch is three each for Tamsin, Hob, Corvin and Edda, the four who ran dry soonest (12 turning points and 107 new wordings); the second is three each for Hal, Dunmore, Bram and Nessa (12 more and 133 new wordings); the third is three each for Isaura, Maren, Linna and Ivo (12 more and 120 new wordings), all drafts. The first batch's report (`docs/dialog/transcripts-D6.md`, against `transcripts-D5.md`): 20 turning points come in the 16 campaigns, and the curious player hears 136 lines in their new words. They come between day 28 and day 105, half of them after the second month, so when people run dry hardly moves (Edda day 43 to 63; Hob, Tamsin and Corvin as they were). With the second batch (`transcripts-D6b.md`, against `transcripts-D6.md`): 51 of both batches come (Dunmore's "Speaking up" in five of the curious player's campaigns, Nessa's "Her mother's work" in four), and the curious player hears 167 lines in new words; the four's fresh lines in the last month rise (Dunmore 96 to 172, Bram 39 to 69), and when they run dry moves little (Dunmore day 85 to 77, the others within a day). With the third batch (`transcripts-D6c.md`, against `transcripts-D6b.md`): 78 come in all, 9 of the third batch's 12 at least once, and the curious player hears 277 lines in new words; Maren and Isaura have more fresh lines in the last month (Maren 102 to 137, Isaura 135 to 180). When people run dry moves both ways by up to a month from one report to the next, for people the batch did not touch (Dunmore day 77 to 94) as for those it did (Maren 73 to 103, Ivo 70 to 52), so eight campaigns cannot show a turning point moving it. "Rules the brief left open" has the details. |
+| 94. Dialog stage D7: they ask the clerk (`docs/design/dialog-direction-2026-12-04.md`, 3.6 and section 5) | **Done, in draft.** With `dialog.questions` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), now and then the one thing on someone's mind is a question for the clerk (`Questions`, `data/questions/`, one a file): where the clerk is from, whether the clerk has eaten, what the clerk made of the job they just came back from. It opens their chat in the hall; the clerk is offered two or three answers and "[Say nothing.]", and they say something back before the question sheet. Each person asks a question once, and nothing more for four weeks (`dialog.question_gap_days`). The cast ask two each of their own, in their own voices (24); the generated people ask ten shared ones in their voice types. An answer lands warm, plain or cold and moves how they like the clerk; it is kept on the one who asked, with what it was about (`asked_clerk`, saved, never shown), and some come back once in a later chat in place of their greeting ("I brought you an apple. The board's not clear yet."). An answer's words may be keyed by the clerk's background, as the lessons are, so TLK-13 to TLK-15 have room; only the default is said. 34 questions and 352 wordings, all drafts. The report (`docs/dialog/transcripts-D7.md`, against `transcripts-D6c.md`): the curious player is asked 237 questions in the eight campaigns, every one of the 34 at least once, and 79 answers come back later; of the 553 question lines heard, 1% come up three times in a campaign. The random player is asked 110 and says nothing to 26. The share of fresh lines rises for 16 of 19 people and holds for 3. When people run dry moves both ways, as from one report to the next before (Nessa day 77 to 90, Maren 103 to 89). The answers are not yet passed on as gossip, and nothing yet sets what the clerk told two people side by side (PPL-8, PPL-9). "Rules the brief left open" has the details. |
+| 95. Dialog stage D8: the writing pass (`docs/design/dialog-direction-2026-12-04.md`, section 5, stage 8) | **Done, in draft.** Lines written for the gaps the curious player's report showed (`docs/dialog/transcripts-D7.md`): who ran dry first, and the shared lines they fell back on. With `dialog.voiced_answers` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), every line of a hall chat is chosen knowing the speaker's voice type, and the shared answers the generated people repeated most (how they are keeping, someone they think neither well nor ill of, excuses, work they want and will not do, nothing to tell, how a job went) have two or three wordings in each of the five voice types, the steady one included, said ahead of the default while fresh (`generic.voiced.*`, 105 wordings). The plain "nothing new" lines have two more in each voice type (30), and what someone has been through with another three more for anyone. Hob, Tamsin and Corvin, the cast who ran dry first, have their own words for the same gaps (57 wordings), each fitting whatever turning point comes to them, with Corvin's three turning points saying his new dodges in their own words (7); Garrick Stone, who speaks of himself by name, has his own for the same gaps (26). All 228 new wordings are drafts. The report (`docs/dialog/transcripts-D8.md`, against `transcripts-D7.md`), with the curious player: the share of fresh lines rises for all 19 people (Bryn Ashdown 41% to 52%, Sister Maelis 38% to 50%, Tamsin 36% to 43%, Hob 40% to 45%); the generated people run dry later (Bryn day 16 to 28, Sister Maelis 25 to 35, Kit Reed 31 to 54, Wren 36 to 57), and Hob 44 to 53, Tamsin 33 to 36, Corvin as he was (40); the most-said line in a campaign falls from 88 times to 59; lines heard three times or more in a campaign fall for people answers (90% to 74%), jobs (80% to 74%), work (82% to 77%) and the plain filler (86% to 68%). Their own lines are spent for a season, so a clerk who asks the cast about everyone every day still hears the shared answers once theirs are said; the rest of the cast, who ran dry later, are for a later pass. "Rules the brief left open" has the details. |
 
-2707 tests in 234 scripts pass headless, the slow year at scale among them
-(every test run together on 11 December 2026, after the regional map
-merged and with dialog stage D0). Every phase of `docs/design/full-build-plan.md`
+2870 tests in 243 scripts pass headless, the slow year at scale among them
+(every test run together on 12 December 2026, after the regional map
+merged and with dialog stages D1 to D8 and misremembering). Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
 (`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
 "How quests are decided", at the end of section 3, says how it plays. The
@@ -1052,7 +1061,7 @@ It compares your branch with the default branch, from where the branch left
 it, counting uncommitted and untracked files too. It works out which tests
 those changes touch (see "Which tests a change runs", below) and runs them in
 several Godot processes at once, as many as the machine has processors, up to
-eight. A change to one part of the game usually runs 30 to 60 of the 234
+eight. A change to one part of the game usually runs 30 to 60 of the 235
 scripts, in one to three minutes on four processors; a whole feature, which
 touches the simulation, the tuning and the screens at once, runs more of
 them. To see what it would run, and why, without running anything:
@@ -1572,15 +1581,16 @@ script again. No code needs changing.
 | `trade_bargain` | Haggling with a tradesperson: how much more they give per point of standing, the size of order that counts as big, and the standing a hard bargain or a walk-off costs |
 | `debrief_talk` | How each member is judged at a debrief (skill on the job's real tags, rank against the job's, courage when a hazard was hidden, pressing on) and the bands that makes, the feelings that make friends and grudges, the Deception that makes a liar smooth, and how often talk from the road turns up a rumour |
 | `search` | The news runner's risk and wound chance, how late a rescue may be and still save lives, its fit bonus, and its work days |
-| `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size |
+| `memory` | How memories fade: half-life by an event's size, the stretch for strong feelings, when a memory counts as faded or is strong enough to bring up, how hard fresh memories pull where morale settles (and the cap), the floors for defining memories (a bad injury, a friend's death, coming back from the dead, a first finished quest, a break-up), who counts as a friend, the strength of backstory, and each outcome tier's size; whether people misremember what they were at, by temperament (`misremember`), once they have had the memory `misremember_after_days` (7) |
 | `bond` | Trust and liking toward the clerk: where they start, the trust lost when someone blames the clerk for a friend's harm, the trust at which a refusal with a reason is welcome, and the trust gained by confiding |
-| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
+| `talk` | Patience for talk: the daily allowance and what moves it, and when it counts as low; the days before a line may be heard again; with `dialog.long_gaps`, how long a character's own line (or a stance or link line) is spent once heard, `spent_days` (84, a season), doubling with each hearing up to `spent_max_days` (168); the most trust and liking talk can raise in a day; the trust a guarded fact, a dread or a romance needs, and what pressing takes off (with `honesty.enabled` on, a guarded fact and a romance are weighed by `honesty` instead); how many quests and people show before "Others..." |
 | `gossip` | Rumours at the hall's tables: whether they pass (`enabled`, off in the tests' fixture), whether staff remember and talk at their posts (`staff`, off in the tests' fixture), how many a person tells a day across the hall, the posts and the town, the base chance and what bond, sociability, discretion, juice, size, freshness and closeness add to it (and its cap), the juice an exchange overheard needs to be a rumour, the chances a retelling grows (more from the undisciplined), gets the reason wrong or the person wrong (more for someone held a grudge against), what sharing news does for spirits and liking, and how much of what the news does to feelings reaches a listener. Then the clerk's part: the trust a denial needs and what each other source adds to it, the trust a second failed denial costs, the liking asking them to drop it needs, how much news to pass on and how many rumours to quash a chat offers at most (`offered`), how many tellers back the clerk can be traced (`trace_links`), how strongly small news must sit with someone for them to pass it on (`small_news`: the juice under which news is small, the strength it needs, and the strength small bad news needs; off in the tests' fixture), and under `caught` what being caught out costs whom it was about and anyone else, and how much of a fading loss comes back a week |
 | `reputation` | The clerk's reputation, on with `gossip.enabled`: how far a view of the clerk can go either way (`cap`), how much of a trust move learning of something moves loyalty (`loyalty_percent`), the views from which someone is warm (`warm_from`) and below which cold (`cold_below`), the trust at which someone tells the clerk what is said about the clerk (`say_trust_at`), and whether news of someone they hardly know counts in a view by the share closeness left of it, as the town's view of the guild does too (`heard_by_closeness`, off in the tests' fixture) |
 | `repute` | The guild's repute: how far a townsperson's view of the guild, and the town's figure, can go either way (`cap`). Its standing (`enabled`, off in the tests' fixture): how much a town client or tradesperson counts in the town's figure (`client_weight`); the view from which a job always goes back into the pool at the month's refill (`refill_full_at`), and its chance in 100 at the bottom (`refill_least`); the figure at a month's end below which one slip fewer comes a day through the next month (`slips_below`); how far a tradesperson's standing settles each month (`trader_step`) toward where (`trader_home`, plus the figure); and the figures from which the month's summary words the town's regard as high (`high_from`), good (`good_from`), fair (`fair_from`) and poor (`poor_from`), and below which as low |
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
+| `dialog` | The dialog rework (`docs/design/dialog-direction-2026-12-04.md`), stage D1, each part off in the tests' fixture: gossip overheard in the hall as half-heard narration (`fragments`); one answer to a question about someone or about work, the one asked for (`one_answer`); an aside only when something about them has changed since the clerk last saw them, once a conversation (`asides_on_change`); a job "gone hazy" only when it was at least `hazy_after_days` (84, a season) ago, and never to a pressing question (`hazy_rule`). Stage D2: one thing a day on their mind, a memory they open with answered by the clerk (`one_thing`), and what a reply to it costs of their patience (`reply_patience`, 0). Stage D3: the question sheet's first page is how they are keeping, leads and business, and the rest is the index on the second page (`leads`), with at most `leads_shown` (3) leads from what the clerk learned in the last `lead_days` (28); follow-ups after an answer (`follow_ups`, with `one_answer`). Stage D4: news of someone else, and their own when no opener of their own fits, said as a plain fact then how they take it (`stances`), news on their mind from `stance_at` (25), someone close from a feeling of `stance_close_at` (4) and a rival from `stance_rival_at` (-3); an earlier job tied to it in place of the stance (`links`), remembered at `link_at` (40) or more. Stage D5: a heard line spent for a long gap, something plain said when there is nothing new, and the question off the sheet until there is (`long_gaps`); a glimpse of narration in the hall in place of a generic scene (`glimpses`). Stage D6: the cast's turning points (`turns`), at most one a person in `turn_gap_days` (84, a season). Stage D7: questions people ask the clerk (`questions`, with `one_thing`), one a person in `question_gap_days` (28), a shared one not again in the hall within `question_shared_gap_days` (7), an answer back once after `question_later_days` (10), and how an answer lands with them, as liking: `question_warm_liking` (2), `question_plain_liking` (0), `question_cold_liking` (-2) and `question_silence_liking` (-1). Stage D8: the shared answers in a chat said in the speaker's voice type as well as the default (`voiced_answers`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 | `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
@@ -1630,8 +1640,17 @@ The other data files hold content:
 | `data/dialog/adventurer_talk.json` | The chat in an adventurer's file: a hub of topics, Business, and lines drawn from the line bank |
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle, or for the guild's own work its worth (regional map M9) |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
-| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). Under the Roads heading, with the clerk's map growing (regional map M6): `roads` ("Anything on the roads?") and `road`, one for each road, with `{road}`. Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
-| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file, and how a client with a history greets the clerk, by band (`client_greetings`), checked by `Clients.validate` |
+| `data/replies/` | The clerk's replies to what is on someone's mind (dialog D2), in draft, one kind of event per file named by its id: the event types it answers, what a reply that asks is answered as, and the replies, each with its approach and whether it asks or nods. See `docs/content/reply.md` |
+| `data/leads/` | How the clerk words a lead (dialog D3), in draft, one wording per file named by its id: the kind of thing learned it words, the events and parts it is for, what it asks about, and the words. See `docs/content/lead.md` |
+| `data/stances/` | How someone takes news (dialog D4), in draft, one stance per file named by its id (worry, pride, envy, grief and so on): the situation it holds in, its weight, and its shared lines by voice type. See `docs/content/stance.md` |
+| `data/voices/` | The shared voices generated adventurers speak stance lines in (dialog D4), in draft, one per file: the temperament that gives it, and the order they are tried in. See `docs/content/voice.md` |
+| `data/facts/` | The plain sentence that says what happened (dialog D4), in draft, one event type per file named by the type: its fact lines, for the speaker's own news and anyone else's. See `docs/content/fact.md` |
+| `data/misremembering/` | The ways people misremember what they were at (MEM-7), in draft, one per file: the temperament it takes, the parts it is for, what it changes (a step up or down a scale, blame moved off them, facts set) and how often. See `docs/content/misremembering.md` |
+| `data/glimpses/` | What the clerk sees two people at a table do (dialog D5), in draft, one interaction per file: a line of narration by what is true of the pair, seen in place of a generic scene. See `docs/content/glimpse.md` |
+| `data/turns/` | The cast's turning points (dialog D6), in draft, one per file named `<who>.<name>`: what must have happened to them, the beat that plays, what changes for good, and the lines and voice said from then on in place of some of theirs. See `docs/content/turn.md` |
+| `data/questions/` | The questions people ask the clerk (dialog D7), in draft, one per file: shared ones asked by the generated people in their voice types, and the cast's own (`<who>.<name>`) in their own voices; when each is asked, the clerk's two or three answers, how each lands, what they say back, and what some say when the answer comes back. See `docs/content/question.md` |
+| `data/talk/topics.json`, `data/talk/approaches.json` | The chat's topics (heading, label, patience cost, and what the clerk says to raise each in each approach) and its three approaches (patience, liking and trust, and the temperament rules for how each lands). The `talk` topic ("What's the talk?") also holds the words for each soft reason a rumour may give (`reasons`). The `work` and `person` topics say what each of their wordings asks (`aspects`, one for each line in `ask` by approach: `seek` or `avoid` for work; `feeling`, `work_with` or `trouble` for a person), so the answer is to the question asked (dialog D1). Under the Roads heading, with the clerk's map growing (regional map M6): `roads` ("Anything on the roads?") and `road`, one for each road, with `{road}`. Under the Gossip heading: `pass`, `invent`, `deny`, `correct` and `drop`, whose labels and words fill `{gist}` |
+| `data/lines/generic.json` | The lines anyone may say: the fallbacks for every topic and every remembered event, mood asides, and a `rumour` line for every tellable event as heard, as seen, and about oneself. Some are written by voice type (a `voice` condition), for the generated people: the plain lines and, with `dialog.voiced_answers`, the answers in a chat (`generic.voiced.*`). Also the words for the desk's answers to a request for work (`answers`), used in the clerk's file, and how a client with a history greets the clerk, by band (`client_greetings`), checked by `Clients.validate` |
 | `data/lines/exchanges.json` | What two people say to each other at a table when the clerk listens in: a generic exchange for every interaction in every liking band, so nothing is unsayable. A sheet's `exchanges` adds ones written for a pair (see `sim/exchange_bank.gd`) |
 | `data/talk/inventions.json` | What the clerk can make up about someone: eight templates, four unkind and four favourable, each a tellable event type with the part whom it is about plays, the other person's part or the job it needs, its facts, its label, its gist, and the clerk's words for telling it and others' for passing it on (see `sim/inventions.gd`) |
 | `data/talk/promises.json` | The six promises the clerk can make: the clerk's words, how the file lists each, the dispatch form's warning, and how many days each runs (see `sim/promises.gd`) |
@@ -4670,6 +4689,377 @@ Who reads what this stores (rule 14):
   holds news of the clerk back unless the teller trusts the clerk or is
   undisciplined, and the view of the clerk (`Reputation`).
 
+**The dialog rework, stage D1: the worst lines stopped** (`docs/design/dialog-direction-2026-12-04.md`, section 5; each is a default David can change, and every new or rewritten line is a draft)
+
+- Hall gossip is half-heard (`dialog.fragments`). An exchange that passes a
+  rumour is one line of narration, not a spoken scene: who told whom, what
+  the clerk caught (`Fragments.caught_of`: a third person's name, the job's
+  name when it is the teller's own news from one, the clerk when it is about
+  the clerk, or nothing) and how the listener took it, by how they feel
+  about the news (lines in `data/lines/generic.json` of kind `fragment`,
+  with the condition `caught` and a valence band of 20 either side). The
+  clerk learns no rumour from a fragment: only that the two talked. The
+  record keeps who, whom, about whom and the event (`fragment` on the
+  overheard record), for leads in stage D3. The written pair exchanges
+  (`data/lines/exchanges.json`) are not used for gossip while it is on.
+- One answer to a question (`dialog.one_answer`). Asked about someone, they
+  answer what that wording asks (`aspects` in `data/talk/topics.json`):
+  "how do they seem to you" is how they feel about them; "would you work
+  with them" is whether they would (someone they shun first, then the one
+  they hold dearest, then a relationship, then a job they shared, then how
+  they feel); "any trouble" is a grudge, feud or rivalry if there is one,
+  else how they feel. Asked about work, "what should I keep you off?" is
+  answered with what they dread (when they trust the clerk enough) or will
+  not take, or with a plain "nothing" (`work.none`); the other wordings
+  with what they want.
+- An aside only on a change (`dialog.asides_on_change`): the clerk sees how
+  they are, their mood and how they take the clerk (`Adventurer.seen_at_desk`,
+  as first met: healthy, steady and wary), and a stage direction comes only
+  when one of those has changed since, at most once a conversation.
+- A job is "gone hazy" (`dialog.hazy_rule`) only when it was at least
+  `dialog.hazy_after_days` ago (84, a season), and never to a pressing
+  question; until then a faded memory is answered as it felt.
+- How a job ended is said in words, not as its tier's name: `{outcome}` in
+  the event's gist and the rumour lines, from `tier_words` on
+  `data/events/quest_returned.json` ("with the job done", "without
+  finishing it", "having lost everyone"). Lines told by someone who only saw
+  it are no longer in the first person (a `role` condition on them, and a
+  witness line for each).
+- The kit offer is the fix's own words: each `fix` on a sheet's kit has an
+  `offer` with its `text` ("The guild will pay for proper lessons with that
+  rapier, if you'll take them."), and GameData.validate() requires one.
+- The six generated adventurers have their own words for being hurt and
+  badly hurt (`voice.hurt`, `voice.badly_hurt` on their sheets), in the
+  voices their sheets already have. Lark Penhallow, a staff member's
+  returning adventurer, still uses the shared ones.
+- A cast opener that names a job (`{quest}`) about being hurt needs one
+  (`{"where": "quest"}`), so a hurt from the yard or an exam is not "that
+  job".
+- A plot job's name is read whole in talk (`HallTalk.subject_of`): it was cut
+  at its first colon, so "Tell me about" a plot job named nothing.
+- Each line written or rewritten is marked `"draft": true`; a fix's offer
+  has its own `draft`; an event record lists its drafted fields in `draft`
+  (`GameData.warnings()` names them); the six sheets list `voice` in
+  `draft_fields`.
+
+**The dialog rework, stage D2: one thing on their mind** (`docs/design/dialog-direction-2026-12-04.md`, 3.1 and section 5; each is a default David can change, and the replies are drafts)
+
+- One thing a day (`dialog.one_thing`). A person brings the clerk at most
+  one thing a day (`Adventurer.mind_day`): a story scene, a request at the
+  desk (asking for work, to go with someone or not, or to say goodbye), or
+  the strongest memory they have not told the clerk, which opens a chat in
+  the hall. A story scene due that morning comes first: they do not also
+  ask for work (`Simulation.due_beat`). Whoever has brought the clerk their
+  one thing greets them plainly in the hall that day, however many times
+  the clerk talks to them.
+- The opener is a beat (`OnMind`, the `on_mind` node of
+  `data/dialog/adventurer_talk.json`). After what is on their mind, the
+  clerk is offered two or three replies, written by kind of event in
+  `data/replies/` (45, in eleven kinds), and "[Say nothing.]", before
+  the question sheet. Those that ask come first, then those that nod; at
+  most three.
+- A reply that asks ("What happened out there?") is answered with the
+  lines already written for that job, the other person in it, or how they
+  are (the record's `ask`, or the reply's own), one line, with the reply's
+  approach landing as a question would. A reply to their own news costs
+  `dialog.reply_patience` of their patience (0).
+- A reply that nods ("Good work.", "I'm sorry.") gets a short line back
+  (kind `reply`: "Thank you, clerk.", "Aye. Thank you.", "If you say so."
+  to a pressing word), and its approach lands.
+- Saying nothing says nothing: the clerk's line is not written
+  (a `silent` choice), and the question sheet follows.
+- "Were you close?" is never asked about the dead: a reply that asks
+  about a person is offered only when someone else in it is alive.
+- The test players answer it: the curious player takes the first reply (an
+  asking one when there is one), the random player any reply or nothing.
+- In the tutorial week, a reply that asks about their job ("What happened
+  out there?") counts as asking them about it.
+
+**The dialog rework, stage D3: leads, follow-ups and the index** (`docs/design/dialog-direction-2026-12-04.md`, 3.2, 3.3 and section 5; each is a default David can change, and the lead wordings and follow-ups are drafts)
+
+- The first page (`dialog.leads`). The question sheet opens on the
+  follow-ups to the last answer, "How are you keeping?", the leads under
+  "Lately", and business (the kit, pay, patching up, promises, advice,
+  gossip, what someone told otherwise). The rest is the index, on the
+  second page: themselves, work, the talk, the roads, and every job and
+  person the clerk knows of with them, each job and person marked "(new)"
+  in faint ink when the clerk has learned something of it since last
+  asking them about it (never asked counts as new).
+- A lead (`Leads`, `data/leads/`, 24 wordings in draft) is made from
+  something the clerk learned of them: a debrief report (the job, being
+  hurt, someone brought home, a blow taken for someone, a death seen), the
+  infirmary, a rank gained, a marriage, sitting with someone, someone else
+  telling the clerk of something with them in it, their naming someone,
+  news of them passed on, a table listened in at, or gossip half-heard
+  there, which puts a lead on both their sheets. It is in the clerk's
+  words ("The report says you were hurt.", "Odo brought you home.", "I
+  heard Cass's name at your table.") and is answered as the subject it
+  asks about: the job, the person, how they are, work or the talk.
+- At most three leads (`dialog.leads_shown`), the weightiest then the
+  newest, one a subject and one of each wording, from what was learned in
+  the last four weeks (`dialog.lead_days`). What they have told the clerk
+  of themselves is no lead, and how someone feels about them is none
+  either: only something that happened, or a falling-out. Someone else's
+  word on them, or news of them passed on, is a lead only when the clerk
+  first had the thing from it (`ClerkKnowledge.first_learned`): a job told
+  over again, or one already on file from the report, is not.
+- Asking spends a lead, and so does asking about its subject from the
+  index or through a reply to what was on their mind: once their answer is
+  heard, what the clerk learns of it from then on is new
+  (`ClerkKnowledge.asked`).
+- Follow-ups (`dialog.follow_ups`, with one answer on): after an answer
+  about a job, a person or work, the pieces one answer leaves out are
+  follow-ups at the top of the sheet, each once, gone once the clerk asks
+  something else. "Go on." after a job tells the incident behind it,
+  offered when the clerk knows something befell them on it that they have
+  not told; after a person, something they lived through together, offered
+  when the clerk knows of something both were in and they still carry a
+  memory with the other to tell. "And the two of you?"
+  tells what the two of them are, or how they feel, offered when the clerk
+  has seen or heard them together. "Anything you'd rather not do?" and
+  "And what would suit you?" are the other side of work. A follow-up costs
+  a question's patience, and tone still decides how it lands and whether a
+  romance is told. With nothing more behind it, a plain line
+  (`follow.none`).
+- Offered only from what the clerk knows: a follow-up never shows that
+  something hidden is there.
+- A line the clerk could raise from the top ("Tell me about ...", what
+  they just named) is not printed when a lead asks the same.
+- The curious player follows every follow-up and lead first.
+
+**The dialog rework, stage D4: stances and links** (`docs/design/dialog-direction-2026-12-04.md`, 3.8, 3.10 and section 5; each is a default David can change, and every stance, voice type, fact sentence and stance or link line is a draft)
+
+- The game supplies facts and the writing supplies feelings
+  (`dialog.stances`). What is on someone's mind is said as one turn: a
+  plain fact sentence (`data/facts/`, by event type: "Tomas got badly
+  hurt.", "Wren's party came back from "The Basilisk Trail" beaten."),
+  then a stance line that says how they take it, never restating it.
+- News of someone else is on their mind too (`Stances.news_memory`): the
+  strongest memory they have not told the clerk, seen or heard of, at
+  `dialog.stance_at` (25) or more, that they take a stance on and have a
+  line for. It is said in place of their own when it sits more strongly
+  with them. News they heard is told as they believe it, and the clerk has
+  it as a rumour.
+- Their own news (a job, being hurt) is said this way only when no opener
+  of their own fits: a hand-written opener comes first, and the shared
+  openers, which word a feeling for anyone, give way to it.
+- The stance (`Stances.pick`, `data/stances/`, 13) is worked out from the
+  situation: whose it is, how it went for them, how close the speaker is
+  (close: kin, friends, a mentor, a romance or a feeling of
+  `dialog.stance_close_at`, 4, or more; a rival: a feud, a grudge, rivals
+  or `dialog.stance_rival_at`, -3, or less; otherwise distant), how they
+  know it, the kind of event, whether they were there, whether it was on
+  a job, the parts each played, and their temperament. The heaviest stance
+  that holds wins. For their own: pleased or shaken (not for walking back
+  in after being given up for dead). For whoever brought them home or took
+  a blow for them: grateful. For someone close: worry, relief (they were
+  the one brought home), pride, grief. For anyone else: admiration (the less ambitious), envy (the
+  ambitious), unease, told-you-so (the hard-hearted, about a job they were
+  not on), guilt (the kind-hearted, about a job they were on), grief at a
+  distance. Nothing holds: neutral, and neutral news is not said.
+- Who speaks which lines: the hand-written cast only their own (on their
+  sheets, 155 lines, in their voices; a stance they have no line for is
+  not spoken by them). Everyone else speaks the shared lines of a voice
+  type (`data/voices/`: timid, warm, proud, bold and steady, by courage,
+  empathy and ambition), or the one named on their sheet (`voice_type`;
+  the starting six have one each, and Garrick his own lines, in the third
+  person).
+- Links (`dialog.links`): when the news has in it someone from an earlier
+  job of theirs, or is the same kind of job, and they remember that job at
+  `dialog.link_at` (40) or more, they tie the two together in place of the
+  stance ("First "Spiders in the Weaving Shed", now this. Edda again.",
+  "It's "The Sealed Library" all over again.").
+- The clerk's replies to news of someone else are their own
+  (`data/replies/news.json`): "Were you close?" (answered as that person),
+  "I'm sorry to hear it.", "Good news, that.", "I'll bear it in mind."
+
+**Misremembering** (conversation requirements MEM-7, MEM-8, MEM-12, MEM-13 and HON-7; each is a default David can change, and the ways are drafts)
+
+- As time goes on, someone's memory of something they were at drifts with
+  their temperament (`Misremember`, `memory.misremember`): once they have
+  had it a week (`memory.misremember_after_days`), a way of
+  misremembering (`data/misremembering/`) may take hold. Whether it does is
+  fixed for the person and the event, so they keep the same version.
+- The ways: the undisciplined tell it bigger (a step up the scale, hurt to
+  badly hurt, and bigger all round); the brave play their own hurts down;
+  the hard-hearted come to remember blame that was theirs as someone
+  else's, among those who were there; the ambitious recast their own part
+  (a push on they led went well enough; the blow they took saved a life);
+  the kind and unassuming play their own part down. Each takes hold half
+  the time.
+- Only soft facts drift. That it happened, who was there, deaths,
+  standing, paperwork, kinship and the terms of a promise never do (MEM-8,
+  MEM-12), nor their backstory. News they heard drifts by gossip's rules,
+  not these.
+- They believe their version (`Gossip.believed`): it fills what they say
+  of it (an opener, a fact sentence, a rumour line), it is what they pass
+  on to others, and the clerk is told it, as a belief from them with the
+  truth kept beside it. Told their own version back, they do not catch the
+  clerk out.
+- It is never marked as a lie, at any clerk rank (HON-7): only a lie gets
+  the aside or the italics. The clerk's notes, set against the file, are
+  how the clerk can tell.
+
+**The dialog rework, stage D5: long gaps, plain filler, the hall** (`docs/design/dialog-direction-2026-12-04.md`, 3.4 and 3.5; each is a default David can change, and every glimpse and plain line is a draft)
+
+- A heard line is spent for a long gap (`dialog.long_gaps`, `SpentLines`):
+  a character's own line, and any stance or link line, once heard is not
+  said again for `talk.spent_days` (84, a season). The gap doubles with
+  each hearing, up to `talk.spent_max_days` (168), so a line is heard at
+  most three times a year. Each wording counts on its own, and how often
+  it has been heard is kept with the person.
+- Shared lines keep the short gap (`talk.repeat_days`), and so do
+  greetings, goodbyes, excuses, "not today", plain lines, fact sentences
+  and any line marked `repeatable`.
+- A line never heard beats one that has come back. When every line that
+  fits is spent, a shared line is said before one of their own comes round
+  early.
+- Nothing new: asked again about a job, a person or work when the clerk has
+  learned nothing of it since last asking them, they say something plain
+  (`plain` lines, by voice type: "Nothing's changed with Tomas since you
+  asked.") and there is nothing to follow up. That, or a "nothing" answer
+  about the talk, the roads or themselves, takes the question off their
+  sheet until something new comes in: for a job or a person, anything the
+  clerk learns of it; for the roads, a sighting they have to tell (nothing
+  on one road takes every road off with it); for the rest, a debrief, or
+  something the clerk saw, heard or was told of them. How they are keeping
+  never goes.
+- A spent stance is not brought up: what is on their mind, already said in
+  those words, waits. Their backstory, once told, is not told again.
+- The hall is watched more than heard (`dialog.glimpses`, `Glimpses`): the
+  generic scenes are no longer overheard. A scene written for the pair gets
+  first call among what the clerk can overhear that day, when what passes
+  between them fits it and it has not been heard within the long gap
+  (counted from what the clerk overheard). Otherwise the clerk sees a
+  glimpse (`data/glimpses/`, 40 lines across nine interactions): one line
+  of narration from who sat with whom and what passed between them
+  ("Maren and Garrick share a table. Neither says much."). Gossip stays
+  half-heard, as fragments. A glimpse can be clicked, as a line said can,
+  to recall what the clerk knows of the two (and so can any narration that
+  bears on something the clerk knows).
+
+**The dialog rework, stage D6: turning points** (`docs/design/dialog-direction-2026-12-04.md`, 3.9; each is a default David can change, and every turning point is a draft)
+
+- A turning point is a beat of the cast's (`Turns`, `data/turns/`, one a
+  file). It waits on what has happened to them: a story beat's conditions,
+  and `been_through` (they had a part in so many events of a type, with
+  given facts, counted from the event log, not from what the clerk knows),
+  `turned` and `not_turned`, `close_died` (kin, like kin, a friend, a mentor
+  or pupil, or a romance has died since they signed on) and `mentoring`.
+- It plays as their arc's beats do, and after them: one with choices brings
+  them to the desk to have a word; one without comes as a notice. What it
+  changes for good is in its effects, most often a temperament trait.
+- From then on some of their lines are said in new words. A line of a
+  turning point replaces one of theirs, taking its kind, topic and
+  conditions; a changed voice field (greetings, goodbyes, how they are
+  keeping, asking for work) replaces that field. A replaced line is not
+  said again. Where two turning points replace the same line, the later
+  one's words are said. The new lines are their own, so they are spent for
+  long as theirs are (stage D5).
+- At most one a person in `dialog.turn_gap_days` (84, a season), counted
+  from the last. Which come, and in what order, depends on the run.
+- What has happened to them is kept with the person (`turned`, the turning
+  point and its day), saved and never shown.
+- The first batch is three each for Tamsin, Hob, Corvin and Edda, the four
+  who ran dry soonest: losing her nerve, holding the door and the empty
+  chair for Tamsin; one too many, one more year and taking a pupil for Hob;
+  dropping the act, souring and no songs for Corvin; off the page, the
+  second name and taking a pupil for Edda. None repeats a beat of their arc
+  or a milestone on their sheet.
+- The second batch is three each for Hal, Dunmore, Bram and Nessa, the next
+  four by how much they are heard: too far ahead (he led a party on and it
+  went badly), what it's for (his sister's letter) and passing through (his
+  loyalty stays low) for Hal; speaking up (two jobs gone wrong), a new post
+  (loyalty) and left standing (asked for work and turned down three times)
+  for Dunmore; standing in front (he saw someone hurt beside him), his own
+  chair and slow to mend (badly hurt) for Bram; done waiting (two jobs gone
+  wrong), her mother's work (a death in the guild) and known at the gate
+  (four jobs done well) for Nessa. Each waits on things that happen in a
+  four-month run in some campaigns and not others: a check of four
+  campaigns found nobody took a blow for Hal and Bram had almost no talk in
+  the hall, so neither waits on those.
+- The third batch is three each for Isaura, Maren, Linna and Ivo, which
+  makes three for every one of the cast: field notes (two jobs done well),
+  nobody listening (her loyalty stays low) and short lives (a death in the
+  guild) for Isaura; goats included (a season of good work), turning back
+  (she led a party on and it went badly) and worth training (she has a
+  pupil) for Maren; a second plan (a job gone wrong), her own reasons
+  (loyalty and time) and not an error (she was hurt) for Linna; somebody
+  stepped in (a blow meant for him), paying her back (five jobs done well,
+  and nobody close has died) and the joke he kept (a death in the guild)
+  for Ivo. Isaura and Linna often leave the guild within the four months,
+  so theirs wait on less.
+
+**The dialog rework, stage D7: they ask the clerk** (`docs/design/dialog-direction-2026-12-04.md`, 3.6; each is a default David can change, and every question is a draft)
+
+- A question for the clerk is the one thing on someone's mind (stage D2):
+  it opens their chat in the hall, ahead of a memory, and spends their day.
+  The clerk is offered its two or three answers and "[Say nothing.]"; they
+  say something back, then the question sheet opens (`Questions`,
+  `data/questions/`, one a file).
+- Each person asks a question once, and nothing more for
+  `dialog.question_gap_days` (28). The cast ask only their own, two each,
+  in their own voices, in file order: the first after twelve days signed
+  on, the second after forty. Anyone who speaks in a voice type (the
+  generated people) asks the shared ones, ten of them, in an order of their
+  own so the hall does not all ask the same first; a shared one is not
+  asked again in the hall within `dialog.question_shared_gap_days` (7). Two
+  of the shared ones wait on the last job they came back from, within three
+  days, gone well or badly, and name it.
+- An answer lands warm, plain or cold (a brush-off), and moves how they like
+  the clerk by `dialog.question_warm_liking` (2), `_plain_liking` (0) and
+  `_cold_liking` (-2); saying nothing by `_silence_liking` (-1). It costs no
+  patience.
+- The answer is kept on the one who asked (`asked_clerk`: the question, the
+  day, the answer or none, what it was about), saved and never shown. What
+  it was about is kept so that what the clerk told two people can be set
+  side by side later (PPL-9); nothing does so yet, and the answers are not
+  yet passed on as gossip (PPL-8, GOS-7).
+- Some answers come back once, in a later chat, in place of their greeting,
+  `dialog.question_later_days` (10) or more after: "I brought you an
+  apple. The board's not clear yet."
+- The clerk's words for an answer may be keyed by the clerk's background,
+  with a `default`, as the lessons are (TLK-13 to TLK-15, not built). Only
+  the default is said today, and all are written as defaults.
+- The question's lines are lines of the bank (kind `question`), so they are
+  chosen, spent and counted as every other line is.
+- The test players answer them: the curious player each answer in turn, so
+  every answer is heard; the random player any answer, or nothing.
+
+**The dialog rework, stage D8: the writing pass** (`docs/design/dialog-direction-2026-12-04.md`, section 5, stage 8; each is a default David can change, and every new line is a draft)
+
+- The pass writes for the gaps the curious player's report showed
+  (`docs/dialog/transcripts-D7.md`): who ran dry first, and the lines they
+  fell back on once their own were spent. Those were the shared answers:
+  what they think of someone they feel neither warm nor cool towards ("Wren's
+  all right."), how they are keeping, excuses, what work they want and will
+  not do, nothing to tell of themselves, how a job went, and the plain
+  "nothing new" lines.
+- The generated people, who ran dry first (Bryn Ashdown by day 16), answer
+  in their voice types as well as the default: with
+  `dialog.voiced_answers`, every line of a hall chat is chosen knowing their
+  voice type, and the shared answers above have two or three wordings in
+  each of the five (`generic.voiced.*` in `data/lines/generic.json`). A
+  wording in their voice comes first while it is fresh; once all of them are
+  heard within the week, the default comes next, so each has twice the
+  words. The steady voice has its own as well as the default. The cast speak
+  no voice type, so they are not heard in them.
+- The plain "nothing new" lines have two more wordings in each voice type,
+  and what someone has been through with another three more for anyone.
+- Hob, Tamsin and Corvin, the cast who ran dry first, have their own words
+  where they fell back on shared lines: someone they think neither well nor
+  ill of, what they have been through with someone, how they are keeping
+  (Hob and Tamsin), work, nothing to tell, a job half done, the plain lines,
+  excuses (Hob and Tamsin), Tamsin on Hob as family, and Corvin's dodge
+  about his past. Each fits whatever turning point has come to them; where
+  one would not, the turning point says it in its own words (Corvin's dodges
+  after each of his three, and someone he thinks neither well nor ill of
+  once he has soured).
+- Garrick Stone speaks of himself by name and has stance lines of his own,
+  so he speaks no voice type: he has his own words for the same gaps, in
+  place of shared lines in the first person.
+- The rest of the cast, who ran dry later, are for a later pass.
+
 **Content added beyond the brief's fields**
 
 - Each tag in `classes.json` has an on-screen label and a debrief line for
@@ -7236,11 +7626,27 @@ them) and in each sheet's `lines` (theirs alone):
 - `kind`: `greeting`, `opener` (what is on their mind), `answer`, `decline`,
   `excuse`, `goodbye`, `not_today`, `aside`, `wont_go` (refusing a job
   for a `reason`: `grudge`, `never_split` or `grieving`, with `{person}`),
-  `rumour` (passing news on: see "Writing a rumour line"), or `shifty` (the
-  aside after a lie the clerk reads, from the clerk's first promotion).
+  `rumour` (passing news on: see "Writing a rumour line"), `shifty` (the
+  aside after a lie the clerk reads, from the clerk's first promotion), or
+  `fragment` (gossip overheard in the hall, with `dialog.fragments`: one
+  line of narration with no topic, by `caught`, with `{name}` the teller,
+  `{listener}`, `{about}` and `{quest}`; never a spoken line), or `reply`
+  (what they say back when the clerk acknowledges what was on their mind,
+  with `dialog.one_thing`: no topic, by valence and approach; plain and
+  short, since everyone shares them), `fact` (the plain sentence that says
+  what happened, in `data/facts/`, with `dialog.stances`), `stance` (how
+  they take it, topic the stance: see `docs/content/stance.md`; a cast
+  member's own on their sheet, everyone else's by `voice`) or `link` (the
+  earlier job they tie it to, topic `person` or `job`, with `{earlier}`),
+  or `plain` (asked again about a job, a person or work with nothing new
+  since, with `dialog.long_gaps`: topic `quest`, `person` or `work`, by
+  `voice`, with `{person}` or `{quest}`; short and plain, since everyone
+  shares them).
 - `topic`, for answers and declines: `keeping`, `yourself`,
   `yourself.reminder`, `yourself.nothing`, `work.seek`, `work.avoid`,
-  `work.dread`, `work.open`, `work.with`, `work.not_with`, `quest`,
+  `work.dread`, `work.open`, `work.none` (asked what to keep them off,
+  with nothing they will say), `follow.none` (a follow-up with nothing
+  more behind it, dialog D3), `work.with`, `work.not_with`, `quest`,
   `quest.incident`, `person`, `person.shared`, `person.relation`, `mediate`,
   `promise` (their reply to a promise, by `promise_kind`), `talk.nothing`
   (no news to pass on), `dodge.backstory`, `dodge.relationship`,
@@ -7259,20 +7665,34 @@ them) and in each sheet's `lines` (theirs alone):
   `fact_kind`, `told_before`. About what they are to the person asked about:
   `kind`, `romance`, `holds_grudge`, `feud`, `mentor_of`, `pupil_of`, `kin`,
   `romance_guarded`, `romance_denied` (a lie); about patching things up: `worked`; about a refusal:
-  `reason`; about a promise just made: `promise_kind`.
+  `reason`; about a promise just made: `promise_kind`; about a fragment of
+  gossip: `caught` (`name`, `job`, `clerk` or `nothing`: what the clerk
+  catches of it); about who is speaking: `voice` (the voice type a shared
+  stance or link line is for); about news, for a fact line: `about_self`,
+  `first_hand`.
 - Placeholders: `{name}` (theirs), `{quest}`, `{person}`, `{tier}`,
+  `{outcome}` (how a job ended, in words: "with the job done", from the
+  event's `tier_words`; say this rather than `{tier}`), `{listener}` (in a
+  fragment),
   `{days_ago}`, `{share}`, `{condition}`, `{place}`, `{fact}`, `{tag}`, `{item}`,
   `{until}` (the day a promise runs to), `{title}` (the exam an event happened
-  in, or the clerk's new rank). For something done in town, `{place}` is the
+  in, or the clerk's new rank), `{earlier}` (in a link, the earlier job's
+  title). For something done in town, `{place}` is the
   place's name ("the Barley Mow"), `{person}` may be a townsperson, and
   `{fact}` is the activity a new taste is for.
 - `aside` is shown in brackets after the line. Never italics: those are kept
   for caught lies.
 - `draft: true` marks a line waiting for review. Drafts are counted (F3), not failed.
+- `repeatable: true` keeps a line on the short gap below when long gaps
+  are on: for a line said often by design. Greetings, goodbyes, excuses,
+  "not today", plain lines and fact sentences are repeatable already.
 
 The most specific line that fits wins: one point per condition, two for
 being their own, one for naming the approach. Nobody says the same line
-(or variant) to the clerk twice within `talk.repeat_days`. The voice fields
+(or variant) to the clerk twice within `talk.repeat_days`. With
+`dialog.long_gaps`, a character's own line, and any stance or link line, is
+spent longer once heard: `talk.spent_days`, doubling with each hearing up to
+`talk.spent_max_days` (see stage D5 below). The voice fields
 already on a sheet are lines too: `greetings`, `goodbyes`, `voice.keeping`
 (healthy, steady or high), `keeping_low`, `hurt`, `badly_hurt`, and
 `ask_work` (as `work.seek`).
@@ -7361,7 +7781,7 @@ Ferrow's is the model. The JSON holds:
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance. A score the sheet leaves out is `attributes.default_score` (10, a modifier of 0) |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
 | `field_skills` | All ten, rated `sheet.field_min` (-3) to 3; a missing one is 0. Without pooling an expert's relieve hidden hazards; with it, each is pooled with the party's and does what `data/field_skills.json` says. The twelve cast's ratings are as they were written, 0 to 3 (B35) |
-| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse"}`. Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
+| `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse", "offer": {"text"}}`; `offer` is what the clerk says to suggest it, and names the fix ("The guild will pay for proper lessons with that rapier, if you'll take them."). Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
 | `last_words` | Optional: what they say if they die in a bed in the infirmary |
@@ -7450,6 +7870,16 @@ flags mean something to the game: `solo_only` (they refuse to go out with
 anyone else) and `kit_willing` (they agree to have their kit seen to).
 
 `test_data.gd` and the game's start-up check every beat.
+
+A turning point (dialog D6) is a beat too, kept beside the sheet in
+`data/turns/<who>.<name>.json` rather than in its `arc`: it waits on what has
+happened to them, plays as a beat when it comes, and changes some of their
+lines and voice for good. An arc's beats come first. See
+`docs/content/turn.md`.
+
+The questions one of the cast asks the clerk (dialog D7) are kept beside the
+sheet too, in `data/questions/<who>.<name>.json`, in their own voice. See
+`docs/content/question.md`.
 
 ## Writing a staff sheet
 

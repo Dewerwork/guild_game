@@ -1,0 +1,22 @@
+{
+  "id": "report_died",
+  "about": "They were there when someone died on a job.",
+  "knowledge": [
+    "report"
+  ],
+  "events": [
+    "died"
+  ],
+  "parts": [
+    "saw"
+  ],
+  "other": [
+    "died"
+  ],
+  "target": "quest",
+  "weight": 3,
+  "text": [
+    "You were there when {person} died."
+  ],
+  "draft": true
+}

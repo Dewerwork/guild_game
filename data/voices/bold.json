@@ -1,0 +1,13 @@
+{
+  "id": "bold",
+  "about": "Quick and sure of themselves; says it straight out.",
+  "order": 4,
+  "when": [
+    {
+      "trait_at_least": {
+        "courage": 70
+      }
+    }
+  ],
+  "draft": true
+}

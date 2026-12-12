@@ -505,6 +505,17 @@ func test_clicking_one_of_their_bubbles_asks_to_recall() -> void:
 	assert_eq(get_signal_emit_count(column, "recall_requested"), 1)
 
 
+func test_narration_that_can_be_recalled_asks_to_recall_too() -> void:
+	var column := _column()
+	watch_signals(column)
+	var seen := column.say({"speaker": "narrator", "text": "Mira and Tomas share a table.", "index": 0, "can_recall": true})
+	assert_eq(str(seen.name), "Bubble_0", "named for its index, as a bubble is")
+	assert_true(seen is Label, "still a line of print")
+	assert_eq(seen.mouse_filter, Control.MOUSE_FILTER_STOP)
+	seen.gui_input.emit(_click())
+	assert_signal_emitted_with_parameters(column, "recall_requested", [0])
+
+
 # --- The question sheet (7.4) -------------------------------------------------------------
 
 

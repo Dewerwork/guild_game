@@ -1,0 +1,18 @@
+{
+  "id": "retired",
+  "about": "Someone retired.",
+  "lines": [
+    {
+      "id": "fact.retired.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} has given it up to keep house."
+      ]
+    }
+  ],
+  "draft": true
+}

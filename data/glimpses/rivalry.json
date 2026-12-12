@@ -1,0 +1,25 @@
+{
+  "id": "rivalry",
+  "about": "Two people each wanting to be the better.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_at_least": 60
+        }
+      ],
+      "text": [
+        "{a} and {b} have a bet on something. Coins go down on the table."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} compare tallies from the last job. Neither will give ground.",
+        "{a} says something about the yard. {b} says something back. Neither smiles.",
+        "{a} and {b} arm-wrestle at the end table. It goes on a long while."
+      ]
+    }
+  ],
+  "draft": true
+}

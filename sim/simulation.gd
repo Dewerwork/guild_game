@@ -1497,7 +1497,14 @@ func talk(adventurer_id: String) -> Dictionary:
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
 	conversations[key] = chat
 	talk_traces.erase(key)
-	chat.start(HallTalk.new(self, adventurer, chat), "not_today" if patience_left(adventurer) <= 0 else "")
+	var start := "not_today" if patience_left(adventurer) <= 0 else ""
+	# One thing on their mind (OnMind): a question for the clerk (Questions),
+	# or a memory not yet told, opens the chat, for the clerk to answer.
+	if start.is_empty() and not Questions.due(self, adventurer).is_empty():
+		start = "question"
+	elif start.is_empty() and OnMind.on(tuning) and not HallTalk.mind_memory(self, adventurer).is_empty():
+		start = "on_mind"
+	chat.start(HallTalk.new(self, adventurer, chat), start)
 	_learn_from_lines(key, 0)
 	return _done({"conversation": conversation_view(key)})
 
@@ -1526,6 +1533,8 @@ func ask(key: String, topic_id: String, approach: String) -> Dictionary:
 		DeskVisits.settle_interview(self, (ctx as Interview).quest)
 	else:
 		_learn_from_lines(key, before)
+	if ctx is HallTalk:
+		Leads.settle(self, conversation, (ctx as HallTalk).adventurer.id)
 	return _done({"conversation": conversation_view(key)})
 
 
@@ -1547,13 +1556,18 @@ func overhear(day: int, index: int) -> Dictionary:
 		overheard[key] = {"day": day, "index": index, "a": str(exchange["a"]), "b": str(exchange["b"]),
 			"interaction": str(exchange["interaction"]), "lines": lines.duplicate(true), "event": int(exchange.get("event", 0)),
 			"exchange_id": str(exchange.get("exchange_id", ""))}
+		# Half-heard gossip (Fragments): who told whom, and of whom.
+		if exchange.has("fragment"):
+			overheard[key]["fragment"] = (exchange["fragment"] as Dictionary).duplicate(true)
 		var words := PackedStringArray()
 		for line: Dictionary in lines:
 			if not str(line.get("text", "")).is_empty():
-				words.append("%s: %s" % [line["name"], line["text"]])
+				words.append("%s: %s" % [line["name"], line["text"]] if not str(line["name"]).is_empty() else str(line["text"]))
 		knowledge.add_overheard(day, key, [exchange["a"], exchange["b"]],
 			" ".join(words) if not words.is_empty() else "They sat together without saying much.", int(exchange.get("event", 0)))
-		Gossip.overheard(self, exchange, key)
+		# Half-heard, the rumour itself is not the clerk's to hold.
+		if not exchange.has("fragment"):
+			Gossip.overheard(self, exchange, key)
 		exchange["read"] = true
 	return _done({"conversation": conversation_view(key)})
 
@@ -1630,6 +1644,7 @@ func choose(key: String, choice_id: String) -> Dictionary:
 		return _refuse("That is not something you can say now.")
 	if ctx is HallTalk:
 		_learn_from_lines(key, before)
+		Leads.settle(self, conversation, (ctx as HallTalk).adventurer.id)
 	var extra := {}
 	if ctx is Interview:
 		RoadNotes.from_client(self, ctx as Interview)
@@ -3503,10 +3518,11 @@ func _wont_go_line(adventurer: Adventurer, reason: String = "", person_id: Strin
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("%d|wont_go:%d:%s" % [rng_seed, calendar.day, adventurer.id]).hash() if ask_key.is_empty() \
 			else ("%d|wont_go:%s" % [rng_seed, ask_key]).hash()
+		query.merge(Turns.for_query(self, adventurer))
 		var picked := line_bank.choose(query, LineBank.voice_lines_of(adventurer), adventurer.heard_lines, calendar.day,
-			tuning.get_int("talk.repeat_days"), rng)
+			tuning.get_int("talk.repeat_days"), rng, SpentLines.terms(tuning, adventurer))
 		if picked.has("line"):
-			adventurer.heard_lines["%s#%d" % [picked["line"]["id"], int(picked["variant"])]] = calendar.day
+			SpentLines.note(tuning, adventurer, "%s#%d" % [picked["line"]["id"], int(picked["variant"])], calendar.day)
 			return LineBank.fill(str(picked["text"]), {"name": HallTalk.short_name(adventurer.name),
 				"person": HallTalk.short_name(other.name) if other != null else "them"})
 	var lines := adventurer.voice_lines("wont_go")
@@ -3704,15 +3720,22 @@ func _check_stories() -> void:
 			continue
 		if stories.has(adventurer.id) or requests.has(adventurer.id):
 			continue
-		for entry: Variant in adventurer.sheet.get("arc", []):
-			var beat := entry as Dictionary
-			if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
-				continue
-			if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
-				continue
+		var beat := due_beat(adventurer)
+		if not beat.is_empty():
 			_fire_beat(adventurer, beat)
 			fired += 1
-			break
+
+
+## The first beat of their story whose time has come, or {}.
+func due_beat(adventurer: Adventurer) -> Dictionary:
+	for entry: Variant in adventurer.sheet.get("arc", []):
+		var beat := entry as Dictionary
+		if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
+			continue
+		if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
+			continue
+		return beat
+	return Turns.due(self, adventurer)
 
 
 ## True if every condition holds for this adventurer now. Conditions about a
@@ -3815,6 +3838,8 @@ func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionar
 ## with the departure notice.
 func _fire_beat(adventurer: Adventurer, beat: Dictionary) -> void:
 	adventurer.fired_beats.append(str(beat["id"]))
+	Turns.taken(self, adventurer, beat)
+	OnMind.spend_day(self, adventurer)
 	var scene_people := {adventurer.id: "told"}
 	var scene_with := str(beat.get("with", ""))
 	if not scene_with.is_empty() and find_adventurer(scene_with) != null:
@@ -3862,7 +3887,7 @@ func _settle_story(adventurer: Adventurer) -> void:
 	if not conversation.ended or not stories.has(adventurer.id):
 		return
 	stories.erase(adventurer.id)
-	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat)
+	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat, data.turns)
 	var choices: Array = beat.get("choices", [])
 	var pick := adventurer.story_pick
 	adventurer.story_beat = ""
@@ -3977,12 +4002,13 @@ func approach_def(approach: String) -> Dictionary:
 
 
 ## A topic raised in an approach: it costs patience (the topic's cost, moved
-## by the approach, never below 1), and the approach moves liking and trust
-## as their temperament takes it. Pressing that lowers liking is remembered.
-func take_approach(adventurer: Adventurer, topic_id: String, approach: String) -> void:
+## by the approach, never below 1; or topic_cost in its place, as a reply to
+## what was on their mind costs), and the approach moves liking and trust as
+## their temperament takes it. Pressing that lowers liking is remembered.
+func take_approach(adventurer: Adventurer, topic_id: String, approach: String, topic_cost: int = -1) -> void:
 	var def := approach_def(approach)
 	var topic_def: Dictionary = (data.talk_topics.get("topics", {}) as Dictionary).get(topic_id.get_slice(":", 0), {})
-	var base_cost := int(topic_def.get("cost", 1))
+	var base_cost := int(topic_def.get("cost", 1)) if topic_cost < 0 else topic_cost
 	var cost := base_cost + int(def.get("patience", 0))
 	var liking := int(def.get("liking", 0))
 	var trust := int(def.get("trust", 0))
@@ -4048,6 +4074,7 @@ func _learn_from_lines(key: String, from_index: int) -> void:
 		if told.is_empty() and (refs.get("facts", []) as Array).is_empty() and (refs.get("people", []) as Array).is_empty():
 			continue
 		knowledge.add_heard(calendar.day, speaker.id, key, i, str(line["text"]), refs)
+		Misremember.told_clerk(self, speaker, told)
 		for memory: Dictionary in speaker.memories:
 			if told.has(int(memory["event"])):
 				knowledge.note_told(speaker.id, int(memory["event"]))
@@ -4678,10 +4705,28 @@ func _hall_life() -> void:
 	picker.seed = ("%d|overheard:%d" % [rng_seed, calendar.day]).hash()
 	var roster: Array = adventurers.map(func(person: Adventurer) -> String: return person.id)
 	var heard := JournalLookups.heard_exchange_days(self)
-	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day")):
+	# With glimpses (dialog D5), a pair's own scene is spent for long and gets
+	# first call while it is not; the generic scenes are glimpses instead.
+	var glimpses := Glimpses.on(tuning)
+	var spent := SpentLines.scene_terms(tuning, JournalLookups.heard_exchange_times(self)) if glimpses else {}
+	var first := Glimpses.first_call(self, heard, spent) if glimpses else {}
+	for index: int in HallLife.audible(hall_exchanges, exchange_bank, roster, tuning.get_int("hall.overheard_per_day"), first):
 		var exchange := hall_exchanges[index]
 		var a := find_adventurer(str(exchange["a"]))
 		var b := find_adventurer(str(exchange["b"]))
+		# With dialog.fragments, gossip is half-heard: a line of narration.
+		var fragment := Fragments.say(self, exchange, picker) \
+			if Fragments.on(tuning) and str(exchange["interaction"]) == Gossip.EXCHANGE else {}
+		if not fragment.is_empty():
+			exchange["audible"] = true
+			exchange["read"] = false
+			exchange["exchange_id"] = fragment["exchange_id"]
+			exchange["lines"] = fragment["lines"]
+			exchange["fragment"] = fragment["fragment"]
+			continue
+		if glimpses and str(exchange["interaction"]) != Gossip.EXCHANGE:
+			Glimpses.overhear(self, exchange, a, b, heard, spent, picker)
+			continue
 		var picked := exchange_bank.choose(str(exchange["interaction"]), a, b, _exchange_facts(a, b), heard,
 			calendar.day, tuning.get_int("talk.repeat_days"), picker)
 		exchange["audible"] = true
@@ -5119,7 +5164,7 @@ func _close_debriefs() -> void:
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
-	var beat := Story.beat_of(teller.sheet, teller.story_beat)
+	var beat := Story.beat_of(teller.sheet, teller.story_beat, data.turns)
 	var with_id := str(beat.get("with", ""))
 	return Story.new(data, teller, beat, conversation, find_adventurer(with_id) if not with_id.is_empty() else null)
 

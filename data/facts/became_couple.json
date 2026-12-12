@@ -1,0 +1,18 @@
+{
+  "id": "became_couple",
+  "about": "Someone is walking out with someone.",
+  "lines": [
+    {
+      "id": "fact.became_couple.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} is walking out with someone."
+      ]
+    }
+  ],
+  "draft": true
+}

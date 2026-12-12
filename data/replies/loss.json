@@ -1,0 +1,39 @@
+{
+  "id": "loss",
+  "about": "Someone gone: dead, missing, retired, leaving, or family come about a death.",
+  "events": [
+    "died",
+    "marked_dead",
+    "marked_missing",
+    "left_guild",
+    "retired",
+    "farewell",
+    "kin_visit",
+    "guide_leaving",
+    "guide_left"
+  ],
+  "ask": [
+    "person"
+  ],
+  "replies": [
+    {
+      "text": "Were you close?",
+      "approach": "warm",
+      "then": "ask",
+      "draft": true
+    },
+    {
+      "text": "I'm sorry.",
+      "approach": "warm",
+      "then": "nod",
+      "draft": true
+    },
+    {
+      "text": "I heard.",
+      "approach": "businesslike",
+      "then": "nod",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

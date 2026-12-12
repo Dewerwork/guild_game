@@ -1,0 +1,82 @@
+{
+  "id": "envy",
+  "about": "Something went well for someone they are not close to, and they want it for themselves.",
+  "weight": 2,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "good"
+    },
+    {
+      "bond": [
+        "distant",
+        "rival"
+      ]
+    },
+    {
+      "trait_at_least": {
+        "ambition": 60
+      }
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.envy.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "I wish I could do that."
+      ]
+    },
+    {
+      "id": "stance.envy.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "Good for {person}. I wish it had been me, a little."
+      ]
+    },
+    {
+      "id": "stance.envy.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "I could have done the same, given the chance."
+      ]
+    },
+    {
+      "id": "stance.envy.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Next time, give that sort of job to me."
+      ]
+    },
+    {
+      "id": "stance.envy.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "I'd have liked that one myself."
+      ]
+    }
+  ],
+  "draft": true
+}

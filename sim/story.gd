@@ -85,11 +85,15 @@ func speaker_name(role: String) -> String:
 	return ""
 
 
-## A beat from a sheet's arc by its id, or {}.
-static func beat_of(sheet: Dictionary, beat_id: String) -> Dictionary:
+## A beat from a sheet's arc by its id, or {}. With turns (GameData.turns),
+## one of their turning points too.
+static func beat_of(sheet: Dictionary, beat_id: String, turns: Array[Dictionary] = []) -> Dictionary:
 	for entry: Variant in sheet.get("arc", []):
 		if entry is Dictionary and str((entry as Dictionary).get("id", "")) == beat_id:
 			return entry
+	for turn: Dictionary in turns:
+		if str(turn.get("id", "")) == beat_id and str(turn.get("who", "")) == str(sheet.get("id", "")):
+			return turn
 	return {}
 
 

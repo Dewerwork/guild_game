@@ -1,0 +1,44 @@
+{
+  "id": "corvin_ashby.the_lantern",
+  "who": "corvin_ashby",
+  "about": "evenings",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Have you ever heard me play, clerk? At the Lantern, of an evening?"
+  ],
+  "silence": [
+    "No? Well. There's always tonight."
+  ],
+  "answers": [
+    {
+      "id": "once",
+      "text": "Once. It was good.",
+      "lands": "warm",
+      "reply": [
+        "Only good? I'll have to do better. Come again and I will."
+      ]
+    },
+    {
+      "id": "not_yet",
+      "text": "Not yet.",
+      "lands": "plain",
+      "reply": [
+        "Not yet! Tonight, then. I'll keep you a seat by the fire."
+      ],
+      "later": [
+        "I kept you a seat by the fire. I'm keeping it again tonight."
+      ]
+    },
+    {
+      "id": "dont_go",
+      "text": "I don't go to the Lantern.",
+      "lands": "cold",
+      "reply": [
+        "Then the Lantern will have to come to you. I'll hum something on my way past."
+      ]
+    }
+  ],
+  "draft": true
+}

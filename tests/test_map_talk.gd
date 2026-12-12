@@ -209,6 +209,31 @@ func test_someone_who_knows_nothing_of_the_road_says_so_and_nothing_is_marked() 
 	assert_eq(str(said.get("line_id", "")).get_slice(".", 1), "roads", "nothing of another road")
 
 
+## The road questions on their sheet now.
+func _road_topics(sim: Simulation, adventurer_id: String) -> Array[String]:
+	var talk := HallTalk.new(sim, sim.find_adventurer(adventurer_id), sim.conversations["adventurer:" + adventurer_id])
+	var ids: Array[String] = []
+	for topic: Dictionary in talk.topic_choices():
+		if str(topic["id"]).begins_with("road"):
+			ids.append(str(topic["id"]))
+	return ids
+
+
+func test_with_long_gaps_nothing_on_a_road_takes_the_roads_off_until_there_is_a_sighting_to_tell() -> void:
+	var sim := _sim({"dialog.long_gaps": true})
+	var road := "road:" + _road(sim)
+	var other := "road:" + str(sim.data.roads[1]["id"])
+	var said := _ask(sim, "a1", other)
+	assert_eq(str(said.get("line_id", "")).get_slice(".", 1), "roads", "nothing on it: %s" % said["text"])
+	assert_eq(_road_topics(sim, "a1"), [] as Array[String], "every road is off the sheet")
+	RoadNotes.after_debrief(sim, _back(sim, 4, ["a1", "a2"] as Array[String]), sim.quests["q1"])
+	assert_eq(_road_topics(sim, "a1"), ["roads", road] as Array[String],
+		"the road with something to tell comes back, and any road")
+	said = _ask(sim, "a1", road)
+	assert_string_contains(str(said["text"]).to_lower(), OUT_WORDS)
+	assert_eq(_road_topics(sim, "a1"), [] as Array[String], "told, it goes again")
+
+
 func test_hearsay_first_then_a_debrief_from_the_same_origin_is_the_report() -> void:
 	var sim := _sim()
 	var road := _road(sim)

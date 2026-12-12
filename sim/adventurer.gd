@@ -178,6 +178,21 @@ var masks_morale: bool = false
 # --- Talk ---------------------------------------------------------------------------
 ## "<line id>#<variant>" -> the day the clerk last heard them say it.
 var heard_lines: Dictionary = {}
+## "<line id>#<variant>" -> how many times the clerk has heard them say it,
+## for how long it is spent (SpentLines, dialog D5).
+var heard_times: Dictionary = {}
+## Their turning points taken: turn id -> the day (Turns, dialog D6). Lines
+## of theirs those replaced are not said again.
+var turned: Dictionary = {}
+## The questions they have asked the clerk, and what the clerk said
+## (Questions, dialog D7): question id -> {"day", "answer" (the answer's id,
+## or "" for none), "about", "later" (the day it came back, or -1), and
+## "quest" for a question about a job}.
+var asked_clerk: Dictionary = {}
+## How the clerk last saw them in a chat (HallTalk.SEEN_STATE: their
+## condition, their spirits, how they held the clerk), so a stage direction
+## comes only when one of those has changed (dialog.asides_on_change).
+var seen_at_desk: Dictionary = {}
 ## Patience left for talking today, refilled each morning.
 var patience_left: int = 0
 ## The day trust and liking last moved from talk, and how much each has
@@ -189,6 +204,10 @@ var talk_liking_gained: int = 0
 # --- Asking for work, and the courier -------------------------------------------
 ## The day they last came to the desk asking for work.
 var last_request_day: int = -1000
+## The day they last brought the clerk the one thing on their mind: a story
+## scene, a request at the desk, or a memory they opened a chat with (OnMind,
+## dialog D2). At most one a day.
+var mind_day: int = -1000
 ## How the clerk answered their request today: one of WorkRequest.ANSWERS, or "".
 var request_answer: String = ""
 ## The month the guild last carried their pay home, or 0.
@@ -644,8 +663,8 @@ const FIELD_KINDS := {
 	"untold_run": "temporary", "training_focus": "now", "yard_days": "now", "training_progress": "now",
 	"trained_skills": "now", "map_drilled_day": "then", "downtime_tastes": "now", "town_thirds": "now",
 	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
-	"heard_lines": "then", "patience_left": "temporary", "talk_day": "temporary",
-	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then",
+	"heard_lines": "then", "heard_times": "then", "turned": "then", "asked_clerk": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
+	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then", "mind_day": "then",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",

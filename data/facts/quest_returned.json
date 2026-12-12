@@ -1,0 +1,57 @@
+{
+  "id": "quest_returned",
+  "about": "A job ended, however it went.",
+  "lines": [
+    {
+      "id": "fact.quest_returned.self",
+      "when": [
+        {
+          "about_self": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "We came back from \"{quest}\" {outcome}."
+      ]
+    },
+    {
+      "id": "fact.quest_returned.self_any",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We came back {outcome}."
+      ]
+    },
+    {
+      "id": "fact.quest_returned.other",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person}'s party came back from \"{quest}\" {outcome}."
+      ]
+    },
+    {
+      "id": "fact.quest_returned.other_any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person}'s party came back {outcome}."
+      ]
+    }
+  ],
+  "draft": true
+}

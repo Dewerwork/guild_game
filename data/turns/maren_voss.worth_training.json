@@ -1,0 +1,107 @@
+{
+  "id": "maren_voss.worth_training",
+  "who": "maren_voss",
+  "title": "Worth training",
+  "about": "When she has a pupil of her own, she says aloud what she would not before: that this is what she wanted all along.",
+  "when": {
+    "mentoring": true
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Maren is at the counter early, with two practice swords under her arm."
+    },
+    {
+      "speaker": "self",
+      "text": "I've a pupil. Properly, not just whoever's on the same road. I'm told I'm hard on them. I am."
+    },
+    {
+      "speaker": "self",
+      "text": "I'll say this once, clerk, and then we'll not talk about it. This is what I came inland for. Not the barrows. This."
+    }
+  ],
+  "choices": [
+    {
+      "text": "I know. It shows.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Does it. Well. Don't tell them."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    },
+    {
+      "text": "Then teach them well.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I'll teach them to come home. The rest is extra."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "empathy": 70,
+      "sociability": 65
+    }
+  },
+  "lines": [
+    {
+      "replaces": "maren.quest.fight",
+      "text": [
+        "A proper stand-up fight, and nobody broke. I was proud of them. I tell them so, now."
+      ]
+    },
+    {
+      "replaces": "maren.person.warm",
+      "text": [
+        "{person} does the work and doesn't need watching. I'd teach them, if they asked."
+      ]
+    },
+    {
+      "replaces": "maren.excuse.low",
+      "text": [
+        "I'll be in the drill yard. Teaching helps."
+      ]
+    },
+    {
+      "replaces": "maren.not_today",
+      "text": [
+        "Enough for one day. I've a lesson to set."
+      ]
+    },
+    {
+      "replaces": "maren.decline",
+      "text": [
+        "Not that. Not yet. There's one person I might tell, and it's my pupil, not you."
+      ]
+    },
+    {
+      "replaces": "maren.opener.saw_hurt",
+      "text": [
+        "{person} was hurt on \"{quest}\". I was one step too far away. I'm teaching that step now, to anyone who'll listen."
+      ]
+    },
+    {
+      "replaces": "maren.stance.pride",
+      "text": [
+        "{person} held. Whoever taught them did it right. I'd like to shake their hand."
+      ]
+    }
+  ],
+  "voice": {
+    "goodbyes": [
+      "I'll be at the drill yard. I've someone to teach.",
+      "Send for me when it's something real.",
+      "Count them out and count them back. I've started making my pupil say it."
+    ]
+  },
+  "draft": true
+}

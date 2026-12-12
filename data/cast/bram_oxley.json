@@ -47,7 +47,7 @@
   "milestone_effects": {"D": {"skills": {"beasts": 3}}, "C": {"skills": {"wilderness": 3}, "talents": ["calm_the_herd"]}},
   "inventory": [
     {"item": "Shepherd's crook", "type": "Weapon, plain", "effect": "None. He fights with it, gently.", "value": 3},
-    {"item": "Borrowed great axe", "type": "Weapon, heavy", "effect": "Takes 3 off his fit. The guild armoury lent it because he looks like an axe man. He hates it.", "value": 20, "fit": -3, "fix": {"called": "borrowed axe", "how": "back at the armoury", "cost": 0, "willing": {}, "accept": ["Oh, thank goodness. I never knew what to do with it."], "refuse": ["I'd better keep it. They lent it to me."]}},
+    {"item": "Borrowed great axe", "type": "Weapon, heavy", "effect": "Takes 3 off his fit. The guild armoury lent it because he looks like an axe man. He hates it.", "value": 20, "fit": -3, "fix": {"called": "borrowed axe", "how": "back at the armoury", "offer": {"text": "That borrowed axe can go back to the armoury, if you'd rather.", "draft": true}, "cost": 0, "willing": {}, "accept": ["Oh, thank goodness. I never knew what to do with it."], "refuse": ["I'd better keep it. They lent it to me."]}},
     {"item": "Sheepskin coat", "type": "Armour, basic", "effect": "None", "value": 12, "soak": 1, "soak_only": "badly_hurt"},
     {"item": "Bag of salt and herbs", "type": "Supplies", "effect": "None. He uses it to settle frightened animals.", "value": 4},
     {"item": "Carved wooden ewe", "type": "Keepsake", "effect": "Carved from the gatepost of Tobiah's fold", "value": 0},
@@ -76,6 +76,19 @@
     {"id": "bram.own_flock", "kind": "secret", "privacy": "secret", "people": [], "places": [], "brief": "wants a flock of his own one day", "tell": ["One day I'd like a flock of my own. Twenty ewes, a dog, the tops. That's all I want."]}
   ],
   "lines": [
+    {"id": "bram.stance.grateful", "kind": "stance", "topic": "grateful", "text": ["I'll muck out {person}'s share of the stable for a month. It's what I can do."], "draft": true},
+    {"id": "bram.stance.worry", "kind": "stance", "topic": "worry", "text": ["I'll go and sit with {person}. I don't have to say anything. I'm good at that."], "draft": true},
+    {"id": "bram.stance.relief", "kind": "stance", "topic": "relief", "text": ["I knew someone would find them. I didn't sleep, though."], "draft": true},
+    {"id": "bram.stance.pride", "kind": "stance", "topic": "pride", "text": ["{person} was kind to me my first week. I'm glad it's them."], "draft": true},
+    {"id": "bram.stance.admiration", "kind": "stance", "topic": "admiration", "text": ["That's a brave thing. I'd like to tell {person}, if I can find the words."], "draft": true},
+    {"id": "bram.stance.unease", "kind": "stance", "topic": "unease", "text": ["Someone should go and see if {person} needs anything. I'll go."], "draft": true},
+    {"id": "bram.stance.grief_close", "kind": "stance", "topic": "grief_close", "text": ["{person} used to save me the end of the bench. I'll keep it empty a while."], "draft": true},
+    {"id": "bram.stance.grief_distant", "kind": "stance", "topic": "grief_distant", "text": ["I didn't know {person} well. Somebody did, though. I hope they're all right."], "draft": true},
+    {"id": "bram.stance.guilt", "kind": "stance", "topic": "guilt", "text": ["I was right there. I'm the biggest one. I should have been in the way."], "draft": true},
+    {"id": "bram.stance.pleased", "kind": "stance", "topic": "pleased", "text": ["My mother will be glad. I'll write to her tonight."], "draft": true},
+    {"id": "bram.stance.shaken", "kind": "stance", "topic": "shaken", "text": ["I'd like to go and sit with the horses for a bit, if that's all right."], "draft": true},
+    {"id": "bram.link.person", "kind": "link", "topic": "person", "text": ["{person} and I were on \"{earlier}\" together."], "draft": true},
+    {"id": "bram.link.job", "kind": "link", "topic": "job", "text": ["That sounds like \"{earlier}\" all over again."], "draft": true},
     {"id": "bram.opener.quest.good", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": 20}], "text": ["Nobody got hurt on \"{quest}\". That's the best kind of job.", "\"{quest}\" went well. I've been glad of it since."]},
     {"id": "bram.opener.quest.bad", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_most": -20}], "text": ["I've been thinking about \"{quest}\". I didn't like what we had to do.", "\"{quest}\". I keep going back over it. I should have done more."]},
     {"id": "bram.opener.quest.mixed", "kind": "opener", "when": [{"event_type": "quest_returned"}, {"valence_at_least": -19}, {"valence_at_most": 19}], "text": ["\"{quest}\" got done. I'm still turning it over.", "We came back from \"{quest}\". That's something."]},

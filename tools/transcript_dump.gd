@@ -204,7 +204,8 @@ func _play_one(options: Dictionary) -> int:
 		people[adventurer.id] = {"name": adventurer.name, "own": _own_lines(adventurer), "cast": _is_cast(data, adventurer.id)}
 	var base := _abs(options["out"]).path_join("%s_%d" % [player_name, seed_value])
 	var record := {"player": player_name, "seed": seed_value, "months": int(options["months"]), "days": _sim.calendar.day,
-		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim)}
+		"commit": _commit(), "lines": _lines, "people": people, "written": _written(_sim),
+		"misremembered": _misremembered(_sim), "turned": _turned(_sim), "asked_clerk": _asked_clerk(_sim)}
 	_write(base + ".json", JSON.stringify(record))
 	_write(base + ".txt", _readable(record))
 	return 0
@@ -250,9 +251,15 @@ func _day_end(sim: Simulation) -> void:
 		var exchange_id := str(record.get("exchange_id", ""))
 		var category := "Overheard: gossip" if str(record["interaction"]) == Gossip.EXCHANGE \
 			else ("Overheard: written pair scenes" if _meta.get(exchange_id, {}).get("source", "") == "sheet" else "Overheard: generic scenes")
+		# A glimpse (dialog D5): one line of narration, counted by its line.
+		var glimpse := exchange_id.begins_with("glimpse.")
+		if glimpse:
+			category = "Hall glimpses"
+			exchange_id = exchange_id.get_slice("#", 0)
 		for line: Dictionary in record["lines"]:
-			var who := str(record["a"]) if str(line.get("speaker", "")) == "a" else str(record["b"])
-			var source := "exchange_" + str(_meta.get(exchange_id, {}).get("source", ""))
+			# A narrated line (a half-heard rumour) counts as the teller's, the one at "a".
+			var who := str(record["b"]) if str(line.get("speaker", "")) == "b" else str(record["a"])
+			var source := "exchange_generic" if glimpse else "exchange_" + str(_meta.get(exchange_id, {}).get("source", ""))
 			_add("overheard:%d:%d" % [day, index], category, who, str(line.get("name", "")), str(line.get("text", "")),
 				exchange_id, source)
 			if not str(line.get("aside", "")).is_empty():
@@ -268,6 +275,8 @@ func _notices(seen: int) -> int:
 	for i: int in range(seen, notices.size()):
 		var notice: Dictionary = notices[i]
 		var category := "Story scenes" if str(notice.get("type", "")) == "story" else "Staff talk"
+		if category == "Story scenes" and _is_turn(str(notice.get("id", "")), "", str(notice.get("title", ""))):
+			category = "Turning points"
 		for line: Variant in notice.get("lines", []):
 			if line is Dictionary:
 				_add("notice:" + str(notice.get("type", "")), category, str(notice.get("id", "")),
@@ -363,7 +372,8 @@ func _category(key: String, line_id: String) -> String:
 				return "Farewells & last words"
 			return "Work, requests & refusals"
 		"story":
-			return "Story scenes"
+			var teller := _sim.find_adventurer(key.trim_prefix("story:")) if _sim != null else null
+			return "Turning points" if teller != null and _is_turn(teller.id, teller.story_beat, "") else "Story scenes"
 		"debrief":
 			return "Debrief"
 		"intake":
@@ -383,6 +393,35 @@ func _category(key: String, line_id: String) -> String:
 
 ## How many lines are written of each category, by id: the line bank (with
 ## every voice), the backstory facts and the exchanges.
+## How much misremembering there was (Misremember): at the end, the
+## memories people held of something they were at, and how many had
+## drifted; and the versions of something someone was at that they told the
+## clerk, or passed on to others, other than as it was.
+func _misremembered(sim: Simulation) -> Dictionary:
+	var memories := 0
+	var drifted := 0
+	for adventurer: Adventurer in sim.adventurers:
+		for memory: Dictionary in adventurer.memories:
+			var event := sim.events.find(int(memory["event"]))
+			if Gossip.is_heard(memory) or event.is_empty():
+				continue
+			memories += 1
+			if not Misremember.changes(sim, adventurer, event).is_empty():
+				drifted += 1
+	var told_clerk := 0
+	var passed_on := 0
+	for row: Dictionary in sim.beliefs.rows:
+		var event := sim.events.find(int(row["event"]))
+		if str(row["how"]) != "gossip" or (row["changes"] as Dictionary).is_empty() or event.is_empty() \
+				or not (event["people"] as Dictionary).has(str(row["from"])):
+			continue
+		if str(row["knower"]) == EventLog.CLERK:
+			told_clerk += 1
+		else:
+			passed_on += 1
+	return {"memories": memories, "drifted": drifted, "told_clerk": told_clerk, "passed_on": passed_on}
+
+
 func _written(sim: Simulation) -> Dictionary:
 	var out := {}
 	var seen := {}
@@ -404,6 +443,40 @@ func _written(sim: Simulation) -> Dictionary:
 		var category := "Overheard: gossip" if str(exchange["interaction"]) == Gossip.EXCHANGE \
 			else ("Overheard: written pair scenes" if str(exchange["source"]) == "sheet" else "Overheard: generic scenes")
 		add.call(category, str(exchange["id"]))
+	for record: Dictionary in sim.data.glimpses:
+		for i: int in range((record.get("lines", []) as Array).size()):
+			add.call("Hall glimpses", "glimpse.%s.%d" % [record["id"], i])
+	return out
+
+
+## Whether a story beat of theirs, by its id or its title, is a turning point (Turns).
+func _is_turn(who_id: String, beat_id: String, title: String) -> bool:
+	for turn: Dictionary in _sim.data.turns:
+		if str(turn["who"]) == who_id and (str(turn["id"]) == beat_id or (not title.is_empty() and str(turn["title"]) == title)):
+			return true
+	return false
+
+
+## The questions asked of the clerk (Questions), by whom, when, and what
+## the clerk answered, and whether it came back, in day order.
+func _asked_clerk(sim: Simulation) -> Array:
+	var out: Array = []
+	for adventurer: Adventurer in sim.adventurers:
+		for id: Variant in adventurer.asked_clerk:
+			var entry: Dictionary = adventurer.asked_clerk[id]
+			out.append({"who": adventurer.id, "id": str(id), "day": int(entry["day"]), "answer": str(entry["answer"]),
+				"later": int(entry["later"])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
+	return out
+
+
+## The turning points that came (Turns), by whom and when, in day order.
+func _turned(sim: Simulation) -> Array:
+	var out: Array = []
+	for adventurer: Adventurer in sim.adventurers:
+		for id: Variant in adventurer.turned:
+			out.append({"who": adventurer.id, "id": str(id), "day": int(adventurer.turned[id])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
 	return out
 
 
@@ -415,10 +488,17 @@ func _is_cast(data: GameData, id: String) -> bool:
 	return FileAccess.file_exists("res://data/cast/%s.json" % id)
 
 
+## The commit the campaigns were played at, and whether files it tracks had
+## changes not yet committed (a stage's report is made before its commit).
 func _commit() -> String:
 	var output: Array = []
 	OS.execute("git", PackedStringArray(["-C", _dir, "rev-parse", "--short", "HEAD"]), output, false)
-	return str(output[0]).strip_edges() if not output.is_empty() else ""
+	var commit := str(output[0]).strip_edges() if not output.is_empty() else ""
+	var changes: Array = []
+	OS.execute("git", PackedStringArray(["-C", _dir, "status", "--porcelain", "--untracked-files=no"]), changes, false)
+	if not commit.is_empty() and not changes.is_empty() and not str(changes[0]).strip_edges().is_empty():
+		commit += " with changes not yet committed"
+	return commit
 
 
 func _readable(record: Dictionary) -> String:
@@ -477,7 +557,134 @@ func build_report(options: Dictionary) -> String:
 	out.append_array(_dry_table(runs, "curious"))
 	out.append_array(_dry_table(runs, "random"))
 	out.append_array(_repeated(runs, "curious"))
+	out.append_array(_misremembering_table(runs))
+	out.append_array(_turns_table(runs))
+	out.append_array(_questions_table(runs))
 	return "\n".join(out) + "\n"
+
+
+## The questions asked of the clerk, by player, over the campaigns: how many
+## were asked, answered, met with silence and came back later, and how many
+## different ones were asked (dialog D7 on; earlier transcripts have none).
+func _questions_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	var which := {}
+	for run: Dictionary in runs:
+		if not run.has("asked_clerk"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"asked": 0, "answered": 0, "silence": 0, "later": 0}
+			which[player] = {}
+		for entry: Dictionary in run["asked_clerk"]:
+			sums[player]["asked"] += 1
+			sums[player]["answered" if not str(entry["answer"]).is_empty() else "silence"] += 1
+			sums[player]["later"] += 1 if int(entry["later"]) >= 0 else 0
+			which[player][str(entry["id"])] = true
+	if sums.is_empty():
+		return out
+	out.append("## Questions for the clerk")
+	out.append("")
+	out.append("Summed over the campaigns: the questions people asked the clerk (`Questions`, `data/questions/`), " +
+		"what the clerk did with them, and the answers that came back in a later chat.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"asked": "Questions asked", "answered": "Answered", "silence": "Met with silence (or left)",
+		"later": "Answers that came back later", "different": "Different questions asked"}
+	for field: String in ["asked", "answered", "silence", "later", "different"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			var value := (which.get(player, {}) as Dictionary).size() if field == "different" \
+				else int((sums.get(player, {}) as Dictionary).get(field, 0))
+			row.append(str(value))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	return out
+
+
+## The turning points that came, by player, over the campaigns, and the lines
+## said afterwards in their new words (dialog D6 on; earlier transcripts
+## have none).
+func _turns_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	var which := {}
+	for run: Dictionary in runs:
+		if not run.has("turned"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"came": 0, "new_words": 0}
+		sums[player]["came"] += (run["turned"] as Array).size()
+		for turn: Dictionary in run["turned"]:
+			var counts: Dictionary = which.get(str(turn["id"]), {})
+			counts[player] = int(counts.get(player, 0)) + 1
+			which[str(turn["id"])] = counts
+		for line: Dictionary in run["lines"]:
+			if str(line["id"]).contains("@"):
+				sums[player]["new_words"] += 1
+	if sums.is_empty():
+		return out
+	out.append("## Turning points")
+	out.append("")
+	out.append("Summed over the campaigns: the turning points that came (`Turns`, `data/turns/`), and the lines said " +
+		"afterwards in their new words, in place of the lines they replaced.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"came": "Turning points that came", "new_words": "Lines said in their new words"}
+	for field: String in ["came", "new_words"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			row.append(str(int((sums.get(player, {}) as Dictionary).get(field, 0))))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	if not which.is_empty():
+		var ids := which.keys()
+		ids.sort()
+		out.append("Campaigns each came in (random, curious):")
+		out.append("")
+		for id: Variant in ids:
+			var counts: Dictionary = which[id]
+			out.append("- `%s`: %d, %d" % [id, int(counts.get("random", 0)), int(counts.get("curious", 0))])
+		out.append("")
+	return out
+
+
+## How much people misremembered, by player, over the campaigns (from the
+## misremembering pull request on; earlier transcripts have none).
+func _misremembering_table(runs: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	for run: Dictionary in runs:
+		if not run.has("misremembered"):
+			continue
+		var player := str(run["player"])
+		if not sums.has(player):
+			sums[player] = {"memories": 0, "drifted": 0, "told_clerk": 0, "passed_on": 0}
+		for field: Variant in sums[player]:
+			sums[player][field] += int((run["misremembered"] as Dictionary).get(field, 0))
+	if sums.is_empty():
+		return out
+	out.append("## Misremembering")
+	out.append("")
+	out.append("Summed over the campaigns: the memories people held at the end of something they were at, and how many " +
+		"had drifted with them (`Misremember`); and the accounts of something someone was at that they told the clerk, " +
+		"or passed on to someone else, in a version other than how it went.")
+	out.append("")
+	out.append("| | Random | Curious |")
+	out.append("| --- | ---: | ---: |")
+	var labels := {"memories": "Memories of something they were at", "drifted": "Drifted with them",
+		"told_clerk": "Told the clerk in their version", "passed_on": "Passed on in their version"}
+	for field: String in ["memories", "drifted", "told_clerk", "passed_on"]:
+		var row := PackedStringArray([labels[field]])
+		for player: String in PLAYERS:
+			row.append(str(int((sums.get(player, {}) as Dictionary).get(field, 0))))
+		out.append("| " + " | ".join(row) + " |")
+	out.append("")
+	return out
 
 
 func _category_table(runs: Array[Dictionary], options: Dictionary) -> PackedStringArray:

@@ -1,0 +1,47 @@
+{
+  "id": "tamsin_ferrow.send_home",
+  "who": "tamsin_ferrow",
+  "about": "family",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "Do you send money home, clerk? I send mine every week. Mum keeps it in a jar on the dresser."
+  ],
+  "silence": [
+    "Sorry. That's a nosy question. Mum says I ask too many."
+  ],
+  "answers": [
+    {
+      "id": "mother",
+      "text": "To my mother, when I can.",
+      "lands": "warm",
+      "reply": [
+        "Same as me! I'll tell Mum. She'll want to know."
+      ],
+      "later": [
+        "I told Mum you send money home to yours. She says to make sure you're eating."
+      ]
+    },
+    {
+      "id": "just_me",
+      "text": "There's nobody to send it to. It's just me.",
+      "lands": "plain",
+      "reply": [
+        "Just you? Then who makes sure you've eaten?"
+      ],
+      "later": [
+        "I've brought you a bun. Since it's just you. Somebody ought to."
+      ]
+    },
+    {
+      "id": "my_business",
+      "text": "That's my own business, Tamsin.",
+      "lands": "cold",
+      "reply": [
+        "Sorry. I talk too much. Everybody says."
+      ]
+    }
+  ],
+  "draft": true
+}

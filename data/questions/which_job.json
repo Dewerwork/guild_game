@@ -1,0 +1,67 @@
+{
+  "id": "which_job",
+  "about": "going out",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": {
+    "default": [
+      "If you went out yourself, clerk, which job on that board would you take?"
+    ],
+    "timid": [
+      "Would you ever go out on one? If you did, which would you pick?"
+    ],
+    "warm": [
+      "If you could go out on any job on that board, clerk, which would it be?"
+    ],
+    "proud": [
+      "Which job on the board would you take, clerk, if you had to go yourself? I'd like to know what you think you could manage."
+    ],
+    "bold": [
+      "Come out with us one day, clerk. Which job would you pick?"
+    ]
+  },
+  "silence": {
+    "default": [
+      "Not one for the road, then."
+    ]
+  },
+  "answers": [
+    {
+      "id": "carrying",
+      "text": "Something quiet. A letter carried from one town to the next.",
+      "lands": "warm",
+      "reply": {
+        "default": [
+          "I'd go with you on that one."
+        ]
+      }
+    },
+    {
+      "id": "a_map",
+      "text": "Anything with a map at the end of it.",
+      "lands": "plain",
+      "reply": {
+        "default": [
+          "A map. I'll bring you one back if I find one."
+        ]
+      },
+      "later": {
+        "default": [
+          "I looked for a map on the last job, for you. Didn't find one. I'm still looking."
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "text": "None of them. I'm better off in here.",
+      "lands": "cold",
+      "reply": {
+        "default": [
+          "Probably right."
+        ]
+      }
+    }
+  ],
+  "draft": true
+}

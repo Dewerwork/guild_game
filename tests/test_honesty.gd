@@ -395,6 +395,13 @@ class Watcher extends "res://tools/random_player.gd":
 	var said: Array[Dictionary] = []
 
 	func _chat(sim: Simulation, key: String) -> void:
+		# What is on their mind first (OnMind), or a question for the clerk
+		# (stage D7), answered plainly: the questions follow.
+		var opened := sim.conversation_view(key)
+		if not opened.is_empty() and (opened["choices"] as Array).any(func(c: Dictionary) -> bool: return c["id"] == "say_nothing"):
+			sim.choose(key, "say_nothing")
+		if not opened.is_empty() and (opened["choices"] as Array).any(func(c: Dictionary) -> bool: return c["id"] == "answer:1"):
+			sim.choose(key, "answer:1")
 		for topic: String in ["yourself", "keeping", "yourself"]:
 			var view := sim.conversation_view(key)
 			if view.is_empty() or view["ended"]:

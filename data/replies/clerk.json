@@ -1,0 +1,110 @@
+{
+  "id": "clerk",
+  "about": "Something the clerk did to them or for them: their file, sending them out, a room, a signature, their kit, their pay, advice, a confidence kept, a sit by their bed.",
+  "events": [
+    "filed",
+    "sent_to_room",
+    "refused_room",
+    "overruled_infirmary",
+    "kit_seen_to",
+    "pay_carried_home",
+    "signed_on",
+    "turned_away",
+    "took_advice",
+    "asked_for_work",
+    "pressed_hard",
+    "sent_out",
+    "confided",
+    "sat_with"
+  ],
+  "ask": [],
+  "replies": [
+    {
+      "text": "It stays with me.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "confided"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Glad to have you.",
+      "approach": "warm",
+      "then": "nod",
+      "events": [
+        "signed_on"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Good. There's work coming.",
+      "approach": "businesslike",
+      "then": "nod",
+      "events": [
+        "signed_on"
+      ],
+      "draft": true
+    },
+    {
+      "text": "I'll bear it in mind.",
+      "approach": "businesslike",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "It stands.",
+      "approach": "pressing",
+      "then": "nod",
+      "valence": "bad",
+      "events": [
+        "filed",
+        "sent_to_room",
+        "refused_room",
+        "overruled_infirmary",
+        "turned_away",
+        "pressed_hard",
+        "sent_out"
+      ],
+      "draft": true
+    },
+    {
+      "text": "I hear you.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "I'm glad it helped.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "events": [
+        "kit_seen_to",
+        "pay_carried_home",
+        "took_advice",
+        "sent_to_room",
+        "overruled_infirmary",
+        "sat_with"
+      ],
+      "draft": true
+    },
+    {
+      "text": "Good.",
+      "approach": "businesslike",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "Right.",
+      "approach": "businesslike",
+      "then": "nod",
+      "valence": "even",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

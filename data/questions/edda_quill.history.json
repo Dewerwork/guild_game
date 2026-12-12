@@ -1,0 +1,44 @@
+{
+  "id": "edda_quill.history",
+  "who": "edda_quill",
+  "about": "the guild",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "If you were writing the guild's history, clerk, what would you put in first?"
+  ],
+  "silence": [
+    "Fair. It's a big question to ask across a counter."
+  ],
+  "answers": [
+    {
+      "id": "names",
+      "text": "The names of the ones who didn't come back.",
+      "lands": "warm",
+      "reply": [
+        "Yes. I'll start a page for them. Nobody has."
+      ],
+      "later": [
+        "I've started the page. The names. It's longer than I thought it would be."
+      ]
+    },
+    {
+      "id": "good_jobs",
+      "text": "The jobs that went right. Nobody writes those down.",
+      "lands": "plain",
+      "reply": [
+        "That's true. The ledgers are all trouble. I'll keep a list."
+      ]
+    },
+    {
+      "id": "leave_it",
+      "text": "Nothing. I'd leave that to you.",
+      "lands": "cold",
+      "reply": [
+        "Then I'll put you in it anyway. Briefly."
+      ]
+    }
+  ],
+  "draft": true
+}

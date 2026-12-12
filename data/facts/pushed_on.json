@@ -1,0 +1,57 @@
+{
+  "id": "pushed_on",
+  "about": "A party went on when it could have turned back.",
+  "lines": [
+    {
+      "id": "fact.pushed_on.self",
+      "when": [
+        {
+          "about_self": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "We went on at \"{quest}\" when we could have turned back."
+      ]
+    },
+    {
+      "id": "fact.pushed_on.self_any",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "We went on when we could have turned back."
+      ]
+    },
+    {
+      "id": "fact.pushed_on.other",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person}'s party went on at \"{quest}\" when they could have turned back."
+      ]
+    },
+    {
+      "id": "fact.pushed_on.other_any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person}'s party went on when they could have turned back."
+      ]
+    }
+  ],
+  "draft": true
+}

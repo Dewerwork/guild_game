@@ -1,0 +1,104 @@
+{
+  "id": "bram_oxley.stood_in_front",
+  "who": "bram_oxley",
+  "title": "Standing in front",
+  "about": "After he sees someone hurt beside him on a job, he decides he will stand in front when it comes to it, and stops asking to be kept off the hard fights.",
+  "when": {
+    "been_through": {
+      "type": "hurt",
+      "part": "saw"
+    },
+    "days_signed_at_least": 20
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Bram stands at the counter at his full height, which he doesn't often do indoors."
+    },
+    {
+      "speaker": "self",
+      "text": "I've been thinking. I'm the biggest one in this hall. When something comes at us, it ought to come at me first. Not at someone small."
+    },
+    {
+      "speaker": "self",
+      "text": "I still don't like hurting things. But I'll stand in front. I'd sooner that than stand and watch."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Then I'll send you where you're needed most.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. Not the very worst ones, if you can help it. But I'll go."
+        }
+      ],
+      "effects": {
+        "loyalty": 4,
+        "morale": 3
+      }
+    },
+    {
+      "text": "You don't have to be anyone's shield, Bram.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I know. Nobody's making me. That's why I want to."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 65
+    }
+  },
+  "lines": [
+    {
+      "replaces": "bram.work.dread",
+      "text": [
+        "Not the big fights, if there's other work. But if somebody needs a big lad in front, send me."
+      ]
+    },
+    {
+      "replaces": "bram.opener.saw_hurt",
+      "text": [
+        "{person} got hurt out there. I was in front, and it still got round me. I'll stand closer next time."
+      ]
+    },
+    {
+      "replaces": "bram.quest.dread.sore",
+      "text": [
+        "I did what was needed. I stood in front. I'd sooner not have had to."
+      ]
+    },
+    {
+      "replaces": "bram.stance.guilt",
+      "text": [
+        "I was there, and I'm the biggest. Next time it'll have to come through me."
+      ]
+    },
+    {
+      "replaces": "bram.incident.shielded",
+      "text": [
+        "I stood in front of {person}. I'd do it again, before I'd even thought about it."
+      ]
+    },
+    {
+      "replaces": "bram.quest.bad",
+      "text": [
+        "I should have stood closer.",
+        "It went badly. I did what I could. I'm not sure it was enough."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Is there anything with animals in it? Or anywhere they need somebody big at the front?"
+    ]
+  },
+  "draft": true
+}

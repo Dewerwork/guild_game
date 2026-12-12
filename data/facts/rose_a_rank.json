@@ -1,0 +1,29 @@
+{
+  "id": "rose_a_rank",
+  "about": "Someone has come on.",
+  "lines": [
+    {
+      "id": "fact.rose_a_rank.self",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I've come on a good deal lately."
+      ]
+    },
+    {
+      "id": "fact.rose_a_rank.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} has come on a good deal lately."
+      ]
+    }
+  ],
+  "draft": true
+}

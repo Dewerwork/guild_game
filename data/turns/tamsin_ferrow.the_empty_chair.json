@@ -1,0 +1,74 @@
+{
+  "id": "tamsin_ferrow.the_empty_chair",
+  "who": "tamsin_ferrow",
+  "title": "The empty chair",
+  "about": "Once she is through the worst of losing someone close, she stops writing home about the jobs and apologises less. She looks after the others instead.",
+  "when": {
+    "close_died": true,
+    "grieving": false
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Tamsin stops at the desk with a sack of flour on her shoulder, and doesn't put it down."
+    },
+    {
+      "speaker": "self",
+      "text": "I've stopped writing home about the jobs. Mum reads my letters out at the mill, and I'll not have the whole village hearing who didn't come back."
+    },
+    {
+      "speaker": "self",
+      "text": "I'll still carry. I'll just keep my eyes open while I do it."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 55,
+      "discipline": 85
+    }
+  },
+  "lines": [
+    {
+      "replaces": "tamsin.opener.quest.good",
+      "text": [
+        "\"{quest}\" came off. Everyone came home. I don't put the rest in my letters now."
+      ]
+    },
+    {
+      "replaces": "tamsin.quest.good",
+      "text": [
+        "It went well. Everyone came home. I check that first now, before anything."
+      ]
+    },
+    {
+      "replaces": "tamsin.person.warm",
+      "text": [
+        "{person}'s good. I make sure I tell them so, now."
+      ]
+    },
+    {
+      "replaces": "tamsin.stance.pleased",
+      "text": [
+        "Good. I'm glad. I'll keep that one for when I'm home."
+      ]
+    },
+    {
+      "replaces": "tamsin.excuse",
+      "text": [
+        "I'll get on. There's always something wants doing.",
+        "Right. I'll see if anyone needs a hand."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "I'm all right. Getting on with things.",
+      "Fine. Quieter than I was. That's not the same as worse."
+    ],
+    "greetings": [
+      "Morning. What's on the board?",
+      "Morning. I'm about, if anything needs doing."
+    ]
+  },
+  "draft": true
+}

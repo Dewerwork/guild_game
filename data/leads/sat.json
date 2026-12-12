@@ -1,0 +1,13 @@
+{
+  "id": "sat",
+  "about": "The clerk saw them sitting with someone in the hall.",
+  "knowledge": [
+    "sat"
+  ],
+  "target": "person",
+  "text": [
+    "I saw you sitting with {person}.",
+    "You and {person} shared a table."
+  ],
+  "draft": true
+}

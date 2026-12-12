@@ -1,0 +1,95 @@
+{
+  "id": "hob_garrity.the_teacher",
+  "who": "hob_garrity",
+  "title": "Taking a pupil",
+  "about": "When one of the young ones becomes his pupil, he teaches them to read ground, and finds he talks more.",
+  "when": {
+    "mentoring": true
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hob leans on the desk, which he does not usually do."
+    },
+    {
+      "speaker": "self",
+      "text": "Started showing one of the young ones how to read ground. Didn't mean to. They kept asking."
+    },
+    {
+      "speaker": "self",
+      "text": "Forgot how much I knew. Forgot how much I'd forgotten, too."
+    }
+  ],
+  "choices": [
+    {
+      "text": "They couldn't learn it from anyone better.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Couldn't learn it from anyone slower, either. Still."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    },
+    {
+      "text": "Don't let it slow you down on the road.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "It won't. They're quicker than me already. That's the point of it."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 65
+    },
+    "morale": 3
+  },
+  "lines": [
+    {
+      "replaces": "hob.quest.good",
+      "text": [
+        "Went well. The one I'm teaching read the ground before I did. Didn't say so. Should have. We'll work on that."
+      ]
+    },
+    {
+      "replaces": "hob.quest.beasts",
+      "text": [
+        "Followed it two days by the prints. Let the young one lead the second day. Only went wrong once."
+      ]
+    },
+    {
+      "replaces": "hob.work.seek",
+      "text": [
+        "Tracking, and room for one more. I've a pupil wants the practice."
+      ]
+    },
+    {
+      "replaces": "hob.excuse",
+      "text": [
+        "I've a lesson in the yard. Prints in the mud by the well. Another time.",
+        "That'll do me. Someone's waiting on me out back."
+      ]
+    },
+    {
+      "replaces": "hob.person.warm",
+      "text": [
+        "{person}'s good on the road. Listens, too. Rarer than you'd think."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "Well enough. Busier than I meant to be.",
+      "Fine. Teaching keeps an old man upright."
+    ]
+  },
+  "draft": true
+}

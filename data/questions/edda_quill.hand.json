@@ -1,0 +1,44 @@
+{
+  "id": "edda_quill.hand",
+  "who": "edda_quill",
+  "about": "schooling",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "May I ask who taught you your letters? Your hand leans the same way as the old ledgers."
+  ],
+  "silence": [
+    "I'm sorry. I'll put it down as unknown. I do that a lot."
+  ],
+  "answers": [
+    {
+      "id": "teacher",
+      "text": "A schoolteacher, a long time ago.",
+      "lands": "plain",
+      "reply": [
+        "A good one. Your capitals are very even."
+      ]
+    },
+    {
+      "id": "ledgers",
+      "text": "I taught myself, from the old ledgers here.",
+      "lands": "warm",
+      "reply": [
+        "I knew it. It's the r's that give you away."
+      ],
+      "later": [
+        "I found a ledger from forty years back with your r's in it. Somebody taught this whole hall to write like that."
+      ]
+    },
+    {
+      "id": "nobody",
+      "text": "Nobody. It shows, I expect.",
+      "lands": "cold",
+      "reply": [
+        "It doesn't, actually. But I won't argue."
+      ]
+    }
+  ],
+  "draft": true
+}

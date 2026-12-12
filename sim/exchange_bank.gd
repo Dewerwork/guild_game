@@ -55,14 +55,19 @@ func has_written(a_id: String, b_id: String) -> bool:
 
 
 ## Chooses what a and b say. facts: what is true of the pair (see holds()).
-## heard: exchange id -> the day the clerk last read it. Returns
-## {"exchange", "trace"}, or {"trace"} alone when nothing fits.
+## heard: exchange id -> the day the clerk last read it. spent:
+## SpentLines.scene_terms(), to spend a scene written for the pair for long
+## (dialog D5). written_only: leave the generic scenes out (Glimpses).
+## Returns {"exchange", "trace"}, or {"trace"} alone when nothing fits; the
+## trace's "forced" is true when every scene that fits was heard too lately.
 func choose(interaction: String, a: Adventurer, b: Adventurer, facts: Dictionary, heard: Dictionary, day: int,
-		repeat_days: int, rng: RandomNumberGenerator) -> Dictionary:
-	var trace := {"interaction": interaction, "pair": [a.id, b.id], "candidates": [], "winner": ""}
+		repeat_days: int, rng: RandomNumberGenerator, spent: Dictionary = {}, written_only: bool = false) -> Dictionary:
+	var trace := {"interaction": interaction, "pair": [a.id, b.id], "candidates": [], "winner": "", "forced": false}
 	var fitting: Array[Dictionary] = []
 	for exchange: Dictionary in exchanges:
 		if exchange["interaction"] != interaction or not _people_fit(exchange, a, b, interaction):
+			continue
+		if written_only and (exchange["people"] as Array).is_empty():
 			continue
 		var holds_all := true
 		for condition: Dictionary in exchange["when"]:
@@ -79,15 +84,18 @@ func choose(interaction: String, a: Adventurer, b: Adventurer, facts: Dictionary
 	var oldest_day := 1 << 30
 	for exchange: Dictionary in fitting:
 		var last := int(heard.get(exchange["id"], -100000))
-		var score := _specificity(exchange["when"]) + (2 if not (exchange["people"] as Array).is_empty() else 0)
-		(trace["candidates"] as Array).append({"id": exchange["id"], "score": score, "heard": day - last < repeat_days})
+		var written := not (exchange["people"] as Array).is_empty()
+		var score := _specificity(exchange["when"]) + (2 if written else 0)
+		var is_fresh := SpentLines.is_fresh(str(exchange["id"]), last, day, repeat_days, spent, written)
+		(trace["candidates"] as Array).append({"id": exchange["id"], "score": score, "heard": not is_fresh})
 		if last < oldest_day:
 			oldest_day = last
 			oldest = exchange
-		if day - last >= repeat_days:
+		if is_fresh:
 			fresh.append({"exchange": exchange, "score": score, "last": last})
 	if fresh.is_empty():
 		trace["winner"] = oldest["id"]
+		trace["forced"] = true
 		return {"exchange": oldest, "trace": trace}
 	var best := -1
 	for entry: Dictionary in fresh:

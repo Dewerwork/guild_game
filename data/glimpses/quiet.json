@@ -1,0 +1,25 @@
+{
+  "id": "quiet",
+  "about": "Two people sitting together, saying little.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "text": [
+        "{a} and {b} end up at the same table and say nothing at all."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} share a table. Neither says much.",
+        "{a} and {b} eat without talking. It doesn't seem to bother either of them.",
+        "{a} and {b} sit with their backs to the wall and watch the room."
+      ]
+    }
+  ],
+  "draft": true
+}

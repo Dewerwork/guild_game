@@ -45,15 +45,22 @@ func test_asking_how_they_are_brings_an_injury_line_when_hurt() -> void:
 	assert_has(sim.data.talk_topics["topics"]["keeping"]["ask"]["warm"], healthy[-2], "the clerk's line")
 	assert_false((sim.data.injury_lines["hurt"] as Array).has(healthy[-1]), "no injury line when healthy")
 
+	# Maelis has her own words for it (dialog D1); someone without them uses
+	# the shared ones.
+	var voice: Dictionary = sim.data.adventurer_def("a02")["voice"]
 	var adventurer := sim.find_adventurer("a02")
 	adventurer.injure(Adventurer.Condition.HURT, sim.tuning, "", 0, sim.knowledge)
 	sim.talk("a02")
 	var hurt_line := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])[-1]
-	assert_true((sim.data.injury_lines["hurt"] as Array).has(hurt_line), "a Hurt line: %s" % hurt_line)
+	assert_true((voice["hurt"] as Array).has(hurt_line), "a Hurt line in her words: %s" % hurt_line)
 	adventurer.injure(Adventurer.Condition.BADLY_HURT, sim.tuning, "", 0, sim.knowledge)
 	sim.talk("a02")
 	var badly_line := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])[-1]
-	assert_true((sim.data.injury_lines["badly_hurt"] as Array).has(badly_line), "a Badly hurt line: %s" % badly_line)
+	assert_true((voice["badly_hurt"] as Array).has(badly_line), "a Badly hurt line in her words: %s" % badly_line)
+	adventurer.sheet.erase("voice")
+	sim.talk("a02")
+	var shared := _texts(sim.ask("adventurer:a02", "keeping", "warm")["conversation"])[-1]
+	assert_true((sim.data.injury_lines["badly_hurt"] as Array).has(shared), "a shared Badly hurt line: %s" % shared)
 
 
 func test_each_story_is_told_once() -> void:

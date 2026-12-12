@@ -1,0 +1,44 @@
+{
+  "id": "isaura_vell.use_of_me",
+  "who": "isaura_vell",
+  "about": "her work",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "In your honest opinion, Clerk, does the guild make good use of me?"
+  ],
+  "silence": [
+    "Your silence is an answer. Not a flattering one."
+  ],
+  "answers": [
+    {
+      "id": "not_yet",
+      "text": "Not yet. It will.",
+      "lands": "warm",
+      "reply": [
+        "I shall hold you to that. I keep notes."
+      ],
+      "later": [
+        "I have it in my notes that the guild would make better use of me. I am still waiting."
+      ]
+    },
+    {
+      "id": "as_board_allows",
+      "text": "As good a use as the board allows.",
+      "lands": "plain",
+      "reply": [
+        "Then the board is the problem. As I have said."
+      ]
+    },
+    {
+      "id": "as_you_do",
+      "text": "As much use as you make of yourself.",
+      "lands": "cold",
+      "reply": [
+        "That is impertinent. It is also fair. I shall consider it."
+      ]
+    }
+  ],
+  "draft": true
+}

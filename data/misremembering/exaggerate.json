@@ -1,0 +1,14 @@
+{
+  "id": "exaggerate",
+  "about": "The undisciplined tell it bigger as time goes on: a step up the scale (hurt to badly hurt), and bigger all round.",
+  "when": [
+    {
+      "trait_at_most": {
+        "discipline": 39
+      }
+    }
+  ],
+  "change": "up",
+  "percent": 50,
+  "draft": true
+}

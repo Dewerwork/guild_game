@@ -8,6 +8,24 @@
       "say": [{"speaker": "adventurer", "bank": "opening"}],
       "next": "hub"
     },
+    "on_mind": {
+      "say": [{"speaker": "adventurer", "bank": "on_mind"}],
+      "choices": [
+        {"id": "say_nothing", "text": "[Say nothing.]", "silent": true, "next": "hub"}
+      ]
+    },
+    "replied": {
+      "say": [{"speaker": "adventurer", "bank": "reply"}]
+    },
+    "question": {
+      "say": [{"speaker": "adventurer", "bank": "question"}],
+      "choices": [
+        {"id": "no_answer", "text": "[Say nothing.]", "silent": true, "effects": [{"answer": -1}], "next": "answered"}
+      ]
+    },
+    "answered": {
+      "say": [{"speaker": "adventurer", "bank": "answered"}]
+    },
     "not_today": {
       "say": [{"speaker": "adventurer", "bank": "not_today"}],
       "next": "end:done"
@@ -15,7 +33,7 @@
     "hub": {
       "topics": true,
       "choices": [
-        {"id": "see_to_kit", "heading": "Business", "text": "That {kit_item} could do with seeing to.", "once": true, "requires": [{"has_kit_to_fix": true}], "effects": [{"see_to_kit": true}], "next": "kit"},
+        {"id": "see_to_kit", "heading": "Business", "text": "{kit_offer}", "once": true, "requires": [{"has_kit_to_fix": true}], "effects": [{"see_to_kit": true}], "next": "kit"},
         {"id": "carry_pay", "heading": "Business", "text": "Shall the guild carry your pay home for you? Our courier goes this week.", "once": true, "requires": [{"can_carry_pay": true}], "effects": [{"carry_pay": true}], "next": "carried"},
         {"id": "goodbye", "text": "That's all, thanks.", "next": "goodbye"}
       ]

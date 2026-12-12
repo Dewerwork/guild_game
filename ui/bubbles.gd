@@ -148,6 +148,15 @@ func _bubble(line: Dictionary, mine: bool, narration: bool, widest: float) -> Co
 		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		told.add_theme_stylebox_override("normal", band)
 		told.size += Vector2(band.content_margin_left + band.content_margin_right, band.content_margin_top + band.content_margin_bottom)
+		# Narration of something seen (a glimpse in the hall) can be recalled too.
+		if bool(line.get("can_recall", false)) and not mine:
+			told.mouse_filter = Control.MOUSE_FILTER_STOP
+			told.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			told.tooltip_text = "What do you know about this?"
+			told.gui_input.connect(func(event: InputEvent) -> void:
+				var click := event as InputEventMouseButton
+				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+					recall_requested.emit(index))
 		return told
 	var bubble := Panel.new()
 	bubble.name = "Bubble_%d" % index

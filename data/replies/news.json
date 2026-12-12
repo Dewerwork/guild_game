@@ -1,0 +1,46 @@
+{
+  "id": "news",
+  "about": "News of someone else they did not live through (Stances, dialog D4): about the one it happened to.",
+  "news": true,
+  "events": [],
+  "ask": [
+    "person"
+  ],
+  "replies": [
+    {
+      "text": "Were you close?",
+      "approach": "warm",
+      "then": "ask",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "You know them well?",
+      "approach": "warm",
+      "then": "ask",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "I'm sorry to hear it.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "bad",
+      "draft": true
+    },
+    {
+      "text": "Good news, that.",
+      "approach": "warm",
+      "then": "nod",
+      "valence": "good",
+      "draft": true
+    },
+    {
+      "text": "I'll bear it in mind.",
+      "approach": "businesslike",
+      "then": "nod",
+      "draft": true
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "party_overdue",
+  "about": "A party is late home.",
+  "lines": [
+    {
+      "id": "fact.party_overdue.other",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person}'s party is late back from \"{quest}\"."
+      ]
+    },
+    {
+      "id": "fact.party_overdue.other_any",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person}'s party is late back."
+      ]
+    }
+  ],
+  "draft": true
+}

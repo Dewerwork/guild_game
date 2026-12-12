@@ -1,0 +1,18 @@
+{
+  "id": "left_guild",
+  "about": "Someone left the guild.",
+  "lines": [
+    {
+      "id": "fact.left_guild.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} has packed up and left the guild."
+      ]
+    }
+  ],
+  "draft": true
+}

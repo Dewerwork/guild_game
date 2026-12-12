@@ -1,0 +1,57 @@
+{
+  "id": "hurt",
+  "about": "Someone was hurt.",
+  "lines": [
+    {
+      "id": "fact.hurt.self_job",
+      "when": [
+        {
+          "about_self": true
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "I came back from \"{quest}\" {condition}."
+      ]
+    },
+    {
+      "id": "fact.hurt.self",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I got {condition}."
+      ]
+    },
+    {
+      "id": "fact.hurt.other_job",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "where": "quest"
+        }
+      ],
+      "text": [
+        "{person} came back from \"{quest}\" {condition}."
+      ]
+    },
+    {
+      "id": "fact.hurt.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} got {condition}."
+      ]
+    }
+  ],
+  "draft": true
+}

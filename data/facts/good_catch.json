@@ -1,0 +1,29 @@
+{
+  "id": "good_catch",
+  "about": "Someone brought home a good catch.",
+  "lines": [
+    {
+      "id": "fact.good_catch.self",
+      "when": [
+        {
+          "about_self": true
+        }
+      ],
+      "text": [
+        "I brought home a good catch."
+      ]
+    },
+    {
+      "id": "fact.good_catch.other",
+      "when": [
+        {
+          "about_self": false
+        }
+      ],
+      "text": [
+        "{person} brought home a good catch."
+      ]
+    }
+  ],
+  "draft": true
+}

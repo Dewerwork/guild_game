@@ -59,6 +59,7 @@ static func info(sim: Simulation, speaker: Person, believed: Dictionary, valence
 		"reason": str(reasons.get(str(facts_in.get("reason", "")), REASON_DEFAULT)),
 		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "",
 		"tier": str(facts_in.get("tier_name", "")),
+		"outcome": EventLog.tier_words(str(believed["type"]), str(facts_in.get("tier", ""))),
 		"condition": str(facts_in.get("condition", "")).to_lower(),
 		"days_ago": HallTalk.days_ago_words(sim.calendar.day - int(believed["day"])),
 		"title": str(facts_in.get("title", "")),
@@ -176,6 +177,7 @@ static func gist(sim: Simulation, believed: Dictionary) -> String:
 		"quest": sim.quest_title(str(believed["quest"])) if not str(believed["quest"]).is_empty() else "a job",
 		"condition": str(facts.get("condition", "")).to_lower(),
 		"tier": str(facts.get("tier_name", "")).to_lower(),
+		"outcome": EventLog.tier_words(type, str(facts.get("tier", ""))),
 		"road": road_words(sim, facts),
 	}
 	var out := str(EventLog.record(type).get("gist", type))

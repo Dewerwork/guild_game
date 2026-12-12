@@ -1,0 +1,20 @@
+{
+  "id": "saw_grew",
+  "about": "They have come on: a rank, by the clerk's file.",
+  "knowledge": [
+    "saw"
+  ],
+  "events": [
+    "rose_a_rank"
+  ],
+  "parts": [
+    "grew"
+  ],
+  "target": "work",
+  "aspect": "seek",
+  "weight": 2,
+  "text": [
+    "You've come on a good deal."
+  ],
+  "draft": true
+}

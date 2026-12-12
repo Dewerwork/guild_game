@@ -1,0 +1,44 @@
+{
+  "id": "bram_oxley.lifting",
+  "who": "bram_oxley",
+  "about": "help",
+  "when": {
+    "days_signed_at_least": 40
+  },
+  "ask": [
+    "Is there anything in here I can lift for you, clerk? I don't like sitting about."
+  ],
+  "silence": [
+    "I'll just stand here, then, in case."
+  ],
+  "answers": [
+    {
+      "id": "ledgers",
+      "text": "The ledgers on the top shelf could come down.",
+      "lands": "warm",
+      "reply": [
+        "Done. Show me where they go after."
+      ],
+      "later": [
+        "I put the ledgers back where you showed me. They're still there. I checked."
+      ]
+    },
+    {
+      "id": "no_thanks",
+      "text": "No, thank you, Bram.",
+      "lands": "plain",
+      "reply": [
+        "Right. I'll ask again tomorrow."
+      ]
+    },
+    {
+      "id": "sit_down",
+      "text": "Sit down, Bram.",
+      "lands": "cold",
+      "reply": [
+        "The chairs are small. But all right."
+      ]
+    }
+  ],
+  "draft": true
+}

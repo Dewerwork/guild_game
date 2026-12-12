@@ -1,0 +1,111 @@
+{
+  "id": "tamsin_ferrow.lost_her_nerve",
+  "who": "tamsin_ferrow",
+  "title": "Losing her nerve",
+  "about": "After she comes home badly hurt and her spirits stay low, she asks for work near town, and stops saying she is fine when she isn't.",
+  "when": {
+    "been_through": {
+      "type": "hurt",
+      "part": "hurt",
+      "facts": {
+        "condition": "Badly hurt"
+      }
+    },
+    "morale_below": 50
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Tamsin comes to the desk with her arm still strapped. She doesn't ask if anything needs doing."
+    },
+    {
+      "speaker": "self",
+      "text": "Could I have jobs near town for a while? Messages, fetching, a farm a morning's walk off. Something I'm back from by dark."
+    },
+    {
+      "speaker": "self",
+      "text": "I lay in bed working out how long it would be before anyone at the mill heard. I can't stop working it out."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Near town, then, until you ask for more.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Thank you. I'll ask. I don't know when, but I'll ask."
+        }
+      ],
+      "effects": {
+        "morale": 4
+      }
+    },
+    {
+      "text": "You came home. Hold on to that part.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I know. I keep telling myself. It hasn't taken yet."
+        }
+      ],
+      "effects": {
+        "loyalty": 3,
+        "morale": 2
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "courage": 45
+    },
+    "masks_morale": false
+  },
+  "lines": [
+    {
+      "replaces": "tamsin.work.seek",
+      "text": [
+        "Something near town, if there is. I'll do it properly. I'd just like to be back by dark."
+      ]
+    },
+    {
+      "replaces": "tamsin.quest.good",
+      "text": [
+        "It went well. Nobody got hurt. I counted, on the way out and on the way back.",
+        "All right, actually. I kept to the middle of the line. I'm not ashamed of it."
+      ]
+    },
+    {
+      "replaces": "tamsin.quest.bad",
+      "text": [
+        "It went wrong. I hung back when it did. I don't know yet if that was sense or if I was frightened."
+      ]
+    },
+    {
+      "replaces": "tamsin.excuse",
+      "text": [
+        "I'll go and sit a bit. The arm's still stiff in the mornings.",
+        "I should let you get on. Thank you for asking."
+      ]
+    },
+    {
+      "replaces": "tamsin.opener.quest.good",
+      "text": [
+        "\"{quest}\" came off, and everyone walked home on their own feet. That's what I look at first now."
+      ]
+    }
+  ],
+  "voice": {
+    "keeping": [
+      "Not bad. Not as good as I used to say I was.",
+      "Mending. Sleeping a bit better."
+    ],
+    "ask_work": [
+      "Something close, if there is. A day there and back."
+    ],
+    "greetings": [
+      "Morning. Is there anything near town?",
+      "Morning. I've done the kitchen crates already."
+    ]
+  },
+  "draft": true
+}

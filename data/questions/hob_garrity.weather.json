@@ -1,0 +1,44 @@
+{
+  "id": "hob_garrity.weather",
+  "who": "hob_garrity",
+  "about": "getting out",
+  "when": {
+    "days_signed_at_least": 12
+  },
+  "ask": [
+    "You ever get out from behind that counter, clerk? See what the weather's doing for yourself?"
+  ],
+  "silence": [
+    "Aye, well. The weather'll keep."
+  ],
+  "answers": [
+    {
+      "id": "not_enough",
+      "text": "Not as often as I'd like.",
+      "lands": "warm",
+      "reply": [
+        "Then I'll bring it to you. Rain by noon. Wind from the west."
+      ],
+      "later": [
+        "Wind's come round to the south. I said I'd keep you told."
+      ]
+    },
+    {
+      "id": "window",
+      "text": "I've got a window. That does me.",
+      "lands": "plain",
+      "reply": [
+        "A window's not weather. You want it on your face now and then."
+      ]
+    },
+    {
+      "id": "someone_stays",
+      "text": "Somebody has to stay in.",
+      "lands": "cold",
+      "reply": [
+        "Aye. Somebody does."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shop_talk",
+  "about": "Two people talking about the work.",
+  "lines": [
+    {
+      "when": [
+        {
+          "liking_both_below": 0
+        }
+      ],
+      "text": [
+        "{a} and {b} talk work and nothing else, and not for long."
+      ]
+    },
+    {
+      "when": [],
+      "text": [
+        "{a} and {b} have their heads over a map, pointing.",
+        "{a} is showing {b} a buckle. {b} turns it over and nods.",
+        "{a} and {b} talk over a strap that needs mending.",
+        "{a} and {b} go down the board together, one notice at a time."
+      ]
+    }
+  ],
+  "draft": true
+}

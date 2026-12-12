@@ -1,0 +1,93 @@
+{
+  "id": "unease",
+  "about": "Something bad befell someone they are not close to; it could have been them.",
+  "weight": 1,
+  "when": [
+    {
+      "whose": "other"
+    },
+    {
+      "fortune": "bad"
+    },
+    {
+      "bond": "distant"
+    },
+    {
+      "alive": true
+    },
+    {
+      "trait_at_least": {
+        "empathy": 46
+      }
+    },
+    {
+      "on_job": true
+    },
+    {
+      "was_there": false
+    },
+    {
+      "not_event_type": [
+        "came_back"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "stance.unease.timid",
+      "when": [
+        {
+          "voice": "timid"
+        }
+      ],
+      "text": [
+        "That could have been me."
+      ]
+    },
+    {
+      "id": "stance.unease.warm",
+      "when": [
+        {
+          "voice": "warm"
+        }
+      ],
+      "text": [
+        "I shall pray for {person}. It could have been any of us."
+      ]
+    },
+    {
+      "id": "stance.unease.proud",
+      "when": [
+        {
+          "voice": "proud"
+        }
+      ],
+      "text": [
+        "It makes one think about one's own luck."
+      ]
+    },
+    {
+      "id": "stance.unease.bold",
+      "when": [
+        {
+          "voice": "bold"
+        }
+      ],
+      "text": [
+        "Could've been any of us out there."
+      ]
+    },
+    {
+      "id": "stance.unease.steady",
+      "when": [
+        {
+          "voice": "steady"
+        }
+      ],
+      "text": [
+        "Could have been any of us."
+      ]
+    }
+  ],
+  "draft": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "town_brawl",
+  "about": "A fight in town, seen or heard of.",
+  "lines": [
+    {
+      "id": "fact.town_brawl.other",
+      "when": [
+        {
+          "about_self": false
+        },
+        {
+          "first_hand": false
+        }
+      ],
+      "text": [
+        "{person} got into a fight in town."
+      ]
+    }
+  ],
+  "draft": true
+}
