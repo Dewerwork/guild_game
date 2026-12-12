@@ -1,0 +1,110 @@
+{
+  "id": "nessa_pryce.known_at_the_gate",
+  "who": "nessa_pryce",
+  "title": "Known at the gate",
+  "about": "After enough good work, a sexton opens the churchyard gate to her without sending for the priest first, which is what she came to the guild for.",
+  "when": {
+    "been_through": {
+      "type": "quest_returned",
+      "part": "member",
+      "facts": {
+        "tier": [
+          "triumph",
+          "clean_success"
+        ]
+      },
+      "at_least": 4
+    },
+    "days_signed_at_least": 35
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Nessa comes in from the street and straight to the counter, with churchyard mud on her boots."
+    },
+    {
+      "speaker": "self",
+      "text": "The sexton at the old churchyard opened the gate to me this morning. He didn't send for the priest. He said morning, and opened it."
+    },
+    {
+      "speaker": "self",
+      "text": "That's what I came here for. Six years of waiting at gates. I'm not sure what I'll want next."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Your work did that.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "I know. I keep telling myself so."
+        }
+      ],
+      "effects": {
+        "morale": 6
+      }
+    },
+    {
+      "text": "Then the guild's name is doing its job.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "It is. I'll keep it clean for you."
+        }
+      ],
+      "effects": {
+        "loyalty": 5
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "ambition": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "nessa.opener.quest.good",
+      "text": [
+        "\"{quest}\" went well. The sexton waved me through after. Waved.",
+        "Somebody thanked me at the gate after \"{quest}\". I thanked them back. I'm getting better at it."
+      ]
+    },
+    {
+      "replaces": "nessa.quest.good",
+      "text": [
+        "It went well. Nobody made a sign at me. I've stopped watching for it.",
+        "Good. Quiet. The best ones are quiet."
+      ]
+    },
+    {
+      "replaces": "nessa.opener.quest.mixed",
+      "text": [
+        "\"{quest}\" got done. Some of it went wrong, and nobody looked at me for it. I didn't look for it either."
+      ]
+    },
+    {
+      "replaces": "nessa.stance.pleased",
+      "text": [
+        "Good. I'm glad. I'll say so, these days."
+      ]
+    },
+    {
+      "replaces": "nessa.decline",
+      "text": [
+        "That's mine to keep. Ask me about the work. I'll talk about the work all day."
+      ]
+    }
+  ],
+  "voice": {
+    "greetings": [
+      "Morning, clerk. Anything with graves in it?",
+      "Clerk. I'm at the back table, if you need me.",
+      "Morning. Churchyard mud again. Don't mind the boots."
+    ],
+    "ask_work": [
+      "Graves, if there are any. Other work too. People open the gate now."
+    ]
+  },
+  "draft": true
+}

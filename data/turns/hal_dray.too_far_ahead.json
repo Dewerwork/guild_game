@@ -1,0 +1,111 @@
+{
+  "id": "hal_dray.too_far_ahead",
+  "who": "hal_dray",
+  "title": "Too far ahead",
+  "about": "When he leads a party on and it goes badly, he stops blaming the slow ones and starts looking back to see who is with him.",
+  "when": {
+    "been_through": {
+      "type": "pushed_on",
+      "part": "led",
+      "facts": {
+        "went_badly": true
+      }
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Hal comes to the desk and waits. He doesn't drum on the counter."
+    },
+    {
+      "speaker": "self",
+      "text": "We could've turned back. I said go on. They came, because I went first. That's how it goes. I go, they follow."
+    },
+    {
+      "speaker": "self",
+      "text": "It went bad. I've been trying to work out who was slow. Nobody was. I was too far ahead."
+    }
+  ],
+  "choices": [
+    {
+      "text": "Next time, look back before you go on.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Look back. Right. I can do that. Probably."
+        }
+      ],
+      "effects": {
+        "loyalty": 3
+      }
+    },
+    {
+      "text": "They chose to follow you. It isn't all yours.",
+      "reply": [
+        {
+          "speaker": "self",
+          "text": "Feels like it is. I'll take it, though. Thanks."
+        }
+      ],
+      "effects": {
+        "morale": 3
+      }
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "discipline": 55,
+      "empathy": 45
+    }
+  },
+  "lines": [
+    {
+      "replaces": "hal.quest.bad",
+      "text": [
+        "Went wrong. I'm not saying who was slow. Nobody was.",
+        "Badly. I went in first. Should've looked back."
+      ]
+    },
+    {
+      "replaces": "hal.quest.bad.pressed",
+      "text": [
+        "All right. I went on when we could've turned back, and I didn't look to see who was with me. That's all of it."
+      ]
+    },
+    {
+      "replaces": "hal.opener.quest.bad",
+      "text": [
+        "\"{quest}\". Went bad. I'm not blaming anyone. Except me, a bit.",
+        "\"{quest}\". I was out in front again. Shouldn't have been."
+      ]
+    },
+    {
+      "replaces": "hal.incident.pressed_on",
+      "text": [
+        "We weren't turning back. I decided that. I'd ask the others first, now."
+      ]
+    },
+    {
+      "replaces": "hal.person.slow",
+      "text": [
+        "{person}'s slower than me. I'll keep back with them. Somebody should."
+      ]
+    },
+    {
+      "replaces": "hal.stance.told_you_so",
+      "text": [
+        "Never mind who was slow. Is somebody seeing to them?"
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "Give me something hard. Put someone with me. I'll not leave them behind."
+    ],
+    "keeping": [
+      "Fine. Slower. On purpose.",
+      "Good. Ready. Thinking first, these days."
+    ]
+  },
+  "draft": true
+}

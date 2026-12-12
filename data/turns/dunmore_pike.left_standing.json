@@ -1,0 +1,88 @@
+{
+  "id": "dunmore_pike.left_standing",
+  "who": "dunmore_pike",
+  "title": "Left standing",
+  "about": "When he has asked for work and been turned down again and again, he stops pressing for orders and waits on the bench to be sent for.",
+  "when": {
+    "been_through": {
+      "type": "asked_for_work",
+      "part": "asked",
+      "facts": {
+        "answer": [
+          "refused_with_reason",
+          "refused_no_reason",
+          "ignored"
+        ]
+      },
+      "at_least": 3
+    }
+  },
+  "opening": [
+    {
+      "speaker": "narrator",
+      "text": "Dunmore Pike is on the bench by the back wall. He did not come to the counter this morning."
+    },
+    {
+      "speaker": "self",
+      "text": "I've asked for work and been stood down, Clerk. More than once. I'll ask the once from now on, and then I'll be on the bench. I'll not ask twice."
+    }
+  ],
+  "effects": {
+    "temperament": {
+      "sociability": 35
+    }
+  },
+  "lines": [
+    {
+      "replaces": "dunmore.opener.refused",
+      "text": [
+        "Stood down again, Clerk. I'll not ask for a reason. I'll be on the bench."
+      ]
+    },
+    {
+      "replaces": "dunmore.excuse",
+      "text": [
+        "I'll be on the bench, Clerk. You know where.",
+        "That's all. I'll not keep you."
+      ]
+    },
+    {
+      "replaces": "dunmore.aside.patience",
+      "text": [
+        "(He looks past you at the board, and then at the floor.)"
+      ]
+    },
+    {
+      "replaces": "dunmore.stance.pleased",
+      "text": [
+        "Good. Glad somebody's out there doing it."
+      ]
+    },
+    {
+      "replaces": "dunmore.quest.good",
+      "text": [
+        "Went to plan. Good to be out.",
+        "Clean job. Out, done, back. I'd go again tomorrow, if I'm sent."
+      ]
+    }
+  ],
+  "voice": {
+    "ask_work": [
+      "If there's anything going, Clerk. If not, I'll be on the bench."
+    ],
+    "greetings": [
+      "Clerk.",
+      "Morning, Clerk. On the bench, if wanted.",
+      "Pike. Present."
+    ],
+    "keeping": [
+      "Fit for duty. Waiting to be sent.",
+      "Well enough. Long days, Clerk."
+    ],
+    "keeping_low": [
+      "Fit for duty. Stood down, mostly.",
+      "Well enough. I polish things."
+    ]
+  },
+  "draft": true
+}
