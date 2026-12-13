@@ -129,7 +129,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view"]
+	"region_map_view", "cover_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -779,7 +779,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	# From the board or the desk (L4-1).
 	if not board.has(quest_id) and not desk_slips.has(quest_id):
 		return _refuse("That quest is not posted.")
-	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	var checked := _check_members(ids, Puzzle.least(quests.get(quest_id), data), Puzzle.most(quests.get(quest_id), data))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
 	var members: Array[Adventurer] = []
@@ -890,7 +890,7 @@ func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Diction
 		return _refuse(CAMPAIGN_OVER)
 	if not board.has(quest_id) and not desk_slips.has(quest_id):
 		return _refuse("That quest is not posted.")
-	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	var checked := _check_members(ids, Puzzle.least(quests.get(quest_id), data), Puzzle.most(quests.get(quest_id), data))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
 	var members: Array[Adventurer] = []
@@ -943,6 +943,11 @@ func mark_on_map(marker_id: int, how: String) -> Dictionary:
 ## A posted quest's routes for the dispatch form (RoutePlans.screen).
 func route_view(quest_id: String, member_ids: Array) -> Dictionary:
 	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
+
+
+## The slip's lines as the people at the counter cover them, by their files (PuzzleView).
+func cover_view(quest_id: String, member_ids: Array) -> Dictionary:
+	return PuzzleView.at_counter(self, quest_id, _unique_ids(member_ids))
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -2452,6 +2457,7 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
+	out.merge(PuzzleView.file(adventurer, data))
 	return out
 
 
@@ -2932,6 +2938,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		out["road_note"] = RoadNotes.quest_note(quest, self)
 	# What a debrief has told the clerk, piece by piece as they asked.
 	_add_told(out, quest)
+	out.merge(PuzzleView.slip(quest, data))
 	return out
 
 

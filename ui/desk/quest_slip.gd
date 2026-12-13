@@ -67,8 +67,19 @@ static func fill(paper: Paper, slip: Dictionary, today: int, grey: bool = false)
 	paper.add_block(Paper.field("Fee", UiKit.label("%d copper" % int(slip["reward"]), UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("Due", UiKit.wrapped("Lapsed" if grey else UiKit.deadline_text(slip, today), UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("Tags", UiKit.wrapped(", ".join(PackedStringArray(slip["visible_tags"])), UiKit.INK, Paper.SMALL_PRINT)))
+	# The dispatch puzzle (K1): what the job asks, line by line.
+	var puzzle: Dictionary = slip.get("puzzle", {})
+	if not puzzle.is_empty():
+		var asks := UiKit.vbox(0)
+		asks.name = "PuzzleLines"
+		for line: Dictionary in puzzle["lines"]:
+			asks.add_child(UiKit.wrapped(str(line["text"]), UiKit.INK, Paper.SMALL_PRINT))
+		paper.add_block(Paper.field("The job asks", asks))
 	paper.add_block(Paper.field("For", UiKit.wrapped(str(slip["client_name"]), UiKit.INK, Paper.SMALL_PRINT)))
-	paper.add_block(Paper.field("Party", UiKit.label("%d recommended" % int(slip["recommended_party_size"]), UiKit.INK, Paper.SMALL_PRINT)))
+	var party := "%d recommended" % int(slip["recommended_party_size"])
+	if not puzzle.is_empty():
+		party = "%s %s" % [puzzle["party_text"], party]
+	paper.add_block(Paper.field("Party", UiKit.wrapped(party, UiKit.INK, Paper.SMALL_PRINT)))
 	paper.add_block(Paper.field("Travel", UiKit.wrapped("%s%s each way, %s of work, back in about %s" % [
 		"%s, " % slip["road"] if not str(slip.get("road", "")).is_empty() else "",
 		UiKit.days(int(slip["distance_days"])), UiKit.days(int(slip["work_days"])), UiKit.days(int(slip["trip_days"]))],
@@ -95,6 +106,8 @@ static func _rating_line(slip: Dictionary) -> Control:
 static func words(slip: Dictionary, today: int) -> String:
 	var tip := PackedStringArray([str(slip["title"]), "Your rating: %s" % slip["rating"]])
 	tip.append_array(PackedStringArray(UiKit.slip_facts(slip, today)))
+	for line: Dictionary in (slip.get("puzzle", {}) as Dictionary).get("lines", []):
+		tip.append(str(line["text"]))
 	tip.append_array(PackedStringArray(UiKit.note_lines(slip["notes"])))
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():

@@ -173,6 +173,37 @@ static func raise(adventurer: Adventurer, skill_id: String, data: GameData) -> b
 	return true
 
 
+## What a rank gained gives in skills, with the dispatch puzzle on (K1;
+## K0 left it open): their lead skill (their highest, the first in the
+## table on a tie) rises to the new rank's level if it is below it, so their
+## best stays near their rank (K-1); and each tag their milestone raises
+## (milestone_effects' "skills", which raise the old tag ratings) raises
+## their best skill for that tag one level, or gives them the first of the
+## tag's skills at 1 if they have none. effects: the rank's milestone, or {}.
+## The clerk's view is left as it is: a rank is not a proof of a skill.
+static func rank_up(adventurer: Adventurer, effects: Dictionary, data: GameData) -> void:
+	var lead := ""
+	for skill_id: String in data.skill_order:
+		if level(adventurer, skill_id) > level(adventurer, lead):
+			lead = skill_id
+	var at_rank := mini(rank_level(data, data.rank_letter(adventurer.true_rank)), data.tuning.get_int("skills.max_level"))
+	if not lead.is_empty() and level(adventurer, lead) < at_rank:
+		adventurer.skill_levels[lead] = at_rank
+	var raised: Array = []
+	if effects.get("skills") is Dictionary:
+		raised.append_array((effects["skills"] as Dictionary).keys())
+	var filed: Variant = effects.get("when_filed", {})
+	if filed is Dictionary and str((filed as Dictionary).get("class", "")) == adventurer.adventurer_class \
+			and (filed as Dictionary).get("skills") is Dictionary:
+		raised.append_array((filed["skills"] as Dictionary).keys())
+	for tag: Variant in raised:
+		var best := best_skill_for_tag(adventurer, str(tag), data)
+		if best.is_empty() and not for_tag(data, str(tag)).is_empty():
+			best = for_tag(data, str(tag))[0]
+		if not best.is_empty():
+			raise(adventurer, best, data)
+
+
 ## Checks the skill table, the aspects, the classes' grants and every sheet's
 ## skills. Returns the problems found.
 static func validate(data: GameData) -> Array[String]:

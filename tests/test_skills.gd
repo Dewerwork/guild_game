@@ -283,3 +283,40 @@ func _claims(member: Adventurer) -> Dictionary:
 		if entry["state"] == Skills.CLAIMED:
 			out[skill_id] = entry["level"]
 	return out
+
+
+# --- A rank gained (K1) --------------------------------------------------------------------
+
+
+func test_with_the_puzzle_on_a_rank_up_raises_the_lead_skill_and_the_milestone_s_tag() -> void:
+	var data := H.content_data({"resolution.puzzle": true})
+	var bram := Adventurer.from_def(data.adventurer_def("bram_oxley"), data)
+	var known := bram.skill_knowledge.duplicate(true)
+	Growth.rank_up(bram, 1, data)
+	assert_eq(data.rank_letter(bram.true_rank), "D")
+	assert_eq(Skills.level(bram, "survival"), 3, "the lead, the first of his 2s in the table, rises to D's level")
+	assert_eq(Skills.level(bram, "animal_handling"), 3, "D's milestone raises beasts: his best skill for it")
+	assert_eq(Skills.level(bram, "tracking"), 1)
+	assert_eq(bram.skill("beasts"), 3, "the old tag rating rises as it did")
+	assert_eq(bram.skill_knowledge, known, "a rank proves no skill")
+
+
+func test_with_the_puzzle_off_a_rank_up_leaves_the_skill_levels_alone() -> void:
+	var bram := _member("bram_oxley")
+	var levels := bram.skill_levels.duplicate()
+	Growth.rank_up(bram, 1, _data)
+	assert_eq(bram.skill_levels, levels)
+
+
+func test_a_lead_already_at_the_rank_s_level_stays() -> void:
+	var data := H.content_data({"resolution.puzzle": true})
+	var hob := Adventurer.from_def(data.adventurer_def("hob_garrity"), data)
+	var levels := hob.skill_levels.duplicate()
+	Skills.rank_up(hob, {}, data)
+	assert_eq(hob.skill_levels, levels, "pathfinding 4 is already a C's level")
+
+
+func test_a_milestone_tag_with_no_skill_of_theirs_gives_its_first_at_one() -> void:
+	var fighter := _made("Fighter", "D")
+	Skills.rank_up(fighter, {"skills": {"flying": 2}}, _data)
+	assert_eq(Skills.level(fighter, Skills.for_tag(_data, "flying")[0]), 1)

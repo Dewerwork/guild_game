@@ -336,6 +336,7 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
 	dispatch_form.route_for = sim.route_view
+	dispatch_form.cover_for = sim.cover_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()

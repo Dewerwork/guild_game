@@ -23,7 +23,10 @@ const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "lay
 	"held_back", "hazard_turned_back", "encounter", "encounter_chance",
 	"encounter_carrying", "dressed", "on_arrival", "seen_by", "decided",
 	# Dispatch puzzle K0: a member's true skill levels; the clerk's view is skill_knowledge.
-	"skill_levels"]
+	"skill_levels",
+	# K1: the slip's lines as the truth covered and rolled them (each layer's
+	# cost is under "layers").
+	"rolled"]
 const DAYS := 28
 
 

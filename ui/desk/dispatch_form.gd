@@ -58,6 +58,9 @@ var split_cost: Callable
 ## Returns the routes for the quest and the people at the counter
 ## (Simulation.route_view).
 var route_for: Callable
+## Returns the slip's lines as the people at the counter cover them, by
+## their files (Simulation.cover_view). Empty with the dispatch puzzle off.
+var cover_for: Callable
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -76,6 +79,9 @@ var _kit_rows: Array[Dictionary] = []
 var _answers: Dictionary = {}
 
 var _row_blocks: Array[Control] = []
+## The slip's lines, one label each, and the gauge at the foot (K1).
+var _line_labels: Array[Label] = []
+var _gauge: Label
 var _empty_note: Label
 var _warning: Label
 var _state: Label
@@ -106,8 +112,10 @@ func _init() -> void:
 func open_for(slip: Dictionary, view: Dictionary) -> void:
 	clear()
 	_quest_id = str(slip["id"])
-	_party_min = int(view["party_min"])
-	_party_max = int(view["party_max"])
+	# A slip's own party limits, with the dispatch puzzle on (K-4).
+	var puzzle: Dictionary = slip.get("puzzle", {})
+	_party_min = int(puzzle.get("party_min", view["party_min"]))
+	_party_max = int(puzzle.get("party_max", view["party_max"]))
 	_called.clear()
 	_rows.clear()
 	_kit_of.clear()
@@ -140,6 +148,19 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		add_block(UiKit.wrapped(truth, UiKit.INK_WARN, SMALL_PRINT))
+	# What the job asks, and how the people at the counter cover it (K1).
+	_line_labels.clear()
+	_gauge = null
+	if not puzzle.is_empty():
+		add_section("The job asks")
+		for i: int in (puzzle["lines"] as Array).size():
+			var line_label := UiKit.wrapped(str(puzzle["lines"][i]["text"]), UiKit.INK, SMALL_PRINT)
+			line_label.name = "PuzzleLine%d" % i
+			add_block(line_label)
+			_line_labels.append(line_label)
+		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
+		_gauge.name = "Gauge"
+		add_block(_gauge)
 
 	add_section("At the counter")
 	_empty_note = UiKit.wrapped("Nobody yet. Tick a name on the roster to call them over: up to %d." % _party_max,
@@ -681,6 +702,7 @@ func _update() -> void:
 			absi(int(split["morale"]))])
 	_split_note.text = " ".join(split_words)
 	_split_note.visible = not split_words.is_empty()
+	_show_cover(ids)
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return
@@ -688,6 +710,22 @@ func _update() -> void:
 		_debug.text = "DEBUG  call adventurers over to see the fit"
 	else:
 		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids, kit))
+
+
+## Each line of the slip with how the people at the counter cover it, and
+## the gauge: levels short and lines on their word alone. No chances.
+func _show_cover(ids: Array[String]) -> void:
+	if _gauge == null or not cover_for.is_valid():
+		return
+	var covered: Dictionary = cover_for.call(_quest_id, ids)
+	var lines: Array = covered.get("lines", [])
+	for i: int in mini(lines.size(), _line_labels.size()):
+		var line: Dictionary = lines[i]
+		var shown := str(line["text"]) if ids.is_empty() else "%s: %s" % [line["text"], line["cover"]]
+		_line_labels[i].text = shown
+		_line_labels[i].add_theme_color_override("font_color", UiKit.INK if ids.is_empty() or str(line["state"]) == "covered"
+			else UiKit.INK_WARN if str(line["state"]) != "nobody" else UiKit.INK_DANGER)
+	_gauge.text = str((covered.get("gauge", {}) as Dictionary).get("text", ""))
 
 
 func _names(ids: Array) -> String:

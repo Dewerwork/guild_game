@@ -82,6 +82,12 @@ var route_kept: bool = true
 ## The trip the party really walked (regional map M3, DAY-5): Navigation's
 ## record, out and home, cell by cell. Never shown (FIX-3).
 var trip: Dictionary = {}
+## With the dispatch puzzle on (K1), the slip as the party met it: "seen",
+## each line covered as the clerk's file had them when they set out, and its
+## "gauge" (Cover.gauge), for the debrief to set against the truth; and
+## "rolled", each line as the truth covered and rolled it (never shown).
+## Empty with the puzzle off.
+var puzzle: Dictionary = {}
 ## The day word comes from the client that the job is done, for a party that
 ## did it and never came home (LAY-9), or 0.
 var word_day: int = 0
@@ -217,7 +223,7 @@ const FIELD_KINDS := {
 	"layers": "then", "road_id": "now", "carried": "now", "reached_work": "then", "loot_lost": "then",
 	"harm_tags": "then", "road_fatigue": "then", "word_day": "now", "word_paid": "now",
 	"medicine": "then", "route_out": "clerk", "route_back": "clerk", "route_days": "clerk", "route_theirs": "clerk",
-	"taken_out": "then", "taken_back": "then", "route_kept": "then", "trip": "then",
+	"taken_out": "then", "taken_back": "then", "route_kept": "then", "trip": "then", "puzzle": "then",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).

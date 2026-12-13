@@ -171,7 +171,8 @@
     "hazards": true,
     "return": true,
     "medicine": true,
-    "misfiled": true
+    "misfiled": true,
+    "puzzle": false
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {
@@ -210,6 +211,31 @@
   "skills": {
     "max_level": 6,
     "rank_levels": {"F": 1, "E": 2, "D": 3, "C": 4, "B": 5, "A": 6, "S": 6}
+  },
+  "shortfall": {
+    "percent_per_level": 8.33,
+    "cap_percent": 25,
+    "gap_levels": 3
+  },
+  "stake": {
+    "time_days": 2,
+    "reward_factor": 0.5,
+    "gap_death_percent": 25
+  },
+  "puzzle": {
+    "rule": "best",
+    "first_stake": "job",
+    "other_stake": "blood",
+    "hidden_stake": "blood",
+    "route_stake": "time",
+    "tier_covered": "clean_success",
+    "tier_costly": "costly_success",
+    "tier_job": "retreat",
+    "tier_death": "disaster",
+    "tier_road_clear": "smooth",
+    "tier_road_costly": "hard_going",
+    "tier_road_job": "turned_back",
+    "tier_road_death": "road_disaster"
   },
   "road": {
     "base": 105,
