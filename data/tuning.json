@@ -172,7 +172,7 @@
     "return": true,
     "medicine": true,
     "misfiled": true,
-    "puzzle": false
+    "puzzle": true
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {

@@ -167,8 +167,13 @@ func _looks() -> String:
 	var at := ""
 	for key: String in marks:
 		at += "%s@%s " % [key, (marks[key] as Control).global_position]
-	return "%s %s %s %s %s %s %s" % [main.guide.step_key(), main.view_manager.current(), at,
-		main.option_tags.visible, main.stamp_hand.held, main.guide.word_waiting(), _sheet()]
+	# A page turned is a step on, as it is for someone turning to the notes.
+	var pages := ""
+	for paper: Node in main.get_tree().get_nodes_in_group("papers"):
+		if (paper as Control).is_visible_in_tree():
+			pages += "%s:%d " % [paper.name, int(paper.get("page"))]
+	return "%s %s %s %s %s %s %s %s" % [main.guide.step_key(), main.view_manager.current(), at,
+		main.option_tags.visible, main.stamp_hand.held, main.guide.word_waiting(), _sheet(), pages]
 
 
 func _frames(count: int) -> void:

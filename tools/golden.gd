@@ -65,6 +65,9 @@ const SETTINGS := {
 	"resolution.return": true,
 	"resolution.medicine": true,
 	"resolution.misfiled": true,
+	# Each party meets its slip's lines, tag by tag, with no fit and no roll
+	# (dispatch puzzle K1); the Q2 to Q5 rules above are off under it.
+	"resolution.puzzle": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -154,7 +157,7 @@ static func settings_for(scale: bool) -> Dictionary:
 ## the desk, the town's regard, quests in layers, pooling, hidden hazards,
 ## trouble on the way home, medicine and the kit and misfiled growth, and
 ## the region map, the eight stages of the dialog rework and
-## misremembering, and with the examiner's visit, her seniority weights and
+## misremembering, and the dispatch puzzle, and with the examiner's visit, her seniority weights and
 ## the clerk's rent and food as they were before 3 December. They are real
 ## saves from older versions, so they cannot be written again.
 static func old_save_settings() -> Dictionary:
@@ -200,6 +203,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.turns")
 	settings.erase("dialog.questions")
 	settings.erase("dialog.voiced_answers")
+	settings.erase("resolution.puzzle")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

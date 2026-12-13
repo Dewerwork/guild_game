@@ -2457,8 +2457,7 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
-	out.merge(PuzzleView.file(adventurer, data))
-	return out
+	return out.merged(PuzzleView.file(adventurer, data))
 
 
 ## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
@@ -2938,8 +2937,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		out["road_note"] = RoadNotes.quest_note(quest, self)
 	# What a debrief has told the clerk, piece by piece as they asked.
 	_add_told(out, quest)
-	out.merge(PuzzleView.slip(quest, data))
-	return out
+	return out.merged(PuzzleView.slip(quest, data))
 
 
 func week_summary(week_number: int) -> Dictionary:

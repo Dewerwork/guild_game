@@ -76,12 +76,19 @@ func test_beliefs_survive_a_save_and_a_load() -> void:
 
 
 ## Every belief the game records in a campaign is checked against the truth
-## it names.
+## it names. Under the dispatch puzzle the random player's parties mostly
+## come home clean, and in these campaigns nobody shades a debrief, so the
+## first campaign is also played with the puzzle off, where some do.
 func test_what_a_campaign_records_agrees_with_the_truth() -> void:
 	var counts := {"hearsay": 0, "told": 0, "gossip": 0, "lie": 0}
 	var told_facts := {}
+	var old_rules := Golden.SETTINGS.duplicate()
+	old_rules["resolution.puzzle"] = false
+	var plays: Array[Simulation] = []
 	for campaign: Dictionary in Golden.CAMPAIGNS:
-		var sim: Simulation = Golden.play(campaign)
+		plays.append(Golden.play(campaign))
+	plays.append(Golden.play(Golden.CAMPAIGNS[0], H.content_data(old_rules)))
+	for sim: Simulation in plays:
 		for row: Dictionary in sim.beliefs.rows:
 			var event := Gossip.event_of(sim, int(row["event"]))
 			assert_false(event.is_empty(), "a belief is about an event in the Journal, or one the clerk made up")
