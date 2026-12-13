@@ -214,6 +214,23 @@ The default:
 
 `tests/test_cover.gd` (each rule, gaps, items placeholder, unproven), `tests/test_shortfall.gd` (the chance table, the cap, per-tag rolls, each stake's consequence, the claim resolved from truth), `tests/test_puzzle_defaults.gd` (a quest record and a plot slip each give the lines 6.4 lists, The Drive's party limits, a hand-written block wins, the same quest gives the same block, no file in `data/` changes), `tests/test_puzzle_switch.gd` (off: identical to today), golden fixtures recorded again.
 
+### 6.8 As built
+
+Where K1's code fills in what the text above leaves open, or departs from it:
+
+- **Route lines** (6.2, K-7): the road out and the road home each add the road's own tags at its danger rank's level, rule `best`, stake `time` (`puzzle.route_stake`), shown `blank`, so the slip never lists them (`Puzzle.route_lines`). A quest with no road meets every line at the work.
+- **Blank lines are not on the slip or the dispatch form** in K1, neither as a line nor in the gauge's short count. How the desk learns of a missing line is K5's.
+- **The tiers** (6.3): a failed Blood line with nobody dead is Costly, like Time and Reward. Any death on the trip is Disaster (under the puzzle harm comes only from Blood lines, so a death is always one). A Job line failed on the way home on a retrieval is a Retreat with the retrieval undone (LAY-8), not a job that stands. A road layer's tier is `tiers_travel`'s, by the same rule (`puzzle.tier_road_*`). Every tier id is in tuning `puzzle`.
+- **Costly pay:** a job done is paid and looted as a Clean success, times `stake.reward_factor` for each Reward line failed, loot rounded down, so one failed Reward line on a one-item job loses the item.
+- **The roll's seed:** `"%d|tag:%d:%s:%d:%s"` (the game's seed, the party, the layer, the line's place in it, the tag), so two lines of one tag roll apart. The main roll is still drawn and unused, so the main generator moves as it always has.
+- **The gauge** is `{"short", "unproven", "missing", "unknown"}` (`Cover.gauge`); the lines are beside it in the view (`PuzzleView.cover`), not in it. A line whose level the client did not give (`level_hidden`) shows "?", and how short anyone is of it is never shown.
+- **Rank-ups** (left for K1 by K0): with the switch on, a rank-up raises the lead skill (the highest, the first in the table on a tie) to the new rank's level, and each tag the milestone names (its `skills`, and `when_filed`'s when the class matches) raises the member's best skill for that tag by one, or gives the tag's first skill at 1. The clerk's view is unchanged. The tag ratings still rise as before, for the old fit.
+- **Off under the puzzle** (K-6): the fit, the roll, hazard discovery, pushing on, pooling, return trouble, road lore and herbs by the road. Kept: navigation, talents, armour and shield soak, medicine and the healing items, and the tutorial week's rails (a curated job with every line covered counts as a fair match; nobody dies).
+- **The party's record** gains `puzzle`: what the clerk saw (`seen`, `gauge`) and every line as the truth covered and rolled it (`rolled`, in `test_resolution_hidden.gd`'s never shown). The save's layout changes, so the golden masters' `parties` digest moves.
+- **Balance** (6.6): the roster's parties are built from the old tag ratings, so `--rules puzzle` plays parties made for the run (`tools/balance_puzzle.gd`): a member per place of the slip's party size, with nothing but skill levels. Fair covers every line, the road's included; thin holds the job's line one level short (a gap where that line asks 1); weak leaves a gap where the first Blood line the slip shows was, or the job's if none. "Within 8 points" is read both ways, as the old targets are. With the brief's values, at 200 runs: fair 100%, thin 84.6% against today's fair 77.2%, weak 3.4 deaths per 100 against today's weak 6.3 (`docs/balance/k1-puzzle.md`). No value was changed to meet them; thin sits 7.4 points over today, near the edge.
+- **The golden masters**, recorded again with the switch on: the random player's three campaigns end day 56 with 18, 18 and 19 alive, against 14, 11 and 16.
+- **The debrief** tells the tier as it did; the lines as beats are K4's.
+
 ## 7. Stage K2: items that grant and improve
 
 **Covers:** redesign 7, 10, 11. **Simulation:** yes. Switch `items.enchant`.
