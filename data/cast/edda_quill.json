@@ -26,6 +26,8 @@
   },
   "temperament": {"courage": 45, "honesty": 90, "ambition": 35, "discipline": 70, "empathy": 70, "sociability": 55},
   "skills": {"undead": 2, "negotiation": 1, "arcane": 1},
+  "skill_levels": {"holy_rites": 2, "grave_lore": 2, "medicine": 2, "persuasion": 1, "ritual_lore": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["archivist", "steady_voice"],
   "attributes": {
     "strength": {"score": 9, "growth": 25},

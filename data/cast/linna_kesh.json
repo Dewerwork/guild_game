@@ -28,6 +28,8 @@
   },
   "temperament": {"courage": 50, "honesty": 80, "ambition": 70, "discipline": 85, "empathy": 55, "sociability": 50},
   "skills": {"arcane": 2, "traps": 1},
+  "skill_levels": {"ritual_lore": 2, "locks_and_devices": 2, "spellcraft": 1, "warding": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["the_plan", "quick_study"],
   "attributes": {
     "strength": {"score": 8, "growth": 20},

@@ -27,6 +27,8 @@
   },
   "temperament": {"courage": 65, "honesty": 95, "ambition": 40, "discipline": 80, "empathy": 85, "sociability": 70},
   "skills": {"heavy_combat": 1, "beasts": 1, "wilderness": 1},
+  "skill_levels": {"weapons": 2, "shield_work": 1, "climbing": 1, "animal_handling": 1, "locks_and_devices": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["pack_mule", "quick_study"],
   "attributes": {
     "strength": {"score": 15, "growth": 60},

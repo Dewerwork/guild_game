@@ -29,6 +29,9 @@
   },
   "temperament": {"courage": 35, "honesty": 30, "ambition": 75, "discipline": 30, "empathy": 55, "sociability": 95},
   "skills": {"negotiation": 2, "arcane": 1},
+  "skill_levels": {"persuasion": 2, "deception": 2, "insight": 1, "stealth": 1},
+  "skills_proven": {"persuasion": "card"},
+  "draft_fields": ["skill_levels", "skills_proven"],
   "talents": ["silver_tongue", "a_tune_for_the_road"],
   "attributes": {
     "strength": {"score": 9, "growth": 25},

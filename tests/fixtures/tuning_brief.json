@@ -207,6 +207,10 @@
   "sheet": {
     "field_min": 0
   },
+  "skills": {
+    "max_level": 6,
+    "rank_levels": {"F": 1, "E": 2, "D": 3, "C": 4, "B": 5, "A": 6, "S": 6}
+  },
   "road": {
     "base": 105,
     "per_day": 5,

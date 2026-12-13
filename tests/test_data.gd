@@ -211,7 +211,7 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 		gut.p(line)
 	# The starting six's sheets wait for David (quest resolution B36): their
 	# attributes, field skills and kit, and their own words when hurt (dialog
-	# D1), and nothing else.
+	# D1), and nothing else but their skills.
 	var drafts := warnings.filter(func(line: String) -> bool:
 		return line.begins_with("Draft:") and not line.begins_with("Draft: villain") \
 				and not line.begins_with("Draft: plot") and not line.begins_with("Draft: event") \
@@ -220,6 +220,18 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 				and not line.begins_with("Draft: facts") and not line.begins_with("Draft: misremembering") \
 				and not line.begins_with("Draft: glimpses") and not line.begins_with("Draft: turning points") \
 				and not line.begins_with("Draft: questions"))
+	# The dispatch puzzle's skills wait for him as well (K0): the table, the
+	# aspects, the grants at 2, and every sheet's levels and what the guild
+	# has already seen of them.
+	var skill_drafts := drafts.filter(func(line: String) -> bool:
+		return line.begins_with("Draft: skills,") or line.begins_with("Draft: aspects,") or line.contains(" grants ") \
+				or ["skill_levels", "skills_proven"].has(line.get_slice(" ", 2)))
+	assert_has(skill_drafts, "Draft: skills, 24 of 24.")
+	assert_has(skill_drafts, "Draft: aspects, 7 of 7.")
+	for sheet: Dictionary in data.adventurers:
+		assert_true(skill_drafts.has("Draft: %s skill_levels is %s." % [sheet["id"], sheet["skill_levels"]]),
+			"%s's skill levels are a draft" % sheet["id"])
+	drafts = drafts.filter(func(line: String) -> bool: return not skill_drafts.has(line))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)

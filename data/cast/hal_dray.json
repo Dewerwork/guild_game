@@ -27,6 +27,8 @@
   },
   "temperament": {"courage": 75, "honesty": 70, "ambition": 80, "discipline": 40, "empathy": 30, "sociability": 45},
   "skills": {"heavy_combat": 2, "traps": 1},
+  "skill_levels": {"tactics": 3, "perception": 2, "stealth": 2, "climbing": 2},
+  "draft_fields": ["skill_levels"],
   "talents": ["quick_hands", "first_through_the_door"],
   "attributes": {
     "strength": {"score": 12, "growth": 40},

@@ -28,6 +28,8 @@
   },
   "temperament": {"courage": 70, "honesty": 40, "ambition": 65, "discipline": 25, "empathy": 45, "sociability": 85},
   "skills": {"traps": 1, "negotiation": 1},
+  "skill_levels": {"deception": 2, "locks_and_devices": 1, "stealth": 1, "persuasion": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["quick_fingers", "patter"],
   "attributes": {
     "strength": {"score": 10, "growth": 35},

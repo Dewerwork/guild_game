@@ -99,11 +99,15 @@ Quest records gain `puzzle`:
 `Adventurer.skills` (tag to rating, 0 to 3) does not change. While `resolution.puzzle` is off, the old fit reads it through `skill(tag)` and `Fit.skill_of`, and the golden masters depend on it. With the switch on nothing in play reads it, and the cleanup pull request removes it. Two new fields sit beside it:
 
 - `skill_levels`: skill id to level, on K-1's scale. A sheet in `data/` carries it under the same name, because a sheet's `skills` key already holds the tag ratings (Bram Oxley's is `{"beasts": 2, "wilderness": 2, "heavy_combat": 1}`).
-- `knowledge`: the clerk's view per skill: `{"state": "proven" | "claimed" | "blank", "level": int, "day": int, "by": "stone" | "bout" | "card" | "trial" | "claim"}`.
+- `skill_knowledge`: the clerk's view per skill: `{"state": "proven" | "claimed", "level": int, "day": int, "by": "stone" | "bout" | "card" | "trial" | "claim"}`. A skill with no entry is blank. (Built in K0 as `skill_knowledge`, not `knowledge`: an adventurer already holds many kinds of knowledge, and `knowledge` alone says nothing of which.)
 
 `Skills.best_for_tag(adventurer, tag)` reads `skill_levels`, and `Cover` uses it. `skill(tag)` stays as it is.
 
-**Every sheet has levels.** The twelve and the starting six carry `skill_levels` written by hand (K0). Any other sheet gets them from `GameData._complete_sheet`, which every sheet already passes through and which already rates a sheet with no `skills` at 1 in each class tag. Today that means Hugh Tallis's `returning` sheet; later, the generated adventurers the character sheet plan adds. The rule (K-17): the class's grants at their levels (redesign 15), then one level for each rank step above F, added to the granted skills in the order the class lists them. Their knowledge starts claimed at those levels. `_complete_sheet` takes the class records' grants as well as their tags. `GameData.validate()` fails if a completed sheet has no `skill_levels` or names an unknown skill, and a `SaveFile.steps()` entry gives a save from before K0 each sheet's levels.
+**Every sheet has levels.** The twelve and the starting six carry `skill_levels` written by hand (K0). Any other sheet gets them by rule when `Adventurer.from_def` builds it (`Skills.true_levels`), which every adventurer passes through, a loaded one included. Today that means Hugh Tallis's `returning` sheet; later, the generated adventurers the character sheet plan adds. The rule (K-17): the class's highest grant (the first listed, on a tie) at the true rank's level, every other grant one level below it, none below what the class grants and none above `skills.max_level`. (As built in K0. The draft's "one level per rank step, round the granted skills" put a C Fighter's two skills at 3 and 3, so their best sat a level under their rank.) `_complete_sheet` is unchanged: it is static and has only the classes' tags.
+
+**What the clerk starts with** (K-3, K-18). Each skill a sheet claims, claimed on the day it comes to the desk; each skill its `skills_proven` names (skill to how the guild saw it: `card`, `bout`, `stone` or `trial`), proven at the true level on that day; the rest blank. What a sheet claims: its own `skills_claimed`, if its writer gave it one; otherwise, if it gives its true class and rank, its true levels; otherwise what the class it gives has at the rank it gives, by K-17. So Hal Dray, a Monk filed as a Fighter, claims a Fighter's Weapons and Shield work and the clerk's sheet shows nothing of his Tactics.
+
+`GameData.validate()` (through `Skills.validate`) checks a sheet's `skill_levels`, `skills_claimed` and `skills_proven`: known skills, levels from 0 to `skills.max_level`, and a way of seeing that is not `claim`. A save from before K0 needs nothing done to it: a loaded adventurer is built from their sheet and the save laid over it, so a field the save lacks keeps the sheet's. Save format 17's step from 16 changes nothing and says so.
 
 ### 4.4 The item, as data
 
@@ -123,8 +127,8 @@ Each switch is a boolean, false in `tests/fixtures/tuning_brief.json` until its 
 
 | Stage | Switch | New tuning |
 | --- | --- | --- |
-| K0 | None: nothing in play reads the new fields until `resolution.puzzle` | `skills`: `max_level` 6 (K-1) |
-| K1 | `resolution.puzzle` | `puzzle`: `rank_levels` (K-1's table). `shortfall`: `percent_per_level` 8.33, `cap_percent` 25, `gap_levels` 3. `stake`: `time_days` 2, `reward_factor` 0.5, `gap_death_percent` 25 |
+| K0 | None: nothing in play reads the new fields until `resolution.puzzle` | `skills`: `max_level` 6, `rank_levels` (K-1's table; in K0 because K-17 reads it) |
+| K1 | `resolution.puzzle` | `shortfall`: `percent_per_level` 8.33, `cap_percent` 25, `gap_levels` 3. `stake`: `time_days` 2, `reward_factor` 0.5, `gap_death_percent` 25 |
 | K2 | `items.enchant` (new section `items`) | `items`: `unlucky` (the extra percent per level short and per gap, by curse level), `dawdle_days` 1. `money.temple_curse` 200 (K-13) |
 | K3 | `items.reading` | `reading`: `segment` 3, `wrong_call` 3 (K-12), `stress`: `aligned` 1, `neutral` 0, `opposed` 2 |
 | K4 | `debrief.beats` (new section `debrief`) | None |
@@ -143,9 +147,10 @@ Each switch is a boolean, false in `tests/fixtures/tuning_brief.json` until its 
 - **Cast sheets:** each of the twelve and the starting six gets `skill_levels` (4.3), proposed in one table in the pull request, marked draft. Each is drawn from the class grants, true rank, current tag ratings (the starting six have none, so they rate 1 in each class tag) and field skills (Lore to Ritual lore or Grave lore by character, Athletics to Climbing, and so on), on K-1's scale, so that a member's best skill sits near their true rank's level. Hunting and Falconry go where the history earns them (K-2).
 - **Sheets nobody wrote levels for:** `GameData._complete_sheet` gives them by K-17's rule (4.3).
 - **Knowledge** (4.3): on day 1 every cast skill is `claimed` at its sign-up level, except what the backstory says the guild has seen (K-3). A sheet given levels by rule starts with every skill claimed.
-- **Learning out of class** (redesign 2.1): `Growth` lets any skill rise through training; time is the only cost. The yard, Magic Room and the rest train a chosen skill (K8 makes it one choice).
-- **Tests:** `tests/test_skills.gd`: the grid has 24 skills in 24 cells and four spare; each tag has exactly three; every class grant is in its tags; every sheet in play has `skill_levels` and `knowledge`; a sheet with no levels gets its class grants and rank steps; `best_for_tag` gives the best mapped skill; `skill(tag)` gives what it gave at `5c93218` for every sheet; skill levels and knowledge round-trip through save, and a save from before K0 loads with levels.
-- **Done when:** every existing test passes with the old ratings untouched; both golden fixtures and `tests/fixtures/resolver_cases.json` unchanged.
+- **Learning out of class** (redesign 2.1): any skill can rise through training; time is the only cost. Built in K0 as the model only, `Skills.raise`, which nothing in play calls: a new focus for the yard would change which focus it picks and move the golden masters. The yard, Magic Room and the rest train a chosen skill from K8, which makes it one choice.
+- **Tests:** `tests/test_skills.gd`: the grid has 24 skills in 24 cells and four spare; each tag has exactly three; every class grant is in its tags; every sheet in play has `skill_levels` and `skill_knowledge`; a sheet with no levels gets its class grants and rank steps; `best_for_tag` gives the best mapped skill; `skill(tag)` gives what it gave at `5c93218` for every sheet; skill levels and knowledge round-trip through save, and a save from before K0 loads with levels.
+- **Left for K1:** a rank-up's `milestone_effects` still raise tag ratings (19 rises across ten of the cast, Bram Oxley's `{"D": {"skills": {"beasts": 3}}}` among them), and nothing raises a skill level at a rank-up. Under `resolution.puzzle` the tag ratings are not read, so K1 decides what a milestone gives in skills, and whether a rank-up raises the lead skill to the new rank's level.
+- **Done when:** every existing test passes with the old ratings untouched; `tests/fixtures/resolver_cases.json` unchanged; both golden masters play every day as before (the per-day trace unchanged). As built, the final snapshot's `adventurers` part is recorded again in both, because it holds the two new fields: the README's "if only the snapshot's layout changed".
 
 ## 6. Stage K1: the puzzle resolver
 
@@ -312,9 +317,9 @@ The default:
 
 | # | Decision | This brief's default |
 | --- | --- | --- |
-| K-1 | The level scale for skills and tags | One scale, 0 to 6, tied to rank: F 1, E 2, D 3, C 4, B 5, A and S 6 (`puzzle.rank_levels`). A tag's default level is its quest's true rank on it; a member's best skill sits near their true rank's level; class grants start at 1 or 2, training adds a level at a time up to 6, and items add on top. Draft 1 capped skills at 4 under tags up to 6, which left every B line short for any party until K2's items and gave 6.6 no fair party for The Drive's eight B jobs |
-| K-2 | Who among the cast gets Hunting and Falconry | Proposed in K0's pull request |
-| K-3 | Which cast skills start proven on day 1 | Only what the backstory says the guild has seen; the rest claimed |
+| K-1 | The level scale for skills and tags | One scale, 0 to 6, tied to rank: F 1, E 2, D 3, C 4, B 5, A and S 6 (`skills.rank_levels`). A tag's default level is its quest's true rank on it; a member's best skill sits near their true rank's level; class grants start at 1 or 2, training adds a level at a time up to 6, and items add on top. Draft 1 capped skills at 4 under tags up to 6, which left every B line short for any party until K2's items and gave 6.6 no fair party for The Drive's eight B jobs |
+| K-2 | Who among the cast gets Hunting and Falconry | Proposed in K0's pull request: Hunting to Hob Garrity (2), a Ranger of long winters on the hills; Falconry to Bram Oxley (1), near whom birds land |
+| K-3 | Which cast skills start proven on day 1 | Only what the backstory says the guild has seen; the rest claimed. As proposed in K0: each of the starting six's lead class skill, by `card` (their work before day 1); Maren Voss's Holy rites, Weapons and Shield work, by her Saltmarch card; Corvin Ashby's Persuasion, by his Saltmarch guild work. Nobody else's |
 | K-4 | Party size limits per quest | A plot slip's own `party_min` and `party_max` (every Drive job sets them); otherwise `party.min_size` 1 and `party.max_size` 4. A quest's `party_size` stays the client's suggestion, not a limit |
 | K-5 | Who re-tags The Drive's 87 jobs by hand | The defaults built at load stand (6.4); David marks the ones to rewrite, and they go in the sidecar, from which `tools/convert_drive.gd` writes `truth.puzzle` |
 | K-6 | Hidden hazards, discovery and push-on are off under the puzzle | Yes; a hidden hazard is a `blank` line now |
@@ -328,7 +333,8 @@ The default:
 | K-14 | Days per training level | 5 |
 | K-15 | The day clients stop naming creatures | 56 |
 | K-16 | Onboarding's rewrite scope | Rewritten for segments only; lessons otherwise unchanged |
-| K-17 | Skill levels for a sheet nobody wrote them for | The class's grants at their levels, then one level per rank step above F on the granted skills in the class's order; all claimed |
+| K-17 | Skill levels for a sheet nobody wrote them for | The class's highest grant (the first listed, on a tie) at the true rank's level, the other grants one below, none below the grant or above the top (refined in K0 from "one level per rank step on the granted skills in the class's order") |
+| K-18 | What a sheet claims when it comes to the desk | Its own `skills_claimed` if written; otherwise its true levels if it gives its true class and rank; otherwise what the class it gives has at the rank it gives (K-17). Claims never leak what a misfiled or misranked sheet really is |
 
 ## 17. Pull requests, in order
 

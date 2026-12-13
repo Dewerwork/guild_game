@@ -77,6 +77,15 @@ var tag_attributes: Dictionary = {}
 var casting_attributes: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
+## Class name -> the skills it grants, [{"skill", "level"}], from classes.json
+## (dispatch puzzle K0; see Skills).
+var class_grants: Dictionary = {}
+## Skill id -> its record in skills.json: {"id", "name", "tag", "aspects"}
+## (dispatch puzzle K0; see Skills), and the ids in the file's order.
+var skills: Dictionary = {}
+var skill_order: Array[String] = []
+## Aspect id -> its record in aspects.json: {"id", "name", "opposite"}.
+var aspects: Dictionary = {}
 ## Field skill id -> what it does on a quest, from field_skills.json (see
 ## FieldSkills).
 var field_skills: Dictionary = {}
@@ -341,6 +350,10 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		var covered: Array[String] = []
 		covered.assign(class_doc[cls])
 		data.classes[cls] = covered
+	var grants_doc: Variant = classes_doc.get("grants", {})
+	data.class_grants = (grants_doc as Dictionary).duplicate(true) if grants_doc is Dictionary else {}
+	data._load_skills(extras.get("skills", read_json(DATA_DIR.path_join("skills.json"))),
+		extras.get("aspects", read_json(DATA_DIR.path_join("aspects.json"))))
 	for quest: Variant in quest_list:
 		data.quests.append(quest)
 		data._quests_by_id[str(quest["id"])] = quest
@@ -461,6 +474,20 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		for name: Variant in (names_doc as Dictionary).get("names", []):
 			data.charter_names.append(str(name))
 	return data
+
+
+func _load_skills(skills_doc: Variant, aspects_doc: Variant) -> void:
+	if skills_doc is Dictionary:
+		for def: Variant in (skills_doc as Dictionary).get("skills", []):
+			if def is Dictionary:
+				# A repeated id is listed twice in skill_order, so validate() finds it.
+				var id := str((def as Dictionary).get("id", ""))
+				skill_order.append(id)
+				skills[id] = def
+	if aspects_doc is Dictionary:
+		for def: Variant in (aspects_doc as Dictionary).get("aspects", []):
+			if def is Dictionary:
+				aspects[str((def as Dictionary).get("id", ""))] = def
 
 
 func _load_conditions(doc: Variant) -> void:
@@ -880,6 +907,16 @@ func warnings() -> Array[String]:
 		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 		if not drafted_records.is_empty():
 			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
+	# The dispatch puzzle's skill table and the class grants it proposes (K0).
+	for table: Array in [["skills", skill_order.map(func(id: String) -> Dictionary: return skills[id])],
+			["aspects", aspects.values()]]:
+		var drafted_defs := (table[1] as Array).filter(func(def: Dictionary) -> bool: return bool(def.get("draft", false)))
+		if not drafted_defs.is_empty():
+			out.append("Draft: %s, %d of %d." % [table[0], drafted_defs.size(), (table[1] as Array).size()])
+	for cls: String in class_grants:
+		for grant: Variant in class_grants[cls]:
+			if grant is Dictionary and bool((grant as Dictionary).get("draft", false)):
+				out.append("Draft: %s grants %s at %d." % [cls, grant.get("skill", "?"), int(grant.get("level", 0))])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1114,6 +1151,7 @@ func validate() -> Array[String]:
 	problems.append_array(Roads.validate(self))
 	problems.append_array(Region.validate(self))
 	problems.append_array(FieldSkills.validate(self))
+	problems.append_array(Skills.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

@@ -28,6 +28,8 @@
   },
   "temperament": {"courage": 70, "honesty": 85, "ambition": 20, "discipline": 95, "empathy": 40, "sociability": 45},
   "skills": {"heavy_combat": 2, "traps": 1},
+  "skill_levels": {"weapons": 3, "shield_work": 3, "locks_and_devices": 2, "perception": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["shield_wall", "sappers_eye"],
   "attributes": {
     "strength": {"score": 15, "growth": 25},

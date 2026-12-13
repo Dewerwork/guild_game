@@ -1,0 +1,29 @@
+{
+  "about": "The dispatch puzzle's skills (docs/design/dispatch-puzzle-redesign.md, sections 2.1 and 9; build brief K0). Three skills cover each quest tag, and each skill is an unordered pair of aspects (data/aspects.json): two skills never share a pair. A party covers a tag with the best of its members' skills for it. Listed by tag, in the redesign's order.",
+  "skills": [
+    {"id": "weapons", "name": "Weapons", "tag": "heavy_combat", "aspects": ["fire", "body"], "draft": true},
+    {"id": "shield_work", "name": "Shield work", "tag": "heavy_combat", "aspects": ["earth", "body"], "draft": true},
+    {"id": "tactics", "name": "Tactics", "tag": "heavy_combat", "aspects": ["fire", "mind"], "draft": true},
+    {"id": "survival", "name": "Survival", "tag": "wilderness", "aspects": ["water", "earth"], "draft": true},
+    {"id": "pathfinding", "name": "Pathfinding", "tag": "wilderness", "aspects": ["earth", "mind"], "draft": true},
+    {"id": "climbing", "name": "Climbing", "tag": "wilderness", "aspects": ["body", "body"], "draft": true},
+    {"id": "persuasion", "name": "Persuasion", "tag": "negotiation", "aspects": ["wind", "soul"], "draft": true},
+    {"id": "deception", "name": "Deception", "tag": "negotiation", "aspects": ["water", "wind"], "draft": true},
+    {"id": "insight", "name": "Insight", "tag": "negotiation", "aspects": ["water", "mind"], "draft": true},
+    {"id": "spellcraft", "name": "Spellcraft", "tag": "arcane", "aspects": ["mind", "soul"], "draft": true},
+    {"id": "warding", "name": "Warding", "tag": "arcane", "aspects": ["fire", "soul"], "draft": true},
+    {"id": "ritual_lore", "name": "Ritual lore", "tag": "arcane", "aspects": ["mind", "mind"], "draft": true},
+    {"id": "holy_rites", "name": "Holy rites", "tag": "undead", "aspects": ["soul", "soul"], "draft": true},
+    {"id": "grave_lore", "name": "Grave lore", "tag": "undead", "aspects": ["earth", "soul"], "draft": true},
+    {"id": "medicine", "name": "Medicine", "tag": "undead", "aspects": ["water", "body"], "draft": true},
+    {"id": "animal_handling", "name": "Animal handling", "tag": "beasts", "aspects": ["body", "soul"], "draft": true},
+    {"id": "tracking", "name": "Tracking", "tag": "beasts", "aspects": ["earth", "earth"], "draft": true},
+    {"id": "hunting", "name": "Hunting", "tag": "beasts", "aspects": ["fire", "earth"], "draft": true},
+    {"id": "locks_and_devices", "name": "Locks and devices", "tag": "traps", "aspects": ["mind", "body"], "draft": true},
+    {"id": "perception", "name": "Perception", "tag": "traps", "aspects": ["wind", "mind"], "draft": true},
+    {"id": "stealth", "name": "Stealth", "tag": "traps", "aspects": ["wind", "body"], "draft": true},
+    {"id": "archery", "name": "Archery", "tag": "flying", "aspects": ["fire", "wind"], "draft": true},
+    {"id": "netting", "name": "Netting", "tag": "flying", "aspects": ["wind", "earth"], "draft": true},
+    {"id": "falconry", "name": "Falconry", "tag": "flying", "aspects": ["wind", "wind"], "draft": true}
+  ]
+}

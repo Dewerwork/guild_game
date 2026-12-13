@@ -21,7 +21,9 @@ const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "lay
 	"loot_lost", "word_day", "harm_tags", "road_fatigue", "gear_used", "road_hazards", "tags_out", "tags_back",
 	"encounters", "pools", "skill_notes", "lore_morale", "field_bonus", "softened", "discovered", "pushed_by",
 	"held_back", "hazard_turned_back", "encounter", "encounter_chance",
-	"encounter_carrying", "dressed", "on_arrival", "seen_by", "decided"]
+	"encounter_carrying", "dressed", "on_arrival", "seen_by", "decided",
+	# Dispatch puzzle K0: a member's true skill levels; the clerk's view is skill_knowledge.
+	"skill_levels"]
 const DAYS := 28
 
 
