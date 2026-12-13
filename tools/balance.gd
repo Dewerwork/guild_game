@@ -8,7 +8,8 @@ extends SceneTree
 ##   godot --headless -s tools/balance.gd --path . -- --rules today
 ##
 ## Options (each may also be written --key=value):
-##   --rules today,layers   rule sets to compare (tools/balance_sim.gd RULE_SETS)
+##   --rules today,layers   rule sets to compare (tools/balance_sim.gd RULE_SETS);
+##                          "puzzle" plays tools/balance_puzzle.gd's parties, and today's
 ##   --runs 200             rolls for each party on each quest
 ##   --ranks                let the party builder play anyone a rank below or above
 ##   --kit none,best,full   lent kit to compare: none, the best item, or one for everyone
