@@ -68,6 +68,9 @@ const SETTINGS := {
 	# Each party meets its slip's lines, tag by tag, with no fit and no roll
 	# (dispatch puzzle K1); the Q2 to Q5 rules above are off under it.
 	"resolution.puzzle": true,
+	# Items grant and improve skills on the slip's lines, and may carry a
+	# curse (dispatch puzzle K2).
+	"items.enchant": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -204,6 +207,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.questions")
 	settings.erase("dialog.voiced_answers")
 	settings.erase("resolution.puzzle")
+	settings.erase("items.enchant")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
