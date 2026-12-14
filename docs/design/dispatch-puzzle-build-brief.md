@@ -260,7 +260,7 @@ Where K2's code fills in what the text above leaves open, or departs from it:
 - **The kit page.** With the switch on, the dispatch form lists the armoury's lendable pieces once for the whole party, up to one a member, with each piece's card; the per-person pickers are not shown. A line the kit helps says so ("covered, with the rowan wand").
 - **Content.** 24 found pieces, one for each skill, rank E to B, each in its tag's loot table and drawn only by a job of that rank or above, so an F job finds none; 4 plot pieces on the spare cells, in no table; and 13 of the traders' and old relics given an enchantment, since the market sells them. All draft, names and origins included.
 - **Order.** K2 was built before K7 and K4, against section 17's order, as asked; nothing in it leans on either.
-- **The golden masters**, recorded again with the switch on: the random player's three campaigns end day 56 with 15, 17 and 18 alive, against K1's 18, 18 and 19; `Golden.old_save_settings` erases the switch, so the old save fixtures play on under their own rules.
+- **The golden masters**, recorded again with the switch on: the random player's three campaigns end day 56 with 15, 17 and 18 alive, against K1's 18, 18 and 19; the year at scale ends day 336 with 88 alive and 1,124 in the purse, against 87 and 1,519, and its desk budget at 178 copper below nothing, through spending that was never checked against it (a courier home, kit seen to, back pay), which K1's year happened not to need. `Golden.old_save_settings` erases the switch, so the old save fixtures play on under their own rules.
 
 ## 8. Stage K3: reading at the desk
 
