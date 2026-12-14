@@ -51,14 +51,14 @@
         "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd", "sim/resolver.gd",
         "sim/roads.gd", "sim/gear.gd", "sim/layer_fit.gd", "sim/journeys.gd", "sim/pooling.gd",
         "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "sim/road_notes.gd", "sim/debrief_layers.gd", "sim/skills.gd", "sim/puzzle.gd", "sim/cover.gd", "sim/shortfall.gd", "sim/puzzle_view.gd",
-        "sim/enchant.gd", "sim/segments.gd", "sim/beats.gd", "data/reports/beats/*", "data/reports/debrief_beats.json", "data/reports/puzzle.json", "data/reports/enchant.json", "data/reports/segments.json", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
+        "sim/enchant.gd", "sim/segments.gd", "sim/beats.gd", "sim/reading.gd", "data/reagents.json", "data/reports/glass.json", "data/reports/beats/*", "data/reports/debrief_beats.json", "data/reports/puzzle.json", "data/reports/enchant.json", "data/reports/segments.json", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
         "data/items.json", "data/traders.json", "data/talents.json", "data/field_skills.json", "data/return_trouble.json",
         "data/road_notes.json", "data/reports/debrief_layers.json", "data/skills.json", "data/aspects.json"],
       "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
         "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs", "skills", "shortfall", "stake",
-        "puzzle", "items", "debrief"],
+        "puzzle", "items", "debrief", "reading"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -71,7 +71,7 @@
         "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd",
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
-        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd"]
+        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
@@ -145,7 +145,7 @@
       "sources": ["sim/rooms.gd", "sim/requests.gd", "sim/drills.gd", "sim/exams.gd", "sim/test_run.gd",
         "sim/attribute_tests.gd", "sim/attributes.gd", "sim/field_skills.gd", "sim/bias.gd", "sim/class_roles.gd",
         "data/exams.json", "data/drills.json", "data/tests.json", "data/charter_names.json", "data/class_roles.json",
-        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*"],
+        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*", "sim/appraisal.gd"],
       "tuning": ["attributes", "field_skills", "requests", "exams", "examiner", "desks", "rooms", "watch", "tests",
         "training", "drills", "charters", "magic", "wards"],
       "keywords": ["room", "yard", "train", "training", "drill", "exam", "examiner", "certify", "nominate", "petition",
@@ -224,11 +224,11 @@
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
         "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],
-      "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks"],
+      "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks", "resolution", "items", "reading"],
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
-        "test_ui_party_kit.gd"]
+        "test_ui_party_kit.gd", "test_ui_reading.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

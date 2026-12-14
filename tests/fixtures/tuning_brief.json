@@ -26,7 +26,8 @@
     "order_drill": 1,
     "order_party_exam": 1,
     "appraise": 1,
-    "chase": 1
+    "chase": 1,
+    "read_item": 0
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -223,10 +224,20 @@
     "reward_factor": 0.5,
     "gap_death_percent": 25
   },
+  "reading": {
+    "segment": 3,
+    "wrong_call": 3,
+    "stress": {
+      "aligned": 1,
+      "neutral": 0,
+      "opposed": 2
+    }
+  },
   "debrief": {
     "beats": false
   },
   "items": {
+    "reading": false,
     "enchant": false,
     "unlucky": {
       "1": {"per_level": 0, "per_gap": 0},

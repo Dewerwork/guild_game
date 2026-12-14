@@ -7,6 +7,8 @@ const UiArt := preload("res://ui/art/ui_art.gd")
 
 ## The temple lifts the curse on a thing in store (K2).
 signal lift_requested(uid: int)
+## A found piece goes under the glass at the desk (K3).
+signal read_requested(uid: int)
 
 
 func _init() -> void:
@@ -58,6 +60,14 @@ func open_for(view: Dictionary) -> void:
 		# for a curse on it.
 		if entry.has("price"):
 			row.add_child(UiKit.wrapped("The armoury pays %d copper for one." % int(entry["price"]), UiKit.INK_FAINT, SMALL_PRINT))
+		# A found piece nobody has read (K3): it goes under the glass, which
+		# takes a segment of the day the first time it is opened that day.
+		if bool(entry.get("unread", false)) and entry["in_store"]:
+			var piece := int(entry["uid"])
+			var read := UiKit.button("Back under the glass" if bool(entry.get("reading_open", false)) else "Read it under the glass",
+				"Read_%d" % piece)
+			read.pressed.connect(func() -> void: read_requested.emit(piece))
+			row.add_child(read)
 		if bool(entry.get("cursed", false)) and entry["in_store"]:
 			var uid := int(entry["uid"])
 			var lift := UiKit.button("Lift the curse at the temple (%d copper)" % int(entry["lift_cost"]), "Lift_%d" % uid)

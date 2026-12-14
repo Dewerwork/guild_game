@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map", "lift_curse",
+	"mark_on_map", "lift_curse", "read_item",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -409,7 +409,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: boo
 	_refill_quest_pool()
 	_ensure_week()
 	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
-	for item_id: String in data.starting_armoury + Medicine.starting_stock(data):
+	for item_id: String in data.starting_armoury + Medicine.starting_stock(data) + Reading.starting_stock(data):
 		_store(item_id, "sound", "cellar" if str(data.item_def(item_id).get("kind", "")) == "loot" else "armoury")
 	for def: Dictionary in data.traders:
 		var trader := Market.Trader.new()
@@ -953,6 +953,11 @@ func cover_view(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Di
 ## The temple lifts the curse on a thing in the stores, for a price (Enchant.lift_curse).
 func lift_curse(item_uid: int) -> Dictionary:
 	return Enchant.lift_curse(self, item_uid)
+
+
+## A step in reading a piece at the desk: open, test or call (Reading.act).
+func read_item(item_uid: int, step: String, args: Array) -> Dictionary:
+	return Reading.act(self, item_uid, step, args)
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -2608,7 +2613,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	row["appraised"] = bool(entry.get("appraised", false))
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
 	if row["magical"]:
-		row["does"] = _appraisal_words(item) if row["appraised"] else "Unknown until appraised."
+		row["does"] = Appraisal.words(item) if row["appraised"] else "Unknown until appraised."
 	row.merge(extra)
 	row.merge(Enchant.row(self, entry), true)
 	return row
@@ -9789,45 +9794,9 @@ func _play_out_reading(run: TestRun) -> void:
 			_finish_reading(run, _post_id("warden"))
 
 
-## Appraises a thing laid in the circle (CAR-10): stamped, paid by the desk,
-## and refused unless it lies in the Magic Room. What it does, and whether
-## it is cursed, are known from then on.
+## Appraises a thing laid in the circle (CAR-10; Appraisal.appraise).
 func appraise(item_uid: int) -> Dictionary:
-	_record("appraise", [item_uid])
-	if campaign_over:
-		return _refuse(CAMPAIGN_OVER)
-	if not bool(tuning.value("magic.enabled")):
-		return _refuse("Nobody can appraise that yet.")
-	var entry := find_stored(item_uid)
-	if entry.is_empty() or int(entry["lent"]) != 0 or bool(entry["lost"]):
-		return _refuse("That is not in the guild's stores.")
-	if str(entry.get("room", "")) != "magic_room":
-		return _refuse("Lay it in the circle in the Magic Room first.")
-	if bool(entry.get("appraised", false)):
-		return _refuse("%s has appraised that already." % _name("warden", "called"))
-	var cost := tuning.get_int("money.appraise_cost")
-	if not money.can_afford(cost):
-		return _refuse("The desk budget cannot cover an appraisal.")
-	if not _stamp("appraise"):
-		return _refuse(NO_SLOTS)
-	money.spend(cost)
-	_current_week().spending += cost
-	entry["appraised"] = true
-	var item := data.item_def(str(entry["item"]))
-	var words := _appraisal_words(item)
-	CaseNotes.appraised(self, item)
-	_log("%s appraised %s: %s" % [_name("warden"), str(item.get("name", "")).to_lower(), words])
-	return _done({"uid": item_uid, "words": words, "cursed": bool(item.get("cursed", false))})
-
-
-func _appraisal_words(item: Dictionary) -> String:
-	if not bool(item.get("magical", false)):
-		return "Nothing in it but what you see."
-	var out := str(item.get("does", "It holds a working."))
-	if bool(item.get("cursed", false)):
-		out += " Cursed. Do not lend it."
-	return out
-
+	return Appraisal.appraise(self, item_uid)
 
 ## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
 ## Mirabel the rest from her own purse while it lasts. Paid in full, they

@@ -95,6 +95,10 @@ var return_trouble: Dictionary = {}
 ## What the desk hears said of a road, from road_notes.json (quest
 ## resolution Q7: see RoadNotes).
 var road_notes: Dictionary = {}
+## The reagents for reading an item at the desk, from reagents.json
+## (dispatch puzzle K3; see Reading): {"reagents", "starting", "stock",
+## "category", "road"}.
+var reagents_doc: Dictionary = {}
 ## The words of a three-part debrief, from reports/debrief_layers.json
 ## (quest resolution Q9: see DebriefLayers).
 var debrief_layers: Dictionary = {}
@@ -418,6 +422,12 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
 			data.items[str(remedy.get("id", ""))] = Remedies.item_of(remedy)
+	var reagents_doc: Variant = extras.get("reagents", read_json(DATA_DIR.path_join("reagents.json")))
+	data.reagents_doc = reagents_doc if reagents_doc is Dictionary else {}
+	for reagent: Variant in Reading.reagents(data):
+		# A reagent with a price is an item too, unless items.json has the id (Reading.validate says so).
+		if reagent is Dictionary and int(reagent.get("price", 0)) > 0 and not data.items.has(str(reagent.get("id", ""))):
+			data.items[str(reagent["id"])] = Reading.item_of(reagent, data.reagents_doc)
 	var plot_doc: Dictionary = {"villains": PlotContent.freeze(extras.get("villains", [])),
 		"plots": PlotContent.freeze(extras.get("plots", [])), "problems": []} \
 		if extras.has("villains") or extras.has("plots") else PlotContent.read()
@@ -638,7 +648,7 @@ func _validate_items() -> Array[String]:
 		for field: String in item_fields:
 			if not item.has(field):
 				problems.append("Item %s is missing %s." % [id, field])
-		if not ["gear", "consumable", "loot", "limb", Medicine.KIND].has(str(item.get("kind", ""))):
+		if not ["gear", "consumable", "loot", "limb", Medicine.KIND, Reading.KIND].has(str(item.get("kind", ""))):
 			problems.append("Item %s has an unknown kind." % id)
 		if str(item.get("kind", "")) == "limb":
 			var restores: Variant = item.get("restores")
@@ -1164,6 +1174,7 @@ func validate() -> Array[String]:
 	problems.append_array(Skills.validate(self))
 	problems.append_array(Puzzle.validate(self))
 	problems.append_array(Enchant.validate(self))
+	problems.append_array(Reading.validate(self))
 	problems.append_array(Segments.validate(self))
 	problems.append_array(Beats.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))

@@ -461,10 +461,13 @@ func _arrange() -> void:
 		# taller than its words on the strength of a width it once had.
 		var line_height := maxf(1.0, note_font.get_height(_note.get_theme_font_size("font_size")))
 		_note.max_lines_visible = maxi(1, int(round((note_height - 2.0) / line_height)))
+		# Its kept minimum may still be for a width of nothing, a line for
+		# each letter: asked again, it answers for the width it has now.
+		_note.update_minimum_size()
 		_note.position = Vector2(side_margin(), bottom - note_height)
 		_note.size = Vector2(wide, note_height)
-		_note.position.y = bottom - _note.size.y
-		bottom = _note.position.y - 6.0
+		# The room is taken by the words, whatever the label still thinks.
+		bottom -= note_height + 6.0
 	body.position = Vector2(side_margin(), top_margin())
 	body.page_size = Vector2(page_width(), maxf(60.0, bottom - top_margin()))
 	_turn_back.position = Vector2(0, sheet.y - 36)

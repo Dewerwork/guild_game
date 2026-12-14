@@ -48,7 +48,7 @@ func test_on_only_a_dispatch_a_reading_and_a_quest_of_the_desks_own_spend_one() 
 	var tuning := H.brief_tuning(ON)
 	assert_true(Segments.on(tuning))
 	for action: String in (tuning.value("slot_costs") as Dictionary):
-		assert_eq(Segments.cost(action, tuning), 1 if action == "dispatch" else 0, action)
+		assert_eq(Segments.cost(action, tuning), 1 if Segments.SPENDING.has(action) else 0, action)
 	assert_eq(Segments.cost("read_item", tuning), 1)
 	assert_eq(Segments.cost("custom_quest", tuning), 1)
 	assert_eq(Segments.SPENDING, ["dispatch", "read_item", "custom_quest"] as Array[String])

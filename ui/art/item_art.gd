@@ -11,8 +11,10 @@ const P := preload("res://ui/art/palette.gd")
 const SIZE := 16
 ## Each thing's shape and two colours come from its record's "picture":
 ## [shape, main, second], the colours by their names in the palette. A
-## monster remedy is an item too, with a file of its own (Remedies).
-const FILES := {"res://data/items.json": "items", "res://data/furnishings.json": "furnishings"}
+## monster remedy is an item too, with a file of its own (Remedies), and so
+## is a reagent with a price (Reading).
+const FILES := {"res://data/items.json": "items", "res://data/furnishings.json": "furnishings",
+	"res://data/reagents.json": "reagents"}
 const REMEDIES := "res://data/remedies"
 
 static var _pictures: Dictionary = {}

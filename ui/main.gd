@@ -43,6 +43,7 @@ const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
+const ReadingPaper := preload("res://ui/desk/reading_paper.gd")
 const InfirmaryPaper := preload("res://ui/views/rooms/infirmary_paper.gd")
 const InfirmaryView := preload("res://ui/views/rooms/infirmary_view.gd")
 const TestingRoomView := preload("res://ui/views/rooms/testing_room_view.gd")
@@ -191,6 +192,8 @@ var stamps_key: bool = false
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
+## A found piece under the glass (K3).
+var reading_paper: ReadingPaper
 ## The Infirmary (R3), and the paper laid there: her order book, or the
 ## orders at a bedside.
 var infirmary_view: InfirmaryView
@@ -746,7 +749,14 @@ func _build() -> void:
 
 	armoury_dialog = ArmouryDialog.new()
 	armoury_dialog.lift_requested.connect(_on_lift_curse)
+	armoury_dialog.read_requested.connect(_on_read_item)
 	add_child(armoury_dialog)
+	reading_paper = ReadingPaper.new()
+	reading_paper.test_requested.connect(func(uid: int, position: int, aspect: String) -> void:
+		_after_reading(uid, sim.read_item(uid, "test", [position, aspect])))
+	reading_paper.call_requested.connect(func(uid: int, guess: Dictionary) -> void:
+		_after_reading(uid, sim.read_item(uid, "call", [guess])))
+	add_child(reading_paper)
 
 	# The papers laid in the Infirmary: her order book, or a bedside's orders.
 	infirmary_paper = InfirmaryPaper.new()
@@ -2099,6 +2109,29 @@ func _on_send_trader_away(trader_id: String) -> void:
 
 func _on_armoury() -> void:
 	armoury_dialog.open_for(sim.view())
+
+
+## A found piece goes under the glass (K3): opened for the day, the ledger
+## put away and the reading paper laid out.
+func _on_read_item(uid: int) -> void:
+	var result := sim.read_item(uid, "open", [])
+	_report(result)
+	if result["ok"]:
+		armoury_dialog.close()
+		reading_paper.open_for(_ledger_row(uid))
+
+
+## After a test or the call: the paper again, with what happened, or put
+## away with it when the piece is read or broken.
+func _after_reading(uid: int, result: Dictionary) -> void:
+	_report(result)
+	var row := _ledger_row(uid)
+	if row.is_empty() or not row.has("reading"):
+		reading_paper.close()
+		armoury_dialog.open_for(sim.view())
+		return
+	reading_paper.open_for(row)
+	reading_paper.show_result(str(result.get("words", "")) if result["ok"] else str(result["error"]))
 
 
 ## The temple lifts a curse (K2): paid, and the ledger shows it gone.

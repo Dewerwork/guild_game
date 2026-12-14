@@ -361,6 +361,7 @@
     },
     {
       "id": "venom_sac",
+      "reagent": "body",
       "picture": ["sac", "GREEN_2", "GREEN_0"],
       "name": "Venom sacs",
       "kind": "loot",
@@ -373,6 +374,7 @@
     },
     {
       "id": "troll_blood",
+      "reagent": "water",
       "picture": ["jar", "GREEN_2", "STONE_2"],
       "name": "Troll blood",
       "kind": "loot",
@@ -386,6 +388,7 @@
     },
     {
       "id": "wing_membrane",
+      "reagent": "wind",
       "picture": ["wing", "PURPLE_1", "STONE_1"],
       "name": "Wing membrane",
       "kind": "loot",
@@ -410,6 +413,7 @@
     },
     {
       "id": "harpy_talons",
+      "reagent": "wind",
       "picture": ["talons", "IRON_1", "CREAM_1"],
       "name": "Harpy talons",
       "kind": "loot",
@@ -422,6 +426,7 @@
     },
     {
       "id": "wyvern_gall",
+      "reagent": "fire",
       "picture": ["sac", "ORANGE_2", "GREEN_0"],
       "name": "Wyvern gall",
       "kind": "loot",
@@ -450,6 +455,7 @@
     },
     {
       "id": "ectoplasm",
+      "reagent": "soul",
       "picture": ["jar", "SKY_2", "GREEN_2"],
       "name": "Ectoplasm",
       "kind": "loot",
@@ -494,6 +500,7 @@
     },
     {
       "id": "crystal_shards",
+      "reagent": "mind",
       "picture": ["crystals", "SKY_1", "PURPLE_2"],
       "name": "Crystal shards",
       "kind": "loot",
@@ -554,6 +561,7 @@
     },
     {
       "id": "rare_herbs",
+      "reagent": "earth",
       "picture": ["herbs", "GREEN_2", "GREEN_1"],
       "name": "Rare herbs",
       "kind": "loot",
@@ -566,6 +574,7 @@
     },
     {
       "id": "deepwood_mushrooms",
+      "reagent": "mind",
       "picture": ["mushrooms", "RED_2", "CREAM_1"],
       "name": "Deepwood mushrooms",
       "kind": "loot",
@@ -578,6 +587,7 @@
     },
     {
       "id": "river_amber",
+      "reagent": "soul",
       "picture": ["gem", "ORANGE_2", "FIRE_3"],
       "name": "River amber",
       "kind": "loot",

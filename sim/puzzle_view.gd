@@ -88,14 +88,14 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 
 
 ## cover() for the people at the counter, by id, with the armoury's pieces
-## ticked for them (Simulation.cover_view).
+## ticked for them (Simulation.cover_view): those the desk has read (K3).
 static func at_counter(sim: Simulation, quest_id: String, member_ids: Array[String], kit_uids: Array[int] = []) -> Dictionary:
 	var members: Array[Adventurer] = []
 	for member_id: String in member_ids:
 		var adventurer := sim.find_adventurer(member_id)
 		if adventurer != null:
 			members.append(adventurer)
-	return cover(sim.quests.get(quest_id), members, sim.data, Enchant.kit_of_uids(sim, kit_uids))
+	return cover(sim.quests.get(quest_id), members, sim.data, Enchant.known_only(Enchant.kit_of_uids(sim, kit_uids)))
 
 
 ## A file's skills for Simulation.adventurer_view to merge: {"skills":

@@ -9,8 +9,9 @@ extends RefCounted
 ## rest. The clerk may end the day with segments left, and End Day plays out
 ## the rest of it as before.
 ##
-## Reading an item (K6) and the desk's own quests (K8) are not built yet, so
-## until they are a dispatch is the only thing that spends a segment.
+## Reading an item under the glass (K3) spends one the first time a piece
+## is opened in a day (Reading). The desk's own quests (K8) are not built
+## yet.
 ##
 ## The calendar is unchanged: its slots_left counts the segments left, so a
 ## save holds nothing new. With the switch off every stamp costs its

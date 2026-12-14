@@ -289,7 +289,7 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 	ctx["unlucky"] = Enchant.curse_level(kit, Enchant.UNLUCKY)
 	var dawdle := Enchant.dawdle_days(kit, tuning) if on_road else 0
 	ctx["dawdle_days"] = 2 * dawdle
-	var seen := Cover.of(Beats.as_known(quest, lines, data), members, data, true, [], kit)
+	var seen := Cover.of(Beats.as_known(quest, lines, data), members, data, true, [], Enchant.known_only(kit))
 	var spared: Array[Dictionary] = []
 	var layers: Array[Dictionary] = []
 	var out := {

@@ -133,8 +133,10 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_party_kit_uids.clear()
 	_kit_boxes.clear()
 	for entry: Dictionary in view.get("armoury", []):
-		# Gear and consumables, and a magical thing, lent like gear (R7).
-		if entry["in_store"] and entry["kind"] != "limb" and (entry["kind"] != "loot" or bool(entry.get("lendable", false))):
+		# Gear and consumables, and a magical thing, lent like gear (R7). A
+		# reagent stays for the glass (K3).
+		if entry["in_store"] and not ["limb", "reagent"].has(entry["kind"]) \
+				and (entry["kind"] != "loot" or bool(entry.get("lendable", false))):
 			_kit_rows.append(entry)
 
 	add_heading("Dispatch order")

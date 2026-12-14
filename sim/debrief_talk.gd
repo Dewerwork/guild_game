@@ -195,14 +195,15 @@ static func claimed_wear(wear: Array[String], seller: Adventurer, tuning: Tuning
 ## they are worth, plus a little for each point of ambition above 50; back
 ## from the guild's own work with missions on, what they are truly worth
 ## (Missions.appraised, CUS-3); with enchantments on, the armoury's set price
-## for each, as it truly is (Enchant.price, brief 7).
+## for each, as it truly is (Enchant.price, brief 7), or a found piece as the
+## glass shows it with reading on (Enchant.found_price, K3).
 static func asking(who: Party, picks: Array, seller: Adventurer, game_data: GameData) -> int:
 	var tuning := game_data.tuning
 	if Enchant.on(tuning):
 		var total := 0
 		for index: Variant in picks:
-			total += Enchant.price(game_data.item_def(who.loot[int(index)]),
-				who.loot_wear[int(index)] if int(index) < who.loot_wear.size() else "sound", tuning)
+			total += Enchant.found_price(game_data.item_def(who.loot[int(index)]),
+				who.loot_wear[int(index)] if int(index) < who.loot_wear.size() else "sound", tuning, game_data)
 		return total
 	if Missions.appraised_only(who, tuning):
 		return Missions.appraised(who, picks, game_data)

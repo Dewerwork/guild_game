@@ -61,28 +61,80 @@ static func of_item(item: Dictionary) -> Dictionary:
 	return enchant if enchant is Dictionary else {}
 
 
-## An armoury item's enchantment as it is now: its record's, the curse gone
-## if the temple lifted it, and a hungry item's boost (or grants) what
-## Hunger has left of it; with "item" and "uid". {} for an item with none.
+## An armoury item's enchantment as it is now, made of the runes it still
+## has (present()): with "item" and "uid". A Boost or Grant gone takes a
+## point off; a mark rune gone takes a level off a levelled curse, and the
+## last takes the mark; a domain rune gone leaves the skill at the other
+## one's double (K-10). {} for an item with none, or one that has lost its
+## skill: both domain runes gone, or the double a spare cell. With nothing
+## gone it is its record's.
 static func of_entry(entry: Dictionary, data: GameData) -> Dictionary:
-	var out := of_item(data.item_def(str(entry.get("item", "")))).duplicate(true)
-	if out.is_empty():
-		return out
+	var record := of_item(data.item_def(str(entry.get("item", ""))))
+	if record.is_empty():
+		return {}
+	var out := record.duplicate(true)
 	out["item"] = str(entry["item"])
 	out["uid"] = int(entry.get("uid", 0))
-	if bool(entry.get("lifted", false)):
+	var all := runes(record, data)
+	var kept := present(entry, data)
+	if kept.size() == all.size():
+		return out
+	var domain: Array[String] = []
+	var counts := {}
+	for i: int in kept:
+		if i < 2:
+			domain.append(all[i])
+		else:
+			counts[all[i]] = int(counts.get(all[i], 0)) + 1
+	out[BOOST] = int(counts.get(BOOST, 0))
+	out["grants"] = int(counts.get(GRANT, 0))
+	var marks := int(counts.get(mark_kind(record), 0)) if not mark_kind(record).is_empty() else 0
+	if marks <= 0:
 		out["mark"] = null
-	if mark_kind(out) == HUNGER:
-		out[BOOST if int(out.get(BOOST, 0)) > 0 else "grants"] = hunger_left(entry, data)
+	elif LEVELLED.has(mark_kind(record)):
+		out["mark"]["level"] = marks
+	if domain.size() < 2:
+		var skill := skill_at([domain[0], domain[0]], data) if domain.size() == 1 else ""
+		if skill.is_empty():
+			return {}
+		out["skill"] = skill
+		out.erase("aspects")
+	return out
+
+
+## The runes an armoury item still has, as indices into its record's
+## runes(): every one but those a reading at the desk burnt out ("gone"),
+## the mark's once the temple has lifted it, and, while its Hunger is on
+## it, the hungry runes it has eaten (the last of them: its Boosts, or a
+## grant-only item's Grants). With the curse lifted or burnt out, what it
+## ate comes back (K2: nothing eats at it).
+static func present(entry: Dictionary, data: GameData) -> Array[int]:
+	var record := of_item(data.item_def(str(entry.get("item", ""))))
+	var all := runes(record, data)
+	var gone: Array = entry.get("gone", [])
+	var lifted := bool(entry.get("lifted", false))
+	var eaten := _full_hunger(record) - hunger_left(entry, data) \
+		if mark_kind(record) == HUNGER and not lifted and not gone.has(all.size() - 1) else 0
+	var hungry := BOOST if int(record.get(BOOST, 0)) > 0 else GRANT
+	var out: Array[int] = []
+	for i: int in range(all.size() - 1, -1, -1):
+		if gone.has(i) or (lifted and i >= all.size() - mark_runes(record).size()):
+			continue
+		if eaten > 0 and i >= 2 and all[i] == hungry:
+			eaten -= 1
+			continue
+		out.push_front(i)
 	return out
 
 
 ## What Hunger has left of an armoury item: its boost, or a grant-only
 ## item's grants, less one for each job it has been on.
 static func hunger_left(entry: Dictionary, data: GameData) -> int:
-	var enchant := of_item(data.item_def(str(entry.get("item", ""))))
-	var full := int(enchant.get(BOOST, 0)) if int(enchant.get(BOOST, 0)) > 0 else int(enchant.get("grants", 0))
-	return int(entry.get("hunger_left", full))
+	return int(entry.get("hunger_left", _full_hunger(of_item(data.item_def(str(entry.get("item", "")))))))
+
+
+static func _full_hunger(record: Dictionary) -> int:
+	return int(record.get(BOOST, 0)) if int(record.get(BOOST, 0)) > 0 else int(record.get("grants", 0))
 
 
 ## The mark's kind ("maker", a curse) or "" for none.
@@ -227,8 +279,21 @@ static func kit_of_uids(sim: Simulation, uids: Array) -> Array[Dictionary]:
 	if not on(sim.tuning):
 		return out
 	for uid: Variant in uids:
-		var enchant := of_entry(sim.find_stored(int(uid)), sim.data)
+		var entry := sim.find_stored(int(uid))
+		var enchant := of_entry(entry, sim.data)
 		if not enchant.is_empty():
+			if Reading.is_unread(entry, sim.data):
+				enchant["unread"] = true  # It works all the same; the desk's views leave it out (K3).
+			out.append(enchant)
+	return out
+
+
+## The kit as the desk knows it: the pieces read, or never needing it. An
+## unread piece still works (K3), but nothing the desk sees counts on it.
+static func known_only(kit: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for enchant: Dictionary in kit:
+		if not bool(enchant.get("unread", false)):
 			out.append(enchant)
 	return out
 
@@ -364,18 +429,21 @@ static func _best(member: Dictionary) -> int:
 ## After a job, before the kit is put back on the counter: each hungry item
 ## the party took out loses one off its boost (a grant-only item, one of its
 ## grants), and one with nothing left breaks and is gone from the stores.
+## Then whoever has the Arcane skills reads what they can on the unread
+## pieces they carried (Reading.road).
 static func after_job(sim: Simulation, party: Party) -> void:
 	if not on(sim.tuning):
 		return
 	for entry: Dictionary in sim.armoury.duplicate():
 		if int(entry["lent"]) != party.id or mark_kind(of_entry(entry, sim.data)) != HUNGER:
 			continue
-		var left := hunger_left(entry, sim.data) - 1
-		entry["hunger_left"] = left
-		if left <= 0:
+		var hungry := BOOST if int(of_item(sim.data.item_def(str(entry["item"]))).get(BOOST, 0)) > 0 else "grants"
+		entry["hunger_left"] = hunger_left(entry, sim.data) - 1
+		if int(of_entry(entry, sim.data).get(hungry, 0)) <= 0:
 			sim.armoury.remove_at(sim._stored_index(int(entry["uid"])))
 			sim._log(str(words_of(sim.data).get("broke", "")).format(
 				{"item": str(sim.data.item_def(str(entry["item"])).get("name", "")).to_lower()}))
+	Reading.road(sim, party)
 
 
 ## The temple lifts an item's curse (redesign 11; K-13), paid from the desk
@@ -390,7 +458,7 @@ static func lift_curse(sim: Simulation, uid: int) -> Dictionary:
 	var entry := sim.find_stored(uid)
 	if entry.is_empty() or int(entry["lent"]) != 0 or bool(entry["lost"]):
 		return sim._refuse("That is not in the guild's stores.")
-	if not is_cursed(of_entry(entry, sim.data)):
+	if not is_cursed(of_entry(entry, sim.data)) or (Reading.is_unread(entry, sim.data) and not bool(Reading.row(sim, entry)["cursed"])):
 		return sim._refuse("There is no curse on that to lift.")
 	var cost := sim.tuning.get_int("money.temple_curse")
 	if not sim.money.can_afford(cost):
@@ -405,31 +473,57 @@ static func lift_curse(sim: Simulation, uid: int) -> Dictionary:
 
 ## An armoury row's card, set price and whether the temple could lift a
 ## curse, for Simulation._item_row to merge over the row: {"card", "does"
-## (the card, where the stock ledger shows what a thing does), "price",
-## "cursed", "lift_cost"}. Empty for an item with no enchantment or with the
+## (the card, where the stock ledger shows what a thing does), "price" (by
+## what it is now), "cursed", "lift_cost"}; an unread piece's as the glass
+## shows it (Reading.row). Empty for an item with no enchantment or with the
 ## switch off.
 static func row(sim: Simulation, entry: Dictionary) -> Dictionary:
 	if not on(sim.tuning):
 		return {}
-	var enchant := of_entry(entry, sim.data)
-	if enchant.is_empty():
+	if Reading.is_unread(entry, sim.data):
+		return Reading.row(sim, entry)
+	if of_item(sim.data.item_def(str(entry["item"]))).is_empty():
 		return {}
+	var enchant := of_entry(entry, sim.data)
+	var wear := Market.wear_value(str(entry.get("wear", "sound")), sim.tuning)
+	if enchant.is_empty():
+		# Its skill burnt out under the glass (K3): plain gear, priced as a piece with no magic.
+		var plain := str(Reading.words_of(sim.data).get("plain_card", ""))
+		return {"card": plain, "does": plain, "cursed": false,
+			"price": maxi(1, SimMath.round_half_up(float(value({}, sim.tuning)) * wear / 100.0))}
 	return {"card": card(enchant, sim.data), "does": card(enchant, sim.data), "cursed": is_cursed(enchant),
-		"price": price(sim.data.item_def(str(entry["item"])), str(entry.get("wear", "sound")), sim.tuning),
+		"price": maxi(1, SimMath.round_half_up(float(value(enchant, sim.tuning)) * wear / 100.0)),
 		"lift_cost": sim.tuning.get_int("money.temple_curse")}
 
 
 ## Each enchanted piece's card and set price on a debrief's loot rows
 ## ({"item", ...}), so the clerk can see what keeping it means: "card" and
-## "cursed" added. Nothing with the switch off.
+## "cursed" added; a found piece, with reading on, unread (K3). Nothing with
+## the switch off.
 static func add_cards(rows: Array[Dictionary], data: GameData) -> void:
 	if not on(data.tuning):
 		return
 	for row: Dictionary in rows:
-		var enchant := of_item(data.item_def(str(row["item"])))
-		if not enchant.is_empty():
+		var item := data.item_def(str(row["item"]))
+		var enchant := of_item(item)
+		if enchant.is_empty():
+			continue
+		if Reading.on(data.tuning) and Reading.found_unread(item):
+			row["card"] = Reading.unread_card(glass_count(enchant, data), 0, data)
+			row["cursed"] = false
+			row["unread"] = true
+		else:
 			row["card"] = card(enchant, data)
 			row["cursed"] = is_cursed(enchant)
+
+
+## The set price the guild pays at a debrief for a piece the party found
+## (DebriefTalk.asking): price(), or, with reading on, a found piece's as
+## the glass shows it (K3).
+static func found_price(item: Dictionary, wear: String, tuning: Tuning, data: GameData) -> int:
+	if Reading.on(tuning) and Reading.found_unread(item):
+		return Reading.unread_price(glass_count(of_item(item), data), wear, tuning)
+	return price(item, wear, tuning)
 
 
 ## The old way with a cursed thing (R7.3): whoever carries it out takes a

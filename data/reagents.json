@@ -1,0 +1,38 @@
+{
+  "about": "The seven reagents for reading an item at the desk (dispatch puzzle K3; brief 8; redesign 8.2 and 16). Each is aligned to one aspect and opposed to two: its aspect's opposite and the next round the ring Fire, Wind, Water, Earth; the three inner aspects each oppose the other two. A reagent with a price is an item too, under its own id and in the category named, sold by the tradesperson named, who brings stock measures of it (common 2 copper, uncommon 10; K-11); a rare one comes only from parts, the materials whose record names its aspect as their reagent. starting: the measures the guild has in store on day 1 with reading on, by aspect. road: what a member's level in the tag's skills reads on the road after a job (redesign 8): how many unread pieces in the party's kit, and how many runes on each; a level above the table reads as its highest. Draft: David's to rename and reprice.",
+  "draft": true,
+  "category": "reagents",
+  "stock": 3,
+  "reagents": [
+    {"id": "ember_salts", "aspect": "fire", "name": "Ember salts", "rarity": "common", "price": 2, "sold_by": "t_mage",
+      "opposed": ["water", "wind"], "picture": ["bag", "RED_2", "FIRE_2"],
+      "description": "A twist of red salts that warm the paper they are folded in."},
+    {"id": "hawk_down", "aspect": "wind", "name": "Hawk down", "rarity": "common", "price": 2, "sold_by": "t_mage",
+      "opposed": ["earth", "water"], "picture": ["feathers", "GREY_2", "CREAM_1"],
+      "description": "A pinch of grey down in a twist of paper. Do not breathe near it."},
+    {"id": "spring_water", "aspect": "water", "name": "Spring water", "rarity": "common", "price": 2, "sold_by": "t_mage",
+      "opposed": ["fire", "earth"], "picture": ["flask", "BLUE_2", "CORK_2"],
+      "description": "A stoppered vial of water from a spring nobody will name."},
+    {"id": "red_clay", "aspect": "earth", "name": "Red clay", "rarity": "common", "price": 2, "sold_by": "t_mage",
+      "opposed": ["wind", "fire"], "picture": ["bundle", "ORANGE_1", "GREEN_1"],
+      "description": "A thumb of damp red clay, wrapped in a leaf."},
+    {"id": "sage_ink", "aspect": "mind", "name": "Sage ink", "rarity": "uncommon", "price": 10, "sold_by": "t_enchanter",
+      "opposed": ["body", "soul"], "picture": ["bottle", "GREEN_1", "CORK_2"],
+      "description": "A thimble of grey-green ink that smells of the herb."},
+    {"id": "bone_meal", "aspect": "body", "name": "Bone meal", "rarity": "uncommon", "price": 10, "sold_by": "t_enchanter",
+      "opposed": ["mind", "soul"], "picture": ["jar", "CREAM_2", "STONE_2"],
+      "description": "A spoon of fine white meal, ground from something's bones."},
+    {"id": "grave_wax", "aspect": "soul", "name": "Grave wax", "rarity": "rare", "price": 0, "sold_by": "",
+      "opposed": ["mind", "body"], "picture": ["chalk", "CREAM_1", "GREY_1"],
+      "description": "Wax from a candle that burned at a deathbed. Nobody sells it."}
+  ],
+  "starting": {"fire": 2, "wind": 2, "water": 2, "earth": 2, "mind": 1, "body": 1},
+  "road": {
+    "tag": "arcane",
+    "levels": [
+      {"level": 1, "items": 1, "runes": 1},
+      {"level": 2, "items": 2, "runes": 1},
+      {"level": 3, "items": 2, "runes": 2}
+    ]
+  }
+}

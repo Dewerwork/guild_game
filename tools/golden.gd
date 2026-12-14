@@ -78,6 +78,9 @@ const SETTINGS := {
 	# The debrief tells the trip a beat for each line, and the guild card
 	# proves the skills it showed (dispatch puzzle K4).
 	"debrief.beats": true,
+	# A found piece comes home unread, and is read under the glass at the
+	# desk with reagents (dispatch puzzle K3).
+	"items.reading": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -218,6 +221,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("calendar.segments")
 	settings.erase("calendar.slots_per_day")
 	settings.erase("debrief.beats")
+	settings.erase("items.reading")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
