@@ -19,6 +19,14 @@ extends RefCounted
 const START_FILE := "start.json"
 const QUARREL_FILE := "quarrel.json"
 const TARGETS_FILE := "targets.json"
+## What changes in the week while the day is in segments (dispatch puzzle K7):
+## laid over the rest by content_of().
+const SEGMENTS_FILE := "segments.json"
+## Where content_of() keeps the week as laid over, once it is made.
+const OVERLAID := "_in_segments"
+## What segments.json may change: whole fields of start.json, of a curated
+## quest's "onboarding" block, and of a lesson.
+const OVERLAY_PARTS: Array[String] = ["start", "quests", "lessons"]
 const FOLDERS: Array[String] = ["quests", "lessons", "fallbacks"]
 ## The rules the start record may pick a party by.
 const PICKS: Array[String] = ["two_least_experienced", "two_of_the_rest_most_experienced"]
@@ -48,7 +56,7 @@ const FIELD_KINDS := {
 	"say_queue": "temporary", "pointing": "temporary", "covered_week": "then", "days_used": "then", "asker_day": "then",
 	"early_said": "temporary", "step_at": "now", "step_from": "now", "stuck_for": "now", "stuck_count": "now",
 	"seen_off": "then", "ended_day": "then", "first_sign_told": "then",
-	"log_seen": "meta", "day_ending": "temporary", "stamps": "then",
+	"log_seen": "meta", "day_ending": "temporary", "stamps": "then", "stamps_day": "then", "stamps_today": "then",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"sim": "the simulation it belongs to, given when it is made"}
@@ -117,6 +125,9 @@ var day_ending: bool = false
 ## Stamps pressed this week, free or not: the lessons' clock while the day is
 ## in segments (Lessons.tick(), dispatch puzzle K7).
 var stamps: int = 0
+## The day the last stamp was pressed, and how many were pressed that day.
+var stamps_day: int = 0
+var stamps_today: int = 0
 
 
 func _init(simulation: Simulation) -> void:
@@ -208,14 +219,15 @@ static func loaded(simulation: Simulation, save: Dictionary) -> Variant:
 
 ## Everything under a data/onboarding/ folder: {"start", "quests": {id:
 ## record}, "quest_order": [ids], "lessons": [records], "fallbacks":
-## [records], "quarrel", "targets": [keys], "files": {folder: [[name, id]]}}.
-## An empty or missing folder gives the same shape with nothing in it.
+## [records], "quarrel", "targets": [keys], "files": {folder: [[name, id]]},
+## "segments"}. An empty or missing folder gives the same shape with nothing
+## in it.
 static func read(dir: String) -> Dictionary:
 	var out := {"start": {}, "quests": {}, "quest_order": [], "lessons": [], "fallbacks": [], "quarrel": {},
-		"targets": [], "files": {}, "staff": []}
+		"targets": [], "files": {}, "staff": [], "segments": {}}
 	if not DirAccess.dir_exists_absolute(dir):
 		return out
-	for pair: Array in [["start", START_FILE], ["quarrel", QUARREL_FILE]]:
+	for pair: Array in [["start", START_FILE], ["quarrel", QUARREL_FILE], ["segments", SEGMENTS_FILE]]:
 		if FileAccess.file_exists(dir.path_join(pair[1])):
 			var doc: Variant = GameData.read_json(dir.path_join(pair[1]))
 			if doc is Dictionary:
@@ -234,17 +246,70 @@ static func read(dir: String) -> Dictionary:
 				(out["quest_order"] as Array).append(str(record.get("id", "")))
 		else:
 			out[folder] = records
-	(out["lessons"] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+	_sort_lessons(out["lessons"])
+	return out
+
+
+static func _sort_lessons(lessons: Array) -> void:
+	lessons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a.get("day", 0)) != int(b.get("day", 0)):
 			return int(a.get("day", 0)) < int(b.get("day", 0))
 		if int(a.get("order", 0)) != int(b.get("order", 0)):
 			return int(a.get("order", 0)) < int(b.get("order", 0))
 		return str(a.get("id", "")) < str(b.get("id", "")))
+
+
+## The week as this campaign plays it: while the day is in segments (K7),
+## with segments.json laid over it (overlaid()), made once and kept.
+static func content_of(data: GameData) -> Dictionary:
+	var doc := data.onboarding
+	if not Segments.on(data.tuning) or (doc.get("segments", {}) as Dictionary).is_empty():
+		return doc
+	if not doc.has(OVERLAID):
+		doc[OVERLAID] = overlaid(doc)
+	return doc[OVERLAID]
+
+
+## The week with segments.json laid over it: each field it gives for start.json,
+## for a curated quest's "onboarding" block or for a lesson takes the place of
+## the one there; everything else is as it was. The lessons are put in order
+## again, as a lesson may move to another day.
+static func overlaid(doc: Dictionary) -> Dictionary:
+	var over: Dictionary = doc.get("segments", {})
+	var out := doc.duplicate()
+	out.erase(OVERLAID)
+	out.erase("segments")
+	var start_record: Dictionary = (doc.get("start", {}) as Dictionary).duplicate(true)
+	start_record.merge(over.get("start", {}), true)
+	out["start"] = start_record
+	var quests: Dictionary = (doc.get("quests", {}) as Dictionary).duplicate()
+	var quest_changes: Dictionary = over.get("quests", {})
+	for quest_id: String in quest_changes:
+		if not quests.has(quest_id):
+			continue
+		var record: Dictionary = (quests[quest_id] as Dictionary).duplicate(true)
+		var block: Dictionary = record.get("onboarding", {})
+		block.merge(quest_changes[quest_id], true)
+		record["onboarding"] = block
+		quests[quest_id] = record
+	out["quests"] = quests
+	var lesson_changes: Dictionary = over.get("lessons", {})
+	var lessons: Array = []
+	for record: Dictionary in doc.get("lessons", []):
+		var changes: Dictionary = lesson_changes.get(str(record.get("id", "")), {})
+		if changes.is_empty():
+			lessons.append(record)
+			continue
+		var changed := record.duplicate(true)
+		changed.merge(changes.duplicate(true), true)
+		lessons.append(changed)
+	_sort_lessons(lessons)
+	out["lessons"] = lessons
 	return out
 
 
 func content() -> Dictionary:
-	return sim.data.onboarding
+	return content_of(sim.data)
 
 
 func start() -> Dictionary:
@@ -706,8 +771,18 @@ func settle() -> void:
 
 ## A stamp went through (Segments.stamp()), whatever it cost.
 func stamped() -> void:
-	if active:
-		stamps += 1
+	if not active:
+		return
+	stamps += 1
+	if stamps_day != sim.calendar.day:
+		stamps_day = sim.calendar.day
+		stamps_today = 0
+	stamps_today += 1
+
+
+## Stamps pressed today, free or not.
+func stamps_pressed_today() -> int:
+	return stamps_today if stamps_day == sim.calendar.day else 0
 
 
 ## Something the clerk looked at on the screen that is no action of its own:
@@ -825,7 +900,14 @@ func guard_runs() -> bool:
 ## applicants waiting, parties to debrief, traders with no bill yet,
 ## requests that end in a stamp, slips someone at home could take, and the
 ## stamps the open lessons suggest. Talk and mediation do not count.
+##
+## With the day in segments (K7) only the work that ends in a dispatch
+## counts, as the rest is free: slips someone at home could take, the
+## clients waiting, whose jobs will want sending, and the applicants, each
+## someone more to send once signed.
 func open_work() -> int:
+	if Segments.on(sim.tuning):
+		return sim.intake.size() + sim.applicants.size() + staffable_slips().size()
 	var count := sim.intake.size() + sim.applicants.size()
 	for party: Party in sim.parties:
 		if party.state == Party.State.WAITING_DEBRIEF:
@@ -859,6 +941,19 @@ func spare_slips() -> Array[String]:
 		free -= need
 		out.append(quest_id)
 	return out
+
+
+## How many free at home would have nothing to do once the slips they could
+## take are staffed and each client waiting has someone: what a job brought
+## in for a segment would need (K7).
+func spare_hands() -> int:
+	var free := 0
+	for adventurer: Adventurer in sim.adventurers:
+		if adventurer.is_offered(sim.knowledge):
+			free += 1
+	for quest_id: String in staffable_slips():
+		free -= maxi(1, (sim.quests[quest_id] as Quest).recommended_party_size)
+	return free - sim.intake.size()
 
 
 ## The posted slips someone free at home could take, each person counted for
@@ -897,6 +992,8 @@ func staffable_slips() -> Array[String]:
 
 
 ## While there is less stamped work than candles, something more comes in.
+## With the day in segments (K7), while there is less to send out than
+## segments left; only a client is brought then (_fallback_ready()).
 func guard() -> void:
 	if not guard_runs():
 		return
@@ -943,6 +1040,18 @@ func _bring_fallback() -> bool:
 func _fallback_ready(record: Dictionary) -> bool:
 	if used_fallbacks.has("%d:%s" % [sim.calendar.day, record.get("id", "")]):
 		return false
+	# With the day in segments a segment is filled by a job for someone at
+	# home with none, or, with nobody spare, by someone more to send.
+	if Segments.on(sim.tuning):
+		match str(record.get("brings", "")):
+			"client":
+				if spare_hands() <= 0:
+					return false
+			"applicant":
+				if spare_hands() > 0:
+					return false
+			_:
+				return false
 	match str(record.get("brings", "")):
 		"client":
 			var quest_id := str(record.get("quest", ""))
@@ -1412,9 +1521,12 @@ func snapshot() -> Dictionary:
 
 
 ## Every problem with data/onboarding/, in plain words for whoever wrote it.
-static func validate(data: GameData) -> Array[String]:
+##
+## `laid_over` is the week as segments.json leaves it, checked as the rest
+## is (_overlay_problems()); left out, the week as written.
+static func validate(data: GameData, laid_over: Dictionary = {}) -> Array[String]:
 	var problems: Array[String] = []
-	var doc := data.onboarding
+	var doc := data.onboarding if laid_over.is_empty() else laid_over
 	var start_record: Dictionary = doc.get("start", {})
 	if start_record.is_empty():
 		return problems  # no tutorial in this content
@@ -1522,7 +1634,39 @@ static func validate(data: GameData) -> Array[String]:
 	for key: String in ["leaving_event", "left_event", "overdue_event"]:
 		if EventLog.record(str(start_record.get(key, ""))).is_empty():
 			problems.append("onboarding/start.json's %s is not an event type." % key)
-	problems.append_array(Lessons.validate(data))
+	problems.append_array(Lessons.validate(data, laid_over))
+	if laid_over.is_empty():
+		problems.append_array(_overlay_problems(data, problems))
+	return problems
+
+
+## What is wrong with segments.json (K7): a part it may not change, a field of
+## start.json, a quest or a lesson that is not there, and anything the week as
+## laid over gets wrong that the week as written does not.
+static func _overlay_problems(data: GameData, found: Array[String]) -> Array[String]:
+	var problems: Array[String] = []
+	var doc := data.onboarding
+	var over: Dictionary = doc.get("segments", {})
+	if over.is_empty():
+		return problems
+	for key: String in over:
+		if not OVERLAY_PARTS.has(key) and not key in ["about", "draft"]:
+			problems.append("onboarding/segments.json may change only %s, not %s." % [", ".join(PackedStringArray(OVERLAY_PARTS)), key])
+	for key: String in over.get("start", {}):
+		if not (doc.get("start", {}) as Dictionary).has(key):
+			problems.append("onboarding/segments.json changes start.json's %s, which start.json does not have." % key)
+	for quest_id: String in over.get("quests", {}):
+		if not (doc.get("quests", {}) as Dictionary).has(quest_id):
+			problems.append("onboarding/segments.json changes the quest %s, which is not one of the week's." % quest_id)
+	var ids := (doc.get("lessons", []) as Array).map(func(record: Dictionary) -> String: return str(record.get("id", "")))
+	for lesson_id: String in over.get("lessons", {}):
+		if not ids.has(lesson_id):
+			problems.append("onboarding/segments.json changes the lesson %s, which is not a lesson." % lesson_id)
+		elif ((over["lessons"] as Dictionary)[lesson_id] as Dictionary).has("id"):
+			problems.append("onboarding/segments.json may not change the lesson %s's id." % lesson_id)
+	for problem: String in validate(data, overlaid(doc)):
+		if not found.has(problem):
+			problems.append("With the day in segments: %s" % problem)
 	return problems
 
 
@@ -1549,4 +1693,6 @@ static func drafts(data: GameData) -> Array[String]:
 	for record: Variant in data.onboarding.get("staff", []):
 		if bool((record as Dictionary).get("draft", false)):
 			out.append("Draft: %s's sheet and lines." % (record as Dictionary).get("short_name", (record as Dictionary).get("id", "?")))
+	if bool((data.onboarding.get("segments", {}) as Dictionary).get("draft", false)):
+		out.append("Draft: the tutorial's words for the day in segments (onboarding/segments.json).")
 	return out

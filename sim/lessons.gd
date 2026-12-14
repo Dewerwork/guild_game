@@ -93,6 +93,8 @@ const ROLES := {
 }
 ## Target keys that end in a stamp, which a dry pad will not give.
 const STAMPED_PAPERS: Array[String] = ["posting_form", "sign_up_form", "dispatch_form"]
+## With the day in segments (K7), the paper whose seal spends one, and its box.
+const SPENDING_PAPERS: Array[String] = ["dispatch_form", "press:seal:Stamp"]
 ## Roles that name a party, not a person.
 const PARTY_ROLES: Array[String] = ["party_a", "party_b"]
 ## The systems a lesson may wait for (requires_system) that are built. A
@@ -114,7 +116,7 @@ const HOW_WORDS: Array[String] = ["click", "press", "pick", "drag", "tick", "cho
 ## The lessons that load: every record whose system, if it names one, is built.
 static func records(data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for record: Variant in data.onboarding.get("lessons", []):
+	for record: Variant in Onboarding.content_of(data).get("lessons", []):
 		var needs := str((record as Dictionary).get("requires_system", ""))
 		if needs.is_empty() or BUILT_SYSTEMS.has(needs):
 			out.append(record)
@@ -492,13 +494,18 @@ static func _idle_all(ob: Onboarding) -> Array[String]:
 	return out
 
 
-## Whether a lesson of today's is still waiting on the candles burning.
+## Whether a lesson of today's is still waiting on the candles burning. With
+## the day in segments (K7), stamps go on being pressed after the last
+## segment, so a lesson waiting on them is still to come.
 static func _more_later(ob: Onboarding) -> bool:
-	if ob.sim.calendar.slots_left <= 0:
+	var segments := Segments.on(ob.sim.tuning)
+	if ob.sim.calendar.slots_left <= 0 and not segments:
 		return false
 	for record: Dictionary in records(ob.sim.data):
-		if state_of(ob, str(record["id"])) == WAITING and _is_due(record, ob.sim.calendar.day) \
-				and str((record.get("trigger", {}) as Dictionary).get("kind", "")) in ["slots_spent", "last_candle"]:
+		if state_of(ob, str(record["id"])) != WAITING or not _is_due(record, ob.sim.calendar.day):
+			continue
+		var kind := str((record.get("trigger", {}) as Dictionary).get("kind", ""))
+		if kind == "slots_spent" or (kind == "last_candle" and ob.sim.calendar.slots_left > 0):
 			return true
 	return false
 
@@ -518,11 +525,14 @@ static func last_settled(ob: Onboarding) -> Dictionary:
 
 ## The step ends in a stamp and the day's candles are burnt down: the pad is
 ## dry, so it cannot be done today. The note says so and the snuffer is marked.
+## With the day in segments (K7) only sending a party out needs one left.
 static func _out_of_ink(ob: Onboarding, keys: Variant) -> bool:
 	if ob.sim.calendar.slots_left > 0:
 		return false
+	var segments := Segments.on(ob.sim.tuning)
 	for key: Variant in (keys if keys is Array else [keys]):
-		if str(key).begins_with("press:") or str(key) in STAMPED_PAPERS:
+		var spends := str(key) in SPENDING_PAPERS if segments else (str(key).begins_with("press:") or str(key) in STAMPED_PAPERS)
+		if spends:
 			return true
 	return false
 
@@ -767,6 +777,9 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 		"last_candle":
 			return sim.calendar.slots_left == 0
 		"slots_spent":
+			# With the day in segments (K7) the day moves on by the stamps pressed.
+			if Segments.on(sim.tuning):
+				return ob.stamps_pressed_today() >= int(arg)
 			return sim.calendar.slots_per_day - sim.calendar.slots_left >= int(arg)
 		"looked_in":
 			return ob.count_acts("look_in", true, str(arg)) > 0
@@ -982,10 +995,11 @@ static func _rumour_about(ob: Onboarding, role_name: String) -> bool:
 # --- Checks ------------------------------------------------------------------------------
 
 
-## Every problem with data/onboarding/lessons/, in plain words.
-static func validate(data: GameData) -> Array[String]:
+## Every problem with data/onboarding/lessons/, in plain words. `laid_over`:
+## as Onboarding.validate().
+static func validate(data: GameData, laid_over: Dictionary = {}) -> Array[String]:
 	var problems: Array[String] = []
-	var doc := data.onboarding
+	var doc := data.onboarding if laid_over.is_empty() else laid_over
 	var lessons: Array = doc.get("lessons", [])
 	var ids := {}
 	for record: Variant in lessons:

@@ -161,12 +161,13 @@
       "about": "Wenna's last week: the tutorial's lessons, rails, guard and its screens",
       "sources": ["sim/onboarding.gd", "sim/lessons.gd", "sim/staff_posts.gd", "data/onboarding/*", "ui/onboarding/*",
         "tools/tutorial_clerk.gd", "tools/mark_follower.gd", "tools/play_month.gd"],
-      "tuning": ["onboarding"],
+      "tuning": ["onboarding", "calendar"],
       "keywords": ["onboarding", "tutorial", "lesson", "wenna", "guide", "crib", "mark"],
       "tests": ["test_onboarding_exam.gd", "test_onboarding_guard.gd", "test_onboarding_quarrel.gd",
         "test_onboarding_rails.gd", "test_onboarding_random.gd", "test_onboarding_rumour.gd", "test_onboarding_save.gd",
         "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
-        "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd"]
+        "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd",
+        "test_onboarding_segments.gd"]
     },
     "region": {
       "about": "The regional map (M1 to M9): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, what parties notice off the road, the jobs' causes seeded on the true map, and missions of the guild's own to the markers and the roads",

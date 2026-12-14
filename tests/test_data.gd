@@ -219,7 +219,7 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 				and not line.begins_with("Draft: stances") and not line.begins_with("Draft: voice types") \
 				and not line.begins_with("Draft: facts") and not line.begins_with("Draft: misremembering") \
 				and not line.begins_with("Draft: glimpses") and not line.begins_with("Draft: turning points") \
-				and not line.begins_with("Draft: questions"))
+				and not line.begins_with("Draft: questions") and not line.begins_with("Draft: the tutorial's"))
 	# The dispatch puzzle's skills wait for him as well (K0): the table, the
 	# aspects, the grants at 2, and every sheet's levels and what the guild
 	# has already seen of them.
@@ -236,6 +236,8 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)
 		assert_true(["a01", "a02", "a03", "a04", "a05", "a06"].has(line.get_slice(" ", 1)), "%s is one of the six" % line)
+	# The tutorial's words for the day in segments (K7).
+	assert_has(warnings, "Draft: the tutorial's words for the day in segments (onboarding/segments.json).")
 	# The words for how a job ended wait for him too (dialog D1).
 	assert_has(warnings, "Draft: event quest_returned, gist, tier_words.")
 	# And the clerk's replies to what is on someone's mind (dialog D2).

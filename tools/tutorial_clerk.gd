@@ -396,8 +396,12 @@ func _send(sim: Simulation, quest_id: String, going: bool) -> bool:
 	return false
 
 
+## With the day in segments (K7) dispatches are all the day is short of, so
+## the clerk sends only the slips the guide's note offers (Onboarding.
+## spare_slips()), keeping people at home for the lessons still to come.
 func _send_any(sim: Simulation) -> bool:
-	for quest_id: String in sim.board.duplicate():
+	var slips: Array = sim.onboarding.spare_slips() if Segments.on(sim.tuning) else sim.board.duplicate()
+	for quest_id: String in slips:
 		if _send(sim, quest_id, true):
 			return true
 	return false
@@ -576,7 +580,10 @@ func work(sim: Simulation) -> bool:
 		_sign(sim, adventurer_id)
 		if ob.stamps > before:
 			return true
-	_trade(sim)
+	# A trade is free with the day in segments: one bill a visit is enough.
+	if not Segments.on(sim.tuning) or sim.traders.any(func(trader: Market.Trader) -> bool:
+			return trader.visiting and trader.bills == 0):
+		_trade(sim)
 	return ob.stamps > before
 
 
