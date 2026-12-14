@@ -225,6 +225,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	row.add_child(_offer)
 	# The guild seal, pressed anywhere on the form, sends them.
 	_stamp = StampBox.new("Stamp", ["seal"], "Guild seal")
+	_stamp.action = "dispatch"
 	_stamp.area = self
 	_stamp.pressed_with.connect(func(_seal: String, _at: Vector2) -> void:
 		stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))

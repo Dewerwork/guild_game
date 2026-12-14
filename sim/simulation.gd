@@ -804,7 +804,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	if Causes.fee(self, quest) > 0 and not money.can_afford(Causes.fee(self, quest)):
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("dispatch"):
-		return _refuse(NO_SLOTS)
+		return _refuse(Segments.none_left(self))
 	offers.erase(quest_id)
 
 	# A plot job may have fallen through before they get there (RES-5).
@@ -2302,6 +2302,8 @@ func _build_view() -> Dictionary:
 		out["roads"] = RoadNotes.view(self)
 	if Enchant.on(tuning):
 		out["party_kit"] = true  # The kit is the party's, nobody carrying any one piece (K2).
+	if Segments.on(tuning):
+		out["segments"] = Segments.view(self)  # The day in three segments (K7).
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
@@ -5291,7 +5293,7 @@ func _next_roll() -> int:
 
 
 func _stamp(action_name: String) -> bool:
-	return calendar.spend(tuning.get_int("slot_costs." + action_name))
+	return Segments.stamp(self, action_name)
 
 
 func _current_week() -> WeekStats:

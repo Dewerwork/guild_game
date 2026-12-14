@@ -856,7 +856,7 @@ func _build() -> void:
 	hands.put_back_pressed.connect(put_back_held)
 	add_child(hands)
 	stamp_hand = StampHand.new()
-	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not _over()
+	stamp_hand.can_spend = func(box: StampBox) -> bool: return Segments.left_for(sim.view(), box.action) > 0 and not _over()
 	stamp_hand.cover = top_dialog
 	stamp_hand.missed.connect(_on_stamp_missed)
 	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
@@ -914,7 +914,7 @@ func refresh() -> void:
 	_keep_slips_in_step(view)
 	view_manager.show_view(view)
 	_show_slips(view)
-	stamp_rack.show_slots(int(view["slots_left"]) if not view["campaign_over"] else 0)
+	stamp_rack.show_slots(Segments.left_for(view, "") if not view["campaign_over"] else 0)
 	if tracking_book.visible:
 		tracking_book.show_view(view)
 	if day_book.visible:
@@ -1843,7 +1843,7 @@ func _stamp_then(target: Control, word: String, then: Callable, pressed_at: Vect
 	if pressed_at == Vector2.INF:
 		pressed_at = stamp_hand.take_press_point()
 	desk_view.show_slots(sim.view())
-	stamp_rack.show_slots(int(sim.view()["slots_left"]))
+	stamp_rack.show_slots(Segments.left_for(sim.view(), ""))
 	if stamp_seconds <= 0.0:
 		then.call()
 		return
@@ -4506,8 +4506,9 @@ func top_dialog() -> Control:
 ## A press that did nothing: a dry pad says so on the message slip.
 func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
 	if why == "dry":
-		say("The ink pad is dry: no time slots are left today." if not _over()
-			else "The campaign is over.")
+		var segments: Dictionary = sim.view().get("segments", {})
+		say("The campaign is over." if _over() else (str(segments["none_left"]) if not segments.is_empty()
+			else "The ink pad is dry: no time slots are left today."))
 	elif why == "not_ready" and not stamp_hand.missed_reason.is_empty():
 		# A box that is not ready says why where the clerk is looking.
 		say(stamp_hand.missed_reason.trim_suffix(".") + ".")

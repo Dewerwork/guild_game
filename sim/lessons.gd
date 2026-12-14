@@ -139,8 +139,12 @@ static func offered(ob: Onboarding) -> Dictionary:
 	return {}
 
 
-## Candles spent since the week began: the lessons' clock.
+## Candles spent since the week began: the lessons' clock. While the day is
+## in segments (K7) most stamps are free, so it counts the stamps pressed
+## instead: the same count on a day whose every candle is spent.
 static func tick(ob: Onboarding) -> int:
+	if Segments.on(ob.sim.tuning):
+		return ob.stamps
 	var calendar := ob.sim.calendar
 	return (calendar.day - 1) * calendar.slots_per_day + calendar.slots_per_day - calendar.slots_left
 

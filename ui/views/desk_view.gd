@@ -246,10 +246,15 @@ func _show_calendar(view: Dictionary) -> void:
 
 
 ## One candle per time slot, lit while it is left and burnt down once used.
-## The candle that has just gone out gives a puff of smoke.
+## The candle that has just gone out gives a puff of smoke. With the day in
+## segments (K7) there is one candle for each, and the tooltip names the
+## segment the day is in.
 func show_slots(view: Dictionary) -> void:
 	var left := int(view["slots_left"])
 	var total := int(view["slots_per_day"])
+	var segments: Dictionary = view.get("segments", {})
+	candles.tooltip_text = "Candles: the time left today" if segments.is_empty() \
+		else "Candles: %s. %s" % [segments["now"], segments["tooltip"]]
 	var puff := _slots_shown > left and _slots_shown <= total
 	UiKit.clear(candles)
 	candles.size = Vector2(CANDLE_STEP * total, 66)

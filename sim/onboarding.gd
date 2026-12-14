@@ -48,7 +48,7 @@ const FIELD_KINDS := {
 	"say_queue": "temporary", "pointing": "temporary", "covered_week": "then", "days_used": "then", "asker_day": "then",
 	"early_said": "temporary", "step_at": "now", "step_from": "now", "stuck_for": "now", "stuck_count": "now",
 	"seen_off": "then", "ended_day": "then", "first_sign_told": "then",
-	"log_seen": "meta", "day_ending": "temporary",
+	"log_seen": "meta", "day_ending": "temporary", "stamps": "then",
 }
 ## The variables a save leaves out, and why (SaveState).
 const SAVE_SKIP := {"sim": "the simulation it belongs to, given when it is made"}
@@ -114,6 +114,9 @@ var first_sign_told: bool = false
 var log_seen: int = 0
 ## True only while the day's last lessons are settled, as the day ends.
 var day_ending: bool = false
+## Stamps pressed this week, free or not: the lessons' clock while the day is
+## in segments (Lessons.tick(), dispatch puzzle K7).
+var stamps: int = 0
 
 
 func _init(simulation: Simulation) -> void:
@@ -699,6 +702,12 @@ func settle() -> void:
 	guard()
 	Lessons.update(self)
 	stage_scene()
+
+
+## A stamp went through (Segments.stamp()), whatever it cost.
+func stamped() -> void:
+	if active:
+		stamps += 1
 
 
 ## Something the clerk looked at on the screen that is no action of its own:

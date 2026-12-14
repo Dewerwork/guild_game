@@ -215,13 +215,13 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 		post.set_ready(false, "Needs %s" % _list(missing))
 	elif _stamping:
 		post.set_ready(false, "Posted")
-	elif int(view["slots_left"]) <= 0:
+	elif Segments.left_for(view, "post_quest") <= 0:
 		post.set_ready(true)
 	post.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: post_requested.emit(quest_id))
 	row.add_child(post)
 	set_foot(row)
 	var hint := _error
-	if hint.is_empty() and missing.is_empty() and not over and int(view["slots_left"]) <= 0:
+	if hint.is_empty() and missing.is_empty() and not over and Segments.left_for(view, "post_quest") <= 0:
 		hint = "No time slots left today to post it."
 	note(hint)
 

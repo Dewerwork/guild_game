@@ -3,6 +3,7 @@
     "days_in_month": 28,
     "days_per_week": 7,
     "slots_per_day": 8,
+    "segments": false,
     "months_in_campaign": 1
   },
   "slot_costs": {

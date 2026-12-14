@@ -141,7 +141,7 @@ func play_day(sim: Simulation) -> void:
 	_examiner(sim)
 
 	for quest: Dictionary in sim.view()["board"]:
-		if _slots(sim) == 0:
+		if _slots(sim, "dispatch") == 0:
 			break
 		if rng.randf() > 0.6:
 			continue
@@ -861,7 +861,7 @@ func _answer_request(sim: Simulation, adventurer_id: String) -> void:
 		offered.append(str(choice["id"]))
 	if roll < 0.5 and offered.has("grant"):
 		var result := sim.choose(key, "grant")
-		if result.has("dispatch_quest") and _slots(sim) > 0:
+		if result.has("dispatch_quest") and _slots(sim, "dispatch") > 0:
 			_send(sim, str(result["dispatch_quest"]), [adventurer_id], [])
 	elif roll < 0.85 and offered.has("refuse_reason"):
 		sim.choose(key, "refuse_reason")
@@ -877,8 +877,10 @@ func _open(sim: Simulation, key: String) -> bool:
 	return not talk.is_empty() and not talk["ended"]
 
 
-func _slots(sim: Simulation) -> int:
-	return int(sim.view()["slots_left"])
+## The slots left for an action today: with the day in segments (K7) a free
+## action has as many as it likes and a dispatch has the segments left.
+func _slots(sim: Simulation, action := "") -> int:
+	return Segments.left_for(sim.view(), action)
 
 
 ## Fisher-Yates shuffle with this player's own generator.

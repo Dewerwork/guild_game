@@ -1156,6 +1156,7 @@ func validate() -> Array[String]:
 	problems.append_array(Skills.validate(self))
 	problems.append_array(Puzzle.validate(self))
 	problems.append_array(Enchant.validate(self))
+	problems.append_array(Segments.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))
