@@ -1,0 +1,13 @@
+{
+  "skill": "tactics",
+  "draft": true,
+  "covered": [
+    "{name} picked the ground and told us where to stand. It worked."
+  ],
+  "near_miss": [
+    "{name} had a plan, and it nearly came apart on us."
+  ],
+  "failed": [
+    "{name} read the fight wrong, and they had us where they wanted us."
+  ]
+}

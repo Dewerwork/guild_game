@@ -25,9 +25,11 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## back, LAY-8) and road_draft (true while the road chosen awaits David).
 ## Then at_risk: true when someone's life hangs on the job (TMP-4). Last,
 ## patience: how badly the client needs the help, one of the words in
-## interview.patience_words, "ordinary" when left out (INT-8; PB83).
+## interview.patience_words, "ordinary" when left out (INT-8; PB83). With
+## the dispatch puzzle, a hand-written slip (puzzle, Puzzle; K1) and the
+## debrief's own words for its tags (beat_lines, Beats; K4).
 const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "region_place", "cause", "season", "road", "road_tags",
-	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience"]
+	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience", "puzzle", "beat_lines"]
 ## The words a client names their patience by (INT-8), as plot slips do;
 ## interview.patience_words gives each its number.
 const PATIENCE_WORDS: Array[String] = ["desperate", "urgent", "ordinary", "brisk"]

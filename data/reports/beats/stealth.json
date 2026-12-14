@@ -1,0 +1,13 @@
+{
+  "skill": "stealth",
+  "draft": true,
+  "covered": [
+    "{name} got us past unseen."
+  ],
+  "near_miss": [
+    "{name} got us past, though we were nearly seen."
+  ],
+  "failed": [
+    "{name} tried to get us past quietly, and we were seen."
+  ]
+}

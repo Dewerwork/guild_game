@@ -116,6 +116,7 @@ paperwork on the desk below.
 | 97. Dispatch puzzle stage K1: the puzzle resolver (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `resolution.puzzle`, on in the game, a party no longer goes out on a fit and a roll. Every quest asks a list of lines, each a tag at a level from 0 to 6, with a rule (the best member's level, the party's levels added up, or everyone's), a stake (time, the fee, blood or the job) and the layer it is met in. A quest record or a plot slip may write its own (`puzzle`, `truth.puzzle`); otherwise `Puzzle.of` builds one when the quest is loaded and writes nothing: the visible tags at the true rank's level, the first for the job and the rest for blood, the hidden hazards as lines the slip does not show, and the road's own tags each way at its danger's level, for time. A party covers a line or falls short of it by levels; nobody at all is a gap, three levels short. Each line short rolls once, 8.33 in 100 for each level short, never more than 25 (`shortfall`), and a line that fails costs its stake (`stake`): two more days, half the fee and loot, someone hurt (badly hurt on a gap, and one in four of those dies), or the job: a Retreat at the work, turned back on the road out, the loot lost on the way home. Every line covered is a Clean success, another stake failed a Costly one, the job failed a Retreat, and a death a Disaster. The slip lists its lines and the party it takes ("A party of 2 to 3."); the dispatch form shows each line covered, short, nobody or "?" for the people at the counter, as the clerk's files have them, with a claim marked "?"; a file shows its skills by tag, proven in ink, claimed in pencil. No chance or roll is ever shown. A rank-up raises the lead skill to the new rank's level, and each tag a milestone named raises the best skill for it by one. Hidden hazards, pressing on, pooling, trouble on the way home, road lore and herbs are off under it; navigation, talents, armour, medicine and the tutorial week's rails work as before. The balance tool's `puzzle` rule set meets the brief's 6.6 (`docs/balance/k1-puzzle.md`). Both golden masters were recorded again with the switch on: the random player's campaigns end with more of the guild alive (18, 18 and 19 at day 56, against 14, 11 and 16), and the year at scale ends with 87 alive against 28. The tutorial's lesson on asking about a last job marks the line under Work, since without a Triumph the overstater no longer comes to the desk with it. The slip asks each default line at the client's estimate of the rank, or at the true rank once a debrief has told it, and the party meets the true rank's level; the dispatch form and what the clerk saw at dispatch read the slip's ask, so a job its client underrates looks covered at the counter (decided after K1, which showed the true rank on every slip). The words (`data/reports/puzzle.json`) are a draft for David. |
 | 98. Dispatch puzzle stage K2: items that grant and improve (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.enchant` (and the puzzle), on in the game, a magical piece helps one skill: it grants it at level 1 to as many members as it has Grant runes, to those with the least for the tag who lack it, and raises everyone with the skill by its Boost. The armoury lends the kit to the party, one piece a member at most, with no carrier, and on each line the one piece for each skill that does it the most good counts: pieces never stack. A piece may carry a maker's mark or a curse: Tithe takes from the skill its aspects mirror to; Unlucky (1 to 3) halves the loot and, from level 2, raises a short line's chance under the cap; Hunger eats a level after each job and breaks the piece at nothing; Dawdle (1 to 3) adds a day a level to each leg of the road. The temple lifts a curse for 200 copper from the armoury ledger. The armoury pays a set price for found pieces (`items.price`: by Boost, Grant and mark, a curse halving it, then the wear), and the debrief offers "Keep it for the armoury" or "Sell it yourselves, in town", with no haggle. The armoury ledger, the dispatch form's kit and the debrief's loot show each piece's card at once ("Shield work. Grants 1."); reading them is K3's. 24 found pieces, one to a skill, drawn by jobs of rank E and up; 4 plot pieces on the spare cells; 13 of the traders' goods and relics enchanted. The old carrier's curse (R7) is not laid with the switch on. The golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 15, 17 and 18 alive, against 18, 18 and 19, and the year at scale ends with 88 alive and 1,124 in the purse, against 87 and 1,519. The pieces, their words and their prices are a draft for David. |
 | 99. Dispatch puzzle stage K7: the day in three segments (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `calendar.segments`, on in the game with `calendar.slots_per_day` 3, the day is morning, afternoon and evening, a candle each, and only sending a party out burns one (`Segments`, `sim/segments.gd`; reading an item and a quest of the desk's own will too, once they are built). Every other stamp is free: posting, signing, debriefs, trade, the rooms, the infirmary, searches. End the day when you like; the snuffer plays the rest out as before. The candles' tooltip names the part of the day, and only the dispatch form's seal finds the pad dry, saying why. Nothing new is saved. The tutorial week is laid over by `data/onboarding/segments.json` while the switch is on: the candle words are reworded in 14 lessons and the standing note, day 1 ends after two dispatches with the evening left, the guard counts only work that ends in a dispatch and brings a job for someone spare or an applicant when nobody is, and two people are kept at home for the lessons to come, not four. The week's cast is small, so played by the tutorial clerk days 1 to 7 send 2, 2, 1, 0, 3, 3 and 3 parties; day 4's people are in the rooms. Followed by marks alone, the week finishes with no new hole. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 19, 16 and 17 alive, against 15, 17 and 18, and the year at scale ends with 91 alive and 1,171 in the purse, against 88 and 1,124. The words are a draft for David. |
+| 100. Dispatch puzzle stage K4: the debrief as beats (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `debrief.beats` (and the puzzle), on in the game, the lead tells the trip one beat for each line the party met, in order, out, at the job and home, in that layer's part after the road (`Beats`, `sim/beats.gd`): who covered it, in the words of the skill they covered it with ("Sister Maelis said the rites, and the dead lay still."), and the piece that helped; a near miss, a line short that still passed; or a failure, with what its stake cost ("That was the end of the job."). A line nobody could even try is told by its tag ("None of us knew that country, and it beat us."). The lead is "I", named last. A quest record may carry its own `beat_lines`, by tag, which win. A death is said first, before the ending, and once. A beat of a hidden hazard at the work has told the clerk of it. After the debrief, the guild card proves each skill that covered a line, and each claim the clerk leaned on where its line came up short, at its true level, by `card`; the slip, the dispatch form and what the clerk sees at the next dispatch show the job as the party found it: every line at its true level, the hidden ones too, under "As the party found it". The party's record keeps the skill each member was counted in (`skills`). Both golden masters were recorded again with the switch on; nothing in play moves (the campaigns end day 56 with 19, 16 and 17 alive, and the year at scale with 91 alive and 1,171 in the purse, as before), only the words, the files and the parties' records. The lines, 72 for the 24 skills and the shared ones (`data/reports/beats/`, `data/reports/debrief_beats.json`), are a draft for David. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -536,13 +537,17 @@ there next time. Words to click on a paper are free, in black ink.
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble, or anywhere on its card: the debrief opens at once, and a time
-   slot is spent. They step up to the counter and the
+   bubble, or anywhere on its card: the debrief opens at once, and costs
+   none of the day. They step up to the counter and the
    screen turns to them: whoever speaks stands in the middle, and the others
    are busts beside them. Each answer comes in a bubble from whoever gives
    it, with their name on it.
-   They give you the gist: how it went, who is hurt or dead, and the
-   pay. Injuries are told by name and place, such as cracked ribs (torso),
+   They give you the gist: who died, first, then how it went, who is hurt,
+   and the pay. In between, the one telling it goes through the job line by
+   line, out, at the job and home: who covered each, the piece that helped,
+   the line they only just got through and the one that cost them. Each
+   skill they saw at work goes on that person's file as proven, and the slip
+   shows the job as they found it, every line at its true level. Injuries are told by name and place, such as cracked ribs (torso),
    but only what each of them owns up to: the brave and the ambitious keep a
    wound quiet if it does not hurt too much, and nobody mentions nightmares
    at a debrief. Survivors split the client's payment, less the guild's fee,
@@ -1584,6 +1589,7 @@ script again. No code needs changing.
 | `shortfall` | The dispatch puzzle (stage K1): the chance in 100 that a line fails for each level a party is short of it (`percent_per_level`, 8.33), the most it can be (`cap_percent`, 25), and how many levels short a line nobody covers counts as (`gap_levels`, 3) |
 | `stake` | The dispatch puzzle (stage K1): what a failed line costs by its stake: the days a Time stake adds (`time_days`, 2), what each failed Reward stake multiplies the fee and loot by (`reward_factor`, 0.5), and the chance in 100 that a Blood stake failed on a gap kills the one it strikes (`gap_death_percent`, 25) |
 | `puzzle` | The dispatch puzzle (stage K1): the default lines' rule (`rule`, `best`) and stakes (the first line's, `first_stake`, `job`; the rest, `other_stake`, `blood`; a hidden hazard's, `hidden_stake`, `blood`; the road's own, `route_stake`, `time`), and the tier each outcome is at the work and home (`tier_covered`, `tier_costly`, `tier_job`, `tier_death`) and on the road (`tier_road_clear`, `tier_road_costly`, `tier_road_job`, `tier_road_death`) |
+| `debrief` | The debrief as beats (dispatch puzzle stage K4): the switch (`beats`, off in the tests' fixture; it needs `resolution.puzzle`) |
 | `items` | Items that grant and improve (dispatch puzzle stage K2): the switch (`enchant`, off in the tests' fixture; it needs `resolution.puzzle`), Unlucky's extra chance in 100 on a short line by its level (`unlucky`: for each level short, `per_level`, and on a gap, `per_gap`; nothing at level 1, 1 a level at 2, 5 and 5 at 3), what Unlucky cuts the loot to (`unlucky_loot_factor`, 0.5), the days Dawdle adds to each leg of the road for each level (`dawdle_days`, 1), and the armoury's set price (`price`: `base` 20, `per_boost` 30, `per_grant` 40, a maker's mark `maker` 20, and a curse down to `curse_percent` 50) |
 | `persuasion` | How much of the dislike between two members each pooled point of Persuasion takes off (`friction_cut_per_point`, a third; never turning it to liking), and the pooled rating that halves what low spirits cost (`steadies_morale_at`, 2) |
 | `deception` | What each pooled point of Deception adds to the chance in 100 of one more piece of loot when the work succeeds (`loot_chance_per_point`, 10), and the pooled rating from which a Triumph's loot is a step better (`better_loot_at`, 3) |
@@ -1700,9 +1706,11 @@ The other data files hold content:
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
 | `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3) or something other than the job (`found_other`, M8); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
-| `data/reports/puzzle.json` | The dispatch puzzle's words (stage K1), in draft: a line on the slip (`line`, "{tag} {level}, {rule}, for {stake}") and the "?" for a level the client did not give, each rule and stake in words, each line's cover at the counter (`cover`), the gauge under them (`gauge`), the party a slip takes (`party`) and the file's heading for skills (`skills`) |
+| `data/reports/puzzle.json` | The dispatch puzzle's words (stage K1), in draft: a line on the slip (`line`, "{tag} {level}, {rule}, for {stake}") and the "?" for a level the client did not give, each rule and stake in words, each line's cover at the counter (`cover`), the gauge under them (`gauge`), the party a slip takes (`party`), the file's heading for skills (`skills`) and the slip's heading once a party has debriefed the job (`found`, K4) |
 | `data/reports/enchant.json` | An item's card (stage K2), in draft: its skill, or `no_skill` for a piece on a spare cell, its grants and boost, each mark (`marks`, a Tithe that takes nothing as `tithe_nothing`), and the day's log lines when the temple lifts a curse (`lifted`) and when Hunger breaks a piece (`broke`) |
 | `data/reports/segments.json` | The day in segments (dispatch puzzle K7), in draft: the segments' names (Morning, Afternoon, Evening), the word once all are spent, the candles' tooltip and the words when a dispatch finds none left |
+| `data/reports/beats/<skill>.json` | The debrief's beats for one skill (dispatch puzzle K4), in draft: `skill`, and a list each of `covered`, `near_miss` and `failed` lines, said by the lead with `{name}` (who was counted on the line, the lead as "I"), `{item}` and `{tag}`. One file for each of the 24 skills |
+| `data/reports/debrief_beats.json` | The words every beat shares (dispatch puzzle K4), in draft: the line after a covered one a piece helped (`with_item`), what a failed line's stake cost (`stakes`: `time`, `reward`, `blood` as `hurt` or `spared` by whether anyone came to harm there, and the job's by the layer), and a line nobody could try, by tag (`nobody`, each `near_miss` and `failed`) |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -7731,6 +7739,45 @@ Stage K7 is the day in three segments, behind `calendar.segments` (with
   pressed. Listening at a table waits for talk to hear (`talk_to_hear`),
   and the quarrel's lesson marks the next line on the sheet when one side
   comes to tell their story first. The words are a draft for David.
+
+Stage K4 is the debrief as beats, behind `debrief.beats` (which needs the
+puzzle; it came after K7, as section 17 of the brief orders them, and after
+K2):
+
+- **A beat a line.** `Beats.build` (`sim/beats.gd`) makes one beat for each
+  line the party met, in layer order, from the party's `rolled` lines: a
+  covered line (nothing short), a near miss (short, and its roll passed) or
+  a failure. Each is told by the lead in its layer's part, after the road
+  and before any treatment, and the report keeps them as `beats`.
+- **Whose words.** A line someone tried is told in the words of the skill
+  they were counted in (`Cover` now keeps it, `skills`, beside `by`): its
+  `covered`, `near_miss` or `failed` line. A covered line that used a piece
+  adds `with_item` ("The rowan wand earned its keep."); a failed one adds
+  what its stake cost: days, the fee, blood (someone hurt, or not, by the
+  harm that landed in that layer) or the job (by where: turned back,
+  the end of the job, or what they were bringing home lost). A line nobody
+  could try at all, a gap, is told by its tag (`nobody`).
+- **Who is named.** Everyone counted on the line, by first name, the lead
+  as "I" and last ("Bryn and I"). On a line everyone must meet that came
+  up short, only those below its level.
+- **A quest's own lines.** A quest record may carry `beat_lines`, `{tag:
+  {"covered", "near_miss", "failed"}}`, each a line or a list, which win
+  over the skill's for a line someone tried. A gap is told from the shared
+  words all the same. A plot slip has none yet.
+- **A death first.** The opening says "We lost ..." before the ending, and
+  not again after the parts (`told_in_beats`).
+- **Honest.** A lead who would lie still tells every beat: the slip shows
+  the true lines after the debrief either way. A beat of a hidden hazard at
+  the work tells the clerk of it, as an honest lead's part does.
+- **The guild card.** When the debrief is stamped, for those who came home:
+  each skill counted on a line covered is proven at its true level, by
+  `card`; so is each claim the clerk leaned on at dispatch (the record's
+  `seen`, on their word alone) where the slip's line came up short. A skill
+  already proven at its level is left as it was.
+- **The slip as the party found it.** Once a party has reached the work and
+  debriefed it, the slip, the dispatch form's cover and what the clerk saw
+  at the next dispatch read every line at its true level, the hidden ones
+  too, under "As the party found it" (`Beats.as_known`).
 
 ## Writing conversations
 

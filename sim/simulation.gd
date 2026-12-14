@@ -1175,6 +1175,7 @@ func debrief(party_id: int) -> Dictionary:
 		if plot_parts.has(part):
 			party.report[part] = plot_parts[part]
 	RoadSights.report(self, party, quest, survivors)
+	Beats.card(party, survivors, data, calendar.day)
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk

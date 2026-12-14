@@ -163,7 +163,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_line_labels.clear()
 	_gauge = null
 	if not puzzle.is_empty():
-		add_section("The job asks")
+		add_section(str(puzzle.get("heading", "The job asks")))
 		for i: int in (puzzle["lines"] as Array).size():
 			var line_label := UiKit.wrapped(str(puzzle["lines"][i]["text"]), UiKit.INK, SMALL_PRINT)
 			line_label.name = "PuzzleLine%d" % i

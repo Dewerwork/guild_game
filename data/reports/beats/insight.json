@@ -1,0 +1,13 @@
+{
+  "skill": "insight",
+  "draft": true,
+  "covered": [
+    "{name} saw what they were after before they said it."
+  ],
+  "near_miss": [
+    "{name} caught on to what they wanted, late, but in time."
+  ],
+  "failed": [
+    "{name} took them at their word, and we shouldn't have."
+  ]
+}

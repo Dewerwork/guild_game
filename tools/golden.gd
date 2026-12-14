@@ -75,6 +75,9 @@ const SETTINGS := {
 	# puzzle K7).
 	"calendar.segments": true,
 	"calendar.slots_per_day": 3,
+	# The debrief tells the trip a beat for each line, and the guild card
+	# proves the skills it showed (dispatch puzzle K4).
+	"debrief.beats": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -214,6 +217,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("items.enchant")
 	settings.erase("calendar.segments")
 	settings.erase("calendar.slots_per_day")
+	settings.erase("debrief.beats")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

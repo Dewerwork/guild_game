@@ -11,8 +11,10 @@ extends RefCounted
 ##   "reached": the level the rule counts, "short": levels below the line's
 ##   (a gap counts as shortfall.gap_levels), "gap": true when nobody has a
 ##   skill that maps to the tag at all, "unproven": true when the level
-##   reached rests on a skill the clerk has only been told of, and "by": the
-##   members whose levels were counted.
+##   reached rests on a skill the clerk has only been told of, "by": the
+##   members whose levels were counted, and "skills": the skill each of them
+##   was counted in, in the same order (the debrief's beats and the guild
+##   card read it, K4).
 ##
 ## Two ways to count: from the truth (the resolver's, at dispatch) and from
 ## what the clerk knows (the gauge on the form): a proven skill at its
@@ -84,19 +86,24 @@ static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_
 	var out := line.duplicate()
 	var levels: Array[int] = []
 	var claimed: Array[bool] = []
+	var used: Array[String] = []
 	for member: Dictionary in skill_levels_of:
 		var best := 0
 		var unproven := false
+		var best_skill := ""
 		for skill_id: Variant in member:
 			var level := int(member[skill_id]["level"])
 			var claim := bool(member[skill_id]["unproven"])
 			if level > best or (level == best and unproven and not claim):
 				best = level
 				unproven = claim
+				best_skill = str(skill_id)
 		levels.append(best)
 		claimed.append(unproven and best > 0)
+		used.append(best_skill)
 	var reached := 0
 	var by: Array[String] = []
+	var skills: Array[String] = []
 	var unproven := false
 	match str(line["rule"]):
 		SUM:
@@ -104,11 +111,13 @@ static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_
 				reached += levels[i]
 				if levels[i] > 0:
 					by.append(members[i].id)
+					skills.append(used[i])
 					unproven = unproven or claimed[i]
 		EVERYONE:
 			reached = levels.min() if not levels.is_empty() else 0
 			for i: int in levels.size():
 				by.append(members[i].id)
+				skills.append(used[i])
 				unproven = unproven or claimed[i]
 		_:
 			var best := -1
@@ -119,6 +128,7 @@ static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_
 			if best >= 0 and levels[best] > 0:
 				reached = levels[best]
 				by.append(members[best].id)
+				skills.append(used[best])
 				unproven = claimed[best]
 	var wanted := int(line["level"])
 	var gap := wanted > 0 and not levels.any(func(level: int) -> bool: return level > 0)
@@ -127,6 +137,7 @@ static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_
 	out["short"] = data.tuning.get_int("shortfall.gap_levels") if gap else maxi(0, wanted - reached)
 	out["unproven"] = unproven and wanted > 0
 	out["by"] = by
+	out["skills"] = skills
 	return out
 
 

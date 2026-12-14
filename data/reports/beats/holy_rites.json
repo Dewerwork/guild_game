@@ -1,0 +1,13 @@
+{
+  "skill": "holy_rites",
+  "draft": true,
+  "covered": [
+    "{name} said the rites, and the dead lay still."
+  ],
+  "near_miss": [
+    "{name} said the rites, and the dead were slow to listen."
+  ],
+  "failed": [
+    "{name} said the rites, and the dead paid them no mind."
+  ]
+}

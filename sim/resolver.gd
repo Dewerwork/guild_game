@@ -264,7 +264,7 @@ static func _layered(ctx: Dictionary) -> Dictionary:
 ## talents, armour, medicine and the week-one rails work as they do with
 ## layers. The result also holds "puzzle": what the clerk saw at dispatch
 ## ("seen", Cover.of from what the clerk knows, of the lines as the slip
-## asks them, and its "gauge") and every line as the truth covered and
+## asks them or as a debrief found them, Beats.as_known, and its "gauge") and every line as the truth covered and
 ## rolled it ("rolled"). The main roll is drawn all the same, so the main
 ## generator moves as it always has.
 static func _puzzle(ctx: Dictionary) -> Dictionary:
@@ -289,7 +289,7 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 	ctx["unlucky"] = Enchant.curse_level(kit, Enchant.UNLUCKY)
 	var dawdle := Enchant.dawdle_days(kit, tuning) if on_road else 0
 	ctx["dawdle_days"] = 2 * dawdle
-	var seen := Cover.of(Puzzle.as_asked(lines), members, data, true, [], kit)
+	var seen := Cover.of(Beats.as_known(quest, lines, data), members, data, true, [], kit)
 	var spared: Array[Dictionary] = []
 	var layers: Array[Dictionary] = []
 	var out := {

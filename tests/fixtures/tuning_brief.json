@@ -223,6 +223,9 @@
     "reward_factor": 0.5,
     "gap_death_percent": 25
   },
+  "debrief": {
+    "beats": false
+  },
   "items": {
     "enchant": false,
     "unlucky": {

@@ -74,7 +74,7 @@ static func fill(paper: Paper, slip: Dictionary, today: int, grey: bool = false)
 		asks.name = "PuzzleLines"
 		for line: Dictionary in puzzle["lines"]:
 			asks.add_child(UiKit.wrapped(str(line["text"]), UiKit.INK, Paper.SMALL_PRINT))
-		paper.add_block(Paper.field("The job asks", asks))
+		paper.add_block(Paper.field(str(puzzle.get("heading", "The job asks")), asks))
 	paper.add_block(Paper.field("For", UiKit.wrapped(str(slip["client_name"]), UiKit.INK, Paper.SMALL_PRINT)))
 	var party := "%d recommended" % int(slip["recommended_party_size"])
 	if not puzzle.is_empty():

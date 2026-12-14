@@ -10,24 +10,30 @@ extends RefCounted
 ## (a hidden hazard, a road's own trouble) is not on the slip at all, and how
 ## a missing line shows is K5's; a line whose level the client did not give
 ## shows "?" and never its level, nor how short anyone is of it. No chance
-## and no roll is shown anywhere.
+## and no roll is shown anywhere. Once a party has debriefed the job with
+## the beats on (K4), the slip shows it as they found it: every line, at its
+## true level (Beats.as_known), under its own heading.
 ## The words are data/reports/puzzle.json's.
 
 
 ## The slip's lines and party limits, for Simulation.quest_view to merge:
 ## {"puzzle": {"lines": [{"tag", "level" (-1 when not given), "rule",
-## "stake", "text"}], "party_min", "party_max", "party_text"}}.
+## "stake", "text"}], "party_min", "party_max", "party_text", "heading" (only
+## as the party found it)}}.
 static func slip(quest: Quest, data: GameData) -> Dictionary:
 	if not Puzzle.on(data.tuning):
 		return {}
 	var block := Puzzle.of(quest, data)
 	var words := _words(data)
 	var lines: Array[Dictionary] = []
-	for line: Dictionary in Puzzle.as_asked(block["tags"]):
+	for line: Dictionary in Beats.as_known(quest, block["tags"], data):
 		if str(line["shown"]) != Puzzle.BLANK:
 			lines.append(_line_view(line, data, words))
-	return {"puzzle": {"lines": lines, "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
-		"party_text": str(words.get("party", "")).format({"least": block["party_min"], "most": block["party_max"]})}}
+	var out := {"lines": lines, "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
+		"party_text": str(words.get("party", "")).format({"least": block["party_min"], "most": block["party_max"]})}
+	if Beats.found(quest, data):
+		out["heading"] = str(words.get("found", ""))
+	return {"puzzle": out}
 
 
 ## The cover of a slip's lines by the people at the counter, as the clerk's
@@ -42,7 +48,7 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 	var words := _words(data)
 	var cover_words: Dictionary = words.get("cover", {})
 	var shown: Array[Dictionary] = []
-	for line: Dictionary in Puzzle.as_asked(Puzzle.of(quest, data)["tags"]):
+	for line: Dictionary in Beats.as_known(quest, Puzzle.of(quest, data)["tags"], data):
 		if str(line["shown"]) != Puzzle.BLANK:
 			shown.append(line)
 	var covered := Cover.of(shown, members, data, true, [], kit)

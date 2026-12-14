@@ -1,5 +1,5 @@
 {
-  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Draft: David's to reword.",
+  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Once a party has debriefed the job (K4), the slip's lines are headed found. Draft: David's to reword.",
   "draft": true,
   "line": "{tag} {level}, {rule}, for {stake}",
   "level_hidden": "?",
@@ -13,5 +13,6 @@
     "unproven": "{unproven} on their word alone."
   },
   "party": "A party of {least} to {most}.",
-  "skills": "Skills"
+  "skills": "Skills",
+  "found": "As the party found it"
 }

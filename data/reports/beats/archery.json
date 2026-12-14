@@ -1,0 +1,13 @@
+{
+  "skill": "archery",
+  "draft": true,
+  "covered": [
+    "{name} shot them out of the air."
+  ],
+  "near_miss": [
+    "{name} brought them down, and used every arrow doing it."
+  ],
+  "failed": [
+    "{name} couldn't hit them. They were too quick."
+  ]
+}

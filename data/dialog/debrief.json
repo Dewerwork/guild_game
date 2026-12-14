@@ -7,6 +7,9 @@
       "say": [
         {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"plot_job": false}, {"told_in_beats": true}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+        ]},
+        {"speaker": "lead", "one_of": [
           {"when": [{"plot_job": true}], "text": "{plot_opening}"},
           {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
           {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
@@ -39,7 +42,7 @@
           {"when": [{"told_in_parts": false}, {"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"plot_job": false}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+          {"when": [{"plot_job": false}, {"told_in_beats": false}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}

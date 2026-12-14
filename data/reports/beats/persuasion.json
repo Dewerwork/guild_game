@@ -1,0 +1,13 @@
+{
+  "skill": "persuasion",
+  "draft": true,
+  "covered": [
+    "{name} did the talking, and they came round."
+  ],
+  "near_miss": [
+    "{name} talked them round in the end, though it was close."
+  ],
+  "failed": [
+    "{name} couldn't talk them round."
+  ]
+}

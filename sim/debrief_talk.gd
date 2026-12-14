@@ -35,7 +35,7 @@ const SPEC := {
 		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit", "told_in_parts",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
-		"walked_off", "plot_job"],
+		"walked_off", "plot_job", "told_in_beats"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
 		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer",
 		"sight_hint", "answer_sight"],
@@ -395,6 +395,12 @@ func pred_in_layers(arg: Variant) -> bool:
 ## said again.
 func pred_told_in_parts(arg: Variant) -> bool:
 	return (not (party.report.get("parts", []) as Array).is_empty()) == bool(arg)
+
+
+## The trip told in beats (dispatch puzzle K4, Beats): a death is said
+## first, before the ending, and not again after the parts.
+func pred_told_in_beats(arg: Variant) -> bool:
+	return (not (party.report.get("beats", []) as Array).is_empty()) == bool(arg)
 
 
 ## The road turned them back before the work (quest resolution 7.5).

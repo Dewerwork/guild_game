@@ -529,6 +529,14 @@ static func read_reports(dir_path: String) -> Dictionary:
 			var doc: Variant = read_json(dir_path.path_join(file_name))
 			if doc is Dictionary:
 				out[file_name.get_basename()] = doc
+	# A folder is a kind of its own, file name to document (reports/beats/, K4).
+	for folder: String in DirAccess.get_directories_at(dir_path):
+		var docs := {}
+		for file_name: String in DirAccess.get_files_at(dir_path.path_join(folder)):
+			var doc: Variant = read_json(dir_path.path_join(folder).path_join(file_name)) if file_name.ends_with(".json") else null
+			if doc is Dictionary:
+				docs[file_name.get_basename()] = doc
+		out[folder] = docs
 	return out
 
 
@@ -1157,6 +1165,7 @@ func validate() -> Array[String]:
 	problems.append_array(Puzzle.validate(self))
 	problems.append_array(Enchant.validate(self))
 	problems.append_array(Segments.validate(self))
+	problems.append_array(Beats.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

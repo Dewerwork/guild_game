@@ -290,6 +290,22 @@ Where K2's code fills in what the text above leaves open, or departs from it:
 - **The true tags** are shown on the slip after the debrief (K5 depends on it).
 - **Tests:** `tests/test_beats.gd` (one beat per tag, order, who is named, custom lines win, proven after use, a death first).
 
+### 9.1 As built
+
+Built after K7, as section 17 orders them. K2, which section 17 puts after K4, was built before both, so the beats name the pieces that helped from the start.
+
+- **Beats come from the rolled lines.** `Beats.build(party, quest, members, data, seed)`, not `Beats.build(party)`: the words need the quest's own lines, the members' names and the debrief's seed. A beat is a line said by the lead in its layer's part, after the road and before any treatment, so the Q9 parts and the beats are one account. `Cover` now records the skill each member was counted in (`skills`, beside `by`), which the beats and the card read; that changed every party's record, and the goldens were recorded again.
+- **Near miss and failure.** A near miss is a line short that passed its roll; a failure adds a stake line from the shared words (`data/reports/debrief_beats.json`): days, the fee, blood by whether anyone in that layer came to harm, and the job by its layer. A gap, where nobody could try at all, is told by its tag in the shared words, since no skill's words fit. A line that asked for nothing, with nobody counted, has no beat.
+- **Who is named.** Everyone counted, by first name, with the lead as "I", last. On an `everyone` line that came up short, only those below its level (all of them, when a piece or a curse made the difference).
+- **`{item}`** is the first piece the line used, named in the beat that follows a covered line; the stock skill lines do not use it.
+- **`beat_lines`** win for a line someone tried. A plot slip carries none yet: `PlotContent`'s slip shapes have no field for them, so plot slips use the stock lines until a plot stage adds one.
+- **A death first** is the opening's shared line, moved: with beats, "We lost ..." comes before the ending and not after the parts (`told_in_beats`).
+- **Honesty.** A lead who would lie still tells every beat, since the slip shows the true lines after the debrief either way (below). A beat of a hidden hazard at the work marks its part as having told it, so the clerk learns of the hazard as from an honest lead's part.
+- **The guild card** runs as the debrief is stamped (`Simulation.debrief`, one line), for those who came home: each skill counted on a covered line becomes proven at its true level, by `card`; and so does each claim the clerk leaned on at dispatch (the record's `seen`, on someone's word alone) where the matching slip line came up short. A road's own lines are not slip lines, so they prove nothing as a claim. A skill already proven at its level keeps its day and source.
+- **The true tags on the slip.** With the switch on, once a party has reached the work and debriefed it (`quest.debriefed`), the slip, the dispatch form's cover and the record of what the clerk saw at a later dispatch read every line at its true level, hidden ones included (`Beats.as_known`), under "As the party found it" (`data/reports/puzzle.json`, `found`). A party turned back on the road shows nothing new.
+- **Content.** 72 stock lines, a covered, a near-miss and a failed line for each of the 24 skills, and the shared words; all are drafts for David, written without a sample approved first.
+- **The goldens.** Both were recorded again with the switch on. Nothing in play moves: the campaigns end as they did, and only the words, the files and the parties' records differ.
+
 ## 10. Stage K5: facts, the bestiary and missing lines
 
 **Covers:** redesign 5. **Simulation:** yes. Switch `interview.facts`.

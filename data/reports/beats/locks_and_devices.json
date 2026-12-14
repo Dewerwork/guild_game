@@ -1,0 +1,13 @@
+{
+  "skill": "locks_and_devices",
+  "draft": true,
+  "covered": [
+    "{name} found the mechanisms and made them safe."
+  ],
+  "near_miss": [
+    "{name} got the mechanisms open, with a snap or two too close for comfort."
+  ],
+  "failed": [
+    "{name} couldn't get the mechanisms to give."
+  ]
+}
