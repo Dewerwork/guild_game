@@ -38,6 +38,7 @@ const OTHER_CLASSES := {
 	"Downtime": [["OUT"], "the word for the room of someone out in town for the day, not state"],
 	"Chemistry": [["pair_key"], "the F3 overlay reads pairs from debug_view"],
 	"SaveFile": [["PATH", "fingerprint", "pack", "unpack", "missing", "write", "read"], "Main writes and reads the save file"],
+	"Segments": [["left_for"], "how many more times an action can be stamped today, read from the view: a number, not state"],
 }
 
 var _code: Array = []
