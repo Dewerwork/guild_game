@@ -71,6 +71,10 @@ const SETTINGS := {
 	# Items grant and improve skills on the slip's lines, and may carry a
 	# curse (dispatch puzzle K2).
 	"items.enchant": true,
+	# The day is three segments and only a dispatch spends one (dispatch
+	# puzzle K7).
+	"calendar.segments": true,
+	"calendar.slots_per_day": 3,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -208,6 +212,8 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("dialog.voiced_answers")
 	settings.erase("resolution.puzzle")
 	settings.erase("items.enchant")
+	settings.erase("calendar.segments")
+	settings.erase("calendar.slots_per_day")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

@@ -194,10 +194,27 @@
         ]
       }
     },
+    "d3_overheard": {
+      "trigger": {
+        "kind": "talk_to_hear"
+      }
+    },
     "d3_quarrel": {
       "nudge": {
         "default": "They will not settle it on their own. Ask {name} to patch it up. It costs nothing."
-      }
+      },
+      "points_at": [
+        "node:Choice_patch_*",
+        "tag:talk",
+        "node:Choice_refuse_reason",
+        "node:Choice_refuse_curt",
+        "question_sheet",
+        "chat:quarrel_a",
+        "chat:quarrel_b",
+        "tag:answer",
+        "tag:hear",
+        "person:quarrel_a"
+      ]
     },
     "d4_appraise": {
       "say": {

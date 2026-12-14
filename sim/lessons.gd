@@ -56,6 +56,7 @@ const CONDITIONS := {
 	"slots_spent": "at least so many (arg) candles are spent today",
 	"looked_in": "the clerk looked into the room (arg)",
 	"overheard": "the clerk listened in on an exchange",
+	"talk_to_hear": "someone at a table is talking today and the clerk has not yet listened in",
 	"asked_talk": "the clerk asked someone what the talk is",
 	"rumour_about": "someone holds a rumour about the party in the role (arg)",
 	"rumour_wrong": "someone in town has the story of the party in the role (arg) wrong, and the file shows it",
@@ -785,6 +786,9 @@ static func holds(ob: Onboarding, condition: Variant) -> bool:
 			return ob.count_acts("look_in", true, str(arg)) > 0
 		"overheard":
 			return ob.count_acts("overhear", true) > 0
+		"talk_to_hear":
+			return sim.hall_exchanges.any(func(each: Dictionary) -> bool:
+				return bool(each.get("audible", false)) and not bool(each.get("read", false)))
 		"asked_talk":
 			return _asked_topic(ob, "talk")
 		"corrected":

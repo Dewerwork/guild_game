@@ -2,8 +2,8 @@
   "calendar": {
     "days_in_month": 28,
     "days_per_week": 7,
-    "slots_per_day": 8,
-    "segments": false,
+    "slots_per_day": 3,
+    "segments": true,
     "months_in_campaign": 7
   },
   "slot_costs": {

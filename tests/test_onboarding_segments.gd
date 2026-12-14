@@ -223,3 +223,16 @@ func test_with_the_switch_off_the_guard_counts_every_stamp_as_before() -> void:
 		"the candle clock")
 	assert_eq(ob._fallback_ready({"id": "a", "brings": "applicant"}), ob._next_applicant() != null,
 		"an applicant may come whoever is spare")
+
+
+func test_the_listening_lesson_waits_for_talk_at_a_table() -> void:
+	var sim := O.tutorial(O.SEED, SEGMENTS)
+	var ob := O.ob(sim)
+	var record: Dictionary = Lessons.records(sim.data).filter(func(each: Dictionary) -> bool:
+		return str(each["id"]) == "d3_overheard")[0]
+	assert_eq(str(record["trigger"]["kind"]), "talk_to_hear")
+	var talk := {"kind": "talk_to_hear"}
+	sim.hall_exchanges.assign([{"audible": false}, {"audible": true, "read": true}])
+	assert_false(Lessons.holds(ob, talk), "nothing at a table is left to hear")
+	sim.hall_exchanges.append({"audible": true, "read": false})
+	assert_true(Lessons.holds(ob, talk))
