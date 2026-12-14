@@ -5,10 +5,12 @@ extends RefCounted
 ## files have them, and the skills on a file. Each is empty with the puzzle
 ## off, so the views are what they were.
 ##
-## Only what the clerk can read: a blank line (a hidden hazard, a road's own
-## trouble) is not on the slip at all, and how a missing line shows is K5's;
-## a line whose level the client did not give shows "?" and never its level,
-## nor how short anyone is of it. No chance and no roll is shown anywhere.
+## Only what the clerk can read: each line at the level the slip asks
+## (Puzzle.as_asked, the client's estimate), never its truth; a blank line
+## (a hidden hazard, a road's own trouble) is not on the slip at all, and how
+## a missing line shows is K5's; a line whose level the client did not give
+## shows "?" and never its level, nor how short anyone is of it. No chance
+## and no roll is shown anywhere.
 ## The words are data/reports/puzzle.json's.
 
 
@@ -21,7 +23,7 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 	var block := Puzzle.of(quest, data)
 	var words := _words(data)
 	var lines: Array[Dictionary] = []
-	for line: Dictionary in block["tags"]:
+	for line: Dictionary in Puzzle.as_asked(block["tags"]):
 		if str(line["shown"]) != Puzzle.BLANK:
 			lines.append(_line_view(line, data, words))
 	return {"puzzle": {"lines": lines, "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
@@ -40,7 +42,7 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 	var words := _words(data)
 	var cover_words: Dictionary = words.get("cover", {})
 	var shown: Array[Dictionary] = []
-	for line: Dictionary in Puzzle.of(quest, data)["tags"]:
+	for line: Dictionary in Puzzle.as_asked(Puzzle.of(quest, data)["tags"]):
 		if str(line["shown"]) != Puzzle.BLANK:
 			shown.append(line)
 	var covered := Cover.of(shown, members, data, true, [], kit)

@@ -9,6 +9,10 @@ extends RefCounted
 ##    "stake": "time" | "reward" | "blood" | "job",
 ##    "layer": "travel" | "main" | "return", "shown": "full" | "level_hidden" | "blank"}
 ##
+## A default line may also carry "asked": the level the slip prints, when the
+## client's estimate of the job is not its truth. "level" is what the party
+## truly meets; the clerk's side reads the lines as_asked.
+##
 ## A quest record may carry its own block as "puzzle", and a plot slip as
 ## "truth.puzzle": {"tags": [line, ...], "party_min", "party_max"}. A quest
 ## with neither is given one, built from the loaded Quest, so the 48 quests
@@ -27,6 +31,8 @@ const SHOWN: Array[String] = ["full", "level_hidden", "blank"]
 const JOB := "job"
 const BLANK := "blank"
 const LEVEL_HIDDEN := "level_hidden"
+## The level a line asks on the slip, where it is not the line's true level.
+const ASKED := "asked"
 
 
 ## True when dispatch is the matching puzzle (K1's switch).
@@ -78,9 +84,13 @@ static func most(quest: Quest, data: GameData) -> int:
 ## rest the hidden stake's; each hidden hazard at the work, and each hazard
 ## on the road in its own layer, the same level, a blank line. The rule is
 ## puzzle.rule. A quest with no visible tag stakes the job on its first line.
+## The slip asks each line at the level of the client's estimate of the rank
+## (asked_rank; decided after K1): where that is not the true level, the line
+## carries it as "asked", and the party still meets the true level.
 static func default_lines(quest: Quest, data: GameData) -> Array[Dictionary]:
 	var tuning := data.tuning
 	var level := Skills.rank_level(data, data.rank_letter(quest.true_rank))
+	var asked := Skills.rank_level(data, data.rank_letter(asked_rank(quest)))
 	var rule := str(tuning.value("puzzle.rule"))
 	var out: Array[Dictionary] = []
 	for tag: String in quest.visible_tags:
@@ -96,6 +106,32 @@ static func default_lines(quest: Quest, data: GameData) -> Array[Dictionary]:
 			out.append(line(str(entry["tag"]), level, rule, hidden, str(entry["layer"]), BLANK))
 	if not out.is_empty() and not out.any(func(each: Dictionary) -> bool: return str(each["stake"]) == JOB):
 		out[0]["stake"] = JOB
+	if asked != level:
+		for each: Dictionary in out:
+			each[ASKED] = asked
+	return out
+
+
+## The rank a default line asks at: the client's estimate (claimed_rank),
+## or the true rank once a debrief has told the clerk it. A quest with no
+## estimate asks at its true rank.
+static func asked_rank(quest: Quest) -> int:
+	if quest.told.has("rank") or quest.claimed_rank < 1:
+		return quest.true_rank
+	return quest.claimed_rank
+
+
+## The lines as the slip asks them, for the clerk's side (the slip, the
+## dispatch form's cover, what the clerk saw at dispatch): copies, each at
+## its asked level where it has one.
+static func as_asked(lines: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for each: Dictionary in lines:
+		var copy := each.duplicate()
+		if copy.has(ASKED):
+			copy["level"] = int(copy[ASKED])
+			copy.erase(ASKED)
+		out.append(copy)
 	return out
 
 

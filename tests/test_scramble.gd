@@ -15,11 +15,7 @@ const STOPS: Array[int] = [6, 13, 20, 27, 41, 55]
 ## Leaks known and not yet fixed, or shown on purpose while a decision
 ## waits: "Class.field" -> why. The test fails on a leak not listed, and on a
 ## listed one that no longer leaks.
-const KNOWN_LEAKS := {
-	"Quest.true_rank": "the dispatch puzzle's default lines ask each tag at the level of the job's true rank (brief "
-		+ "K-1 and 6.4; redesign 2, slips fully filled in), so a posted slip shows it; for David whether a default "
-		+ "line should show the client's estimate instead",
-}
+const KNOWN_LEAKS := {}
 
 ## How a leak of a condition the clerk does not know of is named.
 const UNKNOWN_CONDITION := "a condition the clerk does not know of"

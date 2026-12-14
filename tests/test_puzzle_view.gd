@@ -102,6 +102,29 @@ func test_the_cover_reads_the_clerk_s_files_never_the_truth() -> void:
 	assert_false(JSON.stringify(cover).contains("chance"))
 
 
+func test_the_slip_and_the_cover_ask_at_the_client_s_estimate_never_the_true_rank() -> void:
+	var sim := _sim(true, {"true_rank": "B", "claimed_rank": "D", "visible_tags": ["heavy_combat"]})
+	var heavy := sim.data.tag_label("heavy_combat")
+	var line: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]["lines"][0]
+	assert_eq(int(line["level"]), 3, "a D estimate; the truth is B, 5")
+	assert_eq(str(line["text"]), "%s 3, best, for the job" % heavy)
+	assert_false(JSON.stringify(sim.quest_view(sim.quests["q1"])).contains("\"asked\""))
+	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 covered" % heavy] as Array[String],
+		"weapons 3 covers what the slip asks, though not the truth")
+
+
+func test_what_the_clerk_saw_at_dispatch_is_the_slip_s_ask_and_the_party_meets_the_truth() -> void:
+	var sim := _sim(true, {"true_rank": "B", "claimed_rank": "D", "visible_tags": ["heavy_combat"]})
+	var sent := H.send(sim, "q1", ["a1"])
+	assert_true(bool(sent["ok"]), str(sent.get("error", "")))
+	var party := sim.find_party(int(sent.get("party_id", 0)))
+	assert_eq(int(party.puzzle["seen"][0]["level"]), 3)
+	assert_eq(int(party.puzzle["seen"][0]["short"]), 0)
+	assert_eq(int(party.puzzle["gauge"]["short"]), 0)
+	assert_eq(int(party.puzzle["rolled"][0]["level"]), 5)
+	assert_eq(int(party.puzzle["rolled"][0]["short"]), 2)
+
+
 func test_with_nobody_at_the_counter_the_gauge_asks_for_a_party() -> void:
 	var sim := _sim(true)
 	var cover := sim.cover_view("q1", [])

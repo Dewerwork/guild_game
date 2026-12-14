@@ -42,9 +42,24 @@ func test_a_quest_record_gives_its_visible_tags_at_its_rank_and_its_hazards_blan
 	assert_false(bool(block["written"]))
 
 
-func test_the_level_follows_the_true_rank_not_the_claim() -> void:
-	var made := _quest({"true_rank": "B", "claimed_rank": "E", "visible_tags": ["beasts"]})
-	assert_eq(int(Puzzle.of(made[0], made[1])["tags"][0]["level"]), 5)
+func test_the_slip_asks_at_the_client_s_estimate_and_the_party_meets_the_truth() -> void:
+	var made := _quest({"true_rank": "B", "claimed_rank": "E", "visible_tags": ["beasts"], "hidden_hazards": ["traps"]})
+	var lines: Array = Puzzle.of(made[0], made[1])["tags"]
+	assert_eq(int(lines[0]["level"]), 5, "the party meets the true rank's level")
+	assert_eq(int(lines[0][Puzzle.ASKED]), 2, "the slip asks at the client's estimate")
+	var asked := Puzzle.as_asked(lines)
+	assert_eq(asked.map(func(each: Dictionary) -> int: return int(each["level"])), [2, 2])
+	assert_false(asked[0].has(Puzzle.ASKED))
+	assert_eq(int(lines[0]["level"]), 5, "as_asked leaves the block as it was")
+
+
+func test_an_honest_estimate_or_a_rank_the_debrief_told_asks_at_the_truth() -> void:
+	var honest := _quest({"true_rank": "C", "claimed_rank": "C"})
+	assert_false((Puzzle.of(honest[0], honest[1])["tags"][0] as Dictionary).has(Puzzle.ASKED))
+	var told := _quest({"true_rank": "B", "claimed_rank": "E"})
+	(told[0] as Quest).told.append("rank")
+	assert_false((Puzzle.of(told[0], told[1])["tags"][0] as Dictionary).has(Puzzle.ASKED),
+		"once a debrief has told the clerk the rank, the slip asks at it")
 
 
 func test_a_quest_record_takes_the_guild_s_party_limits_not_its_party_size() -> void:
