@@ -11,7 +11,9 @@ extends RefCounted
 
 ## extra_chance: the percent chance of one more piece when the tier completed
 ## the job (Deception, quest resolution SKL-6), drawn after the rest from the
-## same generator, so the rest never change.
+## same generator, so the rest never change. A tier's "loot_factor" (an
+## Unlucky item in the kit, K2) cuts the count, rounded down; a piece with a
+## "rank" (an enchanted find) comes only from a job of that rank or above.
 static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData, seed_text: String,
 		extra_chance: int = 0) -> Array[String]:
 	var out: Array[String] = []
@@ -20,10 +22,12 @@ static func roll(quest: Quest, tier: Dictionary, survivors: int, data: GameData,
 	var count := int(tier.get("loot", 0))
 	if count > 0:
 		count += int((quest.true_rank - 1) / maxf(1.0, data.tuning.get_float("loot.extra_per_ranks")))
+		count = floori(float(count) * float(tier.get("loot_factor", 1.0)))
 	var pool: Array[String] = []
 	for tag: String in quest.visible_tags + quest.hidden_hazards:
 		for item_id: String in data.loot_tables.get(tag, []):
-			if found_now(data.item_def(item_id), data.tuning):
+			var item := data.item_def(item_id)
+			if found_now(item, data.tuning) and (not item.has("rank") or data.rank_value(str(item["rank"])) <= quest.true_rank):
 				pool.append(item_id)
 	if pool.is_empty():
 		return out

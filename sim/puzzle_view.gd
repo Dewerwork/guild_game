@@ -31,9 +31,10 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 ## The cover of a slip's lines by the people at the counter, as the clerk's
 ## files have them (Cover.of, known), for the dispatch form: {"lines": [the
 ## slip's line with "state" ("covered", "short", "nobody" or "unknown"),
-## "short", "unproven" and "cover" (the state in words)], "gauge": {"short",
+## "short", "unproven", "cover" (the state in words) and, with a kit (K2),
+## "items" (the names of the pieces the line uses)], "gauge": {"short",
 ## "unproven", "text"}}. Empty with the puzzle off or for a quest not posted.
-static func cover(quest: Quest, members: Array[Adventurer], data: GameData) -> Dictionary:
+static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit: Array[Dictionary] = []) -> Dictionary:
 	if quest == null or not Puzzle.on(data.tuning):
 		return {}
 	var words := _words(data)
@@ -42,7 +43,7 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData) -> D
 	for line: Dictionary in Puzzle.of(quest, data)["tags"]:
 		if str(line["shown"]) != Puzzle.BLANK:
 			shown.append(line)
-	var covered := Cover.of(shown, members, data, true)
+	var covered := Cover.of(shown, members, data, true, [], kit)
 	var lines: Array[Dictionary] = []
 	for each: Dictionary in covered:
 		var row := _line_view(each, data, words)
@@ -59,6 +60,11 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData) -> D
 		row["unproven"] = bool(each["unproven"]) and state != "nobody"
 		row["cover"] = str(cover_words.get(state, state)).format({"short": row["short"]}) \
 			+ (str(cover_words.get("unproven", "?")) if bool(row["unproven"]) else "")
+		if each.has("items"):
+			row["items"] = (each["items"] as Array).map(func(item_id: Variant) -> String:
+				return str(data.item_def(str(item_id)).get("name", item_id)))
+			row["cover"] += str(cover_words.get("with", " with {items}")).format(
+				{"items": ", ".join(PackedStringArray(row["items"])).to_lower()})
 		lines.append(row)
 	var gauge := Cover.gauge(covered)
 	var gauge_words: Dictionary = words.get("gauge", {})
@@ -73,14 +79,15 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData) -> D
 		"text": " ".join(parts)}}
 
 
-## cover() for the people at the counter, by id (Simulation.cover_view).
-static func at_counter(sim: Simulation, quest_id: String, member_ids: Array[String]) -> Dictionary:
+## cover() for the people at the counter, by id, with the armoury's pieces
+## ticked for them (Simulation.cover_view).
+static func at_counter(sim: Simulation, quest_id: String, member_ids: Array[String], kit_uids: Array[int] = []) -> Dictionary:
 	var members: Array[Adventurer] = []
 	for member_id: String in member_ids:
 		var adventurer := sim.find_adventurer(member_id)
 		if adventurer != null:
 			members.append(adventurer)
-	return cover(sim.quests.get(quest_id), members, sim.data)
+	return cover(sim.quests.get(quest_id), members, sim.data, Enchant.kit_of_uids(sim, kit_uids))
 
 
 ## A file's skills for Simulation.adventurer_view to merge: {"skills":

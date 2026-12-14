@@ -57,9 +57,10 @@ static func carried_items(sim: Simulation, kit_pairing: Dictionary) -> Dictionar
 
 ## A party sent on a quest, its outcome decided now and in secret
 ## (Simulation.dispatch): the context gathered, the main roll drawn, and what
-## Resolver.resolve gives copied onto it.
+## Resolver.resolve gives copied onto it. uids: the armoury's pieces, whose
+## enchantments go as they are now (K2: what Hunger has left, a curse lifted).
 static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventurer], kit: Array[String],
-		carried: Dictionary) -> Party:
+		carried: Dictionary, uids: Array[int] = []) -> Party:
 	var party := Party.new()
 	party.id = sim._next_party_id
 	sim._next_party_id += 1
@@ -73,6 +74,8 @@ static func resolve_party(sim: Simulation, quest: Quest, members: Array[Adventur
 	# The route it takes, chosen before it sets out, for the walk (regional map M2, M3).
 	RoutePlans.note_dispatch(sim, quest, party, members)
 	var ctx := sim._resolve_context(quest, members, kit, party.talents, party.id)
+	if Enchant.on(sim.tuning) and not uids.is_empty():
+		ctx["enchants"] = Enchant.kit_of_uids(sim, uids)
 	ctx["main_roll"] = sim._next_roll()
 	add_context(sim, ctx, party)
 	var result := Resolver.resolve(ctx)

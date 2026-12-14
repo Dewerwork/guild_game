@@ -745,6 +745,7 @@ func _build() -> void:
 		talk_view.papers.add_child(sheet)
 
 	armoury_dialog = ArmouryDialog.new()
+	armoury_dialog.lift_requested.connect(_on_lift_curse)
 	add_child(armoury_dialog)
 
 	# The papers laid in the Infirmary: her order book, or a bedside's orders.
@@ -2098,6 +2099,14 @@ func _on_send_trader_away(trader_id: String) -> void:
 
 func _on_armoury() -> void:
 	armoury_dialog.open_for(sim.view())
+
+
+## The temple lifts a curse (K2): paid, and the ledger shows it gone.
+func _on_lift_curse(uid: int) -> void:
+	var result := sim.lift_curse(uid)
+	_report(result)
+	if result["ok"] and armoury_dialog.visible:
+		armoury_dialog.open_for(sim.view())
 
 
 ## Opens a search order for a party in the tracking book.

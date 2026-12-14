@@ -18,15 +18,18 @@ extends RefCounted
 ## line never moves another's. The clerk never sees a chance or a roll.
 
 
-## The chance, in percent, that a line covered as given fails.
-static func chance(covered: Dictionary, tuning: Tuning) -> float:
+## The chance, in percent, that a line covered as given fails. unlucky: the
+## highest Unlucky level in the party's kit (K2), which adds its percent per
+## level short and per gap, under the cap.
+static func chance(covered: Dictionary, tuning: Tuning, unlucky: int = 0) -> float:
 	var short := int(covered["short"])
 	if short <= 0:
 		return 0.0
 	var cap := tuning.get_float("shortfall.cap_percent")
+	var extra := Enchant.unlucky_percent(unlucky, covered, tuning)
 	if bool(covered["gap"]):
-		return cap
-	return minf(cap, tuning.get_float("shortfall.percent_per_level") * float(short))
+		return minf(cap, cap + extra)
+	return minf(cap, tuning.get_float("shortfall.percent_per_level") * float(short) + extra)
 
 
 ## Rolls one line, covered as given: the line with "chance", "roll" (0 to
@@ -34,7 +37,7 @@ static func chance(covered: Dictionary, tuning: Tuning) -> float:
 ## place in its layer, so a tag met twice on one road rolls twice.
 static func roll(covered: Dictionary, ctx: Dictionary, index: int = 0) -> Dictionary:
 	var out := covered.duplicate()
-	var percent := chance(covered, (ctx["data"] as GameData).tuning)
+	var percent := chance(covered, (ctx["data"] as GameData).tuning, int(ctx.get("unlucky", 0)))
 	out["chance"] = percent
 	out["roll"] = -1.0
 	out["failed"] = false

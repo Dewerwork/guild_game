@@ -677,9 +677,11 @@ func _validate_items() -> Array[String]:
 	return problems
 
 
-## True for the name of one of quest resolution's switches (Q6's "needs").
+## True for the name of one of quest resolution's switches (Q6's "needs"),
+## or the items' (an enchanted find, dispatch puzzle K2).
 func _is_switch(name: Variant) -> bool:
-	return str(name).begins_with("resolution.") and tuning.has(str(name)) and tuning.value(str(name)) is bool
+	return (str(name).begins_with("resolution.") or str(name).begins_with("items.")) and tuning.has(str(name)) \
+		and tuning.value(str(name)) is bool
 
 
 func _validate_traders() -> Array[String]:
@@ -1153,6 +1155,7 @@ func validate() -> Array[String]:
 	problems.append_array(FieldSkills.validate(self))
 	problems.append_array(Skills.validate(self))
 	problems.append_array(Puzzle.validate(self))
+	problems.append_array(Enchant.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

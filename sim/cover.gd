@@ -5,7 +5,7 @@ extends RefCounted
 ## that map to it; a badly hurt member counts 0. Each line counts its
 ## members by its rule: "best", the best member's level; "sum", every
 ## member's added; "everyone", the lowest member's, so all must meet it.
-## Items add to cover from K2.
+## Items add to cover from K2 (Enchant).
 ##
 ## Each line's cover adds to the line:
 ##   "reached": the level the rule counts, "short": levels below the line's
@@ -26,27 +26,75 @@ const EVERYONE := "everyone"
 
 ## Every line, covered by these members: from the truth when known is false,
 ## from the clerk's knowledge when true. down: the members badly hurt on the
-## trip so far, who count 0 as the badly hurt at home do.
+## trip so far, who count 0 as the badly hurt at home do. kit: the party's
+## items as enchantments (Enchant), used on each line as best helps it.
 static func of(lines: Array, members: Array[Adventurer], data: GameData, known: bool,
-		down: Array = []) -> Array[Dictionary]:
+		down: Array = [], kit: Array[Dictionary] = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for each: Dictionary in lines:
-		out.append(line_cover(each, members, data, known, down))
+		out.append(line_cover(each, members, data, known, down, kit))
 	return out
 
 
-## One line, covered.
+## One line, covered. With a kit, a Tithe takes its due first, then every way
+## of using the items on the tag's skills is counted and the best kept: the
+## fewest levels short, then the highest level reached, then a level that is
+## not on someone's word alone, then the fewest items; the items it used are
+## the line's "items".
 static func line_cover(line: Dictionary, members: Array[Adventurer], data: GameData, known: bool,
-		down: Array = []) -> Dictionary:
+		down: Array = [], kit: Array[Dictionary] = []) -> Dictionary:
+	var skills := Skills.for_tag(data, str(line["tag"]))
+	var levels: Array[Dictionary] = []
+	var helpless: Array[bool] = []
+	for adventurer: Adventurer in members:
+		var hurt := down.has(adventurer.id) or adventurer.condition == Adventurer.Condition.BADLY_HURT
+		helpless.append(hurt)
+		levels.append(skill_levels(adventurer, skills, data, known, hurt))
+	if kit.is_empty():
+		return _counted(line, members, levels, data)
+	Enchant.tithe(levels, kit, skills, data)
+	var best := {}
+	for way: Dictionary in Enchant.ways(levels, kit, skills, helpless, data):
+		var counted := _counted(line, members, way["levels"], data)
+		counted["items"] = way["items"]
+		if best.is_empty() or _better(counted, best):
+			best = counted
+	if (best["items"] as Array).is_empty():
+		best.erase("items")
+	return best
+
+
+## Whether one count of a line beats another: fewer levels short, then more
+## reached, then proven over a claim, then fewer items.
+static func _better(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["short"]) != int(b["short"]):
+		return int(a["short"]) < int(b["short"])
+	if int(a["reached"]) != int(b["reached"]):
+		return int(a["reached"]) > int(b["reached"])
+	if bool(a["unproven"]) != bool(b["unproven"]):
+		return not bool(a["unproven"])
+	return (a["items"] as Array).size() < (b["items"] as Array).size()
+
+
+## A line counted from each member's levels in its tag's skills: their best
+## level for the tag (a proven skill before a claimed one at the same level),
+## counted by the line's rule.
+static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_of: Array[Dictionary],
+		data: GameData) -> Dictionary:
 	var out := line.duplicate()
-	var tag := str(line["tag"])
 	var levels: Array[int] = []
 	var claimed: Array[bool] = []
-	for adventurer: Adventurer in members:
-		var level := {"level": 0, "unproven": false} if down.has(adventurer.id) \
-			else member_level(adventurer, tag, data, known)
-		levels.append(int(level["level"]))
-		claimed.append(bool(level["unproven"]))
+	for member: Dictionary in skill_levels_of:
+		var best := 0
+		var unproven := false
+		for skill_id: Variant in member:
+			var level := int(member[skill_id]["level"])
+			var claim := bool(member[skill_id]["unproven"])
+			if level > best or (level == best and unproven and not claim):
+				best = level
+				unproven = claim
+		levels.append(best)
+		claimed.append(unproven and best > 0)
 	var reached := 0
 	var by: Array[String] = []
 	var unproven := false
@@ -82,27 +130,26 @@ static func line_cover(line: Dictionary, members: Array[Adventurer], data: GameD
 	return out
 
 
-## A member's level for a tag: {"level", "unproven"}. From the truth, their
-## best skill that maps to it; from the clerk's knowledge, the best the clerk
-## has on file, proven or claimed, with unproven true when it is a claim.
-## Badly hurt, 0.
-static func member_level(adventurer: Adventurer, tag: String, data: GameData, known: bool) -> Dictionary:
-	if adventurer.condition == Adventurer.Condition.BADLY_HURT:
-		return {"level": 0, "unproven": false}
-	if not known:
-		return {"level": Skills.best_for_tag(adventurer, tag, data), "unproven": false}
-	var best := 0
-	var unproven := false
-	for skill_id: String in Skills.for_tag(data, tag):
-		var entry: Variant = adventurer.skill_knowledge.get(skill_id)
-		if not entry is Dictionary:
-			continue
-		var level := int(entry["level"])
-		var claim := str(entry["state"]) != Skills.PROVEN
-		if level > best or (level == best and unproven and not claim):
-			best = level
-			unproven = claim
-	return {"level": best, "unproven": unproven and best > 0}
+## A member's levels in some skills: skill id -> {"level", "unproven"}. From
+## the truth, their true level; from the clerk's knowledge, what is on file
+## (a claim unproven, a blank skill 0). Nothing at all for one who counts 0.
+static func skill_levels(adventurer: Adventurer, skills: Array[String], data: GameData, known: bool,
+		counts_nothing: bool = false) -> Dictionary:
+	var out := {}
+	for skill_id: String in skills:
+		var level := 0
+		var claim := false
+		if counts_nothing:
+			pass
+		elif not known:
+			level = Skills.level(adventurer, skill_id)
+		else:
+			var entry: Variant = adventurer.skill_knowledge.get(skill_id)
+			if entry is Dictionary:
+				level = int(entry["level"])
+				claim = str(entry["state"]) != Skills.PROVEN
+		out[skill_id] = {"level": level, "unproven": claim}
+	return out
 
 
 ## The gauge (redesign 2): the levels short across the lines the clerk can

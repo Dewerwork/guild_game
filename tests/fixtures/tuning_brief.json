@@ -222,6 +222,17 @@
     "reward_factor": 0.5,
     "gap_death_percent": 25
   },
+  "items": {
+    "enchant": false,
+    "unlucky": {
+      "1": {"per_level": 0, "per_gap": 0},
+      "2": {"per_level": 1, "per_gap": 0},
+      "3": {"per_level": 5, "per_gap": 5}
+    },
+    "unlucky_loot_factor": 0.5,
+    "dawdle_days": 1,
+    "price": {"base": 20, "per_boost": 30, "per_grant": 40, "maker": 20, "curse_percent": 50}
+  },
   "puzzle": {
     "rule": "best",
     "first_stake": "job",
@@ -293,6 +304,7 @@
     "job_done_word_days": 3
   },
   "money": {
+    "temple_curse": 200,
     "font_cost": 25,
     "circle_cost": 20,
     "lantern_cost": 20,

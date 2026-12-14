@@ -26,7 +26,10 @@ const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "lay
 	"skill_levels",
 	# K1: the slip's lines as the truth covered and rolled them (each layer's
 	# cost is under "layers").
-	"rolled"]
+	"rolled",
+	# K2: the kit's curses as the resolver counted them (a cut in the loot is
+	# under "tier"). The cards themselves are shown, until K3 hides them.
+	"enchants", "unlucky", "dawdle_days", "loot_factor"]
 const DAYS := 28
 
 

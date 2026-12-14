@@ -21,7 +21,9 @@ extends RefCounted
 ## (Roads.for_quest; worked out if missing) and "layer_rolls": {"travel": n,
 ## "return": n} (rolls a test fixes; the rest are drawn; "trip", a walk a
 ## test fixes). With navigation on, "route" (Navigation.route_of) and
-## "road_state" (RoadNotes.state); the walk writes "trip" on it.
+## "road_state" (RoadNotes.state); the walk writes "trip" on it. With
+## enchantments on (K2), "enchants": the kit as the armoury has it
+## (Enchant.kit_of_uids; without it, as the items' records have it).
 ##
 ## The result:
 ##   "fit": Dictionary (Fit.breakdown), "roll": int, "margin": int,
@@ -280,7 +282,13 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 		ctx["trip"] = trip
 		road = Roads.from_trip(trip, quest, data, ctx.get("road_state"), day)
 	var state := _trip_state(ctx, members)
-	var seen := Cover.of(lines, members, data, true)
+	# The party's items, used as best helps each line (K2), and their curses.
+	var kit := Enchant.of_context(ctx)
+	state["kit"] = kit
+	ctx["unlucky"] = Enchant.curse_level(kit, Enchant.UNLUCKY)
+	var dawdle := Enchant.dawdle_days(kit, tuning) if on_road else 0
+	ctx["dawdle_days"] = 2 * dawdle
+	var seen := Cover.of(lines, members, data, true, [], kit)
 	var spared: Array[Dictionary] = []
 	var layers: Array[Dictionary] = []
 	var out := {
@@ -304,18 +312,18 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 		var travel := _puzzle_layer(LayerFit.TRAVEL, Puzzle.in_layer(lines, LayerFit.TRAVEL)
 			+ Puzzle.route_lines(LayerFit.TRAVEL, road, data), ctx, state, out)
 		layers.append(travel)
-		var extra := int(travel["cost"]["days"])
+		var extra := int(travel["cost"]["days"]) + dawdle
 		if bool(travel["cost"]["job"]):
 			# Turned back: home the way they came, from wherever they turned (B39).
 			out["reached_work"] = false
-			travel["days"] = maxi(1, layer_days(quest, travel, data, trip, false)) + extra
+			travel["days"] = maxi(1, layer_days(quest, travel, data, trip, false)) + extra + dawdle
 			out["tier"] = _counted_as(travel["tier"], tuning)
 			return _finish(out, ctx, state, members, day + int(travel["days"]), true)
 		if not trip.is_empty() and str(trip["reached"]) != Navigation.SITE:
 			# Lost heart, or found nothing where they thought the site was (ARR-3, DBT-4).
 			out["reached_work"] = false
 			travel["nav"] = str(trip["reached"])
-			travel["days"] = maxi(1, SimMath.round_half_up(float(trip["out_days"]) + float(trip["back_days"]))) + extra
+			travel["days"] = maxi(1, SimMath.round_half_up(float(trip["out_days"]) + float(trip["back_days"]))) + extra + dawdle
 			out["tier"] = Navigation.tier(str(trip["reached"]), tuning, trip.has("found"))
 			return _finish(out, ctx, state, members, day + int(travel["days"]), true)
 		travel["days"] = layer_days(quest, travel, data, trip, false) + extra
@@ -339,12 +347,14 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 		var home := _puzzle_layer(LayerFit.RETURN, Puzzle.in_layer(lines, LayerFit.RETURN)
 			+ Puzzle.route_lines(LayerFit.RETURN, home_road, data), ctx, state, out)
 		layers.append(home)
-		home["days"] = layer_days(quest, home, data, trip, true) + int(home["cost"]["days"])
+		home["days"] = layer_days(quest, home, data, trip, true) + int(home["cost"]["days"]) + dawdle
 		days += int(home["days"])
 	elif on_road:
 		days += quest.distance_days if trip.is_empty() else SimMath.round_half_up(float(trip["back_days"]))
 
 	out["tier"] = _puzzle_tier(layers, ctx, state, out)
+	if int(ctx["unlucky"]) > 0:
+		out["tier"]["loot_factor"] = tuning.get_float("items.unlucky_loot_factor")
 	var knees := apply_trip_penalties(state["fates"], members, quest)
 	var return_day := day + days + knees
 	if _anyone_hurt(state, members):
@@ -370,7 +380,8 @@ static func _puzzle_layer(layer_name: String, lines: Array, ctx: Dictionary, sta
 	for adventurer: Adventurer in living:
 		if str(state["fates"][adventurer.id]) == Outcome.FATE_BADLY_HURT:
 			down.append(adventurer.id)
-	var covered := Cover.of(lines, living, ctx["data"], false, down)
+	var kit: Array[Dictionary] = state["kit"]
+	var covered := Cover.of(lines, living, ctx["data"], false, down, kit)
 	var rolled: Array[Dictionary] = []
 	for i: int in covered.size():
 		rolled.append(Shortfall.roll(covered[i], ctx, i))
@@ -699,7 +710,9 @@ static func _finish(out: Dictionary, ctx: Dictionary, state: Dictionary, members
 	out["soaked"] = int(state["soaked"])
 	out["returns"] = returns and _anyone_alive(state)
 	out["return_day"] = return_day
-	out["expected_return_day"] = Outcome.expected_return_day(int(ctx["day"]), quest.distance_days, quest.work_days)
+	# Dawdle's days, there and back, are on the card (K2).
+	out["expected_return_day"] = Outcome.expected_return_day(int(ctx["day"]), quest.distance_days, quest.work_days) \
+		+ int(ctx.get("dawdle_days", 0))
 	out["harm_tags"] = state["harm_layer"]
 	out["fatigue"] = state["fatigue"]
 	out["held_back"] = _held(state)

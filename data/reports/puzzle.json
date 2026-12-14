@@ -5,7 +5,7 @@
   "level_hidden": "?",
   "rules": {"best": "best", "sum": "together", "everyone": "all"},
   "stakes": {"time": "time", "reward": "the fee", "blood": "blood", "job": "the job"},
-  "cover": {"covered": "covered", "short": "short {short}", "nobody": "nobody", "unknown": "?", "unproven": "?"},
+  "cover": {"covered": "covered", "short": "short {short}", "nobody": "nobody", "unknown": "?", "unproven": "?", "with": ", with the {items}"},
   "gauge": {
     "nobody": "Call a party over to see what they cover.",
     "covered": "Every line covered.",

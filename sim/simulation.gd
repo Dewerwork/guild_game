@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map",
+	"mark_on_map", "lift_curse",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -809,10 +809,10 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 
 	# A plot job may have fallen through before they get there (RES-5).
 	var party := PlotDesk.walk_for_nothing(self, quest, members, kit_items, Journeys.carried_items(self, pairing)) \
-		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
+		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing), uids)
 	parties.append(party)
 	PlotResults.note_dispatch(self, quest, party)
-	_curse_carriers(pairing)
+	Enchant.curse_carriers(self, pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)
 	_note_above_file(party, quest, members)
@@ -945,9 +945,14 @@ func route_view(quest_id: String, member_ids: Array) -> Dictionary:
 	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
 
 
-## The slip's lines as the people at the counter cover them, by their files (PuzzleView).
-func cover_view(quest_id: String, member_ids: Array) -> Dictionary:
-	return PuzzleView.at_counter(self, quest_id, _unique_ids(member_ids))
+## The slip's lines as the people at the counter cover them, by their files, with the kit ticked (PuzzleView).
+func cover_view(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	return PuzzleView.at_counter(self, quest_id, _unique_ids(member_ids), Journeys.kit_uids(kit_uids))
+
+
+## The temple lifts the curse on a thing in the stores, for a price (Enchant.lift_curse).
+func lift_curse(item_uid: int) -> Dictionary:
+	return Enchant.lift_curse(self, item_uid)
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -2295,6 +2300,8 @@ func _build_view() -> Dictionary:
 	if Resolver.layers_on(tuning):
 		# The tracking book's Roads page: what the desk has heard of each road (Q7).
 		out["roads"] = RoadNotes.view(self)
+	if Enchant.on(tuning):
+		out["party_kit"] = true  # The kit is the party's, nobody carrying any one piece (K2).
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
@@ -2600,6 +2607,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	if row["magical"]:
 		row["does"] = _appraisal_words(item) if row["appraised"] else "Unknown until appraised."
 	row.merge(extra)
+	row.merge(Enchant.row(self, entry), true)
 	return row
 
 
@@ -2758,6 +2766,7 @@ func debrief_view(party: Party) -> Dictionary:
 			"said": party.loot_said[i] if party.loot_told and i < party.loot_said.size() else "",
 			"picked": party.loot_picks.has(i),
 		})
+	Enchant.add_cards(loot_rows, data)
 	var loot_state := "none"
 	if party.loot.is_empty():
 		loot_state = "none"
@@ -3144,6 +3153,7 @@ func _arrive_parties() -> void:
 			_form_pending(adventurer)
 		_minds_after(party)
 		Medicine.settle_kit(self, party)
+		Enchant.after_job(self, party)
 		var names := _join_names(_names_of(survivors))
 		for entry: Dictionary in armoury:
 			if int(entry["lent"]) == party.id:
@@ -5223,8 +5233,9 @@ func quested_with(adventurer_id: String) -> Array:
 	return out
 
 
-func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {}) -> Party:
-	return Journeys.resolve_party(self, quest, members, kit, carried)
+func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {},
+		uids: Array[int] = []) -> Party:
+	return Journeys.resolve_party(self, quest, members, kit, carried, uids)
 
 
 ## Everything Resolver.resolve may read about a party setting out, but the
@@ -9813,21 +9824,6 @@ func _appraisal_words(item: Dictionary) -> String:
 	if bool(item.get("cursed", false)):
 		out += " Cursed. Do not lend it."
 	return out
-
-
-## Anyone carrying a cursed thing out takes a curse with them, unknown to
-## all (R7.3). pairing: member id -> uid (B46).
-func _curse_carriers(pairing: Dictionary) -> void:
-	for member_id: Variant in pairing:
-		var entry := find_stored(int(pairing[member_id]))
-		var item := data.item_def(str(entry.get("item", "")))
-		if not bool(item.get("cursed", false)):
-			continue
-		var carrier := find_adventurer(str(member_id))
-		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % int(pairing[member_id]))
-		knowledge.unfile_condition(cond)
-		cond["hidden"] = true
-		cond["aware"] = false
 
 
 ## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
