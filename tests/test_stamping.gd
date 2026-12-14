@@ -113,7 +113,8 @@ func test_a_rank_stamp_anywhere_on_the_posting_form_rates_it_and_the_seal_posts_
 	var slots := main.sim.calendar.slots_left
 	_pick("seal")
 	assert_eq(await _press_on(_box("PostForm", main.interview_dialog)), "done")
-	assert_eq(main.sim.calendar.slots_left, slots - 1, "posting is stamped")
+	assert_eq(main.sim.calendar.slots_left, slots - Segments.cost("post_quest", main.sim.tuning),
+		"posting is stamped, and costs what the day says")
 	assert_true(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "posted")
 
 
@@ -260,6 +261,9 @@ func test_infirmary_orders_are_sealed_in_the_room() -> void:
 
 
 func test_with_no_slot_left_the_pad_is_dry_and_the_seal_leaves_a_faint_ring() -> void:
+	# The day in eight candles, each press of the seal burning one.
+	main.use_simulation(Simulation.new(H.content_data(), 11))
+	await wait_process_frames(2)
 	var quest_id := _see_client()
 	_ready_the_form(quest_id)
 	main.sim.calendar.slots_left = 0
@@ -276,6 +280,21 @@ func test_with_no_slot_left_the_pad_is_dry_and_the_seal_leaves_a_faint_ring() ->
 	assert_true(_box("FormRank", main.interview_dialog).disabled, "the rank is settled with the fee")
 	main.stamp_hand.pick_up("C")
 	assert_ne(await _press_on(main.interview_dialog.panel), "dry", "a rank stamp never finds the pad dry")
+
+
+func test_with_the_day_in_segments_posting_never_finds_the_pad_dry() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"calendar.segments": true, "calendar.slots_per_day": 3}), 11))
+	await wait_process_frames(2)
+	var quest_id := _see_client()
+	_ready_the_form(quest_id)
+	main.sim.calendar.slots_left = 0
+	main.sim.changed()  # changed directly, not by an action: tell the view cache
+	main.refresh()
+	assert_false(main.stamp_rack.is_dry(), "only a dispatch needs a part of the day")
+	_pick("seal")
+	assert_eq(await _press_on(_box("PostForm", main.interview_dialog)), "done")
+	assert_true(main.sim.view()["desk_slips"].any(func(s: Dictionary) -> bool: return s["id"] == quest_id), "posted")
+	assert_eq(main.sim.calendar.slots_left, 0, "for nothing")
 
 
 func test_enter_is_the_fast_path_when_it_is_turned_on() -> void:
