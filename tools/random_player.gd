@@ -540,6 +540,7 @@ func _rooms(sim: Simulation) -> void:
 	_training(sim, day)
 	_drills(sim, day)
 	_magic(sim, day)
+	_temple(sim)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
 	_living(sim)
@@ -603,6 +604,19 @@ func _staff_talk(sim: Simulation, day: int) -> void:
 				sim.choose(key, str(asks[0]))
 			else:
 				sim.choose(key, "goodbye")
+
+
+## The temple (dispatch puzzle K2): with enchantments on, a cursed piece in
+## store has its curse lifted on one day in four, when the desk can pay and
+## still keep 100 copper. Nothing is drawn with the switch off.
+func _temple(sim: Simulation) -> void:
+	if not Enchant.on(sim.tuning):
+		return
+	for row: Dictionary in sim.view()["armoury"]:
+		if row["in_store"] and bool(row.get("cursed", false)) and row.has("lift_cost"):
+			if rng.randf() < 0.25 and int(sim.view()["desk_budget"]) >= int(row["lift_cost"]) + 100:
+				sim.lift_curse(int(row["uid"]))
+			return
 
 
 ## The Magic Room (R7): on two days in five, when the desk can pay and the

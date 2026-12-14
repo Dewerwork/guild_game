@@ -226,7 +226,8 @@
       "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks"],
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
-        "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd"]
+        "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
+        "test_ui_party_kit.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",
