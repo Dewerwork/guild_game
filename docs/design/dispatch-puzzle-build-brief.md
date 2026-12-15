@@ -135,7 +135,7 @@ Each switch is a boolean, false in `tests/fixtures/tuning_brief.json` until its 
 | K5 | `interview.facts` | `interview.name_creature_until_day` 56 (K-15) |
 | K6 | `sheet.knowledge` | `trials`: `fee` 10, `days` 1 (K-24). `slot_costs.read_stone` 1. The stones are data (`data/stones.json`), and so are the bout and the trials' rooms (`data/trials.json`) |
 | K7 | `calendar.segments` | `calendar.slots_per_day` 3 in `data/tuning.json` (the fixture keeps 8); every `slot_costs` key but the three is 0 with the switch on |
-| K8 | `rooms.automatic` | `cover.hurt_penalty` 1, `training.days_per_level` 5 (K-14), `money.temple_heal` |
+| K8 | `rooms.automatic` | `cover.hurt_penalty` 1, `training.days_per_level` 5 (K-14), `money.temple_heal` 30 (K-29) |
 | K9 | `dialog.minds` | `minds.wait_days` 3 |
 
 ## 5. Stage K0: skills, classes and the sheet
@@ -418,6 +418,25 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 - **Staff:** `send_to_room` orders for assessment, treatment, appraisal and readings retire with the switch on; staff keep their lines, gossip and the things they tell the clerk. Magic Room appraisal (`appraise`) retires; its curse model is replaced by K2's.
 - **Tests:** `tests/test_automatic_rooms.gd`.
 
+### 13.1 As built
+
+Where K8's code fills in what the text above leaves open, or departs from it:
+
+- **In two parts.** This pull request builds the simulation, with `rooms.automatic` off in `data/tuning.json` as well as in the fixture. Switching it on needs the screen (the infirmary's paper without its assessment and treatment boxes, the temple at the counter, the training choice on the Send to chit), an overlay for the tutorial week (lessons `d4_appraise`, `d4_train`, `d5_assess` and `d5_treat` use the orders it retires; `data/onboarding/segments.json` is the precedent), and the golden masters recorded again. That is the second part.
+- **Room made.** The infirmary's morning round (beds, walk-outs, walk-ins, visitors) moved out of Simulation into `Infirmary.round` (`sim/infirmary.gd`), unchanged; `tests/test_simulation_size.gd`'s limit is lowered by 72.
+- **What she sees to** (K-28). Each morning, after the beds, walk-outs and walk-ins, Sister Thole looks over anyone on the roster in town with a wound, sickness or fatigue on file that heals and that nothing treats yet: her assessment, on the file, with no stamp and no fee. Each such hurt gets the first of its treatments that `data/treatments.json` marks `automatic` (bed rest; care where rest does nothing, as for a septic wound), free, with no refusal and no `treated` event, since it is nobody's order (as bed rest after a walk-in is not). In a bed if one is free, paid by the night as before by whoever pays for the hurt; at home at `infirmary.home_rest_percent` of what it saves if not. A hurt nobody has filed is left to them until it is. Hurts of the mind, magical ones and lasting ones are not hers to see to: Wardwork is still ordered.
+- **The temple at the counter** (K-29). `temple_heal(adventurer_id)`, free of stamps and segments: the desk pays `money.temple_heal` (30) and each hurt on file that heals, not already halved or being cured, takes half the days it has left, rounded up (`Infirmary.days_left` counts a treatment's days still to save). Once a hurt. It writes the `treated` event, the guild paying, as the old order did. The infirmary's view gives `temple_heal`: the cost, the words and, for each person in town with something on file, "" or why not. "A healing item, as today" needed nothing.
+- **Sent out hurt** (K-30). Someone whose condition is hurt, not badly, counts `cover.hurt_penalty` (1) lower in every skill (`Cover.line_cover`'s `hurt`; `Infirmary.hurt_ids`). The resolver counts the truth (`ctx.hurt`); what the clerk saw at dispatch and the dispatch form count what is on file (`ctx.hurt_known`), and the gauge names them ("Bryn hurt, so a level lower in every skill."). Badly hurt counts nothing, as before. "Send them out early" is the fitness slip, which stays.
+- **Training** (K-31). `train(adventurer_id, skill_id)`: no stamp, fee, segment or booking. The room is the skill's tag's in `data/trials.json` (K6's trials), run by its keeper, who may be refused as for any room. They are away `training.days_per_level` (5) days (`Adventurer.skill_training`, `booked_room()`), and the night it ends (`_end_trials`) the skill rises a level (`Skills.raise`), in class or out, a skill they lack to 1, proven by `training` (a new way in `Skills.BY`), and the keeper reports. Someone gone by then has nothing filed. One at a time, and not while on a trial. A skill already at `skills.max_level` is trained and proven where it is, not raised: refusing it would tell the clerk a level nothing has proven. `train_options(adventurer_id)` lists every skill with a room, at its level as the file has it (-1 blank); the file shows the training under way as `skill_training` (the file's `training` is R5's focus).
+- **The old training order.** With the switch on, `send_to_room` "train" at a focus is refused. R5's weekly yard training, on what they enjoy, carries on while `training.enabled` is on.
+- **Appraisal** (K-32). Mirabel appraises only what nothing else tells: a plot's evidence (`plot_fact`, which the plots learn by appraisal) and an old working with no enchantment (`Appraisal.still_appraised`). Anything else is refused with the switch on; K2's card and K3's glass tell the rest.
+- **The readings stay** (K-33). Section 13 above retires the readings; section 15 keeps the Font, the Circle and the Lantern as room trials. As built they stay as they are, a decision for David.
+- **Refused orders.** With the switch on: `assess`, and `treat` with any treatment marked `automatic` (she gives it) or `retired` (the old temple and surgery, which the temple at the counter replaces). Sitting with someone, a fitted limb, Wardwork, discharge and the fitness slip stay.
+- **Saved.** `skill_training` saves only when there is one, so a save needs no step and a save with the switch off holds nothing new.
+- **The words** are in `data/reports/automatic_rooms.json`, a draft; `GameData` checks them (`Infirmary.validate`, `SkillTraining.validate`), and that every wound, sickness and fatigue that heals has a treatment marked `automatic`.
+- **The guard test.** `tests/test_resolution_hidden.gd` plays a month with the switch on and checks that the choice of what to train shows only the file's levels and that the temple is offered only for a hurt on file. Its slip check now leaves out K5's list of tags to write on an empty line, which names every tag, so a road hazard is never "on the slip" for being in that list.
+- **The random player**, with the switch on, sends someone to train every fourth day and now and then sends someone to the temple; with it off it draws nothing new.
+
 ## 14. Stage K9: "something on their mind"
 
 **Covers:** redesign 13. **Simulation:** words and a choice. Switch `dialog.minds`.
@@ -467,6 +486,12 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 | K-25 | The eighteen attribute tests, now trials prove skills | They stay as they are. K6's default |
 | K-26 | Whose stones read odd | Isaura Vell's and Nessa Pryce's Charisma, Bram Oxley's Wisdom, with their texts, as drafts. K6's default |
 | K-27 | The better stones | The grey stone, 20 copper from the desk; the guild lodestone, free from clerk rank 2 (Senior clerk). K6's default |
+| K-28 | What the infirmary sees to without an order | Every wound, sickness and fatigue on file that heals and that nothing treats: bed rest, or care where rest does nothing, free, in a bed if one is free. Hidden hurts wait to be filed; the mind's, magical and lasting ones are still ordered. K8's default |
+| K-29 | The temple at the counter | 30 copper from the desk; every hurt on file takes half the days it has left, rounded up, once each. K8's default |
+| K-30 | Who counts a level lower | Someone hurt, not badly: by the truth on the job, by the file on the form. Badly hurt counts nothing, as before. K8's default |
+| K-31 | Training | Free, no booking; the room by the skill's tag, as K6's trials, whose keeper may be refused; any skill, in class or out; one at `skills.max_level` is proven there, not refused. K8's default |
+| K-32 | What Mirabel still appraises | A plot's evidence and an old working with no enchantment, as nothing else tells them. K8's default |
+| K-33 | The Font, the Circle and the Lantern | They stay, as section 15 has it, though section 13 retires them. K8's default, for David |
 
 ## 17. Pull requests, in order
 

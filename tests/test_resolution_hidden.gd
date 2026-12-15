@@ -8,7 +8,8 @@ extends GutTest
 ## at Q9, the debrief's parts and its two new questions: no number, no rank
 ## and no hazard of the job the teller kept quiet; at K5, no creature on a
 ## slip the clerk has not written; at K6, no skill level or attribute on a
-## file that nothing has proven or read.
+## file that nothing has proven or read; at K8, no level on the choice of
+## what to train and nobody offered the temple for a hurt not on file.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
@@ -118,7 +119,10 @@ func _check(sim: Simulation) -> void:
 		if quest.told.has("hazards"):
 			continue
 		var tags: Array[String] = []
-		_strings(slip, tags)
+		var shown := slip.duplicate(true)
+		# The choice of what to write on an empty line (K5) lists every tag.
+		(shown.get("puzzle", {}) as Dictionary).erase("write")
+		_strings(shown, tags)
 		for entry: Dictionary in quest.road_hazards:
 			if not quest.visible_tags.has(str(entry["tag"])):
 				assert_false(tags.has(str(entry["tag"])), "%s's road hazard is on its slip" % quest.title)
@@ -198,6 +202,36 @@ func _check_files(sim: Simulation) -> void:
 				var known: Variant = adventurer.skill_knowledge.get(skill_id)
 				assert_eq(int(row["level"]), int(known["level"]) if known is Dictionary else -1,
 					"%s's %s on day %d" % [adventurer.name, row["name"], sim.calendar.day])
+
+
+## K8: with the rooms running themselves, the choice of what to train shows a
+## skill's level only as the file has it, and the temple is offered only for
+## someone with a hurt on file. Training and the temple happen in the month.
+func test_with_the_rooms_running_themselves_nothing_shows_what_the_file_does_not() -> void:
+	var data := Golden.data()
+	data.tuning = data.tuning.with_overrides({"sheet.knowledge": true, "rooms.automatic": true})
+	var sim := Simulation.new(data, 43)
+	var player := RandomPlayer.new(43)
+	while not sim.campaign_over and sim.calendar.day <= DAYS:
+		_check(sim)
+		_check_files(sim)
+		_check_training(sim)
+		player.play_day(sim)
+	var trained := sim.adventurers.any(func(adventurer: Adventurer) -> bool:
+		return adventurer.skill_knowledge.values().any(func(entry: Dictionary) -> bool: return entry["by"] == "training"))
+	assert_true(trained, "someone finished a training in the month")
+
+
+func _check_training(sim: Simulation) -> void:
+	for adventurer: Adventurer in sim.adventurers:
+		for option: Dictionary in sim.train_options(adventurer.id):
+			var known: Variant = adventurer.skill_knowledge.get(str(option["skill"]))
+			assert_eq(int(option["level"]), int((known as Dictionary)["level"]) if known is Dictionary else -1,
+				"%s's %s to train on day %d" % [adventurer.name, option["name"], sim.calendar.day])
+	var temple: Dictionary = sim.infirmary_view().get("temple_heal", {})
+	for id: Variant in temple.get("people", {}):
+		assert_false(sim.find_adventurer(str(id)).known_conditions(sim.knowledge).is_empty(),
+			"the temple is offered for %s with nothing on file on day %d" % [id, sim.calendar.day])
 
 
 ## The slips at the desk and on the board whose clients gave facts, checked

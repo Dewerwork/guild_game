@@ -47,6 +47,9 @@ var attribute_knowledge: Dictionary = {}
 ## The room trial they are on (K6): {"skill", "room", "keeper", "booked",
 ## "ends": the day whose night proves it}, or {}.
 var trial: Dictionary = {}
+## The skill they are training (K8; SkillTraining): {"skill", "room",
+## "keeper", "from", "ends": the day whose night raises it}, or {}.
+var skill_training: Dictionary = {}
 var greetings: Array[String] = []
 var goodbyes: Array[String] = []
 var hints: Array[String] = []
@@ -667,7 +670,7 @@ func heal_one_day() -> Array[Dictionary]:
 const FIELD_KINDS := {
 	"adventurer_class": "clerk", "class_claimed": "content", "class_best": "now", "true_rank": "now",
 	"claimed_rank": "content", "rank_on_file": "clerk", "skills": "now", "skill_levels": "now",
-	"skill_knowledge": "clerk", "attribute_knowledge": "clerk", "trial": "now", "greetings": "content", "goodbyes": "content",
+	"skill_knowledge": "clerk", "attribute_knowledge": "clerk", "trial": "now", "skill_training": "now", "greetings": "content", "goodbyes": "content",
 	"hints": "content", "condition": "derived", "heal_days_left": "derived", "place": "now", "on_roster": "now",
 	"certified_rank": "clerk", "first_certified_rank": "clerk", "certified_day": "clerk", "certified_by": "clerk",
 	"certified_signer": "clerk", "exams": "clerk", "exam_wait": "now", "busy_until": "temporary",
@@ -710,6 +713,7 @@ const SAVE_SKIP := {
 	"evening_at": "where they spent the evening, for the night's steps only; cleared each morning",
 	"attribute_knowledge": "what the stones have read of them, saved only when there is any (save_extra)",
 	"trial": "the room trial they are on, saved only while there is one (save_extra)",
+	"skill_training": "the skill they are training, saved only while they are (save_extra)",
 }
 
 
@@ -717,14 +721,17 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## What the stones have read and the trial they are on (K6), each only when
-## there is one, so a save without them is as it was before K6.
+## What the stones have read and the trial they are on (K6), and the skill
+## they are training (K8), each only when there is one, so a save without
+## them is as it was before K6.
 func save_extra() -> Dictionary:
 	var out := {}
 	if not attribute_knowledge.is_empty():
 		out["attribute_knowledge"] = attribute_knowledge.duplicate(true)
 	if not trial.is_empty():
 		out["trial"] = trial.duplicate(true)
+	if not skill_training.is_empty():
+		out["skill_training"] = skill_training.duplicate(true)
 	return out
 
 
@@ -733,3 +740,12 @@ func load_extra(saved: Dictionary) -> void:
 	attribute_knowledge = (read as Dictionary).duplicate(true) if read is Dictionary else {}
 	var booked: Variant = saved.get("trial", {})
 	trial = (booked as Dictionary).duplicate(true) if booked is Dictionary else {}
+	var training: Variant = saved.get("skill_training", {})
+	skill_training = (training as Dictionary).duplicate(true) if training is Dictionary else {}
+
+
+## The room a trial (K6) or a skill's training (K8) keeps them in, or "".
+func booked_room() -> String:
+	if not trial.is_empty():
+		return str(trial.get("room", ""))
+	return str(skill_training.get("room", ""))

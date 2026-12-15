@@ -23,7 +23,10 @@ extends RefCounted
 ## test fixes). With navigation on, "route" (Navigation.route_of) and
 ## "road_state" (RoadNotes.state); the walk writes "trip" on it. With
 ## enchantments on (K2), "enchants": the kit as the armoury has it
-## (Enchant.kit_of_uids; without it, as the items' records have it).
+## (Enchant.kit_of_uids; without it, as the items' records have it). With
+## the rooms automatic (K8), "hurt" and "hurt_known": the members sent out
+## hurt, by the truth and by what is on file (Infirmary.hurt_ids), who count
+## a level lower on the puzzle's lines.
 ##
 ## The result:
 ##   "fit": Dictionary (Fit.breakdown), "roll": int, "margin": int,
@@ -289,7 +292,8 @@ static func _puzzle(ctx: Dictionary) -> Dictionary:
 	ctx["unlucky"] = Enchant.curse_level(kit, Enchant.UNLUCKY)
 	var dawdle := Enchant.dawdle_days(kit, tuning) if on_road else 0
 	ctx["dawdle_days"] = 2 * dawdle
-	var seen := Cover.of(Beats.as_known(quest, lines, data), members, data, true, [], Enchant.known_only(kit))
+	var seen := Cover.of(Beats.as_known(quest, lines, data), members, data, true, [], Enchant.known_only(kit),
+		ctx.get("hurt_known", []))
 	var spared: Array[Dictionary] = []
 	var layers: Array[Dictionary] = []
 	var out := {
@@ -382,7 +386,7 @@ static func _puzzle_layer(layer_name: String, lines: Array, ctx: Dictionary, sta
 		if str(state["fates"][adventurer.id]) == Outcome.FATE_BADLY_HURT:
 			down.append(adventurer.id)
 	var kit: Array[Dictionary] = state["kit"]
-	var covered := Cover.of(lines, living, ctx["data"], false, down, kit)
+	var covered := Cover.of(lines, living, ctx["data"], false, down, kit, ctx.get("hurt", []))
 	var rolled: Array[Dictionary] = []
 	for i: int in covered.size():
 		rolled.append(Shortfall.roll(covered[i], ctx, i))

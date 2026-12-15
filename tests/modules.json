@@ -59,7 +59,7 @@
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
         "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs", "skills", "shortfall", "stake",
-        "puzzle", "items", "debrief", "reading", "interview", "trials"],
+        "puzzle", "items", "debrief", "reading", "interview", "trials", "cover"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -73,7 +73,7 @@
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
         "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd",
-        "test_missing_lines.gd", "test_knowledge.gd"]
+        "test_missing_lines.gd", "test_knowledge.gd", "test_automatic_rooms.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
@@ -135,21 +135,24 @@
     },
     "infirmary": {
       "about": "Conditions, injuries, the infirmary, fatigue, hiding an injury, signing someone fit",
-      "sources": ["sim/conditions.gd", "sim/overrules.gd", "data/conditions.json", "data/treatments.json"],
-      "tuning": ["injury", "conditions", "fatigue", "infirmary"],
+      "sources": ["sim/conditions.gd", "sim/overrules.gd", "data/conditions.json", "data/treatments.json",
+        "sim/infirmary.gd"],
+      "tuning": ["injury", "conditions", "fatigue", "infirmary", "rooms", "cover", "money"],
       "keywords": ["condition", "injury", "injured", "infirmary", "treat", "treatment", "heal", "wound", "illness",
         "fatigue", "tired", "rest", "hide", "hiding", "overrule", "sign_fit", "unwell", "bed"],
       "tests": ["test_conditions.gd", "test_infirmary.gd", "test_infirmary_events.gd", "test_injuries.gd",
-        "test_room_injuries.gd", "test_hiding.gd", "test_fatigue.gd", "test_inquiry_record.gd"]
+        "test_room_injuries.gd", "test_hiding.gd", "test_fatigue.gd", "test_inquiry_record.gd",
+        "test_automatic_rooms.gd"]
     },
     "rooms": {
       "about": "The guild's rooms: training, drills, exams and the examiner, tests, the magic room, wards, fixtures",
       "sources": ["sim/rooms.gd", "sim/requests.gd", "sim/drills.gd", "sim/exams.gd", "sim/test_run.gd",
         "sim/attribute_tests.gd", "sim/attributes.gd", "sim/field_skills.gd", "sim/bias.gd", "sim/class_roles.gd",
         "data/exams.json", "data/drills.json", "data/tests.json", "data/charter_names.json", "data/class_roles.json",
-        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*", "sim/appraisal.gd"],
+        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*", "sim/appraisal.gd",
+        "sim/skill_training.gd"],
       "tuning": ["attributes", "field_skills", "requests", "exams", "examiner", "desks", "rooms", "watch", "tests",
-        "training", "drills", "charters", "magic", "wards"],
+        "training", "drills", "charters", "magic", "wards", "cover", "skills"],
       "keywords": ["room", "yard", "train", "training", "drill", "exam", "examiner", "certify", "nominate", "petition",
         "test_run", "attribute", "field_skill", "bias", "charter", "magic", "ward", "warden", "appraise", "fixture",
         "furnishing", "watch", "report", "send_to_room", "request"],
@@ -157,7 +160,7 @@
         "test_charters.gd", "test_exams.gd", "test_examiner.gd", "test_certification.gd", "test_test_run.gd",
         "test_attribute_tests.gd", "test_attributes.gd", "test_catches.gd", "test_bias.gd", "test_reports.gd",
         "test_magic_room.gd", "test_wards.gd", "test_appraisal.gd", "test_fixtures.gd", "test_furnishings.gd",
-        "test_item_rooms.gd", "test_requests.gd"]
+        "test_item_rooms.gd", "test_requests.gd", "test_automatic_rooms.gd"]
     },
     "onboarding": {
       "about": "Wenna's last week: the tutorial's lessons, rails, guard and its screens",

@@ -6,8 +6,11 @@ extends RefCounted
 ## of Simulation, which keeps a thin appraise().
 ##
 ## With reading at the desk on (dispatch puzzle K3), a found piece still
-## unread is read under the glass (Reading), not appraised; everything else
-## is appraised as before, until K8 retires appraisal.
+## unread is read under the glass (Reading), not appraised. With the rooms
+## automatic (K8) she appraises only what nothing else can tell: a piece a
+## plot's evidence lies in (plot_fact), whose appraisal teaches its fact, and
+## a magical piece with no enchantment, such as grave goods. Anything else is
+## refused, free.
 
 
 static func appraise(sim: Simulation, item_uid: int) -> Dictionary:
@@ -21,6 +24,9 @@ static func appraise(sim: Simulation, item_uid: int) -> Dictionary:
 		return sim._refuse("That is not in the guild's stores.")
 	if Reading.is_unread(entry, sim.data):
 		return sim._refuse("That one is read under the glass at the desk, not in the circle.")
+	if Infirmary.on(sim.tuning) and not still_appraised(sim.data.item_def(str(entry["item"]))):
+		return sim._refuse(str((Infirmary.words_of(sim.data).get("refused", {}) as Dictionary).get("appraise", "")).format(
+			{"warden": sim._name("warden", "called")}))
 	if str(entry.get("room", "")) != "magic_room":
 		return sim._refuse("Lay it in the circle in the Magic Room first.")
 	if bool(entry.get("appraised", false)):
@@ -38,6 +44,13 @@ static func appraise(sim: Simulation, item_uid: int) -> Dictionary:
 	CaseNotes.appraised(sim, item)
 	sim._log("%s appraised %s: %s" % [sim._name("warden"), str(item.get("name", "")).to_lower(), said])
 	return sim._done({"uid": item_uid, "words": said, "cursed": bool(item.get("cursed", false))})
+
+
+## With the rooms automatic (K8), whether she still appraises a thing: a
+## plot's evidence, or a magical piece with no enchantment.
+static func still_appraised(item: Dictionary) -> bool:
+	return not str(item.get("plot_fact", "")).is_empty() \
+		or (bool(item.get("magical", false)) and Enchant.of_item(item).is_empty())
 
 
 ## What an appraisal says a thing does.

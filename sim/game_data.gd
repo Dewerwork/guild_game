@@ -1199,6 +1199,9 @@ func validate() -> Array[String]:
 	problems.append_array(Beats.validate(self))
 	problems.append_array(FactsToTags.validate(self))
 	problems.append_array(SheetKnowledge.validate(self))
+	if reports.has("automatic_rooms"):
+		problems.append_array(Infirmary.validate(self))
+		problems.append_array(SkillTraining.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

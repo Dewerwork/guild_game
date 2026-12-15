@@ -2,7 +2,9 @@ class_name Cover
 extends RefCounted
 ## A party's cover of a slip's lines (dispatch puzzle K1; brief 6.1;
 ## redesign 2 and 2.1). A member covers a tag with the best of their skills
-## that map to it; a badly hurt member counts 0. Each line counts its
+## that map to it; a badly hurt member counts 0, and with rooms.automatic
+## (K8) a member sent out hurt counts cover.hurt_penalty lower in every
+## skill (Infirmary.hurt_ids). Each line counts its
 ## members by its rule: "best", the best member's level; "sum", every
 ## member's added; "everyone", the lowest member's, so all must meet it.
 ## Items add to cover from K2 (Enchant).
@@ -30,11 +32,12 @@ const EVERYONE := "everyone"
 ## from the clerk's knowledge when true. down: the members badly hurt on the
 ## trip so far, who count 0 as the badly hurt at home do. kit: the party's
 ## items as enchantments (Enchant), used on each line as best helps it.
+## hurt: the members sent out hurt, who count cover.hurt_penalty lower.
 static func of(lines: Array, members: Array[Adventurer], data: GameData, known: bool,
-		down: Array = [], kit: Array[Dictionary] = []) -> Array[Dictionary]:
+		down: Array = [], kit: Array[Dictionary] = [], hurt: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for each: Dictionary in lines:
-		out.append(line_cover(each, members, data, known, down, kit))
+		out.append(line_cover(each, members, data, known, down, kit, hurt))
 	return out
 
 
@@ -44,14 +47,15 @@ static func of(lines: Array, members: Array[Adventurer], data: GameData, known: 
 ## not on someone's word alone, then the fewest items; the items it used are
 ## the line's "items".
 static func line_cover(line: Dictionary, members: Array[Adventurer], data: GameData, known: bool,
-		down: Array = [], kit: Array[Dictionary] = []) -> Dictionary:
+		down: Array = [], kit: Array[Dictionary] = [], hurt: Array = []) -> Dictionary:
 	var skills := Skills.for_tag(data, str(line["tag"]))
 	var levels: Array[Dictionary] = []
 	var helpless: Array[bool] = []
+	var penalty := data.tuning.get_int("cover.hurt_penalty") if not hurt.is_empty() else 0
 	for adventurer: Adventurer in members:
-		var hurt := down.has(adventurer.id) or adventurer.condition == Adventurer.Condition.BADLY_HURT
-		helpless.append(hurt)
-		levels.append(skill_levels(adventurer, skills, data, known, hurt))
+		var out_of_it := down.has(adventurer.id) or adventurer.condition == Adventurer.Condition.BADLY_HURT
+		helpless.append(out_of_it)
+		levels.append(skill_levels(adventurer, skills, data, known, out_of_it, penalty if hurt.has(adventurer.id) else 0))
 	if kit.is_empty():
 		return _counted(line, members, levels, data)
 	Enchant.tithe(levels, kit, skills, data)
@@ -143,9 +147,10 @@ static func _counted(line: Dictionary, members: Array[Adventurer], skill_levels_
 
 ## A member's levels in some skills: skill id -> {"level", "unproven"}. From
 ## the truth, their true level; from the clerk's knowledge, what is on file
-## (a claim unproven, a blank skill 0). Nothing at all for one who counts 0.
+## (a claim unproven, a blank skill 0). Nothing at all for one who counts 0;
+## less levels off each for one sent out hurt (K8), down to 0.
 static func skill_levels(adventurer: Adventurer, skills: Array[String], data: GameData, known: bool,
-		counts_nothing: bool = false) -> Dictionary:
+		counts_nothing: bool = false, less: int = 0) -> Dictionary:
 	var out := {}
 	for skill_id: String in skills:
 		var level := 0
@@ -159,7 +164,7 @@ static func skill_levels(adventurer: Adventurer, skills: Array[String], data: Ga
 			if entry is Dictionary:
 				level = int(entry["level"])
 				claim = str(entry["state"]) != Skills.PROVEN
-		out[skill_id] = {"level": level, "unproven": claim}
+		out[skill_id] = {"level": maxi(0, level - less), "unproven": claim}
 	return out
 
 
