@@ -356,7 +356,15 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 		# tests/test_plot_played.gd plays them). Routes are planned only with
 		# the regional map on (M2): the golden campaigns play them, and so the
 		# clerk's notes and marks on the map, which need the map growing (M4, M5).
-		if action_name in ["set_notes", "hear_passing", "write_request", "plan_route", "note_on_map", "mark_on_map"]:
+		# The temple lifts a curse only with enchantments on (dispatch puzzle
+		# K2), which these months leave off, and at a price the random
+		# player's desk seldom holds: tests/test_enchant.gd and
+		# tests/test_ui_party_kit.gd lift them. Reading at the desk needs them
+		# on too (K3): the golden campaigns read, and tests/test_reading.gd.
+		# The clerk writes on a slip's empty line only with the facts on
+		# (K5), off in these months: tests/test_missing_lines.gd writes them.
+		if action_name in ["set_notes", "hear_passing", "write_request", "plan_route", "note_on_map", "mark_on_map",
+				"lift_curse", "read_item", "write_line"]:
 			continue
 		assert_true(used.has(action_name), "%s was used" % action_name)
 

@@ -1,0 +1,13 @@
+{
+  "skill": "deception",
+  "draft": true,
+  "covered": [
+    "{name} spun them a story, and they swallowed it."
+  ],
+  "near_miss": [
+    "{name} told them a tale, and they nearly saw through it."
+  ],
+  "failed": [
+    "{name} tried a story on them, and they saw through it."
+  ]
+}

@@ -36,6 +36,8 @@
           "effects": [{"spend_patience": "question"}], "next": "tried"},
         {"id": "ask_road", "text": "How was the road, coming in?", "once": true, "requires": [{"has_road": true}],
           "effects": [{"spend_patience": "question"}], "next": "road"},
+        {"id": "ask_looks", "text": "What does it look like?", "once": true, "requires": [{"has_more_signs": true}],
+          "effects": [{"spend_patience": "question"}], "next": "looks"},
         {"id": "ask_else", "text": "Is there anything else I ought to know?", "once": true,
           "effects": [{"spend_patience": "question"}], "next": "anything_else"},
         {"id": "ask_kindly", "text": "Take your time. Is there something you'd sooner not say across a counter?", "once": true,
@@ -96,6 +98,9 @@
     "road": {
       "say": [{"speaker": "client", "text": "{road_talk}"}],
       "effects": [{"hear_road": true}]
+    },
+    "looks": {
+      "say": [{"speaker": "client", "note": true, "text": "{more_signs}"}]
     },
     "anything_else": {
       "say": [{"speaker": "client", "one_of": [

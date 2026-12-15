@@ -1,0 +1,12 @@
+{
+  "id": "dragon",
+  "name": "Dragon",
+  "signs": [
+    "smoke with no fire lit",
+    "wings that cover the moon",
+    "rock scorched black"
+  ],
+  "tags": [{"tag": "flying", "level": 4}],
+  "pack_adds": 0,
+  "draft": true
+}

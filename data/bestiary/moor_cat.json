@@ -1,0 +1,12 @@
+{
+  "id": "moor_cat",
+  "name": "Moor cat",
+  "signs": [
+    "tawny, as tall as a mastiff",
+    "tufted ears and a stump of a tail",
+    "a full-grown ewe carried off"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

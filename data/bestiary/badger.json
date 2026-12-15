@@ -1,0 +1,12 @@
+{
+  "id": "badger",
+  "name": "Badger",
+  "signs": [
+    "setts dug under a wall",
+    "as heavy as a sheepdog",
+    "claws like a garden rake"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

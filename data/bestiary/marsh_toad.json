@@ -1,0 +1,12 @@
+{
+  "id": "marsh_toad",
+  "name": "Marsh toad",
+  "signs": [
+    "as broad as a dinner plate, the colour of mud",
+    "skin that brings up blisters",
+    "croaking all night"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

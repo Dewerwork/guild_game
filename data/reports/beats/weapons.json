@@ -1,0 +1,13 @@
+{
+  "skill": "weapons",
+  "draft": true,
+  "covered": [
+    "{name} did the fighting, and did it well."
+  ],
+  "near_miss": [
+    "{name} fought them off, but only just."
+  ],
+  "failed": [
+    "{name} couldn't beat them in a straight fight."
+  ]
+}

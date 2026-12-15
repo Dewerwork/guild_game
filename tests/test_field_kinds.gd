@@ -57,6 +57,12 @@ func test_kinds_agree_with_what_a_save_leaves_out() -> void:
 		for name: String in skip:
 			var kind := str(kinds.get(name, ""))
 			var allowed := ["content", "derived", "meta", "temporary"]
+			# Saved after all, under a name of its own or only where it is used:
+			# then the class must write and read it itself.
+			if str(skip[name]).ends_with("(save_extra)") and not allowed.has(kind):
+				assert_true(cases[label].has_method("save_extra") and cases[label].has_method("load_extra"),
+					"%s.%s is saved by save_extra, so %s writes it and reads it back" % [label, name, label])
+				continue
 			assert_true(allowed.has(kind), "%s.%s is not saved, so it is content, derived, bookkeeping or between steps, not %s" % [label, name, kind])
 		for name: String in kinds:
 			if str(kinds[name]) == "content" and label != "Staff":

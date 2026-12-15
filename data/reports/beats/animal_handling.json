@@ -1,0 +1,13 @@
+{
+  "skill": "animal_handling",
+  "draft": true,
+  "covered": [
+    "{name} calmed the beasts before it came to blows."
+  ],
+  "near_miss": [
+    "{name} kept the beasts calm, for the most part."
+  ],
+  "failed": [
+    "{name} couldn't calm them, and they turned on us."
+  ]
+}

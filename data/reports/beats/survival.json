@@ -1,0 +1,13 @@
+{
+  "skill": "survival",
+  "draft": true,
+  "covered": [
+    "{name} kept us fed and dry out there."
+  ],
+  "near_miss": [
+    "{name} kept us going out there, but we were cold and hungry by the end."
+  ],
+  "failed": [
+    "{name} couldn't keep us fed or dry, and it wore us down."
+  ]
+}

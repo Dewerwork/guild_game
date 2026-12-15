@@ -1,0 +1,12 @@
+{
+  "id": "heron",
+  "name": "Marsh heron",
+  "signs": [
+    "grey, as tall as a child of ten",
+    "fish taken off the slab",
+    "a beak that goes for the face"
+  ],
+  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

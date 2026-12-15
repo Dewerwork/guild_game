@@ -1,0 +1,12 @@
+{
+  "id": "rust_monster",
+  "name": "Rust monster",
+  "signs": [
+    "like a big armadillo, the size of a hound",
+    "two long feelers on its head",
+    "iron eaten away to rust"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 0,
+  "draft": true
+}

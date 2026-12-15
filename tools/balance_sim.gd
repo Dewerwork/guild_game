@@ -17,13 +17,16 @@ const RESOLUTION_SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops
 ## map's (region.enabled in M1, route.enabled in M2, nav.enabled in M3,
 ## ORD-2). A rule set turns every switch off, then its own on.
 const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards",
-	"resolution.return", "resolution.medicine", "resolution.misfiled", "region.enabled", "route.enabled", "nav.enabled"]
+	"resolution.return", "resolution.medicine", "resolution.misfiled", "region.enabled", "route.enabled", "nav.enabled",
+	"resolution.puzzle"]
 ## Rule set -> the switches it turns on. "today" is the game as it is, with
 ## every rule quest resolution adds turned off, and no map. Each stage adds
 ## its own name here; "all" is every switch of quest resolution, the game as
 ## its brief left it (Q9 adds words only, so no switch of its own); "map"
 ## is all of that with quests placed on the region map (M1); "nav" is "map"
-## with each trip walked on the shortest route the survey shows (M3).
+## with each trip walked on the shortest route the survey shows (M3);
+## "puzzle" is "all" with the dispatch puzzle (K1), played by
+## tools/balance_puzzle.gd's own parties, with "today" beside it.
 const RULE_SETS := {
 	"today": [],
 	"layers": ["resolution.layers", "roll.max_drops_tier"],
@@ -39,7 +42,12 @@ const RULE_SETS := {
 		"resolution.medicine", "resolution.misfiled", "region.enabled"],
 	"nav": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
 		"resolution.medicine", "resolution.misfiled", "region.enabled", "route.enabled", "nav.enabled"],
+	"puzzle": ["resolution.layers", "roll.max_drops_tier", "resolution.pooling", "resolution.hazards", "resolution.return",
+		"resolution.medicine", "resolution.misfiled", "resolution.puzzle"],
 }
+## The rule set the roster's parties do not play (BalancePuzzle does).
+const PUZZLE := "puzzle"
+const BalancePuzzle := preload("res://tools/balance_puzzle.gd")
 const KINDS: Array[String] = ["fair", "weak", "strong", "thin"]
 const KIT_CHOICES: Array[String] = ["none", "best", "full"]
 const KIND_ABOUT := {
@@ -444,7 +452,7 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 	var rows := {}
 	var checks := {}
 	var trouble := {}
-	for rules: String in options["rules"]:
+	for rules: String in roster_rules(options):
 		data.tuning = base_tuning.with_overrides(rule_overrides(rules))
 		place_quests(quest_list, data)
 		for kit_choice: String in options["kits"]:
@@ -459,9 +467,23 @@ static func run(options: Dictionary, data: GameData) -> Dictionary:
 				for party: Dictionary in parties:
 					if str(party["kind"]) == str(SKILL_CHECKS[index]["kind"]) and check_applies(SKILL_CHECKS[index], party, data):
 						_run_check(party, index, rules, options, data, checks)
+	var puzzle := {}
+	if (options["rules"] as Array).has(PUZZLE):
+		data.tuning = base_tuning.with_overrides(rule_overrides(PUZZLE))
+		place_quests(quest_list, data)
+		puzzle = BalancePuzzle.run(options, data, quest_list)
 	data.tuning = base_tuning
 	return {"options": options, "parties": made, "quests": quest_list.size(), "roster": roster.size(), "rows": rows,
-		"checks": checks, "trouble": trouble}
+		"checks": checks, "trouble": trouble, "puzzle": puzzle}
+
+
+## The rule sets the roster's parties play: all asked for but the puzzle,
+## and "today" with it, since the puzzle's targets are against today's.
+static func roster_rules(options: Dictionary) -> Array:
+	var out := (options["rules"] as Array).filter(func(rule: Variant) -> bool: return str(rule) != PUZZLE)
+	if (options["rules"] as Array).has(PUZZLE) and not out.has("today"):
+		out.push_front("today")
+	return out
 
 
 ## Whether a rule set with this tuning can play a check: one that needs hidden
@@ -518,7 +540,7 @@ static func _run_party(party: Dictionary, rules: String, kit_choice: String, coh
 		if not check_key.is_empty():
 			_count(rows, check_key, result, easy)
 			continue
-		var band := floori(float(result["fit"]["fit"]) / BAND_WIDTH) * BAND_WIDTH
+		var band := floori(float((result["fit"] as Dictionary).get("fit", 0)) / BAND_WIDTH) * BAND_WIDTH
 		_count(rows, prefix + "all", result, easy)
 		_count(rows, prefix + str(band), result, easy)
 		_count_trouble(trouble, "%s|%s|%s|%s|" % [rules, kit_choice, _number(cohesion), data.rank_letter(quest.true_rank)],
@@ -741,9 +763,9 @@ static func _count(rows: Dictionary, key: String, result: Dictionary, easy: bool
 ## The report, in Markdown.
 static func report(results: Dictionary) -> String:
 	var options: Dictionary = results["options"]
-	var rules: Array = options["rules"]
+	var rules: Array = roster_rules(options)
 	var out: Array[String] = []
-	out.append("# Balance report: %s" % ", ".join(rules))
+	out.append("# Balance report: %s" % ", ".join(options["rules"]))
 	out.append("")
 	out.append("Written by `tools/balance.gd` with `%s`." % command_line(options))
 	out.append("")
@@ -859,6 +881,11 @@ static func report(results: Dictionary) -> String:
 				out.append("")
 				out.append_array(_band_table(results, "%s|%s|%s|" % [rule, kit, _number(float(value))]))
 				out.append("")
+	if not (results.get("puzzle", {}) as Dictionary).is_empty():
+		var today := "today|%s|%s|" % [kits[0], _number(float(cohesion[0]))]
+		out.append_array(BalancePuzzle.report(results["puzzle"], _rate(results["rows"].get(today + "fair|all", {}), "completed"),
+			_rate(results["rows"].get(today + "weak|all", {}), "deaths")))
+		out.append("")
 	return "\n".join(out)
 
 

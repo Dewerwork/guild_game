@@ -1,0 +1,12 @@
+{
+  "id": "owlbear",
+  "name": "Owlbear",
+  "signs": [
+    "fruit stripped off the low branches",
+    "an owl's face and beak on a bear's body",
+    "stands a yard taller than a door"
+  ],
+  "tags": [{"tag": "beasts", "level": 3}],
+  "pack_adds": 1,
+  "draft": true
+}

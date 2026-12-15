@@ -1,0 +1,8 @@
+{
+  "about": "The words for the day in three segments (dispatch puzzle K7, brief 12; redesign 12): the names of the segments, in order, for the desk and the calendar, the words once none is left, what the desk is told when it tries to send a party with none left, and the line the candles' tooltip gives. Draft: David's to reword.",
+  "draft": true,
+  "names": ["Morning", "Afternoon", "Evening"],
+  "spent": "Day's end",
+  "none_left": "No part of the day is left to send a party out.",
+  "tooltip": "The day in three parts. Sending a party out takes one; talking, posting, debriefs and the rooms take none."
+}

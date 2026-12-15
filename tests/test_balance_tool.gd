@@ -416,3 +416,101 @@ func test_a_check_alone_quiets_every_other_skill_that_softens_the_same_tags() ->
 	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[2], _data), ["perception"] as Array[String],
 		"Perception softens Traps too")
 	assert_eq(Balance._quieted(Balance.SKILL_CHECKS[0], _data), [] as Array[String], "a check not alone quiets nothing")
+
+
+# --- The dispatch puzzle (K1) ------------------------------------------------------------
+
+
+const BalancePuzzle := preload("res://tools/balance_puzzle.gd")
+
+
+func _puzzle_data() -> GameData:
+	var data := H.content_data()
+	data.tuning = data.tuning.with_overrides(Balance.rule_overrides(Balance.PUZZLE))
+	return data
+
+
+func test_the_puzzle_plays_its_own_parties_and_today_beside_it() -> void:
+	var options := Balance.parse_options(PackedStringArray(["--rules", "puzzle", "--runs", "1"]))
+	assert_false(options.has("error"))
+	assert_eq_deep(Balance.roster_rules(options), ["today"])
+	var results := Balance.run(options, GameData.load_default())
+	for key: String in results["rows"]:
+		assert_true(key.begins_with("today|"), "the roster plays today only: %s" % key)
+	for kind: String in BalancePuzzle.KINDS:
+		assert_gt(int(results["puzzle"]["rows"][kind]["n"]), 0, kind)
+	assert_eq(int(results["puzzle"]["rows"]["fair"]["completed"]), int(results["puzzle"]["rows"]["fair"]["n"]),
+		"a fair party completes every time")
+	var report := Balance.report(results)
+	assert_string_contains(report, "## The dispatch puzzle")
+	assert_string_contains(report, "### Targets: puzzle")
+	assert_false(report.contains("## puzzle,"), "no roster tables for the puzzle")
+	assert_false(report.contains("—") or report.contains("–"), "no em or en dashes")
+
+
+func test_without_the_puzzle_the_report_has_no_puzzle() -> void:
+	var results := Balance.run(Balance.parse_options(PackedStringArray(["--runs", "1"])), GameData.load_default())
+	assert_true((results["puzzle"] as Dictionary).is_empty())
+	assert_false(Balance.report(results).contains("dispatch puzzle"))
+
+
+func test_a_fair_puzzle_party_covers_every_line_and_thin_and_weak_one_less() -> void:
+	var data := _puzzle_data()
+	var quest_list := Balance.all_quests(data)
+	Balance.place_quests(quest_list, data)
+	var tried := 0
+	for quest: Quest in quest_list:
+		var lines := BalancePuzzle.lines_of(quest, data)
+		var fair := Cover.of(lines, BalancePuzzle.party(quest, "fair", data), data, false)
+		for line: Dictionary in fair:
+			assert_eq(int(line["short"]), 0, "%s: %s covered" % [quest.id, line["tag"]])
+		for kind: String in ["thin", "weak"]:
+			var held := BalancePuzzle.weakened(lines, kind)
+			var members := BalancePuzzle.party(quest, kind, data)
+			assert_eq(members.size(), BalancePuzzle.party(quest, "fair", data).size(), "%s: %s, same size" % [quest.id, kind])
+			var covered := Cover.of(lines, members, data, false)
+			var tag := str(lines[held]["tag"])
+			for i: int in covered.size():
+				if str(covered[i]["tag"]) != tag:
+					assert_eq(int(covered[i]["short"]), 0, "%s: %s, only the held tag falls short" % [quest.id, kind])
+			if kind == "weak" or int(lines[held]["level"]) == 1:
+				assert_true(bool(covered[held]["gap"]), "%s: %s, a gap at %s" % [quest.id, kind, tag])
+			else:
+				assert_eq(int(covered[held]["reached"]), int(lines[held]["level"]) - 1, "%s: thin, one short" % quest.id)
+		tried += 1
+	assert_eq(tried, quest_list.size())
+
+
+func test_thin_holds_the_job_line_and_weak_the_first_blood_line_it_can_see() -> void:
+	var lines := [
+		{"tag": "beasts", "level": 2, "stake": "job", "shown": "full"},
+		{"tag": "traps", "level": 2, "stake": "blood", "shown": "blank"},
+		{"tag": "wilderness", "level": 2, "stake": "blood", "shown": "full"},
+	]
+	assert_eq(BalancePuzzle.weakened(lines, "fair"), -1)
+	assert_eq(BalancePuzzle.weakened(lines, "thin"), 0)
+	assert_eq(BalancePuzzle.weakened(lines, "weak"), 2, "a blank line is not one the clerk could see to fill")
+	assert_eq(BalancePuzzle.weakened(lines.slice(0, 2), "weak"), 0, "the job's line with no blood line to see")
+
+
+func test_the_puzzle_targets_are_the_briefs() -> void:
+	var row := func(completed: int, deaths: int) -> Dictionary:
+		var out := BalancePuzzle._empty_row()
+		out["n"] = 100
+		out["completed"] = completed
+		out["deaths"] = deaths
+		return out
+	var results := {"rows": {"fair": row.call(100, 0), "thin": row.call(85, 0), "weak": row.call(80, 6)}}
+	var met: Array = []
+	for check: Dictionary in BalancePuzzle.targets(results, 77.0, 6.0):
+		met.append(check["met"])
+	assert_eq_deep(met, [true, true, true])
+	results["rows"]["fair"] = row.call(99, 0)
+	results["rows"]["thin"] = row.call(68, 0)
+	results["rows"]["weak"] = row.call(80, 7)
+	met.clear()
+	for check: Dictionary in BalancePuzzle.targets(results, 77.0, 6.0):
+		met.append(check["met"])
+	# 99%, nine points under and one death more.
+	assert_eq_deep(met, [false, false, false])
+	assert_eq(BalancePuzzle.targets(results, null, null)[1]["met"], null, "no today, no verdict")

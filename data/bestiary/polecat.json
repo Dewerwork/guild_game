@@ -1,0 +1,12 @@
+{
+  "id": "polecat",
+  "name": "Polecat",
+  "signs": [
+    "a mask across the face",
+    "long in the body and short in the leg",
+    "a stink worse than a fox's"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

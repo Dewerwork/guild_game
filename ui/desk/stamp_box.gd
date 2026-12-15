@@ -36,6 +36,9 @@ var why: String = ""
 var area: Control = null
 ## What the box says when it is ready, such as "Seal here to post".
 var caption: String = ""
+## The action a press here is stamped for, when it may spend one of the day's
+## segments (dispatch puzzle K7): "dispatch". Empty for every other box.
+var action: String = ""
 
 ## The box itself, where the mark lands.
 const BOX := Vector2(96, 54)

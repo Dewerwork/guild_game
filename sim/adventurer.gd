@@ -31,8 +31,15 @@ var claimed_rank: int = 0
 ## The rank the clerk put on file: the claim for the starting roster, the
 ## clerk's rating for anyone signed at the desk, 0 for an applicant.
 var rank_on_file: int = 0
-## Tag -> rating, 0 to 3. Hidden. A tag that is missing rates 0.
+## Tag -> rating, 0 to 3. Hidden. A tag that is missing rates 0. The fit
+## reads these; the dispatch puzzle reads skill_levels instead.
 var skills: Dictionary = {}
+## Skill id -> true level, 0 to skills.max_level (dispatch puzzle K0; see
+## Skills). Hidden. Nothing in play reads it until resolution.puzzle.
+var skill_levels: Dictionary = {}
+## Skill id -> the clerk's view of it: {"state": proven or claimed, "level",
+## "day", "by"} (Skills.first_knowledge). A skill with no entry is blank.
+var skill_knowledge: Dictionary = {}
 var greetings: Array[String] = []
 var goodbyes: Array[String] = []
 var hints: Array[String] = []
@@ -284,6 +291,8 @@ static func from_def(def: Dictionary, data: GameData) -> Adventurer:
 	adventurer.true_rank = data.rank_value(str(def["true_rank"]))
 	adventurer.claimed_rank = data.rank_value(str(def["claimed_rank"]))
 	adventurer.skills = (def["skills"] as Dictionary).duplicate()
+	adventurer.skill_levels = Skills.true_levels(def, data)
+	adventurer.skill_knowledge = Skills.first_knowledge(def, adventurer.skill_levels, data)
 	adventurer.greetings.assign(def["greetings"])
 	adventurer.goodbyes.assign(def["goodbyes"])
 	for fact: Variant in def.get("facts", []):
@@ -650,7 +659,8 @@ func heal_one_day() -> Array[Dictionary]:
 ## happened, the clerk's own record, content, work in progress, and so on.
 const FIELD_KINDS := {
 	"adventurer_class": "clerk", "class_claimed": "content", "class_best": "now", "true_rank": "now",
-	"claimed_rank": "content", "rank_on_file": "clerk", "skills": "now", "greetings": "content", "goodbyes": "content",
+	"claimed_rank": "content", "rank_on_file": "clerk", "skills": "now", "skill_levels": "now",
+	"skill_knowledge": "clerk", "greetings": "content", "goodbyes": "content",
 	"hints": "content", "condition": "derived", "heal_days_left": "derived", "place": "now", "on_roster": "now",
 	"certified_rank": "clerk", "first_certified_rank": "clerk", "certified_day": "clerk", "certified_by": "clerk",
 	"certified_signer": "clerk", "exams": "clerk", "exam_wait": "now", "busy_until": "temporary",

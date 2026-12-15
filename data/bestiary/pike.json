@@ -1,0 +1,12 @@
+{
+  "id": "pike",
+  "name": "Great pike",
+  "signs": [
+    "eight feet long, green and gold",
+    "a jaw like a gin trap",
+    "ducks gone from the water"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "wyvern",
+  "name": "Wyvern",
+  "signs": [
+    "takes sheep and carries them off",
+    "a sting on its tail like a billhook",
+    "two legs and wings like leather"
+  ],
+  "tags": [{"tag": "flying", "level": 4}, {"tag": "beasts", "level": 4}],
+  "pack_adds": 0,
+  "draft": true
+}

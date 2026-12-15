@@ -22,7 +22,9 @@ extends SceneTree
 ## and a flag that nothing sets is left out of the lists that read it (finale
 ## parts, beats, causes, lessons, dated hall talk). An answer only a party with
 ## one result can give is named under the job's observation_bands, by its
-## topic, with a band or a BAND_GROUPS name.
+## topic, with a band or a BAND_GROUPS name. A job's "puzzle", where the
+## default one (sim/puzzle.gd) would not do, is written as its slip's
+## truth.puzzle (dispatch puzzle brief, K-5).
 
 const SIDECAR := "res://tools/the_drive/sidecar.json"
 const DRAFTS := "res://docs/plots/the_drive/drafts/"
@@ -357,6 +359,9 @@ func _beat(job: Dictionary, parsed: Dictionary, ignored: Dictionary, side: Dicti
 			"ignored": {"where": "notice", "who": "", "text": ignored_text}},
 		"cause": cause, "bands": bands, "writer": {"voice": parsed["voice"]},
 	}
+	if job.has("puzzle"):
+		# A job's own dispatch puzzle (K-5): written where the default would not do.
+		slip["truth"]["puzzle"] = job["puzzle"]
 	return {"format": 1, "id": id, "kind": "quest", "entry": "posted",
 		"appear": {"days": [appear[0], appear[0]], "after_flag": "", "at_progress_pct": 0},
 		"window_days": int(appear[1]) - int(appear[0]) + 1, "requires": job.get("requires", []),

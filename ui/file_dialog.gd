@@ -36,9 +36,12 @@ const NotesPage := preload("res://ui/paper/notes_page.gd")
 const Blank := preload("res://ui/paper/blank.gd")
 const Portraits := preload("res://ui/art/portraits.gd")
 const Figures := preload("res://ui/art/figures.gd")
+const TickBox := preload("res://ui/paper/tick_box.gd")
 
 ## How many notes pages a file may run to.
 const MAX_NOTES_PAGES := 4
+## The width of a tag's name beside its skills ("Heavy combat:").
+const SKILL_TAG_WIDTH := 120.0
 
 var adventurer_id: String = ""
 ## Whether the file is of someone in town, who can be given orders.
@@ -112,6 +115,7 @@ func _who(adventurer: Dictionary, view: Dictionary) -> void:
 	class_block.add_child(UiKit.label(class_text, UiKit.PRINT_FADED, SMALL_PRINT))
 	class_block.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
 	add_block(class_block)
+	_skills(adventurer)
 
 	var condition := str(adventurer["condition"])
 	var condition_text := "%s, %s" % [condition, str(adventurer["fatigue"]).to_lower()]
@@ -153,6 +157,44 @@ func _who(adventurer: Dictionary, view: Dictionary) -> void:
 	rank_box.pressed_with.connect(func(stamp: String, _at: Vector2) -> void:
 		file_update_requested.emit(adventurer_id, "rank", stamp))
 	set_foot(rank_box)
+
+
+## Their skills as the clerk's file has them, with the dispatch puzzle on
+## (K1; brief 6.5): a line for each tag, each of its skills proven in ink,
+## claimed in pencil, or an empty box for one the clerk knows nothing of.
+func _skills(adventurer: Dictionary) -> void:
+	var rows: Array = adventurer.get("skills", [])
+	if rows.is_empty():
+		return
+	var block := UiKit.vbox(0)
+	block.name = "Skills"
+	block.add_child(_caption(str(adventurer.get("skills_heading", "Skills"))))
+	for row: Dictionary in rows:
+		# The tag in a column of its own; its three skills wrap beside it.
+		var tag_row := HBoxContainer.new()
+		tag_row.add_theme_constant_override("separation", 9)
+		var tag := UiKit.label("%s:" % row["tag"], UiKit.PRINT_FADED, SMALL_PRINT)
+		tag.custom_minimum_size.x = SKILL_TAG_WIDTH
+		tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		tag_row.add_child(tag)
+		var line := HFlowContainer.new()
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_theme_constant_override("h_separation", 9)
+		tag_row.add_child(line)
+		for skill: Dictionary in row["skills"]:
+			match str(skill["state"]):
+				"proven":
+					line.add_child(UiKit.label("%s %d" % [skill["name"], int(skill["level"])], UiKit.INK, SMALL_PRINT))
+				"claimed":
+					line.add_child(UiKit.hand("%s %d" % [skill["name"], int(skill["level"])], SMALL_PRINT))
+				_:
+					var blank := TickBox.new(str(skill["name"]))
+					blank.disabled = true
+					blank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					blank.keep_on_one_line()
+					line.add_child(blank)
+		block.add_child(tag_row)
+	add_block(block)
 
 
 # --- Their record --------------------------------------------------------------

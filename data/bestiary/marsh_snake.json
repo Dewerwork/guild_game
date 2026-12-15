@@ -1,0 +1,12 @@
+{
+  "id": "marsh_snake",
+  "name": "Marsh snake",
+  "signs": [
+    "black, as thick as a wrist",
+    "longer than a man is tall",
+    "a bite that turns the leg black"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

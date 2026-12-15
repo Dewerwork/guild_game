@@ -5,6 +5,11 @@ extends "res://ui/paper/paper.gd"
 
 const UiArt := preload("res://ui/art/ui_art.gd")
 
+## The temple lifts the curse on a thing in store (K2).
+signal lift_requested(uid: int)
+## A found piece goes under the glass at the desk (K3).
+signal read_requested(uid: int)
+
 
 func _init() -> void:
 	super("ledger")
@@ -47,9 +52,27 @@ func open_for(view: Dictionary) -> void:
 		# Magic (R7): what it does once appraised, or that nobody knows yet.
 		# Hover no longer carries it (UX-F2).
 		if entry.has("does"):
-			var does := UiKit.wrapped(str(entry["does"]), UiKit.INK, SMALL_PRINT)
+			var does := UiKit.wrapped(str(entry["does"]), UiKit.INK_WARN if bool(entry.get("cursed", false)) else UiKit.INK,
+				SMALL_PRINT)
 			does.name = "Does_%d" % int(entry["uid"])
 			row.add_child(does)
+		# An enchanted piece (K2): what the armoury pays for one, and the temple
+		# for a curse on it.
+		if entry.has("price"):
+			row.add_child(UiKit.wrapped("The armoury pays %d copper for one." % int(entry["price"]), UiKit.INK_FAINT, SMALL_PRINT))
+		# A found piece nobody has read (K3): it goes under the glass, which
+		# takes a segment of the day the first time it is opened that day.
+		if bool(entry.get("unread", false)) and entry["in_store"]:
+			var piece := int(entry["uid"])
+			var read := UiKit.button("Back under the glass" if bool(entry.get("reading_open", false)) else "Read it under the glass",
+				"Read_%d" % piece)
+			read.pressed.connect(func() -> void: read_requested.emit(piece))
+			row.add_child(read)
+		if bool(entry.get("cursed", false)) and entry["in_store"]:
+			var uid := int(entry["uid"])
+			var lift := UiKit.button("Lift the curse at the temple (%d copper)" % int(entry["lift_cost"]), "Lift_%d" % uid)
+			lift.pressed.connect(func() -> void: lift_requested.emit(uid))
+			row.add_child(lift)
 		row.add_child(rule())
 		list.add_child(row)
 

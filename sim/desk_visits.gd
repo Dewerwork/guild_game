@@ -603,6 +603,7 @@ static func open_trader_visit(sim: Simulation, trader: Market.Trader, draw: Rand
 		for i: int in range(draw.randi_range(1, sim.tuning.get_int("trade.stock_most_of_each"))):
 			trader.stock.append({"uid": sim._new_uid(), "item": str(entry["item"])})
 	sim._stock_furnishings(trader)
+	Reading.offer(sim, trader)  # Reagents, with reading at the desk on (K3).
 	var greetings: Array = (def["greetings"] as Dictionary).get(Market.attitude(trader.standing, sim.tuning), [])
 	trader.greeting = sim._pick_line(draw, greetings)
 	trader.bill_buys.clear()

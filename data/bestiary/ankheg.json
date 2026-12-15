@@ -1,0 +1,12 @@
+{
+  "id": "ankheg",
+  "name": "Ankheg",
+  "signs": [
+    "earth thrown up in a ridge",
+    "beasts that won't go onto a field",
+    "holes that open under a cow"
+  ],
+  "tags": [{"tag": "beasts", "level": 3}],
+  "pack_adds": 0,
+  "draft": true
+}

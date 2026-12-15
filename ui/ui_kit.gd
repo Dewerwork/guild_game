@@ -467,6 +467,8 @@ static func item_kind_text(kind: String) -> String:
 			return "Healing, used up only if needed"
 		"limb":
 			return "A limb, fitted in the infirmary"
+		"reagent":
+			return "A reagent, used up reading under the glass"
 	return "Loot, for selling"
 
 

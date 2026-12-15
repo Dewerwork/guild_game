@@ -29,6 +29,8 @@
   },
   "temperament": {"courage": 60, "honesty": 85, "ambition": 15, "discipline": 85, "empathy": 75, "sociability": 50},
   "skills": {"wilderness": 3, "beasts": 2, "flying": 1},
+  "skill_levels": {"pathfinding": 4, "survival": 4, "tracking": 3, "archery": 3, "perception": 2, "hunting": 2, "netting": 1},
+  "draft_fields": ["skill_levels"],
   "talents": ["old_campaigner", "steady_bow"],
   "attributes": {
     "strength": {"score": 11, "growth": 10},

@@ -28,6 +28,9 @@
   },
   "temperament": {"courage": 85, "honesty": 80, "ambition": 70, "discipline": 75, "empathy": 60, "sociability": 55},
   "skills": {"undead": 3, "heavy_combat": 2, "negotiation": 1},
+  "skill_levels": {"holy_rites": 5, "shield_work": 4, "weapons": 4, "grave_lore": 3, "tactics": 3, "persuasion": 2},
+  "skills_proven": {"holy_rites": "card", "weapons": "card", "shield_work": "card"},
+  "draft_fields": ["skill_levels", "skills_proven"],
   "talents": ["mentor", "hold_the_line"],
   "attributes": {
     "strength": {"score": 15, "growth": 40},

@@ -1,0 +1,12 @@
+{
+  "id": "manticore",
+  "name": "Manticore",
+  "signs": [
+    "a man's face on a lion's body",
+    "a tail full of spikes",
+    "comes down out of the sky on a herd"
+  ],
+  "tags": [{"tag": "flying", "level": 3}, {"tag": "beasts", "level": 3}],
+  "pack_adds": 0,
+  "draft": true
+}

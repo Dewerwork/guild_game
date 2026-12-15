@@ -19,5 +19,13 @@
   "place": "",
   "region_place": "cairn_on_the_old_salt_road",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "basilisk",
+    "count": "one",
+    "signs": ["beasts turned to stone"],
+    "described": "Something on the old salt road is turning my sheep to stone. They're all along the verge, standing just as they were when it caught them, and there's the one trail running off between them. Follow it to its den and end it.",
+    "more": "One of my drovers saw it from the cart, at dusk. Like a lizard, he said, but as long as the cart he was sat on, and in no hurry. He didn't look at it twice.",
+    "more_signs": ["a lizard as long as a cart"]
+  }
 }

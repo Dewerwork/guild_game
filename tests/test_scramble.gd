@@ -12,8 +12,9 @@ const PlotHelpers := preload("res://tests/plot_helpers.gd")
 
 ## The days the replay stops at.
 const STOPS: Array[int] = [6, 13, 20, 27, 41, 55]
-## Leaks known and not yet fixed: "Class.field" -> why. The test fails on a
-## leak not listed, and on a listed one that no longer leaks.
+## Leaks known and not yet fixed, or shown on purpose while a decision
+## waits: "Class.field" -> why. The test fails on a leak not listed, and on a
+## listed one that no longer leaks.
 const KNOWN_LEAKS := {}
 
 ## How a leak of a condition the clerk does not know of is named.

@@ -1,0 +1,13 @@
+{
+  "skill": "perception",
+  "draft": true,
+  "covered": [
+    "{name} spotted the traps before we stepped in them."
+  ],
+  "near_miss": [
+    "{name} spotted most of the traps. Most."
+  ],
+  "failed": [
+    "{name} missed the traps, and we walked right into them."
+  ]
+}

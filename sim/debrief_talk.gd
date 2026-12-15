@@ -30,12 +30,12 @@ const LOOT_ARGUMENTS: Array[String] = ["worn", "guild", "pressure", "work", "hal
 const SPEC := {
 	"public": ["has_loot", "solo", "members_at_least", "survivors_at_least", "carried_kit", "loot_open",
 		"picked_any", "can_afford", "unasked_in", "price_named", "haggle_phase", "saw_work", "walked_road", "in_layers",
-		"guild_work"],
+		"guild_work", "set_price"],
 	"private": ["outcome", "result", "pressed_on", "hazard_choice", "anyone_dead", "rescued", "has_share", "rank_vs_slip",
 		"never_got_there", "lost_on_return", "hard_way_home", "followed_home", "used_kit", "told_in_parts",
 		"size_vs_form", "has_hazards", "owns_up", "shows_tell", "client_knew", "has_rumour", "back_on_board",
 		"subject_dead", "answer_self", "told_band", "honest_answer", "file_gap", "strength", "strike",
-		"walked_off", "plot_job"],
+		"walked_off", "plot_job", "told_in_beats"],
 	"effects": ["voices", "spirits", "answer_by", "ask_about", "tell", "hear_rumour", "open_price", "argue",
 		"accept_price", "decline_price", "parts", "answer_road", "answer_seen", "plot_observed", "plot_answer",
 		"sight_hint", "answer_sight"],
@@ -194,9 +194,17 @@ static func claimed_wear(wear: Array[String], seller: Adventurer, tuning: Tuning
 ## What the seller asks for these pieces: loot.asking_percent of what they say
 ## they are worth, plus a little for each point of ambition above 50; back
 ## from the guild's own work with missions on, what they are truly worth
-## (Missions.appraised, CUS-3).
+## (Missions.appraised, CUS-3); with enchantments on, the armoury's set price
+## for each, as it truly is (Enchant.price, brief 7), or a found piece as the
+## glass shows it with reading on (Enchant.found_price, K3).
 static func asking(who: Party, picks: Array, seller: Adventurer, game_data: GameData) -> int:
 	var tuning := game_data.tuning
+	if Enchant.on(tuning):
+		var total := 0
+		for index: Variant in picks:
+			total += Enchant.found_price(game_data.item_def(who.loot[int(index)]),
+				who.loot_wear[int(index)] if int(index) < who.loot_wear.size() else "sound", tuning, game_data)
+		return total
 	if Missions.appraised_only(who, tuning):
 		return Missions.appraised(who, picks, game_data)
 	var extra := 0.0
@@ -354,6 +362,12 @@ func pred_guild_work(arg: Variant) -> bool:
 	return Missions.appraised_only(party, data.tuning) == bool(arg)
 
 
+## Whether the armoury pays a set price, with no haggling (K2, brief 7):
+## the clerk keeps the pieces for it or lets the party sell them.
+func pred_set_price(arg: Variant) -> bool:
+	return Enchant.on(data.tuning) == bool(arg)
+
+
 ## {"haggle_phase": "argue" | "strike" | "final"}
 func pred_haggle_phase(arg: Variant) -> bool:
 	return party.bargain != null and party.bargain.phase == str(arg)
@@ -382,6 +396,12 @@ func pred_in_layers(arg: Variant) -> bool:
 ## said again.
 func pred_told_in_parts(arg: Variant) -> bool:
 	return (not (party.report.get("parts", []) as Array).is_empty()) == bool(arg)
+
+
+## The trip told in beats (dispatch puzzle K4, Beats): a death is said
+## first, before the ending, and not again after the parts.
+func pred_told_in_beats(arg: Variant) -> bool:
+	return (not (party.report.get("beats", []) as Array).is_empty()) == bool(arg)
 
 
 ## The road turned them back before the work (quest resolution 7.5).
@@ -839,8 +859,9 @@ func eff_open_price(_arg: Variant) -> void:
 	party.bargain = Bargain.new(conversation.key if conversation != null else "", limit, temper, shrink,
 		bargain_seed, tuning)
 	party.loot_price = opening
-	# The guild's own work goes at what it is worth, with no haggling (CUS-3).
-	if Missions.appraised_only(party, tuning):
+	# The guild's own work goes at what it is worth, with no haggling (CUS-3),
+	# and with enchantments on everything goes at the armoury's set price.
+	if Missions.appraised_only(party, tuning) or Enchant.on(tuning):
 		party.bargain.phase = Bargain.FINAL
 
 

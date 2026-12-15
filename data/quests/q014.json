@@ -19,5 +19,12 @@
   "rumours": {"undead": "The miller's first wife drowned in the millrace. My mother says she hears her in the cellar."},
   "place": "tallow_mill",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "drowned_spirit",
+    "count": "one",
+    "wrong_creature": "giant_rat",
+    "signs": ["chains that rattle with nobody near"],
+    "described": "Something's in the mill cellar. The sluice chain rattles at night with nobody near it, and in the morning there's one set of wet footprints across the boards, bare and small. My father says rats. He calls it a simple job."
+  }
 }

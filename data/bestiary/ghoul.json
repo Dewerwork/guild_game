@@ -1,0 +1,11 @@
+{
+  "id": "ghoul",
+  "name": "Ghoul",
+  "signs": [
+    "comes out at night",
+    "graves dug open from below",
+    "bones gnawed and left in a heap"
+  ],
+  "tags": [{"tag": "undead", "level": 2}],
+  "pack_adds": 1
+}

@@ -1,0 +1,11 @@
+{
+  "id": "giant_wasp",
+  "name": "Giant wasp",
+  "signs": [
+    "a paper nest the size of a barrel",
+    "wasps as long as a thumb",
+    "a hum you can hear through a wall"
+  ],
+  "tags": [{"tag": "flying", "level": 1}],
+  "pack_adds": 1
+}

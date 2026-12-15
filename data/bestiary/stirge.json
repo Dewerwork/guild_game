@@ -1,0 +1,12 @@
+{
+  "id": "stirge",
+  "name": "Stirge",
+  "signs": [
+    "a bat crossed with a gnat, the size of a crow",
+    "a beak like a cobbler's awl",
+    "beasts bled white overnight"
+  ],
+  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

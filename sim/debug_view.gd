@@ -114,7 +114,7 @@ static func of(sim: Simulation) -> Dictionary:
 		"traders": trader_rows, "staff": staff_rows, "beds": sim.beds.duplicate(), "inquiry_record": sim.inquiry_record.duplicate(true),
 		"hidden_at_debrief": sim.hidden_at_debrief, "deaths_in_town": sim.deaths_in_town, "grieved_in_town": sim.grieved_in_town,
 		"bed_nights": sim.bed_nights,
-		"runs": sim._run_snapshots(), "visits": sim.visits.duplicate(true), "petitions": sim.petitions.duplicate(),
+		"runs": sim.runs.map(func(run: TestRun) -> Dictionary: return run.snapshot()), "visits": sim.visits.duplicate(true), "petitions": sim.petitions.duplicate(),
 		"seniority": _seniority(sim), "talk_trace": sim.talk_traces.duplicate(true),
 		"draft_lines": sim.line_bank.draft_count(), "bargains": bargain_rows,
 		"pairs": sim.relations.pairs.duplicate(true), "hall_exchanges": sim.hall_exchanges.duplicate(true),

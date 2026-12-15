@@ -1,0 +1,11 @@
+{
+  "id": "barrow_wight",
+  "name": "Barrow wight",
+  "signs": [
+    "comes out at night",
+    "beasts will not go near its mound",
+    "a glint of old armour in the dark"
+  ],
+  "tags": [{"tag": "undead", "level": 3}],
+  "pack_adds": 0
+}

@@ -1,0 +1,13 @@
+{
+  "skill": "warding",
+  "draft": true,
+  "covered": [
+    "{name} put wards up, and nothing got through them."
+  ],
+  "near_miss": [
+    "{name} kept the wards up, though they nearly gave."
+  ],
+  "failed": [
+    "{name} put wards up, and they didn't hold."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "risen_dead",
+  "name": "Risen dead",
+  "signs": [
+    "graves broken open from the inside",
+    "the dead seen walking",
+    "a smell of the grave on the wind"
+  ],
+  "tags": [{"tag": "undead", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

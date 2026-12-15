@@ -1,0 +1,12 @@
+{
+  "id": "wolf",
+  "name": "Wolf",
+  "signs": [
+    "grey and long in the leg",
+    "howling in the dark before it comes",
+    "a horse pulled down on the road"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 0,
+  "draft": true
+}

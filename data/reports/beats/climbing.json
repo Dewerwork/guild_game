@@ -1,0 +1,13 @@
+{
+  "skill": "climbing",
+  "draft": true,
+  "covered": [
+    "{name} went up first and got a rope down to the rest of us."
+  ],
+  "near_miss": [
+    "{name} got up the rock, with a slip or two I'd sooner not see again."
+  ],
+  "failed": [
+    "{name} couldn't find a way up, and neither could the rest of us."
+  ]
+}

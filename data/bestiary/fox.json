@@ -1,0 +1,11 @@
+{
+  "id": "fox",
+  "name": "Fox",
+  "signs": [
+    "hens taken in the night",
+    "tracks like a small dog's",
+    "feathers left by a gap in the fence"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1
+}

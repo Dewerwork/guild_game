@@ -171,8 +171,12 @@ static func _changes_tier(layer: Dictionary, points: float, tiers: Array, tuning
 
 ## The parts of a party's debrief, one for each layer reached (see the class
 ## notes). [] for a trip without layers. members: everyone sent, the dead
-## included. seed: the debrief's own, for the draws.
-static func parts(party: Party, quest: Quest, members: Array, data: GameData, seed: String) -> Array[Dictionary]:
+## included. seed: the debrief's own, for the draws. beats: the debrief's
+## beats (K4, Beats.build), each told in its layer's part after the road; a
+## beat of a line the slip did not show, at the work, tells a hidden hazard
+## of the job.
+static func parts(party: Party, quest: Quest, members: Array, data: GameData, seed: String,
+		beats: Array[Dictionary] = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if party.layers.is_empty():
 		return out
@@ -191,6 +195,10 @@ static func parts(party: Party, quest: Quest, members: Array, data: GameData, se
 		teller.nav_line(layer)
 		teller.hazard_lines(layer)
 		teller.skill_lines(layer)
+		for beat: Dictionary in beats:
+			if str(beat["layer"]) == name:
+				(part["lines"] as Array).append({"who": "", "text": str(beat["text"])})
+				part["told_hazard"] = bool(part["told_hazard"]) or (name == LayerFit.MAIN and bool(beat["blank"]))
 		teller.found_lines(layer)
 		teller.treated_lines(layer)
 		teller.gear_lines(layer, i == party.layers.size() - 1)

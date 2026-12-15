@@ -1,0 +1,12 @@
+{
+  "id": "griffin",
+  "name": "Griffin",
+  "signs": [
+    "a head like an eagle's",
+    "wings wider than a barn",
+    "calves taken in daylight"
+  ],
+  "tags": [{"tag": "flying", "level": 4}, {"tag": "beasts", "level": 4}],
+  "pack_adds": 1,
+  "draft": true
+}

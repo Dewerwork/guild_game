@@ -20,7 +20,7 @@ extends RefCounted
 
 const MAGIC := "GUILDSAVE"
 ## The version of this format. Add a step to steps() whenever it changes.
-const VERSION := 16
+const VERSION := 17
 const PATH := "user://campaign.save"
 const CHANGED_CONTENT := "The game's content has changed since this was saved. It will load, but edited numbers and rules apply from here on, so things may not go as they would have."
 
@@ -92,7 +92,8 @@ static func unpack(bytes: PackedByteArray, content_fingerprint: String) -> Dicti
 ## taking and returning {"game", "screen"} at the next version.
 static func steps() -> Dictionary:
 	return {1: _from_1, 2: _from_2, 3: _from_3, 4: _from_4, 5: _from_5, 6: _from_6, 7: _from_7, 8: _from_8,
-		9: _from_9, 10: _from_10, 11: _from_11, 12: _from_12, 13: _from_13, 14: _from_14, 15: _from_15}
+		9: _from_9, 10: _from_10, 11: _from_11, 12: _from_12, 13: _from_13, 14: _from_14, 15: _from_15,
+		16: _from_16}
 
 
 ## Version 1 kept copies of what the Journal and the runs already hold: the
@@ -332,6 +333,13 @@ static func _from_14(saved: Dictionary) -> Dictionary:
 ## Version 15 had no plots (plot build brief, 11.6): no plot has started and
 ## no place has fallen, which is what a save with neither holds.
 static func _from_15(saved: Dictionary) -> Dictionary:
+	return saved
+
+
+## Version 16 had no skill levels and no clerk's view of them (dispatch
+## puzzle brief, K0): an adventurer loads from their sheet, which gives both,
+## and a field the save lacks keeps what the sheet gave.
+static func _from_16(saved: Dictionary) -> Dictionary:
 	return saved
 
 

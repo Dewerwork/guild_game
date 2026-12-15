@@ -21,6 +21,7 @@ var _kinds := {
 	"glimpse": [Glimpses.FIELDS, Glimpses.OPTIONAL],
 	"turn": [Turns.FIELDS, Turns.OPTIONAL],
 	"question": [Questions.FIELDS, Questions.OPTIONAL],
+	"creature": [["id", "name", "signs", "tags", "pack_adds"] as Array[String], FactsToTags.CREATURE_FIELDS],
 	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",
 		"goodbyes", "facts", "people", "age", "potential", "growth", "loyalty", "morale", "about", "temperament", "voice",
 		"sign_up", "reactions", "chemistry"] as Array[String], [] as Array[String]],

@@ -1,0 +1,13 @@
+{
+  "skill": "grave_lore",
+  "draft": true,
+  "covered": [
+    "{name} knew how the dead would come at us, and we were ready."
+  ],
+  "near_miss": [
+    "{name} knew enough about the dead to keep us out of the worst of it."
+  ],
+  "failed": [
+    "{name} didn't know enough about the dead, and they caught us out."
+  ]
+}

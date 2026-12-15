@@ -1,0 +1,13 @@
+{
+  "skill": "netting",
+  "draft": true,
+  "covered": [
+    "{name} got a net over them, and down they came."
+  ],
+  "near_miss": [
+    "{name} netted them with the last throw."
+  ],
+  "failed": [
+    "{name} threw the nets, and they slipped every one."
+  ]
+}

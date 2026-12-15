@@ -71,7 +71,7 @@ func _marks(sim: Simulation) -> Array:
 	for lesson_id: String in sim.onboarding.lesson_state:
 		if Lessons.is_settled(sim.onboarding, lesson_id):
 			settled += 1
-	return [sim.calendar.slots_left, settled, Lessons.offered(sim.onboarding).get("id", ""),
+	return [sim.calendar.slots_left, sim.onboarding.stamps, settled, Lessons.offered(sim.onboarding).get("id", ""),
 		sim.intake.size(), sim.board.size(), sim.applicants.size(), sim.requests.size()]
 
 
@@ -396,8 +396,12 @@ func _send(sim: Simulation, quest_id: String, going: bool) -> bool:
 	return false
 
 
+## With the day in segments (K7) dispatches are all the day is short of, so
+## the clerk sends only the slips the guide's note offers (Onboarding.
+## spare_slips()), keeping people at home for the lessons still to come.
 func _send_any(sim: Simulation) -> bool:
-	for quest_id: String in sim.board.duplicate():
+	var slips: Array = sim.onboarding.spare_slips() if Segments.on(sim.tuning) else sim.board.duplicate()
+	for quest_id: String in slips:
 		if _send(sim, quest_id, true):
 			return true
 	return false
@@ -544,39 +548,43 @@ func _settle_quarrel(sim: Simulation) -> void:
 
 
 ## One piece of the work the desk has waiting, most pressing first. True if
-## a candle went on it.
+## a stamp went on it. With the day in segments (K7) only a dispatch needs
+## one left, and the free work goes on after the last.
 func work(sim: Simulation) -> bool:
-	if sim.calendar.slots_left <= 0:
+	if sim.calendar.slots_left <= 0 and not Segments.on(sim.tuning):
 		return false
-	var before := sim.calendar.slots_left
+	var ob: Onboarding = sim.onboarding
+	var before := ob.stamps
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		_debrief(sim, int(party["id"]), 1)
-		if sim.calendar.slots_left < before:
+		if ob.stamps > before:
 			return true
 	for adventurer_id: String in sim.requests.duplicate():
 		_answer(sim, adventurer_id)
-		if sim.calendar.slots_left < before:
+		if ob.stamps > before:
 			return true
 	# A sealed slip left on the desk goes up on the board, which is free.
 	for quest_id: String in sim.desk_slips.duplicate():
 		sim.pin_quest(quest_id)
-	if _send_any(sim) and sim.calendar.slots_left < before:
+	if _send_any(sim) and ob.stamps > before:
 		return true
 	# Her own jobs before the filler the guard brings in.
 	var waiting: Array = sim.intake.duplicate()
-	var ob: Onboarding = sim.onboarding
 	waiting.sort_custom(func(a: String, b: String) -> bool:
 		return not bool(ob.block_of(a).get("fallback", false)) and bool(ob.block_of(b).get("fallback", false)))
 	for quest_id: String in waiting:
 		_take_job(sim, quest_id, true)
-		if sim.calendar.slots_left < before:
+		if ob.stamps > before:
 			return true
 	for adventurer_id: String in sim.applicants.duplicate():
 		_sign(sim, adventurer_id)
-		if sim.calendar.slots_left < before:
+		if ob.stamps > before:
 			return true
-	_trade(sim)
-	return sim.calendar.slots_left < before
+	# A trade is free with the day in segments: one bill a visit is enough.
+	if not Segments.on(sim.tuning) or sim.traders.any(func(trader: Market.Trader) -> bool:
+			return trader.visiting and trader.bills == 0):
+		_trade(sim)
+	return ob.stamps > before
 
 
 ## Says yes to whoever is asking, and does what was promised: the order they

@@ -19,5 +19,12 @@
   "place": "",
   "region_place": "high_pass",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "manticore",
+    "count": "one",
+    "signs": ["a man's face on a lion's body", "a tail full of spikes"],
+    "described": "Something has closed the high pass to my herds. The drover who saw it was drunk, but he swears it had a man's face on a lion's body and a tail full of spikes, and he's not a man with much imagination. I need that pass open.",
+    "draft": true
+  }
 }

@@ -112,6 +112,13 @@ paperwork on the desk below.
 | 93. Dialog stage D6: turning points (`docs/design/dialog-direction-2026-12-04.md`, 3.9 and section 5) | **Done for all twelve of the cast, in draft.** With `dialog.turns` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), each of the hand-written cast can change for good when something has happened to them (`Turns`, `data/turns/`, one turning point a file). A turning point waits on a story beat's conditions and on its own: what they had a part in (`been_through`, counted from the event log), another turning point of theirs taken or not, someone close dying, having a pupil. It plays as a beat when it comes, after any beat of their arc that is due: at the desk with choices, or as a notice. Its effects change them (most often a temperament trait), and from then on some of their lines and voice are said in new words in place of the old, which are not said again; where two replace the same line, the later one's words are said. At most one a person a season (`dialog.turn_gap_days`, 84). The first batch is three each for Tamsin, Hob, Corvin and Edda, the four who ran dry soonest (12 turning points and 107 new wordings); the second is three each for Hal, Dunmore, Bram and Nessa (12 more and 133 new wordings); the third is three each for Isaura, Maren, Linna and Ivo (12 more and 120 new wordings), all drafts. The first batch's report (`docs/dialog/transcripts-D6.md`, against `transcripts-D5.md`): 20 turning points come in the 16 campaigns, and the curious player hears 136 lines in their new words. They come between day 28 and day 105, half of them after the second month, so when people run dry hardly moves (Edda day 43 to 63; Hob, Tamsin and Corvin as they were). With the second batch (`transcripts-D6b.md`, against `transcripts-D6.md`): 51 of both batches come (Dunmore's "Speaking up" in five of the curious player's campaigns, Nessa's "Her mother's work" in four), and the curious player hears 167 lines in new words; the four's fresh lines in the last month rise (Dunmore 96 to 172, Bram 39 to 69), and when they run dry moves little (Dunmore day 85 to 77, the others within a day). With the third batch (`transcripts-D6c.md`, against `transcripts-D6b.md`): 78 come in all, 9 of the third batch's 12 at least once, and the curious player hears 277 lines in new words; Maren and Isaura have more fresh lines in the last month (Maren 102 to 137, Isaura 135 to 180). When people run dry moves both ways by up to a month from one report to the next, for people the batch did not touch (Dunmore day 77 to 94) as for those it did (Maren 73 to 103, Ivo 70 to 52), so eight campaigns cannot show a turning point moving it. "Rules the brief left open" has the details. |
 | 94. Dialog stage D7: they ask the clerk (`docs/design/dialog-direction-2026-12-04.md`, 3.6 and section 5) | **Done, in draft.** With `dialog.questions` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), now and then the one thing on someone's mind is a question for the clerk (`Questions`, `data/questions/`, one a file): where the clerk is from, whether the clerk has eaten, what the clerk made of the job they just came back from. It opens their chat in the hall; the clerk is offered two or three answers and "[Say nothing.]", and they say something back before the question sheet. Each person asks a question once, and nothing more for four weeks (`dialog.question_gap_days`). The cast ask two each of their own, in their own voices (24); the generated people ask ten shared ones in their voice types. An answer lands warm, plain or cold and moves how they like the clerk; it is kept on the one who asked, with what it was about (`asked_clerk`, saved, never shown), and some come back once in a later chat in place of their greeting ("I brought you an apple. The board's not clear yet."). An answer's words may be keyed by the clerk's background, as the lessons are, so TLK-13 to TLK-15 have room; only the default is said. 34 questions and 352 wordings, all drafts. The report (`docs/dialog/transcripts-D7.md`, against `transcripts-D6c.md`): the curious player is asked 237 questions in the eight campaigns, every one of the 34 at least once, and 79 answers come back later; of the 553 question lines heard, 1% come up three times in a campaign. The random player is asked 110 and says nothing to 26. The share of fresh lines rises for 16 of 19 people and holds for 3. When people run dry moves both ways, as from one report to the next before (Nessa day 77 to 90, Maren 103 to 89). The answers are not yet passed on as gossip, and nothing yet sets what the clerk told two people side by side (PPL-8, PPL-9). "Rules the brief left open" has the details. |
 | 95. Dialog stage D8: the writing pass (`docs/design/dialog-direction-2026-12-04.md`, section 5, stage 8) | **Done, in draft.** Lines written for the gaps the curious player's report showed (`docs/dialog/transcripts-D7.md`): who ran dry first, and the shared lines they fell back on. With `dialog.voiced_answers` (on in `data/tuning.json`, off in the tests' fixture, on for the golden campaigns), every line of a hall chat is chosen knowing the speaker's voice type, and the shared answers the generated people repeated most (how they are keeping, someone they think neither well nor ill of, excuses, work they want and will not do, nothing to tell, how a job went) have two or three wordings in each of the five voice types, the steady one included, said ahead of the default while fresh (`generic.voiced.*`, 105 wordings). The plain "nothing new" lines have two more in each voice type (30), and what someone has been through with another three more for anyone. Hob, Tamsin and Corvin, the cast who ran dry first, have their own words for the same gaps (57 wordings), each fitting whatever turning point comes to them, with Corvin's three turning points saying his new dodges in their own words (7); Garrick Stone, who speaks of himself by name, has his own for the same gaps (26). All 228 new wordings are drafts. The report (`docs/dialog/transcripts-D8.md`, against `transcripts-D7.md`), with the curious player: the share of fresh lines rises for all 19 people (Bryn Ashdown 41% to 52%, Sister Maelis 38% to 50%, Tamsin 36% to 43%, Hob 40% to 45%); the generated people run dry later (Bryn day 16 to 28, Sister Maelis 25 to 35, Kit Reed 31 to 54, Wren 36 to 57), and Hob 44 to 53, Tamsin 33 to 36, Corvin as he was (40); the most-said line in a campaign falls from 88 times to 59; lines heard three times or more in a campaign fall for people answers (90% to 74%), jobs (80% to 74%), work (82% to 77%) and the plain filler (86% to 68%). Their own lines are spent for a season, so a clerk who asks the cast about everyone every day still hears the shared answers once theirs are said; the rest of the cast, who ran dry later, are for a later pass. "Rules the brief left open" has the details. |
+| 96. Dispatch puzzle stage K0: skills, classes and the sheet (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** Nothing in play changes. 24 skills, three to each quest tag, each a pair of the seven aspects (`data/skills.json`, `data/aspects.json`), with four pairs spare; each class grants two or three of them at 1 or 2 (`data/classes.json`, `grants`); `Skills` (`sim/skills.gd`) reads them, and `GameData.validate()` checks them. Every adventurer has true `skill_levels` on a scale of 0 to 6 that follows rank (tuning `skills`: F 1 up to A and S 6) and the clerk's view of them, `skill_knowledge`: claimed on the day they come, proven where the guild has seen it, blank otherwise. The starting six and the twelve have levels written by hand; any other sheet gets the class's grants at its rank (K-17). A sheet claims its true levels only if it gives its true class and rank; otherwise it claims what its file says it is (K-18), so the claim gives nothing away. `Skills.raise` lets any skill rise, in class or out, but nothing calls it until K8. The tag ratings the fit reads are untouched. Save format 17, a step that changes nothing, after recording `tests/fixtures/save_v16.save`. Both golden masters play every day as before; their final `adventurers` digests were recorded again, as the snapshot holds the two new fields. The levels, the grants at 2 and what the guild has seen are drafts for David (K-2, K-3). |
+| 97. Dispatch puzzle stage K1: the puzzle resolver (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `resolution.puzzle`, on in the game, a party no longer goes out on a fit and a roll. Every quest asks a list of lines, each a tag at a level from 0 to 6, with a rule (the best member's level, the party's levels added up, or everyone's), a stake (time, the fee, blood or the job) and the layer it is met in. A quest record or a plot slip may write its own (`puzzle`, `truth.puzzle`); otherwise `Puzzle.of` builds one when the quest is loaded and writes nothing: the visible tags at the true rank's level, the first for the job and the rest for blood, the hidden hazards as lines the slip does not show, and the road's own tags each way at its danger's level, for time. A party covers a line or falls short of it by levels; nobody at all is a gap, three levels short. Each line short rolls once, 8.33 in 100 for each level short, never more than 25 (`shortfall`), and a line that fails costs its stake (`stake`): two more days, half the fee and loot, someone hurt (badly hurt on a gap, and one in four of those dies), or the job: a Retreat at the work, turned back on the road out, the loot lost on the way home. Every line covered is a Clean success, another stake failed a Costly one, the job failed a Retreat, and a death a Disaster. The slip lists its lines and the party it takes ("A party of 2 to 3."); the dispatch form shows each line covered, short, nobody or "?" for the people at the counter, as the clerk's files have them, with a claim marked "?"; a file shows its skills by tag, proven in ink, claimed in pencil. No chance or roll is ever shown. A rank-up raises the lead skill to the new rank's level, and each tag a milestone named raises the best skill for it by one. Hidden hazards, pressing on, pooling, trouble on the way home, road lore and herbs are off under it; navigation, talents, armour, medicine and the tutorial week's rails work as before. The balance tool's `puzzle` rule set meets the brief's 6.6 (`docs/balance/k1-puzzle.md`). Both golden masters were recorded again with the switch on: the random player's campaigns end with more of the guild alive (18, 18 and 19 at day 56, against 14, 11 and 16), and the year at scale ends with 87 alive against 28. The tutorial's lesson on asking about a last job marks the line under Work, since without a Triumph the overstater no longer comes to the desk with it. The slip asks each default line at the client's estimate of the rank, or at the true rank once a debrief has told it, and the party meets the true rank's level; the dispatch form and what the clerk saw at dispatch read the slip's ask, so a job its client underrates looks covered at the counter (decided after K1, which showed the true rank on every slip). The words (`data/reports/puzzle.json`) are a draft for David. |
+| 98. Dispatch puzzle stage K2: items that grant and improve (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.enchant` (and the puzzle), on in the game, a magical piece helps one skill: it grants it at level 1 to as many members as it has Grant runes, to those with the least for the tag who lack it, and raises everyone with the skill by its Boost. The armoury lends the kit to the party, one piece a member at most, with no carrier, and on each line the one piece for each skill that does it the most good counts: pieces never stack. A piece may carry a maker's mark or a curse: Tithe takes from the skill its aspects mirror to; Unlucky (1 to 3) halves the loot and, from level 2, raises a short line's chance under the cap; Hunger eats a level after each job and breaks the piece at nothing; Dawdle (1 to 3) adds a day a level to each leg of the road. The temple lifts a curse for 200 copper from the armoury ledger. The armoury pays a set price for found pieces (`items.price`: by Boost, Grant and mark, a curse halving it, then the wear), and the debrief offers "Keep it for the armoury" or "Sell it yourselves, in town", with no haggle. The armoury ledger, the dispatch form's kit and the debrief's loot show each piece's card at once ("Shield work. Grants 1."); with reading on (K3), a found piece shows it only once it is read. 24 found pieces, one to a skill, drawn by jobs of rank E and up; 4 plot pieces on the spare cells; 13 of the traders' goods and relics enchanted. The old carrier's curse (R7) is not laid with the switch on. The golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 15, 17 and 18 alive, against 18, 18 and 19, and the year at scale ends with 88 alive and 1,124 in the purse, against 87 and 1,519. The pieces, their words and their prices are a draft for David. |
+| 99. Dispatch puzzle stage K7: the day in three segments (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `calendar.segments`, on in the game with `calendar.slots_per_day` 3, the day is morning, afternoon and evening, a candle each, and only sending a party out burns one (`Segments`, `sim/segments.gd`), and from K3 opening a piece under the glass; a quest of the desk's own will too, once it is built. Every other stamp is free: posting, signing, debriefs, trade, the rooms, the infirmary, searches. End the day when you like; the snuffer plays the rest out as before. The candles' tooltip names the part of the day, and only the dispatch form's seal finds the pad dry, saying why. Nothing new is saved. The tutorial week is laid over by `data/onboarding/segments.json` while the switch is on: the candle words are reworded in 14 lessons and the standing note, day 1 ends after two dispatches with the evening left, the guard counts only work that ends in a dispatch and brings a job for someone spare or an applicant when nobody is, and two people are kept at home for the lessons to come, not four. The week's cast is small, so played by the tutorial clerk days 1 to 7 send 2, 2, 1, 0, 3, 3 and 3 parties; day 4's people are in the rooms. Followed by marks alone, the week finishes with no new hole. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 19, 16 and 17 alive, against 15, 17 and 18, and the year at scale ends with 91 alive and 1,171 in the purse, against 88 and 1,124. The words are a draft for David. |
+| 100. Dispatch puzzle stage K4: the debrief as beats (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `debrief.beats` (and the puzzle), on in the game, the lead tells the trip one beat for each line the party met, in order, out, at the job and home, in that layer's part after the road (`Beats`, `sim/beats.gd`): who covered it, in the words of the skill they covered it with ("Sister Maelis said the rites, and the dead lay still."), and the piece that helped; a near miss, a line short that still passed; or a failure, with what its stake cost ("That was the end of the job."). A line nobody could even try is told by its tag ("None of us knew that country, and it beat us."). The lead is "I", named last. A quest record may carry its own `beat_lines`, by tag, which win. A death is said first, before the ending, and once. A beat of a hidden hazard at the work has told the clerk of it. After the debrief, the guild card proves each skill that covered a line, and each claim the clerk leaned on where its line came up short, at its true level, by `card`; the slip, the dispatch form and what the clerk sees at the next dispatch show the job as the party found it: every line at its true level, the hidden ones too, under "As the party found it". The party's record keeps the skill each member was counted in (`skills`). Both golden masters were recorded again with the switch on; nothing in play moves (the campaigns end day 56 with 19, 16 and 17 alive, and the year at scale with 91 alive and 1,171 in the purse, as before), only the words, the files and the parties' records. The lines, 72 for the 24 skills and the shared ones (`data/reports/beats/`, `data/reports/debrief_beats.json`), are a draft for David. |
+| 101. Dispatch puzzle stage K3: reading at the desk (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.reading` (and the enchantments), on in the game, a magical piece found on a job comes home unread (`Reading`, `sim/reading.gd`): the armoury ledger, the dispatch form's kit and the debrief's loot show only how many runes the glass shows, and its price counts each beyond two as a Boost. The traders' goods are not magical, and the seller says what each does. From the ledger a piece goes under the glass, which spends a segment of the day: pick a rune on the strip and lay a measure of a reagent on it, and it lights, flares or does nothing, at a cost to the piece's condition. A test that takes the condition past a segment's end burns out the rune under test, except the test that first lights it, and at nothing the piece breaks. The mark shows only once every other rune is lit. The sheet lists what the piece could still be; the call names the card, and a wrong one costs a segment's worth of condition. After a job, the party's best in the Arcane tag lights a rune or two on the unread pieces it carried. Seven reagents (`data/reagents.json`): the stores start with ten measures, the hedge mage and the enchanter bring three of each common and uncommon one, and ten monster parts serve for one. Mirabel will not appraise an unread piece; everything else she appraises as before, until K8. A reagent is never lent as kit. The random player reads now and then. Nothing new needs a save step. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 17, 16 and 17 alive, against 19, 16 and 17, and the year at scale ends with 87 alive and 1,353 in the purse, against 91 and 1,171. The reagents, their prices and pictures, the glass's words and the rough shapes are a draft for David. |
+| 102. Dispatch puzzle stage K5: facts, the bestiary and missing lines (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, switched on.** With `interview.facts` (and the puzzle), on in the game and off in the tests' fixture, a client gives facts, not tags (`FactsToTags`, `sim/facts_to_tags.gd`): the creature, how many, and its signs. The bestiary (`data/bestiary/`) drives the slip: each of the creature's tags is a line at the creature's level, a pack or many adding its pack rise, left blank. A blank line is an empty one on the slip and the dispatch form, its stake printed; the clerk rings a tag and a level on the form's short form (`write_line`, free), the slip takes whatever is written, and the cover and the gauge count it, but the party meets the truth, and the debrief shows it. Up to day 56 a client names the creature, after it only describes it; a client may name the wrong one; where the signs given fit another creature, "What does it look like?" is asked at the intake. The tracking book's last page is the Bestiary, with the rules for counts and the map. David approved the sample, and the rest is written as drafts: 62 creatures (the ordinary quests' and The Drive's) and the facts of 24 quests, each at the level its rank already asked. Both golden masters were recorded again with it on; nothing new needs a save step. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -221,11 +228,11 @@ end, by the counter, until the last candle of day 7.
   does. The small **Skip this lesson** asks "Skip it?" first, and only
   **Yes, skip** leaves the lesson undone.
 - **Between lessons.** When no lesson is on, the note still says what the
-  desk needs: a party home to be heard; then, while candles remain, to
-  spend them, by sending a party out on a posted job people are free for,
-  or (once training has been taught) someone to train; then a client or
-  an applicant waiting; and only then that the snuffer ends the day.
-  Candles left at the end of a day are lost. The same chalk marks lead
+  desk needs: a party home to be heard; then, while the day has a part
+  left, to use it by sending a party out on a posted job people are free
+  for; then someone to train (once training has been taught), a client or
+  an applicant waiting; and only then that the snuffer ends the day. A
+  part of the day left at its end is lost. The same chalk marks lead
   there, from any room.
 - **Her words.** Wenna teaches plainly: each line says what a thing is,
   why it matters to the guild, and what to click.
@@ -250,9 +257,9 @@ end, by the counter, until the last candle of day 7.
   again and the day ends.
 - **Nothing is locked.** Every part of the desk works from the first
   morning. Do a thing before she asks and she ticks it off and moves on.
-  The week keeps you busy all the same: on days 2 to 7 there is always
-  something to stamp while a candle is left, and on day 1 she sends you to
-  bed early.
+  The week keeps you busy all the same: on days 2 to 7 there is work on
+  offer for each part of the day, and on day 1 she sends you to bed after
+  two parties are out, with the evening left.
 - **Her week.** Two of her parties are already out. One comes home on day
   2. The other is late, and how that ends is the week's lesson. Nobody dies
   in her week.
@@ -400,8 +407,8 @@ rack; it goes after a few seconds, or when clicked.
 | The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
 | The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
-| The desk lip, below the hall | The snuffer, and a candle for each time slot, lit while it is left, which burns down when a stamp uses it. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
-| The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry once no time slot is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
+| The desk lip, below the hall | The snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out. Its tooltip names the part of the day. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
+| The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry to the dispatch form's seal once no part of the day is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
 | The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. The clerk's map, small, below the slip tray (with the regional map's stage M4). A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. Click the map to open it out big, and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; put down, it lies small again as ticked. **Up arrow** or **Esc** to the hall |
 | Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
@@ -429,8 +436,9 @@ guild seal from the rack and press it on the paper, in the printed box
 where it is expected, and it posts, signs, sends or orders. A paper with
 one seal action takes the seal anywhere on it; a paper with two has a box
 for each, and the press counts for the box it lands in. Each press of the
-seal uses a time slot; with none left the ink pad is dry, and the seal
-leaves only a faint ring. A rank stamp, pressed on a form or a file, puts
+seal that sends a party out uses a part of the day; with none left the ink
+pad is dry for a dispatch, and the seal leaves only a faint ring. Every
+other press is free. A rank stamp, pressed on a form or a file, puts
 that rank on it for free. A stamp pressed where nothing takes it makes a
 dull thud and does nothing. The mark stays where you pressed it, on the
 page you pressed it on, and on a file or a tracking book entry it is still
@@ -531,13 +539,17 @@ there next time. Words to click on a paper are free, in black ink.
      a reason, or without one. Most people take a reason better, and nobody
      likes being left without an answer all day.
 4. When a party comes back it waits at the counter. Click **Debrief** in its
-   bubble, or anywhere on its card: the debrief opens at once, and a time
-   slot is spent. They step up to the counter and the
+   bubble, or anywhere on its card: the debrief opens at once, and costs
+   none of the day. They step up to the counter and the
    screen turns to them: whoever speaks stands in the middle, and the others
    are busts beside them. Each answer comes in a bubble from whoever gives
    it, with their name on it.
-   They give you the gist: how it went, who is hurt or dead, and the
-   pay. Injuries are told by name and place, such as cracked ribs (torso),
+   They give you the gist: who died, first, then how it went, who is hurt,
+   and the pay. In between, the one telling it goes through the job line by
+   line, out, at the job and home: who covered each, the piece that helped,
+   the line they only just got through and the one that cost them. Each
+   skill they saw at work goes on that person's file as proven, and the slip
+   shows the job as they found it, every line at its true level. Injuries are told by name and place, such as cracked ribs (torso),
    but only what each of them owns up to: the brave and the ambitious keep a
    wound quiet if it does not hurt too much, and nobody mentions nightmares
    at a debrief. Survivors split the client's payment, less the guild's fee,
@@ -660,9 +672,11 @@ there next time. Words to click on a paper are free, in black ink.
    sending someone after a party, marking missing or dead, and an
    assessment, a treatment or a signature in the infirmary are stamped:
    the guild seal (or the Missing or Deceased stamp) pressed on the paper.
-   Each uses one of your eight time slots, and each spent slot burns a candle
-   down. When the slots run out the ink pad is dry until you end the day
-   with the snuffer, or by going to bed in your room (item 18).
+   The day has three parts, morning, afternoon and evening, a candle each.
+   Sending a party out uses one and burns its candle down; every other
+   stamp is free. Once the three are spent the ink pad is dry for a
+   dispatch until you end the day with the snuffer, or by going to bed in
+   your room (item 18). End the day whenever you like.
 10. After the last day of each week a summary of the week appears, and after
    the last day of each month, the month's. The campaign lasts seven months
    (`calendar.months_in_campaign`), long enough for The Drive's night on
@@ -1331,7 +1345,7 @@ says why not, so a new variable is saved the day it is added.
 - **A damaged file, or one from a newer game:** the same, with the reason.
 - **A new format later:** bump `SaveFile.VERSION` and add a step to
   `SaveFile.steps()` that brings the old shape up to the new one. The format
-  is at version 16. The step from version 1 drops four copies of history that
+  is at version 17. The step from version 1 drops four copies of history that
   are now looked up; the step from 2 renames an adventurer's `story_flags`
   to `flags`; the step from 3 drops a stale flag on each event that said
   whether the clerk knew of it; the step from 4 moves the clerk's side out
@@ -1352,7 +1366,10 @@ says why not, so a new variable is saved the day it is added.
   version 15 save has no plot state, which is what "no plot has started"
   means, and a game that has plots starts the first one the next morning.
   An older game refuses a save that holds a plot rather than dropping it.
-  `tests/fixtures/save_v1.save` to `save_v15.save` are real
+  The step from 16 changes nothing either: an adventurer loads from their
+  sheet, which gives their skill levels and the clerk's view of them, and a
+  version 16 save has neither to lay over it.
+  `tests/fixtures/save_v1.save` to `save_v16.save` are real
   saves from those versions that a test loads, brings up to date and plays
   on, with the golden master's settings of their time
   (`Golden.old_save_settings()`, which also keeps the examiner's visit,
@@ -1544,8 +1561,8 @@ script again. No code needs changing.
 
 | Section | What it controls |
 | --- | --- |
-| `calendar` | Days in the month, days per week, time slots per day, months in the campaign (0 for no end) |
-| `slot_costs` | Slots used by each stamped action (`chase`: sending someone after a plot's visitor, P6) |
+| `calendar` | Days in the month, days per week, time slots per day, months in the campaign (0 for no end), and whether the day is in segments (`segments`, dispatch puzzle K7: `slots_per_day` is then the number of segments, three, and only `Segments.SPENDING` spends one) |
+| `slot_costs` | Slots used by each stamped action (`chase`: sending someone after a plot's visitor, P6; `read_item`, opening a piece under the glass, K3, 0). With `calendar.segments` on these are not read: a dispatch and opening a piece under the glass cost one segment each, and the rest nothing |
 | `intake` | How many new clients arrive each morning (fewest and most) |
 | `party` | Smallest and largest party |
 | `fit` | The fit score: the starting value, each adjustment (including each skill point above 1, someone filed in the wrong class, high or low morale, and each member who tended their kit in town lately, `per_tended_member`), and the 5 to 95 limits. With pooling, the most a field skill adds to a covered tag's strength (`field_bonus_cap`, 3), and how much of an uncovered tag's cost a field skill pooled at 2 takes off (`gap_softened_percent`, 40) and at 3 (`gap_softened_percent_at_3`, 60) |
@@ -1567,14 +1584,14 @@ script again. No code needs changing.
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, back pay for a party wrongly marked dead, and the days after a party was due before the client sends word that a job was done by a party nobody has seen since (`job_done_word_days`) |
-| `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, and from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork, and from stage K2 the temple lifting a curse (`temple_curse`, 200) |
 | `living` | The clerk's room (L7): whether room and board are charged (`enabled`, off in the tests' fixture), the rent and the food a week in copper, due on the week's last day, and the most furnishings a visiting tradesperson brings |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, and what an S petition needs |
 | `career` | The clerk's career: whether the monthly review runs (`enabled`, off in the tests' fixture); the six ranks (`ranks`), each with its `title`, the highest exam rank the clerk may sign (`authority`), the quests to complete each week (`quota`) and the copper added to each commission (`commission_points`); the good reviews that earn a promotion (`goods_to_rise`) and the warnings that are dismissal (`warnings_to_dismiss`); and each part's marks (`review`): the weeks the quota was met for good and for poor, the deaths for good, under-rated and in all for poor, the average view of the clerk for good and for poor, and the goods and poors that make a good or a poor review |
 | `clerk` | The clerk's rank at the start (`start_rank`), and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, or the days her visits end (`visit_end_days`, which wins when not empty), how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
-| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, how often a client knows the truth, and the charisma a plot client's lie is read against (`liar_charisma`) |
+| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, how often a client knows the truth, and the charisma a plot client's lie is read against (`liar_charisma`). With the dispatch puzzle (stage K5): whether clients give facts and the clerk writes the missing lines (`facts`, on in the game, off in the tests' fixture), and the last day clients name the creature (`name_creature_until_day`, 56) |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `leave` | The liking at which someone follows a partner or kin who has left the guild |
@@ -1601,6 +1618,13 @@ script again. No code needs changing.
 | `field_skills` | Without pooling, or with pooling but not hidden hazards: the rating that makes someone an expert, and how much an expert takes off a hidden hazard on their skill's tags |
 | `pool` | Pooling (`resolution.pooling`): the floor and ceiling of a pooled rating (`min`, -3; `max`, 3), and what pooling takes off every layer's fit (`base_shift`, -7), so the terms it adds do not lift every party |
 | `sheet` | The lowest a field skill may be rated on a sheet or brought to by conditions (`field_min`, -3; 0 in the tests' fixture) |
+| `skills` | The dispatch puzzle's skills (stage K0): the highest level (`max_level`, 6), and the level each rank stands for (`rank_levels`: F 1, E 2, D 3, C 4, B 5, A and S 6), which a sheet with no levels written gets in its class's lead skill |
+| `shortfall` | The dispatch puzzle (stage K1): the chance in 100 that a line fails for each level a party is short of it (`percent_per_level`, 8.33), the most it can be (`cap_percent`, 25), and how many levels short a line nobody covers counts as (`gap_levels`, 3) |
+| `stake` | The dispatch puzzle (stage K1): what a failed line costs by its stake: the days a Time stake adds (`time_days`, 2), what each failed Reward stake multiplies the fee and loot by (`reward_factor`, 0.5), and the chance in 100 that a Blood stake failed on a gap kills the one it strikes (`gap_death_percent`, 25) |
+| `puzzle` | The dispatch puzzle (stage K1): the default lines' rule (`rule`, `best`) and stakes (the first line's, `first_stake`, `job`; the rest, `other_stake`, `blood`; a hidden hazard's, `hidden_stake`, `blood`; the road's own, `route_stake`, `time`), and the tier each outcome is at the work and home (`tier_covered`, `tier_costly`, `tier_job`, `tier_death`) and on the road (`tier_road_clear`, `tier_road_costly`, `tier_road_job`, `tier_road_death`) |
+| `debrief` | The debrief as beats (dispatch puzzle stage K4): the switch (`beats`, off in the tests' fixture; it needs `resolution.puzzle`) |
+| `reading` | Reading at the desk (dispatch puzzle stage K3): the condition a piece has for each rune it was made with, which is also the size of a segment of it (`segment`, 3), what a wrong call costs (`wrong_call`, 3), and the stress a test puts on by its result (`stress`: `aligned` 1 when it lights, `neutral` 0, `opposed` 2 when it flares) |
+| `items` | Items that grant and improve (dispatch puzzle stage K2): the switch (`enchant`, off in the tests' fixture; it needs `resolution.puzzle`), reading at the desk's (`reading`, K3, off in the tests' fixture; it needs `enchant`), Unlucky's extra chance in 100 on a short line by its level (`unlucky`: for each level short, `per_level`, and on a gap, `per_gap`; nothing at level 1, 1 a level at 2, 5 and 5 at 3), what Unlucky cuts the loot to (`unlucky_loot_factor`, 0.5), the days Dawdle adds to each leg of the road for each level (`dawdle_days`, 1), and the armoury's set price (`price`: `base` 20, `per_boost` 30, `per_grant` 40, a maker's mark `maker` 20, and a curse down to `curse_percent` 50) |
 | `persuasion` | How much of the dislike between two members each pooled point of Persuasion takes off (`friction_cut_per_point`, a third; never turning it to liking), and the pooled rating that halves what low spirits cost (`steadies_morale_at`, 2) |
 | `deception` | What each pooled point of Deception adds to the chance in 100 of one more piece of loot when the work succeeds (`loot_chance_per_point`, 10), and the pooled rating from which a Triumph's loot is a step better (`better_loot_at`, 3) |
 | `lore` | The morale each pooled point of Lore gives every member for each road layer done, at arrival (`morale_per_point_per_road_layer`, 1) |
@@ -1620,10 +1644,10 @@ script again. No code needs changing.
 | `repute` | The guild's repute: how far a townsperson's view of the guild, and the town's figure, can go either way (`cap`). Its standing (`enabled`, off in the tests' fixture): how much a town client or tradesperson counts in the town's figure (`client_weight`); the view from which a job always goes back into the pool at the month's refill (`refill_full_at`), and its chance in 100 at the bottom (`refill_least`); the figure at a month's end below which one slip fewer comes a day through the next month (`slips_below`); how far a tradesperson's standing settles each month (`trader_step`) toward where (`trader_home`, plus the figure); and the figures from which the month's summary words the town's regard as high (`high_from`), good (`good_from`), fair (`fair_from`) and poor (`poor_from`), and below which as low |
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
-| `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
+| `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`; with the day in segments, only work that ends in a dispatch counts), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
 | `dialog` | The dialog rework (`docs/design/dialog-direction-2026-12-04.md`), stage D1, each part off in the tests' fixture: gossip overheard in the hall as half-heard narration (`fragments`); one answer to a question about someone or about work, the one asked for (`one_answer`); an aside only when something about them has changed since the clerk last saw them, once a conversation (`asides_on_change`); a job "gone hazy" only when it was at least `hazy_after_days` (84, a season) ago, and never to a pressing question (`hazy_rule`). Stage D2: one thing a day on their mind, a memory they open with answered by the clerk (`one_thing`), and what a reply to it costs of their patience (`reply_patience`, 0). Stage D3: the question sheet's first page is how they are keeping, leads and business, and the rest is the index on the second page (`leads`), with at most `leads_shown` (3) leads from what the clerk learned in the last `lead_days` (28); follow-ups after an answer (`follow_ups`, with `one_answer`). Stage D4: news of someone else, and their own when no opener of their own fits, said as a plain fact then how they take it (`stances`), news on their mind from `stance_at` (25), someone close from a feeling of `stance_close_at` (4) and a rival from `stance_rival_at` (-3); an earlier job tied to it in place of the stance (`links`), remembered at `link_at` (40) or more. Stage D5: a heard line spent for a long gap, something plain said when there is nothing new, and the question off the sheet until there is (`long_gaps`); a glimpse of narration in the hall in place of a generic scene (`glimpses`). Stage D6: the cast's turning points (`turns`), at most one a person in `turn_gap_days` (84, a season). Stage D7: questions people ask the clerk (`questions`, with `one_thing`), one a person in `question_gap_days` (28), a shared one not again in the hall within `question_shared_gap_days` (7), an answer back once after `question_later_days` (10), and how an answer lands with them, as liking: `question_warm_liking` (2), `question_plain_liking` (0), `question_cold_liking` (-2) and `question_silence_liking` (-1). Stage D8: the shared answers in a chat said in the speaker's voice type as well as the default (`voiced_answers`) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
-| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture) |
+| `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture), and whether a party meets its slip's lines with no fit and no roll (`puzzle`, the dispatch puzzle, stage K1; off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
 | `roads` | The road a quest takes when its file names none, for one day out, two, and anything further (`default_by_distance`) |
 | `tiers_travel` | The road out's tiers, best first, the last catching everything below: each one's lowest margin, whether the party reaches the work (`reaches_work`), its harm and death chance, its extra days, whether it tires someone (`hard_going`), what it adds to the work's fit (`main_bonus`: Swift's 10, from a margin of 30), and, for a tier that stops the party short, the main tier it counts as (`counts_as`) |
@@ -1651,8 +1675,9 @@ The other data files hold content:
 
 | File | Holds |
 | --- | --- |
-| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, and the attribute each casting class casts with (`casting`) |
+| `data/classes.json` | The ranks, the eight tags (with their on-screen label, the debrief line used when a tag was a hidden hazard, where loot from that kind of job comes from, three rumours a client may pass on, and the `attribute` the tag brings on a quest with pooling, `casting` for Arcane), the 12 classes, the attribute each casting class casts with (`casting`), and the skills each class grants and at what level (`grants`, stage K0, the grants at 2 in draft) |
 | `data/field_skills.json` | The ten field skills, under `skills`, each with what it does on a quest with `resolution.pooling` on: the tags it `supports` and in which layers (adding its pooled rating to a covered tag's strength), the tags whose gap it `softens`, the tags it `discovers` (`any` for every tag) and, if it does, what it adds to the chance of seeing a hidden hazard coming (`discover_points`, a tuning key: a number for each pooled point, or a list for a pooled 1, 2 and 3), the attributes whose fall from a condition lowers it (`lowered_by`), and its own effect, which names a tuning key (`road_fit_per_point`, `speed`, `friction`, `loot`, `morale_per_road_layer`, `encounters`) or is `true` (`herbs`, `medicine`, for a later stage). Checked by `FieldSkills.validate` |
+| `data/skills.json` | The dispatch puzzle's 24 skills (stage K0), in draft: each with its `name`, the quest `tag` it covers (three to a tag), and its two `aspects` (no two skills share a pair). `data/aspects.json`: the seven aspects, each with its `opposite` |
 | `data/return_trouble.json` | What can follow a party home (stage Q5), in draft: for each of a job's tags (`quest_tags`), what it can send after the party, each `{"tag", "weight", "line"}` with the tag of the hazard it becomes on the road home and the line the lead tells at the debrief; the line for each tag a road's own `encounters` can bring (`road`); what a party carrying something can meet (`carrying`, bandits); and `threats`, for overarching threats to add to as they advance (none yet), each with the `source` whose raise of a road (Q7) brings it onto that road's way home. Checked by `ReturnTrouble.validate` |
 | `data/road_notes.json` | What the desk hears said of a road (stage Q7), in draft: what a party back from it says (`debrief`: by the road out's tier when it turned them back, by the road home's tier, by the tag of what followed them home, and `carrying` for bandits), what a client or a tradesperson has heard of one (`heard`, by the tag of one thing met on it, and `worse`, for a road a threat has made worse), and the line each says (`client`, `trader`, with `{road}` and `{words}`), and the tags of what followed a party home that move about, with `carrying` for bandits after the loot (`moving`: with the clerk's map, regional map M5, a marker of one goes where it was seen last), and what a party says of something it noticed off its road (`seen`, regional map M7: `clear` words by tag, `vague` words, the `hint` out and home, the clerk's `question`, and the `detail`, clear or vague, with `{place}`, `{words}` and `{Words}`; and with the world seeded, regional map M8, the `hint` and `detail` for what a party `found` at the wrong place), and what a party back from a mission of the guild's own says of it (`mission`, regional map M9: `looked`, `done`, `failed` and `nothing`, with `{place}`, `{words}` and `{Words}`, and the day's `thanks`, `paid` or `thanked`, with `{place}` and `{amount}`). Checked by `RoadNotes.validate` |
 | `data/quests/` | 48 quests, one file each named by its id (`q001.json`), ranked F to C, each with its client and, for some, the client's own rumour about a hidden hazard. The client is the id of a townsperson who is a client; seven whose client is passing through give a name and an about instead. The pool is drawn in file-name order. Each also has `place`, `cause` and `season`, `""` for none: nothing reads them yet, and `Quest.validate` checks them. The old `threat` field is retired (plot stage P1): quests made from plots are given their `plot`, `beat` and `slip` by the game, and `Quest.validate` refuses any of the four in a quest file. Each quest out of town names its `road` (one of `data/roads/`), and may also give `road_tags` and `return_tags` (what its road asks each way, in place of the road's own tags), `road_hazards` (`[{"tag", "layer": "travel" or "return"}]`, a hidden hazard waiting on the road; with the layers off it is one of the job's hidden hazards), `retrieve` (true when the job is to bring something home, so a bad way home undoes it), `at_risk` (true when people's lives are at stake, a missing child or a besieged farm, so a heroic member goes on past a hidden hazard; no quest sets it yet) and `road_draft` (true while its road is a first guess) |
@@ -1691,7 +1716,7 @@ The other data files hold content:
 | `data/events/` | The 71 event types, one file each named by its type: the parts people play, which are the clerk's, how each part feels (the base feeling), what the clerk's file says of it, and what it does to how the people in it feel about each other. A record also marks which facts are soft (they can differ between tellers) and which are hidden from the clerk; every other fact is hard and never drifts. A tellable type (43 of them) is passed on as gossip: it has a `juice` from 1 to 5, a `witness_subject` (whom the news is about), how hearing of it feels (`heard_of`), the news in a few words for the clerk's choices (`gist`), and may give a soft fact a `scale` to grow along or a list of wrong `reasons`. A type the clerk has a part in may have a `reputation`: how it counts toward the view of the clerk of whoever it happened to and of anyone else who knows of it. A type may also have a `repute`, how it counts toward a townsperson's view of the guild (10 of them). Checked by `EventLog.validate`; see `docs/content/event.md` |
 | `data/memory/appraisal.json` | How people feel about what happens to them, beyond each event type's own base feeling: temperament rules, tastes, and closeness (see `sim/memory.gd`) |
 | `data/relations/interactions.json` | What can pass between two people at a table: each exchange's weight and what it does to how they feel (see `sim/hall_life.gd`). `gossip` has weight 0: it is never picked, only put in place of the pair's exchange when a rumour is told |
-| `data/items.json` | The item categories, every piece of gear, consumable, healing item and loot (its value, what it helps against and by how much, and any wounds it soaks, for the party or, with `"soak_for": "wearer"` (the shields), only for whoever carries it; from R7, whether it is magical, what it does and whether it is cursed; from stage Q6, for a healing item, what it does without Medicine and with it (`heals` and `heals_with_medicine`, effects `Medicine` knows), the debrief's line when it is used (`used_line`, with `{on}`, `{where}` and `{last}`), and `found` for the herbs a party finds on the road; for the surgeon's kit, what it adds to a party's pooled Medicine, `medicine_bonus`; for the healing draught, what it was worth before, while `resolution.medicine` is off, `value_without`; and for the monster parts the remedies are made from, `needs`, the switch without which they are never found), which loot each tag gives, the armoury at the start of the month, and the healing items it holds as well with `resolution.medicine` (`starting_armoury_medicine`). Checked by `GameData` and `Medicine.validate` |
+| `data/items.json` | The item categories, every piece of gear, consumable, healing item and loot (its value, what it helps against and by how much, and any wounds it soaks, for the party or, with `"soak_for": "wearer"` (the shields), only for whoever carries it; from R7, whether it is magical, what it does and whether it is cursed; from stage Q6, for a healing item, what it does without Medicine and with it (`heals` and `heals_with_medicine`, effects `Medicine` knows), the debrief's line when it is used (`used_line`, with `{on}`, `{where}` and `{last}`), and `found` for the herbs a party finds on the road; for the surgeon's kit, what it adds to a party's pooled Medicine, `medicine_bonus`; for the healing draught, what it was worth before, while `resolution.medicine` is off, `value_without`; and for the monster parts the remedies are made from, `needs`, the switch without which they are never found; from stage K2, an enchanted piece's `enchant` (its skill, or a pair of `aspects` on a spare cell, its `grants`, `boost` and `mark`), the `rank` of a found piece, below which a job never finds it, and `plot` for a piece no loot table holds; from stage K3, for a monster part that serves under the glass, the aspect of the reagent it serves for, `reagent`), which loot each tag gives, the armoury at the start of the month, and the healing items it holds as well with `resolution.medicine` (`starting_armoury_medicine`). Checked by `GameData`, `Medicine.validate` and `Enchant.validate` |
 | `data/traders.json` | The five tradespeople: their starting standing, how they haggle (`bargain`: their temper, the most they give at standing 0 in percent, how much narrower they make the zones, and the cases they are soft and hard on), what they buy and at what share, what they sell (some only to friends, and some, the new healing items, only with the resolution switch they name in `needs`), and their greetings by how they feel about the guild |
 | `docs/cast/*.md` | The same twelve characters as design documents, for reading. A test checks that each one's "At a glance" table agrees with its JSON |
 | `docs/staff/*.md` | The five staff as design documents, from the Guild Staff doc (R8). A test checks each against its record: at a glance, temperament, attributes, field skills, regard, what moves them, and the arc's beats |
@@ -1707,6 +1732,7 @@ The other data files hold content:
 | `data/onboarding/lessons/` | The 59 lessons, one per file (`docs/content/lesson.md`) |
 | `data/onboarding/fallbacks/` | The eleven fallbacks the candle guard draws on (`docs/content/fallback.md`) |
 | `data/onboarding/quarrel.json`, `targets.json` | The staged quarrel's sides and lines; and every key a lesson may point at |
+| `data/onboarding/segments.json` | The tutorial week with the day in segments (dispatch puzzle K7), in draft: fields laid over `start.json` (`start`), curated quests' `onboarding` blocks (`quests`) and lessons (`lessons`), read only while `calendar.segments` is on |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
@@ -1714,6 +1740,14 @@ The other data files hold content:
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
 | `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3) or something other than the job (`found_other`, M8); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
+| `data/reports/puzzle.json` | The dispatch puzzle's words (stage K1), in draft: a line on the slip (`line`, "{tag} {level}, {rule}, for {stake}") and the "?" for a level the client did not give, each rule and stake in words, each line's cover at the counter (`cover`), the gauge under them (`gauge`), the party a slip takes (`party`), the file's heading for skills (`skills`) and the slip's heading once a party has debriefed the job (`found`, K4). With the facts on (K5): an empty line (`facts.empty_line`), the cover's `empty` and the gauge's `empty_one` and `empty`, and the Bestiary page's heading, pack words, count rule and map rules, with the terrains' names |
+| `data/reports/enchant.json` | An item's card (stage K2), in draft: its skill, or `no_skill` for a piece on a spare cell, its grants and boost, each mark (`marks`, a Tithe that takes nothing as `tithe_nothing`), and the day's log lines when the temple lifts a curse (`lifted`) and when Hunger breaks a piece (`broke`) |
+| `data/reports/segments.json` | The day in segments (dispatch puzzle K7), in draft: the segments' names (Morning, Afternoon, Evening), the word once all are spent, the candles' tooltip and the words when a dispatch finds none left |
+| `data/reports/beats/<skill>.json` | The debrief's beats for one skill (dispatch puzzle K4), in draft: `skill`, and a list each of `covered`, `near_miss` and `failed` lines, said by the lead with `{name}` (who was counted on the line, the lead as "I"), `{item}` and `{tag}`. One file for each of the 24 skills |
+| `data/reagents.json` | Reading at the desk's reagents (dispatch puzzle K3), in draft: seven, one for each aspect, each with its `aspect`, `name`, `rarity`, `price`, who sells it (`sold_by`, a trader's id, or none), the two aspects it flares against (`opposed`), a `picture` and a `description`; how many of each a seller brings a visit (`stock`), the measures the stores start with (`starting`, by aspect), and Arcane on the road (`road`: the `tag`, and by the best level in it, how many unread pieces it reads on and how many runes on each). A reagent with a price is also an item, of kind `reagent`. Checked by `Reading.validate` |
+| `data/reports/glass.json` | The words of reading at the desk (dispatch puzzle K3), in draft: an unread piece's card (`unread`, `unread_some`, with `{count}` and `{lit}`), what a test did (`results`: `lit`, `neutral`, `flare`), a rune burnt out (`destroyed`), a piece broken (`broke`), a call right or wrong (`right`, `wrong`), a piece with nothing left on it (`plain`, `plain_card`), Arcane on the road (`road`, `road_one`, `road_more`), the sheet's headings (`sheet`) and the names of the rune kinds (`kinds`) |
+| `data/bestiary/` | The bestiary (dispatch puzzle K5), in draft, one creature per file (`docs/content/creature.md`): its `name`, its `signs`, the `tags` it asks for at their levels and `pack_adds`. The sample: nine creatures |
+| `data/reports/debrief_beats.json` | The words every beat shares (dispatch puzzle K4), in draft: the line after a covered one a piece helped (`with_item`), what a failed line's stake cost (`stakes`: `time`, `reward`, `blood` as `hurt` or `spared` by whether anyone came to harm there, and the job's by the layer), and a line nobody could try, by tag (`nobody`, each `near_miss` and `failed`) |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
 | `data/reports/reading.json` | Mirabel's reading reports (R7): the Font, the Circle and the Lantern, her reasons and margin, an accident, her signature; the sources, the signs of where someone has been, and the words for arcane work |
@@ -7597,6 +7631,324 @@ with `{road}`.
 - The fee is the request's, by the days out to the far place, so a long
   road costs the desk more.
 
+### The dispatch puzzle
+
+`docs/design/dispatch-puzzle-redesign.md` is the design and
+`docs/design/dispatch-puzzle-build-brief.md` builds it in stages K0 to K9,
+each behind a switch the tests' fixture leaves off. Stage K1 is the
+resolver, behind `resolution.puzzle`:
+
+- **Lines.** A quest asks a list of lines (`Puzzle`, `sim/puzzle.gd`). Each
+  is a tag at a level from 0 to 6, a rule (`best`, the best member's level;
+  `sum`, everyone's added; `everyone`, the lowest), a stake (`time`,
+  `reward`, `blood` or `job`), a layer (`travel`, `main` or `return`) and
+  how the slip shows it (`full`, `level_hidden` or `blank`). A quest record
+  may write its own as `puzzle` and a plot slip as `truth.puzzle`, with
+  `party_min` and `party_max`; at least one line stakes the job. Otherwise
+  `Puzzle.of` builds the default when asked and writes nothing back: the
+  visible tags at the true rank's level, the first for the job and the rest
+  for blood; each hidden hazard a `blank` line for blood; with the layers,
+  a road hazard in its own layer. The slip asks each default line at the
+  level of the client's estimate of the rank (`claimed_rank`), or of the
+  true rank once a debrief has told the clerk it (`Puzzle.asked_rank`). A
+  line asked at another level than its truth carries it as `asked`; the
+  clerk's side (the slip, the dispatch form, what the clerk saw at
+  dispatch) reads the lines as asked (`Puzzle.as_asked`), and the party
+  meets the truth. The party a quest takes is the block's,
+  then the slip's truth's, then `party.min_size` to `party.max_size`, and
+  dispatch holds to it.
+- **The road.** Navigation still walks the route. The road out and the road
+  home each add the road's own tags at its danger rank's level (F 1 to
+  B 5), for time, by the best member, as `blank` lines: the slip never
+  shows them (`Puzzle.route_lines`). A quest with no road meets every line
+  at the work.
+- **Cover.** `Cover.of` takes each member's skills for the line's tag at
+  their level; someone badly hurt counts 0. A line nobody reaches is a gap,
+  `shortfall.gap_levels` (3) short. The dispatch form reads the clerk's
+  files (a claim is marked unproven); the resolver reads the truth, so a
+  claim is settled on the job.
+- **Shortfall.** Each line short rolls once (`Shortfall`), from a seed of
+  the party's own, so nothing else's draws move: `percent_per_level`
+  (8.33) for each level short, never more than `cap_percent` (25). A
+  covered line never rolls. The main roll is still drawn and unused, so the
+  main generator moves as it always has.
+- **Stakes.** A line that fails costs its stake: Time, `stake.time_days`
+  (2) more in that layer; Reward, the fee and loot times
+  `stake.reward_factor` (0.5) for each; Blood, one member hurt, or, on a
+  gap, badly hurt with `gap_death_percent` (25) of dying; the Job, a Retreat
+  at the work, turned back on the road out, the loot lost on the way home
+  (a retrieval undone).
+- **Tiers.** Every line covered is a Clean success. Another stake failed is
+  a Costly success, paid as a clean one times the reward factor for each
+  Reward stake failed. The job failed is a Retreat, and any death a
+  Disaster, as the brief's 6.3 has it. A road layer's tier is Smooth, Hard
+  going, Turned back or the road's disaster the same way. The ids are in
+  tuning `puzzle`.
+- **What is off.** The fit and the roll, hidden hazard discovery, pressing
+  on, pooling, trouble on the way home, road lore and herbs by the road
+  (K-6). Navigation, talents, armour and shields, medicine and the healing
+  items, and the tutorial week's rails stay: a curated job with every line
+  covered comes home clean, and nobody dies in the first week.
+- **The screen.** Only what the clerk can read (`PuzzleView`): the slip's
+  lines in words ("Heavy combat 3, best, for the job"), with "?" for a
+  level the client did not give, and the party it takes; never a `blank`
+  line (how the desk learns of one is K5's). The dispatch form shows each
+  line covered, short by so many, nobody or "?" for the people at the
+  counter, with a gauge. A file shows its skills by tag, proven in ink,
+  claimed in pencil, unknown as an empty box. No chance and no roll is
+  shown anywhere.
+- **Rank-ups.** With the puzzle, a rank-up raises the lead skill (the
+  highest) to the new rank's level, and each tag its milestone names raises
+  the member's best skill for that tag by one, or gives them the tag's
+  first skill at 1. What the clerk knows of them does not change.
+- **The party's record.** A party keeps `puzzle`: what the clerk saw at
+  dispatch (`seen`, its `gauge`) and every line as the truth covered and
+  rolled it (`rolled`), which no view shows.
+- **Balance.** `--rules puzzle` (`tools/balance_puzzle.gd`) plays parties
+  made for the run, a fair one covering every line, a thin one a level
+  short on the job's line and a weak one with a gap where the first blood
+  line was, and checks them against today's roster
+  (`docs/balance/k1-puzzle.md`).
+
+Stage K2 is the items, behind `items.enchant` (which needs the puzzle):
+
+- **An enchantment.** A magical piece may carry `enchant` (`Enchant`,
+  `sim/enchant.gd`): the skill it helps (or, for a plot piece, a pair of
+  aspects on one of the grid's four spare cells, which helps none), its
+  Grant runes (`grants`), its Boost runes (`boost`, 0 to 3) and one mark,
+  a maker's mark or a curse. Its runes are worked out from that, never
+  stored: the skill's two aspects, a rune a Boost, a rune a Grant, and the
+  mark's.
+- **The kit on a line.** The armoury lends the kit to the party, one piece
+  a member at most, with no carrier. On each line `Cover` tries every way
+  of using none or one piece for each of the tag's skills and keeps the
+  best: fewest levels short, then the highest level, then the least on
+  anyone's word, then the fewest pieces. A grant gives the skill at 1 to
+  members who lack it, those with least for the tag first; then the boost
+  raises everyone with the skill. Pieces never stack on a skill. The badly
+  hurt are helped by nothing.
+- **Curses.** Tithe takes from the skill at the pair of its aspects'
+  opposites (Soul is its own): a level off a member for each Grant rune,
+  then its boost off everyone with it. Unlucky (1 to 3) cuts the loot to half
+  and, from level 2, adds to a short line's chance under the cap
+  (`items.unlucky`).
+  Hunger eats a Boost, or a grant-only piece's Grant, after each job it
+  goes on, and the piece breaks at nothing. Dawdle (1 to 3) adds
+  `items.dawdle_days` a level to each leg of the road. A levelled curse
+  counts at the highest level in the kit. The temple lifts a curse for
+  `money.temple_curse` (200), from the armoury ledger, in none of the day.
+- **The armoury's price.** Found pieces go at a set price
+  (`Enchant.value`): `items.price`'s base, so much a Boost and a Grant,
+  more for a maker's mark, half for a curse, then the wear. The debrief
+  offers "Keep it for the armoury" at that price or "Sell it yourselves, in
+  town"; there is no haggle.
+- **Content.** 24 found pieces, one a skill, at rank E to B in their tag's
+  loot table, found only on a job of that rank or above; 4 plot pieces on
+  the spare cells; and enchantments on 13 of the traders' goods and old
+  relics. A cursed relic no longer curses its carrier (R7) with the switch
+  on.
+- **The screen.** The armoury ledger, the dispatch form's kit and the
+  debrief's loot bill show each piece's card ("Shield work. Grants 1."),
+  its mark included, at once; with reading on (K3, below), a found piece
+  shows it only once it is read. A line the kit helps says which piece
+  ("covered, with the rowan wand").
+
+Stage K7 is the day in three segments, behind `calendar.segments` (with
+`calendar.slots_per_day` 3; the tests' fixture keeps both off and eight):
+
+- **What spends one.** A day is three segments, morning, afternoon and
+  evening, and the three candles on the desk lip are they. Only sending a
+  party out burns one (`Segments`, `sim/segments.gd`), and from K3 opening
+  a piece under the glass; a quest of the desk's own is listed for when it
+  is built. Every other
+  stamp is free: interviews and posting, signing, debriefs, trade, the
+  rooms' orders, the infirmary, searches, the tracking book's stamps. End
+  the day when you like; End Day plays the rest of it out as before. The
+  calendar is unchanged, so a save holds nothing new.
+- **The screen.** The candles' tooltip names the segment the day is in.
+  Only the dispatch form's seal finds the pad dry, once the three are
+  burnt; it says "No part of the day is left to send a party out." The
+  rack's pad never looks dry while the day is in segments.
+- **The tutorial week** is laid over by `data/onboarding/segments.json`
+  while the switch is on: its candle words become the day's, T3 is pinned
+  on day 2 so day 1 ends after two dispatches with a segment left, and two
+  people, not four, are kept at home for the lessons to come. The guard
+  counts only what ends in a dispatch and brings a job for someone spare,
+  or an applicant when nobody is; the lessons' clock counts the stamps
+  pressed. Listening at a table waits for talk to hear (`talk_to_hear`),
+  and the quarrel's lesson marks the next line on the sheet when one side
+  comes to tell their story first. The words are a draft for David.
+
+Stage K4 is the debrief as beats, behind `debrief.beats` (which needs the
+puzzle; it came after K7, as section 17 of the brief orders them, and after
+K2):
+
+- **A beat a line.** `Beats.build` (`sim/beats.gd`) makes one beat for each
+  line the party met, in layer order, from the party's `rolled` lines: a
+  covered line (nothing short), a near miss (short, and its roll passed) or
+  a failure. Each is told by the lead in its layer's part, after the road
+  and before any treatment, and the report keeps them as `beats`.
+- **Whose words.** A line someone tried is told in the words of the skill
+  they were counted in (`Cover` now keeps it, `skills`, beside `by`): its
+  `covered`, `near_miss` or `failed` line. A covered line that used a piece
+  adds `with_item` ("The rowan wand earned its keep."); a failed one adds
+  what its stake cost: days, the fee, blood (someone hurt, or not, by the
+  harm that landed in that layer) or the job (by where: turned back,
+  the end of the job, or what they were bringing home lost). A line nobody
+  could try at all, a gap, is told by its tag (`nobody`).
+- **Who is named.** Everyone counted on the line, by first name, the lead
+  as "I" and last ("Bryn and I"). On a line everyone must meet that came
+  up short, only those below its level.
+- **A quest's own lines.** A quest record may carry `beat_lines`, `{tag:
+  {"covered", "near_miss", "failed"}}`, each a line or a list, which win
+  over the skill's for a line someone tried. A gap is told from the shared
+  words all the same. A plot slip has none yet.
+- **A death first.** The opening says "We lost ..." before the ending, and
+  not again after the parts (`told_in_beats`).
+- **Honest.** A lead who would lie still tells every beat: the slip shows
+  the true lines after the debrief either way. A beat of a hidden hazard at
+  the work tells the clerk of it, as an honest lead's part does.
+- **The guild card.** When the debrief is stamped, for those who came home:
+  each skill counted on a line covered is proven at its true level, by
+  `card`; so is each claim the clerk leaned on at dispatch (the record's
+  `seen`, on their word alone) where the slip's line came up short. A skill
+  already proven at its level is left as it was.
+- **The slip as the party found it.** Once a party has reached the work and
+  debriefed it, the slip, the dispatch form's cover and what the clerk saw
+  at the next dispatch read every line at its true level, the hidden ones
+  too, under "As the party found it" (`Beats.as_known`).
+
+Stage K3 is reading at the desk, behind `items.reading` (which needs the
+enchantments; it came after K4):
+
+- **Unread.** A magical piece with an `enchant`, found on a job, comes home
+  unread (`Reading`, `sim/reading.gd`). The desk knows how many runes the
+  glass shows and nothing more: the armoury ledger, the dispatch form's kit
+  and the debrief's loot say "Unread. The glass shows 4 runes.", and no
+  curse shows until its rune is lit. The traders' goods are not magical, and
+  the seller says what each does. An unread piece works in the field all the
+  same, good or bad. The armoury's price for one counts each rune the glass
+  shows beyond two as a Boost, then the wear (`Reading.unread_price`); once
+  read, the price is by the piece as it is now.
+- **The glass.** "Read it under the glass" in the ledger opens a piece in
+  store (`read_item`, step `open`), which spends a segment of the day, once
+  a day for that piece; opening another puts the first away. The glass shows
+  the runes as rough shapes in an order of the piece's own, drawn on its
+  uid, that is not the rune order, and none of the mark's until every other
+  rune left on it is lit.
+- **A test.** A measure of a reagent laid on a rune (step `test`) is used
+  up: the reagent itself, or a monster part that serves for its aspect,
+  cheapest first. The rune lights if its aspect is the reagent's, flares if
+  it is one of the two the reagent is opposed to, and otherwise does
+  nothing; a Boost, Grant or mark rune does nothing until every domain rune
+  left is lit, and then lights to any reagent. Each test puts
+  `reading.stress` on the piece by its result. What did nothing and what
+  flared on a slot is written on it.
+- **Condition.** A piece starts at `reading.segment` (3) for each rune it
+  was made with, the mark's included. A test that takes it across a
+  segment's end burns out the rune under test for good (`gone`), except the
+  test that first lights it; at nothing the piece breaks and is gone. A
+  burnt Boost or Grant is one fewer; a burnt domain rune leaves the other
+  aspect's double, or plain gear if that cell is spare; a burnt mark rune
+  takes a level off the curse, and the last takes the curse. Working a lit
+  rune again is how the desk takes off what it does not want.
+- **The call.** The sheet lists what the piece could still be
+  (`Reading.candidates`): the skills the lit aspects and the slots' notes
+  allow, the Boost and Grant counts, and the marks. It never crosses off the
+  truth. The call (step `call`) names the whole card: skill, Boost, Grants
+  and the mark with its level. Right, the piece is known and its card
+  shows; wrong costs `reading.wrong_call` (3) off the condition and burns
+  nothing.
+- **Arcane on the road.** After a job, the best of the survivors in the tag
+  `data/reagents.json`'s `road` names (Arcane) lights runes on the unread
+  pieces the party carried: at level 1, a rune on one piece; at 2, a rune on
+  two; at 3, two runes on two. No stress and no reagent.
+- **Reagents.** Seven in `data/reagents.json`, one for each aspect. The
+  hedge mage brings the four common ones and the enchanter Mind's and
+  Body's, `stock` (3) of each a visit; Soul's has no seller and is had from
+  parts. The stores start with `starting`'s ten measures. Ten monster parts
+  in `data/items.json` serve for one (`reagent`). A reagent is never lent as
+  kit.
+- **Appraisal.** Mirabel will not appraise an unread piece ("That one is
+  read under the glass at the desk, not in the circle."); everything else
+  she appraises as before, until K8 retires appraisal (`Appraisal`,
+  `sim/appraisal.gd`, out of `Simulation`).
+- **The screen.** The reading paper (`ui/desk/reading_paper.gd`): the
+  piece, its condition as a bar of segments, the strip of slots to pick
+  from, the tray with the measures in store, the call's rows from the sheet
+  (a row with one choice left is filled in), and what the last test did.
+  It goes back to the ledger once the piece is read or broken.
+- **Saved.** An armoury entry keeps `read`, `gone`, `condition`, `notes`,
+  `reading_day` and `known`. An entry without them is unread, untouched and
+  whole, so a save needs no step.
+
+Stage K5 is facts, the bestiary and missing lines, behind `interview.facts`
+(which needs the puzzle). It is on in the game and off in the tests'
+fixture:
+
+- **Facts.** A quest record may carry `facts` (`docs/content/quest.md`):
+  the creature, from `data/bestiary/`, how many (`one`, `few`, `pack` or
+  `many`), the signs the client gives, the opener once clients stop naming
+  creatures (`described`), a creature the client names wrongly, and what
+  they say when asked what it looks like (`more`). Plot slips keep theirs
+  (P4).
+- **The bestiary drives the lines** (`FactsToTags.with_facts`, laid over
+  `Puzzle.default_lines`). Each of the creature's tags is a line at the
+  creature's level, `pack_adds` higher for a pack or many, never above
+  `skills.max_level`, and blank. A creature's tag the quest lacks is added,
+  staking `puzzle.other_stake`; a tag the quest had only because of the
+  creature the client wrongly named is not a line. The other lines are as
+  K1 makes them. The slip and the intake form list none of the creature's
+  tags (`FactsToTags.slip_tags`). A quest with facts has no `puzzle` of its
+  own.
+- **Missing lines.** With the switch on, every blank line, a hidden hazard
+  or a road's hazard too, is an empty line on the slip and the dispatch
+  form, its rule and stake printed and never its tag or level. Under it the
+  form has a short form: a tag and a level to ring, or none. Ringing both
+  writes the line (`write_line`, free, no segment, while the slip is at the
+  desk or on the board). The slip takes whatever is written; the cover and
+  the gauge count it, and the gauge says how many lines are not written.
+  The party still meets the truth, and what the clerk saw at dispatch is
+  the line as written. After the debrief the slip shows every line as the
+  party found it (`Beats.found`).
+- **Naming.** Up to `interview.name_creature_until_day` (56) a client opens
+  with `client_text`, which may name the creature; after it, with
+  `described`. A client may name the wrong creature and describe the right
+  one. Where the signs given fit another creature too, the intake offers
+  "What does it look like?" (`has_more_signs`), and the client's answer is
+  noted on the form.
+- **The tracking book.** The Bestiary is its last page: every creature from
+  the start, its lines, signs, what a pack adds and which others share a
+  sign with it, then the rules: the count rule, and the map's (a terrain
+  crossed for `region.tag_min_cells` squares off the made roads gives its
+  tag from `region.terrain_tags`, at the level of the road's danger, the
+  tables K1's roads draw their lines from).
+- **Saved.** A quest saves what the clerk wrote as `lines_written` only when
+  there is any, so a save needs no step and a quest with none saves as
+  before.
+- **The content.** David approved the sample (nine creatures and the facts
+  of eight quests), and the rest is written, as drafts: 62 creatures, every
+  one in the ordinary quests and in The Drive's jobs, and facts for 24
+  quests. Each quest with facts asks the level its rank already asked, so
+  switching on moves no balance; only q014 changes, where the miller says
+  rats and it is a drowned spirit, so the slip loses its Beasts line.
+  Look-alikes: ghoul and barrow wight, basilisk and cockatrice, bear and
+  owlbear (q035, where the client says owlbear and her son saw a bear),
+  wolf and worg. A quest keeps its own lines where the client cannot know
+  the creature (a hidden one, as in q005, q023 and q031), where the trouble
+  is people (bandits, smugglers, the necromancer, the witch), where there is
+  no creature (q016, q020), for the client's own goats (q001), and where the
+  bestiary would give away the mystery (q010, q024, q040, q048). The count
+  rule: a few is two or three, a pack four or more.
+- **The Drive.** Its slips' lines are the plot's, not the bestiary's, so its
+  entries are written to the levels most of their jobs ask. Some ask more,
+  because the plot has made things worse: Ned Gallow's ogres, the wolves at
+  Gothda's Rest, the manticore in the high pass, the night in Huge Covert,
+  the trolls gone from the bridge and at Farmer's Joy, and the dragon on the
+  Wastes. Some ask less: the rats in Mill Lane, Ada Wick's cockatrices, the
+  boar in the drying meadow, the dogs on the river wall and the foxes under
+  the bed.
+
 ## Writing conversations
 
 Each conversation is a graph of nodes in `data/dialog/`. Entering a node says
@@ -7812,6 +8164,7 @@ Ferrow's is the model. The JSON holds:
 | `potential`, `growth`, `attributes` | How far and fast they rise, and their six scores with each one's growth chance. A score the sheet leaves out is `attributes.default_score` (10, a modifier of 0) |
 | `milestones`, `milestone_effects` | Each rank's milestone in words, and as effects: `skills`, `talents`, `temperament`, `voice`, `dreads_remove`, and `when_filed` (`{"class", ...}` applied only if filed in that class) |
 | `field_skills` | All ten, rated `sheet.field_min` (-3) to 3; a missing one is 0. Without pooling an expert's relieve hidden hazards; with it, each is pooled with the party's and does what `data/field_skills.json` says. The twelve cast's ratings are as they were written, 0 to 3 (B35) |
+| `skill_levels`, `skills_proven`, `skills_claimed` | The dispatch puzzle's skills (stage K0): skill id -> true level, 0 to `skills.max_level` (left out, the class's grants at the true rank); optional, skill id -> how the guild has already seen it (`card`, `bout`, `stone` or `trial`), proven on the clerk's sheet from the day they come; optional, skill id -> the level they claim, where the rule (their true levels, or what the class and rank they give would have) will not do. Nothing in play reads them until `resolution.puzzle` |
 | `inventory` | Their kit. An item may have `fit` (what it costs every party), and `fix`: `{"called", "how", "cost", "willing": {"loyalty_at_least", "or_quested_with"}, "accept", "refuse", "offer": {"text"}}`; `offer` is what the clerk says to suggest it, and names the fix ("The guild will pay for proper lessons with that rapier, if you'll take them."). Armour and shields have `soak` (1): with the layers on, a step taken off their wearer's own harm once a trip; basic armour also has `"soak_only": "badly_hurt"`, so it only turns badly hurt into hurt. A load takes each piece afresh from the sheet, so a change here reaches old saves |
 | `trip_penalty` | Optional: `{"from_distance", "extra_days", "comes_back"}` |
 | `conditions` | Optional: old harm they arrive with, such as `[{"id": "old_knees", "place": "leg", "hidden": true, "draft": true}]`. Ids from `data/conditions.json`. `"draft": true` marks it for review: the game lists it as a warning, not a problem |
