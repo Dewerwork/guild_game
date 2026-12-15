@@ -108,8 +108,10 @@ func _main(args: PackedStringArray) -> int:
 			for path: String in Selection.tests_of(project, selection, true):
 				if Selection.is_slow(path):
 					held.append(path)
+			# The year at scale changes with almost any change to the game, so
+			# it is for a refactor and a build plan's last pull request (CLAUDE.md).
 			if not held.is_empty():
-				print("Also touched, run with --slow: %s." % ", ".join(held))
+				print("Also touched: %s. Add --slow for a refactor, or with a build plan's last pull request." % ", ".join(held))
 	if tests.is_empty():
 		print("No test covers these changes, so there is nothing to run.")
 		return 0
@@ -213,12 +215,13 @@ func _changes(map: Dictionary, since: String) -> Dictionary:
 
 ## A change as Selection.select takes it, with "added" for a file git did
 ## not have at the base, and what Selection needs beyond the path: a hub's
-## diff, a tuning file's text before and after.
+## diff, and a hub's or a tuning file's text before and after.
 func _change(map: Dictionary, base: String, path: String, deleted: bool, added: bool) -> Dictionary:
 	var change := {"path": path, "deleted": deleted, "added": added}
-	if (map.get("hubs", []) as Array).has(path):
+	var hub := (map.get("hubs", []) as Array).has(path)
+	if hub:
 		change["diff"] = _git(["diff", "-U0", base, "--", path])
-	if (map.get("tuning_files", []) as Array).has(path):
+	if hub or (map.get("tuning_files", []) as Array).has(path):
 		change["old_text"] = "" if added else _git(["show", "%s:%s" % [base, path]])
 		change["new_text"] = "" if deleted else FileAccess.get_file_as_string("res://" + path)
 	return change

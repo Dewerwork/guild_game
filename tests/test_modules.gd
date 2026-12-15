@@ -142,6 +142,44 @@ func test_a_hub_runs_the_modules_its_changed_lines_name() -> void:
 	assert_does_not_have(picked["modules"], "infirmary")
 	picked = Selection.select(_project, [{"path": "sim/simulation.gd", "diff": "@@ -10,0 +11 @@\n+\tvar x := 1\n"}])
 	assert_true(picked["everything"], "lines that name no module run everything")
+	assert_true(Selection.select(_project, [{"path": "sim/simulation.gd", "diff": ""}])["everything"],
+		"and so does a hub whose diff shows no line")
+
+
+func test_a_hub_is_read_for_its_code_not_its_comments() -> void:
+	var diff := "@@ -10,0 +11,2 @@\n+## Downtime: what the town does of an evening.\n+\n"
+	var picked := Selection.select(_project, [{"path": "sim/simulation.gd", "diff": diff}])
+	assert_false(picked["everything"], "comments and blank lines alone do not run everything")
+	assert_does_not_have(picked["modules"], "town", "nor what a comment names")
+	assert_has(picked["modules"], "guards", "the checks that read the code still run")
+	diff = "@@ -10,0 +11 @@\n+\tGossip.spread(self)  # then the Infirmary\n"
+	picked = Selection.select(_project, [{"path": "sim/simulation.gd", "diff": diff}])
+	assert_has(picked["modules"], "town", "Gossip is the town's")
+	assert_does_not_have(picked["modules"], "infirmary", "a comment after the code names nothing")
+	assert_eq(Selection.code_part("\tvar mark := \"#%d\" % n  # the number"), "\tvar mark := \"#%d\" % n  ",
+		"a # inside a string is not a comment")
+
+
+## The function a changed line sits in is read from the script, not from the
+## name git writes after "@@", which for a function added whole is the one
+## above it.
+func test_a_hub_line_counts_with_the_function_it_sits_in() -> void:
+	var before := "func _downtime_evening() -> void:\n\tvar n := 2\n"
+	var after := before + "\n\n## The new one.\nfunc _infirmary_night() -> void:\n\tvar n := 4\n"
+	var added := "@@ -2,0 +3,5 @@ func _downtime_evening() -> void:\n+\n+\n+## The new one.\n+func _infirmary_night() -> void:\n+\tvar n := 4\n"
+	assert_eq(Selection.changed_code(added, before, after),
+		["func _infirmary_night() -> void:", "var n := 4"] as Array[String], "the new function, not the one above it")
+	var picked := Selection.select(_project, [{"path": "sim/simulation.gd", "diff": added, "old_text": before, "new_text": after}])
+	assert_has(picked["modules"], "infirmary")
+	assert_does_not_have(picked["modules"], "town", "git's name for the chunk is not read")
+	var removed := "@@ -2 +1,0 @@ func _somewhere_else() -> void:\n-\tvar n := 2\n"
+	assert_eq(Selection.changed_code(removed, before, "func _downtime_evening() -> void:\n"),
+		["var n := 2", "func _downtime_evening() -> void:"] as Array[String], "a removed line, in the function it was in")
+	assert_eq(Selection.changed_code("@@ -0,0 +1 @@\n+const LIMIT := 3\n", "", "const LIMIT := 3\n"),
+		["const LIMIT := 3"] as Array[String], "a line outside every function")
+	var nested := "func _evening() -> void:\n\tif true:\n\t\tvar n := 2\n"
+	assert_eq(Selection.changed_code("@@ -3 +3 @@\n-\t\tvar n := 1\n+\t\tvar n := 2\n", nested.replace("2", "1"), nested),
+		["var n := 1", "func _evening() -> void:", "var n := 2"] as Array[String], "a line in a block, in its function")
 
 
 func test_a_tuning_change_runs_the_modules_of_its_sections() -> void:
