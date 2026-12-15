@@ -22,6 +22,11 @@ extends "res://ui/paper/paper.gd"
 ## party that would rather go its own way says so when the job is offered:
 ## their way is drawn in pencil, and "Take their way" takes it.
 ##
+## With the facts on (K5), a line the client did not give is an empty one,
+## and under it a short form: a tag and a level to ring, which the slip
+## takes as written (line_written); "none" rubs it out. The cover and the
+## gauge then count the line as written.
+##
 ## Who is called over and sent back is Main's business, through the tags on
 ## people in the hall; the form is told with show_counter().
 
@@ -35,6 +40,8 @@ signal put_away_requested
 ## A click on the map, or "Take their way": the clerk's waypoints for the
 ## route there and home, or the party's own (Simulation.plan_route).
 signal route_requested(quest_id: String, out_points: Array, back_points: Array, theirs: bool)
+## A tag and level written on an empty line of the slip, or tag "" to rub it out (K5).
+signal line_written(quest_id: String, index: int, tag: String, level: int)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
@@ -167,10 +174,13 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	if not puzzle.is_empty():
 		add_section(str(puzzle.get("heading", "The job asks")))
 		for i: int in (puzzle["lines"] as Array).size():
-			var line_label := UiKit.wrapped(str(puzzle["lines"][i]["text"]), UiKit.INK, SMALL_PRINT)
+			var line: Dictionary = puzzle["lines"][i]
+			var line_label := UiKit.wrapped(str(line["text"]), UiKit.INK, SMALL_PRINT)
 			line_label.name = "PuzzleLine%d" % i
 			add_block(line_label)
 			_line_labels.append(line_label)
+			if puzzle.has("write") and (bool(line.get("empty", false)) or bool(line.get("written", false))):
+				add_block(_line_form(line, puzzle["write"]))
 		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
 		_gauge.name = "Gauge"
 		add_block(_gauge)
@@ -663,6 +673,41 @@ func _person_row(id: String, row: Dictionary) -> Control:
 			block.add_child(pickers[0])
 	block.add_child(rule())
 	return block
+
+
+## The short form under an empty line of the slip (K5): a tag to ring, or
+## none, and a level. Once both are ringed the slip takes the line as written.
+func _line_form(line: Dictionary, choices: Dictionary) -> Control:
+	var index := int(line["index"])
+	var box := UiKit.vbox(0)
+	box.name = "LineForm%d" % index
+	var tags := Choices.new("LineTag%d" % index)
+	tags.add_item("none", "", "Tag_none")
+	for tag: Dictionary in choices.get("tags", []):
+		tags.add_item(str(tag["label"]), str(tag["id"]), "Tag_%s" % tag["id"])
+	var levels := Choices.new("LineLevel%d" % index)
+	for level: int in range(1, int(choices.get("top", 6)) + 1):
+		levels.add_item(str(level), level, "Level_%d" % level)
+	tags.select_id(str(line.get("tag_id", "")))
+	if bool(line.get("written", false)):
+		levels.select_id(int(line["level"]))
+	var write := func() -> void:
+		var tag := str(tags.selected_id()) if tags.selected >= 0 else ""
+		if tag.is_empty():
+			levels.select(-1)
+			line_written.emit(_quest_id, index, "", 0)
+		elif levels.selected >= 0:
+			line_written.emit(_quest_id, index, tag, int(levels.selected_id()))
+	tags.chosen.connect(func(_id: Variant) -> void: write.call())
+	levels.chosen.connect(func(_id: Variant) -> void: write.call())
+	box.add_child(tags)
+	box.add_child(levels)
+	return box
+
+
+## After a line is written on the slip: each line's cover, read again.
+func refresh_lines() -> void:
+	_update()
 
 
 ## The kit under someone's name: none, or one piece from the armoury,

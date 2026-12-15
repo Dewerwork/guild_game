@@ -19,5 +19,12 @@
   "place": "",
   "region_place": "mossback_hollow",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "boar",
+    "count": "one",
+    "signs": ["fields rooted up overnight", "tusks that score the bark of trees"],
+    "described": "Something has had three of my fields up by the roots, a field a night. The hunters went after it twice and found trees by Ashen Wood with the bark ripped through at knee height, and one set of tracks like a pig's, pressed in deep. They have stopped going.",
+    "draft": true
+  }
 }

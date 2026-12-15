@@ -546,6 +546,7 @@ func _rooms(sim: Simulation) -> void:
 	_magic(sim, day)
 	_temple(sim)
 	_read(sim)
+	_write_lines(sim)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
 	_living(sim)
@@ -667,6 +668,22 @@ func _read(sim: Simulation) -> void:
 	var mark: Dictionary = _any(sheet["marks"])
 	sim.read_item(uid, "call", [{"skill": str(_any(sheet["skills"])), "boost": int(_any(sheet["boost"])),
 		"grants": int(_any(sheet["grants"])), "mark": str(mark["kind"]), "level": int(mark["level"])}])
+
+
+## With the facts on (K5): now and then, a guess on each empty line of a
+## slip on the board, a tag and a level from the slip's short form.
+func _write_lines(sim: Simulation) -> void:
+	if not FactsToTags.on(sim.tuning):
+		return
+	for slip: Dictionary in sim.view()["board"]:
+		var puzzle: Dictionary = slip.get("puzzle", {})
+		if not puzzle.has("write") or rng.randf() > 0.5:
+			continue
+		var tags: Array = puzzle["write"]["tags"]
+		for line: Dictionary in puzzle["lines"]:
+			if bool(line.get("empty", false)):
+				sim.write_line(str(slip["id"]), int(line["index"]), str(tags[rng.randi_range(0, tags.size() - 1)]["id"]),
+					rng.randi_range(1, int(puzzle["write"]["top"])))
 
 
 ## The glass's view of a piece under it today, or {} once it is read or gone.

@@ -118,6 +118,7 @@ paperwork on the desk below.
 | 99. Dispatch puzzle stage K7: the day in three segments (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `calendar.segments`, on in the game with `calendar.slots_per_day` 3, the day is morning, afternoon and evening, a candle each, and only sending a party out burns one (`Segments`, `sim/segments.gd`), and from K3 opening a piece under the glass; a quest of the desk's own will too, once it is built. Every other stamp is free: posting, signing, debriefs, trade, the rooms, the infirmary, searches. End the day when you like; the snuffer plays the rest out as before. The candles' tooltip names the part of the day, and only the dispatch form's seal finds the pad dry, saying why. Nothing new is saved. The tutorial week is laid over by `data/onboarding/segments.json` while the switch is on: the candle words are reworded in 14 lessons and the standing note, day 1 ends after two dispatches with the evening left, the guard counts only work that ends in a dispatch and brings a job for someone spare or an applicant when nobody is, and two people are kept at home for the lessons to come, not four. The week's cast is small, so played by the tutorial clerk days 1 to 7 send 2, 2, 1, 0, 3, 3 and 3 parties; day 4's people are in the rooms. Followed by marks alone, the week finishes with no new hole. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 19, 16 and 17 alive, against 15, 17 and 18, and the year at scale ends with 91 alive and 1,171 in the purse, against 88 and 1,124. The words are a draft for David. |
 | 100. Dispatch puzzle stage K4: the debrief as beats (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `debrief.beats` (and the puzzle), on in the game, the lead tells the trip one beat for each line the party met, in order, out, at the job and home, in that layer's part after the road (`Beats`, `sim/beats.gd`): who covered it, in the words of the skill they covered it with ("Sister Maelis said the rites, and the dead lay still."), and the piece that helped; a near miss, a line short that still passed; or a failure, with what its stake cost ("That was the end of the job."). A line nobody could even try is told by its tag ("None of us knew that country, and it beat us."). The lead is "I", named last. A quest record may carry its own `beat_lines`, by tag, which win. A death is said first, before the ending, and once. A beat of a hidden hazard at the work has told the clerk of it. After the debrief, the guild card proves each skill that covered a line, and each claim the clerk leaned on where its line came up short, at its true level, by `card`; the slip, the dispatch form and what the clerk sees at the next dispatch show the job as the party found it: every line at its true level, the hidden ones too, under "As the party found it". The party's record keeps the skill each member was counted in (`skills`). Both golden masters were recorded again with the switch on; nothing in play moves (the campaigns end day 56 with 19, 16 and 17 alive, and the year at scale with 91 alive and 1,171 in the purse, as before), only the words, the files and the parties' records. The lines, 72 for the 24 skills and the shared ones (`data/reports/beats/`, `data/reports/debrief_beats.json`), are a draft for David. |
 | 101. Dispatch puzzle stage K3: reading at the desk (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.reading` (and the enchantments), on in the game, a magical piece found on a job comes home unread (`Reading`, `sim/reading.gd`): the armoury ledger, the dispatch form's kit and the debrief's loot show only how many runes the glass shows, and its price counts each beyond two as a Boost. The traders' goods are not magical, and the seller says what each does. From the ledger a piece goes under the glass, which spends a segment of the day: pick a rune on the strip and lay a measure of a reagent on it, and it lights, flares or does nothing, at a cost to the piece's condition. A test that takes the condition past a segment's end burns out the rune under test, except the test that first lights it, and at nothing the piece breaks. The mark shows only once every other rune is lit. The sheet lists what the piece could still be; the call names the card, and a wrong one costs a segment's worth of condition. After a job, the party's best in the Arcane tag lights a rune or two on the unread pieces it carried. Seven reagents (`data/reagents.json`): the stores start with ten measures, the hedge mage and the enchanter bring three of each common and uncommon one, and ten monster parts serve for one. Mirabel will not appraise an unread piece; everything else she appraises as before, until K8. A reagent is never lent as kit. The random player reads now and then. Nothing new needs a save step. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 17, 16 and 17 alive, against 19, 16 and 17, and the year at scale ends with 87 alive and 1,353 in the purse, against 91 and 1,171. The reagents, their prices and pictures, the glass's words and the rough shapes are a draft for David. |
+| 102. Dispatch puzzle stage K5: facts, the bestiary and missing lines (`docs/design/dispatch-puzzle-build-brief.md`) | **Built, switched off until David approves the sample.** With `interview.facts` (and the puzzle), off in the game and in the tests' fixture, a client gives facts, not tags (`FactsToTags`, `sim/facts_to_tags.gd`): the creature, how many, and its signs. The bestiary (`data/bestiary/`) drives the slip: each of the creature's tags is a line at the creature's level, a pack or many adding its pack rise, left blank. A blank line is an empty one on the slip and the dispatch form, its stake printed; the clerk rings a tag and a level on the form's short form (`write_line`, free), the slip takes whatever is written, and the cover and the gauge count it, but the party meets the truth, and the debrief shows it. Up to day 56 a client names the creature, after it only describes it; a client may name the wrong one; where the signs given fit another creature, "What does it look like?" is asked at the intake. The tracking book's last page is the Bestiary, with the rules for counts and the map. A sample for David: nine creatures and the facts of eight quests, all drafts. With the switch off nothing in play changes and no golden master moved; nothing new needs a save step. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -1559,7 +1560,7 @@ script again. No code needs changing.
 | `clerk` | The clerk's rank at the start (`start_rank`), and how well the clerk reads a liar: the read score at each rank (`read_scores`, against the liar's charisma), and the ranks from which a lie read shows as an aside (`aside_from_rank`) and in italics (`italics_from_rank`) |
 | `examiner` | How many months between visits, or the days her visits end (`visit_end_days`, which wins when not empty), how many days she stays, how far ahead she is announced, seats a day, and the seniority weights (per quest, per week in the guild, per year before joining) |
 | `desks` | How many nominees each of the other desks puts forward at a visit, and how many of each room's bookings they take a day |
-| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, how often a client knows the truth, and the charisma a plot client's lie is read against (`liar_charisma`) |
+| `interview` | Clients' patience (drawn, or named by need with `named_patience`, from `patience_words`) and what each question costs, the overnight loss, how far the rank moves the price, how often a client knows the truth, and the charisma a plot client's lie is read against (`liar_charisma`). With the dispatch puzzle (stage K5): whether clients give facts and the clerk writes the missing lines (`facts`, off until David approves the sample), and the last day clients name the creature (`name_creature_until_day`, 56) |
 | `haggle` | How far above their opening a client will go, the size of a small and a big push, how far they meet you, and rounding |
 | `loyalty` | Starting loyalty for anyone whose sheet does not give one, and the loyalty at or below which someone leaves the guild at the end of a week |
 | `leave` | The liking at which someone follows a partner or kin who has left the guild |
@@ -1708,12 +1709,13 @@ The other data files hold content:
 | `data/charter_names.json` | The names a chartered party can take (R6-2) |
 | `data/reports/yard_log.json` | Jory's yard log lines (R5): a gain in each attribute, progress and a new rating in a skill, retraining, a capped focus, a strain, working alone and sparring; and Mirabel's, for casters training in the Magic Room, with an accident (R7); and each one's `stalled`, added to a misfiled trainee's line with `resolution.misfiled` (stage Q8, in draft) |
 | `data/reports/debrief_layers.json` | A quest party's debrief told in parts (stage Q9), in draft: each part's heading; the road by each tier each way, and how a fight on the way home went (`fought`); each tag's words for a hazard ("the armed men"); a bank of lines for a hazard seen, turning back, pushing on and a split, whoever went on or held back, a skill that covered a tag or softened a gap, the road found, the tales told, someone who slowed the party, herbs found, each field treatment, armour that took a blow, kit that helped and kit never needed; a party that lost heart on the way and turned for home (`lost_heart`) and one that found nothing where it thought the job was (`found_nothing`, regional map M3) or something other than the job (`found_other`, M8); and the answers to "How was the road?" and "Did anyone see it coming?". A sheet's `voice` may give someone their own lines for a bank, as `debrief_<bank>` |
-| `data/reports/puzzle.json` | The dispatch puzzle's words (stage K1), in draft: a line on the slip (`line`, "{tag} {level}, {rule}, for {stake}") and the "?" for a level the client did not give, each rule and stake in words, each line's cover at the counter (`cover`), the gauge under them (`gauge`), the party a slip takes (`party`), the file's heading for skills (`skills`) and the slip's heading once a party has debriefed the job (`found`, K4) |
+| `data/reports/puzzle.json` | The dispatch puzzle's words (stage K1), in draft: a line on the slip (`line`, "{tag} {level}, {rule}, for {stake}") and the "?" for a level the client did not give, each rule and stake in words, each line's cover at the counter (`cover`), the gauge under them (`gauge`), the party a slip takes (`party`), the file's heading for skills (`skills`) and the slip's heading once a party has debriefed the job (`found`, K4). With the facts on (K5): an empty line (`facts.empty_line`), the cover's `empty` and the gauge's `empty_one` and `empty`, and the Bestiary page's heading, pack words, count rule and map rules, with the terrains' names |
 | `data/reports/enchant.json` | An item's card (stage K2), in draft: its skill, or `no_skill` for a piece on a spare cell, its grants and boost, each mark (`marks`, a Tithe that takes nothing as `tithe_nothing`), and the day's log lines when the temple lifts a curse (`lifted`) and when Hunger breaks a piece (`broke`) |
 | `data/reports/segments.json` | The day in segments (dispatch puzzle K7), in draft: the segments' names (Morning, Afternoon, Evening), the word once all are spent, the candles' tooltip and the words when a dispatch finds none left |
 | `data/reports/beats/<skill>.json` | The debrief's beats for one skill (dispatch puzzle K4), in draft: `skill`, and a list each of `covered`, `near_miss` and `failed` lines, said by the lead with `{name}` (who was counted on the line, the lead as "I"), `{item}` and `{tag}`. One file for each of the 24 skills |
 | `data/reagents.json` | Reading at the desk's reagents (dispatch puzzle K3), in draft: seven, one for each aspect, each with its `aspect`, `name`, `rarity`, `price`, who sells it (`sold_by`, a trader's id, or none), the two aspects it flares against (`opposed`), a `picture` and a `description`; how many of each a seller brings a visit (`stock`), the measures the stores start with (`starting`, by aspect), and Arcane on the road (`road`: the `tag`, and by the best level in it, how many unread pieces it reads on and how many runes on each). A reagent with a price is also an item, of kind `reagent`. Checked by `Reading.validate` |
 | `data/reports/glass.json` | The words of reading at the desk (dispatch puzzle K3), in draft: an unread piece's card (`unread`, `unread_some`, with `{count}` and `{lit}`), what a test did (`results`: `lit`, `neutral`, `flare`), a rune burnt out (`destroyed`), a piece broken (`broke`), a call right or wrong (`right`, `wrong`), a piece with nothing left on it (`plain`, `plain_card`), Arcane on the road (`road`, `road_one`, `road_more`), the sheet's headings (`sheet`) and the names of the rune kinds (`kinds`) |
+| `data/bestiary/` | The bestiary (dispatch puzzle K5), in draft, one creature per file (`docs/content/creature.md`): its `name`, its `signs`, the `tags` it asks for at their levels and `pack_adds`. The sample: nine creatures |
 | `data/reports/debrief_beats.json` | The words every beat shares (dispatch puzzle K4), in draft: the line after a covered one a piece helped (`with_item`), what a failed line's stake cost (`stakes`: `time`, `reward`, `blood` as `hurt` or `spared` by whether anyone came to harm there, and the job's by the layer), and a line nobody could try, by tag (`nobody`, each `near_miss` and `failed`) |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
@@ -7848,6 +7850,58 @@ enchantments; it came after K4):
 - **Saved.** An armoury entry keeps `read`, `gone`, `condition`, `notes`,
   `reading_day` and `known`. An entry without them is unread, untouched and
   whole, so a save needs no step.
+
+Stage K5 is facts, the bestiary and missing lines, behind `interview.facts`
+(which needs the puzzle). It is built and tested, and off in the game until
+David approves the sample:
+
+- **Facts.** A quest record may carry `facts` (`docs/content/quest.md`):
+  the creature, from `data/bestiary/`, how many (`one`, `few`, `pack` or
+  `many`), the signs the client gives, the opener once clients stop naming
+  creatures (`described`), a creature the client names wrongly, and what
+  they say when asked what it looks like (`more`). Plot slips keep theirs
+  (P4).
+- **The bestiary drives the lines** (`FactsToTags.with_facts`, laid over
+  `Puzzle.default_lines`). Each of the creature's tags is a line at the
+  creature's level, `pack_adds` higher for a pack or many, never above
+  `skills.max_level`, and blank. A creature's tag the quest lacks is added,
+  staking `puzzle.other_stake`; a tag the quest had only because of the
+  creature the client wrongly named is not a line. The other lines are as
+  K1 makes them. The slip and the intake form list none of the creature's
+  tags (`FactsToTags.slip_tags`). A quest with facts has no `puzzle` of its
+  own.
+- **Missing lines.** With the switch on, every blank line, a hidden hazard
+  or a road's hazard too, is an empty line on the slip and the dispatch
+  form, its rule and stake printed and never its tag or level. Under it the
+  form has a short form: a tag and a level to ring, or none. Ringing both
+  writes the line (`write_line`, free, no segment, while the slip is at the
+  desk or on the board). The slip takes whatever is written; the cover and
+  the gauge count it, and the gauge says how many lines are not written.
+  The party still meets the truth, and what the clerk saw at dispatch is
+  the line as written. After the debrief the slip shows every line as the
+  party found it (`Beats.found`).
+- **Naming.** Up to `interview.name_creature_until_day` (56) a client opens
+  with `client_text`, which may name the creature; after it, with
+  `described`. A client may name the wrong creature and describe the right
+  one. Where the signs given fit another creature too, the intake offers
+  "What does it look like?" (`has_more_signs`), and the client's answer is
+  noted on the form.
+- **The tracking book.** The Bestiary is its last page: every creature from
+  the start, its lines, signs, what a pack adds and which others share a
+  sign with it, then the rules: the count rule, and the map's (a terrain
+  crossed for `region.tag_min_cells` squares off the made roads gives its
+  tag from `region.terrain_tags`, at the level of the road's danger, the
+  tables K1's roads draw their lines from).
+- **Saved.** A quest saves what the clerk wrote as `lines_written` only when
+  there is any, so a save needs no step and the golden masters do not move.
+- **The sample.** Nine creatures (fox, giant rat, giant wasp, boar, ghoul,
+  barrow wight, drowned spirit, basilisk, cockatrice) and the facts of
+  eight quests (q003, q006, q009, q014, q018, q027, q033, q037), each at the
+  level its rank already asked. Ghoul and barrow wight, and basilisk and
+  cockatrice, share a sign. In q014 the miller says rats and it is a drowned
+  spirit; q037 is the look-alike. All drafts. Once David approves them, the
+  rest of the bestiary and the quests' facts are written and the switch
+  goes on with the golden masters recorded again.
 
 ## Writing conversations
 

@@ -703,6 +703,7 @@ func _build() -> void:
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.put_away_requested.connect(put_away_form)
 	dispatch_form.route_requested.connect(_on_route)
+	dispatch_form.line_written.connect(_on_line_written)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
@@ -1173,6 +1174,15 @@ func _on_route(quest_id: String, out_points: Array, back_points: Array, theirs: 
 	if not result["ok"]:
 		dispatch_form.show_error(str(result["error"]))
 	dispatch_form.refresh_routes()
+	refresh()
+
+
+## A line written on the slip's empty one, or rubbed out (K5).
+func _on_line_written(quest_id: String, index: int, tag: String, level: int) -> void:
+	var result := sim.write_line(quest_id, index, tag, level)
+	if not result["ok"]:
+		dispatch_form.show_error(str(result["error"]))
+	dispatch_form.refresh_lines()
 	refresh()
 
 

@@ -27,9 +27,11 @@ const FIELDS: Array[String] = ["id", "title", "client_text", "claimed_rank", "tr
 ## patience: how badly the client needs the help, one of the words in
 ## interview.patience_words, "ordinary" when left out (INT-8; PB83). With
 ## the dispatch puzzle, a hand-written slip (puzzle, Puzzle; K1) and the
-## debrief's own words for its tags (beat_lines, Beats; K4).
+## debrief's own words for its tags (beat_lines, Beats; K4), and what the
+## client says of the trouble, from which the clerk writes its lines (facts,
+## FactsToTags; K5).
 const OTHER_FIELDS: Array[String] = ["client", "rumours", "place", "region_place", "cause", "season", "road", "road_tags",
-	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience", "puzzle", "beat_lines"]
+	"return_tags", "road_hazards", "retrieve", "road_draft", "at_risk", "patience", "puzzle", "beat_lines", "facts"]
 ## The words a client names their patience by (INT-8), as plot slips do;
 ## interview.patience_words gives each its number.
 const PATIENCE_WORDS: Array[String] = ["desperate", "urgent", "ordinary", "brisk"]
@@ -92,6 +94,9 @@ var hazards_reported: bool = false
 ## "size" and "hazards". Only these show on the board.
 var told: Array[String] = []
 var attempts: int = 0
+## What the clerk wrote on the slip's empty lines (K5; FactsToTags): the
+## line's index in Puzzle.of, as a string, -> {"tag", "level"}.
+var written_lines: Dictionary = {}
 
 # --- The client ---------------------------------------------------------------
 ## The townsperson who posts it, or "" for a client passing through.
@@ -148,7 +153,7 @@ static func from_def(def: Dictionary, data: GameData, day: int, run_id: String =
 	quest.def_id = str(def["id"])
 	quest.id = run_id if not run_id.is_empty() else quest.def_id
 	quest.title = str(def["title"])
-	quest.client_text = str(def["client_text"])
+	quest.client_text = FactsToTags.opener(def, data, day)
 	quest.claimed_rank = data.rank_value(str(def["claimed_rank"]))
 	quest.true_rank = data.rank_value(str(def["true_rank"]))
 	quest.visible_tags.assign(def["visible_tags"])
@@ -336,7 +341,7 @@ const FIELD_KINDS := {
 	"agreed_reward": "now", "notes": "clerk", "fee_open": "temporary", "offer_percent": "temporary",
 	"last_ask": "temporary", "haggle_result": "temporary", "argued_steps": "temporary", "ceiling_percent": "now",
 	"client_patience": "temporary", "belief_rumour": "now", "belief_rumour_tag": "now", "belief_difficulty": "now",
-	"belief_party": "now", "client_greeting": "now",
+	"belief_party": "now", "client_greeting": "now", "written_lines": "clerk",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -367,11 +372,23 @@ const SAVE_SKIP := {
 	"client_name": SaveState.FROM_DATA,
 	"client_about": SaveState.FROM_DATA,
 	"rumour_lines": SaveState.FROM_DATA,
+	"written_lines": "the clerk's own lines on a slip's empty ones, saved as lines_written only when there are any (save_extra)",
 }
 
 
 func snapshot() -> Dictionary:
 	return SaveState.write(self)
+
+
+## The clerk's lines on the empty ones (K5), only where there are any, so a
+## quest without them saves as it did before.
+func save_extra() -> Dictionary:
+	return {"lines_written": written_lines.duplicate(true)} if not written_lines.is_empty() else {}
+
+
+func load_extra(saved: Dictionary) -> void:
+	var lines: Variant = saved.get("lines_written", {})
+	written_lines = (lines as Dictionary).duplicate(true) if lines is Dictionary else {}
 
 
 ## Every problem with the quests in data/quests/, in plain words for whoever

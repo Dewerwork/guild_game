@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map", "lift_curse", "read_item",
+	"mark_on_map", "lift_curse", "read_item", "write_line",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -958,6 +958,11 @@ func lift_curse(item_uid: int) -> Dictionary:
 ## A step in reading a piece at the desk: open, test or call (Reading.act).
 func read_item(item_uid: int, step: String, args: Array) -> Dictionary:
 	return Reading.act(self, item_uid, step, args)
+
+
+## The clerk writes a tag and level on a slip's empty line, or clears it (K5).
+func write_line(quest_id: String, index: int, tag: String, level: int) -> Dictionary:
+	return FactsToTags.write_line(self, quest_id, index, tag, level)
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -2310,6 +2315,7 @@ func _build_view() -> Dictionary:
 		out["party_kit"] = true  # The kit is the party's, nobody carrying any one piece (K2).
 	if Segments.on(tuning):
 		out["segments"] = Segments.view(self)  # The day in three segments (K7).
+	out.merge(FactsToTags.views(self))  # The tracking book's bestiary, with the facts on (K5).
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
@@ -2904,7 +2910,7 @@ func form_view(quest: Quest) -> Dictionary:
 		if quest.has_deadline():
 			deadline = quest.deadline_day()
 		var tag_labels: Array[String] = []
-		for tag: String in quest.visible_tags:
+		for tag: String in FactsToTags.slip_tags(quest, data):
 			tag_labels.append(data.tag_label(tag))
 		out.merge({
 			"title": quest.title,
@@ -2928,7 +2934,7 @@ func quest_view(quest: Quest) -> Dictionary:
 	if quest.has_deadline():
 		deadline = quest.deadline_day()
 	var tag_labels: Array[String] = []
-	for tag: String in quest.visible_tags:
+	for tag: String in FactsToTags.slip_tags(quest, data):
 		tag_labels.append(data.tag_label(tag))
 	var out := {
 		"id": quest.id,
@@ -3013,20 +3019,6 @@ func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
 	TownTalk.loaded(self, saved)
 	Plots.loaded(self, saved)
-
-
-func _run_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for run: TestRun in runs:
-		out.append(run.snapshot())
-	return out
-
-
-func _staff_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for id: String in staff:
-		out.append((staff[id] as Staff).snapshot())
-	return out
 
 
 # --- The morning -----------------------------------------------------------

@@ -1,0 +1,12 @@
+{
+  "id": "boar",
+  "name": "Boar",
+  "signs": [
+    "fields rooted up overnight",
+    "tusks that score the bark of trees",
+    "tracks like a pig's, pressed deep"
+  ],
+  "tags": [{"tag": "beasts", "level": 3}],
+  "pack_adds": 1,
+  "draft": true
+}

@@ -19,5 +19,12 @@
   "place": "",
   "region_place": "barrow_on_gallows_hill",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "barrow_wight",
+    "count": "one",
+    "signs": ["comes out at night", "beasts will not go near its mound"],
+    "described": "Something lives in the barrow on Gallows Hill, and it has started coming out at night. Just the one, I think. I've only ever seen the one shape against the sky. The sheep will not graze within a mile of it.",
+    "draft": true
+  }
 }

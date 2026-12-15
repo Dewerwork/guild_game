@@ -1,0 +1,12 @@
+{
+  "id": "giant_rat",
+  "name": "Giant rat",
+  "signs": [
+    "rats the size of a cat",
+    "sacks chewed through in a night",
+    "a cat gone down and not come back"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

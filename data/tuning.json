@@ -363,7 +363,9 @@
     "difficulty_false_percent": 15,
     "party_hint_true_percent": 75,
     "mood_restless_percent": 60,
-    "mood_losing_percent": 30
+    "mood_losing_percent": 30,
+    "facts": false,
+    "name_creature_until_day": 56
   },
   "haggle": {
     "ceiling_percent_min": 10,

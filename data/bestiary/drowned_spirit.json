@@ -1,0 +1,12 @@
+{
+  "id": "drowned_spirit",
+  "name": "Drowned spirit",
+  "signs": [
+    "wet footprints across a dry floor",
+    "chains that rattle with nobody near",
+    "a woman's voice under the floor"
+  ],
+  "tags": [{"tag": "undead", "level": 3}],
+  "pack_adds": 0,
+  "draft": true
+}

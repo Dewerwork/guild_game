@@ -86,7 +86,9 @@ static func most(quest: Quest, data: GameData) -> int:
 ## puzzle.rule. A quest with no visible tag stakes the job on its first line.
 ## The slip asks each line at the level of the client's estimate of the rank
 ## (asked_rank; decided after K1): where that is not the true level, the line
-## carries it as "asked", and the party still meets the true level.
+## carries it as "asked", and the party still meets the true level. With
+## facts (K5), the creature's lines are the bestiary's, blank for the clerk
+## to write (FactsToTags.with_facts).
 static func default_lines(quest: Quest, data: GameData) -> Array[Dictionary]:
 	var tuning := data.tuning
 	var level := Skills.rank_level(data, data.rank_letter(quest.true_rank))
@@ -104,6 +106,7 @@ static func default_lines(quest: Quest, data: GameData) -> Array[Dictionary]:
 	if Resolver.layers_on(tuning):
 		for entry: Dictionary in quest.road_hazards:
 			out.append(line(str(entry["tag"]), level, rule, hidden, str(entry["layer"]), BLANK))
+	out = FactsToTags.with_facts(quest, out, data)
 	if not out.is_empty() and not out.any(func(each: Dictionary) -> bool: return str(each["stake"]) == JOB):
 		out[0]["stake"] = JOB
 	if asked != level:

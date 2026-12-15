@@ -26,6 +26,9 @@ const MISREMEMBERING_DIR := "res://data/misremembering"
 const GLIMPSES_DIR := "res://data/glimpses"
 const TURNS_DIR := "res://data/turns"
 const QUESTIONS_DIR := "res://data/questions"
+## One creature per file: what it looks like and what it asks of a party
+## (dispatch puzzle K5; FactsToTags).
+const BESTIARY_DIR := "res://data/bestiary"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -234,6 +237,10 @@ var turns: Array[Dictionary] = []
 ## The questions people ask the clerk, one a file (data/questions/; Questions,
 ## dialog D7).
 var questions: Array[Dictionary] = []
+## The bestiary, one creature a file (data/bestiary/<id>.json), in file-name
+## order: {"id", "name", "signs", "tags": [{"tag", "level"}], "pack_adds",
+## "draft"} (dispatch puzzle K5; FactsToTags).
+var bestiary: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -261,6 +268,7 @@ var _traders_by_id: Dictionary = {}
 var _places_by_id: Dictionary = {}
 var _roads_by_id: Dictionary = {}
 var _townsfolk_by_id: Dictionary = {}
+var _bestiary_by_id: Dictionary = {}
 
 
 static func load_default() -> GameData:
@@ -411,7 +419,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts],
 			["misremembering", MISREMEMBERING_DIR, data.misremembering],
 			["glimpses", GLIMPSES_DIR, data.glimpses], ["turns", TURNS_DIR, data.turns],
-			["questions", QUESTIONS_DIR, data.questions]]:
+			["questions", QUESTIONS_DIR, data.questions], ["bestiary", BESTIARY_DIR, data.bestiary]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -1093,6 +1101,11 @@ func road_def(id: String) -> Dictionary:
 	return _def_in(_roads_by_id, roads, id)
 
 
+## A creature's bestiary record, or {} (FactsToTags).
+func creature_def(id: String) -> Dictionary:
+	return _def_in(_bestiary_by_id, bestiary, id)
+
+
 ## A kind of successor a member of staff can take on (RM-8), from the
 ## "successors" on their record: {"post", "room", "skills", "stands_in"}, or
 ## {} if no record has it.
@@ -1177,6 +1190,7 @@ func validate() -> Array[String]:
 	problems.append_array(Reading.validate(self))
 	problems.append_array(Segments.validate(self))
 	problems.append_array(Beats.validate(self))
+	problems.append_array(FactsToTags.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

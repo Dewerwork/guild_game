@@ -6,7 +6,8 @@ extends GutTest
 ## tier's name (B47); the road tiers of a trip that reached the work are only
 ## ever told in words. Extended at each stage that adds something to hide;
 ## at Q9, the debrief's parts and its two new questions: no number, no rank
-## and no hazard of the job the teller kept quiet.
+## and no hazard of the job the teller kept quiet; at K5, no creature on a
+## slip the clerk has not written.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
@@ -134,6 +135,53 @@ func test_a_campaign_with_every_rule_on_shows_nothing_it_should_not() -> void:
 		if not party.layers.is_empty():
 			layered += 1
 	assert_gt(layered, 0, "parties went out in layers")
+
+
+## K5: with the facts on, no slip names the creature behind its empty lines,
+## among its tags or on a line, nor the tags of the one a client wrongly
+## named, until the clerk writes the line or a debrief tells it; an empty
+## line holds no tag and no level.
+func test_with_the_facts_on_no_slip_names_a_creature_the_clerk_has_not_written() -> void:
+	var data := Golden.data()
+	data.tuning = data.tuning.with_overrides({"interview.facts": true})
+	var sim := Simulation.new(data, 41)
+	var player := RandomPlayer.new(41)
+	var checked := 0
+	while not sim.campaign_over and sim.calendar.day <= DAYS:
+		_check(sim)
+		checked += _check_facts(sim)
+		player.play_day(sim)
+	assert_gt(checked, 0, "slips with facts were seen")
+
+
+## The slips at the desk and on the board whose clients gave facts, checked
+## as above. Returns how many there were.
+func _check_facts(sim: Simulation) -> int:
+	var screen := sim.view()
+	var seen := 0
+	for slip: Dictionary in screen["board"] + screen["desk_slips"]:
+		var quest: Quest = sim.quests[str(slip["id"])]
+		var facts := FactsToTags.of(quest, sim.data)
+		if facts.is_empty() or Beats.found(quest, sim.data):
+			continue
+		seen += 1
+		var hidden: Array[String] = []
+		for creature: String in [str(facts.get("creature", "")), str(facts.get("wrong_creature", ""))]:
+			for entry: Dictionary in FactsToTags.creature_lines(creature, "one", sim.data):
+				hidden.append(sim.data.tag_label(str(entry["tag"])))
+		var views: Array[Dictionary] = [slip]
+		if quest.form_open:
+			views.append(sim.form_view(quest))
+		for view: Dictionary in views:
+			for label: Variant in view.get("visible_tags", []):
+				assert_false(hidden.has(str(label)), "%s lists %s among its tags on day %d" % [quest.title, label, sim.calendar.day])
+		for line: Dictionary in (slip.get("puzzle", {}) as Dictionary).get("lines", []):
+			if bool(line.get("empty", false)):
+				assert_eq([str(line["tag"]), int(line["level"])], ["", -1], "%s's empty line holds nothing" % quest.title)
+			elif not bool(line.get("written", false)):
+				assert_false(hidden.has(str(line["tag"])), "%s shows a line of %s on day %d" % [quest.title, line["tag"],
+					sim.calendar.day])
+	return seen
 
 
 ## The debrief's parts (Q9) name no number and no rank, and tell a hidden

@@ -254,10 +254,11 @@ static func _came_up_short(seen: Dictionary, rolled: Array) -> bool:
 ## The lines as the clerk knows them (the slip, the dispatch form's cover,
 ## what the clerk saw at dispatch): once a party has debriefed the job with
 ## the switch on, every line at its truth, shown in full; before, as the
-## slip asks them (Puzzle.as_asked).
+## slip asks them (Puzzle.as_asked), with what the clerk wrote on the empty
+## ones (FactsToTags.written_in, K5).
 static func as_known(quest: Quest, lines: Array, data: GameData) -> Array[Dictionary]:
 	if not found(quest, data):
-		return Puzzle.as_asked(lines)
+		return Puzzle.as_asked(FactsToTags.written_in(quest, lines, data))
 	var out: Array[Dictionary] = []
 	for each: Dictionary in lines:
 		var copy := each.duplicate()
@@ -267,9 +268,10 @@ static func as_known(quest: Quest, lines: Array, data: GameData) -> Array[Dictio
 	return out
 
 
-## True when the slip shows the job as a party found it.
+## True when the slip shows the job as a party found it: after a debrief,
+## with the beats or the facts (K5) on.
 static func found(quest: Quest, data: GameData) -> bool:
-	return quest != null and quest.debriefed and on(data.tuning)
+	return quest != null and quest.debriefed and (on(data.tuning) or FactsToTags.on(data.tuning))
 
 
 # ---------------------------------------------------------------------------

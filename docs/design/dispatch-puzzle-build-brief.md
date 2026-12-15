@@ -337,6 +337,21 @@ Built after K7, as section 17 orders them. K2, which section 17 puts after K4, w
 - **Difficulty:** `interview.name_creature_until_day` (56): before it, clients name the creature; after, only signs. Look-alikes come from shared signs in the bestiary. A client can be wrong: `facts.wrong_creature`, written per quest.
 - **Tests:** `tests/test_facts_to_tags.gd` (creature to tags, pack adds, place to travel tags, a wrong name), `tests/test_missing_lines.gd` (the slip takes the player's line, the gauge uses it, the debrief shows the truth).
 
+### 10.1 As built
+
+Built and tested with the switch off in the game: David approves a sample first (decided at the start of K5), then the rest of the content is written and the switch goes on.
+
+- **The bestiary drives the lines** (K-20, decided at K5). With facts, each of the creature's tags is a line at the bestiary's level, plus `pack_adds` for a pack or many (none for one or a few), capped at `skills.max_level`, in place of the rank's level. A creature's tag the quest lacks is added (staking `puzzle.other_stake`); a quest's tag that only the wrongly named creature has is dropped, so q014's rats leave no Beasts line. Other lines are K1's. `FactsToTags.with_facts` lays this over `Puzzle.default_lines`; a quest with facts may not also write its own `puzzle`.
+- **Named or not, the creature's lines are blank** (K-21). The brief left open whether a named creature's lines are given. As built, the client gives facts and the clerk turns them into lines with the bestiary even when the creature is named, which is the redesign's "the player turns facts into tags"; naming only spares the clerk matching signs. A blank line given in full would leave the bestiary nothing to do before day 56.
+- **Every blank line shows empty**, a hidden hazard's and a road hazard's too, with its rule and stake. The cover and the gauge count a written line as written; an unwritten one is not counted short, and the gauge says how many are not written.
+- **Facts' fields.** `creature`, `count` and `signs` as the brief has them, and `described` (the opener after `interview.name_creature_until_day`), `wrong_creature`, `more` and `more_signs` (the answer to "What does it look like?") and `draft`. There is no `place`: the quest's own `region_place` stands. No generator writes openers yet: each quest's `client_text` and `described` are written by hand.
+- **Map rules.** No `data/travel_rules.json`: the travel lines a road gives already come from `region.terrain_tags`, `region.tag_min_cells` and `skills.rank_levels` (K1, K-7), so the Bestiary page prints those, and a second table could only drift from them.
+- **Look-alikes** are entries that share a sign. Where every sign a client gave fits another creature, the intake offers "What does it look like?" (`has_more_signs`, `more_signs`), and the answer goes on the form's notes. The checks want `more` and `more_signs` that rule the look-alikes out.
+- **Writing a line** is the action `write_line(quest_id, index, tag, level)`, free and without a segment, while the slip is at the desk or on the board; tag `""` rubs it out. A quest saves its written lines as `lines_written` only when it has some (`Quest.save_extra`), so saves and the golden masters are unchanged. `Beats.found` holds with the facts on as with the beats, so the debrief's slip shows the true line.
+- **Screen.** The dispatch form prints an empty line with a short form under it (the tags, then levels 1 to 6, rung like the kit). The tracking book's last page is the Bestiary.
+- **Sample.** Nine entries (fox, giant rat, giant wasp, boar, ghoul, barrow wight, drowned spirit, basilisk, cockatrice; two look-alike pairs) and facts for q003, q006, q009, q014, q018, q027, q033 and q037, each at the level its true rank already asks, so switching on moves no balance for these eight.
+- **Tests:** as the brief lists, plus `tests/test_ui_missing_lines.gd`, and `tests/test_resolution_hidden.gd` plays a month with the facts on and finds no slip naming a creature the clerk has not written.
+
 ## 11. Stage K6: what the clerk knows
 
 **Covers:** redesign 4. **Simulation:** yes. Switch `sheet.knowledge`. Takes over the character sheet plan's PRs 1, 2 and 4 (section 15).
@@ -426,6 +441,8 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 | K-17 | Skill levels for a sheet nobody wrote them for | The class's highest grant (the first listed, on a tie) at the true rank's level, the other grants one below, none below the grant or above the top (refined in K0 from "one level per rank step on the granted skills in the class's order") |
 | K-18 | What a sheet claims when it comes to the desk | Its own `skills_claimed` if written; otherwise its true levels if it gives its true class and rank; otherwise what the class it gives has at the rank it gives (K-17). Claims never leak what a misfiled or misranked sheet really is |
 | K-19 | What level a default line asks on the slip | The client's estimate of the rank, or the true rank once a debrief has told it; the party meets the true rank's level. Decided after K1, which asked at the true rank and so showed it on every slip |
+| K-20 | Whose level a creature's line takes, with facts | The bestiary's, with the pack rule, in place of the true rank's level. Decided at K5 |
+| K-21 | Whether a creature the client names gives its lines | No: its lines are blank whether named or not, and the clerk writes them from the bestiary; naming only spares matching the signs. K5's default, for David |
 
 ## 17. Pull requests, in order
 
