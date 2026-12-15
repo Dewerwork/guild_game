@@ -19,8 +19,11 @@ const CLAIMED := "claimed"
 ## The states a skill on the clerk's sheet can be in. A blank skill has no entry.
 const STATES: Array[String] = [PROVEN, CLAIMED]
 ## How the clerk came to know a skill: an appraisal stone, the yard master's
-## bout, the guild card after a job, a room trial, or the adventurer's word.
-const BY: Array[String] = ["stone", "bout", "card", "trial", "claim"]
+## bout, the guild card after a job, a room trial, or the adventurer's word:
+## their claim, or a claim they owned up was too high (a confession, K9).
+const BY: Array[String] = ["stone", "bout", "card", "trial", "claim", "confession"]
+## The ways the guild sees a skill for itself, which prove it.
+const SEEN_BY: Array[String] = ["stone", "bout", "card", "trial"]
 
 
 ## The skill's record in data/skills.json, or {} if there is none.
@@ -301,7 +304,7 @@ static func validate_sheet(label: String, sheet: Dictionary, data: GameData) -> 
 	for skill_id: Variant in proven:
 		if def_of(data, str(skill_id)).is_empty():
 			problems.append("%s's skills_proven names an unknown skill: %s." % [label, skill_id])
-		if not BY.has(str(proven[skill_id])) or str(proven[skill_id]) == "claim":
+		if not SEEN_BY.has(str(proven[skill_id])):
 			problems.append("%s's skills_proven says %s was seen by %s; it should be one of stone, bout, card or trial." % [
 				label, skill_id, proven[skill_id]])
 	return problems

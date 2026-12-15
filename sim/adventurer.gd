@@ -222,6 +222,14 @@ var last_request_day: int = -1000
 ## scene, a request at the desk, or a memory they opened a chat with (OnMind,
 ## dialog D2). At most one a day.
 var mind_day: int = -1000
+## "Something on their mind" from events (Minds, dispatch puzzle K9): the
+## scene waiting for them at the desk, or {}; how long the event log was when
+## the clerk last talked with them, so only what they have learned since is
+## on their mind; and a request the clerk put off, {"event", "kind", "due"},
+## or {}. Each saved only when set (save_extra).
+var mind_scene: Dictionary = {}
+var mind_mark: int = 0
+var mind_later: Dictionary = {}
 ## How the clerk answered their request today: one of WorkRequest.ANSWERS, or "".
 var request_answer: String = ""
 ## The month the guild last carried their pay home, or 0.
@@ -682,6 +690,7 @@ const FIELD_KINDS := {
 	"kit_tended_day": "now", "evening_at": "temporary", "font_found": "clerk", "masks_morale": "now",
 	"heard_lines": "then", "heard_times": "then", "turned": "then", "asked_clerk": "then", "seen_at_desk": "clerk", "patience_left": "temporary", "talk_day": "temporary",
 	"talk_trust_gained": "temporary", "talk_liking_gained": "temporary", "last_request_day": "then", "mind_day": "then",
+	"mind_scene": "temporary", "mind_mark": "then", "mind_later": "now",
 	"request_answer": "temporary", "courier_month": "then", "courier_pending": "temporary",
 	"kit_cost_pending": "temporary", "kit_seen_to_pending": "temporary", "xp": "now", "potential": "content",
 	"growth_speed": "content", "attributes": "now", "extra_talents": "now", "voice_overrides": "now", "kit": "now",
@@ -710,6 +719,9 @@ const SAVE_SKIP := {
 	"evening_at": "where they spent the evening, for the night's steps only; cleared each morning",
 	"attribute_knowledge": "what the stones have read of them, saved only when there is any (save_extra)",
 	"trial": "the room trial they are on, saved only while there is one (save_extra)",
+	"mind_scene": "something on their mind waiting at the desk, saved only while there is one (save_extra)",
+	"mind_mark": "when the clerk last talked with them, for what is on their mind, saved only once set (save_extra)",
+	"mind_later": "a request put off, saved only while there is one (save_extra)",
 }
 
 
@@ -717,14 +729,21 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## What the stones have read and the trial they are on (K6), each only when
-## there is one, so a save without them is as it was before K6.
+## What the stones have read and the trial they are on (K6), and what is on
+## their mind (K9), each only when there is one, so a save without them is
+## as it was before.
 func save_extra() -> Dictionary:
 	var out := {}
 	if not attribute_knowledge.is_empty():
 		out["attribute_knowledge"] = attribute_knowledge.duplicate(true)
 	if not trial.is_empty():
 		out["trial"] = trial.duplicate(true)
+	if not mind_scene.is_empty():
+		out["mind_scene"] = mind_scene.duplicate(true)
+	if mind_mark > 0:
+		out["mind_mark"] = mind_mark
+	if not mind_later.is_empty():
+		out["mind_later"] = mind_later.duplicate(true)
 	return out
 
 
@@ -733,3 +752,8 @@ func load_extra(saved: Dictionary) -> void:
 	attribute_knowledge = (read as Dictionary).duplicate(true) if read is Dictionary else {}
 	var booked: Variant = saved.get("trial", {})
 	trial = (booked as Dictionary).duplicate(true) if booked is Dictionary else {}
+	var scene: Variant = saved.get("mind_scene", {})
+	mind_scene = (scene as Dictionary).duplicate(true) if scene is Dictionary else {}
+	mind_mark = int(saved.get("mind_mark", 0))
+	var later: Variant = saved.get("mind_later", {})
+	mind_later = (later as Dictionary).duplicate(true) if later is Dictionary else {}

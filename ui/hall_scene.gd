@@ -569,7 +569,8 @@ func guide_faces(point: Vector2) -> void:
 ## with Ivo", "Has come to say goodbye", or "Would like a word".
 static func reason_for(row: Dictionary, wants_a_word: bool) -> String:
 	if wants_a_word:
-		return "Would like a word"
+		# Something on their mind (dispatch puzzle K9): the view marks the row.
+		return ON_THEIR_MIND if bool(row.get("mind", false)) else "Would like a word"
 	match str(row.get("kind", "work")):
 		"with":
 			return "Would like to go out with %s" % row.get("about", "someone")

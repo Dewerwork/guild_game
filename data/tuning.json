@@ -1072,7 +1072,11 @@
     "question_plain_liking": 0,
     "question_cold_liking": -2,
     "question_silence_liking": -1,
-    "voiced_answers": true
+    "voiced_answers": true,
+    "minds": false
+  },
+  "minds": {
+    "wait_days": 3
   },
   "honesty": {
     "enabled": true,

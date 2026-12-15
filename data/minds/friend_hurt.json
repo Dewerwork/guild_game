@@ -1,0 +1,110 @@
+{
+  "kind": "friend_hurt",
+  "about": "Someone they like was hurt. A request to go out with them next time, or a confession: they put a skill down higher than they have it, and would have been no use in that friend's place. Drafts for David.",
+  "scenes": [
+    {
+      "id": "friend_hurt_next_time",
+      "outcome": "request",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "{other}'s been hurt."
+        },
+        {
+          "speaker": "clerk",
+          "text": "I know."
+        },
+        {
+          "speaker": "self",
+          "text": "When {other} goes out again, I'd like to go too. I know how {other} works, and I'd sooner be there than hear about it after."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "accept",
+          "text": "The next time either of you goes out, you go together.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. That's all I wanted."
+            }
+          ],
+          "effects": {
+            "loyalty": 2
+          }
+        },
+        {
+          "answer": "refuse",
+          "text": "I'll send whoever the job needs.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fair enough. I had to ask."
+            }
+          ],
+          "effects": {
+            "liking": -2
+          }
+        },
+        {
+          "answer": "later",
+          "text": "Ask me again in a few days.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I will."
+            }
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "friend_hurt_in_their_place",
+      "outcome": "confession",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "If it had been me out there instead of {other}, it would have gone worse."
+        },
+        {
+          "speaker": "clerk",
+          "text": "Why?"
+        },
+        {
+          "speaker": "self",
+          "text": "When I signed, I said I was better at {skill} than I am. I'd like it written down true before you count on it."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "thank",
+          "text": "Thank you. I'll put it right.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. Better you hear it from me than on a job."
+            }
+          ],
+          "effects": {
+            "trust": 3
+          }
+        },
+        {
+          "answer": "rebuke",
+          "text": "You should have said so when you signed.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I should. I'm saying it now."
+            }
+          ],
+          "effects": {
+            "liking": -2
+          }
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

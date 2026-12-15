@@ -1525,6 +1525,7 @@ func talk(adventurer_id: String) -> Dictionary:
 	if adventurer == null or not adventurer.is_in_town() or Downtime.is_out(adventurer):
 		return _refuse(Downtime.cannot_talk(adventurer))
 	adventurer.chats += 1
+	Minds.talked(self, adventurer)
 	var key := chat_key(adventurer_id)
 	var chat := Conversation.new(data.dialogs["adventurer_talk"], key, "%d|%s#%d" % [rng_seed, key, adventurer.chats])
 	conversations[key] = chat
@@ -2187,7 +2188,7 @@ func _build_view() -> Dictionary:
 		if adventurer.is_in_town():
 			var row := adventurer_view(adventurer, index)
 			# Something on their mind shows in the hall, as behaviour, until they have told it.
-			row["has_word"] = not HallTalk.opener_memory(adventurer, calendar.day, tuning, knowledge.told_by(adventurer.id)).is_empty()
+			row["has_word"] = HallTalk.has_word(self, adventurer)
 			row["table"] = _table_of(adventurer.id)
 			row["room"] = room_of(adventurer)
 			hall.append(row)
@@ -2202,7 +2203,7 @@ func _build_view() -> Dictionary:
 	var story_rows: Array[Dictionary] = []
 	for adventurer_id: String in stories:
 		var teller := find_adventurer(adventurer_id)
-		story_rows.append({"id": adventurer_id, "name": teller.name, "class": teller.adventurer_class})
+		story_rows.append({"id": adventurer_id, "name": teller.name, "class": teller.adventurer_class, Minds.ROW: Minds.is_waiting(teller)})
 	var request_rows: Array[Dictionary] = []
 	for adventurer_id: String in requests:
 		var asking := find_adventurer(adventurer_id)
@@ -3741,7 +3742,7 @@ func _check_stories() -> void:
 	var fired := 0
 	for adventurer: Adventurer in adventurers:
 		if fired >= most:
-			return
+			break
 		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN:
 			continue
 		if stories.has(adventurer.id) or requests.has(adventurer.id):
@@ -3750,6 +3751,7 @@ func _check_stories() -> void:
 		if not beat.is_empty():
 			_fire_beat(adventurer, beat)
 			fired += 1
+	Minds.morning(self)
 
 
 ## The first beat of their story whose time has come, or {}.
@@ -3758,103 +3760,10 @@ func due_beat(adventurer: Adventurer) -> Dictionary:
 		var beat := entry as Dictionary
 		if beat == null or not beat.has("when") or adventurer.fired_beats.has(str(beat["id"])):
 			continue
-		if str(beat["id"]) == "sign_up" or not _beat_holds(adventurer, beat, beat["when"]):
+		if str(beat["id"]) == "sign_up" or not BeatConditions.hold(self, adventurer, beat, beat["when"]):
 			continue
 		return beat
 	return Turns.due(self, adventurer)
-
-
-## True if every condition holds for this adventurer now. Conditions about a
-## debrief only hold the morning after it.
-func _beat_holds(adventurer: Adventurer, beat: Dictionary, conditions: Dictionary) -> bool:
-	var with_id := str(beat.get("with", ""))
-	if not with_id.is_empty() and find_adventurer(with_id) == null:
-		return false
-	var last := adventurer.last_debrief
-	var fresh := not last.is_empty() and int(last["day"]) == calendar.day - 1
-	for key: String in conditions:
-		var value: Variant = conditions[key]
-		var holds := true
-		match key:
-			"fund_at_least":
-				var total := 0
-				for fund_id: Variant in adventurer.funds:
-					total += int(adventurer.funds[fund_id])
-				holds = total >= int(value)
-			"completed_quests_at_least":
-				holds = adventurer.completed_quests >= int(value)
-			"loyalty_at_least":
-				holds = adventurer.loyalty >= int(value)
-			"loyalty_below":
-				holds = adventurer.loyalty < int(value)
-			"morale_at_least":
-				holds = adventurer.morale >= int(value)
-			"morale_below":
-				holds = adventurer.morale < int(value)
-			"rank_at_least":
-				holds = adventurer.true_rank >= data.rank_value(str(value))
-			"filed_as":
-				holds = adventurer.adventurer_class == str(value)
-			"not_filed_as":
-				holds = adventurer.adventurer_class != str(value)
-			"days_signed_at_least":
-				holds = calendar.day - maxi(1, adventurer.signed_day) >= int(value)
-			"after_beat":
-				holds = adventurer.fired_beats.has(str(value))
-			"quests_with":
-				var pair := Chemistry.pair_key(adventurer.id, str(value["id"]))
-				holds = int(quests_together.get(pair, 0)) >= int(value.get("at_least", 1))
-			"in_hall_with":
-				var other := find_adventurer(str(value))
-				holds = other != null and other.is_in_town()
-			"debrief_tag":
-				holds = fresh and (last["tags"] as Array).has(str(value))
-			"debrief_hidden":
-				holds = fresh and (last["hidden"] as Array).has(str(value))
-			"debrief_completed":
-				holds = fresh and bool(last["completed"]) == bool(value)
-			"debrief_self_hurt":
-				holds = fresh and bool(last["self_hurt"]) == bool(value)
-			"debrief_others_hurt":
-				holds = fresh and bool(last["others_hurt"]) == bool(value)
-			"debrief_badly_hurt":
-				holds = fresh and (last["badly_hurt"] as Array).has(str(value))
-			"debrief_with":
-				holds = fresh and (last["partners"] as Array).has(str(value))
-			"roster_death":
-				var since := maxi(1, adventurer.signed_day)
-				holds = deaths_seen.any(func(death: Dictionary) -> bool:
-					return int(death["day"]) >= since and death["id"] != adventurer.id) == bool(value)
-			"board_quest":
-				holds = board.any(func(quest_id: String) -> bool:
-					var quest: Quest = quests[quest_id]
-					return quest.visible_tags.has(str(value["tag"])) \
-						and quest.distance_days >= int(value.get("distance_at_least", 0)))
-			"kind_with":
-				holds = relations.kind_of(adventurer.id, str(value["with"])) == str(value["kind"])
-			"romance_with":
-				holds = str(relations.pair_of(adventurer.id, str(value["with"])).get("romance", "")) == str(value["romance"])
-			"liking_at_least_for":
-				holds = _liking_for(adventurer, str(value["with"])) >= int(value["value"])
-			"liking_below_for":
-				holds = _liking_for(adventurer, str(value["with"])) < int(value["value"])
-			"married":
-				holds = _in_romance(adventurer, "married") == bool(value)
-			"in_feud":
-				holds = _in_kind(adventurer, "feud") == bool(value)
-			"grieving":
-				holds = Grief.is_grieving(adventurer, calendar.day) == bool(value)
-			"flag":
-				holds = adventurer.flags.has(str(value))
-			"not_flag":
-				holds = not adventurer.flags.has(str(value))
-			"kit_unfixed":
-				holds = (adventurer.kit_fit() < 0) == bool(value)
-			_:
-				holds = false
-		if not holds:
-			return false
-	return true
 
 
 ## A beat happens. The first branch that holds is picked by how things stand
@@ -3875,7 +3784,7 @@ func _fire_beat(adventurer: Adventurer, beat: Dictionary) -> void:
 	var branch := -1
 	var branches: Array = beat.get("branches", [])
 	for i: int in range(branches.size()):
-		if _beat_holds(adventurer, beat, (branches[i] as Dictionary).get("when", {})):
+		if BeatConditions.hold(self, adventurer, beat, (branches[i] as Dictionary).get("when", {})):
 			branch = i
 			break
 	var with_id := str(beat.get("with", ""))
@@ -3913,7 +3822,7 @@ func _settle_story(adventurer: Adventurer) -> void:
 	if not conversation.ended or not stories.has(adventurer.id):
 		return
 	stories.erase(adventurer.id)
-	var beat := Story.beat_of(adventurer.sheet, adventurer.story_beat, data.turns)
+	var beat := Minds.beat_of(self, adventurer)
 	var choices: Array = beat.get("choices", [])
 	var pick := adventurer.story_pick
 	adventurer.story_beat = ""
@@ -3921,6 +3830,7 @@ func _settle_story(adventurer: Adventurer) -> void:
 	adventurer.story_pick = -1
 	if pick >= 0 and pick < choices.size():
 		_apply_story_effects(adventurer, (choices[pick] as Dictionary).get("effects", {}), beat)
+	Minds.settle(self, adventurer, pick)
 
 
 ## What a story beat does to someone. "other" applies its effects to the
@@ -4295,20 +4205,6 @@ func _relation_effect(adventurer: Adventurer, value: Dictionary, both: bool) -> 
 
 func _liking_for(adventurer: Adventurer, other_id: String) -> int:
 	return int((adventurer.relations.get(other_id, {}) as Dictionary).get("liking", 0))
-
-
-func _in_romance(adventurer: Adventurer, romance: String) -> bool:
-	for other_id: Variant in adventurer.relations:
-		if str(relations.pair_of(adventurer.id, str(other_id)).get("romance", "")) == romance:
-			return true
-	return false
-
-
-func _in_kind(adventurer: Adventurer, kind: String) -> bool:
-	for other_id: Variant in adventurer.relations:
-		if relations.kind_of(adventurer.id, str(other_id)) == kind:
-			return true
-	return false
 
 
 # --- The rooms (R3) ----------------------------------------------------------------
@@ -5190,7 +5086,7 @@ func _close_debriefs() -> void:
 
 
 func _story_context(teller: Adventurer, conversation: Conversation) -> Story:
-	var beat := Story.beat_of(teller.sheet, teller.story_beat, data.turns)
+	var beat := Minds.beat_of(self, teller)
 	var with_id := str(beat.get("with", ""))
 	return Story.new(data, teller, beat, conversation, find_adventurer(with_id) if not with_id.is_empty() else null)
 
