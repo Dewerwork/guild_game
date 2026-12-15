@@ -225,6 +225,11 @@ func _act(sim: Simulation, condition: Dictionary) -> void:
 			_send_runner(sim)
 		"send_to_room":
 			_train(sim)
+		"train":
+			_train_skill(sim)
+		"temple_heal":
+			if who != null:
+				sim.temple_heal(who.id)
 		"assess":
 			if who != null:
 				sim.assess(who.id, "")
@@ -515,6 +520,21 @@ func _train(sim: Simulation) -> void:
 				return
 
 
+## With the rooms running themselves (K8), someone free sent to train the
+## first skill whose room will have them.
+func _train_skill(sim: Simulation) -> void:
+	for row: Dictionary in sim.view()["hall"]:
+		if row["available"] and _train_one(sim, str(row["id"])):
+			return
+
+
+func _train_one(sim: Simulation, adventurer_id: String) -> bool:
+	for option: Dictionary in sim.train_options(adventurer_id):
+		if sim.train(adventurer_id, str(option["skill"]))["ok"]:
+			return true
+	return false
+
+
 func _treat(sim: Simulation, adventurer_id: String) -> void:
 	var file := sim.adventurer_view(sim.find_adventurer(adventurer_id))
 	for cond: Dictionary in file["conditions"]:
@@ -596,6 +616,9 @@ func _answer(sim: Simulation, adventurer_id: String) -> void:
 			for option: Dictionary in sim.training_options(adventurer_id):
 				if sim.send_to_room(adventurer_id, "yard", "train", str(option["focus"]))["ok"]:
 					return
+			# With the rooms running themselves there is no focus: a skill.
+			if _train_one(sim, adventurer_id):
+				return
 		"unwell":
 			if sim.assess(adventurer_id, "")["ok"]:
 				return

@@ -166,7 +166,7 @@
       "about": "Wenna's last week: the tutorial's lessons, rails, guard and its screens",
       "sources": ["sim/onboarding.gd", "sim/lessons.gd", "sim/staff_posts.gd", "data/onboarding/*", "ui/onboarding/*",
         "tools/tutorial_clerk.gd", "tools/mark_follower.gd", "tools/play_month.gd"],
-      "tuning": ["onboarding", "calendar"],
+      "tuning": ["onboarding", "calendar", "rooms"],
       "keywords": ["onboarding", "tutorial", "lesson", "wenna", "guide", "crib", "mark"],
       "tests": ["test_onboarding_exam.gd", "test_onboarding_guard.gd", "test_onboarding_quarrel.gd",
         "test_onboarding_rails.gd", "test_onboarding_random.gd", "test_onboarding_rumour.gd", "test_onboarding_save.gd",

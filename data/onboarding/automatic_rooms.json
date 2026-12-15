@@ -1,0 +1,104 @@
+{
+  "about": "What changes in the tutorial week while the rooms run themselves (dispatch puzzle K8, brief 13; redesign 14). Laid over the week after segments.json, when the day is in segments too. Each field given here takes the place of the same field in a lesson; everything else is as written there or in segments.json. Sister Thole sees to the hurt without an order, so the lessons on assessing and treating become a look at the Infirmary and the temple. Training is one choice on the Send to chit, and it keeps someone away for some days, so it is taught after the exam, not before, and asks no stamp. Mirabel no longer appraises what a party brings home, and nothing the week brings is hers to appraise, so her lesson is retired. Draft: David's to reword.",
+  "draft": true,
+  "lessons": {
+    "d4_look_in": {
+      "say": {
+        "default": "Look in as often as you like, Clerk. Looking into a room is free, and so is sending someone here to train. Whoever you send me stays until the skill has risen a level."
+      }
+    },
+    "d4_train": {
+      "order": 7,
+      "after": [
+        "d4_look_in",
+        "d4_mark"
+      ],
+      "done_when": {
+        "kind": "action",
+        "arg": "train",
+        "ever": true
+      },
+      "points_at": [
+        "press:seal:SendSeal",
+        "node:Train_*",
+        "node:TurnOn",
+        "tag:send_to",
+        "person:rested_at_home"
+      ],
+      "say": {
+        "default": "Training costs no candle, only time. Pick someone who is idle and choose a skill on the chit. They are away some days while it rises a level, so do not send anyone you need this week."
+      },
+      "stamps": 0,
+      "crib_page": {
+        "title": "Training",
+        "text": "A chit from the desk sends someone to train a skill.\nIt costs no candle, and the room's keeper may say no.\nThey are away some days, and the skill rises a level. The chit says how many days.",
+        "steps": [
+          "Click someone idle in the hall and choose Send to. Turn the chit's page to training, click the skill to ring it, then press the guild seal in its box."
+        ]
+      },
+      "how": "Click someone idle and choose Send to. Turn the chit's page with the corner at the bottom right until you reach training, and click the skill they should work at to ring it. Then pick up the guild seal and click its box."
+    },
+    "d4_appraise": {
+      "retired": true
+    },
+    "d5_assess": {
+      "done_when": {
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "seen",
+            "arg": "view:infirmary",
+            "fresh": true
+          },
+          {
+            "kind": "action",
+            "arg": "temple_heal",
+            "who": "hurt_of_party_b",
+            "ever": true
+          }
+        ]
+      },
+      "say": {
+        "default": "You need not send {name} in to me, Clerk. I look over everyone who comes home hurt and see to them myself, the morning after their debrief. Come and see."
+      },
+      "stamps": 0,
+      "crib_page": {
+        "title": "The Infirmary",
+        "text": "Sister Thole looks over everyone who comes home hurt and sees to them herself.\nYou need send nobody in. Her care is free, and a bed is paid by the night.\nShe sees only what is on the file, so ask about hurts at the debrief.",
+        "steps": [
+          "Press the Right arrow for the hallway, then click the Infirmary door.",
+          "Click the keeper and choose Her order book to see each card."
+        ]
+      },
+      "steps": [],
+      "task": "Go to the Infirmary",
+      "how": "Press Esc until you are at the hall. Press the Right arrow for the hallway, then click the Infirmary door."
+    },
+    "d5_treat": {
+      "done_when": {
+        "kind": "action",
+        "arg": "temple_heal",
+        "who": "hurt_of_party_b"
+      },
+      "points_at": [
+        "press:seal:Temple_@hurt_of_party_b@",
+        "node:TurnOn",
+        "tag:order_book",
+        "infirmary_keeper"
+      ],
+      "say": {
+        "default": "Rest heals {name} in time. If you need them sooner, send for the temple. Its priest halves the days left, for a fee from the desk. Or sign them fit and send them out hurt, a level lower in everything, but then the risk is yours."
+      },
+      "stamps": 0,
+      "crib_page": {
+        "title": "The temple",
+        "text": "Rest is free, and slow.\nThe temple halves the days a hurt has left, once, for a fee from the desk.\nYou can sign someone fit and send them out hurt, a level lower in every skill. If it goes badly, the blame is yours.",
+        "steps": [
+          "Click {name}'s bed and choose Temple. Then press the guild seal in the box under the temple order."
+        ]
+      },
+      "task": "Send for the temple",
+      "how": "In the Infirmary, click the keeper and choose Her order book. Turn the pages to {name}'s card. Pick up the guild seal from the rack and click the Guild seal box under Temple order."
+    }
+  }
+}
