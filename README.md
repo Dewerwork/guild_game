@@ -5355,7 +5355,10 @@ open, decided as follows:
 - **`town.effects_cap` is 25**, not the brief's 20. With the town's later
   pull requests on, the golden campaign's one adventurer who likes a drink
   spends exactly 20 copper in a month (`test_downtime`). Nothing in play
-  reads the cap; only that test does.
+  reads the cap; only that test does. The test plays with the books not
+  learning, so every job comes in: up to day 56 the books hold the harder
+  jobs back (K-35), and with them held back Ivo Kesh's evenings out move
+  26 copper in the second month.
 - **Nobody goes out by day in the tutorial week** (`Onboarding.keeps_in`),
   whose lessons send the clerk to people in the hall by name. Found at the
   final full run: since pull request 4, someone following the marks could
