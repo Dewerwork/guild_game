@@ -118,7 +118,12 @@ func _check(sim: Simulation) -> void:
 		if quest.told.has("hazards"):
 			continue
 		var tags: Array[String] = []
-		_strings(slip, tags)
+		# The short form for an empty line offers every tag, whatever the job
+		# hides, so its choices are left out.
+		var shown := slip.duplicate(true)
+		if shown.get("puzzle") is Dictionary:
+			(shown["puzzle"] as Dictionary).erase("write")
+		_strings(shown, tags)
 		for entry: Dictionary in quest.road_hazards:
 			if not quest.visible_tags.has(str(entry["tag"])):
 				assert_false(tags.has(str(entry["tag"])), "%s's road hazard is on its slip" % quest.title)

@@ -214,7 +214,7 @@
     "knowledge": true
   },
   "books": {
-    "learning": false,
+    "learning": true,
     "pack_adds": 1,
     "many_adds": 2,
     "through_adds": 1,

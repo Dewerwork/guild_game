@@ -87,6 +87,9 @@ const SETTINGS := {
 	# The stones read attributes onto the file, and the bout, trials and the
 	# guild card prove skills (dispatch puzzle K6).
 	"sheet.knowledge": true,
+	# A new copy of the two books prints each entry by its rarity, and the
+	# clerk learns the rest (dispatch puzzle K5a).
+	"books.learning": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -230,6 +233,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("items.reading")
 	settings.erase("interview.facts")
 	settings.erase("sheet.knowledge")
+	settings.erase("books.learning")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
