@@ -366,7 +366,7 @@ Built and tested with the switch off in the game while David approved a sample (
 
 ### 11.1 As built
 
-Built and tested with the switch off in the game (`SheetKnowledge`, `sim/sheet_knowledge.gd`). It needs nothing of K5's and was built beside it.
+Built and tested with the switch off (`SheetKnowledge`, `sim/sheet_knowledge.gd`), then switched on in the game once K5's was, with both golden masters recorded again; the tests' fixture keeps it off. It needs nothing of K5's and was built beside it.
 
 - **A stone reads attributes, never skills** (K-22). The test list above has a stone move a skill to proven; redesign 4 has the stones read attributes. As built, a stone writes each attribute it reads to the clerk's knowledge (`Adventurer.attribute_knowledge`: the score, the day, the stone) and proves no skill. A skill is proven by the bout, a trial or the guild card (K4), so the test has the stone leave a claim a claim.
 - **The stones** (`data/stones.json`, drafts). The plain stone, held at sign-up, free. The grey stone, hired from the Collegium, 20 copper from the desk budget. The guild lodestone, free, for a clerk of rank 2 (Senior clerk) or above (K-27). Each reads all six. Reading someone again is the action `read_stone(adventurer_id, stone_id)`, from the file's orders with the guild seal; it needs them in town, costs a stamp (`slot_costs.read_stone` 1) and no segment.

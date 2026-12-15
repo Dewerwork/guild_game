@@ -283,7 +283,9 @@ func test_the_send_chit_is_a_form_of_a_few_pages_that_hold_still() -> void:
 	assert_true(chit.visible)
 	assert_eq(chit.kind, "form")
 	var pages := chit.page_count()
-	assert_lte(pages, 3, "a part to a page")
+	# The day, a drill and a reading; training; a test; and a trial of a
+	# skill not yet proven (dispatch puzzle K6), each list too long to share.
+	assert_lte(pages, 4, "a part to a page")
 	# A heading is on the page of the list it heads.
 	var blocks := chit.body.get_children().filter(func(node: Node) -> bool:
 		return node is Control and (node as Control).visible and not node.is_queued_for_deletion() and not node.has_meta("new_page"))

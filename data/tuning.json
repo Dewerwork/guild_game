@@ -210,7 +210,7 @@
   },
   "sheet": {
     "field_min": -3,
-    "knowledge": false
+    "knowledge": true
   },
   "trials": {
     "fee": 10,
