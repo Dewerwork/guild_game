@@ -1271,7 +1271,11 @@ godot --headless -s tools/record_resolver_cases.gd --path .
 
 The screen asks the simulation for `view()` several times between actions,
 so the simulation it uses keeps the last view until the game changes
-(`cache_views`, turned on by `Main`). Every action tells it so. A test that
+(`cache_views`, turned on by `Main`). Every action tells it so. The random
+player (`tools/random_player.gd`) asks for it dozens of times a day, so it
+turns the cache on while it plays a day and puts the setting back after: a
+campaign plays in about half the time, and the year at scale in about 60%
+of it. A test that
 changes the game directly, rather than through an action (setting a field,
 calling a private method), and then refreshes the screen must call
 `sim.changed()` first, or it will see the view from before. The test
