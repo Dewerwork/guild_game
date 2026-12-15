@@ -733,12 +733,9 @@ func snapshot() -> Dictionary:
 	return SaveState.write(self)
 
 
-## What the stones have read and the trial they are on (K6), and the skill
-## they are training (K8), each only when there is one, so a save without
-## them is as it was before K6.
-## What the stones have read and the trial they are on (K6), and what is on
-## their mind (K9), each only when there is one, so a save without them is
-## as it was before.
+## What the stones have read and the trial they are on (K6), the skill they
+## are training (K8), and what is on their mind (K9), each only when there is
+## one, so a save without them is as it was before.
 func save_extra() -> Dictionary:
 	var out := {}
 	if not attribute_knowledge.is_empty():
@@ -763,6 +760,11 @@ func load_extra(saved: Dictionary) -> void:
 	trial = (booked as Dictionary).duplicate(true) if booked is Dictionary else {}
 	var training: Variant = saved.get("skill_training", {})
 	skill_training = (training as Dictionary).duplicate(true) if training is Dictionary else {}
+	var scene: Variant = saved.get("mind_scene", {})
+	mind_scene = (scene as Dictionary).duplicate(true) if scene is Dictionary else {}
+	mind_mark = int(saved.get("mind_mark", 0))
+	var later: Variant = saved.get("mind_later", {})
+	mind_later = (later as Dictionary).duplicate(true) if later is Dictionary else {}
 
 
 ## The room a trial (K6) or a skill's training (K8) keeps them in, or "".
@@ -770,8 +772,3 @@ func booked_room() -> String:
 	if not trial.is_empty():
 		return str(trial.get("room", ""))
 	return str(skill_training.get("room", ""))
-	var scene: Variant = saved.get("mind_scene", {})
-	mind_scene = (scene as Dictionary).duplicate(true) if scene is Dictionary else {}
-	mind_mark = int(saved.get("mind_mark", 0))
-	var later: Variant = saved.get("mind_later", {})
-	mind_later = (later as Dictionary).duplicate(true) if later is Dictionary else {}
