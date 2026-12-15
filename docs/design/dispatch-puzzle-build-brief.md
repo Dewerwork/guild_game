@@ -133,7 +133,7 @@ Each switch is a boolean, false in `tests/fixtures/tuning_brief.json` until its 
 | K3 | `items.reading` | `reading`: `segment` 3, `wrong_call` 3 (K-12), `stress`: `aligned` 1, `neutral` 0, `opposed` 2 |
 | K4 | `debrief.beats` (new section `debrief`) | None |
 | K5 | `interview.facts` | `interview.name_creature_until_day` 56 (K-15) |
-| K6 | `sheet.knowledge` | None (stones are data, `data/stones.json`) |
+| K6 | `sheet.knowledge` | `trials`: `fee` 10, `days` 1 (K-24). `slot_costs.read_stone` 1. The stones are data (`data/stones.json`), and so are the bout and the trials' rooms (`data/trials.json`) |
 | K7 | `calendar.segments` | `calendar.slots_per_day` 3 in `data/tuning.json` (the fixture keeps 8); every `slot_costs` key but the three is 0 with the switch on |
 | K8 | `rooms.automatic` | `cover.hurt_penalty` 1, `training.days_per_level` 5 (K-14), `money.temple_heal` |
 | K9 | `dialog.minds` | `minds.wait_days` 3 |
@@ -364,6 +364,23 @@ Built and tested with the switch off in the game: David approves a sample first 
 - **Screen:** the sheet from 6.5 with the state marks and the day each was proven.
 - **Tests:** `tests/test_knowledge.gd` (stone, bout, trial, card each move a skill to proven; a claim stays claimed until then; odd readings).
 
+### 11.1 As built
+
+Built and tested with the switch off in the game (`SheetKnowledge`, `sim/sheet_knowledge.gd`). It needs nothing of K5's and was built beside it.
+
+- **A stone reads attributes, never skills** (K-22). The test list above has a stone move a skill to proven; redesign 4 has the stones read attributes. As built, a stone writes each attribute it reads to the clerk's knowledge (`Adventurer.attribute_knowledge`: the score, the day, the stone) and proves no skill. A skill is proven by the bout, a trial or the guild card (K4), so the test has the stone leave a claim a claim.
+- **The stones** (`data/stones.json`, drafts). The plain stone, held at sign-up, free. The grey stone, hired from the Collegium, 20 copper from the desk budget. The guild lodestone, free, for a clerk of rank 2 (Senior clerk) or above (K-27). Each reads all six. Reading someone again is the action `read_stone(adventurer_id, stone_id)`, from the file's orders with the guild seal; it needs them in town, costs a stamp (`slot_costs.read_stone` 1) and no segment.
+- **When** (K-23). The plain stone and the bout come as the sign-up is stamped, not before the form is filed: the clerk files on what the applicant says, and the file holds the truth from then on. The starting roster has the plain stone's reading on day 1 and no bout, so K-3 stands for their skills.
+- **The bout.** `data/trials.json`'s `bout` names its tag and room (Heavy combat, the yard). As the sign-up is stamped, the room's keeper, the yard master, proves each skill of the tag at its true level, by `bout`, and their report goes to the desk with each level above 0 ("Weapons 1. Tactics 3."), or that there was nothing to write. With nobody keeping the room there is no bout.
+- **Trials** (K-24). The Send to chit has a section, "Or a trial, to prove a skill", with each skill not yet proven, claims first; the detail line gives the room, its keeper and the fee. A trial is a purpose of `send_to_room` ("trial", the skill): the room for the skill's tag (`data/trials.json`'s `rooms`: Heavy combat, Wilderness, Beasts and Flying in the yard; Arcane and Undead in the Magic Room; Negotiation and Traps in the Testing Room), run by its keeper, one of its bookings, `trials.fee` (10) from the desk budget, and `trials.days` (1) in the room. They may refuse, as for any room. The night it ends (a night step, `_end_trials`), the skill is proven at its true level, by `trial`, a skill they lack at 0, and the keeper's report goes to the desk. Someone gone by then has nothing filed. One trial at a time.
+- **The eighteen attribute tests stay** (K-25), unchanged: a test still tells the clerk how an attribute serves, and a trial proves a skill.
+- **Odd readings** (K-26). A sheet's `odd_reading` names attributes and a text; for those, a stone gives the text, in the clerk's hand, and no number. Drafts for three: Isaura Vell's and Nessa Pryce's Charisma, and Bram Oxley's Wisdom.
+- **The file.** An Attributes block after the skills: each read score in ink, an unread one by its name beside an empty box, an odd one as "?" in the clerk's hand with its text on a line below, then which stone read them and on what day. Beside each proven skill, faint, the day and the way ("day 1, the bout"). The last of the orders is "Read again with a stone": the stones the desk may use, each with its cost, and the guild seal, which says why when it will not take.
+- **Saved.** `attribute_knowledge` and `trial` save only when not empty (`Adventurer.save_extra`), so a save needs no step and, with the switch off, nothing saved changes.
+- **The random player** sends someone free to a trial every fourth day when the desk holds 40 copper, and every ninth day may read someone in the hall again with a stone.
+- **Room refusals** are shared (`Simulation._turned_away`, `Requests.refusal_reason`) to make room in `Simulation` for the thin calls.
+- **Tests:** `tests/test_knowledge.gd` and `tests/test_ui_knowledge.gd`; and `tests/test_resolution_hidden.gd` plays a month with the knowledge on and finds every file shows only what was proven or read.
+
 ## 12. Stage K7: the day in three segments
 
 **Covers:** redesign 12. **Simulation:** yes. Switch `calendar.segments`.
@@ -444,6 +461,12 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 | K-19 | What level a default line asks on the slip | The client's estimate of the rank, or the true rank once a debrief has told it; the party meets the true rank's level. Decided after K1, which asked at the true rank and so showed it on every slip |
 | K-20 | Whose level a creature's line takes, with facts | The bestiary's, with the pack rule, in place of the true rank's level. Decided at K5 |
 | K-21 | Whether a creature the client names gives its lines | No: its lines are blank whether named or not, and the clerk writes them from the bestiary; naming only spares matching the signs. K5's default, for David |
+| K-22 | What a stone reads | Attributes only, as redesign 4 has it; a skill is proven by the bout, a trial or the guild card. Section 11's test list had a stone prove a skill. K6's default, for David |
+| K-23 | When the plain stone and the bout come | As the sign-up is stamped, so the clerk files on what the applicant says. The starting roster has the stone's reading on day 1 and no bout (K-3 stands). K6's default |
+| K-24 | A trial's price, time and room | 10 copper from the desk budget, one day in the room, one of its bookings, run by its keeper, who may be refused; the room by the skill's tag (`data/trials.json`). K6's default |
+| K-25 | The eighteen attribute tests, now trials prove skills | They stay as they are. K6's default |
+| K-26 | Whose stones read odd | Isaura Vell's and Nessa Pryce's Charisma, Bram Oxley's Wisdom, with their texts, as drafts. K6's default |
+| K-27 | The better stones | The grey stone, 20 copper from the desk; the guild lodestone, free from clerk rank 2 (Senior clerk). K6's default |
 
 ## 17. Pull requests, in order
 

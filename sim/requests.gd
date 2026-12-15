@@ -22,3 +22,16 @@ static func follows(adventurer: Adventurer, room: String, purpose: String, sim_s
 	var picker := RandomNumberGenerator.new()
 	picker.seed = ("%d|follows:%s:%s:%s:%d" % [sim_seed, adventurer.id, room, purpose, day]).hash()
 	return {"follows": picker.randi_range(1, 100) <= chance, "chance": chance}
+
+
+## What weighed most against going, for someone who would not: their trust in
+## the clerk ("trust"), their discipline ("discipline"), or their regard for
+## the room's keeper ("regard"), on a tie in that order.
+static func refusal_reason(adventurer: Adventurer, keeper_id: String, tuning: Tuning) -> String:
+	var against := {"trust": adventurer.trust - 50, "discipline": adventurer.temperament("discipline", tuning) - 50,
+		"regard": adventurer.regard_for(keeper_id) - 50}
+	var worst := "trust"
+	for key: String in ["discipline", "regard"]:
+		if int(against[key]) < int(against[worst]):
+			worst = key
+	return worst

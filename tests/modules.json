@@ -53,12 +53,13 @@
         "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "sim/road_notes.gd", "sim/debrief_layers.gd", "sim/skills.gd", "sim/puzzle.gd", "sim/cover.gd", "sim/shortfall.gd", "sim/puzzle_view.gd",
         "sim/enchant.gd", "sim/segments.gd", "sim/beats.gd", "sim/reading.gd", "data/reagents.json", "data/reports/glass.json", "data/reports/beats/*", "data/reports/debrief_beats.json", "data/reports/puzzle.json", "data/reports/enchant.json", "data/reports/segments.json", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
         "data/items.json", "data/traders.json", "data/talents.json", "data/field_skills.json", "data/return_trouble.json",
-        "data/road_notes.json", "data/reports/debrief_layers.json", "data/skills.json", "data/aspects.json"],
+        "data/road_notes.json", "data/reports/debrief_layers.json", "data/skills.json", "data/aspects.json",
+        "sim/sheet_knowledge.gd", "data/stones.json", "data/trials.json"],
       "tuning": ["calendar", "slot_costs", "intake", "party", "fit", "roll", "tiers", "duration", "overdue", "money",
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
         "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs", "skills", "shortfall", "stake",
-        "puzzle", "items", "debrief", "reading", "interview"],
+        "puzzle", "items", "debrief", "reading", "interview", "trials"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -72,7 +73,7 @@
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
         "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd",
-        "test_missing_lines.gd"]
+        "test_missing_lines.gd", "test_knowledge.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
@@ -206,10 +207,11 @@
         "ui/debug_overlay.gd", "ui/debug_text.gd", "ui/views/view.gd", "ui/views/view_manager.gd", "ui/views/moves.gd",
         "ui/art/palette.gd", "ui/art/pixel.gd", "ui/art/ui_art.gd", "ui/fonts/*", "sim/debug_view.gd",
         "sim/visibility.gd"],
-      "tuning": ["calendar", "slot_costs", "intake"],
+      "tuning": ["calendar", "slot_costs", "intake", "sheet", "trials"],
       "keywords": ["view", "notice", "screen", "debug"],
       "tests": ["test_ui.gd", "test_layout.gd", "test_picture.gd", "test_views.gd", "test_window_fit.gd",
-        "test_settings.gd", "test_ui_save.gd", "test_play_faults.gd", "test_no_widgets.gd"]
+        "test_settings.gd", "test_ui_save.gd", "test_play_faults.gd", "test_no_widgets.gd",
+        "test_ui_knowledge.gd"]
     },
     "ui_paper": {
       "about": "Paper on the screen: pages, fields, tick boxes and choices, stamps, and every paper fitting its page",

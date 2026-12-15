@@ -123,7 +123,8 @@ static func at_counter(sim: Simulation, quest_id: String, member_ids: Array[Stri
 
 ## A file's skills for Simulation.adventurer_view to merge: {"skills":
 ## [{"tag", "skills": [{"name", "state" ("proven", "claimed" or "blank"),
-## "level" (-1 when blank)}]}]}, a row for each tag, its three skills in the
+## "level" (-1 when blank), and with sheet.knowledge on "since" (K6: the day
+## and the way a proven one was proven, or "")}]}]}, a row for each tag, its three skills in the
 ## table's order: the clerk's view (skill_knowledge), never the truth.
 static func file(adventurer: Adventurer, data: GameData) -> Dictionary:
 	if not Puzzle.on(data.tuning):
@@ -138,9 +139,13 @@ static func file(adventurer: Adventurer, data: GameData) -> Dictionary:
 		var skills: Array[Dictionary] = []
 		for skill_id: String in Skills.for_tag(data, tag):
 			var known: Variant = adventurer.skill_knowledge.get(skill_id)
-			skills.append({"name": str(Skills.def_of(data, skill_id).get("name", skill_id)),
+			var row := {"name": str(Skills.def_of(data, skill_id).get("name", skill_id)),
 				"state": Skills.state_of(adventurer, skill_id),
-				"level": int((known as Dictionary)["level"]) if known is Dictionary else -1})
+				"level": int((known as Dictionary)["level"]) if known is Dictionary else -1}
+			# With what the clerk knows on (K6), how and when a proven one was proven.
+			if SheetKnowledge.on(data.tuning):
+				row["since"] = SheetKnowledge.since_words(known, data)
+			skills.append(row)
 		rows.append({"tag": data.tag_label(tag), "skills": skills})
 	return {"skills": rows, "skills_heading": str(_words(data).get("skills", ""))}
 

@@ -159,6 +159,12 @@ var town_names: Dictionary = {}
 ## What adventurers do with free time, from data/town/activities.json. See
 ## Activities and Downtime.
 var town_activities: Dictionary = {}
+## The appraisal stones, from data/stones.json: {"appraisal_stones": [{"id", "name",
+## "at_sign_up", "cost", "rank_needed", "reads", "text"}]}; and how a skill is
+## proven, from data/trials.json: {"bout": {"tag"}, "rooms": {tag: room}}
+## (dispatch puzzle K6; SheetKnowledge).
+var appraisal_stones: Dictionary = {}
+var trials: Dictionary = {}
 ## What the clerk can make up about someone, from data/talk/inventions.json,
 ## in the file's order. See Inventions.
 var inventions: Array[Dictionary] = []
@@ -384,7 +390,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for pair: Array in [["talk_topics", "talk/topics.json"], ["talk_approaches", "talk/approaches.json"],
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
 			["talk_promises", "talk/promises.json"], ["town_households", "town/households.json"],
-			["town_names", "town/names.json"], ["town_activities", "town/activities.json"]]:
+			["town_names", "town/names.json"], ["town_activities", "town/activities.json"],
+			["appraisal_stones", "stones.json"], ["trials", "trials.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
@@ -1191,6 +1198,7 @@ func validate() -> Array[String]:
 	problems.append_array(Segments.validate(self))
 	problems.append_array(Beats.validate(self))
 	problems.append_array(FactsToTags.validate(self))
+	problems.append_array(SheetKnowledge.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

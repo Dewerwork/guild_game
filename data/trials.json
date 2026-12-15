@@ -1,0 +1,15 @@
+{
+  "about": "How the guild proves a skill (dispatch puzzle K6; redesign 4; brief 11). bout: the bout in its room as a sign-up is stamped, run by the room's keeper (the yard master in the yard), which proves every skill of its tag at its true level, for nothing. rooms: where a skill is tried, by the tag it covers; the room's keeper runs the trial, it takes one of the room's bookings, and the desk pays trials.fee for it. After trials.days in the room the skill is proven at its true level. Draft: David's to change.",
+  "draft": true,
+  "bout": {"tag": "heavy_combat", "room": "yard"},
+  "rooms": {
+    "heavy_combat": "yard",
+    "wilderness": "yard",
+    "beasts": "yard",
+    "flying": "yard",
+    "arcane": "magic",
+    "undead": "magic",
+    "negotiation": "testing",
+    "traps": "testing"
+  }
+}

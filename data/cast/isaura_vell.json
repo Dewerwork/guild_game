@@ -28,7 +28,8 @@
   "temperament": {"courage": 55, "honesty": 70, "ambition": 80, "discipline": 65, "empathy": 35, "sociability": 35},
   "skills": {"arcane": 3, "flying": 1},
   "skill_levels": {"spellcraft": 4, "warding": 3, "ritual_lore": 2},
-  "draft_fields": ["skill_levels"],
+  "odd_reading": {"attributes": ["charisma"], "text": "The stone warms in the hand and will not settle. A flicker, like a lamp behind a door."},
+  "draft_fields": ["skill_levels", "odd_reading"],
   "talents": ["blood_magic", "lecturer"],
   "attributes": {
     "strength": {"score": 8, "growth": 20},

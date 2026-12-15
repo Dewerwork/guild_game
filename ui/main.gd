@@ -735,6 +735,7 @@ func _build() -> void:
 	file_dialog.petition_requested.connect(func(id: String) -> void:
 		_on_examiner_order(id, sim.petition(id), "PETITIONED"))
 	file_dialog.argue_requested.connect(_on_argue)
+	file_dialog.stone_requested.connect(_on_read_stone)
 	_add_talk_paper(file_dialog)
 
 	trade_dialog = TradeDialog.new()
@@ -1766,6 +1767,21 @@ func _on_file_order(adventurer_id: String, order: String) -> void:
 			file_dialog.show_error(str(result["error"]))
 		return
 	_stamp_then(file_dialog.panel, "ASSESSED" if order == "assess" else "SIGNED FIT", func() -> void:
+		_report(result)
+		_on_open_file(adventurer_id))
+
+
+## The seal on a stone order in the file (dispatch puzzle K6): the desk reads
+## them again with the stone ringed, and the file opens again with what it read.
+func _on_read_stone(adventurer_id: String, stone_id: String) -> void:
+	_keep_notes(adventurer_id, file_dialog.notes_text())
+	var result := sim.read_stone(adventurer_id, stone_id)
+	if not result["ok"]:
+		_report(result)
+		_on_open_file(adventurer_id)
+		file_dialog.show_error(str(result["error"]))
+		return
+	_stamp_then(file_dialog.panel, "READ", func() -> void:
 		_report(result)
 		_on_open_file(adventurer_id))
 
@@ -3523,7 +3539,8 @@ func open_send_chit(adventurer_id: String) -> void:
 	var partners: Array = (sim.view()["hall"] as Array).filter(func(other: Dictionary) -> bool:
 		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
 	send_chit.open_for(row, _over(), sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
-		sim.drill_options(), sim.reading_options(adventurer_id), sim.training_rooms(adventurer_id))
+		sim.drill_options(), sim.reading_options(adventurer_id), sim.training_rooms(adventurer_id),
+		sim.trial_options(adventurer_id))
 
 
 ## The seal on the chit: they go, or say why not, in a bubble (WAT-3). Sent

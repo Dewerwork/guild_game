@@ -33,7 +33,7 @@ const FIXTURE_PHASES_NOW: Array[String] = ["R3", "R4", "R7", "R8"]
 ## before it did), so it is written out in full rather than left to whoever
 ## registers first. end_day() runs the night and, after a week's last day,
 ## the week's end; then the calendar turns and the morning runs.
-const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_count_yard_days", &"_close_desk", &"_close_debriefs",
+const NIGHT_STEPS: Array[StringName] = [&"_play_out_runs", &"_end_trials", &"_count_yard_days", &"_close_desk", &"_close_debriefs",
 	&"_traders_pack_up", &"_evening", &"_plot_night"]
 const WEEK_END_STEPS: Array[StringName] = [&"_living_week", &"_ward_week", &"_train_week", &"_drift_relations",
 	&"_romance_week", &"_owed_back_week", &"_debts_week", &"_departures", &"_plot_week", &"_queue_week_summary"]
@@ -129,7 +129,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view"]
+	"region_map_view", "cover_view", "trial_options"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map", "lift_curse", "read_item", "write_line",
+	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -406,6 +406,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: boo
 	for adventurer: Adventurer in adventurers:
 		if adventurer.on_roster:
 			_ensure_relations(adventurer)
+	SheetKnowledge.at_start(self)
 	_refill_quest_pool()
 	_ensure_week()
 	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
@@ -687,6 +688,7 @@ func sign_up(adventurer_id: String) -> Dictionary:
 	applicant.on_roster = true
 	applicants.erase(adventurer_id)
 	_ensure_relations(applicant)
+	SheetKnowledge.at_sign_up(self, applicant)
 	_current_week().signed += 1
 	_react(applicant, "signed")
 	_write_event("signed_on", 2, {applicant.id: "signed", EventLog.CLERK: "signed_them"},
@@ -963,6 +965,16 @@ func read_item(item_uid: int, step: String, args: Array) -> Dictionary:
 ## The clerk writes a tag and level on a slip's empty line, or clears it (K5).
 func write_line(quest_id: String, index: int, tag: String, level: int) -> Dictionary:
 	return FactsToTags.write_line(self, quest_id, index, tag, level)
+
+
+## Reads someone's attributes again with a stone, onto the file (K6; SheetKnowledge).
+func read_stone(adventurer_id: String, stone_id: String) -> Dictionary:
+	return SheetKnowledge.read_stone(self, adventurer_id, stone_id)
+
+
+## The skills someone could be sent to a trial of, for the Send to chit (K6).
+func trial_options(adventurer_id: String) -> Array[Dictionary]:
+	return SheetKnowledge.trial_options(self, adventurer_id)
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -2478,7 +2490,7 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
-	return out.merged(PuzzleView.file(adventurer, data))
+	return out.merged(PuzzleView.file(adventurer, data)).merged(SheetKnowledge.file(adventurer, self))
 
 
 ## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
@@ -4320,6 +4332,8 @@ func _choose_rooms() -> void:
 			adventurer.room_today = "infirmary"
 		elif not _exam_room_of(adventurer.id).is_empty():
 			adventurer.room_today = _exam_room_of(adventurer.id)
+		elif not adventurer.trial.is_empty():
+			adventurer.room_today = str(adventurer.trial["room"])
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
 		else:
@@ -4545,6 +4559,8 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 		return _send_to_train(adventurer_id, where, arg)
 	if purpose == "reading":
 		return _send_to_reading(adventurer_id, where, arg)
+	if purpose == "trial":
+		return SheetKnowledge.send_to_trial(self, adventurer_id, where, arg)
 	if purpose != "day":
 		return _refuse("Nobody can be sent for that yet.")
 	if not ["yard", "magic"].has(where):
@@ -4558,12 +4574,8 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 		return _refuse(NO_SLOTS)
 	var answer := Requests.follows(adventurer, where, purpose, rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
-		var reason := _refusal_reason(adventurer, where)
-		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
-			{"room": where, "purpose": purpose, "reason": reason, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
-		var refused := _refused_room(adventurer, "spend the day in %s" % Rooms.NAMES[where])
-		refused["reason"] = reason
-		return refused
+		return _turned_away(adventurer, where, purpose, str(Rooms.NAMES[where]), str(Rooms.NAMES[where]),
+			"spend the day in %s" % Rooms.NAMES[where])
 	adventurer.room_today = where
 	adventurer.busy_until = maxi(adventurer.busy_until, calendar.day + 1)
 	_write_event("sent_to_room", 1, {adventurer.id: "sent", EventLog.CLERK: "sent_them"},
@@ -4573,17 +4585,17 @@ func send_to_room(adventurer_id: String, room: String, purpose: String, arg: Str
 	return _done({"room": where})
 
 
-## Why someone would not go where they were sent: what weighed most against
-## it, of their trust in the clerk, their discipline, and their regard for
-## the room's staff.
-func _refusal_reason(adventurer: Adventurer, room: String) -> String:
-	var against := {"trust": adventurer.trust - 50, "discipline": adventurer.temperament("discipline", tuning) - 50,
-		"regard": adventurer.regard_for(_keeper_id(room)) - 50}
-	var worst := "trust"
-	for key: String in ["discipline", "regard"]:
-		if int(against[key]) < int(against[worst]):
-			worst = key
-	return worst
+## Someone would not go where they were sent: the event, with what weighed
+## most against it (Requests.refusal_reason, by the keeper of keeper_room, the
+## room itself by default), and their line, as the refusal.
+func _turned_away(adventurer: Adventurer, room: String, purpose: String, words: String, title: String,
+		what: String, keeper_room: String = "") -> Dictionary:
+	var reason := Requests.refusal_reason(adventurer, _keeper_id(keeper_room if not keeper_room.is_empty() else room), tuning)
+	_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
+		{"room": room, "purpose": purpose, "reason": reason, "words": words, "title": title})
+	var refused := _refused_room(adventurer, what)
+	refused["reason"] = reason
+	return refused
 
 
 ## How someone takes being sent to the infirmary without asking (WAT-6,
@@ -6997,6 +7009,11 @@ func _report_text(words: Dictionary, key: String, fill: Dictionary, member: Staf
 ## Any exam still open at the end of the day is played out by whoever runs
 ## it (D10); one the clerk was running, by Hugh Tallis, who signs it (D30).
 ## A test is played out by its proctor (R4).
+## The room trials that end tonight prove their skills (dispatch puzzle K6).
+func _end_trials() -> void:
+	SheetKnowledge.night(self)
+
+
 func _play_out_runs() -> void:
 	for run: TestRun in runs:
 		if run.kind == "test" and run.is_open():
@@ -7521,12 +7538,7 @@ func _send_to_test(adventurer_id: String, where: String, format_id: String) -> D
 		return _refuse(NO_SLOTS)
 	var answer := Requests.follows(adventurer, booking, "test", rng_seed, calendar.day, tuning, _keeper_id(booking))
 	if not answer["follows"]:
-		var reason := _refusal_reason(adventurer, booking)
-		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
-			{"room": where, "purpose": "test", "reason": reason, "words": _test_room_words(def), "title": str(def["name"])})
-		var refused := _refused_room(adventurer, "sit %s" % def["name"])
-		refused["reason"] = reason
-		return refused
+		return _turned_away(adventurer, where, "test", _test_room_words(def), str(def["name"]), "sit %s" % def["name"], booking)
 	money.spend(cost)
 	_current_week().spending += cost
 	var run := _book_test(adventurer, def)
@@ -8296,12 +8308,8 @@ func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictio
 		return _refuse(NO_SLOTS)
 	var answer := Requests.follows(adventurer, where, "train", rng_seed, calendar.day, tuning, _keeper_id(where))
 	if not answer["follows"]:
-		var reason := _refusal_reason(adventurer, where)
-		_write_event("refused_room", 1, {adventurer.id: "refused", EventLog.CLERK: "was_refused"},
-			{"room": where, "purpose": "train", "reason": reason, "words": str(Rooms.NAMES[where]), "title": str(Rooms.NAMES[where])})
-		var refused := _refused_room(adventurer, "train in %s" % Rooms.NAMES[where])
-		refused["reason"] = reason
-		return refused
+		return _turned_away(adventurer, where, "train", str(Rooms.NAMES[where]), str(Rooms.NAMES[where]),
+			"train in %s" % Rooms.NAMES[where])
 	var until := calendar.week() + tuning.get_int("training.focus_weeks") - 1
 	adventurer.training_focus = {"focus": focus, "until_week": until, "by": "clerk", "room": where}
 	adventurer.room_today = where
@@ -9520,7 +9528,7 @@ func _send_to_reading(adventurer_id: String, where: String, which: String) -> Di
 		return _refuse(NO_SLOTS)
 	var refused_why := ""
 	if not Requests.follows(adventurer, "magic", "reading", rng_seed, calendar.day, tuning, _keeper_id("magic"))["follows"]:
-		refused_why = _refusal_reason(adventurer, "magic")
+		refused_why = Requests.refusal_reason(adventurer, _keeper_id("magic"), tuning)
 	elif which != "circle":
 		refused_why = _consent_problem(adventurer, which)
 	if not refused_why.is_empty():

@@ -27,7 +27,8 @@
     "order_party_exam": 1,
     "appraise": 1,
     "chase": 1,
-    "read_item": 0
+    "read_item": 0,
+    "read_stone": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -208,7 +209,12 @@
     "base_shift": -7
   },
   "sheet": {
-    "field_min": -3
+    "field_min": -3,
+    "knowledge": false
+  },
+  "trials": {
+    "fee": 10,
+    "days": 1
   },
   "skills": {
     "max_level": 6,

@@ -12,8 +12,9 @@ extends GutTest
 ## moved out to make room for letting finished talks go, as the file's
 ## yard log moved out, and as the desk's morning visits moved out to make
 ## room for the town (405 lines out, 370 off the limit: the town's steps
-## and switches get thin functions here), and as the Magic Room's appraisal
-## moved out to make room for reading at the desk.
+## and switches get thin functions here), as the Magic Room's appraisal
+## moved out to make room for reading at the desk, and as the rooms' refusals
+## were shared (Requests.refusal_reason) to make room for stones and trials.
 const LIMIT := 10272
 
 

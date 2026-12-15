@@ -4,8 +4,10 @@ extends "res://ui/paper/paper.gd"
 ## The purpose is a day in the yard or the Magic Room; an attribute test, from
 ## the formats that suit them, each with its cost and time; training in the
 ## yard with Jory Brask, with a focus and perhaps a sparring partner, or for a
-## caster in the Magic Room with Mirabel Lune; or a reading with Mirabel. Laid
-## where the clerk is: on the desk, or in a room.
+## caster in the Magic Room with Mirabel Lune; a reading with Mirabel; or,
+## with what the clerk knows on (dispatch puzzle K6), a trial that proves a
+## skill, in the room its tag names. Laid where the clerk is: on the desk, or
+## in a room.
 
 signal send_requested(adventurer_id: String, room: String, purpose: String, arg: String)
 
@@ -31,6 +33,8 @@ var _drill_pick: Choices
 var _drill_with: Dictionary = {}
 var _train_room_pick: Choices
 var _readings: Dictionary = {}
+## The trials the chit lists, by skill id (Simulation.trial_options).
+var _trials: Dictionary = {}
 var _seal: StampBox
 var _over: bool = false
 
@@ -46,14 +50,17 @@ func _init() -> void:
 ## drills: what can be drilled (Simulation.drill_options), with partners as
 ## the others who could drill with them. readings: Mirabel's readings
 ## (Simulation.reading_options); train_rooms: where they may train
-## (Simulation.training_rooms).
+## (Simulation.training_rooms); trials: the skills they could be tried in
+## (Simulation.trial_options, K6).
 func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], training: Array = [],
-		partners: Array = [], drills: Array = [], readings: Array = [], train_rooms: Array = []) -> void:
+		partners: Array = [], drills: Array = [], readings: Array = [], train_rooms: Array = [],
+		trials: Array = []) -> void:
 	clear()
 	adventurer_id = str(adventurer["id"])
 	_lists.clear()
 	_tests.clear()
 	_readings.clear()
+	_trials.clear()
 	_room = ""
 	_purpose = ""
 	_arg = ""
@@ -157,6 +164,17 @@ func open_for(adventurer: Dictionary, campaign_over: bool, tests: Array = [], tr
 			list.chosen.connect(func(id: Variant) -> void: _choose("test", str(id)))
 			add_block(field(attribute, list))
 			_lists["test:%s" % attribute] = list
+	if not trials.is_empty():
+		start_page()
+		add_section("Or a trial, to prove a skill")
+		var list := Choices.new("Trials")
+		for trial: Dictionary in trials:
+			var skill := str(trial["skill"])
+			list.add_item(str(trial["text"]), skill, "Trial_%s" % skill)
+			_trials[skill] = trial
+		list.chosen.connect(func(skill: Variant) -> void: _choose("trial", str(skill)))
+		add_block(list)
+		_lists["trial"] = list
 	# The seal box, and beside it what the chit as ringed would do: the foot
 	# keeps its height whatever is ringed, so the lists stay on their pages.
 	var row := UiKit.hbox(9)
@@ -209,6 +227,17 @@ func choose_training(focus: String, partner_id: String = "") -> void:
 		_choose("train", focus)
 
 
+## Chooses a trial of a skill on the chit (K6).
+func choose_trial(skill_id: String) -> void:
+	if _trials.has(skill_id):
+		_choose("trial", skill_id)
+
+
+## The skills the chit offers trials of, in its order.
+func trial_skills() -> Array:
+	return _trials.keys()
+
+
 ## Chooses a reading on the chit: "font", "circle" or "lantern".
 func choose_reading(which: String) -> void:
 	if _readings.has(which):
@@ -250,7 +279,7 @@ func _choose(purpose: String, what: String) -> void:
 		var list := _lists[key] as Choices
 		if key.get_slice(":", 0) != purpose or not list.select_id(what):
 			list.select(-1)
-	_purpose = {"room": "day", "test": "test", "train": "train", "drill": "drill", "reading": "reading"}[purpose]
+	_purpose = {"room": "day", "test": "test", "train": "train", "drill": "drill", "reading": "reading", "trial": "trial"}[purpose]
 	if purpose == "drill":
 		var drill: Dictionary = _drill_pick.get_item_metadata(_drill_pick.selected)
 		var with_ids: Array[String] = []
@@ -265,7 +294,12 @@ func _choose(purpose: String, what: String) -> void:
 			_seal.set_ready(not with_ids.is_empty(), "Tick who drills with them")
 		_fit_detail()
 		return
-	if purpose == "reading":
+	if purpose == "trial":
+		var trial: Dictionary = _trials[what]
+		_room = str(trial["room"])
+		_arg = what
+		_detail.text = str(trial["detail"])
+	elif purpose == "reading":
 		var reading: Dictionary = _readings[what]
 		_room = "magic"
 		_arg = what
