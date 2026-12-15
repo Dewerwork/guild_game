@@ -1119,8 +1119,9 @@ godot --headless -s tools/run_tests.gd --path . -- --all --slow
 
 On four processors every script in `tests/` ran in nine and a half minutes
 this way, and the scripts' own times added up to about half an hour (in a
-cloud container with four processors). The slow test adds a minute or two,
-as it runs beside the others.
+cloud container with four processors). With the slow test the run took
+seventeen minutes: the year at scale alone takes fourteen, beside the
+others.
 
 GUT's own command still runs every test in one process. Import the project
 first, so Godot knows about every script, whenever scripts have been added or
@@ -1248,7 +1249,7 @@ clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
 than a year can give), so it is always a whole year: the random player's
 clerk is careless, and whether they would last is chance, moved by any
 change to the game. The benchmark at scale plays the same world. It
-takes about seven minutes (in a cloud container with four processors), so
+takes about fourteen minutes (in a cloud container with four processors), so
 it is not in the everyday suite. `tools/run_tests.gd` runs it with `--slow`
 when a change touches the simulation or the content. Run it before merging
 a refactor, anything meant to leave what the game does as it was, and with
@@ -1299,9 +1300,8 @@ so the simulation it uses keeps the last view until the game changes
 (`cache_views`, turned on by `Main`). Every action tells it so. The random
 player (`tools/random_player.gd`) asks for it dozens of times a day, so it
 turns the cache on while it plays a day and puts the setting back after: a
-campaign plays in about half the time, and the year at scale in about 60%
-of it. A test that
-changes the game directly, rather than through an action (setting a field,
+golden campaign plays in about a third of the time. A test that changes
+the game directly, rather than through an action (setting a field,
 calling a private method), and then refreshes the screen must call
 `sim.changed()` first, or it will see the view from before. The test
 helpers that change the game directly (`H.stock`, `C.give`) already do.
