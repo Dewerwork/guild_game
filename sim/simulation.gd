@@ -129,7 +129,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view", "trial_options"]
+	"region_map_view", "cover_view", "trial_options", "train_options"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -2361,7 +2361,7 @@ func _open_run_views() -> Array[Dictionary]:
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
 ## keeping back, anyone else with something on file, and what each treatment
-## costs; with the rooms automatic (K8), the temple (Infirmary.view). Known
+## costs, and with the rooms automatic (K8) which are ordered and the temple. Known
 ## conditions only. index is _hall_index(), for view(), which has
 ## gathered it once; left out, it is gathered here.
 func infirmary_view(index: Dictionary = {}) -> Dictionary:
@@ -2393,7 +2393,7 @@ func infirmary_view(index: Dictionary = {}) -> Dictionary:
 		elif key != "none":
 			cost = "%d copper" % tuning.get_int(key)
 		treatment_rows.append({"id": id, "name": str(how["name"]), "cost": cost, "text": str(how.get("text", "")),
-			"enabled": bool(how.get("enabled", true)) and not how.has("action")})
+			"enabled": bool(how.get("enabled", true)) and not how.has("action") and Infirmary.retired(self, id).is_empty()})
 	return {
 		"name": nurse.name if nurse != null else "",
 		"short_name": nurse.short_name if nurse != null else "",
@@ -2649,6 +2649,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
 	if row["magical"]:
 		row["does"] = Appraisal.words(item) if row["appraised"] else "Unknown until appraised."
+	row.merge(Appraisal.row(self, item, row["appraised"]))
 	row.merge(extra)
 	row.merge(Enchant.row(self, entry), true)
 	return row
@@ -8594,7 +8595,8 @@ func training_view() -> Dictionary:
 func training_options(adventurer_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not bool(tuning.value("training.enabled")):
+	# With the rooms automatic the order is retired (K8): train_options instead.
+	if adventurer == null or not bool(tuning.value("training.enabled")) or not SkillTraining.order_retired(self).is_empty():
 		return out
 	for attribute_name: String in Attributes.NAMES:
 		out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})

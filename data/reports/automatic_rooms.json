@@ -4,6 +4,7 @@
   "seen_to": "{nurse} saw to {name}'s {conditions}{where}.",
   "in_bed": ", in a bed",
   "at_home": ", at home with no bed free",
+  "paper_note": "{nurse} looks over everyone who comes home hurt and sees to it herself. You may send for the temple to halve the days, or sign someone fit to send them out early.",
   "temple_text": "Send for the temple's priest, for {cost} c from the desk budget. Each hurt on file heals in half the days it has left.",
   "temple_words": "the temple's prayers",
   "temple_done": "The temple's priest saw {name}, for {cost} copper from the desk. The {conditions} will heal in half the time.",

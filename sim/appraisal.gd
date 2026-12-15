@@ -24,9 +24,9 @@ static func appraise(sim: Simulation, item_uid: int) -> Dictionary:
 		return sim._refuse("That is not in the guild's stores.")
 	if Reading.is_unread(entry, sim.data):
 		return sim._refuse("That one is read under the glass at the desk, not in the circle.")
-	if Infirmary.on(sim.tuning) and not still_appraised(sim.data.item_def(str(entry["item"]))):
-		return sim._refuse(str((Infirmary.words_of(sim.data).get("refused", {}) as Dictionary).get("appraise", "")).format(
-			{"warden": sim._name("warden", "called")}))
+	var retired := refusal(sim, sim.data.item_def(str(entry["item"])))
+	if not retired.is_empty():
+		return sim._refuse(retired)
 	if str(entry.get("room", "")) != "magic_room":
 		return sim._refuse("Lay it in the circle in the Magic Room first.")
 	if bool(entry.get("appraised", false)):
@@ -44,6 +44,23 @@ static func appraise(sim: Simulation, item_uid: int) -> Dictionary:
 	CaseNotes.appraised(sim, item)
 	sim._log("%s appraised %s: %s" % [sim._name("warden"), str(item.get("name", "")).to_lower(), said])
 	return sim._done({"uid": item_uid, "words": said, "cursed": bool(item.get("cursed", false))})
+
+
+## With the rooms automatic (K8), why she will not appraise a thing, or ""
+## (and always "" with the switch off): the armoury row shows it, and the
+## appraisal order gives it in place of the seal.
+static func refusal(sim: Simulation, item: Dictionary) -> String:
+	if not Infirmary.on(sim.tuning) or still_appraised(item):
+		return ""
+	return str((Infirmary.words_of(sim.data).get("refused", {}) as Dictionary).get("appraise", "")).format(
+		{"warden": sim._name("warden", "called")})
+
+
+## An armoury row's part (K8): "no_appraisal", why she will not appraise a
+## thing not yet appraised, only when she will not.
+static func row(sim: Simulation, item: Dictionary, appraised: bool) -> Dictionary:
+	var why := "" if appraised else refusal(sim, item)
+	return {} if why.is_empty() else {"no_appraisal": why}
 
 
 ## With the rooms automatic (K8), whether she still appraises a thing: a

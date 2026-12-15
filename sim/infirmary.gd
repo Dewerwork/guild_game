@@ -282,9 +282,9 @@ static func temple_heal(sim: Simulation, adventurer_id: String) -> Dictionary:
 	return sim._done({"adventurer_id": adventurer.id, "spent": cost, "halved": halved.size()})
 
 
-## The temple's part of the infirmary's view, with the switch on: {"temple_heal":
-## {"cost", "text", "people": {id: "" if it could be sent for, else why}}}.
-## Only what is on file.
+## The infirmary's view with the switch on: "automatic", the order book's
+## note ("note"), and the temple ("temple_heal": {"cost", "text", "people":
+## {id: "" if it could be sent for, else why}}). Only what is on file.
 static func view(sim: Simulation) -> Dictionary:
 	if not on(sim.tuning):
 		return {}
@@ -293,8 +293,9 @@ static func view(sim: Simulation) -> Dictionary:
 		if adventurer.is_in_town() and not adventurer.known_conditions(sim.knowledge).is_empty():
 			people[adventurer.id] = temple_refusal(sim, adventurer)
 	var cost := sim.tuning.get_int("money.temple_heal")
-	return {"temple_heal": {"cost": cost, "text": str(words_of(sim.data).get("temple_text", "")).format({"cost": cost}),
-		"people": people}, "automatic": true}
+	var words := words_of(sim.data)
+	return {"temple_heal": {"cost": cost, "text": str(words.get("temple_text", "")).format({"cost": cost}), "people": people},
+		"automatic": true, "note": str(words.get("paper_note", "")).format({"nurse": sim._name("infirmary_keeper")})}
 
 
 # --- Sent out hurt (K8) -------------------------------------------------------
@@ -338,7 +339,7 @@ static func retired(sim: Simulation, what: String) -> String:
 static func validate(data: GameData) -> Array[String]:
 	var problems: Array[String] = []
 	var words := words_of(data)
-	for key: String in ["seen_to", "in_bed", "at_home", "temple_text", "temple_words", "temple_done"]:
+	for key: String in ["seen_to", "in_bed", "at_home", "temple_text", "temple_words", "temple_done", "paper_note"]:
 		if str(words.get(key, "")).strip_edges().is_empty():
 			problems.append("automatic_rooms.json needs %s." % key)
 	var refused: Variant = words.get("refused", {})
