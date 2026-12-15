@@ -26,8 +26,21 @@ func play_campaign(sim: Simulation) -> void:
 		play_day(sim)
 
 
-## Takes a random handful of legal actions, then ends the day.
+## Takes a random handful of legal actions, then ends the day. The player
+## asks for the view dozens of times a day, so the simulation keeps it while
+## the player plays (cache_views), as it does for the screen: every action
+## tells it the game has changed. Half a campaign's time went on building
+## the same view again. The setting is put back after, for a test that
+## changes the game directly.
 func play_day(sim: Simulation) -> void:
+	var was_kept := sim.cache_views
+	sim.cache_views = true
+	sim.changed()  # a view kept before now may be out of date
+	_play_day(sim)
+	sim.cache_views = was_kept
+
+
+func _play_day(sim: Simulation) -> void:
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if _slots(sim) > 0 and rng.randf() < 0.9:
 			if sim.debrief(int(party["id"]))["ok"]:
@@ -548,6 +561,7 @@ func _rooms(sim: Simulation) -> void:
 	_read(sim)
 	_write_lines(sim)
 	_knowledge(sim, day)
+	_automatic_rooms(sim, day)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
 	_living(sim)
@@ -804,6 +818,27 @@ func _drills(sim: Simulation, day: int) -> void:
 		if str(move["id"]) == "call" and rng.randf() < 0.7:
 			continue
 		sim.test_move(run_id, str(move["id"]), str(move.get("arg", "")))
+
+
+## With the rooms running themselves (K8): every fourth day someone free is
+## sent to train a skill picked from their file; now and then, when the desk
+## can pay and still keep 100 copper, someone the temple would help is sent
+## there. Nothing is drawn with the switch off.
+func _automatic_rooms(sim: Simulation, day: int) -> void:
+	if not Infirmary.on(sim.tuning):
+		return
+	if day % 4 == 1:
+		for row: Dictionary in sim.view()["hall"]:
+			var options := sim.train_options(str(row["id"]))
+			if not options.is_empty():
+				sim.train(str(row["id"]), str(options[rng.randi_range(0, options.size() - 1)]["skill"]))
+				break
+	var temple: Dictionary = (sim.view()["infirmary"] as Dictionary).get("temple_heal", {})
+	var people: Dictionary = temple.get("people", {})
+	for id: Variant in people:
+		if str(people[id]).is_empty() and rng.randf() < 0.2 and int(sim.view()["desk_budget"]) >= int(temple["cost"]) + 100:
+			sim.temple_heal(str(id))
+			return
 
 
 ## Training (R5): every fourth day someone free is sent to train at a focus

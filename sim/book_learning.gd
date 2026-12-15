@@ -22,7 +22,7 @@ extends RefCounted
 ##     books.rare_page_rank.
 ##
 ## Scouting and hall talk write nothing yet: no custom quest is aimed at a
-## creature, and the hall's talk carries no creature to name (K-36).
+## creature, and the hall's talk carries no creature to name (K-47).
 
 ## Where an entry's debriefs are counted, beside its keys in books_known.
 const DEBRIEFS := "debriefs"

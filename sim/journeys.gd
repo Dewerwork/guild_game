@@ -107,6 +107,10 @@ static func add_context(sim: Simulation, ctx: Dictionary, party: Party) -> void:
 		ctx["route"] = Navigation.route_of(sim, ctx["quest"], party)
 	if not sim.forced_layer_rolls.is_empty():
 		ctx["layer_rolls"] = sim.forced_layer_rolls.pop_front()
+	# Who goes out hurt counts a level lower (K8): the truth, and what is on file.
+	if Infirmary.on(sim.tuning):
+		ctx["hurt"] = Infirmary.hurt_ids(ctx["members"], null, sim.tuning)
+		ctx["hurt_known"] = Infirmary.hurt_ids(ctx["members"], sim.knowledge, sim.tuning)
 
 
 ## Copies what the layers did onto the party, and when word will come if the

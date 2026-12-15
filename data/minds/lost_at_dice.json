@@ -1,0 +1,63 @@
+{
+  "kind": "lost_at_dice",
+  "about": "They lost at dice on an evening out. A request for work soon. Drafts for David.",
+  "scenes": [
+    {
+      "id": "lost_at_dice_short",
+      "outcome": "request",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "I'm short this week. I lost more at dice than I meant to."
+        },
+        {
+          "speaker": "clerk",
+          "text": "How short?"
+        },
+        {
+          "speaker": "self",
+          "text": "Short enough that I'd take anything going. Soon, if you can."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "accept",
+          "text": "I'll have something for you soon. You have my word.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll keep off the dice."
+            }
+          ],
+          "effects": {
+            "loyalty": 1
+          }
+        },
+        {
+          "answer": "refuse",
+          "text": "What you do with your pay is your own business.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fair. I only asked."
+            }
+          ],
+          "effects": {
+            "liking": -2
+          }
+        },
+        {
+          "answer": "later",
+          "text": "Ask me again in a few days.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I'll be here."
+            }
+          ]
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

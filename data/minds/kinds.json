@@ -1,0 +1,142 @@
+{
+  "about": "Something on their mind (dispatch puzzle K9; Minds, sim/minds.gd). Each kind is an event that can put something on someone's mind: the event types, the parts their memory of it may play (each part one of those events has, or heard_of), the facts that must fit, whether it is about someone else (the one it happened to, or the other side) and how much they must like them, the outcomes its scenes may end in, and for a request the promise it asks for. weight is what is at stake: at most one a day across the hall, the weightiest. Each kind's scenes are in data/minds/<id>.json. All drafts for David.",
+  "kinds": [
+    {
+      "id": "friend_dead",
+      "name": "A friend lost",
+      "weight": 50,
+      "events": [
+        "died",
+        "marked_dead"
+      ],
+      "parts": [
+        "saw",
+        "in_hall",
+        "heard_of"
+      ],
+      "about": "other",
+      "close_at": 40,
+      "outcomes": [
+        "request"
+      ],
+      "request": {
+        "promise": "rest",
+        "arg": ""
+      },
+      "draft": true
+    },
+    {
+      "id": "job_gone_wrong",
+      "name": "A job gone wrong",
+      "weight": 40,
+      "events": [
+        "quest_returned"
+      ],
+      "parts": [
+        "member"
+      ],
+      "facts": {
+        "tier": [
+          "costly_success",
+          "retreat",
+          "bad_failure",
+          "disaster",
+          "turned_back",
+          "turned_back_hurt"
+        ]
+      },
+      "about": "self",
+      "outcomes": [
+        "request",
+        "confession",
+        "lead"
+      ],
+      "request": {
+        "promise": "no_tag",
+        "arg": "tag"
+      },
+      "lead": {
+        "skip_words": [
+          "quiet",
+          "quiet enough"
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "friend_hurt",
+      "name": "A friend hurt",
+      "weight": 30,
+      "events": [
+        "hurt"
+      ],
+      "parts": [
+        "saw",
+        "heard_of"
+      ],
+      "about": "other",
+      "close_at": 40,
+      "outcomes": [
+        "request",
+        "confession"
+      ],
+      "request": {
+        "promise": "send_with",
+        "arg": "other"
+      },
+      "draft": true
+    },
+    {
+      "id": "quarrel",
+      "name": "A falling-out",
+      "weight": 20,
+      "events": [
+        "relation_changed"
+      ],
+      "parts": [
+        "party"
+      ],
+      "facts": {
+        "to": [
+          "grudge",
+          "feud",
+          "rivals"
+        ]
+      },
+      "about": "other",
+      "outcomes": [
+        "request"
+      ],
+      "request": {
+        "promise": "keep_apart",
+        "arg": "other"
+      },
+      "draft": true
+    },
+    {
+      "id": "lost_at_dice",
+      "name": "A bad night at dice",
+      "weight": 10,
+      "events": [
+        "dice_turn"
+      ],
+      "parts": [
+        "gambler"
+      ],
+      "facts": {
+        "result": [
+          "lost"
+        ]
+      },
+      "about": "self",
+      "outcomes": [
+        "request"
+      ],
+      "request": {
+        "promise": "work_soon",
+        "arg": ""
+      },
+      "draft": true
+    }
+  ]
+}

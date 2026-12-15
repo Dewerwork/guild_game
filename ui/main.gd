@@ -318,11 +318,26 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_stage)
 	_fit_stage()
 	var data := start_data if start_data != null else GameData.load_default()
-	for problem: String in data.validate():
+	for problem: String in content_problems(data):
 		push_error(problem)
 	_build()
 	use_simulation(Simulation.new(data, _pick_seed(), true, _wants_tutorial()))
 	_offer_saved_campaign()
+
+
+## What data.validate() found, by the content's digest (GameData.digest).
+## The check takes a second and a half, and a test run opens the screen
+## hundreds of times on the same content, so each content is checked once a
+## process. The files under data/ do not change while it runs.
+static var _problems_by_digest: Dictionary = {}
+
+
+## The problems with this content, checked the first time the process sees it.
+static func content_problems(data: GameData) -> Array[String]:
+	var key := data.digest()
+	if not _problems_by_digest.has(key):
+		_problems_by_digest[key] = data.validate()
+	return (_problems_by_digest[key] as Array[String]).duplicate()
 
 
 ## Puts the stage where the window shows it: its bottom edge on the window's,
@@ -785,6 +800,7 @@ func _build() -> void:
 	infirmary_paper.discharge_requested.connect(func(id: String) -> void: _infirmary_free(sim.discharge(id)))
 	infirmary_paper.sit_with_requested.connect(sit_with_at_bedside)
 	infirmary_paper.fit_limb_requested.connect(func(id: String, uid: int) -> void: _infirmary_free(sim.fit_limb(id, uid)))
+	infirmary_paper.temple_requested.connect(func(id: String) -> void: _infirmary_stamped(sim.temple_heal(id), "PAID"))
 	infirmary_view.add_child(infirmary_paper)
 
 	send_chit = SendChit.new()
@@ -1697,8 +1713,8 @@ func open_bedside_tags(adventurer_id: String, at: Vector2) -> void:
 
 
 ## Lays the orders at someone's bedside, or her order book with no one.
-## `box` is the order the clerk came for ("assess", "treat", "sign_fit"):
-## the paper turns to the page with that box.
+## `box` is the order the clerk came for ("assess", "treat", "sign_fit",
+## "temple_heal"): the paper turns to the page with that box.
 ## In a talk (with her, or with someone in a bed) it lies on the talk
 ## view's desk, so it shows without leaving the talk.
 func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}, box: String = "") -> void:
@@ -1707,6 +1723,7 @@ func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}, b
 	elif infirmary_paper.get_parent() != infirmary_view:
 		_home_infirmary_paper()
 	infirmary_paper.open_for(sim.view(), report, adventurer_id, box)
+	guide.noticed("order_book")
 
 
 ## The order book goes back to the ward after a talk, closed.
@@ -1997,7 +2014,7 @@ func _on_tag_chosen(option_id: String, kind: String, id: String) -> void:
 			open_send_chit(id)
 		"come_to_desk":
 			come_to_desk(id)
-		"bed_assess", "bed_treat", "bed_sign_fit":
+		"bed_assess", "bed_treat", "bed_sign_fit", "bed_temple_heal":
 			open_infirmary_paper(id, {}, option_id.trim_prefix("bed_"))
 		"send_home":
 			_infirmary_free(sim.discharge(id))
@@ -3571,17 +3588,18 @@ func open_send_chit(adventurer_id: String) -> void:
 		return str(other["id"]) != adventurer_id and not bool(other.get("in_bed", false)))
 	send_chit.open_for(row, _over(), sim.tests_for(adventurer_id), sim.training_options(adventurer_id), partners,
 		sim.drill_options(), sim.reading_options(adventurer_id), sim.training_rooms(adventurer_id),
-		sim.trial_options(adventurer_id))
+		sim.trial_options(adventurer_id), sim.train_options(adventurer_id))
 
 
 ## The seal on the chit: they go, or say why not, in a bubble (WAT-3). Sent
 ## to a test, they go to its room and the test opens there (R4.4); the
-## Market Errand is played out by Hugh in the market.
+## Market Errand is played out by Hugh in the market. Training a skill (K8)
+## is its own action, free, and goes to the room its tag names.
 func _on_send_to_room(adventurer_id: String, room: String, purpose: String, arg: String = "") -> void:
 	if purpose == "drill":
 		_on_order_drill(adventurer_id, arg)
 		return
-	var result := sim.send_to_room(adventurer_id, room, purpose, arg)
+	var result := sim.train(adventurer_id, arg) if purpose == "skill" else sim.send_to_room(adventurer_id, room, purpose, arg)
 	if not result["ok"] and not result.has("refused_by"):
 		send_chit.show_error(str(result["error"]))
 		_report(result)
@@ -3924,7 +3942,7 @@ func _book_beside() -> ClerkBook:
 
 
 ## The clerk buys an entry's copied page from the trader who copies them
-## (K-37), from the entry's page.
+## (K-48), from the entry's page.
 func _on_buy_page(trader_id: String, book: String, id: String) -> void:
 	_report(sim.buy_page(trader_id, book, id))
 

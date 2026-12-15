@@ -7,6 +7,12 @@ extends "res://ui/paper/paper.gd"
 ## and the fitness slip over her advice ("Against advice") take the guild
 ## seal in their box (L3-3); sending someone home, fitting a limb and sitting
 ## with someone are free, in black. It shows only what is on file.
+##
+## With the rooms automatic (dispatch puzzle K8; the view's "automatic"), she
+## sees to the hurt herself: no assessment order and no order for what she
+## gives or the temple replaces, her note at the head instead, and on each
+## card the temple order, sealed and paid from the desk, which halves the
+## days each hurt on file has left; or why the temple cannot be sent for.
 
 signal assess_requested(adventurer_id: String, look_for: String)
 signal treat_requested(adventurer_id: String, condition_uid: int, treatment_id: String)
@@ -14,6 +20,7 @@ signal sign_fit_requested(adventurer_id: String)
 signal discharge_requested(adventurer_id: String)
 signal sit_with_requested(adventurer_id: String)
 signal fit_limb_requested(adventurer_id: String, item_uid: int)
+signal temple_requested(adventurer_id: String)
 
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const Choices := preload("res://ui/paper/choices.gd")
@@ -37,8 +44,8 @@ func _init() -> void:
 ## Lays the paper: her order book, or with `only_id` the orders at that
 ## person's bedside. A report just written, such as an assessment, shows
 ## first; then each bed and everyone kept back, a block each.
-## `box` names the order the clerk came for at a bedside ("assess", "treat"
-## or "sign_fit"): the paper turns to the page that box is on.
+## `box` names the order the clerk came for at a bedside ("assess", "treat",
+## "sign_fit" or "temple_heal"): the paper turns to the page that box is on.
 func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "", box: String = "") -> void:
 	clear()
 	bedside = only_id
@@ -50,6 +57,10 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "", b
 		var greeting := UiKit.wrapped("%s: %s" % [room["short_name"], UiKit.speech(str(room["greeting"]))], UiKit.INK, SMALL_PRINT)
 		greeting.name = "Greeting"
 		add_block(greeting)
+	if bool(room.get("automatic", false)):
+		var said := UiKit.wrapped(str(room.get("note", "")), UiKit.INK_FAINT, SMALL_PRINT)
+		said.name = "AutomaticNote"
+		add_block(said)
 	if not report.is_empty():
 		add_report(self, report)
 		# It is on the first page: a paper already open turns back to it.
@@ -61,7 +72,8 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "", b
 			for adventurer: Dictionary in room[group]:
 				if str(adventurer["id"]) == only_id:
 					add_block(_card(adventurer, view, group == "beds"))
-		_assess_block(view, room, only_id)
+		if not bool(room.get("automatic", false)):
+			_assess_block(view, room, only_id)
 		_finish(room)
 		if report.is_empty() and not box.is_empty():
 			_turn_to_box.call_deferred(box)
@@ -78,7 +90,8 @@ func open_for(view: Dictionary, report: Dictionary = {}, only_id: String = "", b
 		title.name = str(group[1])
 		for adventurer: Dictionary in people:
 			add_block(_card(adventurer, view, false))
-	_assess_block(view, room)
+	if not bool(room.get("automatic", false)):
+		_assess_block(view, room)
 	_finish(room)
 
 
@@ -88,6 +101,9 @@ func _finish(room: Dictionary) -> void:
 	for treatment: Dictionary in room["treatments"]:
 		if treatment["enabled"]:
 			costs.append("%s %s" % [str(treatment["name"]).to_lower(), treatment["cost"]])
+	var temple: Dictionary = room.get("temple_heal", {})
+	if not temple.is_empty():
+		costs.append("the temple %d copper" % int(temple["cost"]))
 	add_text(", ".join(costs) + ". The desk pays for what a quest did; they pay for the rest.", "faint")
 	open()
 
@@ -102,7 +118,7 @@ func _turn_to_box(box: String) -> void:
 	if not visible:
 		return
 	body.lay_out()
-	var pattern: String = {"assess": "Assess", "treat": "Treat_*", "sign_fit": "SignFit_*"}.get(box, "")
+	var pattern: String = {"assess": "Assess", "treat": "Treat_*", "sign_fit": "SignFit_*", "temple_heal": "Temple_*"}.get(box, "")
 	if pattern.is_empty():
 		return
 	var found := body.find_children(pattern, "", true, false)
@@ -166,6 +182,7 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 				if str(entry.get("room", "")) != "infirmary":
 					card.add_child(UiKit.wrapped("%s: carry it to her table first." % UiKit.room_name(str(entry.get("room", ""))),
 						UiKit.INK_FAINT, SMALL_PRINT))
+	_temple_order(card, id, view)
 	var free := HFlowContainer.new()
 	free.add_theme_constant_override("h_separation", 12)
 	if adventurer["conditions"].any(func(cond: Dictionary) -> bool: return cond["kind"] == "mind"):
@@ -192,6 +209,32 @@ func _card(adventurer: Dictionary, view: Dictionary, in_bed: bool) -> Control:
 		card.add_child(slip)
 	card.add_child(rule())
 	return card
+
+
+## The temple order on a card, with the rooms automatic (K8): what it does
+## and its price, and the guild seal in its box sends for the priest; or, in
+## faint ink, why the temple cannot be sent for. Nothing for someone the
+## view does not list.
+func _temple_order(card: Control, id: String, view: Dictionary) -> void:
+	var temple: Dictionary = view["infirmary"].get("temple_heal", {})
+	var people: Dictionary = temple.get("people", {})
+	if not people.has(id):
+		return
+	var why := str(people[id])
+	if not why.is_empty():
+		var said := UiKit.wrapped(why, UiKit.INK_FAINT, SMALL_PRINT)
+		said.name = "TempleWhy_%s" % id
+		card.add_child(said)
+		return
+	# The order's words and its box are one piece, as a treatment order's.
+	var order := UiKit.vbox(0)
+	order.add_child(UiKit.wrapped("Temple order. %s" % temple["text"], UiKit.PRINT_FADED, SMALL_PRINT))
+	var send := StampBox.new("Temple_%s" % id, ["seal"], "Guild seal")
+	if view["campaign_over"]:
+		send.set_ready(false, "The campaign is over.")
+	send.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: temple_requested.emit(id))
+	order.add_child(send)
+	card.add_child(order)
 
 
 ## The assessment order, for anyone in town (or only `only_id`): who, and
@@ -238,6 +281,8 @@ func _assess_block(view: Dictionary, room: Dictionary, only_id: String = "") -> 
 
 
 func select_for_assessment(adventurer_id: String) -> void:
+	if _who == null or not is_instance_valid(_who):
+		return
 	for i: int in range(_who.item_count):
 		if str(_who.get_item_metadata(i)) == adventurer_id:
 			_who.select(i)

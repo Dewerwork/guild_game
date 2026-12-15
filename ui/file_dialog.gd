@@ -273,6 +273,13 @@ func _record(adventurer: Dictionary, view: Dictionary) -> void:
 				UiKit.INK_FAINT, SMALL_PRINT))
 		for entry: Dictionary in yard_log:
 			add_block(UiKit.wrapped("Week %d: %s" % [int(entry["week"]), entry["line"]], UiKit.INK, SMALL_PRINT))
+	# Training a skill a level (dispatch puzzle K8), while they are at it.
+	var skill_training: Dictionary = adventurer.get("skill_training", {})
+	if not skill_training.is_empty():
+		add_section("Training")
+		var said := UiKit.wrapped(str(skill_training["text"]), UiKit.INK, SMALL_PRINT)
+		said.name = "SkillTraining"
+		add_block(said)
 
 
 # --- Their health --------------------------------------------------------------

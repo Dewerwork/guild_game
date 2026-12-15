@@ -21,6 +21,7 @@ var _kinds := {
 	"glimpse": [Glimpses.FIELDS, Glimpses.OPTIONAL],
 	"turn": [Turns.FIELDS, Turns.OPTIONAL],
 	"question": [Questions.FIELDS, Questions.OPTIONAL],
+	"mind": [Minds.SCENE_FIELDS, Minds.SCENE_OPTIONAL],
 	"creature": [Books.CREATURE_NEEDED, Books.CREATURE_FIELDS],
 	"peril": [Books.PERIL_NEEDED, Books.PERIL_FIELDS],
 	"adventurer": [["id", "name", "class_claimed", "class_best", "true_rank", "claimed_rank", "skills", "greetings",

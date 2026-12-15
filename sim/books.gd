@@ -117,7 +117,7 @@ static func calls(def: Dictionary, book: String, want: String = FORCE) -> Array:
 	return way if way is Array else []
 
 
-## The levels a count adds to a creature's lines (brief 10.2; K-32): a pack
+## The levels a count adds to a creature's lines (brief 10.2; K-43): a pack
 ## adds books.pack_adds and many books.many_adds, less what the creature's
 ## usual group already adds, so a swarm creature adds nothing; the entry's
 ## group may give its own figure for a count (the owlbear's pair).

@@ -120,8 +120,10 @@ paperwork on the desk below.
 | 101. Dispatch puzzle stage K3: reading at the desk (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.reading` (and the enchantments), on in the game, a magical piece found on a job comes home unread (`Reading`, `sim/reading.gd`): the armoury ledger, the dispatch form's kit and the debrief's loot show only how many runes the glass shows, and its price counts each beyond two as a Boost. The traders' goods are not magical, and the seller says what each does. From the ledger a piece goes under the glass, which spends a segment of the day: pick a rune on the strip and lay a measure of a reagent on it, and it lights, flares or does nothing, at a cost to the piece's condition. A test that takes the condition past a segment's end burns out the rune under test, except the test that first lights it, and at nothing the piece breaks. The mark shows only once every other rune is lit. The sheet lists what the piece could still be; the call names the card, and a wrong one costs a segment's worth of condition. After a job, the party's best in the Arcane tag lights a rune or two on the unread pieces it carried. Seven reagents (`data/reagents.json`): the stores start with ten measures, the hedge mage and the enchanter bring three of each common and uncommon one, and ten monster parts serve for one. Mirabel will not appraise an unread piece; everything else she appraises as before, until K8. A reagent is never lent as kit. The random player reads now and then. Nothing new needs a save step. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 17, 16 and 17 alive, against 19, 16 and 17, and the year at scale ends with 87 alive and 1,353 in the purse, against 91 and 1,171. The reagents, their prices and pictures, the glass's words and the rough shapes are a draft for David. |
 | 102. Dispatch puzzle stage K5: facts, the bestiary and missing lines (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, switched on.** With `interview.facts` (and the puzzle), on in the game and off in the tests' fixture, a client gives facts, not tags (`FactsToTags`, `sim/facts_to_tags.gd`): the creature, how many, and its signs. The bestiary (`data/bestiary/`) drives the slip: each of the creature's tags is a line at the creature's level, a pack or many adding its pack rise, left blank. A blank line is an empty one on the slip and the dispatch form, its stake printed; the clerk rings a tag and a level on the form's short form (`write_line`, free), the slip takes whatever is written, and the cover and the gauge count it, but the party meets the truth, and the debrief shows it. Up to day 56 a client names the creature, after it only describes it; a client may name the wrong one; where the signs given fit another creature, "What does it look like?" is asked at the intake. The tracking book's last page is the Bestiary, with the rules for counts and the map. David approved the sample, and the rest is written as drafts: 62 creatures (the ordinary quests' and The Drive's) and the facts of 24 quests, each at the level its rank already asked. Both golden masters were recorded again with it on; nothing new needs a save step. |
 | 103. Dispatch puzzle stage K6: what the clerk knows (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, switched on.** With `sheet.knowledge`, on in the game and off in the tests' fixture, the stones read attributes and the guild proves skills (`SheetKnowledge`, `sim/sheet_knowledge.gd`). As a sign-up is stamped, the plain stone reads the six onto the file, and the yard master's bout proves the Heavy combat skills at their true levels and reports to the desk; the starting roster has the stone's reading from day 1. The file shows each attribute as read (an odd reading in the clerk's hand, with no number), and beside a proven skill the day and the way ("day 1, the bout"). From the file's orders the desk reads someone again with the grey stone (20 copper) or, from Senior clerk, the guild lodestone. From the Send to chit, a trial in the skill's room, run by its keeper, proves a skill not yet proven, for 10 copper, a booking and a day; they may refuse. A stone proves no skill, and the attribute tests stay. The stones, the rooms by tag, the words and three odd readings (Isaura Vell, Nessa Pryce, Bram Oxley) are a draft for David. Both golden masters were recorded again with it on: the random player's campaigns end day 56 with 19, 18 and 18 alive, against 18, 18 and 19, and the year at scale ends with 86 alive and 1,141 in the purse, against 90 and 1,244. Nothing new needs a save step. |
-| 104. Dispatch puzzle stage K5a: the two books' records, rules and filling in (`docs/design/dispatch-puzzle-build-brief.md`, 10.8) | **Done, switched on.** Behind `books.learning`, on in the game and off in the tests' fixture. The bestiary holds 90 creatures and the book of perils 30, in the requirements' records, with lore, parts and signs as ids (`data/bestiary/signs.json`, `data/perils/signs.json`), all drafts (`Books`, `sim/books.gd`). Both books are checked at load. Eleven quests' facts name a peril, counted only with the switch on. With the switch on, a new copy prints each entry by its rarity, and the clerk learns the rest (`books_known`, saved): at the debrief once the job confirms the creature or peril, from the client, from a job done well, from a part brought home, from a trader's part, and from a page bought from Magister Quell (`buy_page`; `BookLearning`, `sim/book_learning.gd`). Up to day 56 the month's pool takes only jobs about common creatures and perils. The books' view (`BookViews`) shows only what the copy has printed or learned; the two books at the desk show it (K5b, row 105). Scouting and hall talk fill nothing yet. The content is still drafts for David. The everyday golden master was recorded again with it on: its campaigns end day 56 with 17, 18 and 19 alive, against 19, 18 and 18, and with fewer clients, as up to day 56 the month's pool holds 27 of the 48 ordinary jobs. The year at scale is still to be recorded with it on. |
-| 105. Dispatch puzzle stage K5b: the two books on screen (`docs/design/dispatch-puzzle-build-brief.md`, 10.9) | **Done.** With the facts on, so in the game now, the Bestiary and the Book of Perils stand in the drawer under the desk beside the tracking book, in their own bindings, and open on the desk top as books of facing pages (`ClerkBook`, `ui/desk/clerk_book.gd`): contents, a page for each entry with an empty plate, its name and its rows (print for what was printed, the clerk's hand with the day and where from for what was learned, a ruled blank for the rest), indexes whose every line is a link, letter tabs down the edge, and two ribbons each, saved in the layout record. The dispatch form's short form offers "Look it up in" either book, which opens beside the form. With the books learning, an entry's page sells its copied page while Magister Quell is in town (`buy_page`). The tracking book's stand-in pages are gone. Nothing in the simulation changes with learning off, and the golden masters stand. |
+| 104. Dispatch puzzle stage K8: infirmary, rooms and training (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `rooms.automatic`, on in the game (off in the tests' fixture, and on in `Golden.SETTINGS`), the rooms run themselves (`Infirmary`, `sim/infirmary.gd`; `SkillTraining`, `sim/skill_training.gd`). Each morning Sister Thole looks over anyone in town with a wound, sickness or fatigue on file that heals and that nothing treats yet, and gives it bed rest, or care where rest does nothing, with no order and no fee: in a bed if one is free, at home at half what it saves if not, the bed paid by the night as before. A hurt nobody has filed is left to them. At the counter the temple (`temple_heal`, `money.temple_heal` 30 from the desk) halves the days each hurt on file has left, once each. Someone sent out hurt, not badly, counts `cover.hurt_penalty` (1) lower in every skill: the job counts the truth and the dispatch form what is on file, naming them under the gauge. `train(adventurer, skill)` is free, with no stamp, fee or booking: they spend `training.days_per_level` (5) in the room for the skill's tag (`data/trials.json`) and come back a level better, proven by `training`, with the keeper's report; they may refuse. With the switch on the assessment, bed rest, care, the old temple and surgery are refused as orders, as is training at a focus; Mirabel appraises only a plot's evidence and an old working with no enchantment. Wardwork, a fitted limb, sitting with someone, the fitness slip, the readings and the exams stay. The infirmary's morning round moved out of Simulation into `Infirmary.round`, unchanged. Nothing new needs a save step. On screen, Sister Thole's order book has her note in place of the assessment order, no order for what she gives herself, and the temple order on each card; the bedside tags offer the temple in place of Assess and Treat; the Send to chit offers a skill to train a level in place of a focus; the file says what they are training; the appraisal order says why Mirabel will not. The tutorial week is laid over by `data/onboarding/automatic_rooms.json` while the switch is on, after `segments.json` when the day is in segments too. Sister Thole's lessons become a look at the Infirmary and at her order book, where the temple order is (sending for the temple ends the lesson too, but the desk may not have the fee); the training lesson is done on the chit, after the exam lesson, since training keeps someone away some days; and Mirabel's appraisal lesson is retired (a lesson's `retired`), as nothing the week brings is hers to appraise. Followed by marks alone, the week finishes with no new hole. The golden master was recorded again with the switch on: the random player's campaigns end day 56 with 16, 19 and 19 alive, against 19, 18 and 18. The campaign at scale was recorded again with it on, with the books' learning (row 106). The words (`data/reports/automatic_rooms.json`, `data/onboarding/automatic_rooms.json`) and the temple's price are a draft for David. |
+| 105. Dispatch puzzle stage K9: something on their mind (`docs/design/dispatch-puzzle-build-brief.md`) | **Built, switched off, for David's approval.** With `dialog.minds`, off in the game and in the tests' fixture, something on someone's mind comes only from an event (`Minds`, `sim/minds.gd`): each morning, what each person in town has learned since the clerk last talked with them, of a kind in `data/minds/kinds.json` (a friend lost, a job gone wrong, a friend hurt, a falling-out, a bad night at dice), each with a weight for what is at stake. At most one a day across the hall, the weightiest, comes to the counter with "Something on their mind" for a short scene (`data/minds/<kind>.json`): two or three lines of theirs and the clerk's prompt, then a choice. A request asks for a promise (rest, to be kept apart from someone, sent out with them, kept off a tag, or work soon), and the clerk accepts, refuses or puts it off; put off, it comes back once, `minds.wait_days` (3) later. A confession owns up to a skill claimed above what they have, and the file takes it as claimed at the true level, by confession. A lead tells of something seen on a road the clerk has not heard of, and goes on the map if the clerk notes it. The rest wait `minds.wait_days` and are dropped; a scene not heard by closing is put away. With the switch on, D2's opener from memory is off. Three fields on the adventurer, saved only when set, so no save step. To make room, the story beats' conditions moved from `Simulation` to `BeatConditions` (`sim/beat_conditions.gd`). With the switch off nothing in play moves, and the golden masters were not recorded again. The five kinds, their weights and eight scenes are a draft for David; "rumour about them" and "item wanted" wait for an event to listen for, and "let me train" waits for K8. |
+| 106. Dispatch puzzle stage K5a: the two books' records, rules and filling in (`docs/design/dispatch-puzzle-build-brief.md`, 10.8) | **Done, switched on.** Behind `books.learning`, on in the game and off in the tests' fixture. The bestiary holds 90 creatures and the book of perils 30, in the requirements' records, with lore, parts and signs as ids (`data/bestiary/signs.json`, `data/perils/signs.json`), all drafts (`Books`, `sim/books.gd`). Both books are checked at load. Eleven quests' facts name a peril, counted only with the switch on. With the switch on, a new copy prints each entry by its rarity, and the clerk learns the rest (`books_known`, saved): at the debrief once the job confirms the creature or peril, from the client, from a job done well, from a part brought home, from a trader's part, and from a page bought from Magister Quell (`buy_page`; `BookLearning`, `sim/book_learning.gd`). Up to day 56 the month's pool takes only jobs about common creatures and perils. The books' view (`BookViews`) shows only what the copy has printed or learned; the two books at the desk show it (K5b, row 107). Scouting and hall talk fill nothing yet. The content is still drafts for David. Both golden masters were recorded again with it on: the everyday campaigns end day 56 with 18, 19 and 19 alive, against 16, 19 and 19, and the campaign at scale with 99 alive, against 95, with fewer clients, as up to day 56 the month's pool holds 27 of the 48 ordinary jobs, and none of the harder ones the books hold back: 2 of the 11 E jobs, 10 of the 15 D and 9 of the 11 C. |
+| 107. Dispatch puzzle stage K5b: the two books on screen (`docs/design/dispatch-puzzle-build-brief.md`, 10.9) | **Done.** With the facts on, so in the game now, the Bestiary and the Book of Perils stand in the drawer under the desk beside the tracking book, in their own bindings, and open on the desk top as books of facing pages (`ClerkBook`, `ui/desk/clerk_book.gd`): contents, a page for each entry with an empty plate, its name and its rows (print for what was printed, the clerk's hand with the day and where from for what was learned, a ruled blank for the rest), indexes whose every line is a link, letter tabs down the edge, and two ribbons each, saved in the layout record. The dispatch form's short form offers "Look it up in" either book, which opens beside the form. With the books learning, an entry's page sells its copied page while Magister Quell is in town (`buy_page`). The tracking book's stand-in pages are gone. Nothing in the simulation changes with learning off, and the golden masters stand. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -1107,9 +1109,11 @@ GUT with only a warning, so GUT alone would still say every test passed; the
 runner names it and quotes the parse error. The exit code is 1 if anything is
 wrong. Each process's whole output is in `tests/results/shard_N.log`.
 
-**Before a pull request**, run the same with `--slow`. The tests a pull
-request's changes touch must pass; that is the check for a pull request.
-Run every test, the slow one too, when a change restructures the simulation,
+**Before a pull request**, run the same. The tests a pull request's changes
+touch must pass; that is the check for a pull request. Add `--slow` only
+when the change is meant to leave what the game does as it was, a refactor
+(see "The slow test", below). Run every test, the slow one too, when a
+change restructures the simulation,
 when the runner says it is running every test anyway, and with the last pull
 request of a build plan:
 
@@ -1117,9 +1121,10 @@ request of a build plan:
 godot --headless -s tools/run_tests.gd --path . -- --all --slow
 ```
 
-On four processors every script in `tests/` ran in 7 minutes this way, where
-it takes 31 minutes in one process. The slow test adds a minute or two, as it
-runs beside the others.
+On four processors every script in `tests/` ran in nine and a half minutes
+this way, and the scripts' own times added up to about half an hour (in a
+cloud container with four processors). The slow test takes about a minute
+and a half more, beside the others.
 
 GUT's own command still runs every test in one process. Import the project
 first, so Godot knows about every script, whenever scripts have been added or
@@ -1165,10 +1170,14 @@ belong to each. `tools/test_selection.gd` reads it. A change to a file runs:
   the modules whose `tuning` lists a section whose numbers changed;
 - for a hub, a file too central to map whole (`sim/simulation.gd`,
   `sim/game_data.gd`, `sim/save_file.gd`, `sim/adventurer.gd`), the modules
-  whose `keywords` or classes appear in the changed lines or the functions
-  they are in. A change to `simulation.gd` inside the downtime runs `town`;
-- every test, when the map has no place for a file, a hub's changed lines
-  name no module, or a tuning section is in no module. The runner says which.
+  whose `keywords` or classes appear in the changed lines of code or the
+  first lines of the functions they are in. A change to `simulation.gd`
+  inside the downtime runs `town`. Comments count for nothing: a change to
+  a hub's comments alone runs only the modules that cover it and the tests
+  that name it. The function is read from the file, not from the name git
+  writes after `@@`, which for a function added whole is the one above it;
+- every test, when the map has no place for a file, a hub's changed code
+  names no module, or a tuning section is in no module. The runner says which.
 
 Some modules also have `catch_all` globs: any change to the simulation or the
 content runs `golden`, any change to a script in `sim/` or `ui/` runs
@@ -1180,7 +1189,7 @@ unless a test reads them (`test_cast_data.gd` reads `docs/cast/`).
 | `guards` | Checks that read the code: loops of declarations, the size of Simulation, content ids in code |
 | `golden` | The golden master, the snapshot, the view cache, random campaigns |
 | `saves` | Saving and loading, the old save files, replays |
-| `slow` | The full year at scale (only with `--slow`) |
+| `slow` | The golden campaign at scale, a year's first 56 days (only with `--slow`) |
 | `content` | The content in `data/` loads and holds together |
 | `quests` | Quests, dispatch, outcomes, kit, trade, money, the clerk's career, the summaries |
 | `conversation` | The dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines |
@@ -1235,17 +1244,21 @@ career the third; the clients the fourth; downtime the fifth; quest
 resolution's layers and its roll of 100, its pooling and its hidden hazards
 the latest.
 
-### The slow test: a full year at scale
+### The slow test: the golden campaign at scale
 
-`tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
-about 100 people (`tools/scale_world.gd`, version 1's planned scale). Its
-clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
-than a year can give), so it is always a whole year: the random player's
-clerk is careless, and whether they would last is chance, moved by any
-change to the game. The benchmark at scale plays the same world. It
-takes minutes, so it is not in the everyday suite. `tools/run_tests.gd`
-runs it with `--slow` when a change touches the simulation or the content.
-Run it before merging anything that restructures the simulation:
+`tests_slow/test_golden_at_scale.gd` does the same for the first two months
+(56 days) of a year with about 100 people (`tools/scale_world.gd`, version
+1's planned scale). Its calendar is still a year's, and the campaign stops
+after day 56: the length of a campaign changes how its days play, and a
+campaign of two months plays differently from the year's first two. Its clerk
+is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings than a
+year can give), so it always plays all 56 days: the random player's clerk is
+careless, and whether they would last is chance, moved by any change to the
+game. It takes about a minute and a half (in a cloud container with four
+processors), so it is not in the everyday suite. `tools/run_tests.gd` runs it
+with `--slow` when a change touches the simulation or the content. Run it
+before merging a refactor, anything meant to leave what the game does as it
+was, and with the last pull request of a build plan:
 
 ```bash
 godot --headless -s tools/run_tests.gd --path . -- --module=slow
@@ -1257,11 +1270,31 @@ or with GUT's own command:
 godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
 ```
 
-Record it again with:
+It changes with almost any change to the game, and then there is nothing to
+do but record it again, so it is recorded again once a build plan, with the
+plan's last pull request, not with each pull request that changes the game.
+In between, its recording may be out of date. A refactor in the middle of a
+plan first runs it on the commit before the refactor; if it fails there,
+record it again in a commit of its own, and then the refactor must leave it
+passing. Record it again with:
 
 ```bash
 godot --headless -s tools/record_golden.gd --path . -- --scale
 ```
+
+Until 15 December 2026 it played the whole year, which took about eighteen
+minutes and to record about as long again: some sixteen hours of waiting in
+all, over the 64 runs on record and 58 recordings. In that time it found one bug in
+the game, and two problems of its own: one in the test, and one in its year
+(examiner days the game's seven months do not have). The bug needed a party
+the desk marked dead coming home later with its dead (on day 51; the deaths
+the desk has seen are not the Journal's deaths), which the everyday campaigns
+never play and the rest of the year never played again. The first 56 days
+keep it: with the bug put back, the campaign at scale goes differently from
+day 51 and the everyday golden master still passes. Its last check fails if a
+change plays that party away, and then the campaign needs seeds that keep it.
+The benchmark at scale (`tools/bench.gd -- --scale`) still plays the whole
+year.
 
 ### The resolver's cases
 
@@ -1283,14 +1316,29 @@ godot --headless -s tools/record_resolver_cases.gd --path .
 
 The screen asks the simulation for `view()` several times between actions,
 so the simulation it uses keeps the last view until the game changes
-(`cache_views`, turned on by `Main`). Every action tells it so. A test that
-changes the game directly, rather than through an action (setting a field,
+(`cache_views`, turned on by `Main`). Every action tells it so. The random
+player (`tools/random_player.gd`) asks for it dozens of times a day, so it
+turns the cache on while it plays a day and puts the setting back after: a
+golden campaign plays in about a third of the time. A test that changes
+the game directly, rather than through an action (setting a field,
 calling a private method), and then refreshes the screen must call
 `sim.changed()` first, or it will see the view from before. The test
 helpers that change the game directly (`H.stock`, `C.give`) already do.
 `tests/test_view_cache.gd` covers the cache. In a debug build the kept view
 is read-only, so code that edits a view it was given fails at once: take a
 copy first (`duplicate(true)` to change what is inside it).
+
+### The screen checks the content once a process
+
+When the screen opens, it checks the content (`GameData.validate()`) and
+reports each problem as an error, which fails a test. The check takes a
+second and a half, and a test run opens the screen some four hundred times,
+so it is made once a process for each content: `Main.content_problems`
+keeps what it found by the content's digest (`GameData.digest()`, of
+everything the data holds, its tuning and the conversations' graphs
+included), and says it again each time a screen opens on that content. A
+test that changes the data before it opens the screen gets another digest,
+and its content is checked afresh.
 
 ### Saving
 
@@ -1546,17 +1594,17 @@ script again. No code needs changing.
 | `fatigue` | How much a day away (and, from R5, a day in the yard) tires them, how much a day in town or in a bed restores, the bands, what each band costs the fit, what being worn out or exhausted does, and what a Hard going road adds to the one it tires (`hard_going`) |
 | `infirmary` | Beds, home rest at a share of the speed, Sister Thole's clearing days, and the chances of walking in, walking out and being visited |
 | `requests` | How likely someone is to do as you ask when you send them to a room, by their trust in you, their discipline and their regard for the room's staff |
-| `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff |
+| `rooms` | Whether everyone chooses a room for the day (`daily_places`), the bookings a day in the Testing Room (the Cellar's too), the yard and the Magic Room, and the weights of the daily choice: the hall, the yard and the Magic Room, a class's lean, tiredness and hurts toward the hall, sociability, discipline and regard for the room's staff. With the dispatch puzzle (stage K8): whether the rooms run themselves (`automatic`, on in the game, off in the tests' fixture) |
 | `watch` | How being sent to the infirmary unasked is taken: as care at this much discipline, as distrust at this much ambition with discipline below this |
 | `drills` | Party drills (R6): whether they are on (`enabled`, off in the tests' fixture), each drill's cost, the party exam's cost and the marks it takes to pass, how long a job must be and how recent a Wrong Map for its fit, the chances of harm (more when rushed), the lines for noticing, following a bad plan, opening the chest, complaining, sleeping on watch, startling and leading, the liking under which a pair rubs, and what carrying together and friction do to feelings |
 | `charters` | Chartered parties (R6): the morale it costs each one sent when part of a chartered party goes without the rest |
 | `magic` | The Magic Room (R7): whether it is on (`enabled`, off in the tests' fixture), the trust under which someone keeping a secret will not sit for the Font or the Lantern, the Lantern's chance of finding something by Mirabel's skill 0 to 3, and the casts the Circle needs to read control |
 | `wards` | The wards (R7): their weekly cost, the desk's share to start, Mirabel's purse, the chance of an accident in a reading or a training week, and the chance one kills while the wards are lapsed |
-| `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more |
+| `training` | Training (R5): whether it is on (`enabled`, off in the tests' fixture), the days in the yard a week needs, how many weeks a focus holds, the chance factors for an attribute alone and with Jory, the points a skill needs to rise and gains each week, the weeks retraining takes, Jory's weekly cost and the ambition it takes to pay him from one's own coin, how often someone left alone trains a skill, the chance of a strain when worn out, and what a week of sparring does to liking and respect, with the compatibility a pair needs to like each other more. With the rooms running themselves (dispatch puzzle K8), the days training a skill a level takes (`days_per_level`, 5) |
 | `tests` | Attribute tests (R4): whether they are on (`enabled`, off in the tests' fixture), the ladder of step thresholds, noise by the proctor's skill 0 to 3, the percent of harm for each step pushed past the true score, rawness (growth at least, score under), nerves (courage under, ambition at least), how many tests in how many days count as tested often, the honesty under which someone bluffs an answer, and the highest band that is a weakness |
 | `coin` | What an adventurer's own coin starts at when their sheet's inventory has none |
 | `overdue` | Days overdue before complaints start, back pay for a party wrongly marked dead, and the days after a party was due before the client sends word that a job was done by a party nobody has seen since (`job_done_word_days`) |
-| `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork, and from stage K2 the temple lifting a curse (`temple_curse`, 200) |
+| `money` | Starting desk budget and purse, guild fee percentage, commission, what the infirmary charges, from R7 the Font, the Circle, the Lantern, an appraisal and Wardwork, from stage K2 the temple lifting a curse (`temple_curse`, 200), and from stage K8 the temple at the counter halving the days a hurt has left (`temple_heal`, 30) |
 | `living` | The clerk's room (L7): whether room and board are charged (`enabled`, off in the tests' fixture), the rent and the food a week in copper, due on the week's last day, and the most furnishings a visiting tradesperson brings |
 | `exams` | A round's chance (`base`, `per_rank_gap`, `per_skill_point`, `per_attribute_step`, `nerves`, and the 5 to 95 limits), the extra rounds a push may add, Jory's shoulder (`shoulder_lock_percent`, `shoulder_lock_rise`), the wait after a fail, each exam's cost, the harm rows in the guild and away (by how far the exam is above their true rank), when the ambitious ask to sit one, and what an S petition needs |
 | `career` | The clerk's career: whether the monthly review runs (`enabled`, off in the tests' fixture); the six ranks (`ranks`), each with its `title`, the highest exam rank the clerk may sign (`authority`), the quests to complete each week (`quota`) and the copper added to each commission (`commission_points`); the good reviews that earn a promotion (`goods_to_rise`) and the warnings that are dismissal (`warnings_to_dismiss`); and each part's marks (`review`): the weeks the quota was met for good and for poor, the deaths for good, under-rated and in all for poor, the average view of the clerk for good and for poor, and the goods and poors that make a good or a poor review |
@@ -1592,6 +1640,7 @@ script again. No code needs changing.
 | `sheet` | The lowest a field skill may be rated on a sheet or brought to by conditions (`field_min`, -3; 0 in the tests' fixture). With the dispatch puzzle (stage K6): whether the stones read attributes onto the file and the guild proves skills by the bout and trials (`knowledge`, on in the game, off in the tests' fixture) |
 | `books` | The two books (dispatch puzzle K5a): whether they start part-printed and the clerk learns the rest (`learning`, on in the game, off in the tests' fixture), what a pack, many, a peril running through the place or everywhere, and a peril on a creature's tag add (`pack_adds`, `many_adds`, `through_adds`, `everywhere_adds`, `peril_stack_adds`), the rule "the whole party" counts by (`whole_rule`), what a new copy prints by rarity (`known_at_start`), the signs a debrief and a trader's part write (`debrief_signs`, `trader_signs`), the debriefs that complete a rare entry (`rare_debriefs`), and the Collegium's page prices by rarity and the clerk's rank for a rare one (`collegium_page`, `rare_page_rank`) |
 | `trials` | Room trials (dispatch puzzle K6): the fee from the desk budget (`fee`, 10) and the days in the room (`days`, 1) |
+| `cover` | Sent out hurt (dispatch puzzle K8): how many levels lower someone hurt, not badly, counts in every skill (`hurt_penalty`, 1) |
 | `skills` | The dispatch puzzle's skills (stage K0): the highest level (`max_level`, 6), and the level each rank stands for (`rank_levels`: F 1, E 2, D 3, C 4, B 5, A and S 6), which a sheet with no levels written gets in its class's lead skill |
 | `shortfall` | The dispatch puzzle (stage K1): the chance in 100 that a line fails for each level a party is short of it (`percent_per_level`, 8.33), the most it can be (`cap_percent`, 25), and how many levels short a line nobody covers counts as (`gap_levels`, 3) |
 | `stake` | The dispatch puzzle (stage K1): what a failed line costs by its stake: the days a Time stake adds (`time_days`, 2), what each failed Reward stake multiplies the fee and loot by (`reward_factor`, 0.5), and the chance in 100 that a Blood stake failed on a gap kills the one it strikes (`gap_death_percent`, 25) |
@@ -1619,7 +1668,8 @@ script again. No code needs changing.
 | `clients` | Clients as people: whether a client learns how their job went and is moved by it at the desk (`enabled`, off in the tests' fixture); how far a view at the cap moves a client's patience (`patience_percent`) and the most they will pay (`ceiling_percent`), either way, in percent; and the views from which a client greets the clerk warmly (`warm_from`), in a friendly way (`friendly_from`) and coolly (`cool_from`), and below which warily |
 | `town` | The town: how many people it holds once the town maker has filled it (`size`), how far a made person's traits stray from the default (`temperament_spread`), and the liking a tie starts both sides at, by its kind (`tie_liking`). Downtime (`downtime`, off in the tests' fixture): the chance in 100 of going out by day (`out_percent`), more with a full purse (`out_full_purse`, from `full_purse` copper) or low morale (`out_low_morale`); a thin purse (`thin_purse`); the chance of going out of an evening (`evening_out_percent`), moved by sociability (`evening_sociable`) and less for the worn out (`evening_tired`) and the hurt (`evening_hurt`); how much a friend's choice (`friend_pull`) and a taste (`taste_lean`) weigh; how long a loss is mourned (`mourning_days`); what resting takes off tiredness (`rest_fatigue`) and work puts on (`work_fatigue`); the liking company gives (`company_liking`); how long tended kit counts (`tended_days`); a brawl's liking (`brawl_liking`), the stake at dice (`dice_stake`), a visit home's feeling and morale (`family_feeling`, `family_morale`) and a catch's coin (`catch_coin`); the chance in 100 behind every outcome (`outcome_percent`); the most a month of downtime should move coin or morale (`effects_cap`, for the tests); and a debt's weekly morale (`debt_morale`) and the days before it is written down as unpaid (`debt_days`). Gossip in town (`gossip`, off in the tests' fixture): the chance in 100 a townsperson goes out of an evening (`townsfolk_out_percent`), moved by sociability as an adventurer's is; and on the night a week ends, the chance in 100 each group in town falls into talk, by day and of an evening (`week_end_talk_percent`, 0, so nobody; 100 in the tests' fixture). The family at the desk after a death (`kin_visits`, off in the tests' fixture), and what the guild pays for a burying when the clerk offers it (`kin_payment`, 20) |
 | `onboarding` | Wenna's last week: how long it is (`days`), the clerk's purse at its start (`starting_purse`), the days the candle guard works (`guard_from_day` to `guard_to_day`) and how much stamped work it wants on offer before it brings a fallback (`min_open_work`; with the day in segments, only work that ends in a dispatch counts), how far it leans to requests in the hall late in the week (`hall_lean_percent`, from `hall_lean_from_day`), the worst a curated job can come home (`curated_worst_tier`), the fit from which it comes home at least `curated_safe_tier` (`curated_safe_fit`), and the loyalty at which someone comes to see her off (`see_off_loyalty`) |
-| `dialog` | The dialog rework (`docs/design/dialog-direction-2026-12-04.md`), stage D1, each part off in the tests' fixture: gossip overheard in the hall as half-heard narration (`fragments`); one answer to a question about someone or about work, the one asked for (`one_answer`); an aside only when something about them has changed since the clerk last saw them, once a conversation (`asides_on_change`); a job "gone hazy" only when it was at least `hazy_after_days` (84, a season) ago, and never to a pressing question (`hazy_rule`). Stage D2: one thing a day on their mind, a memory they open with answered by the clerk (`one_thing`), and what a reply to it costs of their patience (`reply_patience`, 0). Stage D3: the question sheet's first page is how they are keeping, leads and business, and the rest is the index on the second page (`leads`), with at most `leads_shown` (3) leads from what the clerk learned in the last `lead_days` (28); follow-ups after an answer (`follow_ups`, with `one_answer`). Stage D4: news of someone else, and their own when no opener of their own fits, said as a plain fact then how they take it (`stances`), news on their mind from `stance_at` (25), someone close from a feeling of `stance_close_at` (4) and a rival from `stance_rival_at` (-3); an earlier job tied to it in place of the stance (`links`), remembered at `link_at` (40) or more. Stage D5: a heard line spent for a long gap, something plain said when there is nothing new, and the question off the sheet until there is (`long_gaps`); a glimpse of narration in the hall in place of a generic scene (`glimpses`). Stage D6: the cast's turning points (`turns`), at most one a person in `turn_gap_days` (84, a season). Stage D7: questions people ask the clerk (`questions`, with `one_thing`), one a person in `question_gap_days` (28), a shared one not again in the hall within `question_shared_gap_days` (7), an answer back once after `question_later_days` (10), and how an answer lands with them, as liking: `question_warm_liking` (2), `question_plain_liking` (0), `question_cold_liking` (-2) and `question_silence_liking` (-1). Stage D8: the shared answers in a chat said in the speaker's voice type as well as the default (`voiced_answers`) |
+| `dialog` | The dialog rework (`docs/design/dialog-direction-2026-12-04.md`), stage D1, each part off in the tests' fixture: gossip overheard in the hall as half-heard narration (`fragments`); one answer to a question about someone or about work, the one asked for (`one_answer`); an aside only when something about them has changed since the clerk last saw them, once a conversation (`asides_on_change`); a job "gone hazy" only when it was at least `hazy_after_days` (84, a season) ago, and never to a pressing question (`hazy_rule`). Stage D2: one thing a day on their mind, a memory they open with answered by the clerk (`one_thing`), and what a reply to it costs of their patience (`reply_patience`, 0). Stage D3: the question sheet's first page is how they are keeping, leads and business, and the rest is the index on the second page (`leads`), with at most `leads_shown` (3) leads from what the clerk learned in the last `lead_days` (28); follow-ups after an answer (`follow_ups`, with `one_answer`). Stage D4: news of someone else, and their own when no opener of their own fits, said as a plain fact then how they take it (`stances`), news on their mind from `stance_at` (25), someone close from a feeling of `stance_close_at` (4) and a rival from `stance_rival_at` (-3); an earlier job tied to it in place of the stance (`links`), remembered at `link_at` (40) or more. Stage D5: a heard line spent for a long gap, something plain said when there is nothing new, and the question off the sheet until there is (`long_gaps`); a glimpse of narration in the hall in place of a generic scene (`glimpses`). Stage D6: the cast's turning points (`turns`), at most one a person in `turn_gap_days` (84, a season). Stage D7: questions people ask the clerk (`questions`, with `one_thing`), one a person in `question_gap_days` (28), a shared one not again in the hall within `question_shared_gap_days` (7), an answer back once after `question_later_days` (10), and how an answer lands with them, as liking: `question_warm_liking` (2), `question_plain_liking` (0), `question_cold_liking` (-2) and `question_silence_liking` (-1). Stage D8: the shared answers in a chat said in the speaker's voice type as well as the default (`voiced_answers`). Dispatch puzzle stage K9: something on their mind as a short scene at the desk, from an event, in place of D2's opener (`minds`, off in the game and in the tests' fixture); see `minds` |
+| `minds` | Something on their mind (dispatch puzzle K9, with `dialog.minds`): the days something waits to be brought up before it is dropped, and a request put off waits before it comes back (`wait_days`, 3) |
 | `honesty` | Lies, dodges and holding back: whether they are on (`enabled`, off in the tests' fixture). Concealment: each privacy's weight (`privacy`), each kind of matter's stake (`stakes`), being pressed by someone with courage under `dislikes_pressing_below` (`pressed_dislike`), and being short of patience (`low_patience`). Telling: the most trust (`trust_most`) and loyalty (`loyalty_most`) add, and what a warm approach, a businesslike one about work, and pressing add. The gap at which the honest dodge and anyone else lies (`lie_gap`), what having a lie put to them adds to the stake (`contradiction_stake`), and the trust in the clerk someone named as a source loses (`named_source_trust`) |
 | `resolution` | Quest resolution's switches: whether a quest with a distance resolves in three layers, the road out, the work and the road home, each with its own fit, roll, tier and harm (`layers`, off in the tests' fixture), and whether, with the layers, the party's field skills and attributes are pooled and count in every layer (`pooling`, off in the tests' fixture), and whether, with pooling, the party may see a hidden hazard coming and choose to push on or turn back (`hazards`, off in the tests' fixture), and whether, with hidden hazards, something may follow a party home (`return`, off in the tests' fixture), and whether, with pooling, the party treats its own on the road with its Medicine and the healing items it was lent (`medicine`, off in the tests' fixture), and whether someone misfiled grows at half rather than costing their party fit (`misfiled`, off in the tests' fixture), and whether a party meets its slip's lines with no fit and no roll (`puzzle`, the dispatch puzzle, stage K1; off in the tests' fixture) |
 | `road` | A road layer's fit: its base (`base`, 105), what each day of the slip's distance takes off it (`per_day`, 5), and what each rank of the road's danger above the party's mean true rank costs (`per_rank_short`, 10; never a gain). With pooling, what each pooled point of Survival adds to both road layers (`survival_per_point`, 3), and how much each pooled point of Athletics shortens (or, below 0, lengthens) each way (`speed_per_athletics`, 0.15 of the distance) |
@@ -1671,6 +1721,7 @@ The other data files hold content:
 | `data/dialog/debrief.json` | A returning party's debrief: the gist, the questions about the job, the party and the haul, and the haggle, or for the guild's own work its worth (regional map M9) |
 | `data/dialog/trade_talk.json` | Talking terms with a tradesperson over a bill of sale |
 | `data/replies/` | The clerk's replies to what is on someone's mind (dialog D2), in draft, one kind of event per file named by its id: the event types it answers, what a reply that asks is answered as, and the replies, each with its approach and whether it asks or nods. See `docs/content/reply.md` |
+| `data/minds/` | Something on their mind (dispatch puzzle K9), in draft: `kinds.json`, the kinds of event that put something on someone's mind, and a file per kind with its scenes, each ending in a request, a confession or a lead. See `docs/content/mind.md` |
 | `data/leads/` | How the clerk words a lead (dialog D3), in draft, one wording per file named by its id: the kind of thing learned it words, the events and parts it is for, what it asks about, and the words. See `docs/content/lead.md` |
 | `data/stances/` | How someone takes news (dialog D4), in draft, one stance per file named by its id (worry, pride, envy, grief and so on): the situation it holds in, its weight, and its shared lines by voice type. See `docs/content/stance.md` |
 | `data/voices/` | The shared voices generated adventurers speak stance lines in (dialog D4), in draft, one per file: the temperament that gives it, and the order they are tried in. See `docs/content/voice.md` |
@@ -1707,6 +1758,7 @@ The other data files hold content:
 | `data/onboarding/fallbacks/` | The eleven fallbacks the candle guard draws on (`docs/content/fallback.md`) |
 | `data/onboarding/quarrel.json`, `targets.json` | The staged quarrel's sides and lines; and every key a lesson may point at |
 | `data/onboarding/segments.json` | The tutorial week with the day in segments (dispatch puzzle K7), in draft: fields laid over `start.json` (`start`), curated quests' `onboarding` blocks (`quests`) and lessons (`lessons`), read only while `calendar.segments` is on |
+| `data/onboarding/automatic_rooms.json` | The tutorial week with the rooms running themselves (dispatch puzzle K8), in draft: lessons' fields laid over the week, after `segments.json` when that is laid too, read only while `rooms.automatic` is on. A lesson it marks `retired` does not load |
 | `data/reports/exam.json` | Exam report templates, for the clerk, Hugh and Thava |
 | `data/tests.json` | The eighteen attribute test formats (R4): each one's attribute, room, body or mind, proctor, time, cost, what it needs to suit someone, what moves its score (fit), what it can catch and on what chance by the proctor's skill, the conditions a body test can leave, and the Oral's, the Panel's and the Angry Client's questions; with the default catch chances and the tags each attribute's weakness bears on |
 | `data/reports/test.json` | Attribute test report templates, in Hugh's and Jory's voices |
@@ -1723,6 +1775,7 @@ The other data files hold content:
 | `data/stones.json` | The appraisal stones (dispatch puzzle K6), in draft: each one's `name`, `text`, the attributes it `reads`, whether it is held at sign-up (`at_sign_up`, one is), its `cost` from the desk budget and the clerk's rank it needs (`rank_needed`) |
 | `data/trials.json` | How the guild proves a skill (dispatch puzzle K6), in draft: the bout at sign-up (`bout`, its tag and room) and the room each tag's trial is held in (`rooms`) |
 | `data/reports/knowledge.json` | The words of what the clerk knows (dispatch puzzle K6), in draft: the file's attributes and the day and way a skill was proven, the bout's and a trial's reports, a trial's option and detail on the Send to chit, the stones' options, and the desk's refusals |
+| `data/reports/automatic_rooms.json` | The words of the rooms that run themselves (dispatch puzzle K8), in draft: the day's log when Sister Thole sees to someone and when the temple is sent for, the temple's offer, the gauge's note for someone sent out hurt, training's options, details and reports, and the desk's refusals. `data/treatments.json` marks the treatments she gives herself (`automatic`) and those the temple replaces (`retired`) |
 | `data/bestiary/` | The bestiary (dispatch puzzle K5, K5a), in draft, one creature per file (`docs/content/creature.md`): its `name`, `kind`, `rarity`, `folk_names`, `signs` (ids into `signs.json`, which holds their words), where it `lives_in`, what it `calls_for` by force and by bargain, its usual `group`, `look_alikes`, `parts` and `lore`. 90 creatures |
 | `data/perils/` | The book of perils (dispatch puzzle K5a), in draft, one peril per file (`docs/content/peril.md`), with `signs.json`: where it is `found_in`, what it `calls_for`, how far it `runs` and its `salvage`. 30 perils |
 | `data/reports/books.json` | The two books' words (dispatch puzzle K5a, K5b), in draft: each book's heading, title, kinds, how it says where an entry lives and how many or how far, its labels and index headings, and what both share: a line, the counts, folk names, look-alikes, parts, hearsay, the day and source of what the clerk learned, the places' names, and the Collegium page's words: its offer on an entry's page (K5b), why it is refused, and the day book's line |
@@ -2249,7 +2302,8 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  numbers over many campaigns), screenshot.gd, golden.gd with
                  record_golden.gd (the golden master's campaigns, and the script
                  that records them), bench.gd (measures speed, memory and save
-                 size) and scale_world.gd (a world of about 100 people for a year)
+                 size) and scale_world.gd (a world of about 100 people: the
+                 benchmark plays its year, the slow test the first two months)
                  and tutorial_clerk.gd (a clerk who does as Wenna says, for the
                  week's tests and screenshot.gd --tutorial) and mark_follower.gd
                  (a player who knows nothing but the screen: it clicks what is
@@ -2263,8 +2317,8 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  can be followed), balance.gd with balance_sim.gd (the balance
                  tool, and its workings) and record_resolver_cases.gd (records
                  the resolver's fixed dispatches)
-tests_slow/      The slow tests, outside the everyday suite: the full year at scale
-                 (run with run_tests.gd --slow, or .gutconfig_slow.json)
+tests_slow/      The slow tests, outside the everyday suite: the golden campaign at
+                 scale (run with run_tests.gd --slow, or .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 CLAUDE.md        Notes for Claude: which tests to run when
@@ -5355,10 +5409,7 @@ open, decided as follows:
 - **`town.effects_cap` is 25**, not the brief's 20. With the town's later
   pull requests on, the golden campaign's one adventurer who likes a drink
   spends exactly 20 copper in a month (`test_downtime`). Nothing in play
-  reads the cap; only that test does. The test plays with the books not
-  learning, so every job comes in: up to day 56 the books hold the harder
-  jobs back (K-35), and with them held back Ivo Kesh's evenings out move
-  26 copper in the second month.
+  reads the cap; only that test does.
 - **Nobody goes out by day in the tutorial week** (`Onboarding.keeps_in`),
   whose lessons send the clerk to people in the hall by name. Found at the
   final full run: since pull request 4, someone following the marks could
@@ -7934,7 +7985,7 @@ fixture:
 Stage K5a, the two books' records, rules and filling in, is behind
 `books.learning` (which needs the facts), on in the game and off in the
 tests' fixture. The brief's section 10.8 has it as built, and decisions
-K-32 to K-40:
+K-43 to K-51:
 
 - **The records.** Each creature has its kind, rarity, folk names, signs
   (ids into `data/bestiary/signs.json`), where it lives (kinds of place
@@ -7974,7 +8025,7 @@ K-32 to K-40:
 
 Stage K5b puts the two books on screen. They show with the facts on, so in
 the game now, each entry printed by its rarity with `books.learning` on.
-The brief's section 10.9 has it as built, and decisions K-41 to K-44:
+The brief's section 10.9 has it as built, and decisions K-52 to K-55:
 
 - **In the drawer.** The Bestiary (tanned hide, raised bands) and the Book
   of Perils (black, brass corners) stand after the three ledgers in the
@@ -8032,6 +8083,123 @@ puzzle). It is on in the game and off in the tests' fixture
 - **The golden masters** were recorded again with it on. The first
   everyday campaign sends two people to trials and reads one again with a
   stone; the desk seldom holds more.
+
+Stage K8 is the rooms that run themselves, behind `rooms.automatic`. Its
+switch is on in the game and off in the tests' fixture; `Golden.SETTINGS`
+turns it on and `Golden.old_save_settings` takes it off again (`Infirmary`,
+`sim/infirmary.gd`; `SkillTraining`, `sim/skill_training.gd`):
+
+- **She sees to them herself.** In the infirmary's morning round
+  (`Infirmary.round`, moved out of Simulation unchanged), anyone in town
+  with a wound, sickness or fatigue on file that heals and that nothing
+  treats yet is looked over (her assessment, on the file) and given the
+  first of its treatments `data/treatments.json` marks `automatic`: bed
+  rest, or care where rest does nothing. No order, no fee, no stamp, and
+  nobody refuses. In a bed if one is free, the bed paid by the night as
+  before; at home at `infirmary.home_rest_percent` of what it saves if not.
+  A hurt nobody has filed is left to them, and walk-ins come in as before.
+- **The temple.** `temple_heal(adventurer_id)`, at the counter: the desk
+  pays `money.temple_heal` (30) and each hurt on file that heals takes half
+  the days it has left, rounded up, once each. The infirmary's view lists
+  who the temple could be sent for (`temple_heal`), and why not.
+- **Sent out hurt.** Someone hurt, not badly, counts `cover.hurt_penalty`
+  (1) lower in every skill. The job counts the truth; the dispatch form
+  counts what is on file and names them under the gauge.
+- **Training.** `train(adventurer_id, skill_id)` is free: no stamp, fee or
+  booking. They go to the room for the skill's tag (`data/trials.json`, as
+  K6's trials), run by its keeper, for `training.days_per_level` (5), and
+  may refuse. The night it ends the skill rises a level, in class or out,
+  and is proven by `training` (one already at the top is proven where it
+  is); the keeper reports. Someone gone by then has
+  nothing filed. `train_options` lists each skill with its level as the
+  file has it; the file shows the training under way (`skill_training`).
+- **Retired orders.** With the switch on the assessment, and any treatment
+  marked `automatic` or `retired` (the old temple and surgery), are refused
+  as orders, as is training at a focus (`send_to_room` "train"). Mirabel
+  appraises only a plot's evidence and an old working with no enchantment
+  (`Appraisal.still_appraised`). Wardwork, a fitted limb, sitting with
+  someone, the fitness slip ("send them out early"), the readings and the
+  exams stay.
+- **Saved.** A training under way saves as `skill_training` only when there
+  is one, so a save needs no step.
+- **The random player** sends someone to train every fourth day and now
+  and then sends someone to the temple, with the switch on.
+- **The screen** reads only the views. Sister Thole's order book has her
+  note at its head (the view's `note`) in place of the assessment order,
+  offers no order for a treatment she gives or the temple replaces (the
+  view marks them not `enabled`), and on each card the temple order, sealed
+  ("PAID"), or in faint ink why the temple cannot be sent for. The bedside
+  tags offer Temple in place of Assess and Treat. The Send to chit has "Or
+  training, to raise a skill a level" (`train_options`) in place of
+  training at a focus (`training_options` is empty with the switch on), and
+  its seal calls `train`. The file says what they are training. The
+  appraisal order gives the armoury row's `no_appraisal` and keeps its seal
+  box shut.
+- **The tutorial week** is laid over by `data/onboarding/automatic_rooms.json`
+  (draft) while the switch is on, after `segments.json` when the day is in
+  segments too (`Onboarding.content_of` lays each overlay whose switch is on
+  in turn, and `Onboarding.validate` checks the week as each lays it and as
+  both do). Sister Thole's two lessons become "Go to the Infirmary", where
+  she says she sees to the hurt herself, and a look at the card of the
+  guide's late party's hurt in her order book, where the temple order is
+  (the screen notices the book opened, `order_book`). Sending for the
+  temple ends that lesson too, but it is not asked for, as the desk may be
+  short of the fee (followed by marks alone, it has 25 copper on day 5). The training lesson is done by `train` on
+  the chit, and comes after the exam lesson, as training keeps someone away
+  some days and the exam's candidate is the one person a lesson needs then.
+  Mirabel's appraisal lesson is retired: nothing the week brings is hers to
+  appraise. A lesson an overlay marks `retired` does not load. None of the
+  four asks for a stamp. The tutorial clerk trains a skill, and sends for
+  the temple when the card offers it. `tests/test_onboarding_automatic_rooms.gd`
+  plays the week with the switch on.
+- **The golden master** was recorded again with the switch on: the random
+  player's campaigns end day 56 with 16, 19 and 19 alive, against 19, 18
+  and 18. The year at scale was not: it is recorded again once a build
+  plan, with the plan's last pull request.
+- **Tests of the orders it retires** (`test_stamping.gd`'s assessment
+  order, `test_fix_p.gd`'s bedside treatment order) play on the tests'
+  fixture, where the switch is off; `test_fix_p.gd` also opens the temple
+  at a bedside in the game as it is.
+
+Stage K9 is something on their mind, behind `dialog.minds`. It is off in
+the game and in the tests' fixture while David reads the sample
+(`Minds`, `sim/minds.gd`):
+
+- **From an event.** Each morning, for each person in town and free to come
+  to the desk, the candidates are their memories learned since the clerk
+  last talked with them (a chat in the hall or one of these scenes) and
+  within `minds.wait_days` (3), of a kind in `data/minds/kinds.json`: its
+  event types, the part their memory plays, the facts that must fit, and
+  for a kind about someone else, how much they must like them. Five kinds,
+  by weight: a friend lost (`died` or `marked_dead`, 50), a job gone wrong
+  (`quest_returned` short of a clean success, 40), a friend hurt (30), a
+  falling-out (20) and a bad night at dice (10).
+- **One a day across the hall.** The weightiest candidate with a scene that
+  can be played comes to the counter, marked "Something on their mind"
+  (ties go to the bigger event, then the stronger memory). Nobody has more
+  than one thing on their mind a day. A scene not heard by
+  closing is put away and may come back the next morning, while it waits.
+- **A scene** (`data/minds/<kind>.json`) is played at the desk through the
+  story dialog: two or three lines of theirs, the clerk's prompt, then two
+  or three choices, each with a reply and small effects. A scene with
+  `who` is that person's own and is chosen before the shared ones. Its
+  blanks are `{name}`, `{other}`, `{quest}`, `{tag}`, and in a confession
+  `{skill}`, in a lead `{road}` and `{words}`; a scene whose blanks cannot
+  all be filled is not played.
+- **Every choice leads somewhere.** A request asks for a promise (the kind's
+  `request.promise`): accepted, the clerk makes it; refused, nothing;
+  put off, it comes back once after `minds.wait_days`, without the choice
+  to put it off again. A confession owns up to the skill they claimed
+  furthest above what they have (for a job, one of its tags'), and the
+  file takes it, thanked or rebuked, as claimed at the true level, by
+  `confession`. A lead tells of something they saw on a road the clerk has
+  not heard of; noted or pressed, it goes on the map as hearsay from them,
+  and waved off, it does not.
+- **D2's opener is off** with the switch on: nobody opens a chat with a
+  memory, and the hall's "Something on their mind" is only for these.
+- **Saved.** `mind_scene`, `mind_mark` and `mind_later` save only when set,
+  so a save needs no step.
+- **The random player** answers these scenes as it answers any story.
 
 ## Writing conversations
 

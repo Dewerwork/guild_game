@@ -17,7 +17,7 @@ extends RefCounted
 ## The Simulation decides when a beat happens and applies its effects; this
 ## context only says the lines and records the choice.
 
-## What a beat may wait for. See Simulation._beat_holds().
+## What a beat may wait for. See BeatConditions.hold().
 const CONDITIONS: Array[String] = [
 	"fund_at_least", "completed_quests_at_least", "loyalty_at_least", "loyalty_below", "morale_at_least",
 	"morale_below", "rank_at_least", "filed_as", "not_filed_as", "days_signed_at_least", "after_beat",

@@ -17,6 +17,7 @@
     "bout": "the bout",
     "card": "the guild card",
     "trial": "a trial",
+    "training": "training",
     "claim": "their word"
   },
   "proven_on": "day {day}, {by}",

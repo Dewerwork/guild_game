@@ -12,8 +12,8 @@ extends GutTest
 ##
 ## If a change to what the game does is intended (a rule, the content, the
 ## random player), record again with tools/record_golden.gd and say so in the
-## commit. Never record again to make a refactor pass. The full year at scale
-## is checked by tests_slow/test_golden_year_at_scale.gd.
+## commit. Never record again to make a refactor pass. The campaign at scale
+## is checked by tests_slow/test_golden_at_scale.gd.
 
 const Golden := preload("res://tools/golden.gd")
 

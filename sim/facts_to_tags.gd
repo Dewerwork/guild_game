@@ -65,7 +65,7 @@ static func of(quest: Quest, data: GameData) -> Dictionary:
 	var facts: Variant = data.quest_def(quest.def_id).get("facts")
 	if not facts is Dictionary:
 		return {}
-	# A peril counts only with the books learning (K-40): facts naming only a peril are none before.
+	# A peril counts only with the books learning (K-51): facts naming only a peril are none before.
 	var creature: Variant = (facts as Dictionary).get("creature")
 	if not Books.on(data.tuning) and (not creature is String or (creature as String).is_empty()):
 		return {}
@@ -100,7 +100,7 @@ static func _lines_of(calls: Array, adds: int, data: GameData) -> Array[Dictiona
 ## The lines the facts give, creature and peril together: where both call
 ## for a tag, one line at the higher level plus books.peril_stack_adds, up
 ## to the top level, counted and staked as the creature's (K-28). The
-## peril counts only with the books learning (K-40).
+## peril counts only with the books learning (K-51).
 static func fact_lines(facts: Dictionary, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var creature: Variant = facts.get("creature")

@@ -6,7 +6,8 @@ extends RefCounted
 ## over), each with its own id, name, fact ids and temperament. It stands in
 ## for the load the town's people will put on the systems everyone shares (the
 ## hall, relationships, memory, the clock), not for real content. Used by
-## tools/bench.gd and the slow full-year golden master (tools/golden.gd).
+## tools/bench.gd, which plays the year, and the slow golden campaign at
+## scale (tools/golden.gd), which plays its first two months.
 
 const H := preload("res://tests/helpers.gd")
 

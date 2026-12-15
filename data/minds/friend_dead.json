@@ -1,0 +1,71 @@
+{
+  "kind": "friend_dead",
+  "about": "Someone they were close to has died. They ask for time away from the board: a promise of rest. Drafts for David.",
+  "scenes": [
+    {
+      "id": "friend_dead_things",
+      "outcome": "request",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "{name} waits at the end of the counter until the others have gone."
+        },
+        {
+          "speaker": "self",
+          "text": "{other}'s things are still on the hook by the door. Somebody has to take them to {other}'s people."
+        },
+        {
+          "speaker": "clerk",
+          "text": "Is that you?"
+        },
+        {
+          "speaker": "self",
+          "text": "It ought to be. It's a long walk, and I'd not want to be sent out while I'm about it."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "accept",
+          "text": "Go. Nobody sends you out until you're back.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll be as quick as the road lets me."
+            }
+          ],
+          "effects": {
+            "loyalty": 3
+          }
+        },
+        {
+          "answer": "refuse",
+          "text": "I can't spare you. Send them with the carrier.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "The carrier, then."
+            }
+          ],
+          "effects": {
+            "liking": -4,
+            "morale": -3
+          }
+        },
+        {
+          "answer": "later",
+          "text": "Ask me again in a few days.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "A few days. They'll keep on the hook."
+            }
+          ],
+          "effects": {
+            "liking": -1
+          }
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

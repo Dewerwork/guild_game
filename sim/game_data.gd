@@ -246,6 +246,10 @@ var turns: Array[Dictionary] = []
 ## The questions people ask the clerk, one a file (data/questions/; Questions,
 ## dialog D7).
 var questions: Array[Dictionary] = []
+## "Something on their mind" (dispatch puzzle K9; Minds): {"kinds": [the
+## kinds of data/minds/kinds.json], "scenes": {kind id: [its scenes, from
+## data/minds/<kind id>.json]}}.
+var minds: Dictionary = {}
 ## The bestiary, one creature a file (data/bestiary/<id>.json), in file-name
 ## order, and the book of perils, one peril a file (data/perils/<id>.json),
 ## in the shapes Books gives (dispatch puzzle K5a).
@@ -445,6 +449,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	for book: Array in [["bestiary", BESTIARY_DIR], ["perils", PERILS_DIR]]:
 		var signs_doc: Variant = extras.get(book[0] + "_signs", read_json(str(book[1]).path_join(SIGNS_FILE)))
 		data.book_signs[book[0]] = (signs_doc as Dictionary).duplicate() if signs_doc is Dictionary else {}
+	data.minds = extras["minds"] if extras.has("minds") else Minds.read()
 	for remedy: Dictionary in data.remedies:
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
@@ -957,6 +962,16 @@ func warnings() -> Array[String]:
 		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 		if not drafted_records.is_empty():
 			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
+	# "Something on their mind" (K9): its kinds and scenes.
+	var kinds_drafted := (minds.get("kinds", []) as Array).filter(func(kind: Variant) -> bool:
+		return kind is Dictionary and bool((kind as Dictionary).get("draft", false)))
+	var scenes_all: Array = []
+	for kind_scenes: Variant in (minds.get("scenes", {}) as Dictionary).values():
+		scenes_all.append_array(kind_scenes)
+	var scenes_drafted := scenes_all.filter(func(scene: Variant) -> bool: return scene is Dictionary and bool(scene.get("draft", false)))
+	if not kinds_drafted.is_empty() or not scenes_drafted.is_empty():
+		out.append("Draft: minds, %d of %d kinds and %d of %d scenes." % [kinds_drafted.size(), (minds.get("kinds", []) as Array).size(),
+			scenes_drafted.size(), scenes_all.size()])
 	# The dispatch puzzle's skill table and the class grants it proposes (K0).
 	for table: Array in [["skills", skill_order.map(func(id: String) -> Dictionary: return skills[id])],
 			["aspects", aspects.values()]]:
@@ -1153,6 +1168,38 @@ func home_place() -> Dictionary:
 	return {}
 
 
+## A digest of everything this data holds. Two loads of the same files with
+## the same tuning give the same digest; a changed quest, line, graph or
+## tuning value gives another. The screen checks content once a process for
+## each digest (Main), not every time it opens.
+func digest() -> String:
+	var parts := {}
+	for property: Dictionary in get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			parts[property["name"]] = _plain(get(property["name"]))
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(var_to_bytes(parts))
+	return hashing.finish().hex_encode()
+
+
+## value with the objects GameData holds written out as what is in them.
+## var_to_bytes writes any other object as its id, which no other load
+## shares, so an object this misses costs a check and never skips one.
+static func _plain(value: Variant) -> Variant:
+	if value is Tuning:
+		return (value as Tuning)._root  # its _found only remembers lookups
+	if value is DialogScript:
+		var graph := value as DialogScript
+		return [graph.id, graph.start, graph.hub, graph.on_out_of_patience, graph.player, graph.moods, graph.nodes]
+	if value is Dictionary and (value as Dictionary).values().any(func(entry: Variant) -> bool: return entry is Object):
+		var out := {}
+		for key: Variant in value:
+			out[key] = _plain(value[key])
+		return out
+	return value
+
+
 ## Checks that every file refers only to ranks, tags, and classes that exist,
 ## and that every field the simulation reads is present. Returns the problems found.
 func validate() -> Array[String]:
@@ -1220,6 +1267,9 @@ func validate() -> Array[String]:
 	problems.append_array(Books.validate(self))
 	problems.append_array(FactsToTags.validate(self))
 	problems.append_array(SheetKnowledge.validate(self))
+	if reports.has("automatic_rooms"):
+		problems.append_array(Infirmary.validate(self))
+		problems.append_array(SkillTraining.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))
@@ -1232,6 +1282,7 @@ func validate() -> Array[String]:
 	problems.append_array(Glimpses.validate(self))
 	problems.append_array(Turns.validate(self))
 	problems.append_array(Questions.validate(self))
+	problems.append_array(Minds.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

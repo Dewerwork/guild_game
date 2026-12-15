@@ -236,6 +236,10 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 	var odd := drafts.filter(func(line: String) -> bool: return line.get_slice(" ", 2) == "odd_reading")
 	assert_eq(odd.map(func(line: String) -> String: return line.get_slice(" ", 1)), ["bram_oxley", "isaura_vell", "nessa_pryce"])
 	drafts = drafts.filter(func(line: String) -> bool: return not odd.has(line))
+	# K9: what is on their mind, every kind and scene, until he has read them.
+	var minds := drafts.filter(func(line: String) -> bool: return line.begins_with("Draft: minds,"))
+	assert_eq(minds.size(), 1, str(minds))
+	drafts = drafts.filter(func(line: String) -> bool: return not minds.has(line))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)

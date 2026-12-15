@@ -20,7 +20,7 @@ extends "res://ui/paper/paper.gd"
 ## name of the block its pages start with, so a ribbon holds as the book
 ## grows.
 ##
-## While a trader who copies pages is in town (the Collegium's, K-37), an
+## While a trader who copies pages is in town (the Collegium's, K-48), an
 ## entry the copy does not yet show in full has a line to buy its page.
 ##
 ## Reads only view()["books"][book].

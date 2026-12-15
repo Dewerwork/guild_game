@@ -144,15 +144,11 @@ func test_over_many_days_every_activity_is_done() -> void:
 ## month of evenings moves in a person's coin stays under town.effects_cap,
 ## and so does their morale. Morale drifts back a point a day
 ## (morale.daily_drift), so an evening's lift is gone by morning: what a
-## month leaves is what it moved beyond that. With the books not learning,
-## so every job comes to the desk from day 1: up to day 56 the books' rule
-## holds the harder ones back (K-35), and the evenings out that leaves idle
-## are the books' doing, not downtime's.
+## month leaves is what it moved beyond that.
 func test_over_a_campaign_downtime_moves_coin_and_morale_a_little() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[0]
 	var settings := Golden.SETTINGS.duplicate()
 	settings["town.downtime"] = false
-	settings["books.learning"] = false
 	var sim := Simulation.new(H.content_data(settings), int(campaign["sim_seed"]))
 	var off := sim.tuning
 	var on := off.with_overrides({"town.downtime": true})

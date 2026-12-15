@@ -325,10 +325,10 @@ func test_the_games_facts_pass_and_are_drafts_but_for_the_approved_sample() -> v
 
 
 ## Every ordinary quest with facts asks, through the books, the level its
-## true rank asks: the books moved no balance (K-32). A quest whose lines
+## true rank asks: the books moved no balance (K-43). A quest whose lines
 ## should differ says so here.
 func test_each_quest_with_facts_asks_its_true_ranks_level() -> void:
-	# With the books learning the perils count too (K-40).
+	# With the books learning the perils count too (K-51).
 	for overrides: Dictionary in [ON, LEARNING]:
 		var data := H.content_data(overrides)
 		for def: Dictionary in data.quests:

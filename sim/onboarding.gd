@@ -22,9 +22,19 @@ const TARGETS_FILE := "targets.json"
 ## What changes in the week while the day is in segments (dispatch puzzle K7):
 ## laid over the rest by content_of().
 const SEGMENTS_FILE := "segments.json"
-## Where content_of() keeps the week as laid over, once it is made.
-const OVERLAID := "_in_segments"
-## What segments.json may change: whole fields of start.json, of a curated
+## What changes in the week while the rooms run themselves (dispatch puzzle
+## K8): laid over it after segments.json, by content_of().
+const AUTOMATIC_ROOMS_FILE := "automatic_rooms.json"
+## The overlays, in the order they are laid: the key read() keeps each under,
+## its file, and how a problem with the week as it lays it begins.
+const OVERLAYS: Array[Array] = [
+	["segments", SEGMENTS_FILE, "With the day in segments"],
+	["automatic_rooms", AUTOMATIC_ROOMS_FILE, "With the rooms running themselves"],
+]
+## Where content_of() keeps the week as laid over, once it is made: by the
+## overlays laid, joined with "+".
+const OVERLAID := "_laid_over"
+## What an overlay may change: whole fields of start.json, of a curated
 ## quest's "onboarding" block, and of a lesson.
 const OVERLAY_PARTS: Array[String] = ["start", "quests", "lessons"]
 const FOLDERS: Array[String] = ["quests", "lessons", "fallbacks"]
@@ -220,14 +230,18 @@ static func loaded(simulation: Simulation, save: Dictionary) -> Variant:
 ## Everything under a data/onboarding/ folder: {"start", "quests": {id:
 ## record}, "quest_order": [ids], "lessons": [records], "fallbacks":
 ## [records], "quarrel", "targets": [keys], "files": {folder: [[name, id]]},
-## "segments"}. An empty or missing folder gives the same shape with nothing
-## in it.
+## and each overlay by its key in OVERLAYS}. An empty or missing folder gives
+## the same shape with nothing in it.
 static func read(dir: String) -> Dictionary:
 	var out := {"start": {}, "quests": {}, "quest_order": [], "lessons": [], "fallbacks": [], "quarrel": {},
-		"targets": [], "files": {}, "staff": [], "segments": {}}
+		"targets": [], "files": {}, "staff": []}
+	var files_read: Array = [["start", START_FILE], ["quarrel", QUARREL_FILE]]
+	for overlay: Array in OVERLAYS:
+		out[overlay[0]] = {}
+		files_read.append(overlay)
 	if not DirAccess.dir_exists_absolute(dir):
 		return out
-	for pair: Array in [["start", START_FILE], ["quarrel", QUARREL_FILE], ["segments", SEGMENTS_FILE]]:
+	for pair: Array in files_read:
 		if FileAccess.file_exists(dir.path_join(pair[1])):
 			var doc: Variant = GameData.read_json(dir.path_join(pair[1]))
 			if doc is Dictionary:
@@ -259,26 +273,53 @@ static func _sort_lessons(lessons: Array) -> void:
 		return str(a.get("id", "")) < str(b.get("id", "")))
 
 
-## The week as this campaign plays it: while the day is in segments (K7),
-## with segments.json laid over it (overlaid()), made once and kept.
+## The week as this campaign plays it: with each overlay its tuning lays
+## (overlays_on()) laid over it in turn, made once and kept.
 static func content_of(data: GameData) -> Dictionary:
 	var doc := data.onboarding
-	if not Segments.on(data.tuning) or (doc.get("segments", {}) as Dictionary).is_empty():
+	var keys := overlays_on(data.tuning, doc)
+	if keys.is_empty():
 		return doc
 	if not doc.has(OVERLAID):
-		doc[OVERLAID] = overlaid(doc)
-	return doc[OVERLAID]
+		doc[OVERLAID] = {}
+	var made: Dictionary = doc[OVERLAID]
+	var joined := "+".join(PackedStringArray(keys))
+	if not made.has(joined):
+		made[joined] = with_overlays(doc, keys)
+	return made[joined]
 
 
-## The week with segments.json laid over it: each field it gives for start.json,
+## The overlays laid over the week, by their keys in OVERLAYS and in their
+## order: segments.json while the day is in segments (K7), and
+## automatic_rooms.json while the rooms run themselves (K8). One the folder
+## does not have is left out.
+static func overlays_on(tuning: Tuning, doc: Dictionary) -> Array[String]:
+	var switched := {"segments": Segments.on(tuning), "automatic_rooms": Infirmary.on(tuning)}
+	var out: Array[String] = []
+	for overlay: Array in OVERLAYS:
+		var key := str(overlay[0])
+		if bool(switched.get(key, false)) and not (doc.get(key, {}) as Dictionary).is_empty():
+			out.append(key)
+	return out
+
+
+## The week with the overlays `keys` names laid over it in turn (overlaid()).
+static func with_overlays(doc: Dictionary, keys: Array) -> Dictionary:
+	var out := doc
+	for key: Variant in keys:
+		out = overlaid(out, doc.get(str(key), {}))
+	return out
+
+
+## The week with one overlay laid over it: each field it gives for start.json,
 ## for a curated quest's "onboarding" block or for a lesson takes the place of
 ## the one there; everything else is as it was. The lessons are put in order
 ## again, as a lesson may move to another day.
-static func overlaid(doc: Dictionary) -> Dictionary:
-	var over: Dictionary = doc.get("segments", {})
+static func overlaid(doc: Dictionary, over: Dictionary) -> Dictionary:
 	var out := doc.duplicate()
 	out.erase(OVERLAID)
-	out.erase("segments")
+	for overlay: Array in OVERLAYS:
+		out.erase(overlay[0])
 	var start_record: Dictionary = (doc.get("start", {}) as Dictionary).duplicate(true)
 	start_record.merge(over.get("start", {}), true)
 	out["start"] = start_record
@@ -1522,8 +1563,9 @@ func snapshot() -> Dictionary:
 
 ## Every problem with data/onboarding/, in plain words for whoever wrote it.
 ##
-## `laid_over` is the week as segments.json leaves it, checked as the rest
-## is (_overlay_problems()); left out, the week as written.
+## `laid_over` is the week as an overlay leaves it (with_overlays()),
+## checked as the rest is (_overlay_problems()); left out, the week as
+## written.
 static func validate(data: GameData, laid_over: Dictionary = {}) -> Array[String]:
 	var problems: Array[String] = []
 	var doc := data.onboarding if laid_over.is_empty() else laid_over
@@ -1640,33 +1682,50 @@ static func validate(data: GameData, laid_over: Dictionary = {}) -> Array[String
 	return problems
 
 
-## What is wrong with segments.json (K7): a part it may not change, a field of
-## start.json, a quest or a lesson that is not there, and anything the week as
-## laid over gets wrong that the week as written does not.
+## What is wrong with the overlays (segments.json, K7; automatic_rooms.json,
+## K8): a part one may not change, a field of start.json, a quest or a lesson
+## that is not there, and anything the week as one lays it, or as both do,
+## gets wrong that the week as written does not.
 static func _overlay_problems(data: GameData, found: Array[String]) -> Array[String]:
 	var problems: Array[String] = []
 	var doc := data.onboarding
-	var over: Dictionary = doc.get("segments", {})
-	if over.is_empty():
-		return problems
+	var told: Array[String] = found.duplicate()
+	var laid: Array[String] = []
+	for overlay: Array in OVERLAYS:
+		var over: Dictionary = doc.get(str(overlay[0]), {})
+		if over.is_empty():
+			continue
+		laid.append(str(overlay[0]))
+		problems.append_array(_parts_problems(doc, over, "onboarding/%s" % overlay[1]))
+		for problem: String in validate(data, with_overlays(doc, [overlay[0]])):
+			if not told.has(problem):
+				told.append(problem)
+				problems.append("%s: %s" % [overlay[2], problem])
+	if laid.size() > 1:
+		for problem: String in validate(data, with_overlays(doc, laid)):
+			if not told.has(problem):
+				problems.append("With every overlay laid: %s" % problem)
+	return problems
+
+
+## What one overlay changes that it may not, or that is not there to change.
+static func _parts_problems(doc: Dictionary, over: Dictionary, file: String) -> Array[String]:
+	var problems: Array[String] = []
 	for key: String in over:
 		if not OVERLAY_PARTS.has(key) and not key in ["about", "draft"]:
-			problems.append("onboarding/segments.json may change only %s, not %s." % [", ".join(PackedStringArray(OVERLAY_PARTS)), key])
+			problems.append("%s may change only %s, not %s." % [file, ", ".join(PackedStringArray(OVERLAY_PARTS)), key])
 	for key: String in over.get("start", {}):
 		if not (doc.get("start", {}) as Dictionary).has(key):
-			problems.append("onboarding/segments.json changes start.json's %s, which start.json does not have." % key)
+			problems.append("%s changes start.json's %s, which start.json does not have." % [file, key])
 	for quest_id: String in over.get("quests", {}):
 		if not (doc.get("quests", {}) as Dictionary).has(quest_id):
-			problems.append("onboarding/segments.json changes the quest %s, which is not one of the week's." % quest_id)
+			problems.append("%s changes the quest %s, which is not one of the week's." % [file, quest_id])
 	var ids := (doc.get("lessons", []) as Array).map(func(record: Dictionary) -> String: return str(record.get("id", "")))
 	for lesson_id: String in over.get("lessons", {}):
 		if not ids.has(lesson_id):
-			problems.append("onboarding/segments.json changes the lesson %s, which is not a lesson." % lesson_id)
+			problems.append("%s changes the lesson %s, which is not a lesson." % [file, lesson_id])
 		elif ((over["lessons"] as Dictionary)[lesson_id] as Dictionary).has("id"):
-			problems.append("onboarding/segments.json may not change the lesson %s's id." % lesson_id)
-	for problem: String in validate(data, overlaid(doc)):
-		if not found.has(problem):
-			problems.append("With the day in segments: %s" % problem)
+			problems.append("%s may not change the lesson %s's id." % [file, lesson_id])
 	return problems
 
 
@@ -1695,4 +1754,6 @@ static func drafts(data: GameData) -> Array[String]:
 			out.append("Draft: %s's sheet and lines." % (record as Dictionary).get("short_name", (record as Dictionary).get("id", "?")))
 	if bool((data.onboarding.get("segments", {}) as Dictionary).get("draft", false)):
 		out.append("Draft: the tutorial's words for the day in segments (onboarding/segments.json).")
+	if bool((data.onboarding.get("automatic_rooms", {}) as Dictionary).get("draft", false)):
+		out.append("Draft: the tutorial's words for the rooms that run themselves (onboarding/automatic_rooms.json).")
 	return out
