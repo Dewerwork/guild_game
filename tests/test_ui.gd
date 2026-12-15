@@ -919,3 +919,38 @@ func test_someone_out_in_thornwick_is_not_in_the_hall_and_the_roster_says_so() -
 	if out_line != null:
 		assert_string_contains(out_line.text, "out in town")
 	assert_false((_find("About_a2", main.roster) as Label).text.contains("out in town"), "the other is in the hall")
+
+
+## The screen checks its content once a process for each digest. Two loads
+## of the same files share a digest; any change to what they hold does not.
+func test_a_digest_tells_one_content_from_another() -> void:
+	var plain := H.content_data().digest()
+	assert_eq(H.content_data().digest(), plain, "the same files and tuning, the same digest")
+	assert_ne(H.content_data({"examiner.months_between": 1}).digest(), plain, "a tuning value changed")
+	var quest := H.content_data()
+	(quest.quests[0] as Dictionary)["name"] = "Somewhere Else"
+	assert_ne(quest.digest(), plain, "a quest changed where it lies")
+	var graph := H.content_data()
+	(graph.dialogs.values()[0] as DialogScript).start = "elsewhere"
+	assert_ne(graph.digest(), plain, "a conversation's graph changed")
+	var read := H.content_data()
+	read.tuning.get_float("memory.faded_below")
+	assert_eq(read.digest(), plain, "reading a tuning value changes nothing")
+
+
+## Content already checked is not checked again, but what was wrong with it
+## is still said each time a screen opens on it.
+func test_a_screen_on_broken_content_says_so_every_time_it_opens() -> void:
+	var tag := ""
+	for open: int in 2:
+		var data := H.content_data()
+		tag = data.tags[0]
+		data.rumour_lines[tag] = []
+		var broken := MainScene.instantiate() as Main
+		broken.start_seed = 11
+		broken.start_data = data
+		broken.use_settings = false
+		broken.skip_moves = true
+		add_child_autofree(broken)
+	assert_push_error("classes.json has no rumours for %s" % tag)
+	assert_push_error("classes.json has no rumours for %s" % tag)

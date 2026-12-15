@@ -1056,6 +1056,38 @@ func home_place() -> Dictionary:
 	return {}
 
 
+## A digest of everything this data holds. Two loads of the same files with
+## the same tuning give the same digest; a changed quest, line, graph or
+## tuning value gives another. The screen checks content once a process for
+## each digest (Main), not every time it opens.
+func digest() -> String:
+	var parts := {}
+	for property: Dictionary in get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			parts[property["name"]] = _plain(get(property["name"]))
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(var_to_bytes(parts))
+	return hashing.finish().hex_encode()
+
+
+## value with the objects GameData holds written out as what is in them.
+## var_to_bytes writes any other object as its id, which no other load
+## shares, so an object this misses costs a check and never skips one.
+static func _plain(value: Variant) -> Variant:
+	if value is Tuning:
+		return (value as Tuning)._root  # its _found only remembers lookups
+	if value is DialogScript:
+		var graph := value as DialogScript
+		return [graph.id, graph.start, graph.hub, graph.on_out_of_patience, graph.player, graph.moods, graph.nodes]
+	if value is Dictionary and (value as Dictionary).values().any(func(entry: Variant) -> bool: return entry is Object):
+		var out := {}
+		for key: Variant in value:
+			out[key] = _plain(value[key])
+		return out
+	return value
+
+
 ## Checks that every file refers only to ranks, tags, and classes that exist,
 ## and that every field the simulation reads is present. Returns the problems found.
 func validate() -> Array[String]:

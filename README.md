@@ -1275,6 +1275,18 @@ helpers that change the game directly (`H.stock`, `C.give`) already do.
 is read-only, so code that edits a view it was given fails at once: take a
 copy first (`duplicate(true)` to change what is inside it).
 
+### The screen checks the content once a process
+
+When the screen opens, it checks the content (`GameData.validate()`) and
+reports each problem as an error, which fails a test. The check takes a
+second and a half, and a test run opens the screen some four hundred times,
+so it is made once a process for each content: `Main.content_problems`
+keeps what it found by the content's digest (`GameData.digest()`, of
+everything the data holds, its tuning and the conversations' graphs
+included), and says it again each time a screen opens on that content. A
+test that changes the data before it opens the screen gets another digest,
+and its content is checked afresh.
+
 ### Saving
 
 The game saves the campaign by itself: each morning, and when the window
