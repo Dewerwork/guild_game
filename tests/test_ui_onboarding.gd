@@ -282,7 +282,9 @@ func test_a_campaign_without_her_shows_none_of_it() -> void:
 	assert_null(main.shelf_view.crib_book)
 	assert_eq(main.guide.says.texts().size(), 0)
 	assert_eq(main.guide.marks.shown().size(), 0)
-	assert_eq((main.shelf_view.get_node("BookDrawer") as Control).size.x, 3 * (main.shelf_view.BOOK.x * 3 + 30) + 30.0, "the drawer is as it was")
+	# Three ledgers and no crib book: 30 pixels of wood each side of them.
+	assert_eq((main.shelf_view.get_node("BookDrawer") as Control).size.x,
+		2 * main.shelf_view.BOOK_STEP + main.shelf_view.BOOK.x * 3 + 60.0, "the drawer is as it was")
 	await main.go_to_desk_top()
 	assert_null(main.desk_top_view.guide_at_edge)
 

@@ -98,7 +98,7 @@
         "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd", "test_transcript_dump.gd",
         "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd",
         "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd", "test_facts_to_tags.gd",
-        "test_books.gd", "test_book_views.gd"]
+        "test_books.gd", "test_book_views.gd", "test_ui_books.gd"]
     },
     "people": {
       "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",
@@ -233,7 +233,7 @@
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
-        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd"]
+        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

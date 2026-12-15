@@ -120,7 +120,8 @@ paperwork on the desk below.
 | 101. Dispatch puzzle stage K3: reading at the desk (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, in draft.** With `items.reading` (and the enchantments), on in the game, a magical piece found on a job comes home unread (`Reading`, `sim/reading.gd`): the armoury ledger, the dispatch form's kit and the debrief's loot show only how many runes the glass shows, and its price counts each beyond two as a Boost. The traders' goods are not magical, and the seller says what each does. From the ledger a piece goes under the glass, which spends a segment of the day: pick a rune on the strip and lay a measure of a reagent on it, and it lights, flares or does nothing, at a cost to the piece's condition. A test that takes the condition past a segment's end burns out the rune under test, except the test that first lights it, and at nothing the piece breaks. The mark shows only once every other rune is lit. The sheet lists what the piece could still be; the call names the card, and a wrong one costs a segment's worth of condition. After a job, the party's best in the Arcane tag lights a rune or two on the unread pieces it carried. Seven reagents (`data/reagents.json`): the stores start with ten measures, the hedge mage and the enchanter bring three of each common and uncommon one, and ten monster parts serve for one. Mirabel will not appraise an unread piece; everything else she appraises as before, until K8. A reagent is never lent as kit. The random player reads now and then. Nothing new needs a save step. Both golden masters were recorded again with the switch on: the random player's campaigns end day 56 with 17, 16 and 17 alive, against 19, 16 and 17, and the year at scale ends with 87 alive and 1,353 in the purse, against 91 and 1,171. The reagents, their prices and pictures, the glass's words and the rough shapes are a draft for David. |
 | 102. Dispatch puzzle stage K5: facts, the bestiary and missing lines (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, switched on.** With `interview.facts` (and the puzzle), on in the game and off in the tests' fixture, a client gives facts, not tags (`FactsToTags`, `sim/facts_to_tags.gd`): the creature, how many, and its signs. The bestiary (`data/bestiary/`) drives the slip: each of the creature's tags is a line at the creature's level, a pack or many adding its pack rise, left blank. A blank line is an empty one on the slip and the dispatch form, its stake printed; the clerk rings a tag and a level on the form's short form (`write_line`, free), the slip takes whatever is written, and the cover and the gauge count it, but the party meets the truth, and the debrief shows it. Up to day 56 a client names the creature, after it only describes it; a client may name the wrong one; where the signs given fit another creature, "What does it look like?" is asked at the intake. The tracking book's last page is the Bestiary, with the rules for counts and the map. David approved the sample, and the rest is written as drafts: 62 creatures (the ordinary quests' and The Drive's) and the facts of 24 quests, each at the level its rank already asked. Both golden masters were recorded again with it on; nothing new needs a save step. |
 | 103. Dispatch puzzle stage K6: what the clerk knows (`docs/design/dispatch-puzzle-build-brief.md`) | **Done, switched on.** With `sheet.knowledge`, on in the game and off in the tests' fixture, the stones read attributes and the guild proves skills (`SheetKnowledge`, `sim/sheet_knowledge.gd`). As a sign-up is stamped, the plain stone reads the six onto the file, and the yard master's bout proves the Heavy combat skills at their true levels and reports to the desk; the starting roster has the stone's reading from day 1. The file shows each attribute as read (an odd reading in the clerk's hand, with no number), and beside a proven skill the day and the way ("day 1, the bout"). From the file's orders the desk reads someone again with the grey stone (20 copper) or, from Senior clerk, the guild lodestone. From the Send to chit, a trial in the skill's room, run by its keeper, proves a skill not yet proven, for 10 copper, a booking and a day; they may refuse. A stone proves no skill, and the attribute tests stay. The stones, the rooms by tag, the words and three odd readings (Isaura Vell, Nessa Pryce, Bram Oxley) are a draft for David. Both golden masters were recorded again with it on: the random player's campaigns end day 56 with 19, 18 and 18 alive, against 18, 18 and 19, and the year at scale ends with 86 alive and 1,141 in the purse, against 90 and 1,244. Nothing new needs a save step. |
-| 104. Dispatch puzzle stage K5a: the two books' records, rules and filling in (`docs/design/dispatch-puzzle-build-brief.md`, 10.8) | **In progress, switched off.** Behind `books.learning`, off in the game and in the tests' fixture. The bestiary holds 90 creatures and the book of perils 30, in the requirements' records, with lore, parts and signs as ids (`data/bestiary/signs.json`, `data/perils/signs.json`), all drafts (`Books`, `sim/books.gd`). Both books are checked at load. Eleven quests' facts name a peril, counted only with the switch on. With the switch on, a new copy prints each entry by its rarity, and the clerk learns the rest (`books_known`, saved): at the debrief once the job confirms the creature or peril, from the client, from a job done well, from a part brought home, from a trader's part, and from a page bought from Magister Quell (`buy_page`; `BookLearning`, `sim/book_learning.gd`). Up to day 56 the month's pool takes only jobs about common creatures and perils. The books' view (`BookViews`) shows only what the copy has printed or learned; the tracking book's last pages show it until K5b. Still to come: switching on, with the books on screen (K5b). The golden masters were recorded again: their campaigns end as before, and only the view's day-by-day trace changed. |
+| 104. Dispatch puzzle stage K5a: the two books' records, rules and filling in (`docs/design/dispatch-puzzle-build-brief.md`, 10.8) | **In progress, switched off.** Behind `books.learning`, off in the game and in the tests' fixture. The bestiary holds 90 creatures and the book of perils 30, in the requirements' records, with lore, parts and signs as ids (`data/bestiary/signs.json`, `data/perils/signs.json`), all drafts (`Books`, `sim/books.gd`). Both books are checked at load. Eleven quests' facts name a peril, counted only with the switch on. With the switch on, a new copy prints each entry by its rarity, and the clerk learns the rest (`books_known`, saved): at the debrief once the job confirms the creature or peril, from the client, from a job done well, from a part brought home, from a trader's part, and from a page bought from Magister Quell (`buy_page`; `BookLearning`, `sim/book_learning.gd`). Up to day 56 the month's pool takes only jobs about common creatures and perils. The books' view (`BookViews`) shows only what the copy has printed or learned; the two books at the desk show it (K5b, row 105). Still to come: switching on, with David's word on the drafts. The golden masters were recorded again: their campaigns end as before, and only the view's day-by-day trace changed. |
+| 105. Dispatch puzzle stage K5b: the two books on screen (`docs/design/dispatch-puzzle-build-brief.md`, 10.9) | **Done; the books' learning still switched off.** With the facts on, so in the game now, the Bestiary and the Book of Perils stand in the drawer under the desk beside the tracking book, in their own bindings, and open on the desk top as books of facing pages (`ClerkBook`, `ui/desk/clerk_book.gd`): contents, a page for each entry with an empty plate, its name and its rows (print for what was printed, the clerk's hand with the day and where from for what was learned, a ruled blank for the rest), indexes whose every line is a link, letter tabs down the edge, and two ribbons each, saved in the layout record. The dispatch form's short form offers "Look it up in" either book, which opens beside the form. With the books learning, an entry's page sells its copied page while Magister Quell is in town (`buy_page`). The tracking book's stand-in pages are gone. Nothing in the simulation changes with learning off, and the golden masters stand. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -1724,7 +1725,7 @@ The other data files hold content:
 | `data/reports/knowledge.json` | The words of what the clerk knows (dispatch puzzle K6), in draft: the file's attributes and the day and way a skill was proven, the bout's and a trial's reports, a trial's option and detail on the Send to chit, the stones' options, and the desk's refusals |
 | `data/bestiary/` | The bestiary (dispatch puzzle K5, K5a), in draft, one creature per file (`docs/content/creature.md`): its `name`, `kind`, `rarity`, `folk_names`, `signs` (ids into `signs.json`, which holds their words), where it `lives_in`, what it `calls_for` by force and by bargain, its usual `group`, `look_alikes`, `parts` and `lore`. 90 creatures |
 | `data/perils/` | The book of perils (dispatch puzzle K5a), in draft, one peril per file (`docs/content/peril.md`), with `signs.json`: where it is `found_in`, what it `calls_for`, how far it `runs` and its `salvage`. 30 perils |
-| `data/reports/books.json` | The two books' words (dispatch puzzle K5a), in draft: each book's heading, title, kinds, how it says where an entry lives and how many or how far, its labels and index headings, and what both share: a line, the counts, folk names, look-alikes, parts, hearsay, the day and source of what the clerk learned, the places' names, and the Collegium page's words |
+| `data/reports/books.json` | The two books' words (dispatch puzzle K5a, K5b), in draft: each book's heading, title, kinds, how it says where an entry lives and how many or how far, its labels and index headings, and what both share: a line, the counts, folk names, look-alikes, parts, hearsay, the day and source of what the clerk learned, the places' names, and the Collegium page's words: its offer on an entry's page (K5b), why it is refused, and the day book's line |
 | `data/reports/debrief_beats.json` | The words every beat shares (dispatch puzzle K4), in draft: the line after a covered one a piece helped (`with_item`), what a failed line's stake cost (`stakes`: `time`, `reward`, `blood` as `hurt` or `spared` by whether anyone came to harm there, and the job's by the layer), and a line nobody could try, by tag (`nobody`, each `near_miss` and `failed`) |
 | `data/reports/repute.json` | The town's regard for the guild on the month's summary: the line's name and words for each of five bands |
 | `data/reports/review.json` | The monthly review's words: each part's name and a line for good, fair and poor, each result, and what follows (a mark against, a promotion, a warning struck off, a warning, formal notice, dismissal, and the clerk's rank) |
@@ -7895,8 +7896,9 @@ fixture:
   one. Where the signs given fit another creature too, the intake offers
   "What does it look like?" (`has_more_signs`), and the client's answer is
   noted on the form.
-- **The tracking book.** Its last pages are the two books as the clerk's
-  copy has them (K5a, below), the Bestiary ending with the rules: the count rule, and the map's (a terrain
+- **The two books.** The Bestiary and the Book of Perils, books of their
+  own in the drawer (K5b, below), as the clerk's copy has them (K5a), the
+  Bestiary ending with the rules: the count rule, and the map's (a terrain
   crossed for `region.tag_min_cells` squares off the made roads gives its
   tag from `region.terrain_tags`, at the level of the road's danger, the
   tables K1's roads draw their lines from).
@@ -7960,12 +7962,40 @@ decisions K-32 to K-39:
   order of name: print for what was printed, the clerk's hand with the day
   and source for what was learned, a blank for the rest, and the indexes of
   names, signs and (the perils) places. Built once and kept until what
-  they show changes, since they are most of what a view costs. Until K5b
-  the tracking book's last pages show them.
+  they show changes, since they are most of what a view costs. The two
+  books at the desk show them (K5b, below).
 - **The content.** 90 creatures (the 62 built and 28 more) and 30 perils,
   as drafts, each with lore and its parts or salvage. Eleven quests' facts
   name a peril, at the level the quest's rank asks; four perils were
   fitted to their quests. A quest's peril counts only with the switch on.
+
+Stage K5b puts the two books on screen. They show with the facts on, so in
+the game now, printed in full while `books.learning` stays off. The brief's
+section 10.9 has it as built, and decisions K-41 to K-44:
+
+- **In the drawer.** The Bestiary (tanned hide, raised bands) and the Book
+  of Perils (black, brass corners) stand after the three ledgers in the
+  drawer under the desk, the same size as each other; each opens on the
+  desk top, and putting it down goes back under the desk. The books in the
+  drawer are a little narrower than before, and the cash box and the pouch
+  stand further along, so five fit.
+- **A book** (`ClerkBook`). Facing pages: the title and contents, then a
+  page for each entry in order of name with an empty plate at the top, its
+  name, and its rows, print for what was printed, the clerk's hand with the
+  day and where from for what was learned, a ruled blank for the rest; then
+  the indexes, every line a link, and the Bestiary's rules. Letter tabs
+  down the right margin turn to a letter's first page.
+- **Ribbons.** Two in each book's top margin. Click one not in the book to
+  lay it in at the pages shown, one in the book to turn to its pages, one in
+  the pages shown to take it out. The layout record keeps where they lie
+  (`ribbons`), saved with the game.
+- **Beside the form.** "Look it up in" under the dispatch form's lines
+  opens either book beside the form, over the counter and a little smaller;
+  it stays open while the form is written on. Its name again, Esc, or
+  putting the form away puts it down.
+- **The Collegium's page.** With the books learning, while Magister Quell
+  is in town, an entry the copy does not show in full ends with a line to
+  buy his copy of the page (`buy_page`), or why it cannot be bought now.
 
 Stage K6 is what the clerk knows, behind `sheet.knowledge` (which needs the
 puzzle). It is on in the game and off in the tests' fixture

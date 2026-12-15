@@ -25,7 +25,8 @@ extends "res://ui/paper/paper.gd"
 ## With the facts on (K5), a line the client did not give is an empty one,
 ## and under it a short form: a tag and a level to ring, which the slip
 ## takes as written (line_written); "none" rubs it out. The cover and the
-## gauge then count the line as written.
+## gauge then count the line as written. Under the lines, "Look it up in"
+## names the clerk's two books (K5b): each opens beside the form.
 ##
 ## Who is called over and sent back is Main's business, through the tags on
 ## people in the hall; the form is told with show_counter().
@@ -42,6 +43,8 @@ signal put_away_requested
 signal route_requested(quest_id: String, out_points: Array, back_points: Array, theirs: bool)
 ## A tag and level written on an empty line of the slip, or tag "" to rub it out (K5).
 signal line_written(quest_id: String, index: int, tag: String, level: int)
+## One of the clerk's two books is wanted beside the form (K5b).
+signal book_requested(book: String)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
@@ -173,6 +176,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_gauge = null
 	if not puzzle.is_empty():
 		add_section(str(puzzle.get("heading", "The job asks")))
+		var forms := 0
 		for i: int in (puzzle["lines"] as Array).size():
 			var line: Dictionary = puzzle["lines"][i]
 			var line_label := UiKit.wrapped(str(line["text"]), UiKit.INK, SMALL_PRINT)
@@ -181,6 +185,9 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 			_line_labels.append(line_label)
 			if puzzle.has("write") and (bool(line.get("empty", false)) or bool(line.get("written", false))):
 				add_block(_line_form(line, puzzle["write"]))
+				forms += 1
+		if forms > 0 and not (view.get("books", {}) as Dictionary).is_empty():
+			add_block(_look_up(view["books"]))
 		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
 		_gauge.name = "Gauge"
 		add_block(_gauge)
@@ -703,6 +710,21 @@ func _line_form(line: Dictionary, choices: Dictionary) -> Control:
 	box.add_child(tags)
 	box.add_child(levels)
 	return box
+
+
+## "Look it up in" and each of the clerk's books by name: pressed, it opens
+## beside the form, and pressed again, it is put down.
+func _look_up(books: Dictionary) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "LookUp"
+	var words := UiKit.label("Look it up in", UiKit.PRINT_FADED, SMALL_PRINT)
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
+	for book: String in books:
+		var open_it := UiKit.button(str((books[book] as Dictionary).get("heading", book)), "LookUp_" + book)
+		open_it.pressed.connect(func() -> void: book_requested.emit(book))
+		row.add_child(open_it)
+	return row
 
 
 ## After a line is written on the slip: each line's cover, read again.

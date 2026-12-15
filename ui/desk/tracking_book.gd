@@ -35,11 +35,8 @@ extends "res://ui/paper/paper.gd"
 ## its markers, written as the notes are. The map itself is drawn by the
 ## regional map's stages (M4, M5); until then its markers are written out.
 ##
-## With the facts on (dispatch puzzle K5, K5a), the two books follow: the
-## Bestiary and the Book of Perils, each entry as the clerk's copy shows it
-## (BookViews), what was learned in the clerk's hand with when and where
-## from, and the Bestiary's rules for turning a client's facts into lines.
-## Stage K5b gives them their own books at the desk.
+## The Bestiary and the Book of Perils are books of their own beside it in
+## the drawer (dispatch puzzle K5b; ClerkBook).
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
@@ -122,9 +119,6 @@ func show_view(view: Dictionary) -> void:
 		_case_notes_page(notes, view.get("custom", {}))
 	if not marked.is_empty() and not on_the_map:
 		_map_page(marked, view.get("custom", {}), notes.is_empty())
-	if view.has("books"):
-		for book: String in view["books"]:
-			_book_pages(book, view["books"][book])
 	_settle()
 
 
@@ -147,34 +141,6 @@ func _roads_page(roads: Array) -> void:
 			UiKit.INK_FAINT, SMALL_PRINT))
 		entry.add_child(rule())
 		add_block(entry)
-
-
-## A book's pages (K5a): each entry, as its copy shows it, then the rules.
-func _book_pages(book: String, shown: Dictionary) -> void:
-	if (shown.get("entries", []) as Array).is_empty():
-		return
-	start_page()
-	add_section(str(shown.get("heading", "")))
-	var prefix := "Creature_" if book == "bestiary" else "Peril_"
-	for entry: Dictionary in shown.get("entries", []):
-		var block := UiKit.vbox(1)
-		block.name = prefix + str(entry["id"])
-		var name_line := UiKit.wrapped(str(entry["name"]), UiKit.INK, SMALL_PRINT)
-		name_line.add_theme_font_override("font", UiKit.bold_font())
-		block.add_child(name_line)
-		for row: Dictionary in entry.get("rows", []):
-			if bool(row.get("blank", false)):
-				block.add_child(UiKit.wrapped("%s: ________" % row["label"], UiKit.INK_FAINT, SMALL_PRINT))
-				continue
-			var said: Label = UiKit.hand(str(row["text"])) if bool(row["hand"]) else UiKit.wrapped(str(row["text"]), UiKit.INK, SMALL_PRINT)
-			said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			block.add_child(said)
-			if not str(row["note"]).is_empty():
-				block.add_child(UiKit.wrapped(str(row["note"]), UiKit.INK_FAINT, SMALL_PRINT))
-		block.add_child(rule())
-		add_block(block)
-	for line: String in shown.get("rules", []):
-		add_block(UiKit.wrapped(line, UiKit.INK, SMALL_PRINT))
 
 
 ## The Field notes page: what the clerk has learned, place by place.

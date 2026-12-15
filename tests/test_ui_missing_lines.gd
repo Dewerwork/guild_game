@@ -3,8 +3,9 @@ extends GutTest
 ## (docs/design/dispatch-puzzle-build-brief.md, 10): with the switch on, the
 ## dispatch form shows an empty line with a short form under it, a tag and a
 ## level to ring; ringing both writes the line on the slip, and the form's
-## cover reads it; "none" rubs it out. The tracking book's last page is the
-## bestiary. Like test_ui.gd, these press the real buttons.
+## cover reads it; "none" rubs it out. The Bestiary, a book of its own since
+## K5b (test_ui_books.gd), has the creature's page. Like test_ui.gd, these
+## press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -75,15 +76,15 @@ func test_with_the_facts_off_there_is_no_short_form() -> void:
 	assert_null(main.dispatch_form.find_child("LineForm0", true, false))
 
 
-func test_the_tracking_books_last_page_is_the_bestiary() -> void:
+func test_the_bestiary_has_the_creatures_page() -> void:
 	_use()
-	main._on_tracking_book()
+	main._open_clerk_book("bestiary")
 	await wait_process_frames(1)
-	var entry := main.tracking_book.find_child("Creature_rat", true, false)
-	assert_not_null(entry, "the rat's entry")
-	if entry != null:
-		var texts: Array[String] = []
-		for label: Node in entry.find_children("*", "Label", true, false):
-			texts.append((label as Label).text)
-		assert_string_contains("\n".join(PackedStringArray(texts)), "sacks chewed")
-	main.tracking_book.close()
+	var book: Control = main.clerk_books["bestiary"]
+	assert_not_null(book.find_child("Entry_rat", true, false), "the rat's page")
+	var texts: Array[String] = []
+	for label: Node in book.find_children("Row_rat_*", "", true, false):
+		for said: Node in label.find_children("*", "Label", true, false):
+			texts.append((said as Label).text)
+	assert_string_contains("\n".join(PackedStringArray(texts)), "sacks chewed")
+	book.call("close")

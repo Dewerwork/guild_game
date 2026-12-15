@@ -755,6 +755,30 @@ func test_the_tracking_book_at_its_fullest() -> void:
 	await _check_paper(main.tracking_book, "the tracking book")
 
 
+## The clerk's two books (K5b) with the game's own content, every entry
+## printed in full (the longest a page gets), and the drawer they stand in;
+## then the Bestiary as a new copy shows it, with each page for sale.
+func test_the_two_books_at_their_fullest_and_the_drawer_with_them() -> void:
+	main.use_simulation(Simulation.new(H.content_data({"resolution.puzzle": true, "interview.facts": true}), 11))
+	main.refresh()
+	await main.go_to_shelf()
+	await _check(main.shelf_view, "the shelf with the two books in the drawer")
+	for which: String in ["bestiary", "perils"]:
+		await main._open_book(which)
+		await _check_paper(main.clerk_books[which], "the %s" % which)
+		(main.clerk_books[which] as Paper).close()
+	# Learning, with every entry offered as a copied page.
+	main.use_simulation(Simulation.new(H.content_data({"resolution.puzzle": true, "interview.facts": true,
+		"books.learning": true}), 11))
+	for trader: Market.Trader in main.sim.traders:
+		trader.visiting = true
+	main.sim.changed()
+	main.refresh()
+	await main._open_book("bestiary")
+	await _check_paper(main.clerk_books["bestiary"], "the bestiary while learning, with pages for sale")
+	(main.clerk_books["bestiary"] as Paper).close()
+
+
 func test_the_day_book_with_sixty_lines() -> void:
 	var view := main.sim.view().duplicate()  # a copy: the view is shared
 	var lines: Array = []

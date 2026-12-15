@@ -1,5 +1,5 @@
 {
-  "about": "The two books at the desk (dispatch puzzle K5a; Books, BookViews): their titles, the kinds of entry, and the words a page and an index are printed in. Drafts for David.",
+  "about": "The two books at the desk (dispatch puzzle K5a and K5b; Books, BookViews, ClerkBook): their titles, the kinds of entry, and the words a page and an index are printed in. Drafts for David.",
   "draft": true,
   "bestiary": {
     "heading": "Bestiary",
@@ -85,6 +85,7 @@
     "lore": "Lore"
   },
   "party": "{name}'s party",
+  "page_offer": "{trader} has a copy of this page to sell: {cost} copper.",
   "page_bought": "Bought a copied page of {name} from {trader} for {cost} copper.",
   "refused": {
     "off": "The books are printed in full: there is nothing to copy.",

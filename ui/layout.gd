@@ -21,6 +21,9 @@ extends RefCounted
 ##   faint outline until something else is put there (ARM-5).
 ## - `labels`: a store's spot ("armoury:shelf_1") to the words on its brass
 ##   plate, at most LABEL_LENGTH characters (ARM-4).
+## - `ribbons`: each of the clerk's two books ("bestiary", "perils") to where
+##   its two ribbons lie, each the name of the block its pages start with,
+##   "" for one not in the book (dispatch puzzle K5b).
 ##
 ## Anything without an entry gets a place worked out from what it is, never a
 ## random draw: a folder nobody has moved sits in the order the shelf gives
@@ -33,6 +36,7 @@ var stamps: Dictionary = {}
 var slips: Dictionary = {}
 var items: Dictionary = {}
 var labels: Dictionary = {}
+var ribbons: Dictionary = {}
 ## Each furnishing's spot in your room, by uid (L7).
 var furnishings: Dictionary = {}
 
@@ -237,7 +241,8 @@ func set_label(spot: String, text: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true),
-		"items": items.duplicate(true), "labels": labels.duplicate(), "furnishings": furnishings.duplicate()}
+		"items": items.duplicate(true), "labels": labels.duplicate(), "furnishings": furnishings.duplicate(),
+		"ribbons": ribbons.duplicate(true)}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -247,3 +252,4 @@ func from_dict(data: Dictionary) -> void:
 	items = (data.get("items", {}) as Dictionary).duplicate(true)
 	labels = (data.get("labels", {}) as Dictionary).duplicate()
 	furnishings = (data.get("furnishings", {}) as Dictionary).duplicate()
+	ribbons = (data.get("ribbons", {}) as Dictionary).duplicate(true)

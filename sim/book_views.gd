@@ -12,9 +12,12 @@ extends RefCounted
 ## "text", "hand": true when the clerk wrote it in, "note": the day and
 ## where from, small, "links": [{"id", "name"}] for a row that names other
 ## entries}; a field the page has but the copy does not yet show is a row
-## with its label and "blank": true, and no text. An index is {"id",
-## "heading", "lines": [{"text", "links": [{"id", "name"}]}]}, lines in
-## order of their words. Words are data/reports/books.json's.
+## with its label and "blank": true, and no text. With the books learning,
+## an entry a visiting trader would copy has "page" (BookLearning.page_offer).
+## An index is {"id", "heading", "lines": [{"text", "links": [{"id",
+## "name"}]}]}, lines in order of their words. Words are
+## data/reports/books.json's. The screen shows them as two books
+## (ui/desk/clerk_book.gd, K5b).
 
 
 ## Where the books' view is kept on the simulation (as metadata, never saved).
@@ -107,7 +110,11 @@ static func entry_view(sim: Simulation, book: String, id: String) -> Dictionary:
 				{"name": _part_name(data, part), "aspect": str(aspect.get("name", part.get("aspect", "")))})))
 	if not str(def.get("lore", "")).is_empty():
 		rows.append_array(_field(sim, book, id, "lore", str(def["lore"]), false))
-	return {"id": id, "name": name, "letter": name.substr(0, 1).to_upper(), "rows": rows}
+	var out := {"id": id, "name": name, "letter": name.substr(0, 1).to_upper(), "rows": rows}
+	var page := BookLearning.page_offer(sim, book, id)
+	if not page.is_empty():
+		out["page"] = page
+	return out
 
 
 ## A field's row: the text where the copy shows it, a blank row with its

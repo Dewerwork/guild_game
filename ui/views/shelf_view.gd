@@ -10,7 +10,8 @@ extends "res://ui/views/view.gd"
 ## the layout record, never in the simulation.
 ##
 ## Below the shelves: a drawer with the tracking book, the day book and the
-## stock ledger, each opened on the desk top by clicking it; the cash box
+## stock ledger, and with the facts on the Bestiary and the Book of Perils
+## (dispatch puzzle K5b), each opened on the desk top by clicking it; the cash box
 ## and the coin pouch, which show no figure until opened; and the small
 ## drawer with the Missing and Deceased stamps (STP-6): click it open and
 ## pick one up; fetching it is the confirmation. Up arrow or Esc goes back
@@ -30,6 +31,8 @@ signal cash_box_pressed
 signal purse_pressed
 ## The outgoing clerk's crib book, beside the others (the tutorial week).
 signal crib_book_pressed
+## One of the clerk's two books (K5b): "bestiary" or "perils".
+signal clerk_book_pressed(book: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
@@ -51,11 +54,16 @@ const ROW_HEIGHT := 204.0
 ## when there is room.
 const PLATE := 36.0
 const GAP := 8.0
-## The drawer of books, the cash box and the pouch, below the shelves.
+## The drawer of books, the cash box and the pouch, below the shelves. Each
+## book stands BOOK_STEP from the last.
 const BOOKS_AT := Vector2(96, 780)
-const BOOK := Vector2i(60, 42)
-const CASH_BOX_AT := Vector2(840, 804)
-const POUCH_AT := Vector2(1110, 810)
+const BOOK := Vector2i(48, 42)
+const BOOK_STEP := 162.0
+const CASH_BOX_AT := Vector2(1024, 804)
+const POUCH_AT := Vector2(1236, 810)
+## The two books with the facts on, after the ledgers: their places and covers.
+const CLERK_BOOKS := {"bestiary": {"node": "BestiaryBook", "cover": "hide", "tip": "The Bestiary"},
+	"perils": {"node": "PerilsBook", "cover": "black", "tip": "The Book of Perils"}}
 const STAMP_DRAWER_AT := Vector2(1410, 978)
 const FOLDER_SIZE := Vector2i(30, 44)
 const S := Pixel.SCALE
@@ -107,6 +115,8 @@ var desk_budget: DeskObject
 var purse: DeskObject
 ## The crib book, or null in a campaign that began without the tutorial.
 var crib_book: DeskObject
+## The Bestiary and the Book of Perils, by book: shown with the facts on.
+var clerk_books: Dictionary = {}
 ## The crib book is smaller than the ledgers.
 const CRIB_BOOK := Vector2i(26, 36)
 
@@ -227,7 +237,7 @@ func _build_drawer() -> void:
 	inside.set_border_width_all(6)
 	box.add_theme_stylebox_override("panel", inside)
 	box.position = BOOKS_AT - Vector2(30, 30)
-	box.size = Vector2(3 * (BOOK.x * S + 30) + 30, BOOK.y * S + 60)
+	box.size = Vector2(_drawer_wide(), BOOK.y * S + 60)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	tracking_book = _book("TrackingBook", 0, "red", "The tracking book")
@@ -236,6 +246,14 @@ func _build_drawer() -> void:
 	day_book.pressed.connect(func() -> void: day_book_pressed.emit())
 	armoury = _book("Armoury", 2, "green", "The stock ledger")
 	armoury.pressed.connect(func() -> void: armoury_pressed.emit())
+	var place := 3
+	for which: String in CLERK_BOOKS:
+		var shown: Dictionary = CLERK_BOOKS[which]
+		var book := _book(str(shown["node"]), place, str(shown["cover"]), str(shown["tip"]))
+		book.visible = false
+		book.pressed.connect(func() -> void: clerk_book_pressed.emit(which))
+		clerk_books[which] = book
+		place += 1
 	desk_budget = DeskObject.new("DeskBudget", CASH_BOX_AT, Vector2(60, 36) * S)
 	desk_budget.set_picture(DeskArt.cash_box(60, 36))
 	desk_budget.tooltip_text = "The cash box"
@@ -253,24 +271,54 @@ func _build_drawer() -> void:
 func show_crib_book(on: bool) -> void:
 	if on == (crib_book != null):
 		return
-	var box: Control = get_node("BookDrawer")
-	var wider := CRIB_BOOK.x * S + 24.0
 	if not on:
 		crib_book.queue_free()
 		crib_book = null
-		box.size.x -= wider
+		_fit_drawer()
 		return
-	box.size.x += wider
-	crib_book = DeskObject.new("CribBook", BOOKS_AT + Vector2(3 * (BOOK.x * S + 30) + 6, (BOOK.y - CRIB_BOOK.y) * S),
+	crib_book = DeskObject.new("CribBook", BOOKS_AT + Vector2(_crib_x(), (BOOK.y - CRIB_BOOK.y) * S),
 		Vector2(CRIB_BOOK) * S)
 	crib_book.set_picture(DeskArt.book(CRIB_BOOK.x, CRIB_BOOK.y, "worn", true))
 	crib_book.tooltip_text = UiKit.tip("The crib book")
 	crib_book.pressed.connect(func() -> void: crib_book_pressed.emit())
 	add_child(crib_book)
+	_fit_drawer()
+
+
+## How many full-sized books stand in the drawer: the three ledgers, and
+## the two books with the facts on.
+func _books_across() -> int:
+	var across := 3
+	for which: String in clerk_books:
+		if (clerk_books[which] as Control).visible:
+			across += 1
+	return across
+
+
+## The drawer is as wide as the books standing in it; the crib book stands
+## after the others.
+func _fit_drawer() -> void:
+	(get_node("BookDrawer") as Control).size.x = _drawer_wide()
+	if crib_book != null:
+		crib_book.position.x = BOOKS_AT.x + _crib_x()
+
+
+## From the drawer's left edge to its right: 30 pixels of wood each side of
+## the books, and the crib book after them when it is there.
+func _drawer_wide() -> float:
+	var wide := (_books_across() - 1) * BOOK_STEP + BOOK.x * S + 60.0
+	if crib_book != null:
+		wide += CRIB_BOOK.x * S + 24.0
+	return wide
+
+
+## Where the crib book stands, from the first book's left edge.
+func _crib_x() -> float:
+	return (_books_across() - 1) * BOOK_STEP + BOOK.x * S + 36.0
 
 
 func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObject:
-	var book := DeskObject.new(node_name, BOOKS_AT + Vector2(place * (BOOK.x * S + 30), 0), Vector2(BOOK) * S)
+	var book := DeskObject.new(node_name, BOOKS_AT + Vector2(place * BOOK_STEP, 0), Vector2(BOOK) * S)
 	book.set_picture(DeskArt.book(BOOK.x, BOOK.y, cover, false))
 	book.tooltip_text = UiKit.tip(tip)
 	add_child(book)
@@ -282,6 +330,12 @@ func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObj
 func show_view(view: Dictionary) -> void:
 	var worried := (view["tracking"] as Array).any(func(row: Dictionary) -> bool: return str(row["status"]) in ["Overdue", "Missing"])
 	tracking_book.set_picture(DeskArt.book(BOOK.x, BOOK.y, "red", worried))
+	# The two books stand in the drawer while the facts are on (K5b).
+	var books_on := view.has("books")
+	if books_on != (clerk_books["bestiary"] as Control).visible:
+		for which: String in clerk_books:
+			(clerk_books[which] as Control).visible = books_on
+		_fit_drawer()
 
 
 ## Pulls the drawer out, or pushes it shut.

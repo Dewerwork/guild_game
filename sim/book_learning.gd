@@ -130,6 +130,21 @@ static func page_price(data: GameData, book: String, id: String) -> int:
 	return int((prices as Dictionary).get(rarity, 0)) if prices is Dictionary else 0
 
 
+## The line on an entry's page to buy its copied page (K5b): while a trader
+## who copies pages is in town and the clerk's copy is not complete,
+## {"trader", "text", "refused": why not now, or ""}. Otherwise, and always
+## with the books not learning, {}.
+static func page_offer(sim: Simulation, book: String, id: String) -> Dictionary:
+	if not Books.on(sim.tuning) or Books.complete(sim, book, id):
+		return {}
+	for trader: Market.Trader in sim.traders:
+		if trader.visiting and bool(sim.data.trader_def(trader.id).get("pages", false)):
+			return {"trader": trader.id, "text": str(_words(sim.data).get("page_offer", "")).format(
+				{"trader": trader.name, "cost": page_price(sim.data, book, id)}),
+				"refused": page_refusal(sim, trader.id, book, id)}
+	return {}
+
+
 ## Why the clerk may not buy an entry's page from a trader now, or "".
 static func page_refusal(sim: Simulation, trader_id: String, book: String, id: String) -> String:
 	var refused: Dictionary = _words(sim.data).get("refused", {})
