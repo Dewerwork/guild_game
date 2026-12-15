@@ -1090,9 +1090,11 @@ GUT with only a warning, so GUT alone would still say every test passed; the
 runner names it and quotes the parse error. The exit code is 1 if anything is
 wrong. Each process's whole output is in `tests/results/shard_N.log`.
 
-**Before a pull request**, run the same with `--slow`. The tests a pull
-request's changes touch must pass; that is the check for a pull request.
-Run every test, the slow one too, when a change restructures the simulation,
+**Before a pull request**, run the same. The tests a pull request's changes
+touch must pass; that is the check for a pull request. Add `--slow` only
+when the change is meant to leave what the game does as it was, a refactor
+(see "The slow test", below). Run every test, the slow one too, when a
+change restructures the simulation,
 when the runner says it is running every test anyway, and with the last pull
 request of a build plan:
 
@@ -1231,9 +1233,11 @@ clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
 than a year can give), so it is always a whole year: the random player's
 clerk is careless, and whether they would last is chance, moved by any
 change to the game. The benchmark at scale plays the same world. It
-takes minutes, so it is not in the everyday suite. `tools/run_tests.gd`
-runs it with `--slow` when a change touches the simulation or the content.
-Run it before merging anything that restructures the simulation:
+takes about seven minutes (in a cloud container with four processors), so
+it is not in the everyday suite. `tools/run_tests.gd` runs it with `--slow`
+when a change touches the simulation or the content. Run it before merging
+a refactor, anything meant to leave what the game does as it was, and with
+the last pull request of a build plan:
 
 ```bash
 godot --headless -s tools/run_tests.gd --path . -- --module=slow
@@ -1245,7 +1249,13 @@ or with GUT's own command:
 godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
 ```
 
-Record it again with:
+It changes with almost any change to the game, and then there is nothing to
+do but record it again, so it is recorded again once a build plan, with the
+plan's last pull request, not with each pull request that changes the game.
+In between, its recording may be out of date. A refactor in the middle of a
+plan first runs it on the commit before the refactor; if it fails there,
+record it again in a commit of its own, and then the refactor must leave it
+passing. Record it again with:
 
 ```bash
 godot --headless -s tools/record_golden.gd --path . -- --scale
