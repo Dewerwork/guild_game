@@ -88,6 +88,10 @@ const SETTINGS := {
 	# guild card prove skills (dispatch puzzle K6).
 	"sheet.knowledge": true,
 	"sheet.field_min": -3,
+	# The rooms run themselves: the infirmary sees to the hurt on file, the
+	# temple at the counter halves the days, and training a skill is one
+	# choice (dispatch puzzle K8).
+	"rooms.automatic": true,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
 	# its own (M2).
@@ -230,6 +234,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("items.reading")
 	settings.erase("interview.facts")
 	settings.erase("sheet.knowledge")
+	settings.erase("rooms.automatic")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

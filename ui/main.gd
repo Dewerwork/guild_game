@@ -1692,6 +1692,7 @@ func open_infirmary_paper(adventurer_id: String = "", report: Dictionary = {}, b
 	elif infirmary_paper.get_parent() != infirmary_view:
 		_home_infirmary_paper()
 	infirmary_paper.open_for(sim.view(), report, adventurer_id, box)
+	guide.noticed("order_book")
 
 
 ## The order book goes back to the ward after a talk, closed.

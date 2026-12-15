@@ -228,7 +228,9 @@ func _act(sim: Simulation, condition: Dictionary) -> void:
 		"train":
 			_train_skill(sim)
 		"temple_heal":
-			if who != null:
+			# Only when the card offers it: the desk may not have the fee.
+			var temple: Dictionary = (sim.view()["infirmary"] as Dictionary).get("temple_heal", {})
+			if who != null and str((temple.get("people", {}) as Dictionary).get(who.id, "no")).is_empty():
 				sim.temple_heal(who.id)
 		"assess":
 			if who != null:

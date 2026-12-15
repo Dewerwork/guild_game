@@ -1,5 +1,5 @@
 {
-  "about": "What changes in the tutorial week while the rooms run themselves (dispatch puzzle K8, brief 13; redesign 14). Laid over the week after segments.json, when the day is in segments too. Each field given here takes the place of the same field in a lesson; everything else is as written there or in segments.json. Sister Thole sees to the hurt without an order, so the lessons on assessing and treating become a look at the Infirmary and the temple. Training is one choice on the Send to chit, and it keeps someone away for some days, so it is taught after the exam, not before, and asks no stamp. Mirabel no longer appraises what a party brings home, and nothing the week brings is hers to appraise, so her lesson is retired. Draft: David's to reword.",
+  "about": "What changes in the tutorial week while the rooms run themselves (dispatch puzzle K8, brief 13; redesign 14). Laid over the week after segments.json, when the day is in segments too. Each field given here takes the place of the same field in a lesson; everything else is as written there or in segments.json. Sister Thole sees to the hurt without an order, so the lessons on assessing and treating become a look at the Infirmary and at her book, where the temple order is; sending for the temple is the clerk's choice, as the desk may not have the fee. Training is one choice on the Send to chit, and it keeps someone away for some days, so it is taught after the exam, not before, and asks no stamp. Mirabel no longer appraises what a party brings home, and nothing the week brings is hers to appraise, so her lesson is retired. Draft: David's to reword.",
   "draft": true,
   "lessons": {
     "d4_look_in": {
@@ -76,9 +76,19 @@
     },
     "d5_treat": {
       "done_when": {
-        "kind": "action",
-        "arg": "temple_heal",
-        "who": "hurt_of_party_b"
+        "kind": "any_of",
+        "arg": [
+          {
+            "kind": "action",
+            "arg": "temple_heal",
+            "who": "hurt_of_party_b"
+          },
+          {
+            "kind": "seen",
+            "arg": "order_book",
+            "fresh": true
+          }
+        ]
       },
       "points_at": [
         "press:seal:Temple_@hurt_of_party_b@",
@@ -87,18 +97,18 @@
         "infirmary_keeper"
       ],
       "say": {
-        "default": "Rest heals {name} in time. If you need them sooner, send for the temple. Its priest halves the days left, for a fee from the desk. Or sign them fit and send them out hurt, a level lower in everything, but then the risk is yours."
+        "default": "Rest heals {name} in time, and I see to it. If you need them sooner, their card in my book has the temple order. Its priest halves the days left, for a fee from the desk. Or sign them fit and send them out hurt, a level lower in everything, but then the risk is yours."
       },
       "stamps": 0,
       "crib_page": {
         "title": "The temple",
         "text": "Rest is free, and slow.\nThe temple halves the days a hurt has left, once, for a fee from the desk.\nYou can sign someone fit and send them out hurt, a level lower in every skill. If it goes badly, the blame is yours.",
         "steps": [
-          "Click {name}'s bed and choose Temple. Then press the guild seal in the box under the temple order."
+          "Click the keeper and choose Her order book, and turn to {name}'s card. To send for the temple, press the guild seal in the box under the temple order."
         ]
       },
-      "task": "Send for the temple",
-      "how": "In the Infirmary, click the keeper and choose Her order book. Turn the pages to {name}'s card. Pick up the guild seal from the rack and click the Guild seal box under Temple order."
+      "task": "Look at {name}'s card in her book",
+      "how": "In the Infirmary, click the keeper and choose Her order book, and turn the pages to {name}'s card. To send for the temple, pick up the guild seal from the rack and click the Guild seal box under Temple order."
     }
   }
 }

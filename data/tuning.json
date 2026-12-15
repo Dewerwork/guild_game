@@ -919,7 +919,7 @@
     "stay_loyalty": 30
   },
   "rooms": {
-    "automatic": false,
+    "automatic": true,
     "daily_places": true,
     "testing": {
       "bookings_per_day": 2
