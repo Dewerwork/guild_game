@@ -175,15 +175,34 @@ func test_with_the_knowledge_on_a_file_shows_only_what_was_proven_or_read() -> v
 	var sim := Simulation.new(data, 41)
 	var player := RandomPlayer.new(41)
 	var ways := {}
+	var sent := false
 	while not sim.campaign_over and sim.calendar.day <= DAYS:
 		_check(sim)
 		_check_files(sim)
+		# The random player sends someone to a trial only when the desk can
+		# spare it on the right day, which a month may never bring: the
+		# test sends one itself, the first day someone will go, so a trial
+		# is seen.
+		if not sent:
+			sent = _send_a_trial(sim)
 		player.play_day(sim)
 	for adventurer: Adventurer in sim.adventurers:
 		for entry: Dictionary in adventurer.skill_knowledge.values():
 			ways[str(entry["by"])] = true
 	for way: String in ["bout", "trial"]:
 		assert_true(ways.has(way), "something was proven by %s in the month" % way)
+
+
+## Sends the first one in the hall who will go to a trial of their first
+## skill not yet proven. Whether someone went.
+func _send_a_trial(sim: Simulation) -> bool:
+	for row: Dictionary in sim.view()["hall"]:
+		var options := sim.trial_options(str(row["id"]))
+		if not row["available"] or options.is_empty():
+			continue
+		if sim.send_to_room(str(row["id"]), str(options[0]["room"]), "trial", str(options[0]["skill"]))["ok"]:
+			return true
+	return false
 
 
 func _check_files(sim: Simulation) -> void:
