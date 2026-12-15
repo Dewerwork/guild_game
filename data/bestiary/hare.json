@@ -1,12 +1,19 @@
 {
   "id": "hare",
   "name": "Brown hare",
-  "signs": [
-    "as long as a terrier",
-    "greens eaten to the stalk",
-    "tracks in pairs, one long, one short"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["as_long_as_a_terrier", "greens_eaten_to_the_stalk", "tracks_in_pairs_one_long_one"],
+  "lives_in": ["farmland", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "Hares in their hundreds, stripping a field to the stalk.",
   "draft": true
 }

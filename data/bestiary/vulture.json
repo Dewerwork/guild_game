@@ -1,12 +1,22 @@
 {
   "id": "vulture",
-  "name": "Wastes vulture",
-  "signs": [
-    "a body like a sheep's",
-    "wings as wide as a market stall",
-    "a carcass stripped to the bone"
+  "name": "Great vulture",
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_body_like_a_sheeps", "wings_as_wide_as_a_market", "a_carcass_stripped_to_the_bone"],
+  "lives_in": ["plains", "mountains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "reward"},
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["eagle"],
+  "parts": [
+    {"id": "vulture_feathers", "name": "Vulture feathers", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "Vultures on the high plains, following the herds and sometimes the drovers.",
   "draft": true
 }

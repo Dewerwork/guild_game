@@ -319,6 +319,11 @@ func deadline_day() -> int:
 	return arrived_day + deadline_days if has_deadline() else -1
 
 
+## The deadline as a view gives it: the last day, or null for none.
+func deadline_shown() -> Variant:
+	return deadline_day() if has_deadline() else null
+
+
 func is_past_deadline(day: int) -> bool:
 	return has_deadline() and day > deadline_day()
 

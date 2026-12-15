@@ -1,12 +1,22 @@
 {
   "id": "heron",
-  "name": "Marsh heron",
-  "signs": [
-    "grey, as tall as a child of ten",
-    "fish taken off the slab",
-    "a beak that goes for the face"
+  "name": "Grey heron",
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["grey_as_tall_as_a_child", "fish_taken_off_the_slab", "a_beak_that_goes"],
+  "lives_in": ["river", "lake", "marsh"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 1, "count": "whole", "stake": "reward"},
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "heron_plumes", "name": "Heron plumes", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "Herons stripping the fish ponds, a flock at a time.",
   "draft": true
 }

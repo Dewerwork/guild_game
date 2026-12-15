@@ -24,7 +24,9 @@
   "facts": {
     "creature": "risen_dead",
     "count": "few",
-    "signs": ["graves broken open from the inside", "the dead seen walking"],
+    "peril": "witch_light",
+    "runs": "through",
+    "signs": ["graves_broken_open_from_the_inside", "the_dead_seen_walking"],
     "described": "The new graves at Pellow keep being broken open from the inside. The earth is thrown out over the grass and the lids are split upwards. Three in a fortnight. The sexton swears he saw Mother Tull by the lychgate, and she is a month buried. He has quit. There have been lights in the old tithe barn too, but nobody has gone to look.",
     "draft": true
   }

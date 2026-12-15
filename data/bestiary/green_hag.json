@@ -1,0 +1,22 @@
+{
+  "id": "green_hag",
+  "name": "Green hag",
+  "kind": "fey",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["an_old_woman_at_the_ford", "bargains_that_come_true_the_wrong", "children_who_talk_of_a_kind", "a_green_tinge_to_the_well", "faces_in_the_pond_that_are"],
+  "lives_in": ["marsh", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 3, "count": "best", "stake": "job"},
+      {"tag": "negotiation", "level": 3, "count": "best", "stake": "job"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["hedge_witch"],
+  "parts": [
+    {"id": "hags_hair", "name": "Hag's hair", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "A hag of the bog and the wood who deals in wishes. She keeps her word, and you will wish she had not.",
+  "draft": true
+}

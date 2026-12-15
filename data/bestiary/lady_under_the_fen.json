@@ -1,0 +1,21 @@
+{
+  "id": "lady_under_the_fen",
+  "name": "Lady under the Fen",
+  "kind": "fey",
+  "rarity": "rare",
+  "folk_names": [],
+  "hearsay": "Crays Fen has a lady, and she is not a lady.",
+  "signs": ["a_womans_voice_from_under", "the_fen_gives_back_what_it", "peat_diggers_who_will_not_cut"],
+  "lives_in": ["marsh"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 5, "count": "best", "stake": "blood"},
+      {"tag": "undead", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["will_o_wisp"],
+  "parts": [],
+  "lore": "Something old in the fen that wears a woman's shape for visitors.",
+  "draft": true
+}

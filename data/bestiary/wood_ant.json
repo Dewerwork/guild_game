@@ -1,12 +1,21 @@
 {
   "id": "wood_ant",
   "name": "Wood ant",
-  "signs": [
-    "red, as long as a fingertip",
-    "a column a yard wide",
-    "a sting like a hot wire"
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": ["red ant"],
+  "signs": ["red_as_long_as_a_fingertip", "a_column_a_yard_wide", "a_sting_like_a_hot_wire"],
+  "lives_in": ["forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "ant_acid", "name": "Ant acid", "aspect": "fire", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "lore": "Red wood ants in a moving carpet, stripping a wood and anything left lying in it.",
   "draft": true
 }

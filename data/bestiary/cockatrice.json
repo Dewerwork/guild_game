@@ -1,11 +1,23 @@
 {
   "id": "cockatrice",
   "name": "Cockatrice",
-  "signs": [
-    "beasts turned to stone",
-    "a cockerel the size of a goose, with a snake's tail",
-    "eggshells as tough as leather"
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["beasts_turned_to_stone", "a_cockerel_the_size", "eggshells_as_tough_as_leather", "a_stone_chicken_in_the_yard", "a_crowing_at_midnight"],
+  "lives_in": ["farmland", "ruins"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"},
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "blood"},
+      {"tag": "flying", "level": 1, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["basilisk"],
+  "parts": [
+    {"id": "cockatrice_feathers", "name": "Cockatrice feathers", "aspect": "earth", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1
+  "lore": "A cockerel with a snake's tail and a touch that stiffens flesh to stone. It defends its coop like any cockerel.",
+  "draft": true
 }

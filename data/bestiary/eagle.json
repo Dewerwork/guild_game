@@ -1,12 +1,21 @@
 {
   "id": "eagle",
   "name": "Mountain eagle",
-  "signs": [
-    "brown and gold",
-    "wings as wide as a pair of doors",
-    "cats and small dogs taken from the lanes"
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["brown_and_gold", "wings_as_wide_as_a_pair", "cats_and_small_dogs_taken"],
+  "lives_in": ["mountains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["vulture"],
+  "parts": [
+    {"id": "eagle_feathers", "name": "Eagle feathers", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 2}, {"tag": "beasts", "level": 2}],
-  "pack_adds": 0,
+  "lore": "A mountain eagle big enough to lift a lamb, and willing.",
   "draft": true
 }

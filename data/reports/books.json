@@ -1,0 +1,145 @@
+{
+  "about": "The two books at the desk (dispatch puzzle K5a and K5b; Books, BookViews, ClerkBook): their titles, the kinds of entry, and the words a page and an index are printed in. Drafts for David.",
+  "draft": true,
+  "bestiary": {
+    "heading": "Bestiary",
+    "title": "A Bestiary of the Thornwick Country",
+    "kinds": {
+      "beast": "Beast of field and wood",
+      "water": "Thing of the water",
+      "flyer": "Thing that flies",
+      "folk": "Goblin, raider or other folk",
+      "giant": "Giant",
+      "monster": "Monster",
+      "fey": "Fey",
+      "undead": "The restless dead",
+      "construct": "Made thing",
+      "dragon": "Dragon or wyrm"
+    },
+    "places": "Lives in {places}.",
+    "group": {
+      "one": "Usually alone.",
+      "pair": "Usually in pairs.",
+      "few": "Usually two or three.",
+      "pack": "Usually in a pack, herd or flock.",
+      "many": "Usually in a swarm or a crowd."
+    },
+    "group_adds": "{count}: each line {adds} more.",
+    "parts": "Parts",
+    "index_signs": "Index of signs",
+    "index_places": ""
+  },
+  "perils": {
+    "heading": "The Book of Perils",
+    "title": "The Book of Perils",
+    "kinds": {
+      "traps": "Traps",
+      "ground": "Ground and works",
+      "wards": "Wards and curses",
+      "strange": "Strange places"
+    },
+    "places": "Found in {places}.",
+    "runs": {
+      "spot": "Keeps to one spot.",
+      "through": "Runs through the place: each line 1 more.",
+      "everywhere": "Is everywhere: each line 2 more."
+    },
+    "parts": "Salvage",
+    "index_signs": "Index of signs",
+    "index_places": "Index of places",
+    "labels": {
+      "lives_in": "Found in",
+      "group": "How far it runs"
+    }
+  },
+  "index_names": "Index of names",
+  "see": "{name}, see {entry}",
+  "folk_names": "Also called {names}.",
+  "calls_for": "Calls for: {lines}.",
+  "by_force": "By force: {lines}.",
+  "by_bargain": "By bargain: {lines}.",
+  "line": "{tag} {level}, {count}, for {stake}",
+  "line_unknown": "{tag} ?",
+  "counts": {
+    "best": "the best of them",
+    "whole": "the whole party"
+  },
+  "count_names": {
+    "one": "One",
+    "pair": "A pair",
+    "few": "A few",
+    "pack": "A pack",
+    "many": "Many"
+  },
+  "look_alikes": "Not to be confused with {names}.",
+  "part": "{name} ({aspect})",
+  "hearsay": "Hearsay: \"{text}\"",
+  "blank": "________",
+  "labels": {
+    "folk_names": "Also called",
+    "lives_in": "Lives in",
+    "tags": "Calls for",
+    "calls_for": "Calls for",
+    "group": "How many",
+    "look_alikes": "Not to be confused with",
+    "lore": "Lore"
+  },
+  "party": "{name}'s party",
+  "page_offer": "{trader} has a copy of this page to sell: {cost} copper.",
+  "page_bought": "Bought a copied page of {name} from {trader} for {cost} copper.",
+  "refused": {
+    "off": "The books are printed in full: there is nothing to copy.",
+    "no_pages": "Nobody at the desk is selling copied pages.",
+    "no_entry": "There is no such page to copy.",
+    "complete": "Your copy of {name} is already complete.",
+    "rank": "Rare pages are copied only for a {rank} or above.",
+    "budget": "The desk budget cannot cover the page."
+  },
+  "learned": "day {day}, {source}",
+  "learned_from": "day {day}, {source} ({from})",
+  "sources": {
+    "debrief": "at a debrief",
+    "client": "from the client",
+    "job": "from a job done well",
+    "part": "from a part brought home",
+    "collegium": "a page copied at the Collegium",
+    "trader": "from a trader",
+    "scouting": "from scouts",
+    "hall": "heard in the hall"
+  },
+  "place_names": {
+    "plains": "plains",
+    "farmland": "farmland",
+    "forest": "forest",
+    "deep_forest": "deep forest",
+    "hills": "hills and moor",
+    "mountains": "mountains",
+    "marsh": "marsh and fen",
+    "river": "rivers",
+    "lake": "lakes and pools",
+    "ruins": "ruins",
+    "town": "towns",
+    "village": "villages",
+    "hamlet": "hamlets",
+    "farm": "farms",
+    "manor": "manors",
+    "mine": "mines",
+    "tomb": "tombs and barrows",
+    "abbey": "abbeys",
+    "chapel": "chapels",
+    "shrine": "shrines",
+    "tower": "towers",
+    "fort": "forts",
+    "ruin": "a ruin",
+    "cave": "caves",
+    "camp": "camps",
+    "cove": "coves",
+    "landmark": "old landmarks",
+    "crag": "crags",
+    "cairn": "cairns and standing stones",
+    "pass": "passes",
+    "bridge": "bridges",
+    "ford": "fords",
+    "anywhere": "anywhere"
+  }
+}

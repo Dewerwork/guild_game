@@ -1,0 +1,19 @@
+{
+  "id": "moor_raider",
+  "name": "Moor raider",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["riders_on_the_skyline_at_dawn", "a_farm_burned_and_the_stock", "horse_tracks_in_a_crowd_through"],
+  "lives_in": ["hills", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 3, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["bandit"],
+  "parts": [],
+  "lore": "Riders off the high moor who take what they can drive and burn what they cannot. They do not stop to talk.",
+  "draft": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "wild_magic_spill",
+  "name": "Wild magic spill",
+  "kind": "strange",
+  "rarity": "rare",
+  "folk_names": [],
+  "hearsay": "Something broke at the old tower, and it is still breaking.",
+  "signs": ["the_tower_stands_at_an_angle", "rain_that_falls_upward_around", "a_fox_with_two_shadows"],
+  "found_in": ["ruins", "tower"],
+  "calls_for": [
+    {"tag": "arcane", "level": 5, "count": "best", "stake": "blood"}
+  ],
+  "runs": "everywhere",
+  "look_alikes": ["masters_wards"],
+  "salvage": [
+    {"id": "spilled_glass", "name": "Spilled glass", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "Where a great working broke and spilled. The rules are not what they are elsewhere, and they change.",
+  "draft": true
+}

@@ -1,11 +1,21 @@
 {
   "id": "basilisk",
   "name": "Basilisk",
-  "signs": [
-    "beasts turned to stone",
-    "a lizard as long as a cart",
-    "grass dead in a line where it crawled"
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["beasts_turned_to_stone", "a_lizard_as_long", "grass_dead_in_a_line_where", "a_hare_turned_to_stone_mid", "a_smell_of_wet_chalk"],
+  "lives_in": ["hills", "ruins", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["cockatrice"],
+  "parts": [
+    {"id": "basilisk_eye", "name": "Basilisk eye", "aspect": "earth", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 0
+  "lore": "A heavy, slow lizard whose look turns flesh to stone. It does not hurry, because it does not need to.",
+  "draft": true
 }

@@ -1,11 +1,21 @@
 {
   "id": "giant_wasp",
-  "name": "Giant wasp",
-  "signs": [
-    "a paper nest the size of a barrel",
-    "wasps as long as a thumb",
-    "a hum you can hear through a wall"
+  "name": "Bell wasp",
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_paper_nest_the_size", "wasps_as_long_as_a_thumb", "a_hum_you_can_hear_through"],
+  "lives_in": ["farmland", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["forest_hornet"],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 1}],
-  "pack_adds": 1
+  "lore": "Wasps as big as a thumb, nesting in bell towers and barn eaves. The sting is a fever for a week.",
+  "draft": true
 }

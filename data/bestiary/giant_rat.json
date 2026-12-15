@@ -1,11 +1,21 @@
 {
   "id": "giant_rat",
-  "name": "Giant rat",
-  "signs": [
-    "rats the size of a cat",
-    "sacks chewed through in a night",
-    "a cat gone down and not come back"
+  "name": "Marsh rat",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": ["cat-rat", "giant rat"],
+  "signs": ["rats_the_size_of_a_cat", "sacks_chewed_through_in_a_night", "a_cat_gone_down_and_not"],
+  "lives_in": ["marsh", "town", "village"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["river_rat"],
+  "parts": [
+    {"id": "rat_tails", "name": "Rat tails", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1
+  "lore": "Marsh rats the size of cats, which is why the town calls them that. Where there is one there are fifty.",
+  "draft": true
 }

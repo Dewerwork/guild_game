@@ -1,0 +1,17 @@
+{
+  "id": "bad_air",
+  "name": "Bad air",
+  "kind": "ground",
+  "rarity": "uncommon",
+  "folk_names": ["choke damp"],
+  "signs": ["lamps_burning_low_in_the_deep", "a_canary_taken_down_and_not", "men_who_came_up_dizzy", "a_rotten_egg_smell", "a_dead_dog_at_the_foot"],
+  "found_in": ["mine", "cave", "village"],
+  "calls_for": [
+    {"tag": "traps", "level": 3, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["collapsing_workings"],
+  "salvage": [],
+  "lore": "Air in a deep place that will not keep a lamp lit or a person awake.",
+  "draft": true
+}

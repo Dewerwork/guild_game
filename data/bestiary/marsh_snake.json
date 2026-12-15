@@ -1,12 +1,21 @@
 {
   "id": "marsh_snake",
   "name": "Marsh snake",
-  "signs": [
-    "black, as thick as a wrist",
-    "longer than a man is tall",
-    "a bite that turns the leg black"
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": ["black snake"],
+  "signs": ["black_as_thick_as_a_wrist", "longer_than_a_man_is_tall", "a_bite_that_turns_the_leg"],
+  "lives_in": ["marsh"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["adder"],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "A black snake of the fen, thicker than an arm. Its bite is slower than an adder's, and worse.",
   "draft": true
 }

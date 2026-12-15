@@ -1,12 +1,22 @@
 {
   "id": "blink_dog",
   "name": "Blink dog",
-  "signs": [
-    "yellow-brown, the size of a wolfhound",
-    "gone, and back three yards to one side",
-    "a dog that isn't there"
+  "kind": "fey",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["yellow_brown_the_size", "gone_and_back_three_yards", "a_dog_that_isnt_there", "a_dog_seen_in_two_places", "tracks_that_start_in_the_middle"],
+  "lives_in": ["forest", "deep_forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "time"},
+      {"tag": "arcane", "level": 2, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["wolf"],
+  "parts": [
+    {"id": "blink_dog_hide", "name": "Blink dog hide", "aspect": "mind", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 2}, {"tag": "arcane", "level": 2}],
-  "pack_adds": 0,
+  "lore": "A fey dog that steps from one place to another without crossing between. A pack hunts like a single clever animal.",
   "draft": true
 }

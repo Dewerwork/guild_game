@@ -22,7 +22,7 @@
   "facts": {
     "creature": "beaver",
     "count": "few",
-    "signs": ["a dam of sticks and mud across running water", "trees felled with the stumps gnawed to a point"],
+    "signs": ["a_dam_of_sticks_and_mud", "trees_felled_with_the_stumps_gnawed"],
     "described": "My weir's blocked solid with sticks and mud, and the wheel's stopped turning. Every willow on that bank is down, gnawed off to a point like a stake. Two or three of them at it, by the tracks. It's a simple job. Shift the dam and send them to live somewhere else.",
     "draft": true
   }

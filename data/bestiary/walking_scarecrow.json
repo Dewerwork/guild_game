@@ -1,0 +1,21 @@
+{
+  "id": "walking_scarecrow",
+  "name": "Walking scarecrow",
+  "kind": "construct",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_scarecrow_in_a_different_field", "straw_on_the_farmhouse_step", "crows_that_will_not_settle_anywhere", "a_turnip_head_that_turns", "the_old_farmers_coat_gone"],
+  "lives_in": ["farmland", "farm"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "bewitched_straw", "name": "Bewitched straw", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "A scarecrow someone put a little too much of themselves into. It still guards the field. It is not always sure from what.",
+  "draft": true
+}

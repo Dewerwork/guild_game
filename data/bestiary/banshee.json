@@ -1,0 +1,22 @@
+{
+  "id": "banshee",
+  "name": "Banshee",
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_wailing_on_the_night_someone", "a_woman_in_white_combing_her", "people_who_heard_her_cry", "mirrors_cracked_across_in_the_house", "the_family_dogs_howling_at_nothing"],
+  "lives_in": ["manor", "ruins", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["ghost"],
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A spirit that cries for the dead, and some say for the soon dead. Its cry can stop a heart.",
+  "draft": true
+}

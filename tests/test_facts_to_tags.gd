@@ -8,24 +8,14 @@ extends GutTest
 ## bestiary and the facts. Off, nothing changes.
 
 const H := preload("res://tests/helpers.gd")
+const BOOKS := preload("res://tests/book_fixtures.gd")
 const ON := {"resolution.puzzle": true, "interview.facts": true}
-## A bestiary made for these tests, so the game's own can be rewritten freely.
-const BESTIARY := [
-	{"id": "rat", "name": "Rat", "signs": ["sacks chewed", "a cat gone"], "tags": [{"tag": "beasts", "level": 1}],
-		"pack_adds": 1, "draft": true},
-	{"id": "spirit", "name": "Spirit", "signs": ["wet prints", "rattling chains"], "tags": [{"tag": "undead", "level": 3}],
-		"pack_adds": 0, "draft": true},
-	{"id": "lizard", "name": "Lizard", "signs": ["stone sheep", "long as a cart"], "tags": [{"tag": "beasts", "level": 3}],
-		"pack_adds": 0, "draft": true},
-	{"id": "bird", "name": "Bird", "signs": ["stone sheep", "a snake's tail"], "tags": [{"tag": "beasts", "level": 2}],
-		"pack_adds": 1, "draft": true},
-	{"id": "hydra", "name": "Hydra", "signs": ["many heads"],
-		"tags": [{"tag": "beasts", "level": 5}, {"tag": "wilderness", "level": 2}], "pack_adds": 2, "draft": true},
-]
+const LEARNING := {"resolution.puzzle": true, "interview.facts": true, "books.learning": true}
 
 
-func _data(quest_list: Array = [], overrides: Dictionary = ON, bestiary: Array = BESTIARY) -> GameData:
-	return H.custom_data(quest_list, [], overrides, {"bestiary": bestiary.duplicate(true)})
+func _data(quest_list: Array = [], overrides: Dictionary = ON, bestiary: Array = BOOKS.BESTIARY,
+		perils: Array = BOOKS.PERILS) -> GameData:
+	return H.custom_data(quest_list, [], overrides, BOOKS.extras(bestiary, perils))
 
 
 func _facts(creature: Variant, count: String, more: Dictionary = {}) -> Dictionary:
@@ -48,28 +38,110 @@ func _lines(quest: Quest, data: GameData) -> Array[String]:
 	return out
 
 
+## Lines as "tag level".
+func _levels(lines: Array[Dictionary]) -> Array[String]:
+	var out: Array[String] = []
+	for line: Dictionary in lines:
+		out.append("%s %d" % [line["tag"], int(line["level"])])
+	return out
+
+
 # --- Creature to tags --------------------------------------------------------------------
 
 
 func test_a_creature_gives_its_tags_at_the_bestiarys_levels() -> void:
 	var data := _data()
-	assert_eq_deep(FactsToTags.creature_lines("spirit", "one", data), [{"tag": "undead", "level": 3}])
-	assert_eq_deep(FactsToTags.creature_lines("hydra", "one", data),
-		[{"tag": "beasts", "level": 5}, {"tag": "wilderness", "level": 2}])
+	assert_eq_deep(FactsToTags.creature_lines("spirit", "one", data),
+		[{"tag": "undead", "level": 3, "count": "best", "stake": "blood"}] as Array[Dictionary])
+	assert_eq(_levels(FactsToTags.creature_lines("hydra", "one", data)), ["beasts 5", "wilderness 2"] as Array[String])
 	# A creature not in the bestiary gives nothing.
-	assert_eq_deep(FactsToTags.creature_lines("nobody", "one", data), [])
+	assert_eq_deep(FactsToTags.creature_lines("nobody", "one", data), [] as Array[Dictionary])
 
 
-func test_a_pack_or_many_adds_the_pack_rise_and_one_or_a_few_do_not() -> void:
+func test_a_count_above_the_usual_group_adds_and_one_at_or_below_it_does_not() -> void:
 	var data := _data()
-	for count: String in ["one", "few"]:
-		assert_eq(int(FactsToTags.creature_lines("rat", count, data)[0]["level"]), 1, count)
-	for count: String in ["pack", "many"]:
-		assert_eq(int(FactsToTags.creature_lines("rat", count, data)[0]["level"]), 2, count)
+	# The rat comes in a few: one, a pair or a few add nothing, a pack 1 and many 2.
+	for count: String in ["one", "pair", "few"]:
+		assert_eq(_levels(FactsToTags.creature_lines("rat", count, data)), ["beasts 1"] as Array[String], count)
+	assert_eq(_levels(FactsToTags.creature_lines("rat", "pack", data)), ["beasts 2"] as Array[String])
+	assert_eq(_levels(FactsToTags.creature_lines("rat", "many", data)), ["beasts 3"] as Array[String])
+	# A swarm creature's level already assumes many.
+	assert_eq(_levels(FactsToTags.creature_lines("wasp", "many", data)), ["flying 2"] as Array[String], "a swarm adds nothing")
+	# A pack creature adds only for many.
+	assert_eq(_levels(FactsToTags.creature_lines("goblin", "pack", data)), ["heavy_combat 1", "traps 1"] as Array[String])
+	assert_eq(_levels(FactsToTags.creature_lines("goblin", "many", data)), ["heavy_combat 2", "traps 2"] as Array[String])
+	# An entry's own figure for a count, never above the top level.
 	var hydras := FactsToTags.creature_lines("hydra", "pack", data)
 	assert_eq(int(hydras[0]["level"]), data.tuning.get_int("skills.max_level"), "never above the top level")
-	assert_eq(int(hydras[1]["level"]), 4)
-	assert_eq(int(FactsToTags.creature_lines("spirit", "many", data)[0]["level"]), 3, "a creature that adds nothing")
+	assert_eq(int(hydras[1]["level"]), 4, "the hydra's pack adds its own 2")
+
+
+func test_the_clients_want_picks_force_or_bargain() -> void:
+	var data := _data()
+	assert_eq(_levels(FactsToTags.creature_lines("goblin", "one", data, "bargain")), ["negotiation 1"] as Array[String])
+	assert_eq(_levels(FactsToTags.creature_lines("spirit", "one", data, "bargain")), ["undead 3"] as Array[String],
+		"a creature with no way by bargain is dealt with by force")
+
+
+func test_a_peril_gives_its_lines_and_how_far_it_runs_adds() -> void:
+	var data := _data()
+	assert_eq(_levels(FactsToTags.peril_lines("clasp", "spot", data)), ["traps 1", "arcane 2"] as Array[String])
+	assert_eq(_levels(FactsToTags.peril_lines("clasp", "through", data)), ["traps 2", "arcane 3"] as Array[String])
+	assert_eq(_levels(FactsToTags.peril_lines("clasp", "everywhere", data)), ["traps 3", "arcane 4"] as Array[String])
+
+
+func test_a_creature_and_a_peril_on_one_tag_make_one_line_one_harder() -> void:
+	var data := _data([], LEARNING)
+	# Goblins that set traps (traps 1) in a trapped tomb (traps 2): one line at 3.
+	var lines := FactsToTags.fact_lines(_facts("goblin", "few", {"peril": "tomb_traps", "runs": "spot"}), data)
+	assert_eq(_levels(lines), ["heavy_combat 1", "traps 3"] as Array[String])
+	assert_true(bool(lines[1].get("both", false)), "the line knows both books gave it")
+	# Never above the top level.
+	var top := data.tuning.get_int("skills.max_level")
+	var hydra := FactsToTags.fact_lines(_facts("hydra", "pack", {"peril": "bog", "runs": "everywhere"}), data)
+	assert_eq(_levels(hydra), ["beasts %d" % top, "wilderness 5"] as Array[String], "4 and 4 stack to 5")
+
+
+func test_a_peril_alone_gives_its_lines_blank() -> void:
+	var data := _data([], LEARNING)
+	var quest := _quest(data, {"true_rank": "D", "visible_tags": ["traps"], "hidden_hazards": ["arcane"],
+		"facts": _facts(null, "one", {"peril": "clasp", "runs": "through"})})
+	assert_eq(_lines(quest, data), ["traps 2 blank job", "arcane 3 blank blood"] as Array[String])
+	assert_eq(FactsToTags.slip_tags(quest, data), [] as Array[String], "the slip lists neither of the peril's tags")
+
+
+func test_a_peril_counts_only_with_the_books_learning() -> void:
+	var data := _data()
+	var quest := _quest(data, {"true_rank": "D", "visible_tags": ["traps"], "hidden_hazards": ["arcane"],
+		"facts": _facts(null, "one", {"peril": "clasp", "runs": "through"})})
+	assert_eq_deep(FactsToTags.of(quest, data), {})
+	assert_eq(_lines(quest, data), ["traps 3 full job", "arcane 3 blank blood"] as Array[String], "the quest's own lines")
+	assert_eq(FactsToTags.slip_tags(quest, data), ["traps"] as Array[String])
+	# Beside a creature, only the creature's lines.
+	var lines := FactsToTags.fact_lines(_facts("goblin", "few", {"peril": "tomb_traps", "runs": "spot"}), data)
+	assert_eq(_levels(lines), ["heavy_combat 1", "traps 1"] as Array[String])
+
+
+func test_with_the_books_learning_a_line_takes_the_entrys_counting_and_stake() -> void:
+	var data := _data([], LEARNING)
+	var fields := {"true_rank": "C", "visible_tags": ["traps", "beasts"], "facts": _facts("rat", "pack")}
+	var lines: Array = Puzzle.of(_quest(data, fields), data)["tags"]
+	assert_eq(str(lines[1]["rule"]), str(data.tuning.value("books.whole_rule")), "the rat is the whole party's work")
+	assert_eq(str(lines[1]["stake"]), "reward", "the rat stakes the reward")
+	assert_eq(str(lines[0]["stake"]), "job", "the quest's first line still stakes the job")
+	var off := _data()
+	var plain: Array = Puzzle.of(_quest(off, fields), off)["tags"]
+	assert_eq(str(plain[1]["rule"]), "best", "without, as K5 had it")
+	assert_eq(str(plain[1]["stake"]), "blood")
+
+
+## A slip always stakes the job on some line (Puzzle.default_lines): where
+## every line the books give stakes less, the first stakes the job.
+func test_a_slip_whose_entries_stake_no_job_stakes_it_on_its_first_line() -> void:
+	var data := _data([], LEARNING)
+	var lines: Array = Puzzle.of(_quest(data, {"true_rank": "C", "visible_tags": ["beasts"], "facts": _facts("rat", "pack")}),
+		data)["tags"]
+	assert_eq(str(lines[0]["stake"]), "job")
 
 
 func test_the_bestiary_drives_the_slip_lines_and_leaves_the_rest_as_they_were() -> void:
@@ -125,19 +197,19 @@ func test_clients_name_the_creature_until_the_day_then_only_describe_it() -> voi
 
 func test_signs_another_creature_shares_take_one_more_question() -> void:
 	var data := _data()
-	assert_eq(FactsToTags.look_alikes("lizard", ["stone sheep"], data), ["bird"] as Array[String])
-	assert_eq(FactsToTags.look_alikes("lizard", ["stone sheep", "long as a cart"], data), [] as Array[String])
+	assert_eq(FactsToTags.look_alikes("lizard", ["stone_sheep"], data), ["bird"] as Array[String])
+	assert_eq(FactsToTags.look_alikes("lizard", ["stone_sheep", "long_as_a_cart"], data), [] as Array[String])
 	assert_eq(FactsToTags.look_alikes("lizard", [], data), [] as Array[String], "no signs given, nothing to match")
-	var asked := _quest(data, {"facts": _facts("lizard", "one", {"signs": ["stone sheep"], "more": "Long as a cart, he said.",
-		"more_signs": ["long as a cart"]})})
+	var asked := _quest(data, {"facts": _facts("lizard", "one", {"signs": ["stone_sheep"], "more": "Long as a cart, he said.",
+		"more_signs": ["long_as_a_cart"]})})
 	assert_eq(FactsToTags.more_signs(asked, data), "Long as a cart, he said.")
-	var plain := _quest(_data(), {"facts": _facts("spirit", "one", {"signs": ["wet prints"], "more": "Small feet."})})
+	var plain := _quest(_data(), {"facts": _facts("spirit", "one", {"signs": ["wet_prints"], "more": "Small feet."})})
 	assert_eq(FactsToTags.more_signs(plain, _data()), "", "nothing to tell apart, nothing more to ask")
 
 
 func test_the_intake_asks_what_it_looks_like_and_notes_the_answer() -> void:
-	var sim := H.quiet_sim({"facts": _facts("lizard", "one", {"signs": ["stone sheep"], "more": "Long as a cart, he said.",
-		"more_signs": ["long as a cart"]})}, [H.adventurer("a1", "Fighter", "D")], ON, {"bestiary": BESTIARY.duplicate(true)})
+	var sim := H.quiet_sim({"facts": _facts("lizard", "one", {"signs": ["stone_sheep"], "more": "Long as a cart, he said.",
+		"more_signs": ["long_as_a_cart"]})}, [H.adventurer("a1", "Fighter", "D")], ON, BOOKS.extras())
 	var key := Simulation.intake_key("q1")
 	sim.see_client("q1")
 	var offered: Array = sim.conversation_view(key)["choices"].map(func(choice: Dictionary) -> String: return str(choice["id"]))
@@ -148,8 +220,8 @@ func test_the_intake_asks_what_it_looks_like_and_notes_the_answer() -> void:
 
 
 func test_the_intake_does_not_ask_when_nothing_needs_telling_apart() -> void:
-	var sim := H.quiet_sim({"facts": _facts("spirit", "one", {"signs": ["wet prints"]})}, [H.adventurer("a1", "Fighter", "D")],
-		ON, {"bestiary": BESTIARY.duplicate(true)})
+	var sim := H.quiet_sim({"facts": _facts("spirit", "one", {"signs": ["wet_prints"]})}, [H.adventurer("a1", "Fighter", "D")],
+		ON, BOOKS.extras())
 	var key := Simulation.intake_key("q1")
 	sim.see_client("q1")
 	var offered: Array = sim.conversation_view(key)["choices"].map(func(choice: Dictionary) -> String: return str(choice["id"]))
@@ -176,29 +248,23 @@ func test_the_map_rules_are_the_tables_the_roads_lines_come_from() -> void:
 	assert_eq(int(lines[0]["level"]), Skills.rank_level(data, "C"))
 
 
-# --- The tracking book -------------------------------------------------------------------
+# --- The books' view -----------------------------------------------------------------------
 
 
-func test_the_tracking_book_has_the_whole_bestiary_with_the_switch_on_and_none_off() -> void:
-	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D")], ON, {"bestiary": BESTIARY.duplicate(true)})
-	var book: Dictionary = sim.view()["bestiary"]
-	assert_eq((book["entries"] as Array).size(), BESTIARY.size(), "complete from the start")
-	var lizard: Dictionary = book["entries"][2]
-	assert_eq(str(lizard["name"]), "Lizard")
-	assert_eq(lizard["lines"], ["%s 3" % sim.data.tag_label("beasts")])
-	assert_eq(lizard["look_alikes"], ["Bird"])
-	assert_eq(str(book["entries"][0]["pack"]), "A pack raises each line by 1.")
-	assert_eq(str(lizard["pack"]), "A pack raises nothing.")
-	assert_gt((book["rules"] as Array).size(), 2, "the count rule and the map's")
-	var off := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D")], {"resolution.puzzle": true},
-		{"bestiary": BESTIARY.duplicate(true)})
-	assert_false(off.view().has("bestiary"))
+func test_the_view_has_both_books_with_the_switch_on_and_none_off() -> void:
+	var sim := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D")], ON, BOOKS.extras())
+	var books: Dictionary = sim.view()["books"]
+	assert_eq((books["bestiary"]["entries"] as Array).size(), BOOKS.BESTIARY.size(), "every creature, complete from the start")
+	assert_eq((books["perils"]["entries"] as Array).size(), BOOKS.PERILS.size())
+	assert_gt((books["bestiary"]["rules"] as Array).size(), 2, "the count rule and the map's")
+	var off := H.quiet_sim({}, [H.adventurer("a1", "Fighter", "D")], {"resolution.puzzle": true}, BOOKS.extras())
+	assert_false(off.view().has("books"))
 
 
 # --- Checks ------------------------------------------------------------------------------
 
 
-func _problems(facts: Variant, fields: Dictionary = {}, bestiary: Array = BESTIARY) -> Array[String]:
+func _problems(facts: Variant, fields: Dictionary = {}, bestiary: Array = BOOKS.BESTIARY) -> Array[String]:
 	var quest_fields := {"facts": facts}
 	quest_fields.merge(fields, true)
 	var data := _data([H.quest("q1", quest_fields)], ON, bestiary)
@@ -210,9 +276,11 @@ func _has(problems: Array[String], words: String) -> bool:
 
 
 func test_good_facts_pass() -> void:
-	assert_eq(_problems(_facts("lizard", "one", {"signs": ["stone sheep"], "more": "Long.", "more_signs": ["long as a cart"],
-		"wrong_creature": "rat", "draft": true})), [] as Array[String])
-	assert_eq(_problems(_facts(null, "one")), [] as Array[String], "facts with no creature")
+	assert_eq(_problems(_facts("lizard", "one", {"signs": ["stone_sheep"], "more": "Long.", "more_signs": ["long_as_a_cart"],
+		"wrong_creature": "rat", "folk_name": "stone lizard", "draft": true})), [] as Array[String])
+	assert_eq(_problems(_facts(null, "one", {"peril": "clasp", "runs": "spot"})), [] as Array[String], "a peril and no creature")
+	assert_eq(_problems(_facts("goblin", "few", {"want": "bargain", "peril": "tomb_traps", "runs": "through"})),
+		[] as Array[String], "a creature and a peril, bargained with")
 
 
 func test_the_facts_are_checked() -> void:
@@ -220,27 +288,21 @@ func test_the_facts_are_checked() -> void:
 	assert_true(_has(_problems(_facts("dragon", "one")), "not in the bestiary"))
 	assert_true(_has(_problems(_facts("rat", "a lot")), "count"))
 	assert_true(_has(_problems(_facts("rat", "one", {"described": ""})), "described"))
-	assert_true(_has(_problems(_facts("rat", "one", {"signs": ["wet prints"]})), "does not give"))
+	assert_true(_has(_problems(_facts("rat", "one", {"signs": ["wet_prints"]})), "neither its creature nor its peril"))
+	assert_eq(_problems(_facts(null, "one", {"peril": "clasp", "runs": "spot", "signs": ["numb_hand"]})), [] as Array[String], "a peril's own sign")
 	assert_true(_has(_problems(_facts("rat", "one", {"wrong_creature": "rat"})), "wrong creature"))
 	assert_true(_has(_problems(_facts("rat", "one", {"wrong_creature": "dragon"})), "wrong creature"))
 	assert_true(_has(_problems(_facts("rat", "one", {"colour": "grey"})), "unknown field"))
-	assert_true(_has(_problems(_facts("lizard", "one", {"signs": ["stone sheep"]})), "give more"))
-	assert_true(_has(_problems(_facts("lizard", "one", {"signs": ["stone sheep"], "more": "Grey."})), "do not tell it from bird"))
+	assert_true(_has(_problems(_facts("lizard", "one", {"signs": ["stone_sheep"]})), "give more"))
+	assert_true(_has(_problems(_facts("lizard", "one", {"signs": ["stone_sheep"], "more": "Grey."})), "do not tell it from bird"))
+	assert_true(_has(_problems(_facts(null, "one")), "neither a creature nor a peril"))
+	assert_true(_has(_problems(_facts("rat", "one", {"want": "money"})), "want"))
+	assert_true(_has(_problems(_facts("rat", "one", {"want": "bargain"})), "no way by bargain"))
+	assert_true(_has(_problems(_facts("rat", "one", {"folk_name": "hooter"})), "folk names"))
+	assert_true(_has(_problems(_facts(null, "one", {"peril": "pit"})), "not in the book of perils"))
+	assert_true(_has(_problems(_facts(null, "one", {"peril": "clasp", "runs": "far"})), "runs far"))
 	assert_true(_has(_problems(_facts("rat", "one"), {"puzzle": {"tags": [{"tag": "beasts", "level": 1, "stake": "job"}]}}),
 		"both facts and its own puzzle"))
-
-
-func test_the_bestiary_is_checked() -> void:
-	var bad := [
-		{"id": "a", "name": "", "signs": [], "tags": [], "pack_adds": -1},
-		{"id": "b", "name": "B", "signs": ["x"], "tags": [{"tag": "nothing", "level": 1}], "colour": "red"},
-		{"id": "c", "name": "C", "signs": ["y"], "tags": [{"tag": "beasts", "level": 9}]},
-		{"id": "c", "name": "C again", "signs": ["z"], "tags": [{"tag": "beasts", "level": 1}]},
-	]
-	var problems := FactsToTags.validate(_data([], ON, bad))
-	for words: String in ["has no name", "needs signs", "needs tags", "pack_adds below 0", "unknown tag", "unknown field",
-			"outside 1 to", "written twice"]:
-		assert_true(_has(problems, words), words)
 
 
 func test_the_switch_and_the_day_are_checked() -> void:
@@ -250,25 +312,28 @@ func test_the_switch_and_the_day_are_checked() -> void:
 	assert_true(_has(problems, "name_creature_until_day"))
 
 
-## The sample David approved at K5: nine creatures and the facts of eight
-## quests. Everything else in the bestiary and every other quest's facts
-## are drafts.
-const APPROVED_CREATURES: Array[String] = ["barrow_wight", "basilisk", "boar", "cockatrice", "drowned_spirit", "fox",
-	"ghoul", "giant_rat", "giant_wasp"]
-const APPROVED_FACTS: Array[String] = ["q003", "q006", "q009", "q014", "q018", "q027", "q033", "q037"]
-
-
-func test_the_games_bestiary_and_facts_pass_with_the_switch_on_and_only_the_sample_is_approved() -> void:
+func test_the_games_facts_pass_and_are_drafts_but_for_the_approved_sample() -> void:
 	var data := H.content_data(ON)
 	assert_gt(data.bestiary.size(), 0)
-	for def: Dictionary in data.bestiary:
-		var approved := APPROVED_CREATURES.has(str(def["id"]))
-		assert_eq(bool(def.get("draft", false)), not approved,
-			"%s is %s" % [def["id"], "approved" if approved else "a draft until David approves it"])
+	# David approved the sample (brief 10.7): its eight quests' facts are no longer drafts.
+	var sample := ["q003", "q006", "q009", "q014", "q018", "q027", "q033", "q037"]
 	for def: Dictionary in data.quests:
-		if def.has("facts"):
-			var approved := APPROVED_FACTS.has(str(def["id"]))
-			assert_eq(bool(def["facts"].get("draft", false)), not approved,
-				"%s's facts are %s" % [def["id"], "approved" if approved else "a draft"])
+		if def.has("facts") and not sample.has(str(def["id"])):
+			assert_true(bool(def["facts"].get("draft", false)), "%s's facts are a draft" % def["id"])
 	assert_eq(FactsToTags.validate(data), [] as Array[String])
-	assert_true(bool(GameData.load_default().tuning.value("interview.facts")), "on in the game since the sample was approved")
+	assert_true(bool(GameData.load_default().tuning.value("interview.facts")), "on in the game since K5")
+
+
+## Every ordinary quest with facts asks, through the books, the level its
+## true rank asks: the books moved no balance (K-43). A quest whose lines
+## should differ says so here.
+func test_each_quest_with_facts_asks_its_true_ranks_level() -> void:
+	# With the books learning the perils count too (K-51).
+	for overrides: Dictionary in [ON, LEARNING]:
+		var data := H.content_data(overrides)
+		for def: Dictionary in data.quests:
+			if not def.has("facts"):
+				continue
+			var level := Skills.rank_level(data, str(def["true_rank"]))
+			for line: Dictionary in FactsToTags.fact_lines(def["facts"], data):
+				assert_eq(int(line["level"]), level, "%s's %s line" % [def["id"], line["tag"]])

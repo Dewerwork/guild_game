@@ -1,11 +1,21 @@
 {
   "id": "ghoul",
   "name": "Ghoul",
-  "signs": [
-    "comes out at night",
-    "graves dug open from below",
-    "bones gnawed and left in a heap"
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["comes_out_at_night", "graves_dug_open_from_below", "bones_gnawed_and_left", "a_sweet_smell_of_rot_after", "a_dog_that_will_not_go"],
+  "lives_in": ["tomb", "abbey", "chapel"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 3, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["risen_dead"],
+  "parts": [
+    {"id": "grave_dust", "name": "Grave dust", "aspect": "soul", "form": "raw"}
   ],
-  "tags": [{"tag": "undead", "level": 2}],
-  "pack_adds": 1
+  "lore": "A dead thing that eats the dead. A pack keeps to the graveyards until the graves run out.",
+  "draft": true
 }

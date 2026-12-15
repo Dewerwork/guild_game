@@ -1,0 +1,17 @@
+{
+  "id": "stacked_stock",
+  "name": "Stacked stock",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["bales_stacked_to_the_rafters", "a_storeman_crushed_last_winter", "a_warehouse_loaded_past_its_floor"],
+  "found_in": ["town"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": [],
+  "salvage": [],
+  "lore": "Goods stacked high by people in a hurry, in a building not made for the weight.",
+  "draft": true
+}

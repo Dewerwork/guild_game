@@ -59,7 +59,7 @@
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
         "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs", "skills", "shortfall", "stake",
-        "puzzle", "items", "debrief", "reading", "interview", "trials", "cover"],
+        "puzzle", "items", "debrief", "reading", "interview", "trials", "books", "cover"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -85,9 +85,11 @@
         "sim/fragments.gd", "sim/on_mind.gd", "data/replies/*", "sim/leads.gd", "data/leads/*",
         "sim/stances.gd", "data/stances/*", "data/voices/*", "data/facts/*",
         "sim/spent_lines.gd", "sim/glimpses.gd", "data/glimpses/*", "sim/turns.gd", "data/turns/*",
-        "sim/questions.gd", "data/questions/*", "sim/facts_to_tags.gd", "data/bestiary/*", "sim/minds.gd", "data/minds/*"],
+        "sim/questions.gd", "data/questions/*", "sim/facts_to_tags.gd", "data/bestiary/*",
+        "sim/books.gd", "sim/book_views.gd", "sim/book_learning.gd", "data/perils/*", "data/reports/books.json", "tests/book_fixtures.gd",
+        "sim/minds.gd", "data/minds/*"],
       "tuning": ["interview", "haggle", "sign_up", "work_requests", "bargain", "loot_bargain", "trade_bargain",
-        "debrief_talk", "talk", "dialog", "farewell", "promise", "clerk", "debrief", "minds"],
+        "debrief_talk", "talk", "dialog", "farewell", "promise", "clerk", "debrief", "books", "minds"],
       "keywords": ["talk", "chat", "conversation", "dialog", "debrief", "interview", "sign_up", "applicant", "haggle",
         "bargain", "ask", "choose", "choice", "recall", "overhear", "line", "topic", "patience", "transcript", "farewell",
         "clerk_knowledge", "journal", "notes", "file"],
@@ -96,7 +98,8 @@
         "test_trade_haggle.gd", "test_bargain.gd", "test_promises.gd", "test_overheard.gd", "test_files.gd",
         "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd", "test_transcript_dump.gd",
         "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd",
-        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd", "test_facts_to_tags.gd", "test_minds.gd"]
+        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd", "test_facts_to_tags.gd",
+        "test_books.gd", "test_book_views.gd", "test_ui_books.gd", "test_minds.gd"]
     },
     "people": {
       "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",
@@ -230,11 +233,11 @@
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
         "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],
-      "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks", "resolution", "items", "reading", "interview"],
+      "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks", "resolution", "items", "reading", "interview", "books"],
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
-        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_automatic_rooms.gd"]
+        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

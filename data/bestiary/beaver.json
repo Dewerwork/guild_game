@@ -1,12 +1,21 @@
 {
   "id": "beaver",
   "name": "Beaver",
-  "signs": [
-    "a dam of sticks and mud across running water",
-    "trees felled with the stumps gnawed to a point",
-    "a tail slapped on the water at dusk"
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_dam_of_sticks_and_mud", "trees_felled_with_the_stumps_gnawed", "a_tail_slapped_on_the_water"],
+  "lives_in": ["river", "lake"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["otter"],
+  "parts": [
+    {"id": "beaver_castor", "name": "Beaver castor", "aspect": "water", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "A builder that floods what it does not need. Its dam is better made than most bridges.",
   "draft": true
 }

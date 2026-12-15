@@ -23,7 +23,7 @@
   "facts": {
     "creature": "hill_giant",
     "count": "one",
-    "signs": ["a boulder rolled across a road", "twice the height of a barn door"],
+    "signs": ["a_boulder_rolled_across_a_road", "twice_the_height_of_a_barn"],
     "described": "Something has rolled a boulder across the Kell road, sat down behind it and asked for beef. Twice the height of a barn door, my carters say. We've given it four cartloads. The beef is running out, and it is not.",
     "draft": true
   }

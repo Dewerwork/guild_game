@@ -20,5 +20,12 @@
   "place": "",
   "region_place": "old_signal_tower",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "unhallowed_ground",
+    "runs": "everywhere",
+    "signs": ["the_dead_not_staying_buried"],
+    "described": "A necromancer has taken the old signal tower, and the dead from three villages have gone missing. Burn him out. The crows around that tower are bigger than they ought to be.",
+    "draft": true
+  }
 }

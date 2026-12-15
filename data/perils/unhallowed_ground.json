@@ -1,0 +1,20 @@
+{
+  "id": "unhallowed_ground",
+  "name": "Unhallowed ground",
+  "kind": "strange",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["grass_that_will_not_grow", "the_dead_not_staying_buried", "birds_that_will_not_land", "a_cold_you_feel_in_your", "a_priest_who_left"],
+  "found_in": ["chapel", "tower", "tomb"],
+  "calls_for": [
+    {"tag": "arcane", "level": 2, "count": "whole", "stake": "blood"},
+    {"tag": "undead", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "everywhere",
+  "look_alikes": ["witch_light"],
+  "salvage": [
+    {"id": "grave_dirt", "name": "Grave dirt", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Ground that has had the blessing taken from it, or never had one. The dead do not rest in it.",
+  "draft": true
+}

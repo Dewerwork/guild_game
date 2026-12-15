@@ -1,12 +1,22 @@
 {
   "id": "ankheg",
   "name": "Ankheg",
-  "signs": [
-    "earth thrown up in a ridge",
-    "beasts that won't go onto a field",
-    "holes that open under a cow"
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["earth_thrown_up_in_a_ridge", "beasts_that_wont_go_onto", "holes_that_open_under_a_cow", "a_ploughshare_eaten_through", "a_sour_smell_from_the_furrows"],
+  "lives_in": ["farmland", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["giant_grub"],
+  "parts": [
+    {"id": "ankheg_acid", "name": "Ankheg acid", "aspect": "fire", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 0,
+  "lore": "It burrows under ploughland and comes up through the furrows for whatever stands on them. It spits a burning juice when cornered.",
   "draft": true
 }

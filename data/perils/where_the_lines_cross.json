@@ -1,0 +1,18 @@
+{
+  "id": "where_the_lines_cross",
+  "name": "Where the lines cross",
+  "kind": "strange",
+  "rarity": "rare",
+  "folk_names": [],
+  "hearsay": "The old roads run straight for a reason.",
+  "signs": ["compasses_that_spin_at_the_standing", "spells_that_go_further_than_they", "birds_that_fly_round_and_round"],
+  "found_in": ["cairn", "landmark", "crag"],
+  "calls_for": [
+    {"tag": "arcane", "level": 4, "count": "best", "stake": "blood"}
+  ],
+  "runs": "everywhere",
+  "look_alikes": ["fairy_ring"],
+  "salvage": [],
+  "lore": "A place where the old lines of power cross, and anything worked there is worked twice.",
+  "draft": true
+}

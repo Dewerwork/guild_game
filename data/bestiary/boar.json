@@ -1,11 +1,21 @@
 {
   "id": "boar",
-  "name": "Boar",
-  "signs": [
-    "fields rooted up overnight",
-    "tusks that score the bark of trees",
-    "tracks like a pig's, pressed deep"
+  "name": "Great boar",
+  "kind": "beast",
+  "rarity": "uncommon",
+  "folk_names": ["sickle-tusk"],
+  "signs": ["fields_rooted_up_overnight", "tusks_that_score_the_bark", "tracks_like_a_pigs_pressed_deep", "trees_scored_waist_high_with_tusks", "a_wallow_the_size"],
+  "lives_in": ["forest", "farmland"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["wild_boar"],
+  "parts": [
+    {"id": "boar_tusk", "name": "Boar tusk", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 1
+  "lore": "An old boar grown huge and short of temper. It charges what it hears before it sees what it is.",
+  "draft": true
 }

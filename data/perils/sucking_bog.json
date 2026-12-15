@@ -1,0 +1,17 @@
+{
+  "id": "sucking_bog",
+  "name": "Sucking bog",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_cow_lost_in_the_ground", "green_that_is_too_bright", "a_path_that_moved_since_last"],
+  "found_in": ["marsh"],
+  "calls_for": [
+    {"tag": "wilderness", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["sinking_ground"],
+  "salvage": [],
+  "lore": "Bog that looks like meadow. It takes what stands still, and it takes its time.",
+  "draft": true
+}

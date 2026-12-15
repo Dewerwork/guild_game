@@ -1,0 +1,21 @@
+{
+  "id": "wraith",
+  "name": "Wraith",
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["frost_on_the_inside", "a_figure_in_a_ragged_cloak", "grass_dead_where_it_walked", "people_who_wake_up_older", "a_hatred_you_can_feel_through"],
+  "lives_in": ["ruins", "tomb", "fort"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 4, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["shadow"],
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A spirit of malice, cold and hungry. It drains the life from the living and despises them for having it.",
+  "draft": true
+}

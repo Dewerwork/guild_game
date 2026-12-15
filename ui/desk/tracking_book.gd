@@ -35,10 +35,8 @@ extends "res://ui/paper/paper.gd"
 ## its markers, written as the notes are. The map itself is drawn by the
 ## regional map's stages (M4, M5); until then its markers are written out.
 ##
-## With the facts on (dispatch puzzle K5), the Bestiary is the last page:
-## every creature, its signs, the lines it asks for, what a pack adds and
-## which others share a sign with it, then the rules that turn a client's
-## facts into lines. It is complete from the start and always right.
+## The Bestiary and the Book of Perils are books of their own beside it in
+## the drawer (dispatch puzzle K5b; ClerkBook).
 
 signal mark_missing_requested(party_id: int)
 signal mark_dead_requested(party_id: int)
@@ -121,8 +119,6 @@ func show_view(view: Dictionary) -> void:
 		_case_notes_page(notes, view.get("custom", {}))
 	if not marked.is_empty() and not on_the_map:
 		_map_page(marked, view.get("custom", {}), notes.is_empty())
-	if view.has("bestiary"):
-		_bestiary_page(view["bestiary"])
 	_settle()
 
 
@@ -145,28 +141,6 @@ func _roads_page(roads: Array) -> void:
 			UiKit.INK_FAINT, SMALL_PRINT))
 		entry.add_child(rule())
 		add_block(entry)
-
-
-## The Bestiary (K5): each creature, then the rules for turning facts into lines.
-func _bestiary_page(bestiary: Dictionary) -> void:
-	start_page()
-	add_section(str(bestiary.get("heading", "Bestiary")))
-	for creature: Dictionary in bestiary.get("entries", []):
-		var entry := UiKit.vbox(1)
-		entry.name = "Creature_%s" % creature["id"]
-		var name_line := UiKit.wrapped("%s: %s" % [creature["name"], ", ".join(PackedStringArray(creature["lines"]))],
-			UiKit.INK, SMALL_PRINT)
-		name_line.add_theme_font_override("font", UiKit.bold_font())
-		entry.add_child(name_line)
-		entry.add_child(UiKit.wrapped("Signs: %s." % "; ".join(PackedStringArray(creature["signs"])), UiKit.INK, SMALL_PRINT))
-		var also := str(creature["pack"])
-		if not (creature["look_alikes"] as Array).is_empty():
-			also += " Shares a sign with %s." % ", ".join(PackedStringArray(creature["look_alikes"]))
-		entry.add_child(UiKit.wrapped(also, UiKit.INK_FAINT, SMALL_PRINT))
-		entry.add_child(rule())
-		add_block(entry)
-	for line: String in bestiary.get("rules", []):
-		add_block(UiKit.wrapped(line, UiKit.INK, SMALL_PRINT))
 
 
 ## The Field notes page: what the clerk has learned, place by place.

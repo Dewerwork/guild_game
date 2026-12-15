@@ -44,6 +44,7 @@
     {
       "id": "t_mage",
       "name": "Magister Ambrose Quell",
+      "pages": true,
       "trade": "hedge mage",
       "standing": 30,
       "bargain": {"temper": 3, "limit_percent": 12, "shrink_percent": 20, "soft_on": ["elsewhere"], "hard_on": ["regular"]},

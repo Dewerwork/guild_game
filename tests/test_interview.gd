@@ -365,12 +365,14 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 		# (K5), off in these months: tests/test_missing_lines.gd writes them.
 		# A stone reads someone again only with the clerk's knowledge on (K6),
 		# off in these months too: tests/test_knowledge.gd and
-		# tests/test_ui_knowledge.gd read them. The temple at the counter and
+		# tests/test_ui_knowledge.gd read them. A copied page of the two books
+		# is bought only with the books learning (K5a), off in the tests'
+		# fixture: tests/test_books.gd buys them. The temple at the counter and
 		# training a skill come only with the rooms running themselves (K8),
-		# off in the game for now: tests/test_automatic_rooms.gd sends for
+		# off in the tests' fixture: tests/test_automatic_rooms.gd sends for
 		# them, and tests/test_resolution_hidden.gd plays a month with them.
 		if action_name in ["set_notes", "hear_passing", "write_request", "plan_route", "note_on_map", "mark_on_map",
-				"lift_curse", "read_item", "write_line", "read_stone", "temple_heal", "train"]:
+				"lift_curse", "read_item", "write_line", "read_stone", "buy_page", "temple_heal", "train"]:
 			continue
 		assert_true(used.has(action_name), "%s was used" % action_name)
 

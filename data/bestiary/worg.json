@@ -1,12 +1,22 @@
 {
   "id": "worg",
   "name": "Worg",
-  "signs": [
-    "a wolf the size of a pony",
-    "howling in the dark before it comes",
-    "goes for the horses' legs"
+  "kind": "beast",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_wolf_the_size", "howling_in_the_dark_before_it", "goes_for_the_horses_legs", "a_wolf_that_watches", "snares_sprung_and_the_bait_taken"],
+  "lives_in": ["deep_forest", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "whole", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["wolf"],
+  "parts": [
+    {"id": "worg_pelt", "name": "Worg pelt", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "lore": "A wolf grown huge and wicked, leading a pack. It thinks like a person, and not a kind one.",
   "draft": true
 }

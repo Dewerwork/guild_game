@@ -414,7 +414,8 @@ class Watcher extends "res://tools/random_player.gd":
 		if chat == null or who == null:
 			return
 		for line: Dictionary in chat.transcript:
-			said.append({"line": line, "charisma": who.attribute("charisma", sim.tuning), "read": Honesty.read_score(sim)})
+			said.append({"line": line, "charisma": who.attribute("charisma", sim.tuning), "read": Honesty.read_score(sim),
+				"rank": sim.clerk_rank})
 
 
 func test_over_a_campaign_a_mark_falls_only_on_a_lie_the_clerk_can_read() -> void:
@@ -439,9 +440,12 @@ func test_over_a_campaign_a_mark_falls_only_on_a_lie_the_clerk_can_read() -> voi
 		sim.clerk_rank = rank
 		var player := Watcher.new(int(Golden.CAMPAIGNS[0]["player_seed"]) + rank)
 		player.play_campaign(sim)
-		var expected := "italics" if rank >= sim.tuning.get_int("clerk.italics_from_rank") \
-			else ("aside" if rank >= sim.tuning.get_int("clerk.aside_from_rank") else "")
 		for seen: Dictionary in player.said:
+			# The clerk may be promoted in the campaign: the mark is the rank's
+			# when it was said.
+			var at := int(seen["rank"])
+			var expected := "italics" if at >= sim.tuning.get_int("clerk.italics_from_rank") \
+				else ("aside" if at >= sim.tuning.get_int("clerk.aside_from_rank") else "")
 			var line: Dictionary = seen["line"]
 			var lie := bool(line.get("lie", false))
 			var readable := int(seen["read"]) >= int(seen["charisma"])
@@ -450,7 +454,7 @@ func test_over_a_campaign_a_mark_falls_only_on_a_lie_the_clerk_can_read() -> voi
 			if line.has("mark"):
 				assert_true(lie, "a mark only on a lie: %s" % str(line))
 			assert_eq(str(line.get("mark", "")), expected if lie and readable else "",
-				"rank %d, read %d, charisma %d: %s" % [rank, seen["read"], seen["charisma"], str(line)])
+				"rank %d, read %d, charisma %d: %s" % [at, seen["read"], seen["charisma"], str(line)])
 	assert_gt(lies, 0, "the campaigns tell lies")
 	assert_gt(marks, 0, "and some are read")
 	assert_lt(marks, lies, "and some are not")

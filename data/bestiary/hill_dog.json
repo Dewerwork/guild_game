@@ -1,12 +1,19 @@
 {
   "id": "hill_dog",
   "name": "Hill dog",
-  "signs": [
-    "yellow-grey, as tall as a wolfhound",
-    "over a wall in the night",
-    "goes for a man's arm"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": ["yellow dog"],
+  "signs": ["yellow_grey_as_tall", "over_a_wall_in_the_night", "goes_for_a_mans_arm"],
+  "lives_in": ["hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["wolf", "giant_hyena"],
+  "parts": [],
+  "lore": "Feral dogs of the high pasture. They run sheep for sport and kill what falls behind.",
   "draft": true
 }

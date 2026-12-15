@@ -1,12 +1,26 @@
 {
   "id": "manticore",
   "name": "Manticore",
-  "signs": [
-    "a man's face on a lion's body",
-    "a tail full of spikes",
-    "comes down out of the sky on a herd"
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_mans_face_on_a_lions", "a_tail_full_of_spikes", "comes_down_out_of_the_sky", "spikes_in_a_gatepost_as_long", "a_voice_on_the_pass_asking"],
+  "lives_in": ["mountains", "pass"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"},
+    {"id": "manticore_spikes", "name": "Manticore spikes", "aspect": "fire", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 3}, {"tag": "beasts", "level": 3}],
-  "pack_adds": 0,
+  "lore": "A lion's body, a man's face and a tail of spikes it throws. It speaks, and it bargains, and it lies.",
   "draft": true
 }

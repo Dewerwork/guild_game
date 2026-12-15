@@ -1,0 +1,19 @@
+{
+  "id": "river_rat",
+  "name": "River rat",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["rats_swimming_in_a_line_across", "nests_in_the_bank_under", "eggs_gone_from_the_hen_house"],
+  "lives_in": ["river", "town", "village"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["giant_rat"],
+  "parts": [],
+  "lore": "Brown rats of the river bank. Smaller than the marsh kind, and more of them.",
+  "draft": true
+}

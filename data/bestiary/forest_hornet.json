@@ -1,0 +1,22 @@
+{
+  "id": "forest_hornet",
+  "name": "Forest hornet",
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_nest_like_a_grey_lantern", "woodcutters_stung_through_their_sleeves", "a_deep_buzzing_in_the_trees"],
+  "lives_in": ["forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "blood"},
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["giant_wasp"],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Hornets as long as a finger, nesting in old trees. They chase further than a wasp and sting harder.",
+  "draft": true
+}

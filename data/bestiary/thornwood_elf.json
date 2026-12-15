@@ -1,0 +1,19 @@
+{
+  "id": "thornwood_elf",
+  "name": "Thornwood elf",
+  "kind": "fey",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["woodcutters_turned_back_by_a_voice", "arrows_in_a_tree", "paths_that_lead_in_a_circle"],
+  "lives_in": ["deep_forest", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "negotiation", "level": 3, "count": "best", "stake": "job"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "The old folk of the Thornwood. They do not want the guild; they want the woodcutters gone, and they can be reasoned with.",
+  "draft": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "collapsing_workings",
+  "name": "Collapsing workings",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["props_creaking_in_the_deep_galleries", "dust_falling_from_the_roof_between", "a_level_closed_after_the_last"],
+  "found_in": ["mine"],
+  "calls_for": [
+    {"tag": "traps", "level": 3, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["sinking_ground"],
+  "salvage": [
+    {"id": "pit_props", "name": "Pit props", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "Old mine levels whose props have rotted. The roof comes down on noise, and sometimes on nothing.",
+  "draft": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "hedge_witch",
+  "name": "Hedge witch",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": ["wise woman"],
+  "signs": ["a_charm_of_knotted_thread_over", "milk_turning_in_the_pail", "a_woman_nobody_will_name"],
+  "lives_in": ["hamlet", "forest", "village"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "negotiation", "level": 2, "count": "best", "stake": "job"},
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "job"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "A woman who knows herbs and old words. Most help with births and fevers; one with a grudge is a curse on the village.",
+  "draft": true
+}

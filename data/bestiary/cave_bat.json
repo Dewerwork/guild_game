@@ -1,12 +1,22 @@
 {
   "id": "cave_bat",
   "name": "Cave bat",
-  "signs": [
-    "wings like a goose's",
-    "teeth that go through a glove",
-    "out in a cloud at dusk"
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["wings_like_a_gooses", "teeth_that_go_through_a_glove", "out_in_a_cloud_at_dusk"],
+  "lives_in": ["cave", "mountains", "mine"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "blood"},
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["stirge"],
+  "parts": [
+    {"id": "wing_membrane", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "Bats that hang by the thousand and come out as one cloud. One is nothing. The cloud blinds and bites.",
   "draft": true
 }

@@ -20,5 +20,12 @@
   "place": "",
   "region_place": "lord_ashcombes_house",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "restless_writing",
+    "runs": "through",
+    "signs": ["ink_that_moves_on_the_page"],
+    "described": "Guard my master at the masquerade and keep your eyes open. Someone has sent him three letters in a hand nobody knows. The ink seems to move when you are not looking at it.",
+    "draft": true
+  }
 }

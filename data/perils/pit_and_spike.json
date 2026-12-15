@@ -1,0 +1,19 @@
+{
+  "id": "pit_and_spike",
+  "name": "Pit and spike",
+  "kind": "traps",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_flagstone_that_rocks_underfoot", "a_smell_of_old_blood", "a_long_way_down_behind"],
+  "found_in": ["tomb", "ruins", "cave"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["tripwires_and_deadfalls"],
+  "salvage": [
+    {"id": "iron_spikes", "name": "Iron spikes", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A pit under a false floor, with something sharp at the bottom.",
+  "draft": true
+}

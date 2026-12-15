@@ -1,12 +1,21 @@
 {
   "id": "giant_grub",
-  "name": "Giant grub",
-  "signs": [
-    "white and blind, as long as an arm",
-    "black jaws",
-    "roots eaten from underneath"
+  "name": "Cave grub",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["white_and_blind_as_long", "black_jaws", "roots_eaten_from_underneath"],
+  "lives_in": ["cave", "farmland"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["ankheg"],
+  "parts": [
+    {"id": "grub_silk", "name": "Grub silk", "aspect": "earth", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "lore": "Pale grubs as long as a leg, eating the roots out of a field from below.",
   "draft": true
 }

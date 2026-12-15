@@ -32,6 +32,7 @@ const RoomView := preload("res://ui/views/room_view.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
 const TrackingBook := preload("res://ui/desk/tracking_book.gd")
 const DayBook := preload("res://ui/desk/day_book.gd")
+const ClerkBook := preload("res://ui/desk/clerk_book.gd")
 const MapPaper := preload("res://ui/map/map_paper.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
@@ -135,6 +136,10 @@ var hands: Hands
 var slip_reader: Paper
 var tracking_book: TrackingBook
 var day_book: DayBook
+## The Bestiary and the Book of Perils (dispatch puzzle K5b), by book.
+var clerk_books: Dictionary = {}
+## How much smaller a book lies beside the dispatch form, to fit the counter.
+const BOOK_BESIDE_SCALE := 0.86
 ## The clerk's map, rolled out from the drawer (regional map M4).
 var map_paper: MapPaper
 ## The tags beside a clicked person.
@@ -585,6 +590,7 @@ func _build() -> void:
 	shelf_view.tracking_pressed.connect(func() -> void: _open_book("tracking"))
 	shelf_view.day_book_pressed.connect(func() -> void: _open_book("day"))
 	shelf_view.armoury_pressed.connect(func() -> void: _open_book("stock"))
+	shelf_view.clerk_book_pressed.connect(func(which: String) -> void: _open_book(which))
 	shelf_view.cash_box_pressed.connect(open_cash_box)
 	shelf_view.purse_pressed.connect(open_purse)
 	board_view = BoardView.new()
@@ -725,6 +731,17 @@ func _build() -> void:
 			call_over(str(member_id)))
 	_add_talk_paper(dispatch_form)
 	dispatch_form.visibility_changed.connect(_on_calling_paper_shown.bind(dispatch_form))
+	# The short form for a missing line opens a book beside it (K5b); the
+	# book goes when the form does.
+	dispatch_form.book_requested.connect(func(which: String) -> void:
+		var book := clerk_books.get(which) as ClerkBook
+		if book != null and book.visible and not book.outside_puts_down:
+			book.put_away()
+		else:
+			_open_clerk_book(which, dispatch_form))
+	dispatch_form.visibility_changed.connect(func() -> void:
+		if not dispatch_form.visible and _book_beside() != null:
+			_book_beside().close())
 
 	debrief_dialog = DebriefDialog.new()
 	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
@@ -835,7 +852,13 @@ func _build() -> void:
 	map_paper.put_down.connect(func() -> void:
 		desk_top_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
 	add_child(map_paper)
-	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper]:
+	for which: String in ["bestiary", "perils"]:
+		var clerk_book := ClerkBook.new(which)
+		clerk_book.page_wanted.connect(_on_buy_page)
+		clerk_book.ribbons_moved.connect(func(book_id: String, marks: Array) -> void: layout.ribbons[book_id] = marks)
+		add_child(clerk_book)
+		clerk_books[which] = clerk_book
+	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper] + clerk_books.values():
 		book.put_down.connect(_on_book_put_down)
 
 	notice_dialog = NoticeDialog.new()
@@ -947,6 +970,9 @@ func refresh() -> void:
 		tracking_book.show_view(view)
 	if day_book.visible:
 		day_book.show_view(view)
+	for which: String in clerk_books:
+		if (clerk_books[which] as ClerkBook).visible:
+			(clerk_books[which] as ClerkBook).show_view(view)
 	if not _calling.is_empty():
 		_show_calling(view)
 	desk_view.show_things(_thing_rows(view), hands.held_uids())
@@ -995,6 +1021,11 @@ func _input(event: InputEvent) -> void:
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _book_beside() != null \
+			and not _any_dialog_open() and not option_tags.is_open() and not _typing():
+		# Esc puts down the book lying beside the dispatch form (K5b).
+		get_viewport().set_input_as_handled()
+		_book_beside().put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _any_dialog_open() \
 			and not option_tags.is_open() and not _typing():
 		# Esc puts down the paper on top: a notice, a book, a slip read close (6.1).
@@ -3862,6 +3893,58 @@ func _open_book(which: String) -> void:
 			_on_armoury()
 		"crib":
 			guide.open_crib_book()
+		"bestiary", "perils":
+			_open_clerk_book(which)
+
+
+## Opens one of the clerk's two books (K5b): from the drawer, on the desk top
+## as the other books are; or beside the dispatch form (`beside`), a little
+## smaller over the counter, where it stays open while the form is written
+## on and goes with it. One book lies beside the form at a time.
+func _open_clerk_book(which: String, beside: Control = null) -> void:
+	var book: ClerkBook = clerk_books.get(which)
+	if book == null:
+		return
+	for other: String in clerk_books:
+		var open_one := clerk_books[other] as ClerkBook
+		if other != which and open_one.visible and beside != null:
+			open_one.close()
+	var moved := book.visible and book.outside_puts_down != (beside == null)
+	book.outside_puts_down = beside == null
+	if not book.visible or moved:
+		book.moved_by_hand = false
+		book.scale = Vector2.ONE * (BOOK_BESIDE_SCALE if beside != null else 1.0)
+		book.lay_at(_place_beside(beside, book.sheet_size() * book.scale) if beside != null else book.default_place())
+	book.set_ribbons(layout.ribbons.get(which, []))
+	book.open_book(sim.view())
+
+
+## Where a book lies beside a paper: to its left, else to its right, kept
+## inside the picture.
+func _place_beside(paper: Control, wide: Vector2) -> Vector2:
+	var to_main := get_global_transform().affine_inverse()
+	var at: Vector2 = to_main * paper.get_global_rect().position
+	var end: Vector2 = to_main * paper.get_global_rect().end
+	var x := at.x - wide.x - 14.0
+	if x < 16.0:
+		x = end.x + 14.0
+	x = clampf(x, 16.0, Picture.BASE.x - wide.x - 16.0)
+	return Vector2(x, clampf(at.y + 20.0, 16.0, maxf(16.0, Picture.BASE.y - wide.y - 16.0))).round()
+
+
+## A book lying beside the dispatch form, or null.
+func _book_beside() -> ClerkBook:
+	for which: String in clerk_books:
+		var book := clerk_books[which] as ClerkBook
+		if book.visible and not book.outside_puts_down:
+			return book
+	return null
+
+
+## The clerk buys an entry's copied page from the trader who copies them
+## (K-48), from the entry's page.
+func _on_buy_page(trader_id: String, book: String, id: String) -> void:
+	_report(sim.buy_page(trader_id, book, id))
 
 
 ## The clerk's note on the map (MAP-3), written or rubbed out; the map is
@@ -4575,7 +4658,7 @@ func _marks_by_page(paper: String) -> Dictionary:
 ## it is open only its own stamp boxes can be pressed.
 func top_dialog() -> Control:
 	var top: Control = null
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in _dialogs():
 		if dialog != null and dialog.visible and (top == null or dialog.get_index() > top.get_index()):
 			top = dialog
 	return top
@@ -4617,9 +4700,20 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 	return stamp_hand.press_box(stamp, box)
 
 
+## The papers that open over the views. A book lying beside the dispatch
+## form is not one: the form stays in use (K5b).
+func _dialogs() -> Array:
+	var out: Array = [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger,
+		guide.crib_book]
+	for which: String in clerk_books:
+		if (clerk_books[which] as ClerkBook).outside_puts_down:
+			out.append(clerk_books[which])
+	return out
+
+
 ## True while a dialog is open over the views.
 func _any_dialog_open() -> bool:
-	for dialog: Control in [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger, guide.crib_book]:
+	for dialog: Control in _dialogs():
 		if dialog != null and dialog.visible:
 			return true
 	return false

@@ -223,12 +223,17 @@ static func exam_slip(w: int, h: int) -> Texture2D:
 
 
 ## A bound book lying closed: the tracking book (red), the day book (blue)
-## or the stock ledger (green), with a ribbon marking its place.
+## or the stock ledger (green), with a ribbon marking its place. The clerk's
+## two books (K5b) are the same size in other bindings: the Bestiary in
+## tanned hide with raised bands, the Book of Perils in black with brass
+## corners.
 static func book(w: int, h: int, cover: String, ribbon_red: bool) -> Texture2D:
 	return _kept("book_%d_%d_%s_%s" % [w, h, cover, ribbon_red], func() -> Image:
 		var colours := {"red": [P.RED_0, P.RED_1, P.RED_2], "blue": [P.BLUE_0, P.BLUE_1, P.BLUE_2],
 			"green": [P.GREEN_0, P.GREEN_1, P.GREEN_2],
-			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")]}
+			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")],
+			"hide": [Color("6b4a2a"), Color("9a6d3f"), Color("c09060")],
+			"black": [Color("15120f"), Color("2b2622"), Color("4a423b")]}
 		var shades: Array = colours.get(cover, colours["red"])
 		var img := Pixel.blank(w, h)
 		_shadow(img, 0, 0, w - 1, h - 1)
@@ -238,6 +243,12 @@ static func book(w: int, h: int, cover: String, ribbon_red: bool) -> Texture2D:
 		Pixel.frame(img, 0, 0, w - 3, h - 3, P.OUTLINE)
 		Pixel.vline(img, 3, 1, h - 5, shades[0])
 		Pixel.hline(img, 1, 1, w - 5, shades[2])
+		if cover == "hide":
+			for band: int in [h / 4, h / 2, 3 * h / 4]:
+				Pixel.hline(img, 0, band, 6, shades[0])
+		elif cover == "black":
+			for corner: Vector2i in [Vector2i(1, 1), Vector2i(w - 6, 1), Vector2i(1, h - 6), Vector2i(w - 6, h - 6)]:
+				Pixel.rect(img, corner.x, corner.y, 3, 3, P.BRASS_1)
 		# A paper label on the cover, for the readout to sit on.
 		_sheet(img, 7, 5, w - 15, h - 13)
 		# The ribbon hanging out of the bottom.

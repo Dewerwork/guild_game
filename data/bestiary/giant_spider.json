@@ -1,12 +1,23 @@
 {
   "id": "giant_spider",
-  "name": "Giant spider",
-  "signs": [
-    "webs too strong to break by hand",
-    "drops on you from the rafters",
-    "spiders the size of a fist"
+  "name": "Weaving-shed spider",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": ["dropper"],
+  "signs": ["webs_too_strong_to_break", "drops_on_you_from_the_rafters", "spiders_the_size_of_a_fist"],
+  "lives_in": ["town", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "time"},
+      {"tag": "traps", "level": 2, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"},
+    {"id": "spider_silk", "name": "Spider silk", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}, {"tag": "traps", "level": 1}],
-  "pack_adds": 1,
+  "lore": "A spider that has found the weaving sheds warm and full of thread. It drops from the rafters on what moves.",
   "draft": true
 }

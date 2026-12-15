@@ -1,0 +1,19 @@
+{
+  "id": "grave_robbers_traps",
+  "name": "Grave-robbers' traps",
+  "kind": "traps",
+  "rarity": "common",
+  "folk_names": ["monks' tricks"],
+  "signs": ["someone_hurt_inside_who_will_not", "sealed_since_the_plague_year", "the_old_owner_mistrusted_every_lock"],
+  "found_in": ["tomb", "abbey"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "best", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["tripwires_and_deadfalls"],
+  "salvage": [
+    {"id": "trap_spring", "name": "Trap spring", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "The monks did not trust their locks, and they were right not to. What they set for robbers still works.",
+  "draft": true
+}

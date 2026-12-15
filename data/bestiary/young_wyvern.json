@@ -1,0 +1,23 @@
+{
+  "id": "young_wyvern",
+  "name": "Young wyvern",
+  "kind": "dragon",
+  "rarity": "uncommon",
+  "folk_names": ["wyvern calf"],
+  "signs": ["calves_taken_from_the_high_pasture", "a_tail_sting_in_a_dead", "wings_the_size_of_a_cart", "a_screech_like_a_gate_hinge", "a_nest_of_bones"],
+  "lives_in": ["mountains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["wyvern"],
+  "parts": [
+    {"id": "wyvern_gall", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A wyvern not yet grown, hunting alone. Smaller than its mother, and stupider, and no less hungry.",
+  "draft": true
+}

@@ -1,12 +1,22 @@
 {
   "id": "griffin",
-  "name": "Griffin",
-  "signs": [
-    "a head like an eagle's",
-    "wings wider than a barn",
-    "calves taken in daylight"
+  "name": "Gryphon",
+  "kind": "flyer",
+  "rarity": "uncommon",
+  "folk_names": ["griffin"],
+  "signs": ["a_head_like_an_eagles", "wings_wider_than_a_barn", "calves_taken_in_daylight", "horses_that_will_not_go_up", "a_feather_as_long"],
+  "lives_in": ["mountains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["hippogriff"],
+  "parts": [
+    {"id": "gryphon_feathers", "name": "Gryphon feathers", "aspect": "wind", "form": "raw"}
   ],
-  "tags": [{"tag": "flying", "level": 4}, {"tag": "beasts", "level": 4}],
-  "pack_adds": 1,
+  "lore": "Eagle in front and lion behind, nesting on crags. It takes horses, given the chance.",
   "draft": true
 }

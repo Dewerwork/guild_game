@@ -1,0 +1,23 @@
+{
+  "id": "young_dragon",
+  "name": "Young dragon",
+  "kind": "dragon",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["smoke_from_a_crag_where_nobody", "a_herd_gone_in_one_night", "melted_snow_on_a_cold_hillside"],
+  "lives_in": ["mountains", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["dragon"],
+  "parts": [
+    {"id": "dragon_scale", "name": "Dragon scale", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A dragon in its first century, looking for a hoard of its own. It is still learning to be careful.",
+  "draft": true
+}

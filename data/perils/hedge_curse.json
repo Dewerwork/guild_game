@@ -1,0 +1,17 @@
+{
+  "id": "hedge_curse",
+  "name": "Hedge curse",
+  "kind": "wards",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_knotted_thread_found_under", "the_cows_dry_for_a_month", "a_field_where_nothing_comes_up", "the_well_gone_bitter_overnight"],
+  "found_in": ["village", "farm", "farmland"],
+  "calls_for": [
+    {"tag": "arcane", "level": 2, "count": "best", "stake": "job"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["cursed_clasp"],
+  "salvage": [],
+  "lore": "A curse laid by someone who knew how and was angry. It sits on one house or one field until it is lifted.",
+  "draft": true
+}

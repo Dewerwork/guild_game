@@ -1,0 +1,21 @@
+{
+  "id": "shadow",
+  "name": "Shadow",
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_shadow_on_the_wall", "people_who_come_back_weak", "lamps_that_will_not_light", "a_dark_patch_that_moves_against", "strength_gone_from_the_arms_after"],
+  "lives_in": ["ruins", "tomb", "manor"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A dark that was once a person, and wants to be one again at someone else's cost.",
+  "draft": true
+}

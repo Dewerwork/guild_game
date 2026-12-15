@@ -1,0 +1,19 @@
+{
+  "id": "piercer",
+  "name": "Piercer",
+  "kind": "monster",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["stones_falling_from_the_cave_roof", "a_miner_speared_from_above", "stalactites_that_were_not_there_before"],
+  "lives_in": ["cave", "mine"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "traps", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "A creature like a stalactite that drops on what walks under it.",
+  "draft": true
+}

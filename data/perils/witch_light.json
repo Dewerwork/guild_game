@@ -1,0 +1,17 @@
+{
+  "id": "witch_light",
+  "name": "Witch-light",
+  "kind": "strange",
+  "rarity": "common",
+  "folk_names": ["corpse candles"],
+  "signs": ["lamps_burning_blue", "lights_in_the_barn_with_nobody", "a_cairn_lit_from_inside"],
+  "found_in": ["farm", "marsh", "cairn"],
+  "calls_for": [
+    {"tag": "arcane", "level": 1, "count": "best", "stake": "time"}
+  ],
+  "runs": "spot",
+  "look_alikes": [],
+  "salvage": [],
+  "lore": "Cold light where none should be. It does not burn, but things are drawn to it, and so are people.",
+  "draft": true
+}

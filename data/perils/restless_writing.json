@@ -1,0 +1,19 @@
+{
+  "id": "restless_writing",
+  "name": "Restless writing",
+  "kind": "wards",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["ink_that_moves_on_the_page", "a_letter_that_says_something_new", "a_name_that_keeps_writing_itself", "a_scribe_who_will_not_finish", "the_paper_warm_to_the_touch"],
+  "found_in": ["anywhere"],
+  "calls_for": [
+    {"tag": "arcane", "level": 2, "count": "best", "stake": "job"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["hedge_curse"],
+  "salvage": [
+    {"id": "restless_ink", "name": "Restless ink", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "Writing with a working in it, not done yet with what it was written to do.",
+  "draft": true
+}

@@ -23,7 +23,7 @@
   "facts": {
     "creature": "vampire",
     "count": "one",
-    "signs": ["never seen by daylight", "servants pale and short of sleep"],
+    "signs": ["never_seen_by_daylight", "servants_pale_and_short_of_sleep"],
     "described": "My aunt, the lady of Holloway House, has not been seen by daylight in a year. The servants who stay are pale and sleep half the day, and the rest keep leaving. The family would like it handled quietly, and with respect for the name.",
     "draft": true
   }

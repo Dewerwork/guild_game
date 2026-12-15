@@ -1,0 +1,21 @@
+{
+  "id": "wild_boar",
+  "name": "Wild boar",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_field_turned_over_like", "a_sow_with_stripy_young", "acorns_gone_from_under_the_oaks"],
+  "lives_in": ["forest", "farmland"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["boar"],
+  "parts": [
+    {"id": "boar_bristles", "name": "Boar bristles", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Wild pigs in a sounder, rooting up fields. The sow will fight for her young.",
+  "draft": true
+}

@@ -1,12 +1,22 @@
 {
   "id": "ogre",
   "name": "Ogre",
-  "signs": [
-    "nine feet tall",
-    "grey as old dripping, arms down to its knees",
-    "sheep eaten bones and all"
-  ],
-  "tags": [{"tag": "heavy_combat", "level": 3}],
-  "pack_adds": 1,
+  "kind": "giant",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["nine_feet_tall", "grey_as_old_dripping_arms_down", "sheep_eaten_bones_and_all", "a_whole_sheep_eaten_bones", "a_club_left_leaning"],
+  "lives_in": ["hills", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 3, "count": "best", "stake": "blood"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 1, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["troll"],
+  "parts": [],
+  "lore": "A big, hungry brute that thinks with its belly. It can be paid off, for a while.",
   "draft": true
 }

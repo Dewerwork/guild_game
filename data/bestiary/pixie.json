@@ -1,0 +1,21 @@
+{
+  "id": "pixie",
+  "name": "Pixie",
+  "kind": "fey",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["horses_found_with_their_manes", "travellers_lost_on_a_path_they", "laughter_in_the_bracken"],
+  "lives_in": ["forest", "hamlet"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["imp"],
+  "parts": [
+    {"id": "pixie_dust", "name": "Pixie dust", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "Small fey folk of the woods who play tricks that are only funny to them.",
+  "draft": true
+}

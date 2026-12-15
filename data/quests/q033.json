@@ -23,7 +23,7 @@
   "facts": {
     "creature": "barrow_wight",
     "count": "one",
-    "signs": ["comes out at night", "beasts will not go near its mound"],
+    "signs": ["comes_out_at_night", "beasts_will_not_go_near"],
     "described": "Something lives in the barrow on Gallows Hill, and it has started coming out at night. Just the one, I think. I've only ever seen the one shape against the sky. The sheep will not graze within a mile of it."
   }
 }

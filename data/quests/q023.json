@@ -20,5 +20,12 @@
   "place": "",
   "region_place": "lord_fennicks_tomb",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "grave_robbers_traps",
+    "runs": "through",
+    "signs": ["sealed_since_the_plague_year"],
+    "described": "Lord Fennick's tomb is full of silly old traps and, they say, some silver. My family holds the deed and wants it opened. Nobody has been inside since the plague year.",
+    "draft": true
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "id": "imp",
+  "name": "Imp",
+  "kind": "fey",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["small_burns_on_the_tablecloth", "a_voice_that_offers_bargains", "milk_soured_and_the_cat_furious"],
+  "lives_in": ["town", "manor", "village"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 1, "count": "best", "stake": "time"},
+      {"tag": "negotiation", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["pixie"],
+  "parts": [
+    {"id": "imp_horn", "name": "Imp horn", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A small devil, sent or lost, making trouble and offering terms. Never take the first offer.",
+  "draft": true
+}

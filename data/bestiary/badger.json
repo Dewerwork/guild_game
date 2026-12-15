@@ -1,12 +1,21 @@
 {
   "id": "badger",
-  "name": "Badger",
-  "signs": [
-    "setts dug under a wall",
-    "as heavy as a sheepdog",
-    "claws like a garden rake"
+  "name": "Great badger",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["setts_dug_under_a_wall", "as_heavy_as_a_sheepdog", "claws_like_a_garden_rake"],
+  "lives_in": ["forest", "farmland", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "job"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["giant_mole"],
+  "parts": [
+    {"id": "badger_pelt", "name": "Badger pelt", "aspect": "body", "form": "raw"}
   ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "lore": "A badger the size of a calf, digging where it pleases. It is not looking for a fight, and wins the ones it finds.",
   "draft": true
 }

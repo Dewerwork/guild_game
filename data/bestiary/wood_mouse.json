@@ -1,12 +1,19 @@
 {
   "id": "wood_mouse",
   "name": "Wood mouse",
-  "signs": [
-    "small, brown and large-eyed",
-    "paper and leather nibbled",
-    "droppings along the shelves"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["small_brown_and_large_eyed", "paper_and_leather_nibbled", "droppings_along_the_shelves"],
+  "lives_in": ["forest", "farmland", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["field_vole"],
+  "parts": [],
+  "lore": "Wood mice by the thousand, in the grain store and the thatch.",
   "draft": true
 }

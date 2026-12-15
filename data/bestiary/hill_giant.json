@@ -1,12 +1,22 @@
 {
   "id": "hill_giant",
   "name": "Hill giant",
-  "signs": [
-    "twice the height of a barn door",
-    "a boulder rolled across a road",
-    "a cartload of meat eaten at a sitting"
-  ],
-  "tags": [{"tag": "heavy_combat", "level": 4}],
-  "pack_adds": 0,
+  "kind": "giant",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["twice_the_height_of_a_barn", "a_boulder_rolled_across_a_road", "a_cartload_of_meat_eaten", "boulders_moved_in_the_night", "a_cow_carried_off_whole"],
+  "lives_in": ["hills", "mountains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 4, "count": "best", "stake": "blood"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["ogre"],
+  "parts": [],
+  "lore": "A giant of the hills, stupid and strong and always hungry. It can be talked round, by someone patient with good food.",
   "draft": true
 }
