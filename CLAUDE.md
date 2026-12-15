@@ -19,10 +19,10 @@ godot --headless -s tools/run_tests.gd --path .
   running anything. `--since=HEAD` looks at uncommitted work only.
 - **Before a pull request**, run it as it is: the tests a pull request
   touches must pass. This is the check for a pull request; it replaces "the
-  full suite and the slow test" in the build briefs. Add `--slow` (the year
-  at scale, about eighteen minutes) only when the change is meant to leave
-  what the game does as it was: a refactor, a restructuring of the
-  simulation.
+  full suite and the slow test" in the build briefs. Add `--slow` (the
+  golden campaign at scale, about a minute and a half) only when the change
+  is meant to leave what the game does as it was: a refactor, a
+  restructuring of the simulation.
 - **Run everything** when a change restructures the simulation, when the
   runner says it is running every test anyway, and with the last pull
   request of a build plan:
@@ -30,7 +30,7 @@ godot --headless -s tools/run_tests.gd --path .
   ```bash
   godot --headless -s tools/run_tests.gd --path . -- --all --slow
   ```
-- **Record the year at scale again once a build plan**, with its last pull
+- **Record the campaign at scale again once a build plan**, with its last pull
   request, not with each pull request that changes the game. It changes with
   almost any change, so in between its recording may be out of date. A
   refactor in the middle of a plan first runs it (`--module=slow`) on the

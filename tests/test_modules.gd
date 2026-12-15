@@ -103,9 +103,9 @@ func test_a_file_in_one_module_runs_that_module_and_the_whole_game_checks() -> v
 		assert_has(picked["modules"], name, "sim/repute.gd picks %s" % name)
 	assert_does_not_have(picked["modules"], "ui_talk", "nor the talk view")
 	assert_has(picked["tests"], "tests/test_repute.gd", "its own test")
-	assert_does_not_have(Selection.tests_of(_project, picked, false), "tests_slow/test_golden_year_at_scale.gd",
+	assert_does_not_have(Selection.tests_of(_project, picked, false), "tests_slow/test_golden_at_scale.gd",
 		"the slow test only with --slow")
-	assert_has(Selection.tests_of(_project, picked, true), "tests_slow/test_golden_year_at_scale.gd", "and with it")
+	assert_has(Selection.tests_of(_project, picked, true), "tests_slow/test_golden_at_scale.gd", "and with it")
 
 
 func test_a_test_script_runs_itself_and_the_tests_that_use_it() -> void:
