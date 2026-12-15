@@ -114,12 +114,14 @@ const HOW_WORDS: Array[String] = ["click", "press", "pick", "drag", "tick", "cho
 # --- The records --------------------------------------------------------------------
 
 
-## The lessons that load: every record whose system, if it names one, is built.
+## The lessons that load: every record whose system, if it names one, is
+## built, and that an overlay has not retired ("retired": true, for a lesson
+## on something its switch takes away).
 static func records(data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for record: Variant in Onboarding.content_of(data).get("lessons", []):
 		var needs := str((record as Dictionary).get("requires_system", ""))
-		if needs.is_empty() or BUILT_SYSTEMS.has(needs):
+		if (needs.is_empty() or BUILT_SYSTEMS.has(needs)) and not bool((record as Dictionary).get("retired", false)):
 			out.append(record)
 	return out
 
@@ -478,14 +480,16 @@ static func _idle(ob: Onboarding) -> String:
 	return all[0] if not all.is_empty() else ""
 
 
-## Everyone in the hall free to be sent to train, in roster order.
+## Everyone in the hall free to be sent to train, in roster order: at a
+## focus, or with the rooms running themselves (K8) at a skill.
 static func _idle_all(ob: Onboarding) -> Array[String]:
 	var out: Array[String] = []
 	var sim := ob.sim
 	if not bool(sim.tuning.value("training.enabled")):
 		return out
 	for person: Adventurer in sim.adventurers:
-		if not person.is_offered(sim.knowledge) or sim.room_of(person) != "hall" or sim.training_options(person.id).is_empty():
+		if not person.is_offered(sim.knowledge) or sim.room_of(person) != "hall" \
+				or (sim.training_options(person.id).is_empty() and sim.train_options(person.id).is_empty()):
 			continue
 		# Someone who would not go today is not asked again.
 		if person.reports.any(func(report: Dictionary) -> bool:

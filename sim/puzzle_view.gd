@@ -54,8 +54,11 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 ## "items" (the names of the pieces the line uses)], "gauge": {"short",
 ## "unproven", "empty", "text"}}. An empty line (K5) is the slip's, with
 ## state "empty", and is not counted; a line the clerk wrote is covered as
-## written. Empty with the puzzle off or for a quest not posted.
-static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit: Array[Dictionary] = []) -> Dictionary:
+## written. hurt: the members on file as hurt, who count a level lower
+## (K8, Infirmary.hurt_ids); the gauge's words name them. Empty with the
+## puzzle off or for a quest not posted.
+static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit: Array[Dictionary] = [],
+		hurt: Array = []) -> Dictionary:
 	if quest == null or not Puzzle.on(data.tuning):
 		return {}
 	var words := _words(data)
@@ -73,7 +76,7 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 			lines.append(row)
 			empty += 1
 			continue
-		var each := Cover.line_cover(known[i], members, data, true, [], kit)
+		var each := Cover.line_cover(known[i], members, data, true, [], kit, hurt)
 		covered.append(each)
 		var hidden := str(each["shown"]) == Puzzle.LEVEL_HIDDEN
 		var state := "covered"
@@ -106,6 +109,12 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 			parts.append(str(gauge_words.get("unproven", "")).format(gauge))
 	if empty > 0:
 		parts.append(str(gauge_words.get("empty_one" if empty == 1 else "empty", "")).format(gauge))
+	if not hurt.is_empty():
+		var names: Array[String] = []
+		for adventurer: Adventurer in members:
+			if hurt.has(adventurer.id):
+				names.append(HallTalk.short_name(adventurer.name))
+		parts.append(str(Infirmary.words_of(data).get("hurt_gauge", "")).format({"names": " and ".join(PackedStringArray(names))}))
 	return {"lines": lines, "gauge": {"short": int(gauge["short"]), "unproven": int(gauge["unproven"]), "empty": empty,
 		"text": " ".join(parts)}}
 
@@ -118,7 +127,8 @@ static func at_counter(sim: Simulation, quest_id: String, member_ids: Array[Stri
 		var adventurer := sim.find_adventurer(member_id)
 		if adventurer != null:
 			members.append(adventurer)
-	return cover(sim.quests.get(quest_id), members, sim.data, Enchant.known_only(Enchant.kit_of_uids(sim, kit_uids)))
+	return cover(sim.quests.get(quest_id), members, sim.data, Enchant.known_only(Enchant.kit_of_uids(sim, kit_uids)),
+		Infirmary.hurt_ids(members, sim.knowledge, sim.tuning))
 
 
 ## A file's skills for Simulation.adventurer_view to merge: {"skills":

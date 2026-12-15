@@ -1,15 +1,18 @@
 {
+  "about": "Treatments in the infirmary. With rooms.automatic (dispatch puzzle K8; brief 13), the keeper gives each wound, sickness and fatigue on file the first of its treatments marked automatic, without an order; a treatment marked retired is no longer ordered, as the temple at the counter (money.temple_heal) halves the days in its place. The rest are ordered as before.",
   "treatments": {
     "rest": {
       "name": "Bed rest",
       "bed": "home_ok",
       "cost": "none",
+      "automatic": true,
       "text": "Rest in a bed, or at home at half the speed if no bed is free."
     },
     "care": {
       "name": "Nursing care",
       "bed": "needed",
       "cost": "money.care_cost",
+      "automatic": true,
       "text": "A bed and Sister Thole's care: dressings, broth, and someone watching the fever."
     },
     "temple": {
@@ -18,12 +21,14 @@
       "bed_days": 1,
       "cost": "money.temple_cost",
       "by_severity": true,
+      "retired": true,
       "text": "A priest from the temple of the Dawn, paid by the severity of the hurt. Sister Thole writes the bill in red."
     },
     "surgery": {
       "name": "Surgery",
       "bed": "needed",
       "cost": "money.surgery_cost",
+      "retired": true,
       "text": "The visiting surgeon, sent for by Sister Thole, who says the guild can afford one."
     },
     "fitted_limb": {

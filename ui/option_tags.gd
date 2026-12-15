@@ -84,10 +84,17 @@ static func options_for(person_kind: String, id: String, view: Dictionary) -> Ar
 			if _in_a_room(view):
 				out.append(_option("come_to_desk", "Come to the desk", "ComeToDesk_%s" % id))
 		"bed":
-			# At a bedside in the Infirmary (ROM-5).
+			# At a bedside in the Infirmary (ROM-5). With the rooms automatic
+			# (K8) she sees to them herself, and the temple may be sent for.
 			var row := _infirmary_row(id, view)
-			out.append(_option("bed_assess", "Assess", "BedAssess_%s" % id))
-			out.append(_option("bed_treat", "Treat", "BedTreat_%s" % id))
+			var room: Dictionary = view.get("infirmary", {})
+			if bool(room.get("automatic", false)):
+				var people: Dictionary = (room.get("temple_heal", {}) as Dictionary).get("people", {})
+				if str(people.get(id, "-")).is_empty():
+					out.append(_option("bed_temple_heal", "Temple", "BedTemple_%s" % id))
+			else:
+				out.append(_option("bed_assess", "Assess", "BedAssess_%s" % id))
+				out.append(_option("bed_treat", "Treat", "BedTreat_%s" % id))
 			if bool(row.get("held", false)) and not bool(row.get("signed_fit", false)):
 				out.append(_option("bed_sign_fit", "Sign fit", "BedSignFit_%s" % id))
 			out.append(_option("send_home", "Send home", "BedSendHome_%s" % id))

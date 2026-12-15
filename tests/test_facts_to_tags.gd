@@ -250,13 +250,25 @@ func test_the_switch_and_the_day_are_checked() -> void:
 	assert_true(_has(problems, "name_creature_until_day"))
 
 
-func test_the_games_bestiary_and_facts_are_drafts_and_pass_with_the_switch_on() -> void:
+## The sample David approved at K5: nine creatures and the facts of eight
+## quests. Everything else in the bestiary and every other quest's facts
+## are drafts.
+const APPROVED_CREATURES: Array[String] = ["barrow_wight", "basilisk", "boar", "cockatrice", "drowned_spirit", "fox",
+	"ghoul", "giant_rat", "giant_wasp"]
+const APPROVED_FACTS: Array[String] = ["q003", "q006", "q009", "q014", "q018", "q027", "q033", "q037"]
+
+
+func test_the_games_bestiary_and_facts_pass_with_the_switch_on_and_only_the_sample_is_approved() -> void:
 	var data := H.content_data(ON)
 	assert_gt(data.bestiary.size(), 0)
 	for def: Dictionary in data.bestiary:
-		assert_true(bool(def.get("draft", false)), "%s is a draft until David approves it" % def["id"])
+		var approved := APPROVED_CREATURES.has(str(def["id"]))
+		assert_eq(bool(def.get("draft", false)), not approved,
+			"%s is %s" % [def["id"], "approved" if approved else "a draft until David approves it"])
 	for def: Dictionary in data.quests:
 		if def.has("facts"):
-			assert_true(bool(def["facts"].get("draft", false)), "%s's facts are a draft" % def["id"])
+			var approved := APPROVED_FACTS.has(str(def["id"]))
+			assert_eq(bool(def["facts"].get("draft", false)), not approved,
+				"%s's facts are %s" % [def["id"], "approved" if approved else "a draft"])
 	assert_eq(FactsToTags.validate(data), [] as Array[String])
-	assert_false(bool(GameData.load_default().tuning.value("interview.facts")), "off in the game until the sample is approved")
+	assert_true(bool(GameData.load_default().tuning.value("interview.facts")), "on in the game since the sample was approved")

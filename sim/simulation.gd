@@ -129,7 +129,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view", "trial_options"]
+	"region_map_view", "cover_view", "trial_options", "train_options"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone",
+	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone", "temple_heal", "train",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -969,6 +969,22 @@ func write_line(quest_id: String, index: int, tag: String, level: int) -> Dictio
 ## Reads someone's attributes again with a stone, onto the file (K6; SheetKnowledge).
 func read_stone(adventurer_id: String, stone_id: String) -> Dictionary:
 	return SheetKnowledge.read_stone(self, adventurer_id, stone_id)
+
+
+## The temple halves the days someone hurt has left (K8; Infirmary).
+func temple_heal(adventurer_id: String) -> Dictionary:
+	return Infirmary.temple_heal(self, adventurer_id)
+
+
+## Sends someone to train a skill a level, in its room (K8; SkillTraining).
+func train(adventurer_id: String, skill_id: String) -> Dictionary:
+	return SkillTraining.train(self, adventurer_id, skill_id)
+
+
+## The skills someone could be sent to train a level, for the screen (K8;
+## SkillTraining.options): levels only as the file has them.
+func train_options(adventurer_id: String) -> Array[Dictionary]:
+	return SkillTraining.options(self, adventurer_id)
 
 
 ## The skills someone could be sent to a trial of, for the Send to chit (K6).
@@ -2346,7 +2362,8 @@ func _open_run_views() -> Array[Dictionary]:
 
 ## The infirmary: Sister Thole, her beds and who is in them, who she is
 ## keeping back, anyone else with something on file, and what each treatment
-## costs. Known conditions only. index is _hall_index(), for view(), which has
+## costs, and with the rooms automatic (K8) which are ordered and the temple. Known
+## conditions only. index is _hall_index(), for view(), which has
 ## gathered it once; left out, it is gathered here.
 func infirmary_view(index: Dictionary = {}) -> Dictionary:
 	if index.is_empty():
@@ -2377,7 +2394,7 @@ func infirmary_view(index: Dictionary = {}) -> Dictionary:
 		elif key != "none":
 			cost = "%d copper" % tuning.get_int(key)
 		treatment_rows.append({"id": id, "name": str(how["name"]), "cost": cost, "text": str(how.get("text", "")),
-			"enabled": bool(how.get("enabled", true)) and not how.has("action")})
+			"enabled": bool(how.get("enabled", true)) and not how.has("action") and Infirmary.retired(self, id).is_empty()})
 	return {
 		"name": nurse.name if nurse != null else "",
 		"short_name": nurse.short_name if nurse != null else "",
@@ -2389,7 +2406,7 @@ func infirmary_view(index: Dictionary = {}) -> Dictionary:
 		"treatments": treatment_rows,
 		"assess_cost": tuning.get_int("money.assess_cost"),
 		"bed_cost": tuning.get_int("money.bed_cost_per_day"),
-	}
+	}.merged(Infirmary.view(self))
 
 
 ## The conditions on their file: known ones only, with what Sister Thole
@@ -2490,7 +2507,8 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
-	return out.merged(PuzzleView.file(adventurer, data)).merged(SheetKnowledge.file(adventurer, self))
+	return out.merged(PuzzleView.file(adventurer, data)).merged(SheetKnowledge.file(adventurer, self)) \
+		.merged(SkillTraining.file(adventurer, self))
 
 
 ## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
@@ -2632,6 +2650,7 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
 	if row["magical"]:
 		row["does"] = Appraisal.words(item) if row["appraised"] else "Unknown until appraised."
+	row.merge(Appraisal.row(self, item, row["appraised"]))
 	row.merge(extra)
 	row.merge(Enchant.row(self, entry), true)
 	return row
@@ -4227,8 +4246,8 @@ func _choose_rooms() -> void:
 			adventurer.room_today = "infirmary"
 		elif not _exam_room_of(adventurer.id).is_empty():
 			adventurer.room_today = _exam_room_of(adventurer.id)
-		elif not adventurer.trial.is_empty():
-			adventurer.room_today = str(adventurer.trial["room"])
+		elif not adventurer.booked_room().is_empty():
+			adventurer.room_today = adventurer.booked_room()
 		elif _trains_today(adventurer):
 			adventurer.room_today = _training_room(adventurer)
 		else:
@@ -5676,6 +5695,8 @@ func assess(adventurer_id: String, look_for: String = "") -> Dictionary:
 	_record("assess", [adventurer_id, look_for])
 	if campaign_over:
 		return _refuse(CAMPAIGN_OVER)
+	if not Infirmary.retired(self, "assess").is_empty():
+		return _refuse(Infirmary.retired(self, "assess"))
 	var adventurer := find_adventurer(adventurer_id)
 	if adventurer == null or not adventurer.is_in_town():
 		return _refuse("Only someone in town can be assessed.")
@@ -5718,6 +5739,8 @@ func treat(adventurer_id: String, condition_uid: int, treatment_id: String) -> D
 	var how: Dictionary = data.treatments.get(treatment_id, {})
 	if how.is_empty() or not options.has(treatment_id):
 		return _refuse("%s does nothing for %s." % [str(how.get("name", treatment_id)), str(cond["name"]).to_lower()])
+	if not Infirmary.retired(self, treatment_id).is_empty():
+		return _refuse(Infirmary.retired(self, treatment_id))
 	if how.has("action"):
 		return _refuse(str(how.get("text", "That is done another way.")))
 	if not bool(how.get("enabled", true)):
@@ -6075,108 +6098,10 @@ func _update_holds() -> void:
 		_log("%s signed %s fit for duty." % [_name("infirmary_keeper"), adventurer.name])
 
 
-## The infirmary's morning round: beds paid for and freed, anyone who walks
-## out, anyone who walks in, and visitors.
+## The infirmary's morning round (Infirmary.round): beds, walk-outs,
+## walk-ins, with rooms.automatic the hurt she sees to herself, and visitors.
 func _run_infirmary() -> void:
-	var nurse := _infirmary_keeper()
-	if nurse == null:
-		return
-	_tend_beds()
-	_walk_outs(nurse)
-	_walk_ins(nurse)
-	_visits()
-
-
-## Each night in a bed is paid for by whoever pays for the treatment. Anyone
-## with nothing left being treated goes home.
-func _tend_beds() -> void:
-	for adventurer_id: String in beds.duplicate():
-		var adventurer := find_adventurer(adventurer_id)
-		if adventurer == null or not adventurer.alive:
-			beds.erase(adventurer_id)
-			continue
-		var staying := false
-		for cond: Dictionary in adventurer.conditions:
-			if not (cond["treated"] as Array).is_empty() and (Conditions.heals(cond) or int(cond.get("cure_day", 0)) > 0):
-				staying = true
-		if not staying:
-			_leave_bed(adventurer)
-			_log("%s left the infirmary." % adventurer.name)
-			continue
-		bed_nights += 1
-		_pay(adventurer.bed_payer, adventurer, tuning.get_int("money.bed_cost_per_day"))
-
-
-## Someone ambitious and restless may walk out of a bed against her advice.
-## She reports it the same day, by name.
-func _walk_outs(nurse: Staff) -> void:
-	var chance := tuning.get_int("infirmary.walkout_percent")
-	if chance <= 0:
-		return
-	for adventurer_id: String in beds.duplicate():
-		var adventurer := find_adventurer(adventurer_id)
-		if adventurer.temperament("ambition", tuning) < 60 or adventurer.temperament("discipline", tuning) >= 50:
-			continue
-		var picker := RandomNumberGenerator.new()
-		picker.seed = ("%d|walkout:%s:%d" % [rng_seed, adventurer_id, calendar.day]).hash()
-		if picker.randi_range(1, 100) > chance:
-			continue
-		_leave_bed(adventurer)
-		if Bias.has(nurse, "walkout_report"):
-			_log("%s reports that %s walked out of a bed this morning, against her advice." % [_name("infirmary_keeper"),
-				adventurer.name])
-			adventurer.reports.push_front({"day": calendar.day, "kind": "walkout", "by": nurse.short_name,
-				"title": "Walked out", "lines": [nurse.line("walkout"), nurse.line("signature")]})
-
-
-## Anyone in town with something they know hurts may come in on their own:
-## likelier the more it hurts, less for the brave, the proud and the short of
-## coin. They are assessed without a stamp, and put to bed if one is free.
-func _walk_ins(nurse: Staff) -> void:
-	var base := tuning.get_int("infirmary.walk_in_percent")
-	if base <= 0:
-		return
-	for adventurer: Adventurer in adventurers:
-		if not adventurer.on_roster or not adventurer.alive or adventurer.place != Adventurer.Place.IN_TOWN or adventurer.in_bed:
-			continue
-		var worst: Dictionary = {}
-		for cond: Dictionary in adventurer.conditions:
-			if cond["aware"] and Conditions.heals(cond) and int(cond["severity"]) >= 2 and (cond["treated"] as Array).is_empty() \
-					and (worst.is_empty() or int(cond["pain"]) > int(worst["pain"])):
-				worst = cond
-		if worst.is_empty():
-			continue
-		var chance := base + int(worst["pain"]) * 10 \
-			- floori(float(adventurer.temperament("courage", tuning) - 50) / 2.0) \
-			- floori(float(adventurer.temperament("ambition", tuning) - 50) / 2.0)
-		if _payer_for(adventurer, worst) != "desk" and adventurer.coin < tuning.get_int("money.care_cost"):
-			chance -= 30
-		var picker := RandomNumberGenerator.new()
-		picker.seed = ("%d|walk_in:%s:%d" % [rng_seed, adventurer.id, calendar.day]).hash()
-		if picker.randi_range(1, 100) > chance:
-			continue
-		_assess(adventurer, nurse, "")
-		_log("%s came into the infirmary on their own, and %s had a look at them." % [adventurer.name, _name("infirmary_keeper")])
-		if beds.size() < _bed_count() and (data.condition_def(str(worst["id"])).get("treatments", {}) as Dictionary).has("rest"):
-			var rest: Dictionary = data.condition_def(str(worst["id"]))["treatments"]["rest"]
-			(worst["treated"] as Array).append("rest")
-			worst["bonus_left"] = int(worst["bonus_left"]) + int(rest.get("days_saved", 0))
-			_admit(adventurer, _payer_for(adventurer, worst))
-
-
-## Anyone in a bed may be visited by someone in town who is fond of them,
-## which lifts their spirits.
-func _visits() -> void:
-	for adventurer_id: String in beds:
-		var patient := find_adventurer(adventurer_id)
-		for visitor: Adventurer in adventurers:
-			if visitor == patient or not visitor.is_in_town() or visitor.in_bed:
-				continue
-			if Chemistry.feeling(visitor, patient, tuning) < tuning.get_float("infirmary.visit_feeling_at"):
-				continue
-			patient.morale = clampi(patient.morale + tuning.get_int("infirmary.visit_morale"), 0, 100)
-			_log("%s visited %s in the infirmary." % [visitor.name, patient.name])
-			break
+	Infirmary.round(self)
 
 
 ## What a survivor owns up to at the debrief: the conditions they came home
@@ -6904,9 +6829,11 @@ func _report_text(words: Dictionary, key: String, fill: Dictionary, member: Staf
 ## Any exam still open at the end of the day is played out by whoever runs
 ## it (D10); one the clerk was running, by Hugh Tallis, who signs it (D30).
 ## A test is played out by its proctor (R4).
-## The room trials that end tonight prove their skills (dispatch puzzle K6).
+## The room trials that end tonight prove their skills (dispatch puzzle K6),
+## and the skills trained that end tonight rise (K8).
 func _end_trials() -> void:
 	SheetKnowledge.night(self)
+	SkillTraining.night(self)
 
 
 func _play_out_runs() -> void:
@@ -8176,6 +8103,8 @@ const STRAINS: Array[String] = ["bruised_ribs", "sprained_ankle", "twisted_knee"
 ## "|" and a sparring partner's id. The focus holds for training.focus_weeks
 ## weeks, the desk paying for Jory. They, and the partner, may refuse.
 func _send_to_train(adventurer_id: String, where: String, arg: String) -> Dictionary:
+	if not SkillTraining.order_retired(self).is_empty():
+		return _refuse(SkillTraining.order_retired(self))
 	if not bool(tuning.value("training.enabled")):
 		return _refuse("Nobody can be sent for that yet.")
 	if where != "yard" and not (where == "magic" and bool(tuning.value("magic.enabled"))):
@@ -8562,7 +8491,8 @@ func training_view() -> Dictionary:
 func training_options(adventurer_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var adventurer := find_adventurer(adventurer_id)
-	if adventurer == null or not bool(tuning.value("training.enabled")):
+	# With the rooms automatic the order is retired (K8): train_options instead.
+	if adventurer == null or not bool(tuning.value("training.enabled")) or not SkillTraining.order_retired(self).is_empty():
 		return out
 	for attribute_name: String in Attributes.NAMES:
 		out.append({"focus": "attribute:%s" % attribute_name, "words": attribute_name.capitalize(), "group": "Attribute"})

@@ -19,6 +19,9 @@ const CLAIMED := "claimed"
 ## The states a skill on the clerk's sheet can be in. A blank skill has no entry.
 const STATES: Array[String] = [PROVEN, CLAIMED]
 ## How the clerk came to know a skill: an appraisal stone, the yard master's
+## bout, the guild card after a job, a room trial, training in a room (K8),
+## or the adventurer's word.
+const BY: Array[String] = ["stone", "bout", "card", "trial", "training", "claim"]
 ## bout, the guild card after a job, a room trial, or the adventurer's word:
 ## their claim, or a claim they owned up was too high (a confession, K9).
 const BY: Array[String] = ["stone", "bout", "card", "trial", "claim", "confession"]

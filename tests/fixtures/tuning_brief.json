@@ -216,6 +216,9 @@
     "fee": 10,
     "days": 1
   },
+  "cover": {
+    "hurt_penalty": 1
+  },
   "skills": {
     "max_level": 6,
     "rank_levels": {"F": 1, "E": 2, "D": 3, "C": 4, "B": 5, "A": 6, "S": 6}
@@ -326,6 +329,7 @@
   },
   "money": {
     "temple_curse": 200,
+    "temple_heal": 30,
     "font_cost": 25,
     "circle_cost": 20,
     "lantern_cost": 20,
@@ -915,6 +919,7 @@
     "stay_loyalty": 30
   },
   "rooms": {
+    "automatic": false,
     "daily_places": false,
     "testing": {
       "bookings_per_day": 99
@@ -957,6 +962,7 @@
     "weakness_band_at_most": 1
   },
   "training": {
+    "days_per_level": 5,
     "enabled": false,
     "days_for_week": 3,
     "focus_weeks": 2,

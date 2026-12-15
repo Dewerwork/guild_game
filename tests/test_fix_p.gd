@@ -198,6 +198,10 @@ func _walk_into_the_infirmary() -> void:
 
 
 func test_at_a_bedside_the_first_page_is_their_card_and_the_paper_turns_to_the_box() -> void:
+	# The orders as they are with the rooms not running themselves (dispatch
+	# puzzle K8): the tests' fixture keeps rooms.automatic off.
+	main.use_simulation(Simulation.new(H.content_data(), 11))
+	await wait_process_frames(2)
 	var id := str(main.sim.view()["hall"][0]["id"])
 	C.give(main.sim, id, "cracked_ribs")
 	main.refresh()
@@ -225,6 +229,29 @@ func test_at_a_bedside_the_first_page_is_their_card_and_the_paper_turns_to_the_b
 	main.open_infirmary_paper()
 	await wait_process_frames(3)
 	assert_not_null(paper.find_child("Greeting", true, false), "her order book greets the clerk")
+
+
+func test_with_the_rooms_running_themselves_temple_opens_on_their_card() -> void:
+	# The game as it is: Sister Thole sees to the hurt herself (dispatch
+	# puzzle K8), so the bedside offers the temple, on their card.
+	assert_true(Infirmary.on(main.sim.tuning), "on in the game")
+	var id := str(main.sim.view()["hall"][0]["id"])
+	C.give(main.sim, id, "cracked_ribs")
+	main.refresh()
+	await _walk_into_the_infirmary()
+	var paper := main.infirmary_paper
+	main._on_tag_chosen("bed_temple_heal", "bed", id)
+	await wait_process_frames(8)
+	assert_true(paper.visible)
+	assert_eq(paper.bedside, id)
+	assert_null(paper.find_child("Greeting", true, false), "no greeting at a bedside")
+	var temple := paper.find_child("Temple_%s" % id, true, false) as Control
+	assert_not_null(temple, "the temple order is on their card")
+	assert_eq(paper.body.page_of(_block_of(paper, temple)), 0, "the card is the first page")
+	assert_eq(paper.page, 0, "Temple opens on it")
+	assert_true(paper.find_children("Treat_%s_*" % id, "", true, false).is_empty(), "and no order for what she gives herself")
+	assert_null(paper.find_child("Assess", true, false), "nor the assessment order")
+	paper.put_away()
 
 
 # --- The bill of sale ---------------------------------------------------------------------

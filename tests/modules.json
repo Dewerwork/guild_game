@@ -59,7 +59,7 @@
         "coin", "growth", "loot", "trade", "search", "career", "clerk", "living", "resolution", "road", "roads",
         "tiers_travel", "travel", "harm", "armour", "pool", "sheet", "persuasion", "deception", "lore", "attributes",
         "field_skills", "hazard", "gear", "return", "kit", "medicine", "herbs", "skills", "shortfall", "stake",
-        "puzzle", "items", "debrief", "reading", "interview", "trials"],
+        "puzzle", "items", "debrief", "reading", "interview", "trials", "cover"],
       "keywords": ["quest", "dispatch", "party", "outcome", "margin", "kit", "loot", "trade", "trader", "market", "money",
         "coin", "pay", "search", "missing", "dead", "career", "promotion", "summary", "week", "month", "calendar",
         "slip", "intake", "pin", "post", "reward", "rank"],
@@ -73,7 +73,7 @@
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
         "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd",
-        "test_missing_lines.gd", "test_knowledge.gd"]
+        "test_missing_lines.gd", "test_knowledge.gd", "test_automatic_rooms.gd"]
     },
     "conversation": {
       "about": "Talks: the dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines",
@@ -135,21 +135,24 @@
     },
     "infirmary": {
       "about": "Conditions, injuries, the infirmary, fatigue, hiding an injury, signing someone fit",
-      "sources": ["sim/conditions.gd", "sim/overrules.gd", "data/conditions.json", "data/treatments.json"],
-      "tuning": ["injury", "conditions", "fatigue", "infirmary"],
+      "sources": ["sim/conditions.gd", "sim/overrules.gd", "data/conditions.json", "data/treatments.json",
+        "sim/infirmary.gd"],
+      "tuning": ["injury", "conditions", "fatigue", "infirmary", "rooms", "cover", "money"],
       "keywords": ["condition", "injury", "injured", "infirmary", "treat", "treatment", "heal", "wound", "illness",
         "fatigue", "tired", "rest", "hide", "hiding", "overrule", "sign_fit", "unwell", "bed"],
       "tests": ["test_conditions.gd", "test_infirmary.gd", "test_infirmary_events.gd", "test_injuries.gd",
-        "test_room_injuries.gd", "test_hiding.gd", "test_fatigue.gd", "test_inquiry_record.gd"]
+        "test_room_injuries.gd", "test_hiding.gd", "test_fatigue.gd", "test_inquiry_record.gd",
+        "test_automatic_rooms.gd"]
     },
     "rooms": {
       "about": "The guild's rooms: training, drills, exams and the examiner, tests, the magic room, wards, fixtures",
       "sources": ["sim/rooms.gd", "sim/requests.gd", "sim/drills.gd", "sim/exams.gd", "sim/test_run.gd",
         "sim/attribute_tests.gd", "sim/attributes.gd", "sim/field_skills.gd", "sim/bias.gd", "sim/class_roles.gd",
         "data/exams.json", "data/drills.json", "data/tests.json", "data/charter_names.json", "data/class_roles.json",
-        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*", "sim/appraisal.gd"],
+        "data/desks.json", "data/fixtures.json", "data/furnishings.json", "data/reports/*", "sim/appraisal.gd",
+        "sim/skill_training.gd"],
       "tuning": ["attributes", "field_skills", "requests", "exams", "examiner", "desks", "rooms", "watch", "tests",
-        "training", "drills", "charters", "magic", "wards"],
+        "training", "drills", "charters", "magic", "wards", "cover", "skills"],
       "keywords": ["room", "yard", "train", "training", "drill", "exam", "examiner", "certify", "nominate", "petition",
         "test_run", "attribute", "field_skill", "bias", "charter", "magic", "ward", "warden", "appraise", "fixture",
         "furnishing", "watch", "report", "send_to_room", "request"],
@@ -157,19 +160,19 @@
         "test_charters.gd", "test_exams.gd", "test_examiner.gd", "test_certification.gd", "test_test_run.gd",
         "test_attribute_tests.gd", "test_attributes.gd", "test_catches.gd", "test_bias.gd", "test_reports.gd",
         "test_magic_room.gd", "test_wards.gd", "test_appraisal.gd", "test_fixtures.gd", "test_furnishings.gd",
-        "test_item_rooms.gd", "test_requests.gd"]
+        "test_item_rooms.gd", "test_requests.gd", "test_automatic_rooms.gd"]
     },
     "onboarding": {
       "about": "Wenna's last week: the tutorial's lessons, rails, guard and its screens",
       "sources": ["sim/onboarding.gd", "sim/lessons.gd", "sim/staff_posts.gd", "data/onboarding/*", "ui/onboarding/*",
         "tools/tutorial_clerk.gd", "tools/mark_follower.gd", "tools/play_month.gd"],
-      "tuning": ["onboarding", "calendar"],
+      "tuning": ["onboarding", "calendar", "rooms"],
       "keywords": ["onboarding", "tutorial", "lesson", "wenna", "guide", "crib", "mark"],
       "tests": ["test_onboarding_exam.gd", "test_onboarding_guard.gd", "test_onboarding_quarrel.gd",
         "test_onboarding_rails.gd", "test_onboarding_random.gd", "test_onboarding_rumour.gd", "test_onboarding_save.gd",
         "test_onboarding_spend.gd", "test_onboarding_start.gd", "test_onboarding_week.gd", "test_lessons.gd",
         "test_requests_train_unwell.gd", "test_ui_onboarding.gd", "test_ui_onboarding_follow.gd",
-        "test_onboarding_segments.gd"]
+        "test_onboarding_segments.gd", "test_onboarding_automatic_rooms.gd"]
     },
     "region": {
       "about": "The regional map (M1 to M9): the region read and checked, crossing costs, seasons, routes, quest distances from the map, the routes planned at dispatch, the trip walked cell by cell, the clerk's map filled in from the trips debriefed, searches along the clerk's route, markers from what the desk hears, at the desk and in the hall's talk, what parties notice off the road, the jobs' causes seeded on the true map, and missions of the guild's own to the markers and the roads",
@@ -231,7 +234,7 @@
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
-        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd"]
+        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_automatic_rooms.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",
@@ -255,11 +258,11 @@
       "about": "The rooms on the screen: the yard, testing room, magic room, infirmary, exams and drills",
       "sources": ["ui/views/room_view.gd", "ui/views/rooms/*", "ui/art/room_art.gd"],
       "tuning": ["rooms", "exams", "examiner", "drills", "training", "tests", "charters", "magic", "wards", "infirmary",
-        "conditions", "fatigue", "injury", "watch", "attributes", "field_skills"],
+        "conditions", "fatigue", "injury", "watch", "attributes", "field_skills", "money"],
       "keywords": ["room_view", "infirmary_view", "yard", "exam_scene"],
       "tests": ["test_room_view.gd", "test_room_views.gd", "test_ui_drills.gd", "test_ui_exams.gd",
         "test_ui_infirmary.gd", "test_ui_magic_room.gd", "test_ui_staff.gd", "test_ui_tests.gd", "test_ui_training.gd",
-        "test_fix_s.gd"]
+        "test_fix_s.gd", "test_ui_automatic_rooms.gd"]
     },
     "hall3d": {
       "about": "The 3D hall look test in prototype/hall3d, which no game code uses. *hall3d* takes in prototype/hall3d/ (a folder test_modules.gd does not scan) and its docs and test",

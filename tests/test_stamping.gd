@@ -243,6 +243,10 @@ func test_debrief_opens_at_once_and_spends_a_slot() -> void:
 
 
 func test_infirmary_orders_are_sealed_in_the_room() -> void:
+	# The assessment order, as it is with the rooms not running themselves
+	# (dispatch puzzle K8): the tests' fixture keeps rooms.automatic off.
+	main.use_simulation(Simulation.new(H.content_data(), 11))
+	await wait_process_frames(2)
 	var id := str(main.sim.view()["hall"][0]["id"])
 	# Sister Thole's first scene would be played on walking in: it is heard already.
 	var keeper: Staff = main.sim.staff["margery_thole"]
