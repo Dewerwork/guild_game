@@ -9,9 +9,9 @@ extends GutTest
 ## and no hazard of the job the teller kept quiet; at K5, no creature on a
 ## slip the clerk has not written; at K6, no skill level or attribute on a
 ## file that nothing has proven or read; at K8, no level on the choice of
-## what to train and nobody offered the temple for a hurt not on file.
-## file that nothing has proven or read; at K9, nothing of what a scene on
-## their mind would do before the clerk answers it.
+## what to train and nobody offered the temple for a hurt not on file; at
+## K9, nothing of what a scene on their mind would do before the clerk
+## answers it.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
