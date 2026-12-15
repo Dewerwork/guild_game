@@ -15,8 +15,9 @@ extends RefCounted
 ##   the first day that went differently.
 ##
 ## The everyday campaigns (FIXTURE) last two months on today's content. The
-## full-year campaign at version 1's scale (SCALE_FIXTURE, tools/scale_world.gd)
-## is slow, and its test lives in tests_slow/, outside the everyday suite.
+## campaign at scale (SCALE_FIXTURE) is the first two months of a year in the
+## world of about 100 people (tools/scale_world.gd). It is slower, and its
+## test lives in tests_slow/, outside the everyday suite.
 ##
 ## Both use the tests' fixed tuning (tests/fixtures/tuning_brief.json), so a
 ## change to the balance in data/tuning.json does not touch them. A change to
@@ -28,7 +29,7 @@ const RandomPlayer := preload("res://tools/random_player.gd")
 const ScaleWorld := preload("res://tools/scale_world.gd")
 
 const FIXTURE := "res://tests/fixtures/golden_campaigns.json"
-const SCALE_FIXTURE := "res://tests/fixtures/golden_year_at_scale.json"
+const SCALE_FIXTURE := "res://tests/fixtures/golden_at_scale.json"
 
 ## Every feature on, over enough of a campaign for each room to be used.
 const SETTINGS := {
@@ -145,10 +146,14 @@ const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 2026, "player_seed": 3},
 ]
 
-## The full year at scale.
+## The campaign at scale: a year of twelve months with about 100 people,
+## played to SCALE_DAYS. Until 15 December 2026 the whole year was played
+## (README, "The slow test"). Its calendar stays a year's, as the length of
+## a campaign changes how its days play.
 const SCALE_CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99, "scale": true},
 ]
+const SCALE_DAYS := 56
 
 ## The kinds of run every recording must include somewhere.
 const RUN_KINDS: Array[String] = ["exam", "test", "drill", "party_exam", "reading"]
@@ -169,6 +174,7 @@ static func settings_for(scale: bool) -> Dictionary:
 		return SETTINGS
 	var all := SETTINGS.duplicate()
 	all["calendar.months_in_campaign"] = ScaleWorld.MONTHS
+	all["days_played"] = SCALE_DAYS
 	all["career.warnings_to_dismiss"] = ScaleWorld.WARNINGS_TO_DISMISS
 	all["people"] = ScaleWorld.PEOPLE
 	return all
@@ -249,11 +255,16 @@ const BEFORE_3_DECEMBER := {
 }
 
 
-## Plays one campaign to its end and returns the simulation, on data_for(campaign)
-## unless given other data.
+## Plays one campaign to its end, the campaign at scale to SCALE_DAYS, and
+## returns the simulation, on data_for(campaign) unless given other data.
 static func play(campaign: Dictionary, data: GameData = null) -> Simulation:
 	var sim := Simulation.new(data if data != null else data_for(campaign), int(campaign["sim_seed"]))
-	RandomPlayer.new(int(campaign["player_seed"])).play_campaign(sim)
+	var player := RandomPlayer.new(int(campaign["player_seed"]))
+	if bool(campaign.get("scale", false)):
+		while not sim.campaign_over and sim.calendar.day <= SCALE_DAYS:
+			player.play_day(sim)
+	else:
+		player.play_campaign(sim)
 	return sim
 
 

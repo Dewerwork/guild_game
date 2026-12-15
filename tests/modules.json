@@ -24,10 +24,10 @@
         "test_campaign.gd", "test_acceptance.gd", "test_acceptance_stage2.gd"]
     },
     "slow": {
-      "about": "The full year at scale (about 4 minutes): runs only with --slow",
-      "sources": ["tools/scale_world.gd", "tests/fixtures/golden_year_at_scale.json", ".gutconfig_slow.json"],
+      "about": "The golden campaign at scale (a year's first two months, 100 people): runs only with --slow",
+      "sources": ["tools/scale_world.gd", "tests/fixtures/golden_at_scale.json", ".gutconfig_slow.json"],
       "catch_all": ["sim/*", "data/*", "tools/golden.gd", "tools/random_player.gd"],
-      "tests": ["tests_slow/test_golden_year_at_scale.gd"]
+      "tests": ["tests_slow/test_golden_at_scale.gd"]
     },
     "content": {
       "about": "The content in data/: every record loads and holds together",

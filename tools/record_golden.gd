@@ -7,8 +7,8 @@ extends SceneTree
 ##   godot --headless -s tools/record_golden.gd --path . -- --scale
 ##
 ## The first records the everyday campaigns (tests/fixtures/golden_campaigns.json);
-## the second the full year at scale (tests/fixtures/golden_year_at_scale.json),
-## which takes minutes.
+## the second the campaign at scale (tests/fixtures/golden_at_scale.json): the
+## first two months of a year with about 100 people, a minute or so.
 ##
 ## Record again only when a change to what the game does is intended (a rule,
 ## the content, the random player), never to make a refactor's test pass, and

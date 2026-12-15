@@ -1121,9 +1121,8 @@ godot --headless -s tools/run_tests.gd --path . -- --all --slow
 
 On four processors every script in `tests/` ran in nine and a half minutes
 this way, and the scripts' own times added up to about half an hour (in a
-cloud container with four processors). With the slow test the run took
-twenty-one minutes: the year at scale alone takes eighteen, beside the
-others.
+cloud container with four processors). The slow test takes about a minute
+and a half more, beside the others.
 
 GUT's own command still runs every test in one process. Import the project
 first, so Godot knows about every script, whenever scripts have been added or
@@ -1188,7 +1187,7 @@ unless a test reads them (`test_cast_data.gd` reads `docs/cast/`).
 | `guards` | Checks that read the code: loops of declarations, the size of Simulation, content ids in code |
 | `golden` | The golden master, the snapshot, the view cache, random campaigns |
 | `saves` | Saving and loading, the old save files, replays |
-| `slow` | The full year at scale (only with `--slow`) |
+| `slow` | The golden campaign at scale, a year's first 56 days (only with `--slow`) |
 | `content` | The content in `data/` loads and holds together |
 | `quests` | Quests, dispatch, outcomes, kit, trade, money, the clerk's career, the summaries |
 | `conversation` | The dialog engine, chats, interviews, sign-ups, debriefs, haggling, recall, lines |
@@ -1243,19 +1242,21 @@ career the third; the clients the fourth; downtime the fifth; quest
 resolution's layers and its roll of 100, its pooling and its hidden hazards
 the latest.
 
-### The slow test: a full year at scale
+### The slow test: the golden campaign at scale
 
-`tests_slow/test_golden_year_at_scale.gd` does the same for a full year with
-about 100 people (`tools/scale_world.gd`, version 1's planned scale). Its
-clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
-than a year can give), so it is always a whole year: the random player's
-clerk is careless, and whether they would last is chance, moved by any
-change to the game. The benchmark at scale plays the same world. It
-takes about eighteen minutes (in a cloud container with four processors), so
-it is not in the everyday suite. `tools/run_tests.gd` runs it with `--slow`
-when a change touches the simulation or the content. Run it before merging
-a refactor, anything meant to leave what the game does as it was, and with
-the last pull request of a build plan:
+`tests_slow/test_golden_at_scale.gd` does the same for the first two months
+(56 days) of a year with about 100 people (`tools/scale_world.gd`, version
+1's planned scale). Its calendar is still a year's, and the campaign stops
+after day 56: the length of a campaign changes how its days play, and a
+campaign of two months plays differently from the year's first two. Its clerk
+is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings than a
+year can give), so it always plays all 56 days: the random player's clerk is
+careless, and whether they would last is chance, moved by any change to the
+game. It takes about a minute and a half (in a cloud container with four
+processors), so it is not in the everyday suite. `tools/run_tests.gd` runs it
+with `--slow` when a change touches the simulation or the content. Run it
+before merging a refactor, anything meant to leave what the game does as it
+was, and with the last pull request of a build plan:
 
 ```bash
 godot --headless -s tools/run_tests.gd --path . -- --module=slow
@@ -1278,6 +1279,20 @@ passing. Record it again with:
 ```bash
 godot --headless -s tools/record_golden.gd --path . -- --scale
 ```
+
+Until 15 December 2026 it played the whole year, which took about eighteen
+minutes and to record about as long again: some sixteen hours of waiting in
+all, over the 64 runs on record and 58 recordings. In that time it found one bug in
+the game, and two problems of its own: one in the test, and one in its year
+(examiner days the game's seven months do not have). The bug needed a party
+the desk marked dead coming home later with its dead (on day 51; the deaths
+the desk has seen are not the Journal's deaths), which the everyday campaigns
+never play and the rest of the year never played again. The first 56 days
+keep it: with the bug put back, the campaign at scale goes differently from
+day 51 and the everyday golden master still passes. Its last check fails if a
+change plays that party away, and then the campaign needs seeds that keep it.
+The benchmark at scale (`tools/bench.gd -- --scale`) still plays the whole
+year.
 
 ### The resolver's cases
 
@@ -2282,7 +2297,8 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  numbers over many campaigns), screenshot.gd, golden.gd with
                  record_golden.gd (the golden master's campaigns, and the script
                  that records them), bench.gd (measures speed, memory and save
-                 size) and scale_world.gd (a world of about 100 people for a year)
+                 size) and scale_world.gd (a world of about 100 people: the
+                 benchmark plays its year, the slow test the first two months)
                  and tutorial_clerk.gd (a clerk who does as Wenna says, for the
                  week's tests and screenshot.gd --tutorial) and mark_follower.gd
                  (a player who knows nothing but the screen: it clicks what is
@@ -2296,8 +2312,8 @@ tools/           play_month.gd and the random player it uses, line_report.gd (th
                  can be followed), balance.gd with balance_sim.gd (the balance
                  tool, and its workings) and record_resolver_cases.gd (records
                  the resolver's fixed dispatches)
-tests_slow/      The slow tests, outside the everyday suite: the full year at scale
-                 (run with run_tests.gd --slow, or .gutconfig_slow.json)
+tests_slow/      The slow tests, outside the everyday suite: the golden campaign at
+                 scale (run with run_tests.gd --slow, or .gutconfig_slow.json)
 project.godot    Godot project settings (a 1920 by 1080 picture, nearest-neighbour textures)
 .gutconfig.json  GUT settings used by both the editor panel and the command line
 CLAUDE.md        Notes for Claude: which tests to run when
