@@ -1,8 +1,8 @@
-# Dispatch Puzzle Build Brief: K0 to K9
+# Dispatch Puzzle Build Brief: K0 to K10
 
-12 December 2026; draft 2, 13 December. For Claude Code sessions working in `Dewerwork/guild_game`, and for David.
+12 December 2026; draft 3, 15 December. For Claude Code sessions working in `Dewerwork/guild_game`, and for David.
 
-This brief turns `docs/design/dispatch-puzzle-redesign.md` (draft 2, "the redesign") into work, stage by stage, K0 to K9. It was written against the code at `5c93218` (pull request #106), where 2,870 tests in 243 scripts pass headless (the feature status of 12 December). The session that starts K0 must check the code first and list every difference it finds in the pull request, as the quest resolution brief did in its section 4.
+This brief turns `docs/design/dispatch-puzzle-redesign.md` (draft 3, "the redesign") into work, stage by stage, K0 to K10. It was written against the code at `5c93218` (pull request #106), where 2,870 tests in 243 scripts pass headless (the feature status of 12 December). The session that starts K0 must check the code first and list every difference it finds in the pull request, as the quest resolution brief did in its section 4.
 
 **Draft 2** settles six problems found by checking draft 1 against that code:
 
@@ -13,7 +13,9 @@ This brief turns `docs/design/dispatch-puzzle-redesign.md` (draft 2, "the redesi
 5. Skills and tags share one level scale, 0 to 6, tied to rank, so a B line can be covered before items exist (K-1).
 6. The switches and new tuning sections are in one table (4.5), and the house rules name the test runner and `tests/modules.json` (section 3).
 
-Where the redesign leaves a detail open, this brief decides it and lists the decision in section 16 (K-1 onward), so David can overrule it before or during the build. Section numbers such as "redesign 8.1" point at the redesign.
+**Draft 3** (15 December) brings K5 in line with `bestiary-requirements.md` (draft 2) and `perils-book-requirements.md` (draft 1), both of which belong in `docs/design/` beside this brief, and adds stage K10, alchemy, from redesign section 20. It is laid over the brief as built: the "As built" notes of K0 to K7 and decisions K-18 to K-27 stand, and draft 3's own decisions are K-28 to K-31.
+
+Where the redesign leaves a detail open, this brief decides it and lists the decision in section 17 (K-1 onward), so David can overrule it before or during the build. Section numbers such as "redesign 8.1" point at the redesign.
 
 ---
 
@@ -25,9 +27,10 @@ When every pull request here is merged:
 - **Skills replace ratings.** Twenty-four skills, three per tag, granted by class and learnable in the rooms. A sheet's skill is proven, claimed or blank, and the gauge says which.
 - **Items grant or improve one skill**, assigned to the party as a whole, one per member. Magic items come home unidentified and are read at the desk with reagents, stress and a durability bar, in a Phasmophobia-shaped mini game. Four curses, hidden until the reading is finished.
 - **The debrief is a story**, one beat per tag in order, naming who covered it and what went wrong.
-- **Clients give facts, not tags.** Later slips have a missing line the player fills from the bestiary and the map.
+- **Clients give facts, not tags.** Later slips have a missing line the player fills from two books at the desk, the bestiary and the book of perils, and the map. The books fill in as quests are done.
 - **The day is three segments.** Dispatching, reading and custom quests spend one. Everything else is free.
 - **Infirmary and rooms run themselves.** Training is one choice. The Magic Room trains casters.
+- **Alchemy at the desk** turns materials into reagents and healing items by aspect and form.
 - **"Something on their mind" fires only from events, at most once a day, and always ends in a choice.**
 
 The clerk still never sees a roll. Every shortfall chance is implied by the gauge and the stake, never printed as a percentage.
@@ -35,11 +38,11 @@ The clerk still never sees a roll. Every shortfall chance is implied by the gaug
 ## 2. Where to start
 
 - **Base branch:** `claude/pensive-gauss-91me3q` at `5c93218` or later. One branch per pull request.
-- **Read first:** the redesign; `docs/design/quest-resolution-build-brief.md` sections 3 and 5 (house rules, `Resolver`, the context and result shapes, `Gear`); `docs/design/quest-resolution-build-decisions.md` section 4; `docs/design/character-sheet-build-plan.md` (its PRs 1 to 6 are partly superseded, section 15 here); `docs/design/onboarding-build-brief.md` sections 5.3 and 6.5, the candle plan and the candle guard as built (the tutorial week's own design, `onboarding-tutorial-week.md`, is still only in the claude.ai project); `docs/design/dialog-direction-2026-12-04.md` section 3.1 and the D2 code; `CLAUDE.md` on running the tests; the README's house rules, "Writing a test" and "The golden master".
+- **Read first:** the redesign; `docs/design/quest-resolution-build-brief.md` sections 3 and 5 (house rules, `Resolver`, the context and result shapes, `Gear`); `docs/design/quest-resolution-build-decisions.md` section 4; `docs/design/character-sheet-build-plan.md` (its PRs 1 to 6 are partly superseded, section 16 here); `docs/design/onboarding-build-brief.md` sections 5.3 and 6.5, the candle plan and the candle guard as built (the tutorial week's own design, `onboarding-tutorial-week.md`, is still only in the claude.ai project); `docs/design/dialog-direction-2026-12-04.md` section 3.1 and the D2 code; `CLAUDE.md` on running the tests; the README's house rules, "Writing a test" and "The golden master".
 - **In the code:** `sim/resolver.gd`, `sim/layer_fit.gd`, `sim/fit.gd` (`skill_of`), `sim/gear.gd`, `sim/pooling.gd`, `sim/hazards.gd`, `sim/field_skills.gd`, `sim/adventurer.gd` (`skills`, `skill()`, `is_misfiled()`, `from_def`), `sim/game_data.gd` (`_complete_sheet`, `validate`), `sim/quest.gd` (`from_def`, and `from_slip`, which turns a plot slip's `truth` into a `Quest`), `sim/plot_content.gd` (the slip's `truth` shape), `sim/calendar.gd` (`slots_left`, `spend`, `slot()`), `sim/simulation.gd` (`dispatch`, `_stamp`, `end_day`, `debrief`, `send_to_room`, `appraise`), `sim/loot.gd`, `sim/debrief.gd`, `sim/requests.gd`, `sim/conditions.gd`, `sim/growth.gd`, `sim/on_mind.gd` (D2's "on their mind"), `sim/onboarding.gd`, `tools/balance.gd`, `tools/convert_drive.gd`.
 - **In `data/`:** `tuning.json`, `classes.json`, `field_skills.json`, `items.json`, `quests/`, `plots/the_drive/` (written by `tools/convert_drive.gd` from `tools/the_drive/sidecar.json` and the drafts; never edit it by hand), `cast/`, `adventurers.json` (the starting six), `staff/` (Hugh Tallis's `returning` sheet), `onboarding/`, `conditions.json`, `traders.json`. There is no bestiary yet (the only field notes record is `data/turns/isaura_vell.field_notes.json`), so K5 adds one.
 - **In `tests/`:** `fixtures/tuning_brief.json` (the tests' tuning, where every switch starts off), `fixtures/resolver_cases.json`, `fixtures/golden_campaigns.json`, `modules.json`, `test_resolution_hidden.gd`.
-- **Other work in flight.** The character sheet PRs 1 to 6 and staging ST1 to ST6 are briefed, not built. K0 and K6 take over the sheet plan's skill columns and tests (section 15). Staging's per-slot work (its stage 4) assumes eight slots; K7 changes that to three and the staging brief must be re-read against it before it is built.
+- **Other work in flight.** The character sheet PRs 1 to 6 and staging ST1 to ST6 are briefed, not built. K0 and K6 take over the sheet plan's skill columns and tests (section 16). Staging's per-slot work (its stage 4) assumes eight slots; K7 changes that to three and the staging brief must be re-read against it before it is built.
 
 ## 3. House rules this work must keep
 
@@ -70,7 +73,9 @@ All of quest resolution brief section 3, and:
 | `sim/reading.gd` | `Reading` | K3 | quests | A reading in progress: runes shown by the glass, which are lit, the sheet's candidates, stress, the durability bar, calls |
 | `sim/reagents.gd` | `Reagents` | K3 | quests | The tray: counts per aspect, alignment and opposition, costs |
 | `sim/beats.gd` | `Beats` | K4 | quests | The debrief's beats from the resolver's per-tag result |
-| `sim/facts_to_tags.gd` | `FactsToTags` | K5 | conversation | The bestiary and map rules that turn a client's facts into tags and levels |
+| `sim/facts_to_tags.gd` | `FactsToTags` | K5 | conversation | The bestiary, perils and map rules that turn a client's facts into tags and levels; the creature-plus-peril rule |
+| `sim/books.gd` | `Books` | K5 | conversation | The two books: what each entry prints at the start, what the clerk has learned and from where, the indexes, tabs and bookmarks |
+| `sim/alchemy.gd` | `Alchemy` | K10 | quests | Processes, stocks and recipes as constraints; the bench |
 | `sim/minds.gd` | `Minds` | K9 | conversation | "On their mind": event-driven candidates, the one a day, the choice |
 
 The module is the one in `tests/modules.json` that already holds the nearest file (`sim/calendar.gd`, `sim/resolver.gd`, `sim/loot.gd` and `sim/debrief.gd` are in quests; `sim/interview.gd` and `sim/on_mind.gd` in conversation). Each new file goes in its module's `sources` and each new test script in its `tests`. `sim/simulation.gd`, `sim/game_data.gd`, `sim/save_file.gd` and `sim/adventurer.gd` are hubs: a changed line there picks modules by keyword, and each new file's `class_name` counts as one.
@@ -132,11 +137,12 @@ Each switch is a boolean, false in `tests/fixtures/tuning_brief.json` until its 
 | K2 | `items.enchant` (new section `items`) | `items`: `unlucky` (the extra percent per level short and per gap, by curse level), `dawdle_days` 1. `money.temple_curse` 200 (K-13) |
 | K3 | `items.reading` | `reading`: `segment` 3, `wrong_call` 3 (K-12), `stress`: `aligned` 1, `neutral` 0, `opposed` 2 |
 | K4 | `debrief.beats` (new section `debrief`) | None |
-| K5 | `interview.facts` | `interview.name_creature_until_day` 56 (K-15) |
+| K5 | `interview.facts` | `interview.name_creature_until_day` 56 (K-15), `books.peril_stack_adds` 1, `books.pack_adds` 1, `books.many_adds` 2, `books.collegium_page` (K-30) |
 | K6 | `sheet.knowledge` | `trials`: `fee` 10, `days` 1 (K-24). `slot_costs.read_stone` 1. The stones are data (`data/stones.json`), and so are the bout and the trials' rooms (`data/trials.json`) |
 | K7 | `calendar.segments` | `calendar.slots_per_day` 3 in `data/tuning.json` (the fixture keeps 8); every `slot_costs` key but the three is 0 with the switch on |
-| K8 | `rooms.automatic` | `cover.hurt_penalty` 1, `training.days_per_level` 5 (K-14), `money.temple_heal` 30 (K-29) |
+| K8 | `rooms.automatic` | `cover.hurt_penalty` 1, `training.days_per_level` 5 (K-14), `money.temple_heal` 30 (K-33) |
 | K9 | `dialog.minds` | `minds.wait_days` 3 |
+| K10 | `items.alchemy` | None: processes and recipes are data |
 
 ## 5. Stage K0: skills, classes and the sheet
 
@@ -259,7 +265,7 @@ Where K2's code fills in what the text above leaves open, or departs from it:
 - **Cards show at once** in K2: the armoury ledger, the dispatch form's kit and the debrief's loot list show each piece's card, mark included ("Shield work. Grants 1. Cursed: Unlucky 2."). Reading the runes is K3's, which will hide what has not been read. The debrief does not yet tell a curse at work; that is K3's and K4's.
 - **The kit page.** With the switch on, the dispatch form lists the armoury's lendable pieces once for the whole party, up to one a member, with each piece's card; the per-person pickers are not shown. A line the kit helps says so ("covered, with the rowan wand").
 - **Content.** 24 found pieces, one for each skill, rank E to B, each in its tag's loot table and drawn only by a job of that rank or above, so an F job finds none; 4 plot pieces on the spare cells, in no table; and 13 of the traders' and old relics given an enchantment, since the market sells them. All draft, names and origins included.
-- **Order.** K2 was built before K7 and K4, against section 17's order, as asked; nothing in it leans on either.
+- **Order.** K2 was built before K7 and K4, against section 18's order, as asked; nothing in it leans on either.
 - **The golden masters**, recorded again with the switch on: the random player's three campaigns end day 56 with 15, 17 and 18 alive, against K1's 18, 18 and 19; the year at scale ends day 336 with 88 alive and 1,124 in the purse, against 87 and 1,519, and its desk budget at 178 copper below nothing, through spending that was never checked against it (a courier home, kit seen to, back pay), which K1's year happened not to need. `Golden.old_save_settings` erases the switch, so the old save fixtures play on under their own rules.
 
 ## 8. Stage K3: reading at the desk
@@ -274,7 +280,7 @@ Where K2's code fills in what the text above leaves open, or departs from it:
 - **The call:** `Reading.call(skill, grants, boost, mark)`; wrong costs one segment of stress (`reading.wrong_call`); right fills the card.
 - **The sheet:** `Reading.candidates()` lists what still fits: skills (by lit aspects), boost and grant counts, marks. The screen crosses off from it.
 - **Arcane on the road:** after a job, members' Spellcraft, Warding or Ritual lore (the Arcane tag's skills, best level) light runes on carried unread items by the table in redesign 8.
-- **Reagents:** `data/reagents.json`, seven, with `aspect`, `rarity`, `price`, `opposed` from redesign 16. Tradespeople sell common ones; gathering jobs and monster parts yield the rest (reuse the existing materials records: each gains `reagent: aspect` where it fits).
+- **Reagents:** `data/reagents.json`, seven, with `aspect`, `rarity`, `price`, `opposed` from redesign 16. Tradespeople sell common ones. Until K10, uncommon and rare ones come only from tradespeople too, at a price; from K10 the player makes them at the bench from materials.
 - **Segment:** a reading spends one (K7; before K7 it is free).
 - **Screen:** a paper on the desk top: the item, the glass, the tray of seven, the strip of rune slots, the durability bar, the sheet of candidates. One reading at a time.
 - **Tests:** `tests/test_reading.gd` (placeholders carry no information, each reagent result, stress and segments, destroying the rune under test and what it does to the enchant, the mark hidden until last, the wrong call, Arcane on the road), `tests/test_reagents.gd`.
@@ -312,7 +318,7 @@ Built after K4. K7 was in, so a reading spends a segment from the start.
 
 ### 9.1 As built
 
-Built after K7, as section 17 orders them. K2, which section 17 puts after K4, was built before both, so the beats name the pieces that helped from the start.
+Built after K7, as section 18 orders them. K2, which section 18 puts after K4, was built before both, so the beats name the pieces that helped from the start.
 
 - **Beats come from the rolled lines.** `Beats.build(party, quest, members, data, seed)`, not `Beats.build(party)`: the words need the quest's own lines, the members' names and the debrief's seed. A beat is a line said by the lead in its layer's part, after the road and before any treatment, so the Q9 parts and the beats are one account. `Cover` now records the skill each member was counted in (`skills`, beside `by`), which the beats and the card read; that changed every party's record, and the goldens were recorded again.
 - **Near miss and failure.** A near miss is a line short that passed its roll; a failure adds a stake line from the shared words (`data/reports/debrief_beats.json`): days, the fee, blood by whether anyone in that layer came to harm, and the job by its layer. A gap, where nobody could try at all, is told by its tag in the shared words, since no skill's words fit. A line that asked for nothing, with nobody counted, has no beat.
@@ -326,18 +332,48 @@ Built after K7, as section 17 orders them. K2, which section 17 puts after K4, w
 - **Content.** 72 stock lines, a covered, a near-miss and a failed line for each of the 24 skills, and the shared words; all are drafts for David, written without a sample approved first.
 - **The goldens.** Both were recorded again with the switch on. Nothing in play moves: the campaigns end as they did, and only the words, the files and the parties' records differ.
 
-## 10. Stage K5: facts, the bestiary and missing lines
+## 10. Stage K5: facts, the two books and missing lines
 
-**Covers:** redesign 5. **Simulation:** yes. Switch `interview.facts`.
+**Covers:** redesign 5; `docs/design/bestiary-requirements.md` (draft 2) and `docs/design/perils-book-requirements.md` (draft 1), which this stage builds and which win over this section where they differ. **Simulation:** yes. **Screen:** two books. Switch `interview.facts`. Two pull requests: K5a (records, rules, filling in) and K5b (the books on screen).
 
-- **Bestiary records:** `data/bestiary/<id>.json` for every creature in the game (quests, The Drive, the map's threats): `{"id", "name", "signs": [...], "tags": [{"tag", "level"}], "pack_adds": 1, "draft": true}`. Complete from day one and readable from the field notes.
-- **Map rules:** `data/travel_rules.json`: terrain and danger rank to travel tags and levels (the same table K1's navigation travel tags use, K-7).
-- **Facts in the interview:** plot clients' written interviews already carry facts (P4). Ordinary clients' openers and answers gain `facts`: `{"creature": id | null, "signs": [...], "place": id, "count": "one" | "few" | "pack" | "many"}`. The generator writes the opener from them.
-- **Missing lines:** a slip line with `shown: "blank"` shows an empty line. The player picks a tag and a level from a short form (the bestiary open beside it); the slip accepts whatever is written and the gauge counts it. The debrief shows the true line.
-- **Difficulty:** `interview.name_creature_until_day` (56): before it, clients name the creature; after, only signs. Look-alikes come from shared signs in the bestiary. A client can be wrong: `facts.wrong_creature`, written per quest.
-- **Tests:** `tests/test_facts_to_tags.gd` (creature to tags, pack adds, place to travel tags, a wrong name), `tests/test_missing_lines.gd` (the slip takes the player's line, the gauge uses it, the debrief shows the truth).
+### 10.1 Records (K5a)
 
-### 10.1 As built
+- **Bestiary:** `data/bestiary/<id>.json` in the shape of bestiary 3.1, 88 entries from bestiary section 8 (53 common, 27 uncommon, 8 rare), with `data/bestiary/signs.json`. **Perils:** `data/perils/<id>.json` in the shape of perils 4.1, 30 entries from perils section 6, with `data/perils/signs.json`. All draft.
+- `GameData.validate()`: every tag known, every level 0 to 6, every `lives_in` and `found_in` a kind the map has, every look-alike and sign id real, every part's aspect one of the seven, and every creature and peril named by a quest or Drive slip has an entry. The build lists every pair of entries sharing three or more signs (bestiary 7).
+- **The Drive is always right about itself:** where a Drive job's tags disagree with its creature's entry, the entry is changed to fit the job (bestiary 7).
+- **What the clerk knows:** `books_known[<book>][<id>] = {field: {"day", "source"}}` on the simulation, saved. A new copy prints each entry's `known_at_start` fields; everything else is blank until learned.
+
+### 10.2 Rules (K5a)
+
+`FactsToTags.lines(facts, books, map) -> Array`:
+
+- A creature's `calls_for` (the *By force* or *By bargain* line by the client's want, or the quest's override) gives tags, levels, counting and stake. A peril's `calls_for` likewise.
+- **Count:** *few* adds nothing, *pack* adds `books.pack_adds` (1), *many* adds `books.many_adds` (2), unless the entry is a swarm creature. **Runs:** *through* adds 1, *everywhere* adds 2.
+- **Creature plus peril on one tag:** the higher level plus `books.peril_stack_adds` (1), capped at 6, as one line (perils 2).
+- The place adds travel tags from the map (K1, K-7). A peril adds only the job's own Traps or Arcane.
+- A quest's hand-written `puzzle` line overrides any of this; the slip shows the quest's value.
+- **Before day 56** (`interview.name_creature_until_day`), ordinary jobs draw only common creatures and perils, and clients name them. Plot jobs are exempt. After it, clients give signs; the player matches them in the sign index. A rare creature after day 56 matches nothing, by design.
+
+### 10.3 Facts in the interview (K5a)
+
+- Plot clients' written interviews (P4) already carry facts. Ordinary clients' openers and answers gain `facts`: `{"creature": id | null, "signs": [...], "peril": id | null, "runs": "spot" | "through" | "everywhere", "place": id, "count": "one" | "few" | "pack" | "many"}`. The generator writes the opener from them. A client can be wrong (`facts.wrong_creature`), written per quest.
+- **Missing lines and "?" levels:** a slip line with `shown: "blank"` shows an empty line; an uncommon entry whose level is not yet known shows "?". The player writes a tag and level from a short form with the book open beside it. The slip accepts what is written, the gauge counts it, and the debrief shows the true line.
+
+### 10.4 Filling in (K5a)
+
+After a debrief confirms the creature or peril, by bestiary 5 and 6 and perils 5: the debrief fills levels, counting, stake and two signs; the interview's folk names and count (or runs); a job done with every tag covered fills the look-alike and parts (or salvage); a part brought home fills its line. The Collegium sells a copied page (`books.collegium_page` by rarity, rare pages from a set clerk rank); a traders' part fills a part and a sign; a scouting custom quest fills signs, group and where, never levels; hall talk fills a folk name. A rare entry becomes uncommon after one debrief and complete after two. Nothing is written until the debrief confirms which it was.
+
+### 10.5 The books on screen (K5b)
+
+Two books at the desk beside the field notes, each a physical book: alphabetical pages with an empty plate at the top, book type for what was printed and the clerk's hand for what was learned (with day and source in small writing), letter tabs down the edge, an index of names and an index of signs (the book of perils also an index of places), every index line a link, two ribbon bookmarks per book, saved with the game. Same size, different bindings. The slip's form for a missing line opens the book beside it.
+
+### 10.6 Tests
+
+`tests/test_books.gd` (validation, known-at-start per rarity, each source fills exactly its fields, nothing written before the debrief confirms, rare to uncommon to complete), `tests/test_facts_to_tags.gd` (force and bargain lines, count and runs adds, creature plus peril, a quest override, travel from the map, the 56-day rule and plot exemption, a wrong name), `tests/test_missing_lines.gd` (the slip takes the player's line, "?" levels, the gauge uses it, the debrief shows the truth), `tests/test_book_views.gd` (no view shows a field the clerk has not learned).
+
+### 10.7 As built, to draft 2
+
+K5 was built and switched on to draft 2's version of this stage, before the two books were written down: a bestiary of 62 creatures in draft 2's record (`{"id", "name", "signs", "tags", "pack_adds"}`, signs as text), complete from day one, and no book of perils. Sections 10.1 to 10.6 rework it. Below, "the brief" means draft 2's section 10.
 
 Built and tested with the switch off in the game while David approved a sample (decided at the start of K5); then the rest of the content was written and the switch went on, with both golden masters recorded again.
 
@@ -355,7 +391,7 @@ Built and tested with the switch off in the game while David approved a sample (
 
 ## 11. Stage K6: what the clerk knows
 
-**Covers:** redesign 4. **Simulation:** yes. Switch `sheet.knowledge`. Takes over the character sheet plan's PRs 1, 2 and 4 (section 15).
+**Covers:** redesign 4. **Simulation:** yes. Switch `sheet.knowledge`. Takes over the character sheet plan's PRs 1, 2 and 4 (section 16).
 
 - **Stones:** `data/stones.json`: three, with `cost`, `rank_needed`, and which attributes they read (the plain stone all six at sign-up for free; better ones reread later). Reading writes exact attributes to the sheet.
 - **The trial bout** at sign-up proves the Heavy combat skills' levels (the yard master's room, no segment, no fee).
@@ -406,7 +442,7 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 - **Staging** is not built, so there were no per-slot steps to change.
 - **Two lessons the screen could not lead to.** Followed by marks alone (`test_ui_onboarding_follow.gd`), the week in segments met two holes the candle week did not. Listening at a table: with fewer people at home on the morning of day 3 the hall may have no talk, so under segments the lesson waits for some (`talk_to_hear`, a new condition). Mending the quarrel: one side may come to the desk telling their side, which waits on a reply before "Patch it up" is offered, so under segments the lesson also marks the next line on the sheet, after a request's refusals and before the person again. Both are in the overlay; the candle week is as it was.
 - **The golden masters**, recorded again with the switch on: the random player's three campaigns end day 56 with 19, 16 and 17 alive, against 15, 17 and 18; the year at scale ends day 336 with 91 alive and 1,171 in the purse, against 88 and 1,124. `Golden.old_save_settings` erases both settings, so the old save fixtures play on under eight candles.
-- **The order.** K7 was built after K2, not third as section 17 has it. Nothing in it needs K3 to K6, and nothing in K2 needed it.
+- **The order.** K7 was built after K2, not third as section 18 has it. Nothing in it needs K3 to K6, and nothing in K2 needed it.
 
 ## 13. Stage K8: infirmary, rooms and training
 
@@ -424,13 +460,13 @@ Where K8's code fills in what the text above leaves open, or departs from it:
 
 - **In two parts.** This pull request builds the simulation, with `rooms.automatic` off in `data/tuning.json` as well as in the fixture. Switching it on needs the screen (the infirmary's paper without its assessment and treatment boxes, the temple at the counter, the training choice on the Send to chit), an overlay for the tutorial week (lessons `d4_appraise`, `d4_train`, `d5_assess` and `d5_treat` use the orders it retires; `data/onboarding/segments.json` is the precedent), and the golden masters recorded again. That is the second part.
 - **Room made.** The infirmary's morning round (beds, walk-outs, walk-ins, visitors) moved out of Simulation into `Infirmary.round` (`sim/infirmary.gd`), unchanged; `tests/test_simulation_size.gd`'s limit is lowered by 72.
-- **What she sees to** (K-28). Each morning, after the beds, walk-outs and walk-ins, Sister Thole looks over anyone on the roster in town with a wound, sickness or fatigue on file that heals and that nothing treats yet: her assessment, on the file, with no stamp and no fee. Each such hurt gets the first of its treatments that `data/treatments.json` marks `automatic` (bed rest; care where rest does nothing, as for a septic wound), free, with no refusal and no `treated` event, since it is nobody's order (as bed rest after a walk-in is not). In a bed if one is free, paid by the night as before by whoever pays for the hurt; at home at `infirmary.home_rest_percent` of what it saves if not. A hurt nobody has filed is left to them until it is. Hurts of the mind, magical ones and lasting ones are not hers to see to: Wardwork is still ordered.
-- **The temple at the counter** (K-29). `temple_heal(adventurer_id)`, free of stamps and segments: the desk pays `money.temple_heal` (30) and each hurt on file that heals, not already halved or being cured, takes half the days it has left, rounded up (`Infirmary.days_left` counts a treatment's days still to save). Once a hurt. It writes the `treated` event, the guild paying, as the old order did. The infirmary's view gives `temple_heal`: the cost, the words and, for each person in town with something on file, "" or why not. "A healing item, as today" needed nothing.
-- **Sent out hurt** (K-30). Someone whose condition is hurt, not badly, counts `cover.hurt_penalty` (1) lower in every skill (`Cover.line_cover`'s `hurt`; `Infirmary.hurt_ids`). The resolver counts the truth (`ctx.hurt`); what the clerk saw at dispatch and the dispatch form count what is on file (`ctx.hurt_known`), and the gauge names them ("Bryn hurt, so a level lower in every skill."). Badly hurt counts nothing, as before. "Send them out early" is the fitness slip, which stays.
-- **Training** (K-31). `train(adventurer_id, skill_id)`: no stamp, fee, segment or booking. The room is the skill's tag's in `data/trials.json` (K6's trials), run by its keeper, who may be refused as for any room. They are away `training.days_per_level` (5) days (`Adventurer.skill_training`, `booked_room()`), and the night it ends (`_end_trials`) the skill rises a level (`Skills.raise`), in class or out, a skill they lack to 1, proven by `training` (a new way in `Skills.BY`), and the keeper reports. Someone gone by then has nothing filed. One at a time, and not while on a trial. A skill already at `skills.max_level` is trained and proven where it is, not raised: refusing it would tell the clerk a level nothing has proven. `train_options(adventurer_id)` lists every skill with a room, at its level as the file has it (-1 blank); the file shows the training under way as `skill_training` (the file's `training` is R5's focus).
+- **What she sees to** (K-32). Each morning, after the beds, walk-outs and walk-ins, Sister Thole looks over anyone on the roster in town with a wound, sickness or fatigue on file that heals and that nothing treats yet: her assessment, on the file, with no stamp and no fee. Each such hurt gets the first of its treatments that `data/treatments.json` marks `automatic` (bed rest; care where rest does nothing, as for a septic wound), free, with no refusal and no `treated` event, since it is nobody's order (as bed rest after a walk-in is not). In a bed if one is free, paid by the night as before by whoever pays for the hurt; at home at `infirmary.home_rest_percent` of what it saves if not. A hurt nobody has filed is left to them until it is. Hurts of the mind, magical ones and lasting ones are not hers to see to: Wardwork is still ordered.
+- **The temple at the counter** (K-33). `temple_heal(adventurer_id)`, free of stamps and segments: the desk pays `money.temple_heal` (30) and each hurt on file that heals, not already halved or being cured, takes half the days it has left, rounded up (`Infirmary.days_left` counts a treatment's days still to save). Once a hurt. It writes the `treated` event, the guild paying, as the old order did. The infirmary's view gives `temple_heal`: the cost, the words and, for each person in town with something on file, "" or why not. "A healing item, as today" needed nothing.
+- **Sent out hurt** (K-34). Someone whose condition is hurt, not badly, counts `cover.hurt_penalty` (1) lower in every skill (`Cover.line_cover`'s `hurt`; `Infirmary.hurt_ids`). The resolver counts the truth (`ctx.hurt`); what the clerk saw at dispatch and the dispatch form count what is on file (`ctx.hurt_known`), and the gauge names them ("Bryn hurt, so a level lower in every skill."). Badly hurt counts nothing, as before. "Send them out early" is the fitness slip, which stays.
+- **Training** (K-35). `train(adventurer_id, skill_id)`: no stamp, fee, segment or booking. The room is the skill's tag's in `data/trials.json` (K6's trials), run by its keeper, who may be refused as for any room. They are away `training.days_per_level` (5) days (`Adventurer.skill_training`, `booked_room()`), and the night it ends (`_end_trials`) the skill rises a level (`Skills.raise`), in class or out, a skill they lack to 1, proven by `training` (a new way in `Skills.BY`), and the keeper reports. Someone gone by then has nothing filed. One at a time, and not while on a trial. A skill already at `skills.max_level` is trained and proven where it is, not raised: refusing it would tell the clerk a level nothing has proven. `train_options(adventurer_id)` lists every skill with a room, at its level as the file has it (-1 blank); the file shows the training under way as `skill_training` (the file's `training` is R5's focus).
 - **The old training order.** With the switch on, `send_to_room` "train" at a focus is refused. R5's weekly yard training, on what they enjoy, carries on while `training.enabled` is on.
-- **Appraisal** (K-32). Mirabel appraises only what nothing else tells: a plot's evidence (`plot_fact`, which the plots learn by appraisal) and an old working with no enchantment (`Appraisal.still_appraised`). Anything else is refused with the switch on; K2's card and K3's glass tell the rest.
-- **The readings stay** (K-33). Section 13 above retires the readings; section 15 keeps the Font, the Circle and the Lantern as room trials. As built they stay as they are, a decision for David.
+- **Appraisal** (K-36). Mirabel appraises only what nothing else tells: a plot's evidence (`plot_fact`, which the plots learn by appraisal) and an old working with no enchantment (`Appraisal.still_appraised`). Anything else is refused with the switch on; K2's card and K3's glass tell the rest.
+- **The readings stay** (K-37). Section 13 above retires the readings; section 16 keeps the Font, the Circle and the Lantern as room trials. As built they stay as they are, a decision for David.
 - **Refused orders.** With the switch on: `assess`, and `treat` with any treatment marked `automatic` (she gives it) or `retired` (the old temple and surgery, which the temple at the counter replaces). Sitting with someone, a fitted limb, Wardwork, discharge and the fitness slip stay.
 - **Saved.** `skill_training` saves only when there is one, so a save needs no step and a save with the switch off holds nothing new.
 - **The words** are in `data/reports/automatic_rooms.json`, a draft; `GameData` checks them (`Infirmary.validate`, `SkillTraining.validate`), and that every wound, sickness and fatigue that heals has a treatment marked `automatic`.
@@ -447,7 +483,20 @@ Where K8's code fills in what the text above leaves open, or departs from it:
 - D2's generic "on their mind" (memory openers) is off with the switch on.
 - **Tests:** `tests/test_minds.gd` (fires only from an event, one a day, every scene ends in a choice, a confession lands on the sheet, a lead lands on the map).
 
-## 15. What this supersedes
+## 15. Stage K10: alchemy
+
+**Covers:** redesign section 20. **Simulation:** yes. Switch `items.alchemy`. Built after K3, since it is where reagents come from.
+
+- **Materials:** every material record (the 22 loot materials in `data/items.json`, herbs, salvage from perils, parts from the bestiary) gains `aspect` and `dry`. Parts and salvage already carry `aspect` and `form: "raw"` in their book entries; `Alchemy` reads them.
+- **Processes** (`data/processes.json`): grind (mortar, powder, one dry material), steep (kettle, tincture, one material), distil (still, essence, two of the same aspect), burn (crucible, ash, any). All four tools are present from day one; nothing fails or spoils.
+- **Stocks:** `stocks[form][aspect] = count` on the simulation, saved.
+- **Recipes** (`data/recipes.json`): each a product and a list of constraints `{"form", "aspect"}`, where `"aspect": "opposite"` means the product aspect's opposite. The table in redesign 20.3. A recipe is met by any stocks that satisfy its constraints; it never names a material.
+- **Products:** the seven reagents at three rarities (common from powder, uncommon from essence, rare from essence plus the opposite's ash), and the healing and consumable items in redesign 20.3. Everything made is also sold by tradespeople as now.
+- **No segment.** Alchemy is free; materials are the limit.
+- **Screen:** a bench paper on the desk top beside the reading paper: the four tools, the stocks, the recipe book (the same book as the rune sheet), and what the guild holds. Pick a process and the materials, or a recipe, and it is done.
+- **Tests:** `tests/test_alchemy.gd` (each process and its form, two aspects needed to distil, a recipe met by any matching stock, the opposite rule with Soul, nothing fails, stocks round-trip through save).
+
+## 16. What this supersedes
 
 - Quest resolution Q2 to Q5's fit, pooling, discovery, push-on and return encounters are off under `resolution.puzzle`. The files stay until a later cleanup; the switch is the seam.
 - The character sheet plan: PR 1's columns become the skill list with states (K0, K6); PR 2's dice-free tests become room trials (K6); PR 4's Trained column becomes the training action (K8). PRs 3, 5 and 6 are re-read after K6.
@@ -455,7 +504,7 @@ Where K8's code fills in what the text above leaves open, or departs from it:
 - The eight candles and the candle guard (K7).
 - D2's generic openers (K9).
 
-## 16. Decisions for David
+## 17. Decisions for David
 
 | # | Decision | This brief's default |
 | --- | --- | --- |
@@ -486,14 +535,18 @@ Where K8's code fills in what the text above leaves open, or departs from it:
 | K-25 | The eighteen attribute tests, now trials prove skills | They stay as they are. K6's default |
 | K-26 | Whose stones read odd | Isaura Vell's and Nessa Pryce's Charisma, Bram Oxley's Wisdom, with their texts, as drafts. K6's default |
 | K-27 | The better stones | The grey stone, 20 copper from the desk; the guild lodestone, free from clerk rank 2 (Senior clerk). K6's default |
-| K-28 | What the infirmary sees to without an order | Every wound, sickness and fatigue on file that heals and that nothing treats: bed rest, or care where rest does nothing, free, in a bed if one is free. Hidden hurts wait to be filed; the mind's, magical and lasting ones are still ordered. K8's default |
-| K-29 | The temple at the counter | 30 copper from the desk; every hurt on file takes half the days it has left, rounded up, once each. K8's default |
-| K-30 | Who counts a level lower | Someone hurt, not badly: by the truth on the job, by the file on the form. Badly hurt counts nothing, as before. K8's default |
-| K-31 | Training | Free, no booking; the room by the skill's tag, as K6's trials, whose keeper may be refused; any skill, in class or out; one at `skills.max_level` is proven there, not refused. K8's default |
-| K-32 | What Mirabel still appraises | A plot's evidence and an old working with no enchantment, as nothing else tells them. K8's default |
-| K-33 | The Font, the Circle and the Lantern | They stay, as section 15 has it, though section 13 retires them. K8's default, for David |
+| K-28 | Creature plus peril on one tag | The higher level plus 1, capped at 6, as one line (perils 2) |
+| K-29 | Which healing items alchemy can make, and their recipes | The table in redesign 20.3; monster remedies stay with tradespeople |
+| K-30 | Collegium page prices | 20, 60 and 150 copper for common, uncommon and rare; rare from clerk rank C |
+| K-31 | Alchemy spends no segment | Yes |
+| K-32 | What the infirmary sees to without an order | Every wound, sickness and fatigue on file that heals and that nothing treats: bed rest, or care where rest does nothing, free, in a bed if one is free. Hidden hurts wait to be filed; the mind's, magical and lasting ones are still ordered. K8's default |
+| K-33 | The temple at the counter | 30 copper from the desk; every hurt on file takes half the days it has left, rounded up, once each. K8's default |
+| K-34 | Who counts a level lower | Someone hurt, not badly: by the truth on the job, by the file on the form. Badly hurt counts nothing, as before. K8's default |
+| K-35 | Training | Free, no booking; the room by the skill's tag, as K6's trials, whose keeper may be refused; any skill, in class or out; one at `skills.max_level` is proven there, not refused. K8's default |
+| K-36 | What Mirabel still appraises | A plot's evidence and an old working with no enchantment, as nothing else tells them. K8's default |
+| K-37 | The Font, the Circle and the Lantern | They stay, as section 16 has it, though section 13 retires them. K8's default, for David |
 
-## 17. Pull requests, in order
+## 18. Pull requests, in order
 
 1. **K0** skills, classes, sheets (data and model, no play change).
 2. **K1** the puzzle resolver and the default puzzle, with the balance report.
@@ -501,12 +554,13 @@ Where K8's code fills in what the text above leaves open, or departs from it:
 4. **K4** beats and the guild card.
 5. **K2** enchanted items and curses.
 6. **K3** reading at the desk.
-7. **K5** facts, the bestiary and missing lines.
-8. **K6** stones, bouts and trials.
-9. **K8** automatic rooms and training.
-10. **K9** "on their mind".
-11. A cleanup pull request removing the dead fit path once David has played K1 to K9 and the switches have stayed on for a week.
+7. **K10** alchemy.
+8. **K5a** the two books' records, the rules and filling in; **K5b** the books on screen.
+9. **K6** stones, bouts and trials.
+10. **K8** automatic rooms and training.
+11. **K9** "on their mind".
+12. A cleanup pull request removing the dead fit path once David has played K1 to K10 and the switches have stayed on for a week.
 
-## 18. Done when
+## 19. Done when
 
-David plays a month of The Drive and: every job is a decision he can explain in a sentence; a death traces to a Blood line he knowingly left short; a day is a few minutes; an item he found is worth reading and the reading is fun; a debrief tells him what happened and why. The balance report for `puzzle` meets 6.6. The cleanup pull request's run of everything (`-- --all --slow`) passes, the golden masters after recording.
+David plays a month of The Drive and: every job is a decision he can explain in a sentence; a client's description sends him to the right page of the right book; a death traces to a Blood line he knowingly left short; a day is a few minutes; an item he found is worth reading and the reading is fun; a debrief tells him what happened and why. The balance report for `puzzle` meets 6.6. The cleanup pull request's run of everything (`-- --all --slow`) passes, the golden masters after recording.

@@ -1106,9 +1106,11 @@ GUT with only a warning, so GUT alone would still say every test passed; the
 runner names it and quotes the parse error. The exit code is 1 if anything is
 wrong. Each process's whole output is in `tests/results/shard_N.log`.
 
-**Before a pull request**, run the same with `--slow`. The tests a pull
-request's changes touch must pass; that is the check for a pull request.
-Run every test, the slow one too, when a change restructures the simulation,
+**Before a pull request**, run the same. The tests a pull request's changes
+touch must pass; that is the check for a pull request. Add `--slow` only
+when the change is meant to leave what the game does as it was, a refactor
+(see "The slow test", below). Run every test, the slow one too, when a
+change restructures the simulation,
 when the runner says it is running every test anyway, and with the last pull
 request of a build plan:
 
@@ -1116,9 +1118,11 @@ request of a build plan:
 godot --headless -s tools/run_tests.gd --path . -- --all --slow
 ```
 
-On four processors every script in `tests/` ran in 7 minutes this way, where
-it takes 31 minutes in one process. The slow test adds a minute or two, as it
-runs beside the others.
+On four processors every script in `tests/` ran in nine and a half minutes
+this way, and the scripts' own times added up to about half an hour (in a
+cloud container with four processors). With the slow test the run took
+twenty-one minutes: the year at scale alone takes eighteen, beside the
+others.
 
 GUT's own command still runs every test in one process. Import the project
 first, so Godot knows about every script, whenever scripts have been added or
@@ -1164,10 +1168,14 @@ belong to each. `tools/test_selection.gd` reads it. A change to a file runs:
   the modules whose `tuning` lists a section whose numbers changed;
 - for a hub, a file too central to map whole (`sim/simulation.gd`,
   `sim/game_data.gd`, `sim/save_file.gd`, `sim/adventurer.gd`), the modules
-  whose `keywords` or classes appear in the changed lines or the functions
-  they are in. A change to `simulation.gd` inside the downtime runs `town`;
-- every test, when the map has no place for a file, a hub's changed lines
-  name no module, or a tuning section is in no module. The runner says which.
+  whose `keywords` or classes appear in the changed lines of code or the
+  first lines of the functions they are in. A change to `simulation.gd`
+  inside the downtime runs `town`. Comments count for nothing: a change to
+  a hub's comments alone runs only the modules that cover it and the tests
+  that name it. The function is read from the file, not from the name git
+  writes after `@@`, which for a function added whole is the one above it;
+- every test, when the map has no place for a file, a hub's changed code
+  names no module, or a tuning section is in no module. The runner says which.
 
 Some modules also have `catch_all` globs: any change to the simulation or the
 content runs `golden`, any change to a script in `sim/` or `ui/` runs
@@ -1242,9 +1250,11 @@ clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
 than a year can give), so it is always a whole year: the random player's
 clerk is careless, and whether they would last is chance, moved by any
 change to the game. The benchmark at scale plays the same world. It
-takes minutes, so it is not in the everyday suite. `tools/run_tests.gd`
-runs it with `--slow` when a change touches the simulation or the content.
-Run it before merging anything that restructures the simulation:
+takes about eighteen minutes (in a cloud container with four processors), so
+it is not in the everyday suite. `tools/run_tests.gd` runs it with `--slow`
+when a change touches the simulation or the content. Run it before merging
+a refactor, anything meant to leave what the game does as it was, and with
+the last pull request of a build plan:
 
 ```bash
 godot --headless -s tools/run_tests.gd --path . -- --module=slow
@@ -1256,7 +1266,13 @@ or with GUT's own command:
 godot --headless -d -s addons/gut/gut_cmdln.gd --path . -gconfig=res://.gutconfig_slow.json
 ```
 
-Record it again with:
+It changes with almost any change to the game, and then there is nothing to
+do but record it again, so it is recorded again once a build plan, with the
+plan's last pull request, not with each pull request that changes the game.
+In between, its recording may be out of date. A refactor in the middle of a
+plan first runs it on the commit before the refactor; if it fails there,
+record it again in a commit of its own, and then the refactor must leave it
+passing. Record it again with:
 
 ```bash
 godot --headless -s tools/record_golden.gd --path . -- --scale
@@ -1282,14 +1298,29 @@ godot --headless -s tools/record_resolver_cases.gd --path .
 
 The screen asks the simulation for `view()` several times between actions,
 so the simulation it uses keeps the last view until the game changes
-(`cache_views`, turned on by `Main`). Every action tells it so. A test that
-changes the game directly, rather than through an action (setting a field,
+(`cache_views`, turned on by `Main`). Every action tells it so. The random
+player (`tools/random_player.gd`) asks for it dozens of times a day, so it
+turns the cache on while it plays a day and puts the setting back after: a
+golden campaign plays in about a third of the time. A test that changes
+the game directly, rather than through an action (setting a field,
 calling a private method), and then refreshes the screen must call
 `sim.changed()` first, or it will see the view from before. The test
 helpers that change the game directly (`H.stock`, `C.give`) already do.
 `tests/test_view_cache.gd` covers the cache. In a debug build the kept view
 is read-only, so code that edits a view it was given fails at once: take a
 copy first (`duplicate(true)` to change what is inside it).
+
+### The screen checks the content once a process
+
+When the screen opens, it checks the content (`GameData.validate()`) and
+reports each problem as an error, which fails a test. The check takes a
+second and a half, and a test run opens the screen some four hundred times,
+so it is made once a process for each content: `Main.content_problems`
+keeps what it found by the content's digest (`GameData.digest()`, of
+everything the data holds, its tuning and the conversations' graphs
+included), and says it again each time a screen opens on that content. A
+test that changes the data before it opens the screen gets another digest,
+and its content is checked afresh.
 
 ### Saving
 

@@ -26,8 +26,21 @@ func play_campaign(sim: Simulation) -> void:
 		play_day(sim)
 
 
-## Takes a random handful of legal actions, then ends the day.
+## Takes a random handful of legal actions, then ends the day. The player
+## asks for the view dozens of times a day, so the simulation keeps it while
+## the player plays (cache_views), as it does for the screen: every action
+## tells it the game has changed. Half a campaign's time went on building
+## the same view again. The setting is put back after, for a test that
+## changes the game directly.
 func play_day(sim: Simulation) -> void:
+	var was_kept := sim.cache_views
+	sim.cache_views = true
+	sim.changed()  # a view kept before now may be out of date
+	_play_day(sim)
+	sim.cache_views = was_kept
+
+
+func _play_day(sim: Simulation) -> void:
 	for party: Dictionary in sim.view()["waiting_debrief"]:
 		if _slots(sim) > 0 and rng.randf() < 0.9:
 			if sim.debrief(int(party["id"]))["ok"]:
