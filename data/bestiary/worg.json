@@ -1,0 +1,12 @@
+{
+  "id": "worg",
+  "name": "Worg",
+  "signs": [
+    "a wolf the size of a pony",
+    "howling in the dark before it comes",
+    "goes for the horses' legs"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

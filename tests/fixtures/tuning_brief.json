@@ -3,6 +3,7 @@
     "days_in_month": 28,
     "days_per_week": 7,
     "slots_per_day": 8,
+    "segments": false,
     "months_in_campaign": 1
   },
   "slot_costs": {
@@ -25,7 +26,8 @@
     "order_drill": 1,
     "order_party_exam": 1,
     "appraise": 1,
-    "chase": 1
+    "chase": 1,
+    "read_item": 0
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -171,7 +173,8 @@
     "hazards": false,
     "return": false,
     "medicine": false,
-    "misfiled": false
+    "misfiled": false,
+    "puzzle": false
   },
   "gear": {"covers_visible_tags": false},
   "hazard": {
@@ -206,6 +209,59 @@
   },
   "sheet": {
     "field_min": 0
+  },
+  "skills": {
+    "max_level": 6,
+    "rank_levels": {"F": 1, "E": 2, "D": 3, "C": 4, "B": 5, "A": 6, "S": 6}
+  },
+  "shortfall": {
+    "percent_per_level": 8.33,
+    "cap_percent": 25,
+    "gap_levels": 3
+  },
+  "stake": {
+    "time_days": 2,
+    "reward_factor": 0.5,
+    "gap_death_percent": 25
+  },
+  "reading": {
+    "segment": 3,
+    "wrong_call": 3,
+    "stress": {
+      "aligned": 1,
+      "neutral": 0,
+      "opposed": 2
+    }
+  },
+  "debrief": {
+    "beats": false
+  },
+  "items": {
+    "reading": false,
+    "enchant": false,
+    "unlucky": {
+      "1": {"per_level": 0, "per_gap": 0},
+      "2": {"per_level": 1, "per_gap": 0},
+      "3": {"per_level": 5, "per_gap": 5}
+    },
+    "unlucky_loot_factor": 0.5,
+    "dawdle_days": 1,
+    "price": {"base": 20, "per_boost": 30, "per_grant": 40, "maker": 20, "curse_percent": 50}
+  },
+  "puzzle": {
+    "rule": "best",
+    "first_stake": "job",
+    "other_stake": "blood",
+    "hidden_stake": "blood",
+    "route_stake": "time",
+    "tier_covered": "clean_success",
+    "tier_costly": "costly_success",
+    "tier_job": "retreat",
+    "tier_death": "disaster",
+    "tier_road_clear": "smooth",
+    "tier_road_costly": "hard_going",
+    "tier_road_job": "turned_back",
+    "tier_road_death": "road_disaster"
   },
   "road": {
     "base": 105,
@@ -263,6 +319,7 @@
     "job_done_word_days": 3
   },
   "money": {
+    "temple_curse": 200,
     "font_cost": 25,
     "circle_cost": 20,
     "lantern_cost": 20,
@@ -306,7 +363,9 @@
     "difficulty_false_percent": 15,
     "party_hint_true_percent": 75,
     "mood_restless_percent": 60,
-    "mood_losing_percent": 30
+    "mood_losing_percent": 30,
+    "facts": false,
+    "name_creature_until_day": 56
   },
   "haggle": {
     "ceiling_percent_min": 10,

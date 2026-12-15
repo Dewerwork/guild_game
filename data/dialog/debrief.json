@@ -7,6 +7,9 @@
       "say": [
         {"speaker": "clerk", "text": ["Welcome back. Let's hear it.", "You're back. Sit down and tell me how it went.", "Good to see you. Well?"]},
         {"speaker": "lead", "one_of": [
+          {"when": [{"plot_job": false}, {"told_in_beats": true}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+        ]},
+        {"speaker": "lead", "one_of": [
           {"when": [{"plot_job": true}], "text": "{plot_opening}"},
           {"when": [{"never_got_there": true}], "text": ["We never got there. {road_name} turned us back.", "We never reached the job. {road_name} saw to that."]},
           {"when": [{"lost_on_return": true}], "text": ["We had it in our hands, and lost it on the way home.", "We got it, and the road home took it off us again."]},
@@ -39,7 +42,7 @@
           {"when": [{"told_in_parts": false}, {"hazard_choice": "turned_back"}], "text": "We saw what was waiting, and none of us could have dealt with it, so we turned back."}
         ]},
         {"speaker": "lead", "one_of": [
-          {"when": [{"plot_job": false}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
+          {"when": [{"plot_job": false}, {"told_in_beats": false}, {"anyone_dead": true}], "text": ["We lost {dead_names}.", "We lost {dead_names} out there."]}
         ]},
         {"speaker": "lead", "one_of": [
           {"when": [{"rescued": true}], "text": "If the rescue hadn't come, {rescued_names} would be dead."}
@@ -217,17 +220,22 @@
     "loot": {
       "choices": [
         {"id": "ask_loot", "text": "Where did it all come from?", "once": true, "requires": [{"has_loot": true}], "effects": [{"answer_by": "seller"}, {"tell": "loot"}], "next": "loot_story"},
-        {"id": "talk_price", "text": "What do you want for what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": false}], "effects": [{"open_price": true}], "next": "price"},
-        {"id": "talk_worth", "text": "What's it worth, what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": true}], "effects": [{"open_price": true}], "next": "price_worth"},
+        {"id": "talk_price", "text": "What do you want for what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": false}, {"set_price": false}], "effects": [{"open_price": true}], "next": "price"},
+        {"id": "talk_worth", "text": "What's it worth, what I've ticked?", "requires": [{"loot_open": true}, {"price_named": false}, {"picked_any": true}, {"guild_work": true}, {"set_price": false}], "effects": [{"open_price": true}], "next": "price_worth"},
         {"id": "arg_worn", "text": "Some of this has seen better days.", "once": true, "requires": [{"haggle_phase": "argue"}, {"asked": "ask_loot"}], "effects": [{"argue": "worn"}], "next": "argued"},
         {"id": "arg_guild", "text": "Think of the guild. We look after our own.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "guild"}], "next": "argued"},
         {"id": "arg_pressure", "text": "Take it or leave it. The day's nearly out.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "pressure"}], "next": "argued"},
         {"id": "arg_work", "text": "Keep the desk sweet and the good jobs come your way.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "work"}], "next": "argued"},
         {"id": "arg_halfway", "text": "Come now, meet me halfway.", "once": true, "requires": [{"haggle_phase": "argue"}], "effects": [{"argue": "halfway"}], "next": "argued"},
         {"id": "accept_price", "text": "Done. {price_words}.", "requires": [{"loot_open": true}, {"price_named": true}, {"can_afford": true}], "effects": [{"accept_price": true}], "next": "sold"},
-        {"id": "decline_price", "text": "Not today, thanks.", "requires": [{"loot_open": true}], "effects": [{"decline_price": true}], "next": "declined"},
+        {"id": "decline_price", "text": "Not today, thanks.", "requires": [{"loot_open": true}, {"set_price": false}], "effects": [{"decline_price": true}], "next": "declined"},
+        {"id": "keep_armoury", "text": "Keep it for the armoury. {price_words}.", "requires": [{"loot_open": true}, {"picked_any": true}, {"set_price": true}, {"can_afford": true}], "effects": [{"open_price": true}, {"accept_price": true}], "next": "sold"},
+        {"id": "let_sell", "text": "Sell it yourselves, in town.", "requires": [{"loot_open": true}, {"set_price": true}], "effects": [{"decline_price": true}], "next": "let_go"},
         {"id": "back_loot", "text": "Something else.", "next": "hub"}
       ]
+    },
+    "let_go": {
+      "say": [{"speaker": "seller", "text": ["Fair enough. The traders will take it.", "Right you are. It'll fetch something in town."]}]
     },
     "loot_story": {
       "say": [{"speaker": "answerer", "text": "{loot_report}"}],

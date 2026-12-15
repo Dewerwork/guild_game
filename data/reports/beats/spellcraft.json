@@ -1,0 +1,13 @@
+{
+  "skill": "spellcraft",
+  "draft": true,
+  "covered": [
+    "{name} met the magic with magic, and came out on top."
+  ],
+  "near_miss": [
+    "{name} matched the magic in that place, just about."
+  ],
+  "failed": [
+    "{name} couldn't match the magic in that place."
+  ]
+}

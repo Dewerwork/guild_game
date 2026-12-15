@@ -1,0 +1,13 @@
+{
+  "skill": "hunting",
+  "draft": true,
+  "covered": [
+    "{name} knew how to bring them down, and did."
+  ],
+  "near_miss": [
+    "{name} brought them down in the end, after a long chase."
+  ],
+  "failed": [
+    "{name} couldn't get close enough to bring them down."
+  ]
+}

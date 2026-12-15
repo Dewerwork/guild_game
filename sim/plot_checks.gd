@@ -518,6 +518,8 @@ static func _slip_problems(data: GameData, beat_where: String, plot: Dictionary,
 			problems.append("%s: %s is %d; a party is at most %d." % [at, field, _n(truth, field), most])
 	if _n(slip, "party_asked") > most:
 		problems.append("%s: party_asked is %d; a party is at most %d." % [at, _n(slip, "party_asked"), most])
+	if truth.get("puzzle") is Dictionary:
+		problems.append_array(Puzzle.validate_block(at, truth["puzzle"], data))
 	for fact: Variant in _a(_o(slip, "disruption"), "facts"):
 		_fact_ref(at, "disruption", str(fact), facts, problems)
 	var questions := _a(_o(slip, "interview"), "questions")

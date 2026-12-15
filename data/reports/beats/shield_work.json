@@ -1,0 +1,13 @@
+{
+  "skill": "shield_work",
+  "draft": true,
+  "covered": [
+    "{name} kept the shield up and took what came at us."
+  ],
+  "near_miss": [
+    "{name} kept the shield up long enough, and not a moment more."
+  ],
+  "failed": [
+    "{name} couldn't keep the blows off us."
+  ]
+}

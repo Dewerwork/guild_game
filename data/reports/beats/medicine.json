@@ -1,0 +1,13 @@
+{
+  "skill": "medicine",
+  "draft": true,
+  "covered": [
+    "{name} kept the rot out of our wounds."
+  ],
+  "near_miss": [
+    "{name} kept the rot out of our wounds, mostly."
+  ],
+  "failed": [
+    "{name} couldn't keep the rot out of our wounds."
+  ]
+}

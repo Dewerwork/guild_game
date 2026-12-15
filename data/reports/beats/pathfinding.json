@@ -1,0 +1,13 @@
+{
+  "skill": "pathfinding",
+  "draft": true,
+  "covered": [
+    "{name} found the way and never lost it."
+  ],
+  "near_miss": [
+    "{name} lost the way once or twice, and found it again."
+  ],
+  "failed": [
+    "{name} lost the way, and we wandered."
+  ]
+}

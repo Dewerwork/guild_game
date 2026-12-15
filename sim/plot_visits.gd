@@ -304,7 +304,7 @@ static func can_chase(sim: Simulation, id: String) -> bool:
 	var visit: Dictionary = (sim.plot_world as PlotWorld).visits.get(id, {})
 	if visit.is_empty() or not str(visit["agent"]).is_empty() or _list(_chase(sim, id).get("results")).is_empty():
 		return false
-	return sim.calendar.slots_left >= sim.tuning.get_int("slot_costs.chase") and not in_hall(sim).is_empty()
+	return sim.calendar.slots_left >= Segments.cost("chase", sim.tuning) and not in_hall(sim).is_empty()
 
 
 ## Who could be sent (PB114): on the roster, free to sit in the hall (in

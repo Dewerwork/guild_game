@@ -1,0 +1,12 @@
+{
+  "id": "field_vole",
+  "name": "Field vole",
+  "signs": [
+    "no longer than a thumb",
+    "bark eaten in a ring round a trunk",
+    "grass that moves with them like water"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

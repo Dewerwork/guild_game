@@ -1,0 +1,12 @@
+{
+  "id": "giant_grub",
+  "name": "Giant grub",
+  "signs": [
+    "white and blind, as long as an arm",
+    "black jaws",
+    "roots eaten from underneath"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

@@ -2,7 +2,9 @@ extends "res://ui/paper/paper.gd"
 ## The dispatch form at the counter (L5; DSP-1 to DSP-7; UXD-7), a guild
 ## form with what the quest's slip says copied at its head. It lists whoever
 ## has been called over to the counter, up to a party's most, with the
-## armoury's kit printed under each, one piece ringed at most. Someone who cannot go is greyed with the reason; someone
+## armoury's kit printed under each, one piece ringed at most (with enchantments on, K2, the kit is the
+## party's: one list on the form, a piece ticked for each of them at most, each with its card). Someone who
+## cannot go is greyed with the reason; someone
 ## Sister Thole has kept back shows her note, and a fitness slip beside
 ## them takes the seal, "against advice" (L3-3). Under the road's name is
 ## the desk's last word on that road, in the clerk's hand, with the day it
@@ -20,6 +22,11 @@ extends "res://ui/paper/paper.gd"
 ## party that would rather go its own way says so when the job is offered:
 ## their way is drawn in pencil, and "Take their way" takes it.
 ##
+## With the facts on (K5), a line the client did not give is an empty one,
+## and under it a short form: a tag and a level to ring, which the slip
+## takes as written (line_written); "none" rubs it out. The cover and the
+## gauge then count the line as written.
+##
 ## Who is called over and sent back is Main's business, through the tags on
 ## people in the hall; the form is told with show_counter().
 
@@ -33,12 +40,15 @@ signal put_away_requested
 ## A click on the map, or "Take their way": the clerk's waypoints for the
 ## route there and home, or the party's own (Simulation.plan_route).
 signal route_requested(quest_id: String, out_points: Array, back_points: Array, theirs: bool)
+## A tag and level written on an empty line of the slip, or tag "" to rub it out (K5).
+signal line_written(quest_id: String, index: int, tag: String, level: int)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
 const DeskArt := preload("res://ui/art/desk_art.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
 const MapView := preload("res://ui/map/map_view.gd")
+const TickBox := preload("res://ui/paper/tick_box.gd")
 
 const ANSWER_SIZE := Vector2(22, 22)
 ## The map's side on the form, with room under it on the page for the days.
@@ -58,6 +68,9 @@ var split_cost: Callable
 ## Returns the routes for the quest and the people at the counter
 ## (Simulation.route_view).
 var route_for: Callable
+## Returns the slip's lines as the people at the counter cover them, by
+## their files (Simulation.cover_view). Empty with the dispatch puzzle off.
+var cover_for: Callable
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -72,10 +85,18 @@ var _rows: Dictionary = {}
 var _kit_of: Dictionary = {}
 ## The armoury's gear and consumables that can go out: [{uid, name, kind, description}].
 var _kit_rows: Array[Dictionary] = []
+## With enchantments on (K2): the kit is the party's, and these are the
+## pieces ticked for it, in the order they were ticked.
+var _party_kit: bool = false
+var _party_kit_uids: Array[int] = []
+var _kit_boxes: Array[TickBox] = []
 ## Adventurer id -> their answer to the last offer: {"agrees", "line", "reason"}.
 var _answers: Dictionary = {}
 
 var _row_blocks: Array[Control] = []
+## The slip's lines, one label each, and the gauge at the foot (K1).
+var _line_labels: Array[Label] = []
+var _gauge: Label
 var _empty_note: Label
 var _warning: Label
 var _state: Label
@@ -106,16 +127,23 @@ func _init() -> void:
 func open_for(slip: Dictionary, view: Dictionary) -> void:
 	clear()
 	_quest_id = str(slip["id"])
-	_party_min = int(view["party_min"])
-	_party_max = int(view["party_max"])
+	# A slip's own party limits, with the dispatch puzzle on (K-4).
+	var puzzle: Dictionary = slip.get("puzzle", {})
+	_party_min = int(puzzle.get("party_min", view["party_min"]))
+	_party_max = int(puzzle.get("party_max", view["party_max"]))
 	_called.clear()
 	_rows.clear()
 	_kit_of.clear()
 	_answers.clear()
 	_kit_rows.clear()
+	_party_kit = bool(view.get("party_kit", false))
+	_party_kit_uids.clear()
+	_kit_boxes.clear()
 	for entry: Dictionary in view.get("armoury", []):
-		# Gear and consumables, and a magical thing, lent like gear (R7).
-		if entry["in_store"] and entry["kind"] != "limb" and (entry["kind"] != "loot" or bool(entry.get("lendable", false))):
+		# Gear and consumables, and a magical thing, lent like gear (R7). A
+		# reagent stays for the glass (K3).
+		if entry["in_store"] and not ["limb", "reagent"].has(entry["kind"]) \
+				and (entry["kind"] != "loot" or bool(entry.get("lendable", false))):
 			_kit_rows.append(entry)
 
 	add_heading("Dispatch order")
@@ -140,6 +168,22 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		add_block(UiKit.wrapped(truth, UiKit.INK_WARN, SMALL_PRINT))
+	# What the job asks, and how the people at the counter cover it (K1).
+	_line_labels.clear()
+	_gauge = null
+	if not puzzle.is_empty():
+		add_section(str(puzzle.get("heading", "The job asks")))
+		for i: int in (puzzle["lines"] as Array).size():
+			var line: Dictionary = puzzle["lines"][i]
+			var line_label := UiKit.wrapped(str(line["text"]), UiKit.INK, SMALL_PRINT)
+			line_label.name = "PuzzleLine%d" % i
+			add_block(line_label)
+			_line_labels.append(line_label)
+			if puzzle.has("write") and (bool(line.get("empty", false)) or bool(line.get("written", false))):
+				add_block(_line_form(line, puzzle["write"]))
+		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
+		_gauge.name = "Gauge"
+		add_block(_gauge)
 
 	add_section("At the counter")
 	_empty_note = UiKit.wrapped("Nobody yet. Tick a name on the roster to call them over: up to %d." % _party_max,
@@ -168,6 +212,8 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_debug.name = "FitPreview"
 	_debug.visible = false
 	add_block(_debug)
+	if _party_kit and not _kit_rows.is_empty():
+		_add_party_kit()
 	_add_routes()
 
 	_warning = UiKit.wrapped("", UiKit.INK_DANGER, SMALL_PRINT)
@@ -191,6 +237,7 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	row.add_child(_offer)
 	# The guild seal, pressed anywhere on the form, sends them.
 	_stamp = StampBox.new("Stamp", ["seal"], "Guild seal")
+	_stamp.action = "dispatch"
 	_stamp.area = self
 	_stamp.pressed_with.connect(func(_seal: String, _at: Vector2) -> void:
 		stamp_requested.emit(_quest_id, selected_ids(), selected_kit()))
@@ -205,6 +252,49 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_update()
 	refresh_routes()
 	open()
+
+
+## The party's kit (K2): every piece that can go out, a box to tick and its
+## card under it. No more can be ticked than there are people at the counter.
+func _add_party_kit() -> void:
+	add_section("Kit for the party")
+	add_block(UiKit.wrapped("Tick a piece for each of them at most. The party shares the kit.", UiKit.INK_FAINT, SMALL_PRINT))
+	for entry: Dictionary in _kit_rows:
+		var uid := int(entry["uid"])
+		var piece := UiKit.vbox(0)
+		var box := TickBox.new("%s (%s)" % [entry["name"], _kit_word(entry)], "PartyKit_%d" % uid)
+		box.set_meta("uid", uid)
+		box.toggled.connect(func(on: bool) -> void: _tick_party_kit(uid, on))
+		piece.add_child(box)
+		_kit_boxes.append(box)
+		if entry.has("card"):
+			var card := UiKit.wrapped(str(entry["card"]), UiKit.INK_WARN if bool(entry.get("cursed", false)) else UiKit.INK_FAINT,
+				SMALL_PRINT)
+			card.name = "Card_%d" % uid
+			piece.add_child(card)
+		add_block(piece)
+
+
+## Ticks a piece for the party, or takes it off. Clears the marks.
+func _tick_party_kit(uid: int, on: bool) -> void:
+	_party_kit_uids.erase(uid)
+	if on:
+		_party_kit_uids.append(uid)
+	_answers.clear()
+	_build_rows()
+	_update()
+
+
+## No more pieces than people: the boxes past that are greyed, and a piece
+## ticked past it, after someone was sent back, comes off.
+func _refresh_kit_boxes() -> void:
+	while _party_kit_uids.size() > _called.size():
+		_party_kit_uids.pop_back()
+	for box: TickBox in _kit_boxes:
+		var ticked := _party_kit_uids.has(int(box.get_meta("uid")))
+		box.set_pressed_no_signal(ticked)
+		box.disabled = not ticked and _party_kit_uids.size() >= _called.size()
+		box.queue_redraw()
 
 
 ## The way there and home: the map, the days and guesses, and what the
@@ -432,8 +522,10 @@ func selected_ids() -> Array[String]:
 
 ## The kit they carry, one piece each at most, lined up with selected_ids():
 ## 0 for someone who carries nothing (B46). It ends with the last who
-## carries something.
+## carries something. With the kit the party's (K2), the pieces ticked.
 func selected_kit() -> Array[int]:
+	if _party_kit:
+		return _party_kit_uids.slice(0, _called.size())
 	var out: Array[int] = []
 	for id: String in _called:
 		out.append(maxi(0, int(_kit_of.get(id, 0))))
@@ -566,7 +658,7 @@ func _person_row(id: String, row: Dictionary) -> Control:
 		var slip := StampBox.new("SignFit_%s" % id, ["seal"], "Guild seal")
 		slip.pressed_with.connect(func(_seal: String, _at: Vector2) -> void: sign_fit_requested.emit(id))
 		block.add_child(slip)
-	if not _kit_rows.is_empty() and not greyed:
+	if not _kit_rows.is_empty() and not greyed and not _party_kit:
 		var pickers := _kit_pickers(id)
 		if pickers.size() > 1 or pickers[0].is_long():
 			block.add_child(UiKit.label("Kit: see over", UiKit.PRINT_FADED, SMALL_PRINT))
@@ -581,6 +673,41 @@ func _person_row(id: String, row: Dictionary) -> Control:
 			block.add_child(pickers[0])
 	block.add_child(rule())
 	return block
+
+
+## The short form under an empty line of the slip (K5): a tag to ring, or
+## none, and a level. Once both are ringed the slip takes the line as written.
+func _line_form(line: Dictionary, choices: Dictionary) -> Control:
+	var index := int(line["index"])
+	var box := UiKit.vbox(0)
+	box.name = "LineForm%d" % index
+	var tags := Choices.new("LineTag%d" % index)
+	tags.add_item("none", "", "Tag_none")
+	for tag: Dictionary in choices.get("tags", []):
+		tags.add_item(str(tag["label"]), str(tag["id"]), "Tag_%s" % tag["id"])
+	var levels := Choices.new("LineLevel%d" % index)
+	for level: int in range(1, int(choices.get("top", 6)) + 1):
+		levels.add_item(str(level), level, "Level_%d" % level)
+	tags.select_id(str(line.get("tag_id", "")))
+	if bool(line.get("written", false)):
+		levels.select_id(int(line["level"]))
+	var write := func() -> void:
+		var tag := str(tags.selected_id()) if tags.selected >= 0 else ""
+		if tag.is_empty():
+			levels.select(-1)
+			line_written.emit(_quest_id, index, "", 0)
+		elif levels.selected >= 0:
+			line_written.emit(_quest_id, index, tag, int(levels.selected_id()))
+	tags.chosen.connect(func(_id: Variant) -> void: write.call())
+	levels.chosen.connect(func(_id: Variant) -> void: write.call())
+	box.add_child(tags)
+	box.add_child(levels)
+	return box
+
+
+## After a line is written on the slip: each line's cover, read again.
+func refresh_lines() -> void:
+	_update()
 
 
 ## The kit under someone's name: none, or one piece from the armoury,
@@ -641,6 +768,8 @@ func _update() -> void:
 	if _state == null:
 		return
 	var ids := selected_ids()
+	if _party_kit:
+		_refresh_kit_boxes()
 	var kit := selected_kit()
 	var greyed := ids.filter(func(id: String) -> bool: return not why_not(_rows.get(id, {})).is_empty())
 	# Someone barred is sent back whatever the Infirmary says: one line, and true.
@@ -681,6 +810,7 @@ func _update() -> void:
 			absi(int(split["morale"]))])
 	_split_note.text = " ".join(split_words)
 	_split_note.visible = not split_words.is_empty()
+	_show_cover(ids, kit)
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return
@@ -688,6 +818,22 @@ func _update() -> void:
 		_debug.text = "DEBUG  call adventurers over to see the fit"
 	else:
 		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids, kit))
+
+
+## Each line of the slip with how the people at the counter cover it, and
+## the gauge: levels short and lines on their word alone. No chances.
+func _show_cover(ids: Array[String], kit: Array[int] = []) -> void:
+	if _gauge == null or not cover_for.is_valid():
+		return
+	var covered: Dictionary = cover_for.call(_quest_id, ids, kit)
+	var lines: Array = covered.get("lines", [])
+	for i: int in mini(lines.size(), _line_labels.size()):
+		var line: Dictionary = lines[i]
+		var shown := str(line["text"]) if ids.is_empty() else "%s: %s" % [line["text"], line["cover"]]
+		_line_labels[i].text = shown
+		_line_labels[i].add_theme_color_override("font_color", UiKit.INK if ids.is_empty() or str(line["state"]) == "covered"
+			else UiKit.INK_WARN if str(line["state"]) != "nobody" else UiKit.INK_DANGER)
+	_gauge.text = str((covered.get("gauge", {}) as Dictionary).get("text", ""))
 
 
 func _names(ids: Array) -> String:

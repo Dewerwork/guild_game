@@ -1,0 +1,12 @@
+{
+  "id": "beaver",
+  "name": "Beaver",
+  "signs": [
+    "a dam of sticks and mud across running water",
+    "trees felled with the stumps gnawed to a point",
+    "a tail slapped on the water at dusk"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

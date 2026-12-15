@@ -28,7 +28,9 @@ const RESULT_LINES := {
 ## With the layers, "parts" tells the trip a part for each layer reached
 ## (quest resolution Q9, DebriefLayers.parts), and a trip without them has
 ## none, so its report is as it always was: members, everyone sent; seed,
-## the debrief's own for the draws.
+## the debrief's own for the draws. With the beats (K4, Beats), each line the
+## party met is told in its layer's part, and the report keeps them as
+## "beats".
 static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameData,
 		voices: Array[Dictionary] = [], members: Array = [], seed: String = "") -> Dictionary:
 	var result := str(outcome["result"])
@@ -56,9 +58,12 @@ static func build(quest: Quest, party: Party, outcome: Dictionary, data: GameDat
 		"share": int(outcome.get("share", 0)),
 		"voices": voices.duplicate(true),
 	}
-	var parts := DebriefLayers.parts(party, quest, members, data, seed)
+	var beats := Beats.build(party, quest, members, data, seed)
+	var parts := DebriefLayers.parts(party, quest, members, data, seed, beats)
 	if not parts.is_empty():
 		report["parts"] = parts
+	if not beats.is_empty():
+		report["beats"] = beats
 	return report
 
 

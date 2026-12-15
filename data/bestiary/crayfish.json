@@ -1,0 +1,12 @@
+{
+  "id": "crayfish",
+  "name": "River crayfish",
+  "signs": [
+    "as long as a boot",
+    "a claw that takes a finger off",
+    "up the slipway at night"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -111,5 +111,19 @@
     "Sorcerer": ["arcane", "flying"],
     "Warlock": ["arcane", "undead"],
     "Wizard": ["arcane", "traps"]
+  },
+  "grants": {
+    "Barbarian": [{"skill": "weapons", "level": 2, "draft": true}, {"skill": "climbing", "level": 1}],
+    "Bard": [{"skill": "persuasion", "level": 2, "draft": true}, {"skill": "insight", "level": 1}],
+    "Cleric": [{"skill": "holy_rites", "level": 1}, {"skill": "medicine", "level": 1}, {"skill": "persuasion", "level": 1}],
+    "Druid": [{"skill": "animal_handling", "level": 1}, {"skill": "tracking", "level": 1}, {"skill": "survival", "level": 1}],
+    "Fighter": [{"skill": "weapons", "level": 2, "draft": true}, {"skill": "shield_work", "level": 1}],
+    "Monk": [{"skill": "tactics", "level": 1}, {"skill": "perception", "level": 1}, {"skill": "stealth", "level": 1}],
+    "Paladin": [{"skill": "holy_rites", "level": 1}, {"skill": "weapons", "level": 1}, {"skill": "shield_work", "level": 1}],
+    "Ranger": [{"skill": "archery", "level": 1}, {"skill": "netting", "level": 1}, {"skill": "pathfinding", "level": 1}],
+    "Rogue": [{"skill": "locks_and_devices", "level": 1}, {"skill": "stealth", "level": 1}, {"skill": "deception", "level": 1}],
+    "Sorcerer": [{"skill": "spellcraft", "level": 2, "draft": true}, {"skill": "warding", "level": 1}],
+    "Warlock": [{"skill": "spellcraft", "level": 1}, {"skill": "grave_lore", "level": 1}, {"skill": "ritual_lore", "level": 1}],
+    "Wizard": [{"skill": "spellcraft", "level": 1}, {"skill": "ritual_lore", "level": 2, "draft": true}]
   }
 }

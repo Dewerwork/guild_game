@@ -1,0 +1,101 @@
+{
+  "about": "The debrief's beats (dispatch puzzle K4, brief 9; redesign 6): the words every beat shares. Each skill's own lines are in reports/beats/<skill>.json. A line covered with the help of a piece is followed by with_item; a failed line by its stake's words (stakes: the job's by the layer it was met in, blood's by whether anyone came to harm there). A line nobody in the party could even try is told from nobody, by tag. {name} is who was counted on the line (\"I\" for the one telling it), {item} the piece, {tag} the tag. A death is said first, in data/dialog/debrief.json's shared wording. Draft: David's to reword.",
+  "draft": true,
+  "with_item": [
+    "The {item} earned its keep.",
+    "We were glad of the {item}."
+  ],
+  "stakes": {
+    "time": [
+      "That cost us days."
+    ],
+    "reward": [
+      "That cost us a good part of the pay."
+    ],
+    "blood": {
+      "hurt": [
+        "Someone got hurt for it."
+      ],
+      "spared": [
+        "It could have hurt someone, and somehow it didn't."
+      ]
+    },
+    "job": {
+      "travel": [
+        "We turned back there."
+      ],
+      "main": [
+        "That was the end of the job."
+      ],
+      "return": [
+        "We lost what we were bringing home."
+      ]
+    }
+  },
+  "nobody": {
+    "heavy_combat": {
+      "near_miss": [
+        "None of us is a real fighter, and we came through it anyway."
+      ],
+      "failed": [
+        "None of us is a real fighter, and it showed."
+      ]
+    },
+    "wilderness": {
+      "near_miss": [
+        "None of us knew that country, and we got through all the same."
+      ],
+      "failed": [
+        "None of us knew that country, and it beat us."
+      ]
+    },
+    "negotiation": {
+      "near_miss": [
+        "None of us has a way with words, and they let it go anyway."
+      ],
+      "failed": [
+        "None of us had the words for them."
+      ]
+    },
+    "arcane": {
+      "near_miss": [
+        "None of us knows a thing about magic, and it let us be."
+      ],
+      "failed": [
+        "None of us knows a thing about magic, and it got the better of us."
+      ]
+    },
+    "undead": {
+      "near_miss": [
+        "None of us knew how to deal with the dead, and we got lucky."
+      ],
+      "failed": [
+        "None of us knew how to deal with the dead."
+      ]
+    },
+    "beasts": {
+      "near_miss": [
+        "None of us knows beasts, and they let us be."
+      ],
+      "failed": [
+        "None of us knows beasts, and they had the better of us."
+      ]
+    },
+    "traps": {
+      "near_miss": [
+        "None of us knows traps, and we got through without setting one off."
+      ],
+      "failed": [
+        "None of us knows traps, and we found them the hard way."
+      ]
+    },
+    "flying": {
+      "near_miss": [
+        "None of us could reach them up there, and they left us alone."
+      ],
+      "failed": [
+        "None of us could reach them up there."
+      ]
+    }
+  }
+}

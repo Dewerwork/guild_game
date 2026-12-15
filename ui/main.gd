@@ -43,6 +43,7 @@ const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
+const ReadingPaper := preload("res://ui/desk/reading_paper.gd")
 const InfirmaryPaper := preload("res://ui/views/rooms/infirmary_paper.gd")
 const InfirmaryView := preload("res://ui/views/rooms/infirmary_view.gd")
 const TestingRoomView := preload("res://ui/views/rooms/testing_room_view.gd")
@@ -191,6 +192,8 @@ var stamps_key: bool = false
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
+## A found piece under the glass (K3).
+var reading_paper: ReadingPaper
 ## The Infirmary (R3), and the paper laid there: her order book, or the
 ## orders at a bedside.
 var infirmary_view: InfirmaryView
@@ -336,6 +339,7 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
 	dispatch_form.route_for = sim.route_view
+	dispatch_form.cover_for = sim.cover_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -699,6 +703,7 @@ func _build() -> void:
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.put_away_requested.connect(put_away_form)
 	dispatch_form.route_requested.connect(_on_route)
+	dispatch_form.line_written.connect(_on_line_written)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
@@ -744,7 +749,15 @@ func _build() -> void:
 		talk_view.papers.add_child(sheet)
 
 	armoury_dialog = ArmouryDialog.new()
+	armoury_dialog.lift_requested.connect(_on_lift_curse)
+	armoury_dialog.read_requested.connect(_on_read_item)
 	add_child(armoury_dialog)
+	reading_paper = ReadingPaper.new()
+	reading_paper.test_requested.connect(func(uid: int, position: int, aspect: String) -> void:
+		_after_reading(uid, sim.read_item(uid, "test", [position, aspect])))
+	reading_paper.call_requested.connect(func(uid: int, guess: Dictionary) -> void:
+		_after_reading(uid, sim.read_item(uid, "call", [guess])))
+	add_child(reading_paper)
 
 	# The papers laid in the Infirmary: her order book, or a bedside's orders.
 	infirmary_paper = InfirmaryPaper.new()
@@ -854,7 +867,7 @@ func _build() -> void:
 	hands.put_back_pressed.connect(put_back_held)
 	add_child(hands)
 	stamp_hand = StampHand.new()
-	stamp_hand.can_spend = func() -> bool: return int(sim.view()["slots_left"]) > 0 and not _over()
+	stamp_hand.can_spend = func(box: StampBox) -> bool: return Segments.left_for(sim.view(), box.action) > 0 and not _over()
 	stamp_hand.cover = top_dialog
 	stamp_hand.missed.connect(_on_stamp_missed)
 	stamps_key = stamps_key or bool(settings.get_value("stamps/key", false))
@@ -912,7 +925,7 @@ func refresh() -> void:
 	_keep_slips_in_step(view)
 	view_manager.show_view(view)
 	_show_slips(view)
-	stamp_rack.show_slots(int(view["slots_left"]) if not view["campaign_over"] else 0)
+	stamp_rack.show_slots(Segments.left_for(view, "") if not view["campaign_over"] else 0)
 	if tracking_book.visible:
 		tracking_book.show_view(view)
 	if day_book.visible:
@@ -1161,6 +1174,15 @@ func _on_route(quest_id: String, out_points: Array, back_points: Array, theirs: 
 	if not result["ok"]:
 		dispatch_form.show_error(str(result["error"]))
 	dispatch_form.refresh_routes()
+	refresh()
+
+
+## A line written on the slip's empty one, or rubbed out (K5).
+func _on_line_written(quest_id: String, index: int, tag: String, level: int) -> void:
+	var result := sim.write_line(quest_id, index, tag, level)
+	if not result["ok"]:
+		dispatch_form.show_error(str(result["error"]))
+	dispatch_form.refresh_lines()
 	refresh()
 
 
@@ -1841,7 +1863,7 @@ func _stamp_then(target: Control, word: String, then: Callable, pressed_at: Vect
 	if pressed_at == Vector2.INF:
 		pressed_at = stamp_hand.take_press_point()
 	desk_view.show_slots(sim.view())
-	stamp_rack.show_slots(int(sim.view()["slots_left"]))
+	stamp_rack.show_slots(Segments.left_for(sim.view(), ""))
 	if stamp_seconds <= 0.0:
 		then.call()
 		return
@@ -2097,6 +2119,37 @@ func _on_send_trader_away(trader_id: String) -> void:
 
 func _on_armoury() -> void:
 	armoury_dialog.open_for(sim.view())
+
+
+## A found piece goes under the glass (K3): opened for the day, the ledger
+## put away and the reading paper laid out.
+func _on_read_item(uid: int) -> void:
+	var result := sim.read_item(uid, "open", [])
+	_report(result)
+	if result["ok"]:
+		armoury_dialog.close()
+		reading_paper.open_for(_ledger_row(uid))
+
+
+## After a test or the call: the paper again, with what happened, or put
+## away with it when the piece is read or broken.
+func _after_reading(uid: int, result: Dictionary) -> void:
+	_report(result)
+	var row := _ledger_row(uid)
+	if row.is_empty() or not row.has("reading"):
+		reading_paper.close()
+		armoury_dialog.open_for(sim.view())
+		return
+	reading_paper.open_for(row)
+	reading_paper.show_result(str(result.get("words", "")) if result["ok"] else str(result["error"]))
+
+
+## The temple lifts a curse (K2): paid, and the ledger shows it gone.
+func _on_lift_curse(uid: int) -> void:
+	var result := sim.lift_curse(uid)
+	_report(result)
+	if result["ok"] and armoury_dialog.visible:
+		armoury_dialog.open_for(sim.view())
 
 
 ## Opens a search order for a party in the tracking book.
@@ -4496,8 +4549,9 @@ func top_dialog() -> Control:
 ## A press that did nothing: a dry pad says so on the message slip.
 func _on_stamp_missed(_stamp: String, _at: Vector2, why: String) -> void:
 	if why == "dry":
-		say("The ink pad is dry: no time slots are left today." if not _over()
-			else "The campaign is over.")
+		var segments: Dictionary = sim.view().get("segments", {})
+		say("The campaign is over." if _over() else (str(segments["none_left"]) if not segments.is_empty()
+			else "The ink pad is dry: no time slots are left today."))
 	elif why == "not_ready" and not stamp_hand.missed_reason.is_empty():
 		# A box that is not ready says why where the clerk is looking.
 		say(stamp_hand.missed_reason.trim_suffix(".") + ".")

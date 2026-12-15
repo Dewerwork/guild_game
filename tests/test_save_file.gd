@@ -27,11 +27,13 @@ const SAID_BEFORE := {"old Mossop's coat": "old Pell's coat"}
 ## The last fixture written before those words changed.
 const SAID_BEFORE_UNTIL := 8
 ## The clerk's offer to see to someone's kit, now and as it was worded before
-## dialog D1, when every fixture was written: a save keeps the choices of a
-## conversation as they were offered.
+## dialog D1, when the fixtures to save_v15 were written: a save keeps the
+## choices of a conversation as they were offered.
 const OFFERED_BEFORE := {
 	"That old militia sword could be reforged. The guild will pay the smith.": "That old militia sword could do with seeing to.",
 }
+## The last fixture written before those words changed.
+const OFFERED_BEFORE_UNTIL := 15
 
 var _sim: Simulation
 var _bytes: PackedByteArray
@@ -208,8 +210,8 @@ static func _written_since(id: String) -> bool:
 		or (id.begins_with("generic.plain.") and id.ends_with(".more"))
 
 
-## tests/fixtures/save_v1.save to save_v15.save were written by the game as
-## it was at format versions 1 to 15: campaign 2 of the golden master, 1012
+## tests/fixtures/save_v1.save to save_v16.save were written by the game as
+## it was at format versions 1 to 16: campaign 2 of the golden master, 1012
 ## actions in, a few actions into a day, with the golden master's settings of
 ## the time (Golden.old_save_settings). Brought up to date and played on,
 ## each ends as that campaign does played straight through.
@@ -218,12 +220,14 @@ static func _written_since(id: String) -> bool:
 ## then. Where the content has changed those words since the fixtures were
 ## written (SAID_BEFORE: the words now, and then), the campaign played
 ## straight through is compared with the old words put back; so too a choice
-## the clerk was offered before the save (OFFERED_BEFORE).
+## the clerk was offered before the save (OFFERED_BEFORE), for the fixtures
+## written before the change.
 func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> void:
 	var campaign: Dictionary = Golden.CAMPAIGNS[1]
 	var straight := Golden.play(campaign, _old_save_data())
 	var actions: Array = straight.action_log
 	var expected_now := Golden.digests(straight)
+	var expected_since := expected_now.duplicate()
 	var expected_then := expected_now.duplicate()
 	var quests := JSON.stringify(straight.snapshot()["quests"], "", true)
 	for now: String in SAID_BEFORE:
@@ -268,6 +272,9 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 		assert_eq(game["kin_visits"], {}, "version 13 had nobody come about a death")
 		assert_eq(game["town_figures"], [], "version 14 kept no town's figure")
 		assert_false(game.has("plot_world") or game.has("fallen_places"), "version 15 had no plots")
+		for adventurer: Dictionary in game["adventurers"]:
+			assert_false(adventurer.has("skill_levels") or adventurer.has("skill_knowledge"),
+				"version 16 had no skill levels; they come from the sheet on the load")
 		var loaded := Simulation.from_save(_old_save_data(), game)
 		if version <= 8:
 			assert_eq(loaded.town.keys(), straight.town.keys(), "and gains the town a new campaign on its seed has")
@@ -283,6 +290,8 @@ func test_saves_from_each_old_version_are_brought_up_to_date_and_play_on() -> vo
 		for i: int in range(1012, actions.size()):
 			loaded.apply_action(actions[i])
 		var expected := expected_then if version <= SAID_BEFORE_UNTIL else expected_now
+		if version > OFFERED_BEFORE_UNTIL:
+			expected = expected_since
 		var changed := Golden.changed_parts(expected, Golden.digests(loaded))
 		if version > 8:
 			# Its town was saved when the town was smaller; it keeps the people it

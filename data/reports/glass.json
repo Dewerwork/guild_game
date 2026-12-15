@@ -1,0 +1,37 @@
+{
+  "about": "Reading an item at the desk under the glass (dispatch puzzle K3; brief 8), in draft: the card of a piece nobody has read, what each test does, the day's log lines, and the sheet's headings. {item} is the piece, {count} how many runes the glass shows, {lit} how many are read, {name} who read it on the road, {runes} how many they read.",
+  "draft": true,
+  "unread": "Unread. The glass shows {count} runes.",
+  "unread_some": "Unread. The glass shows {count} runes; {lit} read so far.",
+  "results": {
+    "lit": "The rune lights, and shows its shape.",
+    "neutral": "Nothing. Not that one.",
+    "flare": "It flares and spits against the reagent."
+  },
+  "destroyed": "The rune under the glass cracks and goes dark for good.",
+  "broke": "The {item} cracked through under the glass, and the magic went out of it.",
+  "right": "The {item} is read and written up in the ledger.",
+  "wrong": "That was not it. The {item} groans under the glass.",
+  "plain": "The {item} has nothing left on it to read. It is plain gear now.",
+  "plain_card": "Plain. Whatever was on it is burnt out.",
+  "road": "{name} read {runes} on the {item} on the road.",
+  "road_one": "a rune",
+  "road_more": "{count} runes",
+  "sheet": {
+    "skill": "The skill",
+    "boost": "Boost",
+    "grants": "Grants",
+    "mark": "The mark",
+    "none": "None",
+    "no_skill": "No skill"
+  },
+  "kinds": {
+    "boost": "Boost",
+    "grant": "Grant",
+    "maker": "Maker's mark",
+    "tithe": "Tithe",
+    "unlucky": "Unlucky",
+    "hunger": "Hunger",
+    "dawdle": "Dawdle"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "hill_goat",
+  "name": "Hill goat",
+  "signs": [
+    "shaggy and grey",
+    "horns like a pair of scythes",
+    "thatch eaten off a roof"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

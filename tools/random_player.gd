@@ -141,7 +141,7 @@ func play_day(sim: Simulation) -> void:
 	_examiner(sim)
 
 	for quest: Dictionary in sim.view()["board"]:
-		if _slots(sim) == 0:
+		if _slots(sim, "dispatch") == 0:
 			break
 		if rng.randf() > 0.6:
 			continue
@@ -483,7 +483,11 @@ func _choice_ids(sim: Simulation, key: String) -> Array:
 func _trade(sim: Simulation, trader: Dictionary) -> void:
 	var budget := int(sim.view()["desk_budget"])
 	var sells: Array[int] = []
+	# With reading on (K3), the reagents are kept for the glass.
+	var keep_reagents := Reading.on(sim.tuning)
 	for want: Dictionary in trader["wants"]:
+		if keep_reagents and str(want.get("kind", "")) == "reagent":
+			continue
 		if rng.randf() < 0.5:
 			sells.append(int(want["uid"]))
 			budget += int(want["offer"])
@@ -540,6 +544,9 @@ func _rooms(sim: Simulation) -> void:
 	_training(sim, day)
 	_drills(sim, day)
 	_magic(sim, day)
+	_temple(sim)
+	_read(sim)
+	_write_lines(sim)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
 	_living(sim)
@@ -605,9 +612,96 @@ func _staff_talk(sim: Simulation, day: int) -> void:
 				sim.choose(key, "goodbye")
 
 
+## The temple (dispatch puzzle K2): with enchantments on, a cursed piece in
+## store has its curse lifted on one day in four, when the desk can pay and
+## still keep 100 copper. Nothing is drawn with the switch off.
+func _temple(sim: Simulation) -> void:
+	if not Enchant.on(sim.tuning):
+		return
+	for row: Dictionary in sim.view()["armoury"]:
+		if row["in_store"] and bool(row.get("cursed", false)) and row.has("lift_cost"):
+			if rng.randf() < 0.25 and int(sim.view()["desk_budget"]) >= int(row["lift_cost"]) + 100:
+				sim.lift_curse(int(row["uid"]))
+			return
+
+
+## Reading at the desk (dispatch puzzle K3): with reading on, on about one
+## day in three when a segment can be spared, an unread piece in store goes
+## under the glass. A few runes are tried at random with reagents not yet
+## tried on them; then, when the sheet leaves one card, or on a coin, the
+## call names a card the sheet allows. Nothing is drawn with the switch off.
+func _read(sim: Simulation) -> void:
+	if not Reading.on(sim.tuning):
+		return
+	var unread: Array = (sim.view()["armoury"] as Array).filter(func(row: Dictionary) -> bool:
+		return row["in_store"] and bool(row.get("unread", false)))
+	if unread.is_empty() or rng.randf() > 0.35 or _slots(sim, "read_item") <= 1:
+		return
+	var uid := int(unread[rng.randi_range(0, unread.size() - 1)]["uid"])
+	if not sim.read_item(uid, "open", [])["ok"]:
+		return
+	for i: int in 5:
+		var glass := _under_glass(sim, uid)
+		if glass.is_empty():
+			return
+		var slots: Array = (glass["slots"] as Array).filter(func(slot: Dictionary) -> bool:
+			return not bool(slot["lit"]) and not bool(slot["burnt"]))
+		if slots.is_empty():
+			break
+		var slot: Dictionary = slots[rng.randi_range(0, slots.size() - 1)]
+		var tried: Array = (slot["not"] as Array) + (slot["flared"] as Array)
+		var tray: Array = (glass["tray"] as Array).filter(func(reagent: Dictionary) -> bool:
+			return int(reagent["count"]) > 0 and not tried.has(reagent["aspect"]))
+		if tray.is_empty():
+			continue
+		var reagent: Dictionary = tray[rng.randi_range(0, tray.size() - 1)]
+		sim.read_item(uid, "test", [int(slot["position"]), str(reagent["aspect"])])
+	var glass := _under_glass(sim, uid)
+	if glass.is_empty():
+		return
+	var sheet: Dictionary = glass["sheet"]
+	var settled := true
+	for key: String in ["skills", "boost", "grants", "marks"]:
+		settled = settled and (sheet[key] as Array).size() == 1
+	if not settled and rng.randf() < 0.75:
+		return
+	var mark: Dictionary = _any(sheet["marks"])
+	sim.read_item(uid, "call", [{"skill": str(_any(sheet["skills"])), "boost": int(_any(sheet["boost"])),
+		"grants": int(_any(sheet["grants"])), "mark": str(mark["kind"]), "level": int(mark["level"])}])
+
+
+## With the facts on (K5): now and then, a guess on each empty line of a
+## slip on the board, a tag and a level from the slip's short form.
+func _write_lines(sim: Simulation) -> void:
+	if not FactsToTags.on(sim.tuning):
+		return
+	for slip: Dictionary in sim.view()["board"]:
+		var puzzle: Dictionary = slip.get("puzzle", {})
+		if not puzzle.has("write") or rng.randf() > 0.5:
+			continue
+		var tags: Array = puzzle["write"]["tags"]
+		for line: Dictionary in puzzle["lines"]:
+			if bool(line.get("empty", false)):
+				sim.write_line(str(slip["id"]), int(line["index"]), str(tags[rng.randi_range(0, tags.size() - 1)]["id"]),
+					rng.randi_range(1, int(puzzle["write"]["top"])))
+
+
+## The glass's view of a piece under it today, or {} once it is read or gone.
+func _under_glass(sim: Simulation, uid: int) -> Dictionary:
+	for row: Dictionary in sim.view()["armoury"]:
+		if int(row["uid"]) == uid:
+			return row.get("reading", {})
+	return {}
+
+
+func _any(choices: Array) -> Variant:
+	return choices[rng.randi_range(0, choices.size() - 1)]
+
+
 ## The Magic Room (R7): on two days in five, when the desk can pay and the
 ## room has a booking, someone free sits a reading, the Circle cast a few
-## times; anything magical in store not yet appraised is
+## times; anything magical in store not yet appraised (and not waiting to
+## be read at the desk, K3) is
 ## carried to the circle and appraised, when the desk can spare it; and once
 ## a month the desk's share of the wards is set again, somewhere between
 ## nothing extra and paying in full.
@@ -618,7 +712,8 @@ func _magic(sim: Simulation, day: int) -> void:
 		sim.set_ward_share([5, 10, 15, 20][rng.randi_range(0, 3)])
 	if _slots(sim) > 1 and int(sim.view()["desk_budget"]) >= 30:
 		for row: Dictionary in sim.view()["armoury"]:
-			if row["in_store"] and bool(row.get("magical", false)) and not bool(row.get("appraised", false)):
+			if row["in_store"] and bool(row.get("magical", false)) and not bool(row.get("appraised", false)) \
+					and not bool(row.get("unread", false)):
 				if str(row["room"]) == "magic_room" or sim.move_item(int(row["uid"]), "magic_room")["ok"]:
 					sim.appraise(int(row["uid"]))
 				break
@@ -797,8 +892,8 @@ func _kit(sim: Simulation, size: int) -> Array[int]:
 	for entry: Dictionary in sim.view()["armoury"]:
 		if out.size() >= size:
 			break
-		if entry["in_store"] and entry["kind"] != "limb" and (entry["kind"] != "loot" or bool(entry.get("lendable", false))) \
-				and rng.randf() < 0.4:
+		if entry["in_store"] and not ["limb", "reagent"].has(entry["kind"]) \
+				and (entry["kind"] != "loot" or bool(entry.get("lendable", false))) and rng.randf() < 0.4:
 			out.append(int(entry["uid"]))
 	return out
 
@@ -847,7 +942,7 @@ func _answer_request(sim: Simulation, adventurer_id: String) -> void:
 		offered.append(str(choice["id"]))
 	if roll < 0.5 and offered.has("grant"):
 		var result := sim.choose(key, "grant")
-		if result.has("dispatch_quest") and _slots(sim) > 0:
+		if result.has("dispatch_quest") and _slots(sim, "dispatch") > 0:
 			_send(sim, str(result["dispatch_quest"]), [adventurer_id], [])
 	elif roll < 0.85 and offered.has("refuse_reason"):
 		sim.choose(key, "refuse_reason")
@@ -863,8 +958,10 @@ func _open(sim: Simulation, key: String) -> bool:
 	return not talk.is_empty() and not talk["ended"]
 
 
-func _slots(sim: Simulation) -> int:
-	return int(sim.view()["slots_left"])
+## The slots left for an action today: with the day in segments (K7) a free
+## action has as many as it likes and a dispatch has the segments left.
+func _slots(sim: Simulation, action := "") -> int:
+	return Segments.left_for(sim.view(), action)
 
 
 ## Fisher-Yates shuffle with this player's own generator.

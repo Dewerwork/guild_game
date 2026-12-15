@@ -103,6 +103,10 @@ Besides the plain things (`guide`, `the_board`, `drawer`, `person:<role>`, `clie
 
 When no lesson is on offer the note reads the `standing` list in `data/onboarding/start.json`, top to bottom, and shows the first record whose `when` holds. A record has an `id`, a `when` (any condition below), a `task`, a `how`, and `points_at` (the same keys as a lesson, plus three placeholders: `@client@` for the first client waiting, `@slip@` for the first posted job enough people are free for, `@idle@` for the first person free to train). The order is: a party home to debrief, or a debrief begun and not yet put away (`debrief_open`); spending the rest of the candles, on a job people are free for (`staffable`) and then, once training has been taught, on training (`trainable`); a client; an applicant; the end of the day. A job is offered only while `keep_home` people (start.json) stay free for the lessons still to come. A record whose marks end in a stamp is passed over once the candles are burnt down. The last record should always hold: it ends the day. Its optional `later` line is added while a lesson of today's is still waiting on the candles.
 
+## The day in segments
+
+While `calendar.segments` is on (dispatch puzzle K7) the day is three candles, and only sending a party out burns one. `data/onboarding/segments.json` is laid over the week for that day: each field it gives under `start`, under `quests` (a curated quest's `onboarding` block) or under `lessons` takes the place of the same field as written, and nothing else changes. `Onboarding.validate` checks the week as laid over as it checks the week as written. A line that speaks of candles costing something belongs in the overlay, not in the lesson. With the switch on, `slots_spent` counts the stamps pressed today, and a step that ends in a stamp finds the pad dry only if it sends a party out.
+
 ## Conditions
 
 A condition is `{"kind": "...", "arg": ...}`. `Lessons.CONDITIONS` in `sim/lessons.gd` lists every kind with what it means; the commonest:
@@ -121,6 +125,7 @@ A condition is `{"kind": "...", "arg": ...}`. `Lessons.CONDITIONS` in `sim/lesso
 | `staffable`, `trainable` | A posted job has enough people free to send; someone free could be sent to train. |
 | `things_loose` | At least `arg` of the guild's things lie on the desk or the counter. |
 | `tried_patch` | The clerk asked someone to patch things up today, whether it took or not. |
+| `talk_to_hear` | Someone at a table is talking today and the clerk has not yet listened in. |
 | `no_work_left`, `last_candle`, `slots_spent`, `day_ended` | The state of the day's candles. |
 | `all_of`, `any_of`, `not` | `arg` is a list of conditions, or one condition. |
 

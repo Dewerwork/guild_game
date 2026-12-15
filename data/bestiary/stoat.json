@@ -1,0 +1,12 @@
+{
+  "id": "stoat",
+  "name": "Stoat",
+  "signs": [
+    "the length of a forearm",
+    "birds killed and left where they fell",
+    "a bite at the back of the neck"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

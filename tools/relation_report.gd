@@ -35,7 +35,7 @@ class Counting extends Simulation:
 			refusals[cause] = int(refusals.get(cause, 0)) + 1
 		elif out.get("ok", false):
 			var party := find_party(int(out["party_id"]))
-			fit_sum += float(party.fit["fit"])
+			fit_sum += float(party.fit.get("fit", 0.0))
 			cohesion_sum += float(party.fit.get("cohesion", 0.0))
 			parties_sent += 1
 		return out

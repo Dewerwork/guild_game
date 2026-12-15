@@ -31,8 +31,10 @@ const PAPERS := "papers"
 
 ## The stamp held, or "" for none.
 var held: String = ""
-## Whether a time slot is left: a callable returning bool. Main sets it.
-var can_spend: Callable = func() -> bool: return true
+## Whether a time slot is left for a press in a box: a callable taking the
+## StampBox and returning bool. Main sets it. With the day in segments (K7)
+## only a box whose action spends one can find the pad dry.
+var can_spend: Callable = func(_box: StampBox) -> bool: return true
 ## The open dialog that covers everything under it, or null: a callable
 ## returning a Control. Only boxes inside it can be pressed while it is open.
 var cover: Callable = func() -> Control: return null
@@ -104,7 +106,7 @@ func _press(stamp: String, box: StampBox, at: Vector2) -> String:
 		outcome = "nothing"
 	elif not box.can_press:
 		outcome = "not_ready"
-	elif SPENDS.has(stamp) and not bool(can_spend.call()):
+	elif SPENDS.has(stamp) and not bool(can_spend.call(box)):
 		outcome = "dry"
 	else:
 		_press_point = at

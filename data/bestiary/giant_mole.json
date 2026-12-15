@@ -1,0 +1,12 @@
+{
+  "id": "giant_mole",
+  "name": "Giant mole",
+  "signs": [
+    "the size of a terrier, black and blind",
+    "hands like coal shovels",
+    "floors lifted from underneath"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

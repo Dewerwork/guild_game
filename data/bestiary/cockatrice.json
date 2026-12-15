@@ -1,0 +1,11 @@
+{
+  "id": "cockatrice",
+  "name": "Cockatrice",
+  "signs": [
+    "beasts turned to stone",
+    "a cockerel the size of a goose, with a snake's tail",
+    "eggshells as tough as leather"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1
+}

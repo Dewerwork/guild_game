@@ -214,6 +214,6 @@ func _show_foot(form: Dictionary, talk: Dictionary, view: Dictionary) -> void:
 	row.add_child(sign_box)
 	set_foot(column)
 	var hint := _error
-	if hint.is_empty() and missing.is_empty() and int(view["slots_left"]) <= 0:
+	if hint.is_empty() and missing.is_empty() and Segments.left_for(view, "sign_up") <= 0:
 		hint = "No time slots left today to sign them."
 	note(hint)

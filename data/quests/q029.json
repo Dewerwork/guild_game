@@ -20,5 +20,12 @@
   "place": "",
   "region_place": "high_pasture",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "wyvern",
+    "count": "one",
+    "signs": ["takes sheep and carries them off", "a sting on its tail like a billhook"],
+    "described": "Something has been taking sheep off my high pasture and carrying them clean away. My shepherd has seen it: no bigger than a pony, he says, with a sting on its tail like a billhook. He did not say where its mother is.",
+    "draft": true
+  }
 }

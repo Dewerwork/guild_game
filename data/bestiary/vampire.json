@@ -1,0 +1,12 @@
+{
+  "id": "vampire",
+  "name": "Vampire",
+  "signs": [
+    "never seen by daylight",
+    "servants pale and short of sleep",
+    "no reflection in a glass"
+  ],
+  "tags": [{"tag": "undead", "level": 4}],
+  "pack_adds": 0,
+  "draft": true
+}

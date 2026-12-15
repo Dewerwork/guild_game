@@ -1,0 +1,12 @@
+{
+  "id": "hill_dog",
+  "name": "Hill dog",
+  "signs": [
+    "yellow-grey, as tall as a wolfhound",
+    "over a wall in the night",
+    "goes for a man's arm"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

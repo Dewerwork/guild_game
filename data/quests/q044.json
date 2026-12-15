@@ -20,5 +20,12 @@
   "place": "",
   "region_place": "kestrel_mine",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "dragon",
+    "count": "one",
+    "signs": ["smoke with no fire lit", "rock scorched black"],
+    "described": "Something has nested in the Kestrel mine. Not much bigger than a horse yet, the miners say. There's smoke out of the vent shaft with no fire lit, and the rock in the adit is scorched black. We would like it gone before it grows. The miners left in a hurry and did not say what they rigged on the way out.",
+    "draft": true
+  }
 }

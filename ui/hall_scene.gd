@@ -245,7 +245,7 @@ func _process(delta: float) -> void:
 
 func show_view(view: Dictionary) -> void:
 	_last_view = view
-	var can_stamp: bool = int(view["slots_left"]) > 0 and not view["campaign_over"]
+	var can_stamp: bool = Segments.left_for(view, "debrief") > 0 and not view["campaign_over"]
 	var first := _day < 0
 	var new_day := not first and int(view["day"]) != _day
 	_day = int(view["day"])

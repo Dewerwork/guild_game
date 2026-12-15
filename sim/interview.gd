@@ -21,18 +21,22 @@ extends RefCounted
 ## Asked about the road, the client says what they heard of it on the way in
 ## (RoadNotes.client_talk), and the desk notes it (Q7).
 ##
+## With the facts on (K5), where the signs a client gave fit more than one
+## creature in the bestiary, asked what it looks like they say more
+## (FactsToTags.more_signs), and the desk notes it.
+##
 ## A plot client's own questions are the hub's topics, asked in an approach
 ## (PlotInterview; plot P4 brief, 7.1). Anyone else offers none, and the hub
 ## shows no topics.
 
 const SPEC := {
-	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded", "has_road"],
+	"public": ["has_deadline", "fee_open", "fee_agreed", "rating_vs_claim", "guarded", "has_road", "has_more_signs"],
 	"private": ["party_hint", "difficulty", "has_rumour", "haggle_result"],
 	"effects": ["open_form", "open_fee", "haggle", "accept_fee", "hear_road"],
 	"lookups": [
 		"client_name", "client_about", "client_text", "greeting", "title", "distance_text", "work_text", "deadline_text",
 		"claimed", "claimed_a", "rating", "rating_a", "offer", "agreed", "ask", "ask_small", "ask_big", "rumour",
-		"guarded_line", "road_talk",
+		"guarded_line", "road_talk", "more_signs",
 	],
 	"public_lookups": ["client_name", "offer", "agreed", "ask_small", "ask_big"],
 	"speakers": ["clerk", "client", "narrator"],
@@ -322,6 +326,12 @@ func pred_has_road(arg: Variant) -> bool:
 	return (not road_talk.is_empty()) == bool(arg)
 
 
+## {"has_more_signs": bool}: whether the client can say more of what the
+## creature looks like, the signs they gave fitting another too (K5).
+func pred_has_more_signs(arg: Variant) -> bool:
+	return (not lookup_more_signs().is_empty()) == bool(arg)
+
+
 # --- Effects -------------------------------------------------------------------
 
 
@@ -356,6 +366,10 @@ func lookup_client_name() -> String:
 
 func lookup_road_talk() -> String:
 	return str(road_talk.get("line", ""))
+
+
+func lookup_more_signs() -> String:
+	return FactsToTags.more_signs(quest, data)
 
 
 func lookup_client_about() -> String:

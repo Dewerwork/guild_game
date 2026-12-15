@@ -1,0 +1,13 @@
+{
+  "skill": "ritual_lore",
+  "draft": true,
+  "covered": [
+    "{name} knew what the markings meant and what to do about them."
+  ],
+  "near_miss": [
+    "{name} half knew the markings and guessed the rest. The guesses held."
+  ],
+  "failed": [
+    "{name} couldn't make sense of the markings."
+  ]
+}

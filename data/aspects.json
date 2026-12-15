@@ -1,0 +1,12 @@
+{
+  "about": "The seven aspects (docs/design/dispatch-puzzle-redesign.md, section 8.4). A skill is a pair of them (data/skills.json). Each has one opposite, and the pairs go both ways: Fire and Water, Wind and Earth, Mind and Body. Soul is its own opposite. The reagents' wider opposition (redesign section 16) is the reagents' own, in K3.",
+  "aspects": [
+    {"id": "fire", "name": "Fire", "opposite": "water", "draft": true},
+    {"id": "water", "name": "Water", "opposite": "fire", "draft": true},
+    {"id": "wind", "name": "Wind", "opposite": "earth", "draft": true},
+    {"id": "earth", "name": "Earth", "opposite": "wind", "draft": true},
+    {"id": "mind", "name": "Mind", "opposite": "body", "draft": true},
+    {"id": "body", "name": "Body", "opposite": "mind", "draft": true},
+    {"id": "soul", "name": "Soul", "opposite": "soul", "draft": true}
+  ]
+}

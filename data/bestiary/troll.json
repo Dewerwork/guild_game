@@ -1,0 +1,12 @@
+{
+  "id": "troll",
+  "name": "Troll",
+  "signs": [
+    "ten feet tall and grey as mud",
+    "a toll demanded at a bridge",
+    "a cut that closes as you watch"
+  ],
+  "tags": [{"tag": "heavy_combat", "level": 3}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -18,5 +18,11 @@
   "deadline_days": 6,
   "place": "temple",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "giant_wasp",
+    "count": "many",
+    "signs": ["a paper nest the size of a barrel", "a hum you can hear through a wall"],
+    "described": "There's a nest in the bell tower, a paper thing the size of a barrel, and a hum off it you can hear through the vestry wall. Hundreds of them, in and out of the louvres all day. The sexton went up with a smoking pot and came down the outside of the tower."
+  }
 }

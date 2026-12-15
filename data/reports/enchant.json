@@ -1,0 +1,18 @@
+{
+  "about": "The words on an enchanted item's card, in the stock ledger, on the dispatch form's kit list and at the debrief (dispatch puzzle K2, brief 7; redesign 7 and 11). A card reads like \"Weapons. Grants 1. +2.\" and then its mark. Draft: David's to reword.",
+  "draft": true,
+  "skill": "{skill}.",
+  "no_skill": "No skill of its own.",
+  "grants": "Grants {grants}.",
+  "boost": "+{boost}.",
+  "marks": {
+    "maker": "Maker's mark: {text}",
+    "tithe": "Cursed: Tithe, takes from {skill}.",
+    "tithe_nothing": "Cursed: Tithe, takes nothing.",
+    "unlucky": "Cursed: Unlucky {level}.",
+    "hunger": "Cursed: Hunger, {left} left.",
+    "dawdle": "Cursed: Dawdle {level}."
+  },
+  "lifted": "The temple lifted the curse on the {item} for {cost} copper.",
+  "broke": "The {item} came home spent: its hunger ate the last of it."
+}

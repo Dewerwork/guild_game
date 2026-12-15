@@ -1,0 +1,12 @@
+{
+  "id": "red_deer",
+  "name": "Red deer",
+  "signs": [
+    "crops grazed to the ground",
+    "a stag with a full head",
+    "hoofprints like a split heart"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

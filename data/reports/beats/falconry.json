@@ -1,0 +1,13 @@
+{
+  "skill": "falconry",
+  "draft": true,
+  "covered": [
+    "{name} sent the bird up, and it drove them down to where we could reach them."
+  ],
+  "near_miss": [
+    "{name} sent the bird up, and it held them, barely."
+  ],
+  "failed": [
+    "{name} sent the bird up, and it wouldn't go near them."
+  ]
+}

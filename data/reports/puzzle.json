@@ -1,0 +1,32 @@
+{
+  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the bestiary page's words in the tracking book. Draft: David's to reword.",
+  "draft": true,
+  "line": "{tag} {level}, {rule}, for {stake}",
+  "level_hidden": "?",
+  "rules": {"best": "best", "sum": "together", "everyone": "all"},
+  "stakes": {"time": "time", "reward": "the fee", "blood": "blood", "job": "the job"},
+  "cover": {"covered": "covered", "short": "short {short}", "nobody": "nobody", "unknown": "?", "unproven": "?", "with": ", with the {items}",
+    "empty": "not written"},
+  "gauge": {
+    "nobody": "Call a party over to see what they cover.",
+    "covered": "Every line covered.",
+    "short": "{short} short in all.",
+    "unproven": "{unproven} on their word alone.",
+    "empty_one": "One line not written.",
+    "empty": "{empty} lines not written."
+  },
+  "party": "A party of {least} to {most}.",
+  "skills": "Skills",
+  "found": "As the party found it",
+  "facts": {
+    "empty_line": "________, {rule}, for {stake}",
+    "heading": "Bestiary",
+    "pack": "A pack raises each line by {adds}.",
+    "no_pack": "A pack raises nothing.",
+    "count_rule": "How many: one, or a few (two or three), take the entry's lines as they are. A pack (four or more) or a swarm raises each line by what the entry says.",
+    "terrain_rule": "The road: {cells} squares or more of {terrains}, off the made roads, give a {tag} line.",
+    "danger_rule": "A road's line is at the map's danger for it: {levels}.",
+    "terrains": {"forest": "forest", "deep_forest": "deep forest", "hills": "hills", "mountains": "mountains", "marsh": "marsh",
+      "ruins": "ruins"}
+  }
+}

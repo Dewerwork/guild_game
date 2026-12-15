@@ -1,0 +1,12 @@
+{
+  "id": "eagle",
+  "name": "Mountain eagle",
+  "signs": [
+    "brown and gold",
+    "wings as wide as a pair of doors",
+    "cats and small dogs taken from the lanes"
+  ],
+  "tags": [{"tag": "flying", "level": 2}, {"tag": "beasts", "level": 2}],
+  "pack_adds": 0,
+  "draft": true
+}

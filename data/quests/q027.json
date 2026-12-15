@@ -19,5 +19,11 @@
   "place": "",
   "region_place": "st_aldos",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "ghoul",
+    "count": "pack",
+    "signs": ["graves dug open from below", "bones gnawed and left in a heap"],
+    "described": "Something has got into the low crypt beneath St Aldo's. Our dead are being dug out of their graves from below, and the bones are gnawed and left in a heap by the stair. Brother Anselm heard a pack of them at it, all together. The old monks set traps against grave robbers, and those still work too, which does not help."
+  }
 }

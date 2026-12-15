@@ -71,6 +71,12 @@ func show_loot(sheet: Dictionary, budget: int, ended: bool) -> void:
 			UiKit.label(said if not said.is_empty() else "not said", UiKit.INK if not said.is_empty() else UiKit.INK_FAINT, SMALL_PRINT), 1.0)
 		line.name = "LootLine_%d" % index
 		add_block(line)
+		# An enchanted piece's card (K2), under its line.
+		if row.has("card"):
+			var card := UiKit.wrapped(str(row["card"]), UiKit.INK_WARN if bool(row.get("cursed", false)) else UiKit.INK_FAINT,
+				SMALL_PRINT)
+			card.name = "LootCard_%d" % index
+			add_block(card)
 
 	var price := int(sheet["asking"])
 	var haggle: Dictionary = sheet.get("bargain", {})

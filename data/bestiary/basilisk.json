@@ -1,0 +1,11 @@
+{
+  "id": "basilisk",
+  "name": "Basilisk",
+  "signs": [
+    "beasts turned to stone",
+    "a lizard as long as a cart",
+    "grass dead in a line where it crawled"
+  ],
+  "tags": [{"tag": "beasts", "level": 3}],
+  "pack_adds": 0
+}

@@ -136,8 +136,12 @@ static func rank_up(adventurer: Adventurer, sim_seed: int, data: GameData) -> vo
 			adventurer.attributes[attribute] = int(adventurer.attributes[attribute]) + 1
 	var milestones: Variant = adventurer.sheet.get("milestone_effects", {})
 	var letter := data.rank_letter(adventurer.true_rank)
+	var milestone: Dictionary = {}
 	if milestones is Dictionary and (milestones as Dictionary).get(letter) is Dictionary:
-		apply_milestone(adventurer, milestones[letter])
+		milestone = milestones[letter]
+		apply_milestone(adventurer, milestone)
+	if Puzzle.on(data.tuning):
+		Skills.rank_up(adventurer, milestone, data)
 
 
 ## Applies one milestone's effects to the adventurer's own copies.

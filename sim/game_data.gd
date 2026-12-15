@@ -26,6 +26,9 @@ const MISREMEMBERING_DIR := "res://data/misremembering"
 const GLIMPSES_DIR := "res://data/glimpses"
 const TURNS_DIR := "res://data/turns"
 const QUESTIONS_DIR := "res://data/questions"
+## One creature per file: what it looks like and what it asks of a party
+## (dispatch puzzle K5; FactsToTags).
+const BESTIARY_DIR := "res://data/bestiary"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -77,6 +80,15 @@ var tag_attributes: Dictionary = {}
 var casting_attributes: Dictionary = {}
 ## Class name -> Array[String] of the tags it covers.
 var classes: Dictionary = {}
+## Class name -> the skills it grants, [{"skill", "level"}], from classes.json
+## (dispatch puzzle K0; see Skills).
+var class_grants: Dictionary = {}
+## Skill id -> its record in skills.json: {"id", "name", "tag", "aspects"}
+## (dispatch puzzle K0; see Skills), and the ids in the file's order.
+var skills: Dictionary = {}
+var skill_order: Array[String] = []
+## Aspect id -> its record in aspects.json: {"id", "name", "opposite"}.
+var aspects: Dictionary = {}
 ## Field skill id -> what it does on a quest, from field_skills.json (see
 ## FieldSkills).
 var field_skills: Dictionary = {}
@@ -86,6 +98,10 @@ var return_trouble: Dictionary = {}
 ## What the desk hears said of a road, from road_notes.json (quest
 ## resolution Q7: see RoadNotes).
 var road_notes: Dictionary = {}
+## The reagents for reading an item at the desk, from reagents.json
+## (dispatch puzzle K3; see Reading): {"reagents", "starting", "stock",
+## "category", "road"}.
+var reagents_doc: Dictionary = {}
 ## The words of a three-part debrief, from reports/debrief_layers.json
 ## (quest resolution Q9: see DebriefLayers).
 var debrief_layers: Dictionary = {}
@@ -221,6 +237,10 @@ var turns: Array[Dictionary] = []
 ## The questions people ask the clerk, one a file (data/questions/; Questions,
 ## dialog D7).
 var questions: Array[Dictionary] = []
+## The bestiary, one creature a file (data/bestiary/<id>.json), in file-name
+## order: {"id", "name", "signs", "tags": [{"tag", "level"}], "pack_adds",
+## "draft"} (dispatch puzzle K5; FactsToTags).
+var bestiary: Array[Dictionary] = []
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -248,6 +268,7 @@ var _traders_by_id: Dictionary = {}
 var _places_by_id: Dictionary = {}
 var _roads_by_id: Dictionary = {}
 var _townsfolk_by_id: Dictionary = {}
+var _bestiary_by_id: Dictionary = {}
 
 
 static func load_default() -> GameData:
@@ -341,6 +362,10 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		var covered: Array[String] = []
 		covered.assign(class_doc[cls])
 		data.classes[cls] = covered
+	var grants_doc: Variant = classes_doc.get("grants", {})
+	data.class_grants = (grants_doc as Dictionary).duplicate(true) if grants_doc is Dictionary else {}
+	data._load_skills(extras.get("skills", read_json(DATA_DIR.path_join("skills.json"))),
+		extras.get("aspects", read_json(DATA_DIR.path_join("aspects.json"))))
 	for quest: Variant in quest_list:
 		data.quests.append(quest)
 		data._quests_by_id[str(quest["id"])] = quest
@@ -394,7 +419,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts],
 			["misremembering", MISREMEMBERING_DIR, data.misremembering],
 			["glimpses", GLIMPSES_DIR, data.glimpses], ["turns", TURNS_DIR, data.turns],
-			["questions", QUESTIONS_DIR, data.questions]]:
+			["questions", QUESTIONS_DIR, data.questions], ["bestiary", BESTIARY_DIR, data.bestiary]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
@@ -405,6 +430,12 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
 			data.items[str(remedy.get("id", ""))] = Remedies.item_of(remedy)
+	var reagents_doc: Variant = extras.get("reagents", read_json(DATA_DIR.path_join("reagents.json")))
+	data.reagents_doc = reagents_doc if reagents_doc is Dictionary else {}
+	for reagent: Variant in Reading.reagents(data):
+		# A reagent with a price is an item too, unless items.json has the id (Reading.validate says so).
+		if reagent is Dictionary and int(reagent.get("price", 0)) > 0 and not data.items.has(str(reagent.get("id", ""))):
+			data.items[str(reagent["id"])] = Reading.item_of(reagent, data.reagents_doc)
 	var plot_doc: Dictionary = {"villains": PlotContent.freeze(extras.get("villains", [])),
 		"plots": PlotContent.freeze(extras.get("plots", [])), "problems": []} \
 		if extras.has("villains") or extras.has("plots") else PlotContent.read()
@@ -463,6 +494,20 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	return data
 
 
+func _load_skills(skills_doc: Variant, aspects_doc: Variant) -> void:
+	if skills_doc is Dictionary:
+		for def: Variant in (skills_doc as Dictionary).get("skills", []):
+			if def is Dictionary:
+				# A repeated id is listed twice in skill_order, so validate() finds it.
+				var id := str((def as Dictionary).get("id", ""))
+				skill_order.append(id)
+				skills[id] = def
+	if aspects_doc is Dictionary:
+		for def: Variant in (aspects_doc as Dictionary).get("aspects", []):
+			if def is Dictionary:
+				aspects[str((def as Dictionary).get("id", ""))] = def
+
+
 func _load_conditions(doc: Variant) -> void:
 	if not doc is Dictionary:
 		return
@@ -502,6 +547,14 @@ static func read_reports(dir_path: String) -> Dictionary:
 			var doc: Variant = read_json(dir_path.path_join(file_name))
 			if doc is Dictionary:
 				out[file_name.get_basename()] = doc
+	# A folder is a kind of its own, file name to document (reports/beats/, K4).
+	for folder: String in DirAccess.get_directories_at(dir_path):
+		var docs := {}
+		for file_name: String in DirAccess.get_files_at(dir_path.path_join(folder)):
+			var doc: Variant = read_json(dir_path.path_join(folder).path_join(file_name)) if file_name.ends_with(".json") else null
+			if doc is Dictionary:
+				docs[file_name.get_basename()] = doc
+		out[folder] = docs
 	return out
 
 
@@ -603,7 +656,7 @@ func _validate_items() -> Array[String]:
 		for field: String in item_fields:
 			if not item.has(field):
 				problems.append("Item %s is missing %s." % [id, field])
-		if not ["gear", "consumable", "loot", "limb", Medicine.KIND].has(str(item.get("kind", ""))):
+		if not ["gear", "consumable", "loot", "limb", Medicine.KIND, Reading.KIND].has(str(item.get("kind", ""))):
 			problems.append("Item %s has an unknown kind." % id)
 		if str(item.get("kind", "")) == "limb":
 			var restores: Variant = item.get("restores")
@@ -650,9 +703,11 @@ func _validate_items() -> Array[String]:
 	return problems
 
 
-## True for the name of one of quest resolution's switches (Q6's "needs").
+## True for the name of one of quest resolution's switches (Q6's "needs"),
+## or the items' (an enchanted find, dispatch puzzle K2).
 func _is_switch(name: Variant) -> bool:
-	return str(name).begins_with("resolution.") and tuning.has(str(name)) and tuning.value(str(name)) is bool
+	return (str(name).begins_with("resolution.") or str(name).begins_with("items.")) and tuning.has(str(name)) \
+		and tuning.value(str(name)) is bool
 
 
 func _validate_traders() -> Array[String]:
@@ -880,6 +935,16 @@ func warnings() -> Array[String]:
 		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 		if not drafted_records.is_empty():
 			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
+	# The dispatch puzzle's skill table and the class grants it proposes (K0).
+	for table: Array in [["skills", skill_order.map(func(id: String) -> Dictionary: return skills[id])],
+			["aspects", aspects.values()]]:
+		var drafted_defs := (table[1] as Array).filter(func(def: Dictionary) -> bool: return bool(def.get("draft", false)))
+		if not drafted_defs.is_empty():
+			out.append("Draft: %s, %d of %d." % [table[0], drafted_defs.size(), (table[1] as Array).size()])
+	for cls: String in class_grants:
+		for grant: Variant in class_grants[cls]:
+			if grant is Dictionary and bool((grant as Dictionary).get("draft", false)):
+				out.append("Draft: %s grants %s at %d." % [cls, grant.get("skill", "?"), int(grant.get("level", 0))])
 	# Staff beats waiting for systems not built yet (R8-1).
 	out.append_array(StaffStory.waiting(self))
 	out.append_array(Onboarding.drafts(self))
@@ -1036,6 +1101,11 @@ func road_def(id: String) -> Dictionary:
 	return _def_in(_roads_by_id, roads, id)
 
 
+## A creature's bestiary record, or {} (FactsToTags).
+func creature_def(id: String) -> Dictionary:
+	return _def_in(_bestiary_by_id, bestiary, id)
+
+
 ## A kind of successor a member of staff can take on (RM-8), from the
 ## "successors" on their record: {"post", "room", "skills", "stands_in"}, or
 ## {} if no record has it.
@@ -1114,6 +1184,13 @@ func validate() -> Array[String]:
 	problems.append_array(Roads.validate(self))
 	problems.append_array(Region.validate(self))
 	problems.append_array(FieldSkills.validate(self))
+	problems.append_array(Skills.validate(self))
+	problems.append_array(Puzzle.validate(self))
+	problems.append_array(Enchant.validate(self))
+	problems.append_array(Reading.validate(self))
+	problems.append_array(Segments.validate(self))
+	problems.append_array(Beats.validate(self))
+	problems.append_array(FactsToTags.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))
 	problems.append_array(RoadNotes.validate(self))
 	problems.append_array(DebriefLayers.validate(self))

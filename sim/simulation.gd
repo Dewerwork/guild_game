@@ -129,7 +129,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view"]
+	"region_map_view", "cover_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -148,7 +148,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map",
+	"mark_on_map", "lift_curse", "read_item", "write_line",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -409,7 +409,7 @@ func _init(game_data: GameData, new_seed: int, begin: bool = true, tutorial: boo
 	_refill_quest_pool()
 	_ensure_week()
 	# The starting stock: gear and consumables in the Armoury, loot in the Cellar (L6-1).
-	for item_id: String in data.starting_armoury + Medicine.starting_stock(data):
+	for item_id: String in data.starting_armoury + Medicine.starting_stock(data) + Reading.starting_stock(data):
 		_store(item_id, "sound", "cellar" if str(data.item_def(item_id).get("kind", "")) == "loot" else "armoury")
 	for def: Dictionary in data.traders:
 		var trader := Market.Trader.new()
@@ -779,7 +779,7 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	# From the board or the desk (L4-1).
 	if not board.has(quest_id) and not desk_slips.has(quest_id):
 		return _refuse("That quest is not posted.")
-	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	var checked := _check_members(ids, Puzzle.least(quests.get(quest_id), data), Puzzle.most(quests.get(quest_id), data))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
 	var members: Array[Adventurer] = []
@@ -804,15 +804,15 @@ func dispatch(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dict
 	if Causes.fee(self, quest) > 0 and not money.can_afford(Causes.fee(self, quest)):
 		return _refuse("The desk budget cannot cover it.")
 	if not _stamp("dispatch"):
-		return _refuse(NO_SLOTS)
+		return _refuse(Segments.none_left(self))
 	offers.erase(quest_id)
 
 	# A plot job may have fallen through before they get there (RES-5).
 	var party := PlotDesk.walk_for_nothing(self, quest, members, kit_items, Journeys.carried_items(self, pairing)) \
-		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing))
+		if PlotDesk.falls_through(self, quest) else _resolve_party(quest, members, kit_items, Journeys.carried_items(self, pairing), uids)
 	parties.append(party)
 	PlotResults.note_dispatch(self, quest, party)
-	_curse_carriers(pairing)
+	Enchant.curse_carriers(self, pairing)
 	_hand_out_kit(party, uids)
 	Overrules.note_clearances(self, party, members)
 	_note_above_file(party, quest, members)
@@ -890,7 +890,7 @@ func offer(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Diction
 		return _refuse(CAMPAIGN_OVER)
 	if not board.has(quest_id) and not desk_slips.has(quest_id):
 		return _refuse("That quest is not posted.")
-	var checked := _check_members(ids, tuning.get_int("party.min_size"), tuning.get_int("party.max_size"))
+	var checked := _check_members(ids, Puzzle.least(quests.get(quest_id), data), Puzzle.most(quests.get(quest_id), data))
 	if checked.has("error"):
 		return _refuse(str(checked["error"]))
 	var members: Array[Adventurer] = []
@@ -943,6 +943,26 @@ func mark_on_map(marker_id: int, how: String) -> Dictionary:
 ## A posted quest's routes for the dispatch form (RoutePlans.screen).
 func route_view(quest_id: String, member_ids: Array) -> Dictionary:
 	return RoutePlans.screen(self, quest_id, _unique_ids(member_ids))
+
+
+## The slip's lines as the people at the counter cover them, by their files, with the kit ticked (PuzzleView).
+func cover_view(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Dictionary:
+	return PuzzleView.at_counter(self, quest_id, _unique_ids(member_ids), Journeys.kit_uids(kit_uids))
+
+
+## The temple lifts the curse on a thing in the stores, for a price (Enchant.lift_curse).
+func lift_curse(item_uid: int) -> Dictionary:
+	return Enchant.lift_curse(self, item_uid)
+
+
+## A step in reading a piece at the desk: open, test or call (Reading.act).
+func read_item(item_uid: int, step: String, args: Array) -> Dictionary:
+	return Reading.act(self, item_uid, step, args)
+
+
+## The clerk writes a tag and level on a slip's empty line, or clears it (K5).
+func write_line(quest_id: String, index: int, tag: String, level: int) -> Dictionary:
+	return FactsToTags.write_line(self, quest_id, index, tag, level)
 
 
 ## The clerk's map rolled out from the drawer, with its layers (MapNotes.view).
@@ -1165,6 +1185,7 @@ func debrief(party_id: int) -> Dictionary:
 		if plot_parts.has(part):
 			party.report[part] = plot_parts[part]
 	RoadSights.report(self, party, quest, survivors)
+	Beats.card(party, survivors, data, calendar.day)
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
@@ -2290,6 +2311,11 @@ func _build_view() -> Dictionary:
 	if Resolver.layers_on(tuning):
 		# The tracking book's Roads page: what the desk has heard of each road (Q7).
 		out["roads"] = RoadNotes.view(self)
+	if Enchant.on(tuning):
+		out["party_kit"] = true  # The kit is the party's, nobody carrying any one piece (K2).
+	if Segments.on(tuning):
+		out["segments"] = Segments.view(self)  # The day in three segments (K7).
+	out.merge(FactsToTags.views(self))  # The tracking book's bestiary, with the facts on (K5).
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
@@ -2452,7 +2478,7 @@ func adventurer_view(adventurer: Adventurer, index: Dictionary = {}) -> Dictiona
 	out["warnings"] = adventurer.warnings.duplicate(true)
 	out["cannot_read"] = _cannot_read_known(adventurer)
 	out["untold_report"] = adventurer.untold_run != 0
-	return out
+	return out.merged(PuzzleView.file(adventurer, data))
 
 
 ## Every file the clerk holds, for the shelf under the desk (FIL-1, L2-1):
@@ -2593,8 +2619,9 @@ func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
 	row["appraised"] = bool(entry.get("appraised", false))
 	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
 	if row["magical"]:
-		row["does"] = _appraisal_words(item) if row["appraised"] else "Unknown until appraised."
+		row["does"] = Appraisal.words(item) if row["appraised"] else "Unknown until appraised."
 	row.merge(extra)
+	row.merge(Enchant.row(self, entry), true)
 	return row
 
 
@@ -2753,6 +2780,7 @@ func debrief_view(party: Party) -> Dictionary:
 			"said": party.loot_said[i] if party.loot_told and i < party.loot_said.size() else "",
 			"picked": party.loot_picks.has(i),
 		})
+	Enchant.add_cards(loot_rows, data)
 	var loot_state := "none"
 	if party.loot.is_empty():
 		loot_state = "none"
@@ -2882,7 +2910,7 @@ func form_view(quest: Quest) -> Dictionary:
 		if quest.has_deadline():
 			deadline = quest.deadline_day()
 		var tag_labels: Array[String] = []
-		for tag: String in quest.visible_tags:
+		for tag: String in FactsToTags.slip_tags(quest, data):
 			tag_labels.append(data.tag_label(tag))
 		out.merge({
 			"title": quest.title,
@@ -2906,7 +2934,7 @@ func quest_view(quest: Quest) -> Dictionary:
 	if quest.has_deadline():
 		deadline = quest.deadline_day()
 	var tag_labels: Array[String] = []
-	for tag: String in quest.visible_tags:
+	for tag: String in FactsToTags.slip_tags(quest, data):
 		tag_labels.append(data.tag_label(tag))
 	var out := {
 		"id": quest.id,
@@ -2932,7 +2960,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		out["road_note"] = RoadNotes.quest_note(quest, self)
 	# What a debrief has told the clerk, piece by piece as they asked.
 	_add_told(out, quest)
-	return out
+	return out.merged(PuzzleView.slip(quest, data))
 
 
 func week_summary(week_number: int) -> Dictionary:
@@ -2991,20 +3019,6 @@ func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
 	TownTalk.loaded(self, saved)
 	Plots.loaded(self, saved)
-
-
-func _run_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for run: TestRun in runs:
-		out.append(run.snapshot())
-	return out
-
-
-func _staff_snapshots() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for id: String in staff:
-		out.append((staff[id] as Staff).snapshot())
-	return out
 
 
 # --- The morning -----------------------------------------------------------
@@ -3139,6 +3153,7 @@ func _arrive_parties() -> void:
 			_form_pending(adventurer)
 		_minds_after(party)
 		Medicine.settle_kit(self, party)
+		Enchant.after_job(self, party)
 		var names := _join_names(_names_of(survivors))
 		for entry: Dictionary in armoury:
 			if int(entry["lent"]) == party.id:
@@ -5218,8 +5233,9 @@ func quested_with(adventurer_id: String) -> Array:
 	return out
 
 
-func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {}) -> Party:
-	return Journeys.resolve_party(self, quest, members, kit, carried)
+func _resolve_party(quest: Quest, members: Array[Adventurer], kit: Array[String] = [], carried: Dictionary = {},
+		uids: Array[int] = []) -> Party:
+	return Journeys.resolve_party(self, quest, members, kit, carried, uids)
 
 
 ## Everything Resolver.resolve may read about a party setting out, but the
@@ -5275,7 +5291,7 @@ func _next_roll() -> int:
 
 
 func _stamp(action_name: String) -> bool:
-	return calendar.spend(tuning.get_int("slot_costs." + action_name))
+	return Segments.stamp(self, action_name)
 
 
 func _current_week() -> WeekStats:
@@ -9770,60 +9786,9 @@ func _play_out_reading(run: TestRun) -> void:
 			_finish_reading(run, _post_id("warden"))
 
 
-## Appraises a thing laid in the circle (CAR-10): stamped, paid by the desk,
-## and refused unless it lies in the Magic Room. What it does, and whether
-## it is cursed, are known from then on.
+## Appraises a thing laid in the circle (CAR-10; Appraisal.appraise).
 func appraise(item_uid: int) -> Dictionary:
-	_record("appraise", [item_uid])
-	if campaign_over:
-		return _refuse(CAMPAIGN_OVER)
-	if not bool(tuning.value("magic.enabled")):
-		return _refuse("Nobody can appraise that yet.")
-	var entry := find_stored(item_uid)
-	if entry.is_empty() or int(entry["lent"]) != 0 or bool(entry["lost"]):
-		return _refuse("That is not in the guild's stores.")
-	if str(entry.get("room", "")) != "magic_room":
-		return _refuse("Lay it in the circle in the Magic Room first.")
-	if bool(entry.get("appraised", false)):
-		return _refuse("%s has appraised that already." % _name("warden", "called"))
-	var cost := tuning.get_int("money.appraise_cost")
-	if not money.can_afford(cost):
-		return _refuse("The desk budget cannot cover an appraisal.")
-	if not _stamp("appraise"):
-		return _refuse(NO_SLOTS)
-	money.spend(cost)
-	_current_week().spending += cost
-	entry["appraised"] = true
-	var item := data.item_def(str(entry["item"]))
-	var words := _appraisal_words(item)
-	CaseNotes.appraised(self, item)
-	_log("%s appraised %s: %s" % [_name("warden"), str(item.get("name", "")).to_lower(), words])
-	return _done({"uid": item_uid, "words": words, "cursed": bool(item.get("cursed", false))})
-
-
-func _appraisal_words(item: Dictionary) -> String:
-	if not bool(item.get("magical", false)):
-		return "Nothing in it but what you see."
-	var out := str(item.get("does", "It holds a working."))
-	if bool(item.get("cursed", false)):
-		out += " Cursed. Do not lend it."
-	return out
-
-
-## Anyone carrying a cursed thing out takes a curse with them, unknown to
-## all (R7.3). pairing: member id -> uid (B46).
-func _curse_carriers(pairing: Dictionary) -> void:
-	for member_id: Variant in pairing:
-		var entry := find_stored(int(pairing[member_id]))
-		var item := data.item_def(str(entry.get("item", "")))
-		if not bool(item.get("cursed", false)):
-			continue
-		var carrier := find_adventurer(str(member_id))
-		var cond := carrier.add_condition(data.condition_def("curse"), "body", calendar.day, "item:%d" % int(pairing[member_id]))
-		knowledge.unfile_condition(cond)
-		cond["hidden"] = true
-		cond["aware"] = false
-
+	return Appraisal.appraise(self, item_uid)
 
 ## Each week the wards are paid for (MAG-4, R7-2, R7-3): the desk its share,
 ## Mirabel the rest from her own purse while it lasts. Paid in full, they

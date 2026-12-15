@@ -151,6 +151,8 @@ const SHAPES := {
 	"truth": {"rank": "rank", "tags": "refs", "visible_tags": "refs", "road": "ref", "return_tags": "refs",
 		"retrieve": "bool", "work_days": "int1", "party_min": "int1", "party_max": "int1", "hazards": "list:hazard"},
 	"hazard": {"tag": "id", "layer": "enum:main|travel|return", "revealed_by": "ref"},
+	"puzzle": {"tags": "list:puzzle_line"},
+	"puzzle_line": {"tag": "id", "level": "int0", "stake": "enum:time|reward|blood|job"},
 	"disruption": {"facts": "refs", "tags": "refs", "item": "text"},
 	"interview": {"patience": "enum:desperate|urgent|ordinary|brisk", "questions": "list:question"},
 	"question": {"id": "id", "topic": "text", "prompt": "name", "cost": "int0", "after_mode": "enum:any|all",
@@ -233,6 +235,10 @@ const LANDS_BOTH := "both"
 ## Fields a shape may leave out (plot P7 brief, PB131): checked like any field
 ## when written, and read with a default when not.
 const OPTIONAL := {
+	"truth": {"puzzle": "shape:puzzle"},
+	"puzzle": {"party_min": "int1", "party_max": "int1"},
+	"puzzle_line": {"rule": "enum:best|sum|everyone", "layer": "enum:travel|main|return",
+		"shown": "enum:full|level_hidden|blank"},
 	"finale": {"master": "text", "sergeant": "text", "runner": "text", "figure": "text", "entry": "shape:entry"},
 	"part": {"defence": "enum:won|costly|lost|disaster", "worse_by": "refs", "unknown": "text"},
 	"wave": {"hall": "text"},
@@ -246,7 +252,7 @@ const LABELS := {
 	"fact": "fact", "agent": "agent", "reaction": "awareness reaction", "agent_reaction": "awareness reaction",
 	"villain_lesson": "villain lesson",
 	"modifier": "start modifier", "track": "track", "route": "route", "stage": "stage", "slip": "slip",
-	"hazard": "hazard", "question": "question", "recon_check": "recon check", "observation": "observation",
+	"hazard": "hazard", "puzzle_line": "puzzle line", "question": "question", "recon_check": "recon check", "observation": "observation",
 	"loot": "loot", "line": "scene line", "choice": "choice", "chase_test": "chase test",
 	"chase_result": "chase result", "part": "part", "part_hazard": "hazard", "wave": "wave",
 	"result": "result", "helper": "helper", "entry_line": "entry line", "hall_day": "hall talk", "bad_ending": "went_badly", "hall_line": "hall talk",

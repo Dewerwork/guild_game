@@ -1,0 +1,13 @@
+{
+  "skill": "tracking",
+  "draft": true,
+  "covered": [
+    "{name} followed the tracks right to them."
+  ],
+  "near_miss": [
+    "{name} lost the tracks for a while and picked them up again."
+  ],
+  "failed": [
+    "{name} lost the tracks, and they found us before we found them."
+  ]
+}
