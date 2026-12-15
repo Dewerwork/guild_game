@@ -3,7 +3,8 @@ extends GutTest
 ## with about 100 people (tools/scale_world.gd), every feature on, must play
 ## out exactly as recorded in tests/fixtures/golden_at_scale.json. It guards
 ## what only shows in a crowded guild: a hundred people's relationships,
-## memories and news, and a party marked dead that comes home with its dead.
+## memories and news. A party marked dead that comes home with its dead, which
+## it once guarded, is tests/test_missing.gd's now.
 ##
 ## It takes minutes, so it is not in the everyday suite. Run it before merging
 ## a refactor, from the project folder:
@@ -87,27 +88,3 @@ func test_the_campaign_survives_being_saved_and_loaded() -> void:
 				sim = Simulation.from_save(Golden.data_for(recorded), bytes_to_var(var_to_bytes(sim.snapshot())))
 		var changed := Golden.changed_parts(Golden.digests(played["sim"]), Golden.digests(sim))
 		assert_eq(changed, [] as Array[String], "After saving and loading, the campaign at scale ended differently in: %s" % ", ".join(changed))
-
-
-## The one bug in the game the whole year ever found (2 December 2026): the
-## deaths the desk has seen are not the Journal's deaths. A party the desk
-## marked dead can come home later with its dead, and those deaths were seen
-## when it was marked, not again. A refactor that looked them up in the
-## Journal matched on the everyday campaigns and not at scale. In the year,
-## this happened only on day 51 (q048: marked dead on day 48, home on day 51),
-## which is why the campaign at scale plays 56 days. If a change plays it away,
-## this golden master no longer guards it: find seeds that keep it.
-func test_a_party_marked_dead_comes_home_with_its_dead() -> void:
-	for played: Dictionary in _played:
-		var sim: Simulation = played["sim"]
-		var marked_dead := {}
-		var died_after := []
-		for event: Dictionary in sim.events.events:
-			var people: Dictionary = event["people"]
-			for id: String in people:
-				if people[id] == "marked_dead":
-					marked_dead[id] = true
-				elif people[id] == "died" and marked_dead.has(id):
-					died_after.append(id)
-		assert_gt(died_after.size(), 0,
-			"no party marked dead came home with its dead, so the campaign at scale cannot guard the deaths the desk has seen")
