@@ -28,7 +28,8 @@
   "temperament": {"courage": 50, "honesty": 90, "ambition": 20, "discipline": 60, "empathy": 95, "sociability": 40},
   "skills": {"beasts": 2, "wilderness": 2, "heavy_combat": 1},
   "skill_levels": {"animal_handling": 2, "survival": 2, "tracking": 1, "climbing": 1, "falconry": 1},
-  "draft_fields": ["skill_levels"],
+  "odd_reading": {"attributes": ["wisdom"], "text": "The stone clouds green, clears, and clouds again. It does it every time."},
+  "draft_fields": ["skill_levels", "odd_reading"],
   "talents": ["beast_speaker", "broad_back"],
   "attributes": {
     "strength": {"score": 17, "growth": 60},

@@ -28,6 +28,7 @@ signal exam_open_requested(run_id: int)
 signal nominate_requested(adventurer_id: String, rank: String)
 signal petition_requested(adventurer_id: String)
 signal argue_requested(run_id: int)
+signal stone_requested(adventurer_id: String, stone_id: String)
 
 const InfirmaryDialog := preload("res://ui/views/rooms/infirmary_paper.gd")
 const StampBox := preload("res://ui/desk/stamp_box.gd")
@@ -116,6 +117,7 @@ func _who(adventurer: Dictionary, view: Dictionary) -> void:
 	class_block.add_child(_picker("FileClass", view["classes"], str(adventurer["class"]), "class"))
 	add_block(class_block)
 	_skills(adventurer)
+	_attributes(adventurer)
 
 	var condition := str(adventurer["condition"])
 	var condition_text := "%s, %s" % [condition, str(adventurer["fatigue"]).to_lower()]
@@ -184,7 +186,15 @@ func _skills(adventurer: Dictionary) -> void:
 		for skill: Dictionary in row["skills"]:
 			match str(skill["state"]):
 				"proven":
-					line.add_child(UiKit.label("%s %d" % [skill["name"], int(skill["level"])], UiKit.INK, SMALL_PRINT))
+					var proven := UiKit.label("%s %d" % [skill["name"], int(skill["level"])], UiKit.INK, SMALL_PRINT)
+					# With what the clerk knows on (K6), the day and the way it was proven.
+					if not str(skill.get("since", "")).is_empty():
+						var cell := UiKit.hbox(3)
+						cell.add_child(proven)
+						cell.add_child(UiKit.label("(%s)" % skill["since"], UiKit.INK_FAINT, SMALL_PRINT))
+						line.add_child(cell)
+					else:
+						line.add_child(proven)
 				"claimed":
 					line.add_child(UiKit.hand("%s %d" % [skill["name"], int(skill["level"])], SMALL_PRINT))
 				_:
@@ -194,6 +204,42 @@ func _skills(adventurer: Dictionary) -> void:
 					blank.keep_on_one_line()
 					line.add_child(blank)
 		block.add_child(tag_row)
+	add_block(block)
+
+
+## Their attributes as the stones read them (dispatch puzzle K6): a number
+## in ink for each read, an empty box for one never read, and an odd
+## reading's words in the clerk's hand where its number would be.
+func _attributes(adventurer: Dictionary) -> void:
+	var rows: Array = adventurer.get("attribute_rows", [])
+	if rows.is_empty():
+		return
+	var block := UiKit.vbox(0)
+	block.name = "Attributes"
+	block.add_child(_caption(str(adventurer.get("attributes_heading", "Attributes"))))
+	var line := HFlowContainer.new()
+	line.add_theme_constant_override("h_separation", 9)
+	block.add_child(line)
+	var odd_lines: Array[Control] = []
+	for row: Dictionary in rows:
+		if not str(row["odd"]).is_empty():
+			line.add_child(UiKit.hand("%s ?" % row["name"], SMALL_PRINT))
+			var words := UiKit.hand("%s: %s" % [row["name"], row["odd"]], SMALL_PRINT)
+			words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			odd_lines.append(words)
+		elif int(row["score"]) >= 0:
+			line.add_child(UiKit.label("%s %d" % [row["name"], int(row["score"])], UiKit.INK, SMALL_PRINT))
+		else:
+			var blank := TickBox.new(str(row["name"]))
+			blank.disabled = true
+			blank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			blank.keep_on_one_line()
+			line.add_child(blank)
+	for words: Control in odd_lines:
+		block.add_child(words)
+	var read := UiKit.wrapped(str(adventurer.get("attributes_read", "")), UiKit.INK_FAINT, SMALL_PRINT)
+	read.name = "AttributesRead"
+	block.add_child(read)
 	add_block(block)
 
 
@@ -548,6 +594,42 @@ func _orders(adventurer: Dictionary, view: Dictionary) -> void:
 			petition.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void: petition_requested.emit(adventurer_id))
 			block.add_child(petition)
 			add_block(block)
+	_stone_order(adventurer)
+
+
+## Reading them again with a better stone (K6): the stones the desk has, and
+## the guild seal in the box reads them with the one ringed.
+func _stone_order(adventurer: Dictionary) -> void:
+	var stones: Array = adventurer.get("stone_options", [])
+	if stones.is_empty():
+		return
+	var block := UiKit.vbox(0)
+	block.name = "StoneRow"
+	block.add_child(UiKit.label(str(adventurer.get("stones_heading", "Read again with a stone")), UiKit.PRINT_FADED, SMALL_PRINT))
+	var picker := Choices.new("StonePick")
+	for stone: Dictionary in stones:
+		picker.add_item(str(stone["option"]), str(stone["id"]), "Stone_%s" % stone["id"])
+	block.add_child(picker)
+	var order := StampBox.new("ReadStone", ["seal"], "Guild seal")
+	block.add_child(order)
+	var hint := UiKit.wrapped("", UiKit.INK_FAINT, SMALL_PRINT)
+	hint.name = "StoneHint"
+	block.add_child(hint)
+	var describe := func(index: int) -> void:
+		var stone: Dictionary = stones[clampi(index, 0, stones.size() - 1)]
+		hint.text = str(stone["text"]) if bool(stone["ready"]) else str(stone["why"])
+		if _campaign_over:
+			order.set_ready(false, "The campaign is over.")
+		elif index < 0:
+			order.set_ready(false, "Ring a stone first")
+		else:
+			order.set_ready(bool(stone["ready"]), str(stone["why"]))
+	picker.select(0)
+	describe.call(0)
+	picker.item_selected.connect(func(index: int) -> void: describe.call(index))
+	order.pressed_with.connect(func(_stamp: String, _at: Vector2) -> void:
+		stone_requested.emit(adventurer_id, str(picker.selected_id())))
+	add_block(block)
 
 
 ## The exam to offer first: the rank above their certified one, or for the

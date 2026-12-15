@@ -232,6 +232,10 @@ func test_drafted_fields_are_warnings_not_problems() -> void:
 		assert_true(skill_drafts.has("Draft: %s skill_levels is %s." % [sheet["id"], sheet["skill_levels"]]),
 			"%s's skill levels are a draft" % sheet["id"])
 	drafts = drafts.filter(func(line: String) -> bool: return not skill_drafts.has(line))
+	# K6: the odd readings the stone gives three of the cast.
+	var odd := drafts.filter(func(line: String) -> bool: return line.get_slice(" ", 2) == "odd_reading")
+	assert_eq(odd.map(func(line: String) -> String: return line.get_slice(" ", 1)), ["bram_oxley", "isaura_vell", "nessa_pryce"])
+	drafts = drafts.filter(func(line: String) -> bool: return not odd.has(line))
 	assert_eq(drafts.size(), 24, str(drafts))
 	for line: String in drafts:
 		assert_true(["attributes", "field_skills", "inventory", "voice"].has(line.get_slice(" ", 2)), line)

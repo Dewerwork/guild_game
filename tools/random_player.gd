@@ -547,6 +547,7 @@ func _rooms(sim: Simulation) -> void:
 	_temple(sim)
 	_read(sim)
 	_write_lines(sim)
+	_knowledge(sim, day)
 	_bouts(sim, day)
 	_staff_talk(sim, day)
 	_living(sim)
@@ -684,6 +685,29 @@ func _write_lines(sim: Simulation) -> void:
 			if bool(line.get("empty", false)):
 				sim.write_line(str(slip["id"]), int(line["index"]), str(tags[rng.randi_range(0, tags.size() - 1)]["id"]),
 					rng.randi_range(1, int(puzzle["write"]["top"])))
+
+
+## With what the clerk knows on (K6): now and then someone free is sent to
+## a trial of a skill not yet proven, a claim before a blank; now and then
+## someone in the hall is read again with a stone the desk may use.
+func _knowledge(sim: Simulation, day: int) -> void:
+	if not SheetKnowledge.on(sim.tuning):
+		return
+	if day % 4 == 3 and int(sim.view()["desk_budget"]) >= 40:
+		for row: Dictionary in sim.view()["hall"]:
+			var options := sim.trial_options(str(row["id"]))
+			if not row["available"] or options.is_empty():
+				continue
+			var pick: Dictionary = options[rng.randi_range(0, mini(options.size(), 4) - 1)]
+			sim.send_to_room(str(row["id"]), str(pick["room"]), "trial", str(pick["skill"]))
+			break
+	if day % 9 == 5:
+		for row: Dictionary in sim.view()["hall"]:
+			for stone: Dictionary in sim.file_view(str(row["id"])).get("stone_options", []):
+				if bool(stone["ready"]) and rng.randf() < 0.5:
+					sim.read_stone(str(row["id"]), str(stone["id"]))
+					return
+			return
 
 
 ## The glass's view of a piece under it today, or {} once it is read or gone.

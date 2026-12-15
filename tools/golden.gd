@@ -84,6 +84,9 @@ const SETTINGS := {
 	# Clients give facts; the creature's lines come from the bestiary, blank,
 	# for the clerk to write (dispatch puzzle K5).
 	"interview.facts": true,
+	# The stones read attributes onto the file, and the bout, trials and the
+	# guild card prove skills (dispatch puzzle K6).
+	"sheet.knowledge": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -226,6 +229,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("debrief.beats")
 	settings.erase("items.reading")
 	settings.erase("interview.facts")
+	settings.erase("sheet.knowledge")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 

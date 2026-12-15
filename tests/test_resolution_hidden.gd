@@ -7,7 +7,8 @@ extends GutTest
 ## ever told in words. Extended at each stage that adds something to hide;
 ## at Q9, the debrief's parts and its two new questions: no number, no rank
 ## and no hazard of the job the teller kept quiet; at K5, no creature on a
-## slip the clerk has not written.
+## slip the clerk has not written; at K6, no skill level or attribute on a
+## file that nothing has proven or read.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
@@ -152,6 +153,51 @@ func test_with_the_facts_on_no_slip_names_a_creature_the_clerk_has_not_written()
 		checked += _check_facts(sim)
 		player.play_day(sim)
 	assert_gt(checked, 0, "slips with facts were seen")
+
+
+## K6: with what the clerk knows on, every file shows a skill's level only as
+## the clerk's view has it (proven or claimed; -1 for a blank one) and an
+## attribute only as a stone read it (-1 if none has; no number for an odd
+## reading). The bout, the stones and trials all happen in the month.
+func test_with_the_knowledge_on_a_file_shows_only_what_was_proven_or_read() -> void:
+	var data := Golden.data()
+	data.tuning = data.tuning.with_overrides({"sheet.knowledge": true})
+	var sim := Simulation.new(data, 41)
+	var player := RandomPlayer.new(41)
+	var ways := {}
+	while not sim.campaign_over and sim.calendar.day <= DAYS:
+		_check(sim)
+		_check_files(sim)
+		player.play_day(sim)
+	for adventurer: Adventurer in sim.adventurers:
+		for entry: Dictionary in adventurer.skill_knowledge.values():
+			ways[str(entry["by"])] = true
+	for way: String in ["bout", "trial"]:
+		assert_true(ways.has(way), "something was proven by %s in the month" % way)
+
+
+func _check_files(sim: Simulation) -> void:
+	for adventurer: Adventurer in sim.adventurers:
+		if not adventurer.on_roster:
+			continue
+		var file := sim.adventurer_view(adventurer)
+		for row: Dictionary in file.get("attribute_rows", []):
+			var known: Variant = adventurer.attribute_knowledge.get(str(row["id"]))
+			var shown := int(row["score"])
+			if not known is Dictionary or (known as Dictionary).has("odd"):
+				assert_eq(shown, -1, "%s's %s shows %d on day %d with no number on file" % [adventurer.name, row["id"], shown,
+					sim.calendar.day])
+			else:
+				assert_eq(shown, int(known["score"]), "%s's %s" % [adventurer.name, row["id"]])
+		for tag_row: Dictionary in file.get("skills", []):
+			for row: Dictionary in tag_row["skills"]:
+				var skill_id := ""
+				for id: String in sim.data.skill_order:
+					if str(Skills.def_of(sim.data, id)["name"]) == str(row["name"]):
+						skill_id = id
+				var known: Variant = adventurer.skill_knowledge.get(skill_id)
+				assert_eq(int(row["level"]), int(known["level"]) if known is Dictionary else -1,
+					"%s's %s on day %d" % [adventurer.name, row["name"], sim.calendar.day])
 
 
 ## The slips at the desk and on the board whose clients gave facts, checked

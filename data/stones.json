@@ -1,0 +1,36 @@
+{
+  "about": "Appraisal stones (dispatch puzzle K6; redesign 4; brief 11). A stone reads the attributes it lists exactly and writes them to the file; it reads no skill. The one with at_sign_up is held to everyone as their sign-up is stamped, for nothing, and is not used again. The rest read again later: cost is copper from the desk budget for each reading, and rank_needed is the clerk's rank from career.ranks (0 is a Junior clerk) needed to use it. Someone with an odd reading on their sheet reads as its words for the attributes it names, whichever stone is used. Draft: David's to reword and price.",
+  "draft": true,
+  "appraisal_stones": [
+    {
+      "id": "plain_stone",
+      "name": "The plain stone",
+      "at_sign_up": true,
+      "cost": 0,
+      "rank_needed": 0,
+      "reads": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"],
+      "text": "The desk's own stone, a palm of grey river rock. Held once at sign-up, it reads the six.",
+      "draft": true
+    },
+    {
+      "id": "grey_stone",
+      "name": "The grey stone",
+      "at_sign_up": false,
+      "cost": 20,
+      "rank_needed": 0,
+      "reads": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"],
+      "text": "Hired from the Collegium by the reading. It reads the six again, as they stand today.",
+      "draft": true
+    },
+    {
+      "id": "lodestone",
+      "name": "The guild lodestone",
+      "at_sign_up": false,
+      "cost": 0,
+      "rank_needed": 2,
+      "reads": ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"],
+      "text": "Kept in the cabinet behind the desk. A senior clerk may read anyone with it, as often as they like.",
+      "draft": true
+    }
+  ]
+}

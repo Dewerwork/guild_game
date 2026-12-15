@@ -1,0 +1,52 @@
+{
+  "about": "The words for what the clerk knows of an adventurer (dispatch puzzle K6; brief 11): the stones' readings and odd readings on the file, the day and the way each skill was proven, the yard master's bout at sign-up, room trials and their reports, and the desk's refusals. Placeholders in braces. Draft: David's to reword.",
+  "draft": true,
+  "attributes_heading": "Attributes",
+  "attribute_names": {
+    "strength": "Strength",
+    "dexterity": "Dexterity",
+    "constitution": "Constitution",
+    "intelligence": "Intelligence",
+    "wisdom": "Wisdom",
+    "charisma": "Charisma"
+  },
+  "read_with": "Read with {stone} on day {day}.",
+  "not_read": "Never read with a stone.",
+  "by": {
+    "stone": "a stone",
+    "bout": "the bout",
+    "card": "the guild card",
+    "trial": "a trial",
+    "claim": "their word"
+  },
+  "proven_on": "day {day}, {by}",
+  "bout_title": "The bout at sign-up",
+  "bout_line": "{skill} {level}.",
+  "bout_none": "Could not lay a hand on me. Nothing to write.",
+  "trial_title": "Trial: {skill}",
+  "trial_line": "{skill} {level}. Seen in {room}.",
+  "trial_gone": "{name} was not here to finish the trial of {skill}. Nothing filed.",
+  "trial_done": "{keeper} tried {name}'s {skill} and filed it at {level}.",
+  "trial_sent": "Sent {name} to {room} for a trial of {skill}, run by {keeper}.",
+  "trial_option": {"claimed": "{skill} (claimed)", "blank": "{skill}"},
+  "trial_detail": "A trial of {skill} in {room}, run by {keeper}, for {fee} copper from the desk. {days} They may refuse.",
+  "trial_days": {"one": "The file has it by morning.", "more": "They are in the room {days} days, and the file has it the morning after."},
+  "stones_heading": "Read again with a stone",
+  "stone_option": "{stone}, {cost} c",
+  "stone_option_free": "{stone}",
+  "stone_read": "Read {name} with {stone}.",
+  "refused": {
+    "off": "Nobody proves skills that way yet.",
+    "no_stone": "There is no such stone.",
+    "sign_up_stone": "That stone is held only at sign-up.",
+    "not_here": "{name} is not in town to be read.",
+    "rank": "Only a {title} or above may use {stone}.",
+    "budget": "The desk budget cannot cover {stone}.",
+    "no_skill": "There is no such skill.",
+    "wrong_room": "{skill} is tried in {room}.",
+    "no_keeper": "Nobody keeps {room} to run a trial.",
+    "not_free": "{name} is not free today.",
+    "on_trial": "{name} is on a trial already.",
+    "trial_budget": "The desk budget cannot cover a trial."
+  }
+}

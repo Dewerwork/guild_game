@@ -27,7 +27,8 @@
   "temperament": {"courage": 70, "honesty": 75, "ambition": 55, "discipline": 60, "empathy": 60, "sociability": 30},
   "skills": {"arcane": 2, "undead": 2},
   "skill_levels": {"grave_lore": 3, "spellcraft": 3, "ritual_lore": 2, "stealth": 1},
-  "draft_fields": ["skill_levels"],
+  "odd_reading": {"attributes": ["charisma"], "text": "The stone goes cold and dark, as if something else had a hand on it first."},
+  "draft_fields": ["skill_levels", "odd_reading"],
   "talents": ["grave_sense", "stared_at"],
   "attributes": {
     "strength": {"score": 9, "growth": 35},
