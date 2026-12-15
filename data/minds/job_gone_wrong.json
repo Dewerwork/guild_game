@@ -1,0 +1,176 @@
+{
+  "kind": "job_gone_wrong",
+  "about": "A job they were on did not go as it should have. A request to keep off that kind of work for a while; a confession that they put a skill down higher than they have it; or something they saw on the road home that nobody told the clerk. Drafts for David.",
+  "scenes": [
+    {
+      "id": "job_gone_wrong_plainer",
+      "outcome": "request",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "That last job didn't go the way it should have."
+        },
+        {
+          "speaker": "clerk",
+          "text": "Go on."
+        },
+        {
+          "speaker": "self",
+          "text": "I'd like a few weeks on something plainer before I take another job with {tag} on the slip. Then I'll go wherever you want."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "accept",
+          "text": "Nothing with {tag} on the slip for now. You have my word.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Thank you. I'll not let it run longer than it needs."
+            }
+          ],
+          "effects": {
+            "loyalty": 2
+          }
+        },
+        {
+          "answer": "refuse",
+          "text": "I need everyone who can do it. You'll go where you're sent.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Then I'll go where I'm sent."
+            }
+          ],
+          "effects": {
+            "liking": -3,
+            "morale": -3
+          }
+        },
+        {
+          "answer": "later",
+          "text": "Let me see what comes in first.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Fair. I'll ask again."
+            }
+          ]
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "job_gone_wrong_owning_up",
+      "outcome": "confession",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "{name} has waited until the hall is half empty."
+        },
+        {
+          "speaker": "self",
+          "text": "When I came in, I said I was better at {skill} than I am."
+        },
+        {
+          "speaker": "clerk",
+          "text": "How much better?"
+        },
+        {
+          "speaker": "self",
+          "text": "Enough that it showed on that last job. Write it down the way it is."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "thank",
+          "text": "Thank you for telling me. I'll put it right on your file.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's all I wanted."
+            }
+          ],
+          "effects": {
+            "trust": 3
+          }
+        },
+        {
+          "answer": "rebuke",
+          "text": "Someone could have been killed for that.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "I know. That's why I'm telling you now."
+            }
+          ],
+          "effects": {
+            "liking": -2,
+            "morale": -3
+          }
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "job_gone_wrong_road_home",
+      "outcome": "lead",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "There's something from that last job I didn't say when we came in."
+        },
+        {
+          "speaker": "clerk",
+          "text": "Go on."
+        },
+        {
+          "speaker": "self",
+          "text": "Coming home by {road}. {words}. Nobody stopped to look properly, but I'd not send anyone that way without knowing."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "note",
+          "text": "I'll mark it on the map. Thank you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Good. I'd sooner it was written down somewhere."
+            }
+          ],
+          "effects": {
+            "trust": 2
+          }
+        },
+        {
+          "answer": "press",
+          "text": "Why didn't you say so at the time?",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "Nobody asked about the road home. I'm saying it now."
+            }
+          ],
+          "effects": {
+            "liking": -2
+          }
+        },
+        {
+          "answer": "dismiss",
+          "text": "It'll keep. Roads change.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "If you say so."
+            }
+          ],
+          "effects": {
+            "liking": -2
+          }
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

@@ -81,7 +81,7 @@ static func holds(sim: Simulation, adventurer: Adventurer, turn: Dictionary) -> 
 	for key: String in when:
 		if not OWN_CONDITIONS.has(key):
 			rest[key] = when[key]
-	if not sim._beat_holds(adventurer, turn, rest):
+	if not BeatConditions.hold(sim, adventurer, turn, rest):
 		return false
 	for key: String in when:
 		if OWN_CONDITIONS.has(key) and not _own_holds(sim, adventurer, key, when[key]):

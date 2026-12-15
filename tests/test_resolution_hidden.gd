@@ -8,7 +8,8 @@ extends GutTest
 ## at Q9, the debrief's parts and its two new questions: no number, no rank
 ## and no hazard of the job the teller kept quiet; at K5, no creature on a
 ## slip the clerk has not written; at K6, no skill level or attribute on a
-## file that nothing has proven or read.
+## file that nothing has proven or read; at K9, nothing of what a scene on
+## their mind would do before the clerk answers it.
 
 const H := preload("res://tests/helpers.gd")
 const Golden := preload("res://tools/golden.gd")
@@ -33,6 +34,10 @@ const NEVER_SHOWN: Array[String] = ["fit", "raw", "roll", "margin", "tier", "lay
 	# under "tier"). The cards themselves are shown, until K3 hides them.
 	"enchants", "unlucky", "dawdle_days", "loot_factor"]
 const DAYS := 28
+## K9: what a scene on their mind is made of and would do: its weight, its
+## event, the promise, skill or sighting an answer would land.
+const MIND_NEVER_SHOWN: Array[String] = ["weight", "event", "kind", "scene", "outcome", "answers", "lands",
+	"promise", "arg", "confessed", "lead", "due"]
 
 
 ## Every key in value, at any depth, that no view may hold.
@@ -294,3 +299,45 @@ func test_the_road_tiers_of_a_trip_that_reached_the_work_are_told_only_in_words(
 	for name: String in ["Swift", "Retreat"]:
 		assert_false(text.contains(name), "%s is never named: %s" % [name, text])
 	_check(sim)
+
+
+## K9: with what is on their mind on, a scene at the desk shows its row (who
+## it is, and that it is on their mind), its lines and its choices, and
+## nothing of what it is made of or what an answer would do. The month
+## brings some, and the random player answers them.
+func test_with_minds_on_a_scene_shows_only_its_lines_and_choices() -> void:
+	var data := Golden.data()
+	data.tuning = data.tuning.with_overrides({"dialog.minds": true, "sheet.knowledge": true})
+	var sim := Simulation.new(data, 41)
+	var player := RandomPlayer.new(41)
+	var scenes := 0
+	while not sim.campaign_over and sim.calendar.day <= DAYS:
+		_check(sim)
+		scenes += _check_minds(sim)
+		player.play_day(sim)
+	assert_gt(scenes, 0, "something was on someone's mind in the month")
+
+
+func _check_minds(sim: Simulation) -> int:
+	var found := 0
+	for row: Dictionary in sim.view()["stories"]:
+		if not bool(row.get(Minds.ROW, false)):
+			continue
+		found += 1
+		assert_eq(row.keys(), ["id", "name", "class", Minds.ROW], "a scene's row on day %d" % sim.calendar.day)
+		var leaks: Array[String] = []
+		_mind_keys(sim.conversation_view(Simulation.story_key(str(row["id"]))), "scene(%s)" % row["id"], leaks)
+		assert_eq(leaks, [] as Array[String], "day %d" % sim.calendar.day)
+	return found
+
+
+## Every key in value, at any depth, that a scene's view may not hold.
+func _mind_keys(value: Variant, path: String, out: Array[String]) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			if MIND_NEVER_SHOWN.has(str(key)):
+				out.append("%s.%s" % [path, key])
+			_mind_keys(value[key], "%s.%s" % [path, key], out)
+	elif value is Array:
+		for item: Variant in value:
+			_mind_keys(item, path + "[]", out)

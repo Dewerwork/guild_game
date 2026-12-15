@@ -1,0 +1,63 @@
+{
+  "kind": "quarrel",
+  "about": "They have fallen out with someone: a grudge, a feud or a rivalry. A request to be kept apart from them. Drafts for David.",
+  "scenes": [
+    {
+      "id": "quarrel_apart",
+      "outcome": "request",
+      "lines": [
+        {
+          "speaker": "self",
+          "text": "Don't send me out with {other} for a while."
+        },
+        {
+          "speaker": "clerk",
+          "text": "What happened?"
+        },
+        {
+          "speaker": "self",
+          "text": "Nothing I want to go over at the counter. We'd be watching each other out there instead of the road."
+        }
+      ],
+      "choices": [
+        {
+          "answer": "accept",
+          "text": "You won't go out together for now. I promise you that.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "That's all I'm asking."
+            }
+          ],
+          "effects": {
+            "trust": 2
+          }
+        },
+        {
+          "answer": "refuse",
+          "text": "You'll go out with whoever I send. Sort it out between you.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "We'll see how that goes."
+            }
+          ],
+          "effects": {
+            "liking": -3
+          }
+        },
+        {
+          "answer": "later",
+          "text": "Let it settle a few days and ask me again.",
+          "reply": [
+            {
+              "speaker": "self",
+              "text": "A few days, then."
+            }
+          ]
+        }
+      ],
+      "draft": true
+    }
+  ]
+}

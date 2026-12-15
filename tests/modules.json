@@ -85,9 +85,9 @@
         "sim/fragments.gd", "sim/on_mind.gd", "data/replies/*", "sim/leads.gd", "data/leads/*",
         "sim/stances.gd", "data/stances/*", "data/voices/*", "data/facts/*",
         "sim/spent_lines.gd", "sim/glimpses.gd", "data/glimpses/*", "sim/turns.gd", "data/turns/*",
-        "sim/questions.gd", "data/questions/*", "sim/facts_to_tags.gd", "data/bestiary/*"],
+        "sim/questions.gd", "data/questions/*", "sim/facts_to_tags.gd", "data/bestiary/*", "sim/minds.gd", "data/minds/*"],
       "tuning": ["interview", "haggle", "sign_up", "work_requests", "bargain", "loot_bargain", "trade_bargain",
-        "debrief_talk", "talk", "dialog", "farewell", "promise", "clerk", "debrief"],
+        "debrief_talk", "talk", "dialog", "farewell", "promise", "clerk", "debrief", "minds"],
       "keywords": ["talk", "chat", "conversation", "dialog", "debrief", "interview", "sign_up", "applicant", "haggle",
         "bargain", "ask", "choose", "choice", "recall", "overhear", "line", "topic", "patience", "transcript", "farewell",
         "clerk_knowledge", "journal", "notes", "file"],
@@ -96,12 +96,12 @@
         "test_trade_haggle.gd", "test_bargain.gd", "test_promises.gd", "test_overheard.gd", "test_files.gd",
         "test_clerk_file.gd", "test_farewell.gd", "test_staff_talk.gd", "test_lines.gd", "test_transcript_dump.gd",
         "test_dialog_d1.gd", "test_dialog_d2.gd", "test_dialog_d3.gd", "test_dialog_d4.gd",
-        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd", "test_facts_to_tags.gd"]
+        "test_dialog_d5.gd", "test_dialog_d6.gd", "test_dialog_d7.gd", "test_dialog_d8.gd", "test_facts_to_tags.gd", "test_minds.gd"]
     },
     "people": {
       "about": "People and staff: feelings, relations, memory, temperament, romance, the hall's life, stories, honesty",
       "sources": ["sim/adventurer.gd", "sim/person.gd", "sim/people.gd", "sim/relations.gd", "sim/chemistry.gd",
-        "sim/memory.gd", "sim/reactions.gd", "sim/romance.gd", "sim/grief.gd", "sim/hall_life.gd", "sim/story.gd",
+        "sim/memory.gd", "sim/reactions.gd", "sim/romance.gd", "sim/grief.gd", "sim/hall_life.gd", "sim/story.gd", "sim/beat_conditions.gd",
         "sim/staff.gd", "sim/staff_story.gd", "sim/staff_reactions.gd", "sim/staff_posts.gd", "sim/staff_talk.gd",
         "sim/honesty.gd", "sim/contradictions.gd", "sim/beliefs.gd", "sim/event_log.gd", "sim/promises.gd",
         "sim/misremember.gd", "data/misremembering/*",
