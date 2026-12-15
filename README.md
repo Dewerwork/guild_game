@@ -1100,9 +1100,10 @@ request of a build plan:
 godot --headless -s tools/run_tests.gd --path . -- --all --slow
 ```
 
-On four processors every script in `tests/` ran in 7 minutes this way, where
-it takes 31 minutes in one process. The slow test adds a minute or two, as it
-runs beside the others.
+On four processors every script in `tests/` ran in nine and a half minutes
+this way, and the scripts' own times added up to about half an hour (in a
+cloud container with four processors). The slow test adds a minute or two,
+as it runs beside the others.
 
 GUT's own command still runs every test in one process. Import the project
 first, so Godot knows about every script, whenever scripts have been added or
