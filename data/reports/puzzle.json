@@ -23,7 +23,7 @@
     "heading": "Bestiary",
     "pack": "A pack raises each line by {adds}.",
     "no_pack": "A pack raises nothing.",
-    "count_rule": "How many: one or a few take the entry's lines as they are. A pack or a swarm raises each line by what the entry says.",
+    "count_rule": "How many: one, or a few (two or three), take the entry's lines as they are. A pack (four or more) or a swarm raises each line by what the entry says.",
     "terrain_rule": "The road: {cells} squares or more of {terrains}, off the made roads, give a {tag} line.",
     "danger_rule": "A road's line is at the map's danger for it: {levels}.",
     "terrains": {"forest": "forest", "deep_forest": "deep forest", "hills": "hills", "mountains": "mountains", "marsh": "marsh",

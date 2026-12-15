@@ -1,0 +1,12 @@
+{
+  "id": "ghost",
+  "name": "Ghost",
+  "signs": [
+    "a door that won't stay shut",
+    "something breathing with nobody there",
+    "a cold place that moves about a room"
+  ],
+  "tags": [{"tag": "undead", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "harpy",
+  "name": "Harpy",
+  "signs": [
+    "a woman's face on a vulture's body",
+    "talons like a gaff hook",
+    "screaming from the rocks"
+  ],
+  "tags": [{"tag": "flying", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

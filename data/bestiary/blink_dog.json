@@ -1,0 +1,12 @@
+{
+  "id": "blink_dog",
+  "name": "Blink dog",
+  "signs": [
+    "yellow-brown, the size of a wolfhound",
+    "gone, and back three yards to one side",
+    "a dog that isn't there"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}, {"tag": "arcane", "level": 2}],
+  "pack_adds": 0,
+  "draft": true
+}

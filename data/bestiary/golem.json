@@ -1,0 +1,12 @@
+{
+  "id": "golem",
+  "name": "Golem",
+  "signs": [
+    "a body of stone that walks",
+    "doesn't stop for walls",
+    "letters cut into it that glow"
+  ],
+  "tags": [{"tag": "arcane", "level": 4}, {"tag": "heavy_combat", "level": 4}],
+  "pack_adds": 0,
+  "draft": true
+}

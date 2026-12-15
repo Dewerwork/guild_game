@@ -1,0 +1,12 @@
+{
+  "id": "wood_ant",
+  "name": "Wood ant",
+  "signs": [
+    "red, as long as a fingertip",
+    "a column a yard wide",
+    "a sting like a hot wire"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "marsh_eel",
+  "name": "Marsh eel",
+  "signs": [
+    "arm-long, as thick as a rolling pin",
+    "hides chewed to lace",
+    "a slick on still water"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

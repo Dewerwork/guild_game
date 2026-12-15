@@ -4,9 +4,9 @@
   "signs": [
     "wet footprints across a dry floor",
     "chains that rattle with nobody near",
-    "a woman's voice under the floor"
+    "a woman's voice under the floor",
+    "a bell rung under the water"
   ],
   "tags": [{"tag": "undead", "level": 3}],
-  "pack_adds": 0,
-  "draft": true
+  "pack_adds": 0
 }

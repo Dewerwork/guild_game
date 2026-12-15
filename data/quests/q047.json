@@ -22,5 +22,12 @@
   "place": "",
   "region_place": "coldwater",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "creature": "dragon",
+    "count": "one",
+    "signs": ["smoke with no fire lit", "wings that cover the moon"],
+    "described": "Something with wings has been over the Coldwater hills every night for a week, and there's been smoke up there the whole time with no fire anybody's lit. When it crossed the moon on Tuesday, it covered it. It has not burned anything yet. That worries me more than if it had.",
+    "draft": true
+  }
 }

@@ -1,0 +1,12 @@
+{
+  "id": "wood_mouse",
+  "name": "Wood mouse",
+  "signs": [
+    "small, brown and large-eyed",
+    "paper and leather nibbled",
+    "droppings along the shelves"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

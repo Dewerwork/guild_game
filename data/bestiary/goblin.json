@@ -1,0 +1,12 @@
+{
+  "id": "goblin",
+  "name": "Goblin",
+  "signs": [
+    "small and green-grey, and quick",
+    "runs in a crowd",
+    "pots and tools gone from the yard"
+  ],
+  "tags": [{"tag": "heavy_combat", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

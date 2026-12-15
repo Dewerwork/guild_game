@@ -1,0 +1,12 @@
+{
+  "id": "adder",
+  "name": "Hill adder",
+  "signs": [
+    "a black zigzag down the back",
+    "short and thick, as long as a forearm",
+    "found in woodpiles"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "giant_hyena",
+  "name": "Giant hyena",
+  "signs": [
+    "spotted, with a sloped back",
+    "shoulder high to a man",
+    "a jaw that cracks a leg like a stick"
+  ],
+  "tags": [{"tag": "beasts", "level": 2}],
+  "pack_adds": 1,
+  "draft": true
+}

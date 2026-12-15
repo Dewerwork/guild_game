@@ -1,0 +1,12 @@
+{
+  "id": "swan",
+  "name": "Swan",
+  "signs": [
+    "wings wider than a barge",
+    "goes for anything on the water",
+    "white, and hissing"
+  ],
+  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

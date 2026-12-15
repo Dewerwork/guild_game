@@ -1,0 +1,12 @@
+{
+  "id": "lamprey",
+  "name": "Lamprey",
+  "signs": [
+    "as long as a man and all mouth",
+    "packed under a mill wheel",
+    "fish with round wounds sucked clean"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "wild_pony",
+  "name": "Wild pony",
+  "signs": [
+    "dun and shaggy, no higher than a man's chest",
+    "a stallion that won't let anyone near",
+    "a shop front kicked in"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

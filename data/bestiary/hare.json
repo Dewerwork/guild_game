@@ -1,0 +1,12 @@
+{
+  "id": "hare",
+  "name": "Brown hare",
+  "signs": [
+    "as long as a terrier",
+    "greens eaten to the stalk",
+    "tracks in pairs, one long, one short"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 0,
+  "draft": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "hill_giant",
+  "name": "Hill giant",
+  "signs": [
+    "twice the height of a barn door",
+    "a boulder rolled across a road",
+    "a cartload of meat eaten at a sitting"
+  ],
+  "tags": [{"tag": "heavy_combat", "level": 4}],
+  "pack_adds": 0,
+  "draft": true
+}

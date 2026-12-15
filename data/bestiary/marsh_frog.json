@@ -1,0 +1,12 @@
+{
+  "id": "marsh_frog",
+  "name": "Marsh frog",
+  "signs": [
+    "green, as big as a fist",
+    "a well choked solid",
+    "water that stinks of them"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

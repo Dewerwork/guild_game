@@ -1,0 +1,12 @@
+{
+  "id": "cave_bat",
+  "name": "Cave bat",
+  "signs": [
+    "wings like a goose's",
+    "teeth that go through a glove",
+    "out in a cloud at dusk"
+  ],
+  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

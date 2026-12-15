@@ -1,0 +1,12 @@
+{
+  "id": "otter",
+  "name": "River otter",
+  "signs": [
+    "as long as a man's leg",
+    "teeth like a terrier's",
+    "up out of the river at night"
+  ],
+  "tags": [{"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}

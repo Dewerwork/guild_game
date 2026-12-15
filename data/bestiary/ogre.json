@@ -1,0 +1,12 @@
+{
+  "id": "ogre",
+  "name": "Ogre",
+  "signs": [
+    "nine feet tall",
+    "grey as old dripping, arms down to its knees",
+    "sheep eaten bones and all"
+  ],
+  "tags": [{"tag": "heavy_combat", "level": 3}],
+  "pack_adds": 1,
+  "draft": true
+}

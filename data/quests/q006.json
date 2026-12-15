@@ -23,7 +23,6 @@
     "creature": "giant_rat",
     "count": "many",
     "signs": ["sacks chewed through in a night", "a cat gone down and not come back"],
-    "described": "Something's eating my barley down in the cellar. Sacks chewed through in a night, and you can hear dozens of them at it through the floor. The cat went down there on Tuesday and has not come back up. I've not been down to look, and I'll not.",
-    "draft": true
+    "described": "Something's eating my barley down in the cellar. Sacks chewed through in a night, and you can hear dozens of them at it through the floor. The cat went down there on Tuesday and has not come back up. I've not been down to look, and I'll not."
   }
 }

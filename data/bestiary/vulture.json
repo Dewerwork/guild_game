@@ -1,0 +1,12 @@
+{
+  "id": "vulture",
+  "name": "Wastes vulture",
+  "signs": [
+    "a body like a sheep's",
+    "wings as wide as a market stall",
+    "a carcass stripped to the bone"
+  ],
+  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
+  "pack_adds": 1,
+  "draft": true
+}
