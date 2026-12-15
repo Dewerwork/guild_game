@@ -20,8 +20,9 @@ godot --headless -s tools/run_tests.gd --path .
 - **Before a pull request**, run it as it is: the tests a pull request
   touches must pass. This is the check for a pull request; it replaces "the
   full suite and the slow test" in the build briefs. Add `--slow` (the year
-  at scale, about seven minutes) only when the change is meant to leave what
-  the game does as it was: a refactor, a restructuring of the simulation.
+  at scale, about eighteen minutes) only when the change is meant to leave
+  what the game does as it was: a refactor, a restructuring of the
+  simulation.
 - **Run everything** when a change restructures the simulation, when the
   runner says it is running every test anyway, and with the last pull
   request of a build plan:
