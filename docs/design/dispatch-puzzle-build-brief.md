@@ -339,7 +339,7 @@ Built after K7, as section 17 orders them. K2, which section 17 puts after K4, w
 
 ### 10.1 As built
 
-Built and tested with the switch off in the game: David approves a sample first (decided at the start of K5), then the rest of the content is written and the switch goes on.
+Built and tested with the switch off in the game while David approved a sample (decided at the start of K5); then the rest of the content was written and the switch went on, with both golden masters recorded again.
 
 - **The bestiary drives the lines** (K-20, decided at K5). With facts, each of the creature's tags is a line at the bestiary's level, plus `pack_adds` for a pack or many (none for one or a few), capped at `skills.max_level`, in place of the rank's level. A creature's tag the quest lacks is added (staking `puzzle.other_stake`); a quest's tag that only the wrongly named creature has is dropped, so q014's rats leave no Beasts line. Other lines are K1's. `FactsToTags.with_facts` lays this over `Puzzle.default_lines`; a quest with facts may not also write its own `puzzle`.
 - **Named or not, the creature's lines are blank** (K-21). The brief left open whether a named creature's lines are given. As built, the client gives facts and the clerk turns them into lines with the bestiary even when the creature is named, which is the redesign's "the player turns facts into tags"; naming only spares the clerk matching signs. A blank line given in full would leave the bestiary nothing to do before day 56.
