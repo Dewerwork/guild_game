@@ -476,7 +476,7 @@ Built and tested with the switch off in the game while David reads a sample, as 
 - **Unheard scenes** (K-36). A scene not heard by closing is put away; the candidate may come back the next morning while it waits. Nobody has more than one a day (`mind_day`, as D2's).
 - **D2's opener** is off with the switch on (`HallTalk.mind_memory` and the hall's `has_word`).
 - **Saved** on the adventurer, each only when set: the scene waiting at the desk (`mind_scene`), the mark and a request put off (`mind_later`). No save step.
-- **The sample.** Eight scenes for the five kinds, checked in play over two months on two seeds: six and two scenes, every one a job gone wrong. Friends (liking 40) are few in a first month, and those runs had no falling-out and no dice. Turning it on needs the onboarding lessons that lean on D2's opener to be looked at, and both golden masters recorded again.
+- **The sample.** Eight scenes for the five kinds, checked in play over two months on two seeds: six and two scenes, every one a job gone wrong. Friends (liking 40) are few in a first month, and those runs had no falling-out and no dice. Turning it on needs the rest of the scenes written and approved, and both golden masters recorded again; no lesson of the tutorial week reads D2's opener.
 
 ## 15. Stage K10: alchemy
 
