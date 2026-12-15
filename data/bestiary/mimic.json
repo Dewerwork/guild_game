@@ -1,0 +1,21 @@
+{
+  "id": "mimic",
+  "name": "Mimic",
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_chest_that_was_not", "a_door_handle_that_bit", "a_looters_boot_found_by_itself", "furniture_that_has_moved_by_morning", "a_sticky_floor_around_the_treasure"],
+  "lives_in": ["ruins", "tomb", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "traps", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "mimic_glue", "name": "Mimic glue", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A beast that looks like a chest, a door, or whatever is worth reaching for. It waits.",
+  "draft": true
+}

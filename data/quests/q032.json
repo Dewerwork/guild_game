@@ -18,5 +18,12 @@
   "deadline_days": null,
   "place": "reading_room",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "masters_wards",
+    "runs": "through",
+    "signs": ["set_by_a_master_who_died"],
+    "described": "The college wants its old library unsealed. The wards were set by a master who died in a temper. We have tried twice, and the second team are still recovering.",
+    "draft": true
+  }
 }

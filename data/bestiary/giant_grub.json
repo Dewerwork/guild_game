@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["ankheg"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "grub_silk", "name": "Grub silk", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "Pale grubs as long as a leg, eating the roots out of a field from below.",
   "draft": true
 }

@@ -1,0 +1,22 @@
+{
+  "id": "bandit",
+  "name": "Bandit",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": ["roadmen"],
+  "signs": ["carts_stopped_on_the_road", "a_toll_asked_by_men", "a_drover_who_came_home_without"],
+  "lives_in": ["plains", "forest", "pass"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "reward"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["moor_raider"],
+  "parts": [],
+  "lore": "Men on the road with nothing to lose and someone else's horse. Most would rather be paid than fight.",
+  "draft": true
+}

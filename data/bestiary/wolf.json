@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["worg", "hill_dog"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "wolf_pelt", "name": "Wolf pelt", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Grey wolves, a pack of them, down from the high woods in a hard winter.",
   "draft": true
 }

@@ -1,0 +1,21 @@
+{
+  "id": "crawling_claw",
+  "name": "Crawling claw",
+  "kind": "undead",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["something_scuttling_inside_the_walls", "a_severed_hand_that_was_not", "bell_pulls_rung_in_empty_rooms"],
+  "lives_in": ["manor", "tomb", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Hands cut from the dead and set crawling by someone with a grudge. Small, many, and determined.",
+  "draft": true
+}

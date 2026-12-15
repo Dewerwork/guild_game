@@ -4,7 +4,7 @@
   "kind": "flyer",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["a_womans_face_on_a_vultures", "talons_like_a_gaff_hook", "screaming_from_the_rocks"],
+  "signs": ["a_womans_face_on_a_vultures", "talons_like_a_gaff_hook", "screaming_from_the_rocks", "singing_from_the_crags_at_dusk", "a_stink_like_a_midden"],
   "lives_in": ["mountains", "hills", "crag"],
   "calls_for": {
     "by_force": [
@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "harpy_talons", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "A flock of foul birds with women's faces, and a song that draws people off cliffs.",
   "draft": true
 }

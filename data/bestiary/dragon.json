@@ -4,6 +4,7 @@
   "kind": "dragon",
   "rarity": "rare",
   "folk_names": [],
+  "hearsay": "Said to sleep for a lifetime and wake hungry.",
   "signs": ["smoke_with_no_fire_lit", "wings_that_cover_the_moon", "rock_scorched_black"],
   "lives_in": ["mountains", "cave"],
   "calls_for": {
@@ -12,8 +13,10 @@
     ]
   },
   "group": {"usual": "one"},
-  "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "look_alikes": ["young_dragon"],
+  "parts": [
+    {"id": "dragon_scale", "name": "Dragon scale", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A dragon. Nobody at the desk has seen one, and nobody who has is likely to come in about it.",
   "draft": true
 }

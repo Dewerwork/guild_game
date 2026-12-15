@@ -4,7 +4,7 @@
   "kind": "flyer",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["a_bat_crossed_with_a_gnat", "a_beak_like_a_cobblers_awl", "beasts_bled_white_overnight"],
+  "signs": ["a_bat_crossed_with_a_gnat", "a_beak_like_a_cobblers_awl", "beasts_bled_white_overnight", "cattle_with_small_round_wounds", "a_whine_like_a_hundred_gnats"],
   "lives_in": ["marsh", "cave"],
   "calls_for": {
     "by_force": [
@@ -14,7 +14,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["cave_bat"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "stirge_proboscis", "name": "Stirge proboscis", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Stirges, a bat crossed with a gnat, drinking blood in a swarm.",
   "draft": true
 }

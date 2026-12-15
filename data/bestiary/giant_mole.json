@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["badger"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "mole_skin", "name": "Mole skin", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A mole the size of a dog, heaving up a field in ridges. It does not mean any harm, and does a great deal.",
   "draft": true
 }

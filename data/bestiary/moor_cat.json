@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["owlbear"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "moor_cat_pelt", "name": "Moor cat pelt", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A wild cat of the moor, the size of a sheepdog. It takes lambs and the odd shepherd's dog.",
   "draft": true
 }

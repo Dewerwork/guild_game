@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["marsh_toad"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "frog_spawn", "name": "Frog spawn", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "Frogs in a year of them, loud enough to keep a village up, and in every well.",
   "draft": true
 }

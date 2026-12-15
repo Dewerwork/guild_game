@@ -25,6 +25,8 @@
   "facts": {
     "creature": "drowned_spirit",
     "count": "one",
+    "peril": "drowned_building",
+    "runs": "through",
     "signs": ["a_bell_rung_under_the_water"],
     "described": "When the lake drops in autumn, the roof of our old chapel shows above the water. Something rings the bell down there at night, under the water, slow, like a passing bell. The brothers want their relics back, and I've been sent to see it done.",
     "draft": true

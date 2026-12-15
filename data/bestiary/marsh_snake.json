@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["adder"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A black snake of the fen, thicker than an arm. Its bite is slower than an adder's, and worse.",
   "draft": true
 }

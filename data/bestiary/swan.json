@@ -14,7 +14,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "swan_down", "name": "Swan down", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "Swans, which belong to the lord and break arms when crossed.",
   "draft": true
 }

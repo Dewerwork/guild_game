@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["stoat"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "polecat_musk", "name": "Polecat musk", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Polecats in the hen houses, killing more than they can eat.",
   "draft": true
 }

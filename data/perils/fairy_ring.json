@@ -1,0 +1,20 @@
+{
+  "id": "fairy_ring",
+  "name": "Fairy ring",
+  "kind": "strange",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_ring_of_mushrooms_that_came", "a_child_who_came_back", "music_in_the_meadow_at_midnight", "cattle_that_will_not_cross", "dew_that_does_not_dry_inside"],
+  "found_in": ["forest", "plains"],
+  "calls_for": [
+    {"tag": "arcane", "level": 2, "count": "best", "stake": "time"},
+    {"tag": "wilderness", "level": 1, "count": "best", "stake": "time"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["witch_light"],
+  "salvage": [
+    {"id": "ring_mushrooms", "name": "Ring mushrooms", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "A circle in the grass where the fey world is close. Step in, and time stops being yours.",
+  "draft": true
+}

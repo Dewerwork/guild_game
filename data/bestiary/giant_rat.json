@@ -12,8 +12,10 @@
     ]
   },
   "group": {"usual": "many"},
-  "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "look_alikes": ["river_rat"],
+  "parts": [
+    {"id": "rat_tails", "name": "Rat tails", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Marsh rats the size of cats, which is why the town calls them that. Where there is one there are fifty.",
   "draft": true
 }

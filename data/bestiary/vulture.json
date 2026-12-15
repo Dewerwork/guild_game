@@ -14,7 +14,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["eagle"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "vulture_feathers", "name": "Vulture feathers", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "Vultures on the high plains, following the herds and sometimes the drovers.",
   "draft": true
 }

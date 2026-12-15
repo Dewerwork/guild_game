@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["marsh_snake"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "It basks on warm stones and bites when stepped on. Most who are bitten live, and walk carefully after.",
   "draft": true
 }

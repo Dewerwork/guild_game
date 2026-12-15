@@ -63,7 +63,13 @@ static func of(quest: Quest, data: GameData) -> Dictionary:
 	if quest == null or not on(data.tuning) or Quest.is_plot_def(quest.def_id):
 		return {}
 	var facts: Variant = data.quest_def(quest.def_id).get("facts")
-	return facts if facts is Dictionary else {}
+	if not facts is Dictionary:
+		return {}
+	# A peril counts only with the books learning (K-40): facts naming only a peril are none before.
+	var creature: Variant = (facts as Dictionary).get("creature")
+	if not Books.on(data.tuning) and (not creature is String or (creature as String).is_empty()):
+		return {}
+	return facts
 
 
 ## A creature's lines by the bestiary: [{"tag", "level", "count",
@@ -93,14 +99,15 @@ static func _lines_of(calls: Array, adds: int, data: GameData) -> Array[Dictiona
 
 ## The lines the facts give, creature and peril together: where both call
 ## for a tag, one line at the higher level plus books.peril_stack_adds, up
-## to the top level, counted and staked as the creature's (K-28).
+## to the top level, counted and staked as the creature's (K-28). The
+## peril counts only with the books learning (K-40).
 static func fact_lines(facts: Dictionary, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var creature: Variant = facts.get("creature")
 	if creature is String and not (creature as String).is_empty():
 		out = creature_lines(str(creature), str(facts.get("count", "one")), data, str(facts.get("want", "force")))
 	var peril: Variant = facts.get("peril")
-	if peril is String and not (peril as String).is_empty():
+	if peril is String and not (peril as String).is_empty() and Books.on(data.tuning):
 		var top := data.tuning.get_int("skills.max_level")
 		var stack := data.tuning.get_int("books.peril_stack_adds") if data.tuning.has("books.peril_stack_adds") else 0
 		for entry: Dictionary in peril_lines(str(peril), str(facts.get("runs", "spot")), data):
@@ -353,7 +360,8 @@ static func _validate_facts(label: String, quest: Dictionary, data: GameData) ->
 			problems.append("%s's facts name %s, which is not in the book of perils." % [label, peril])
 		if not Books.RUNS.has(str(facts.get("runs", ""))):
 			problems.append("%s's facts say it runs %s; it is one of %s." % [label, facts.get("runs", ""), ", ".join(Books.RUNS)])
-	var own_signs: Array = def.get("signs", [])
+	var own_signs: Array = (def.get("signs", []) as Array).duplicate()
+	own_signs.append_array(data.peril_def(str(peril)).get("signs", []) if peril != null else [])
 	for field: String in ["signs", "more_signs"]:
 		var signs: Variant = facts.get(field, [])
 		if not signs is Array:
@@ -361,7 +369,7 @@ static func _validate_facts(label: String, quest: Dictionary, data: GameData) ->
 			continue
 		for sign: Variant in signs:
 			if not own_signs.has(sign):
-				problems.append("%s's facts give the sign %s, which the bestiary does not give %s." % [label, sign, creature])
+				problems.append("%s's facts give the sign %s, which neither its creature nor its peril gives." % [label, sign])
 	var wrong: Variant = facts.get("wrong_creature")
 	if wrong != null and (data.creature_def(str(wrong)).is_empty() or str(wrong) == str(creature)):
 		problems.append("%s's facts name a wrong creature, %s, that is not another one in the bestiary." % [label, wrong])

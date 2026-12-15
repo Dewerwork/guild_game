@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "vampire_ash", "name": "Vampire ash", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A dead noble who drinks the living. Gracious, patient, and very old.",
   "draft": true
 }

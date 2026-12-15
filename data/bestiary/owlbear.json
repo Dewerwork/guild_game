@@ -4,7 +4,7 @@
   "kind": "monster",
   "rarity": "uncommon",
   "folk_names": ["hooter", "feather-bear"],
-  "signs": ["fruit_stripped_off_the_low_branches", "an_owls_face_and_beak", "stands_a_yard_taller_than"],
+  "signs": ["fruit_stripped_off_the_low_branches", "an_owls_face_and_beak", "stands_a_yard_taller_than", "trees_torn_open_for_grubs", "a_hooting_that_comes_closer"],
   "lives_in": ["forest", "hills"],
   "calls_for": {
     "by_force": [
@@ -14,7 +14,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["moor_cat", "bear"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "owlbear_feathers", "name": "Owlbear feathers", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "A bear with an owl's head and a temper worse than either. It hoots before it charges.",
   "draft": true
 }

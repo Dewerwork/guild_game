@@ -14,7 +14,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["stirge"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "wing_membrane", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "Bats that hang by the thousand and come out as one cloud. One is nothing. The cloud blinds and bites.",
   "draft": true
 }

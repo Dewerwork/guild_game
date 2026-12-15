@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["lamprey"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "eel_skin", "name": "Eel skin", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "Eels in their thousands, slick and biting, in the drains and the fen.",
   "draft": true
 }

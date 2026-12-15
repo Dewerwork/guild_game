@@ -1,0 +1,17 @@
+{
+  "id": "flooded_galleries",
+  "name": "Flooded galleries",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["water_rising_in_the_lower_shafts", "the_pumps_running_day_and_night", "a_gallery_that_has_to_be"],
+  "found_in": ["mine"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["flooding_drains"],
+  "salvage": [],
+  "lore": "Mine galleries full of black water. What is under the water is the work; getting there is the danger.",
+  "draft": true
+}

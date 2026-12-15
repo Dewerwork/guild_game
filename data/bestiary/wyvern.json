@@ -4,7 +4,7 @@
   "kind": "dragon",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["takes_sheep_and_carries_them_off", "a_sting_on_its_tail_like", "two_legs_and_wings_like_leather"],
+  "signs": ["takes_sheep_and_carries_them_off", "a_sting_on_its_tail_like", "two_legs_and_wings_like_leather", "cattle_stung_and_left", "a_shadow_over_the_valley"],
   "lives_in": ["mountains", "hills"],
   "calls_for": {
     "by_force": [
@@ -13,8 +13,11 @@
     ]
   },
   "group": {"usual": "one"},
-  "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "look_alikes": ["young_wyvern"],
+  "parts": [
+    {"id": "wyvern_gall", "aspect": "fire", "form": "raw"},
+    {"id": "wing_membrane", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "A two-legged dragon kind with a stinging tail. It hunts from the air and takes cattle.",
   "draft": true
 }

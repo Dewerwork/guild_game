@@ -4,7 +4,7 @@
   "kind": "giant",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["twice_the_height_of_a_barn", "a_boulder_rolled_across_a_road", "a_cartload_of_meat_eaten"],
+  "signs": ["twice_the_height_of_a_barn", "a_boulder_rolled_across_a_road", "a_cartload_of_meat_eaten", "boulders_moved_in_the_night", "a_cow_carried_off_whole"],
   "lives_in": ["hills", "mountains"],
   "calls_for": {
     "by_force": [
@@ -17,6 +17,6 @@
   "group": {"usual": "one"},
   "look_alikes": ["ogre"],
   "parts": [],
-  "lore": "",
+  "lore": "A giant of the hills, stupid and strong and always hungry. It can be talked round, by someone patient with good food.",
   "draft": true
 }

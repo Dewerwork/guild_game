@@ -1,0 +1,18 @@
+{
+  "id": "drowned_building",
+  "name": "Drowned building",
+  "kind": "ground",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_roof_showing_above_the_lake", "a_bell_that_rings_under", "a_village_moved_when_the_dam", "fish_in_the_chapel_windows", "a_cold_current_through_the_nave"],
+  "found_in": ["chapel", "lake"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "whole", "stake": "blood"},
+    {"tag": "wilderness", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["flooded_galleries"],
+  "salvage": [],
+  "lore": "A building the water took, with everything still inside it. The doors are heavy and the stairs are soft.",
+  "draft": true
+}

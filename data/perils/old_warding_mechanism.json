@@ -1,0 +1,20 @@
+{
+  "id": "old_warding_mechanism",
+  "name": "Old warding mechanism",
+  "kind": "traps",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_click_under_the_altar_step", "a_priest_who_will_not_stand", "an_iron_grille_that_drops_when", "candles_that_light_themselves_when_someone", "carvings_of_hands_held_palm_out"],
+  "found_in": ["shrine", "chapel"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "best", "stake": "blood"},
+    {"tag": "arcane", "level": 1, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["masters_wards"],
+  "salvage": [
+    {"id": "ward_plate", "name": "Ward plate", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "Clockwork and a little blessing, set long ago to guard a relic. It does not know the old priests are gone.",
+  "draft": true
+}

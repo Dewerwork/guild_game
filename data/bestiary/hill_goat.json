@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "goat_horn", "name": "Goat horn", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "Hill goats in a herd, going where they like, eating what they find.",
   "draft": true
 }

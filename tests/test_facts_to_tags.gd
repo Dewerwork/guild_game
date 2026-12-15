@@ -91,7 +91,7 @@ func test_a_peril_gives_its_lines_and_how_far_it_runs_adds() -> void:
 
 
 func test_a_creature_and_a_peril_on_one_tag_make_one_line_one_harder() -> void:
-	var data := _data()
+	var data := _data([], LEARNING)
 	# Goblins that set traps (traps 1) in a trapped tomb (traps 2): one line at 3.
 	var lines := FactsToTags.fact_lines(_facts("goblin", "few", {"peril": "tomb_traps", "runs": "spot"}), data)
 	assert_eq(_levels(lines), ["heavy_combat 1", "traps 3"] as Array[String])
@@ -103,11 +103,23 @@ func test_a_creature_and_a_peril_on_one_tag_make_one_line_one_harder() -> void:
 
 
 func test_a_peril_alone_gives_its_lines_blank() -> void:
-	var data := _data()
+	var data := _data([], LEARNING)
 	var quest := _quest(data, {"true_rank": "D", "visible_tags": ["traps"], "hidden_hazards": ["arcane"],
 		"facts": _facts(null, "one", {"peril": "clasp", "runs": "through"})})
 	assert_eq(_lines(quest, data), ["traps 2 blank job", "arcane 3 blank blood"] as Array[String])
 	assert_eq(FactsToTags.slip_tags(quest, data), [] as Array[String], "the slip lists neither of the peril's tags")
+
+
+func test_a_peril_counts_only_with_the_books_learning() -> void:
+	var data := _data()
+	var quest := _quest(data, {"true_rank": "D", "visible_tags": ["traps"], "hidden_hazards": ["arcane"],
+		"facts": _facts(null, "one", {"peril": "clasp", "runs": "through"})})
+	assert_eq_deep(FactsToTags.of(quest, data), {})
+	assert_eq(_lines(quest, data), ["traps 3 full job", "arcane 3 blank blood"] as Array[String], "the quest's own lines")
+	assert_eq(FactsToTags.slip_tags(quest, data), ["traps"] as Array[String])
+	# Beside a creature, only the creature's lines.
+	var lines := FactsToTags.fact_lines(_facts("goblin", "few", {"peril": "tomb_traps", "runs": "spot"}), data)
+	assert_eq(_levels(lines), ["heavy_combat 1", "traps 1"] as Array[String])
 
 
 func test_with_the_books_learning_a_line_takes_the_entrys_counting_and_stake() -> void:
@@ -276,7 +288,8 @@ func test_the_facts_are_checked() -> void:
 	assert_true(_has(_problems(_facts("dragon", "one")), "not in the bestiary"))
 	assert_true(_has(_problems(_facts("rat", "a lot")), "count"))
 	assert_true(_has(_problems(_facts("rat", "one", {"described": ""})), "described"))
-	assert_true(_has(_problems(_facts("rat", "one", {"signs": ["wet_prints"]})), "does not give"))
+	assert_true(_has(_problems(_facts("rat", "one", {"signs": ["wet_prints"]})), "neither its creature nor its peril"))
+	assert_eq(_problems(_facts(null, "one", {"peril": "clasp", "runs": "spot", "signs": ["numb_hand"]})), [] as Array[String], "a peril's own sign")
 	assert_true(_has(_problems(_facts("rat", "one", {"wrong_creature": "rat"})), "wrong creature"))
 	assert_true(_has(_problems(_facts("rat", "one", {"wrong_creature": "dragon"})), "wrong creature"))
 	assert_true(_has(_problems(_facts("rat", "one", {"colour": "grey"})), "unknown field"))
@@ -315,10 +328,12 @@ func test_the_games_facts_pass_and_are_drafts_but_for_the_approved_sample() -> v
 ## true rank asks: the books moved no balance (K-32). A quest whose lines
 ## should differ says so here.
 func test_each_quest_with_facts_asks_its_true_ranks_level() -> void:
-	var data := H.content_data(ON)
-	for def: Dictionary in data.quests:
-		if not def.has("facts"):
-			continue
-		var level := Skills.rank_level(data, str(def["true_rank"]))
-		for line: Dictionary in FactsToTags.fact_lines(def["facts"], data):
-			assert_eq(int(line["level"]), level, "%s's %s line" % [def["id"], line["tag"]])
+	# With the books learning the perils count too (K-40).
+	for overrides: Dictionary in [ON, LEARNING]:
+		var data := H.content_data(overrides)
+		for def: Dictionary in data.quests:
+			if not def.has("facts"):
+				continue
+			var level := Skills.rank_level(data, str(def["true_rank"]))
+			for line: Dictionary in FactsToTags.fact_lines(def["facts"], data):
+				assert_eq(int(line["level"]), level, "%s's %s line" % [def["id"], line["tag"]])

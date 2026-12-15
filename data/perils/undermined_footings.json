@@ -1,0 +1,19 @@
+{
+  "id": "undermined_footings",
+  "name": "Undermined footings",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_wall_dropped_two_inches", "doors_that_stick_that_never_stuck", "a_crack_from_the_ground"],
+  "found_in": ["fort", "tower", "town"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "whole", "stake": "job"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["sinking_ground"],
+  "salvage": [
+    {"id": "dressed_stone", "name": "Dressed stone", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A wall whose footings have been dug out from under it, by water, badgers or the years. It is coming down; the job is when.",
+  "draft": true
+}

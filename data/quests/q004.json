@@ -19,5 +19,12 @@
   "rumours": {"arcane": "My uncle used to talk to that box of an evening. I always thought it was the drink."},
   "place": "homes",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "cursed_clasp",
+    "runs": "spot",
+    "signs": ["a_hand_gone_numb"],
+    "described": "My late uncle's lockbox is stuck shut and I want what is in it. The locksmith touched the clasp and his hand went numb for a day, but he was always soft.",
+    "draft": true
+  }
 }

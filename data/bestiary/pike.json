@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "pike_jaw", "name": "Pike jaw", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "An old pike that has eaten everything else in the pond, and now the ducks.",
   "draft": true
 }

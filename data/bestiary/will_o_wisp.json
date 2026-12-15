@@ -1,0 +1,21 @@
+{
+  "id": "will_o_wisp",
+  "name": "Will-o'-wisp",
+  "kind": "fey",
+  "rarity": "uncommon",
+  "folk_names": ["marsh light"],
+  "signs": ["a_lantern_on_the_fen", "travellers_led_off_the_causeway", "a_light_that_goes_out_when", "a_cold_hum_over_still_water", "a_drowned_walker_found_smiling"],
+  "lives_in": ["marsh"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "wisp_glow", "name": "Wisp glow", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "A light on the marsh that feeds on fear and leads the lost to the deep places.",
+  "draft": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "skeleton",
+  "name": "Skeleton",
+  "kind": "undead",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["bones_that_rattle_with_no_wind", "a_dry_clicking_in_the_crypt", "armour_that_walks_with_nothing"],
+  "lives_in": ["tomb", "ruins", "chapel"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["risen_dead"],
+  "parts": [
+    {"id": "bone_dust", "name": "Bone dust", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Bones set walking by an old spell, or a careless new one. They do as they were last told.",
+  "draft": true
+}

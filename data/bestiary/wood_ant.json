@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "ant_acid", "name": "Ant acid", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "Red wood ants in a moving carpet, stripping a wood and anything left lying in it.",
   "draft": true
 }

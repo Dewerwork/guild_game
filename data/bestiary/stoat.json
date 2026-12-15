@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["polecat"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "ermine", "name": "Ermine", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Stoats in a pack, quick and bold, in the warrens and the hen houses.",
   "draft": true
 }

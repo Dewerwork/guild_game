@@ -1,0 +1,20 @@
+{
+  "id": "gnoll",
+  "name": "Gnoll",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["hyena_laughter_at_night_with_words", "a_camp_of_hides", "drovers_who_paid_to_pass"],
+  "lives_in": ["plains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 3, "count": "whole", "stake": "blood"},
+      {"tag": "negotiation", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["giant_hyena"],
+  "parts": [],
+  "lore": "Hyena-headed raiders of the plains. Fierce in a pack, and sometimes willing to take a price instead.",
+  "draft": true
+}

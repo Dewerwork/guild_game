@@ -4,7 +4,7 @@
   "kind": "monster",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["a_mans_face_on_a_lions", "a_tail_full_of_spikes", "comes_down_out_of_the_sky"],
+  "signs": ["a_mans_face_on_a_lions", "a_tail_full_of_spikes", "comes_down_out_of_the_sky", "spikes_in_a_gatepost_as_long", "a_voice_on_the_pass_asking"],
   "lives_in": ["mountains", "pass"],
   "calls_for": {
     "by_force": [
@@ -17,7 +17,10 @@
   },
   "group": {"usual": "one"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"},
+    {"id": "manticore_spikes", "name": "Manticore spikes", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A lion's body, a man's face and a tail of spikes it throws. It speaks, and it bargains, and it lies.",
   "draft": true
 }

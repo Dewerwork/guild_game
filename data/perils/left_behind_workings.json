@@ -1,0 +1,19 @@
+{
+  "id": "left_behind_workings",
+  "name": "Left-behind workings",
+  "kind": "strange",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["an_old_woman_lived_there_who", "jars_on_the_shelf_nobody_will", "the_cottage_door_will_not_stay"],
+  "found_in": ["hamlet", "ruins"],
+  "calls_for": [
+    {"tag": "arcane", "level": 1, "count": "best", "stake": "time"}
+  ],
+  "runs": "through",
+  "look_alikes": ["hedge_curse"],
+  "salvage": [
+    {"id": "old_charms", "name": "Old charms", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "The things a wise woman left behind when she went: charms, jars and workings, still doing what she set them to.",
+  "draft": true
+}

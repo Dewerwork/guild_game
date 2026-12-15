@@ -4,7 +4,7 @@
   "kind": "undead",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["wet_footprints_across_a_dry_floor", "chains_that_rattle_with_nobody_near", "a_womans_voice_under_the_floor", "a_bell_rung_under_the_water"],
+  "signs": ["wet_footprints_across_a_dry_floor", "chains_that_rattle_with_nobody_near", "a_womans_voice_under_the_floor", "a_bell_rung_under_the_water", "a_song_from_under_the_mill"],
   "lives_in": ["river", "lake", "marsh"],
   "calls_for": {
     "by_force": [
@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["ghost"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Someone drowned who will not let the water have them. It wants the living down there too, for company.",
   "draft": true
 }

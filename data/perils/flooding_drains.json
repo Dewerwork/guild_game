@@ -1,0 +1,17 @@
+{
+  "id": "flooding_drains",
+  "name": "Flooding drains",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["cellars_filling_after_every_rain", "a_roar_under_the_street_grates", "a_culvert_nobody_has_cleared"],
+  "found_in": ["town", "village"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["flooded_galleries"],
+  "salvage": [],
+  "lore": "Old drains and culverts that fill fast and empty slower. A rain upstream can take someone off their feet.",
+  "draft": true
+}

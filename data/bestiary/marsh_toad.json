@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["marsh_frog"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "toad_sweat", "name": "Toad sweat", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "Toads in a crawling crowd, poisoning the water they sit in.",
   "draft": true
 }

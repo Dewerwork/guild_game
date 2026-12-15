@@ -22,5 +22,12 @@
   "place": "",
   "region_place": "smugglers_cove",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "tripwires_and_deadfalls",
+    "runs": "everywhere",
+    "signs": ["a_cord_across_the_path"],
+    "described": "Smugglers use the old cove and have strung it with tripwires. Run them off, and the reeve will look the other way about anything you find. The reeve's cousin may be among them, so do not hurt that one.",
+    "draft": true
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "id": "smuggler",
+  "name": "Smuggler",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["lights_on_the_water_with_no", "a_cellar_that_smells", "the_customs_man_paid_to_look"],
+  "lives_in": ["cove", "river", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "reward"},
+      {"tag": "traps", "level": 2, "count": "best", "stake": "reward"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 2, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["bandit"],
+  "parts": [],
+  "lore": "Free traders, they call themselves. They guard their stores with traps and their trade with silence, and will deal.",
+  "draft": true
+}

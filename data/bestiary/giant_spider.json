@@ -14,7 +14,10 @@
   },
   "group": {"usual": "many"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"},
+    {"id": "spider_silk", "name": "Spider silk", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "A spider that has found the weaving sheds warm and full of thread. It drops from the rafters on what moves.",
   "draft": true
 }

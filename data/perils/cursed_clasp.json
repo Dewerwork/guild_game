@@ -1,0 +1,20 @@
+{
+  "id": "cursed_clasp",
+  "name": "Cursed clasp",
+  "kind": "wards",
+  "rarity": "uncommon",
+  "folk_names": ["the cold hand"],
+  "signs": ["a_hand_gone_numb", "a_jewel_nobody_will_wear_twice", "frost_on_the_box_it_is", "a_dream_of_being_shut", "an_owner_who_died_holding_it"],
+  "found_in": ["anywhere"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "best", "stake": "blood"},
+    {"tag": "arcane", "level": 2, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["masters_wards"],
+  "salvage": [
+    {"id": "a_cursed_clasp", "name": "A cursed clasp", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A clasp, a ring or a box with a curse worked into it. It wants to be held, and then it does not want to be put down.",
+  "draft": true
+}

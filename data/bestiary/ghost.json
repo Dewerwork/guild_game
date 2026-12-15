@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["barrow_wight"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Someone who died and stayed. Most only want something finished, or someone told.",
   "draft": true
 }

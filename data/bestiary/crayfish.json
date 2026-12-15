@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "crayfish_shell", "name": "Crayfish shell", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "River crayfish grown as long as a forearm. They clear a riverbed of everything, nets included.",
   "draft": true
 }

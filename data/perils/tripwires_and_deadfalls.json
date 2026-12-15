@@ -1,0 +1,19 @@
+{
+  "id": "tripwires_and_deadfalls",
+  "name": "Tripwires and deadfalls",
+  "kind": "traps",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_dog_that_came_out_limping", "a_cord_across_the_path", "a_heap_of_rocks_where"],
+  "found_in": ["cave", "cove", "mine"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "best", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["grave_robbers_traps"],
+  "salvage": [
+    {"id": "trap_spring", "name": "Trap spring", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "Cheap traps set by people hiding something: a wire, a weighted log, a pit with stakes. Crude, and they work.",
+  "draft": true
+}

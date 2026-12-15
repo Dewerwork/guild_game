@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["stoat", "hill_dog"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "fox_pelt", "name": "Fox pelt", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A fox. Clever, quick, and fond of hens.",
   "draft": true
 }

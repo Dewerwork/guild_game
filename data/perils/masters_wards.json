@@ -1,0 +1,20 @@
+{
+  "id": "masters_wards",
+  "name": "Master's wards",
+  "kind": "wards",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["the_mages_door_glowing_at_night", "an_apprentice_who_will_not_go", "books_that_burn_when_lifted", "a_smell_of_hot_iron", "marks_drawn_on_every_threshold", "set_by_a_master_who_died"],
+  "found_in": ["tower", "town", "manor"],
+  "calls_for": [
+    {"tag": "arcane", "level": 3, "count": "best", "stake": "blood"},
+    {"tag": "traps", "level": 3, "count": "best", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["old_warding_mechanism"],
+  "salvage": [
+    {"id": "wardstone", "name": "Wardstone", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "A mage's wards, set to keep out everyone but the mage. The mage is not coming back to let anyone in.",
+  "draft": true
+}

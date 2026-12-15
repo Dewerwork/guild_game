@@ -12,8 +12,10 @@
     ]
   },
   "group": {"usual": "many"},
-  "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "look_alikes": ["forest_hornet"],
+  "parts": [
+    {"id": "venom_sac", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "Wasps as big as a thumb, nesting in bell towers and barn eaves. The sting is a fever for a week.",
   "draft": true
 }

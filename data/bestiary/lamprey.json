@@ -13,7 +13,9 @@
   },
   "group": {"usual": "many"},
   "look_alikes": ["marsh_eel"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "lamprey_teeth", "name": "Lamprey teeth", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "Lampreys as long as a man, fastening on anything that swims. They empty a river of fish and then of swimmers.",
   "draft": true
 }

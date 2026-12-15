@@ -1,0 +1,19 @@
+{
+  "id": "needle_locks",
+  "name": "Needle locks",
+  "kind": "traps",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_locksmith_who_went_home_sick", "a_pinprick_on_the_thumb", "a_chest_nobody_will_open_twice"],
+  "found_in": ["anywhere"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["cursed_clasp"],
+  "salvage": [
+    {"id": "needle_lock", "name": "Needle lock", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A lock with a poisoned needle behind the keyhole. One careless thumb is all it wants.",
+  "draft": true
+}

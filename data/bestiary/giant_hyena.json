@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["hill_dog"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "hyena_hide", "name": "Hyena hide", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A hyena the size of a pony, laughing as it hunts. A pack will follow a wounded beast for days.",
   "draft": true
 }

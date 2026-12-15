@@ -17,13 +17,36 @@ extends RefCounted
 ## order of their words. Words are data/reports/books.json's.
 
 
+## Where the books' view is kept on the simulation (as metadata, never saved).
+const KEPT := &"book_views_kept"
+
+
 static func view(sim: Simulation) -> Dictionary:
 	if not FactsToTags.on(sim.tuning):
 		return {}
+	# Both books are most of what a view costs, and they change only as the
+	# clerk learns and, with the books learning, as a copied page's offer
+	# does: so they are kept on the simulation until then.
+	var key := _key(sim)
+	var kept: Variant = sim.get_meta(KEPT) if sim.has_meta(KEPT) else null
+	if kept is Dictionary and (kept as Dictionary)["key"] == key:
+		return (kept as Dictionary)["view"]
 	var books := {}
 	for book: String in Books.BOOKS:
 		books[book] = book_view(sim, book)
-	return {"books": books}
+	var out := {"books": books}
+	sim.set_meta(KEPT, {"key": key, "view": out})
+	return out
+
+
+## Everything the books' view is drawn from that can change in play.
+static func _key(sim: Simulation) -> Array:
+	var key: Array = [sim.data.get_instance_id(), sim.tuning.get_instance_id(), sim.books_known.hash()]
+	if Books.on(sim.tuning):
+		key.append_array([sim.money.desk_budget, sim.clerk_rank])
+		for trader: Market.Trader in sim.traders:
+			key.append(trader.visiting)
+	return key
 
 
 ## One book as the clerk's copy shows it.

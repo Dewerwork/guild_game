@@ -1,0 +1,20 @@
+{
+  "id": "kobold",
+  "name": "Kobold",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["miners_lamps_put_out", "tripwires_strung_across_a_gallery", "yapping_voices_behind_the_rock"],
+  "lives_in": ["mine", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "traps", "level": 2, "count": "whole", "stake": "time"},
+      {"tag": "heavy_combat", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["goblin"],
+  "parts": [],
+  "lore": "Small, scaly mine folk who hate miners and trap every tunnel they hold. A pack is clever and spiteful.",
+  "draft": true
+}

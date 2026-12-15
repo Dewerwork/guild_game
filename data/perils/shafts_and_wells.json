@@ -1,0 +1,17 @@
+{
+  "id": "shafts_and_wells",
+  "name": "Shafts and wells",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_well_with_no_cover", "an_old_air_shaft_somewhere", "a_lamb_lost_and_heard_calling"],
+  "found_in": ["village", "mine"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": [],
+  "salvage": [],
+  "lore": "Holes in the ground that were dug for a reason, and then forgotten.",
+  "draft": true
+}

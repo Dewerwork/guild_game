@@ -4,7 +4,7 @@
   "kind": "monster",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["like_a_big_armadillo_the_size", "two_long_feelers_on_its_head", "iron_eaten_away_to_rust"],
+  "signs": ["like_a_big_armadillo_the_size", "two_long_feelers_on_its_head", "iron_eaten_away_to_rust", "nails_gone_from_a_door_overnight", "a_rusty_dust_on_the_floor"],
   "lives_in": ["cave", "mine", "ruins"],
   "calls_for": {
     "by_force": [
@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "rust_monster_feelers", "name": "Rust monster feelers", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A beast like a great beetle that eats iron. It is no danger to people, only to everything they carry.",
   "draft": true
 }

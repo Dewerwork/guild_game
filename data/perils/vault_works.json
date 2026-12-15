@@ -1,0 +1,19 @@
+{
+  "id": "vault_works",
+  "name": "Vault works",
+  "kind": "traps",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_strongroom_nobody_has_opened", "the_locksmiths_numb_hand", "a_door_with_no_keyhole", "gears_heard_turning_behind_the_wall", "a_dead_thief_found_inside"],
+  "found_in": ["town", "manor"],
+  "calls_for": [
+    {"tag": "traps", "level": 4, "count": "best", "stake": "reward"}
+  ],
+  "runs": "through",
+  "look_alikes": ["grave_robbers_traps"],
+  "salvage": [
+    {"id": "lock_work", "name": "Lock work", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A rich man's vault, built by people paid to make it kill. Every door is a test, and some of the walls.",
+  "draft": true
+}

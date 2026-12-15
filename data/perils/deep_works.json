@@ -1,0 +1,18 @@
+{
+  "id": "deep_works",
+  "name": "Deep works",
+  "kind": "traps",
+  "rarity": "rare",
+  "folk_names": [],
+  "hearsay": "There is a door under Ashwell, and the miners say it was there first.",
+  "signs": ["a_door_below_the_lowest_level", "tools_of_a_make_nobody_knows", "a_mine_that_goes_deeper_than"],
+  "found_in": ["mine", "ruins"],
+  "calls_for": [
+    {"tag": "traps", "level": 5, "count": "best", "stake": "blood"}
+  ],
+  "runs": "through",
+  "look_alikes": ["vault_works"],
+  "salvage": [],
+  "lore": "Works older than the mine, made by hands that did not want visitors.",
+  "draft": true
+}

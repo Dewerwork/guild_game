@@ -4,7 +4,7 @@
   "kind": "flyer",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["an_eagles_front_and_a_horses", "a_herd_scattered_in_the_night", "a_scream_like_a_horses"],
+  "signs": ["an_eagles_front_and_a_horses", "a_herd_scattered_in_the_night", "a_scream_like_a_horses", "hoofprints_that_end_in_the_middle", "a_neighing_from_the_sky"],
   "lives_in": ["hills", "plains"],
   "calls_for": {
     "by_force": [
@@ -14,7 +14,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["griffin"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "hippogriff_feathers", "name": "Hippogriff feathers", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "Eagle in front and horse behind, grazing the high meadows. A herd will not stay where it is crowded.",
   "draft": true
 }

@@ -19,5 +19,12 @@
   "place": "",
   "region_place": "sallow",
   "cause": "",
-  "season": ""
+  "season": "",
+  "facts": {
+    "peril": "hedge_curse",
+    "runs": "through",
+    "signs": ["the_well_gone_bitter_overnight"],
+    "described": "The witch of Sallow Fen has cursed our well, or so says the headman. She says we still owe her for the last cure. Settle it one way or another.",
+    "draft": true
+  }
 }

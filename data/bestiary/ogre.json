@@ -4,7 +4,7 @@
   "kind": "giant",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["nine_feet_tall", "grey_as_old_dripping_arms_down", "sheep_eaten_bones_and_all"],
+  "signs": ["nine_feet_tall", "grey_as_old_dripping_arms_down", "sheep_eaten_bones_and_all", "a_whole_sheep_eaten_bones", "a_club_left_leaning"],
   "lives_in": ["hills", "forest"],
   "calls_for": {
     "by_force": [
@@ -17,6 +17,6 @@
   "group": {"usual": "few"},
   "look_alikes": ["troll"],
   "parts": [],
-  "lore": "",
+  "lore": "A big, hungry brute that thinks with its belly. It can be paid off, for a while.",
   "draft": true
 }

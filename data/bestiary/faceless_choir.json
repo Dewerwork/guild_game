@@ -1,0 +1,23 @@
+{
+  "id": "faceless_choir",
+  "name": "Faceless choir",
+  "kind": "undead",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["singing_in_a_church_locked", "faces_scratched_from_the_saints", "hymn_books_left_open"],
+  "lives_in": ["abbey", "chapel"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "arcane", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "negotiation", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "Singers who died at their prayers and kept singing. What they sing now calls others to join them.",
+  "draft": true
+}

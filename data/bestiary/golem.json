@@ -14,7 +14,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "crystal_shards", "aspect": "mind", "form": "raw"}
+  ],
+  "lore": "A made thing of stone and iron, built to hold a wall and still holding it. It knows its orders and nothing else.",
   "draft": true
 }

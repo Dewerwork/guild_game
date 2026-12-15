@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["ghoul"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "grave_dust", "name": "Grave dust", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "The dead got up, slow and stupid and many. They walk until something stops them.",
   "draft": true
 }

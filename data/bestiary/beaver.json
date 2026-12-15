@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["otter"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "beaver_castor", "name": "Beaver castor", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "A builder that floods what it does not need. Its dam is better made than most bridges.",
   "draft": true
 }

@@ -4,7 +4,7 @@
   "kind": "beast",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["a_wolf_the_size", "howling_in_the_dark_before_it", "goes_for_the_horses_legs"],
+  "signs": ["a_wolf_the_size", "howling_in_the_dark_before_it", "goes_for_the_horses_legs", "a_wolf_that_watches", "snares_sprung_and_the_bait_taken"],
   "lives_in": ["deep_forest", "hills"],
   "calls_for": {
     "by_force": [
@@ -14,7 +14,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": ["wolf"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "worg_pelt", "name": "Worg pelt", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A wolf grown huge and wicked, leading a pack. It thinks like a person, and not a kind one.",
   "draft": true
 }

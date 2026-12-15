@@ -14,7 +14,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "heron_plumes", "name": "Heron plumes", "aspect": "wind", "form": "raw"}
+  ],
+  "lore": "Herons stripping the fish ponds, a flock at a time.",
   "draft": true
 }

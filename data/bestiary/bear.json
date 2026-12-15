@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["owlbear"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "bear_fat", "name": "Bear fat", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A brown bear that has learned where the hives and the sheep are. It wants to be left to eat, and it does not share.",
   "draft": true
 }

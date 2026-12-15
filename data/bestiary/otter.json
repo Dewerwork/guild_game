@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["beaver"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "otter_pelt", "name": "Otter pelt", "aspect": "water", "form": "raw"}
+  ],
+  "lore": "An otter emptying the fish ponds, cheerful about it.",
   "draft": true
 }

@@ -1,0 +1,24 @@
+{
+  "id": "sand_wyrm",
+  "name": "Sand wyrm",
+  "kind": "dragon",
+  "rarity": "rare",
+  "folk_names": [],
+  "hearsay": "The Sandfall moves, and not with the wind.",
+  "signs": ["the_sand_moving_with_no_wind", "a_wagon_gone_into_the_ground", "a_ridge_that_was_not_there"],
+  "lives_in": ["plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 6, "count": "best", "stake": "blood"},
+      {"tag": "beasts", "level": 5, "count": "best", "stake": "blood"},
+      {"tag": "traps", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [
+    {"id": "wyrm_tooth", "name": "Wyrm tooth", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A great worm that swims under the sand and comes up under whatever it hears.",
+  "draft": true
+}

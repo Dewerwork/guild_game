@@ -1,0 +1,17 @@
+{
+  "id": "fouled_water",
+  "name": "Fouled water",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["the_whole_street_sick", "a_green_scum_on_the_well", "a_dead_animal_found"],
+  "found_in": ["village", "lake"],
+  "calls_for": [
+    {"tag": "traps", "level": 1, "count": "whole", "stake": "time"}
+  ],
+  "runs": "everywhere",
+  "look_alikes": [],
+  "salvage": [],
+  "lore": "Water gone bad, in a well, a pool or a cistern. Nobody can work while they are sick, and everyone is.",
+  "draft": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "glyph_of_warding",
+  "name": "Glyph of warding",
+  "kind": "wards",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_mark_on_the_floor_that", "a_scorch_shaped_like_a_person", "a_temple_door_nobody_uses", "a_hum_when_someone_reads_aloud", "chalk_dust_that_will_not_sweep"],
+  "found_in": ["shrine", "town", "tomb"],
+  "calls_for": [
+    {"tag": "arcane", "level": 3, "count": "best", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["masters_wards"],
+  "salvage": [
+    {"id": "glyph_chalk", "name": "Glyph chalk", "aspect": "fire", "form": "raw"}
+  ],
+  "lore": "A single mark, drawn by someone who knew how, that waits for the wrong person to pass.",
+  "draft": true
+}

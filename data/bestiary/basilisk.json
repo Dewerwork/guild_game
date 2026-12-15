@@ -4,7 +4,7 @@
   "kind": "monster",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["beasts_turned_to_stone", "a_lizard_as_long", "grass_dead_in_a_line_where"],
+  "signs": ["beasts_turned_to_stone", "a_lizard_as_long", "grass_dead_in_a_line_where", "a_hare_turned_to_stone_mid", "a_smell_of_wet_chalk"],
   "lives_in": ["hills", "ruins", "cave"],
   "calls_for": {
     "by_force": [
@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["cockatrice"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "basilisk_eye", "name": "Basilisk eye", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "A heavy, slow lizard whose look turns flesh to stone. It does not hurry, because it does not need to.",
   "draft": true
 }

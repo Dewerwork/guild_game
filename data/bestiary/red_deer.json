@@ -13,7 +13,9 @@
   },
   "group": {"usual": "pack"},
   "look_alikes": [],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "antler", "name": "Antler", "aspect": "earth", "form": "raw"}
+  ],
+  "lore": "Red deer in a herd, in the crops by night and the woods by day.",
   "draft": true
 }

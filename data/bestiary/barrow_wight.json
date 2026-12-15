@@ -4,7 +4,7 @@
   "kind": "undead",
   "rarity": "uncommon",
   "folk_names": [],
-  "signs": ["comes_out_at_night", "beasts_will_not_go_near", "a_glint_of_old_armour"],
+  "signs": ["comes_out_at_night", "beasts_will_not_go_near", "a_glint_of_old_armour", "the_barrow_door_found_open", "grave_goods_put_back_after_they"],
   "lives_in": ["hills", "tomb", "cairn"],
   "calls_for": {
     "by_force": [
@@ -13,7 +13,9 @@
   },
   "group": {"usual": "one"},
   "look_alikes": ["ghost"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "ectoplasm", "aspect": "soul", "form": "raw"}
+  ],
+  "lore": "A dead lord who keeps his barrow and everything in it. It does not leave the mound, and it does not let anyone else leave with anything.",
   "draft": true
 }

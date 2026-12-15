@@ -1,0 +1,20 @@
+{
+  "id": "hedge_necromancer",
+  "name": "Hedge necromancer",
+  "kind": "folk",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["graves_opened_neatly_from_above", "a_stranger_buying_lamp_oil", "the_dead_walking_in_step"],
+  "lives_in": ["hamlet", "ruins", "tomb"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "undead", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["risen_dead"],
+  "parts": [],
+  "lore": "A scholar of the dead who has stopped asking permission. The walkers are only the start of the work.",
+  "draft": true
+}

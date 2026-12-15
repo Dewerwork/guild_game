@@ -1,0 +1,17 @@
+{
+  "id": "sinking_ground",
+  "name": "Sinking ground",
+  "kind": "ground",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_cow_gone_into_a_hole", "a_field_dropping_a_hands_breadth", "a_crack_across_the_yard_that"],
+  "found_in": ["farmland", "farm"],
+  "calls_for": [
+    {"tag": "traps", "level": 2, "count": "whole", "stake": "blood"}
+  ],
+  "runs": "spot",
+  "look_alikes": ["collapsing_workings"],
+  "salvage": [],
+  "lore": "Ground hollowed underneath by water or old workings, waiting for weight.",
+  "draft": true
+}

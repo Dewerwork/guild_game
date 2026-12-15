@@ -13,7 +13,9 @@
   },
   "group": {"usual": "few"},
   "look_alikes": ["giant_mole"],
-  "parts": [],
-  "lore": "",
+  "parts": [
+    {"id": "badger_pelt", "name": "Badger pelt", "aspect": "body", "form": "raw"}
+  ],
+  "lore": "A badger the size of a calf, digging where it pleases. It is not looking for a fight, and wins the ones it finds.",
   "draft": true
 }
