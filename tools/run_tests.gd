@@ -108,8 +108,10 @@ func _main(args: PackedStringArray) -> int:
 			for path: String in Selection.tests_of(project, selection, true):
 				if Selection.is_slow(path):
 					held.append(path)
+			# The year at scale changes with almost any change to the game, so
+			# it is for a refactor and a build plan's last pull request (CLAUDE.md).
 			if not held.is_empty():
-				print("Also touched, run with --slow: %s." % ", ".join(held))
+				print("Also touched: %s. Add --slow for a refactor, or with a build plan's last pull request." % ", ".join(held))
 	if tests.is_empty():
 		print("No test covers these changes, so there is nothing to run.")
 		return 0
