@@ -81,6 +81,9 @@ const SETTINGS := {
 	# A found piece comes home unread, and is read under the glass at the
 	# desk with reagents (dispatch puzzle K3).
 	"items.reading": true,
+	# Clients give facts; the creature's lines come from the bestiary, blank,
+	# for the clerk to write (dispatch puzzle K5).
+	"interview.facts": true,
 	"sheet.field_min": -3,
 	# Quests are placed on the region map and their distances come from it
 	# (regional map M1); routes are planned at dispatch, and a party may take
@@ -222,6 +225,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("calendar.slots_per_day")
 	settings.erase("debrief.beats")
 	settings.erase("items.reading")
+	settings.erase("interview.facts")
 	settings.merge(BEFORE_3_DECEMBER, true)
 	return settings
 
