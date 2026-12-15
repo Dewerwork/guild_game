@@ -472,7 +472,7 @@ static func lift_curse(sim: Simulation, uid: int) -> Dictionary:
 
 
 ## An armoury row's card, set price and whether the temple could lift a
-## curse, for Simulation._item_row to merge over the row: {"card", "does"
+## curse, for ItemRows.of to merge over the row: {"card", "does"
 ## (the card, where the stock ledger shows what a thing does), "price" (by
 ## what it is now), "cursed", "lift_cost"}; an unread piece's as the glass
 ## shows it (Reading.row). Empty for an item with no enchantment or with the

@@ -76,7 +76,9 @@ static func reagent(data: GameData, aspect: String) -> Dictionary:
 	return {}
 
 
-## The item a reagent with a price is sold as (GameData.from_parts).
+## The item a reagent with a price is sold as, or one the alchemy bench makes
+## is stored as (GameData.from_parts): worth its price, or with none, its
+## value.
 static func item_of(record: Dictionary, doc: Dictionary) -> Dictionary:
 	return {
 		"id": str(record.get("id", "")),
@@ -84,7 +86,7 @@ static func item_of(record: Dictionary, doc: Dictionary) -> Dictionary:
 		"name": str(record.get("name", "")),
 		"kind": KIND,
 		"category": str(doc.get("category", "")),
-		"value": int(record.get("price", 0)),
+		"value": int(record.get("price", 0)) if int(record.get("price", 0)) > 0 else int(record.get("value", 0)),
 		"helps": [],
 		"bonus": 0,
 		"soak": 0,
@@ -118,12 +120,16 @@ static func offer(sim: Simulation, trader: Market.Trader) -> void:
 
 
 ## The measures of an aspect's reagent in the stores, cheapest first: the
-## reagent itself, and any part that serves for it.
+## reagent itself, and any part that serves for it. With the alchemy bench
+## on, a part no longer serves by itself: the bench makes reagents of it
+## (Alchemy, K-56).
 static func measures(sim: Simulation, aspect: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var bench := Alchemy.on(sim.tuning)
 	for entry: Dictionary in sim.armoury:
-		if int(entry["lent"]) == 0 and not bool(entry["lost"]) \
-				and str(sim.data.item_def(str(entry["item"])).get("reagent", "")) == aspect:
+		var item := sim.data.item_def(str(entry["item"]))
+		if int(entry["lent"]) == 0 and not bool(entry["lost"]) and str(item.get("reagent", "")) == aspect \
+				and not (bench and Alchemy.is_material(item)):
 			out.append(entry)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return Market.value_of(sim.data.item_def(str(a["item"])), sim.tuning) \

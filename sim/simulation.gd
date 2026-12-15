@@ -69,7 +69,7 @@ const FIELD_KINDS := {
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
 	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk", "seeded": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
-	"plot_world": "meta", "fallen_places": "meta", "books_known": "clerk",
+	"plot_world": "meta", "fallen_places": "meta", "books_known": "clerk", "alchemy_stocks": "now",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -104,6 +104,7 @@ const SAVE_SKIP := {
 	"plot_world": "the plots' World tables: saved under its own name once a plot has started (Plots.saved)",
 	"fallen_places": "saved under its own name once a place has fallen (Plots.saved)",
 	"books_known": "the clerk's two books: saved under its own name once something is learned (save_extra)",
+	"alchemy_stocks": "the alchemy bench's stocks: saved under its own name once there are any (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -150,6 +151,7 @@ const ACTIONS: Array[String] = [
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
 	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone", "buy_page", "temple_heal", "train",
+	"use_bench",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -364,6 +366,9 @@ var clerk_rank: int = 0
 ## id -> key -> {"day", "source", "from"?} (Books; dispatch puzzle K5a).
 ## Saved under its own name once there is anything (Books.saved).
 var books_known: Dictionary = {}
+## The alchemy bench's stocks: form -> aspect -> measures (Alchemy; dispatch
+## puzzle K10). Saved under its own name once there are any (Alchemy.saved).
+var alchemy_stocks: Dictionary = {}
 ## Good reviews since the last change of rank, warnings standing, and every
 ## monthly review so far (Career.review).
 var good_reviews: int = 0
@@ -964,6 +969,11 @@ func lift_curse(item_uid: int) -> Dictionary:
 ## A step in reading a piece at the desk: open, test or call (Reading.act).
 func read_item(item_uid: int, step: String, args: Array) -> Dictionary:
 	return Reading.act(self, item_uid, step, args)
+
+
+## Works at the alchemy bench: a process on materials, or a recipe (K10; Alchemy.act).
+func use_bench(step: String, args: Array) -> Dictionary:
+	return Alchemy.act(self, step, args)
 
 
 ## The clerk writes a tag and level on a slip's empty line, or clears it (K5).
@@ -2600,14 +2610,14 @@ func trader_view(trader: Market.Trader) -> Dictionary:
 	var stock: Array[Dictionary] = []
 	for entry: Dictionary in trader.stock:
 		var item := data.item_def(str(entry["item"]))
-		stock.append(_item_row(entry, {"price": Market.charge(item, trader.standing, tuning)}))
+		stock.append(ItemRows.of(self, entry, {"price": Market.charge(item, trader.standing, tuning)}))
 	var wants: Array[Dictionary] = []
 	for entry: Dictionary in armoury:
 		if int(entry["lent"]) != 0 or entry["lost"]:
 			continue
 		var pays := Market.pays(data.item_def(str(entry["item"])), def, trader.standing, tuning, _wear_percent(entry))
 		if pays > 0:
-			wants.append(_item_row(entry, {"offer": pays}))
+			wants.append(ItemRows.of(self, entry, {"offer": pays}))
 	var categories: Array[String] = []
 	for category: Variant in def.get("buys", {}):
 		categories.append(str(data.item_categories.get(category, category)))
@@ -2635,37 +2645,8 @@ func armoury_view() -> Array[Dictionary]:
 			var party := find_party(lent)
 			var title := _quest_title(party) if party != null else "?"
 			status = "Lost with the party on \"%s\"" % title if entry["lost"] else "With the party on \"%s\"" % title
-		out.append(_item_row(entry, {"status": status, "in_store": lent == 0 and not entry["lost"]}))
+		out.append(ItemRows.of(self, entry, {"status": status, "in_store": lent == 0 and not entry["lost"]}))
 	return out
-
-
-func _item_row(entry: Dictionary, extra: Dictionary) -> Dictionary:
-	var item := data.item_def(str(entry["item"]))
-	var row := {
-		"uid": int(entry["uid"]),
-		"item": str(entry["item"]),
-		"name": str(item.get("name", "")),
-		# With medicine off, a healing item is used up at dispatch, as before (Q6).
-		"kind": "consumable" if str(item.get("kind", "")) == Medicine.KIND and not Medicine.lent(item, tuning) \
-			else str(item.get("kind", "")),
-		"category": str(data.item_categories.get(str(item.get("category", "")), "")),
-		"description": str(item.get("description", "")),
-		"wear": str(entry.get("wear", "sound")),
-		"room": str(entry.get("room", "armoury")),
-	}
-	if item.get("restores") is Dictionary:
-		row["restores"] = ((item["restores"] as Dictionary).get("conditions", []) as Array).duplicate()
-	# Magic (R7): what a thing does, and whether it is cursed, show only once
-	# Mirabel has appraised it. A magical thing can be lent, like gear.
-	row["magical"] = bool(item.get("magical", false))
-	row["appraised"] = bool(entry.get("appraised", false))
-	row["lendable"] = str(item.get("kind", "")) == "gear" or row["magical"]
-	if row["magical"]:
-		row["does"] = Appraisal.words(item) if row["appraised"] else "Unknown until appraised."
-	row.merge(Appraisal.row(self, item, row["appraised"]))
-	row.merge(extra)
-	row.merge(Enchant.row(self, entry), true)
-	return row
 
 
 ## An applicant waiting at the front desk. Until they have been seen, only
@@ -3043,7 +3024,8 @@ func snapshot() -> Dictionary:
 ## The tutorial week, the day's telling and the plots, each saved only where
 ## it is used.
 func save_extra() -> Dictionary:
-	return Onboarding.saved(onboarding).merged(TownTalk.saved(self)).merged(Plots.saved(self)).merged(Books.saved(self))
+	return Onboarding.saved(onboarding).merged(TownTalk.saved(self)).merged(Plots.saved(self)).merged(Books.saved(self)) \
+		.merged(Alchemy.saved(self))
 
 
 func load_extra(saved: Dictionary) -> void:
@@ -3051,6 +3033,7 @@ func load_extra(saved: Dictionary) -> void:
 	TownTalk.loaded(self, saved)
 	Plots.loaded(self, saved)
 	Books.loaded(self, saved)
+	Alchemy.loaded(self, saved)
 
 
 # --- The morning -----------------------------------------------------------

@@ -371,8 +371,10 @@ func test_random_months_use_every_action_and_replay_exactly() -> void:
 		# training a skill come only with the rooms running themselves (K8),
 		# off in the tests' fixture: tests/test_automatic_rooms.gd sends for
 		# them, and tests/test_resolution_hidden.gd plays a month with them.
+		# The alchemy bench needs items.alchemy (K10), off in the tests'
+		# fixture and the game for now: tests/test_alchemy.gd works it.
 		if action_name in ["set_notes", "hear_passing", "write_request", "plan_route", "note_on_map", "mark_on_map",
-				"lift_curse", "read_item", "write_line", "read_stone", "buy_page", "temple_heal", "train"]:
+				"lift_curse", "read_item", "write_line", "read_stone", "buy_page", "temple_heal", "train", "use_bench"]:
 			continue
 		assert_true(used.has(action_name), "%s was used" % action_name)
 

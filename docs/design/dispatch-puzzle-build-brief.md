@@ -555,6 +555,32 @@ Built and tested with the switch off in the game while David reads a sample, as 
 - **Screen:** a bench paper on the desk top beside the reading paper: the four tools, the stocks, the recipe book (the same book as the rune sheet), and what the guild holds. Pick a process and the materials, or a recipe, and it is done.
 - **Tests:** `tests/test_alchemy.gd` (each process and its form, two aspects needed to distil, a recipe met by any matching stock, the opposite rule with Soul, nothing fails, stocks round-trip through save).
 
+### 15.1 As built, the simulation
+
+K10 is built in parts, as K5 and K8 were. The first is the simulation, behind `items.alchemy`, off in the game and in the tests' fixture: the bench has no screen yet, and the healing items' recipes wait for redesign 20.3.
+
+**Checked against the code first** (at `e2f73aa`, pull request #116), as section 2 asks:
+
+1. **Redesign section 20 is not in the repository.** `docs/design/dispatch-puzzle-redesign.md` is still draft 2, with 19 sections, as pull request #110 noted. This section's own text gives the processes, the stocks, the recipes' shape and the reagents' rule, so those are built. The table in redesign 20.3 (the healing and consumable items alchemy makes, and their recipes; K-29) is not, and is the next thing the bench needs.
+2. **Seventeen materials, not 22.** The 22 loot records that are not relics include five found pieces with an enchantment (the Ashford falchion, the bloodied buckler, the Fenn lockpicks, the griffin-fletched arrows and the fowler's net), which are gear. The materials are the other seventeen: four hides, seven monster parts, four salvage and two herbs. "Herbs" is taken to mean those two; gathered herbs are a healing item that spoils, not a material.
+3. **The books' parts are mostly not things.** The bestiary's parts and the book of perils' salvage are 90 lines with 73 ids, and only seven of those ids are items (venom sacs, ectoplasm, wing membrane, crystal shards, harpy talons, troll blood, wyvern gall). No loot table yields the other 66, so the bench never sees them. The seven agree with their items.
+4. **Nine materials already had an aspect**, as K3's `reagent`: the aspect a part serves for under the glass. `aspect` is added beside it, and the checks hold the two together.
+5. **Grave wax was no item**, having no price. The bench makes it, so a reagent a recipe makes is an item too, sold by nobody. Every item must be worth something (`GameData.validate`), so a reagent with no price gives a `value` in `data/reagents.json`: grave wax 30, a draft, a little under the ectoplasm it takes three of.
+6. **Nothing makes a powder of Water or Soul.** No material of either is dry, so spring water cannot be made at the bench (the hedge mage still sells it), and nothing else needs one yet.
+7. **No reagent is made from tincture.** Steeping works, and its tincture waits for 20.3's healing items.
+8. **`sim/simulation.gd` was 4 lines under its limit.** The armoury's rows moved out (`ItemRows`, `sim/item_rows.gd`, unchanged) to make room, and the limit came down to 10085.
+
+**As built:**
+
+- **Materials** (K-57): each of the seventeen carries `aspect` and `dry` in `data/items.json`, drafts. Hides: wolf pelts and bear hide Body, boar tusks Earth, griffin feathers Wind; all dry. Parts: as their `reagent`; wing membrane, harpy talons and crystal shards dry, the rest wet. Salvage: clockwork parts Mind, old lockwork and dented arms Earth, bandit steel Fire; all dry. Herbs: rare herbs Earth, deepwood mushrooms Mind; both wet. `data/processes.json`'s `categories` names where materials are: every loot record there with no enchantment must be one.
+- **Processes** (`data/processes.json`): as above, each making one measure (K-60): grind one dry, steep one, distil two of one aspect, burn one. The stocks are `alchemy_stocks` on the simulation, form to aspect to count; they are saved under their own name once there are any (`Alchemy.saved`), so a save needs no step and the golden masters do not move.
+- **Recipes** (`data/recipes.json`): `{"id", "makes", "aspect", "needs": [{"form", "aspect"}]}`, where a need's aspect is one named, `opposite` (of the recipe's own) or none, for any (K-58). The seven reagents, by rarity: ember salts, hawk down, spring water and red clay from their powder; sage ink and bone meal from their essence; grave wax from Soul's essence and Soul's ash. What is made goes into the stores on the desk.
+- **One action**, `use_bench(step, args)`: `process` with the process's id and the materials' uids, or `make` with the recipe's id. No stamp, no segment, no fee and no roll (K-31). Refused with the switch off, for what is not in the stores, for what is no material, for a wet material at the mortar, for two aspects at the still, and for stocks that do not answer a recipe.
+- **Under the glass** (K-56): with the bench on, a material no longer serves as a measure by itself (`Reading.measures`); the bench makes the reagent. With it off, K3 is as it was.
+- **The switch needs reading at the desk** (K-59): `Alchemy.on` is `items.alchemy` and `Reading.on`.
+- **Not yet:** the bench on screen (a paper beside the reading paper) and its view, the random player at the bench, the healing items, and the switch on with the golden masters recorded again.
+- **Tests:** `tests/test_alchemy.gd`, as listed above, and that a part serves under the glass only with the bench off, the reagents follow their rarity, the bench replays from the action log, and the checks name a broken file's problems. `tests/test_reagents.gd` now expects grave wax to be an item.
+
 ## 16. What this supersedes
 
 - Quest resolution Q2 to Q5's fit, pooling, discovery, push-on and return encounters are off under `resolution.puzzle`. The files stay until a later cleanup; the switch is the seam.
@@ -622,6 +648,11 @@ Built and tested with the switch off in the game while David reads a sample, as 
 | K-53 | How a ribbon is used | Clicks alone: in at the pages shown, then turning to them, and out from them; kept in the layout record by the block its pages start with, not a page number. K5b's default |
 | K-54 | Which book the dispatch form opens | Either: the form offers both, since the slip cannot say whether the trouble is a creature or a peril. It lies beside the form, a little smaller, over the counter. K5b's default |
 | K-55 | Where the Collegium's page is bought | From the entry's own page, while the trader who copies pages is in town, rather than from a list at the counter. K5b's default |
+| K-56 | Whether a part still serves under the glass with the bench on | No: the bench makes the reagent, which is the point of it (two venom sacs distil into one bone meal, where under K3 they were two measures). With the bench off, K3 stands. K10's default |
+| K-57 | Which loot is a material, and each one's aspect and dryness | The seventeen hides, parts, salvage and herbs, not the five found pieces the brief's 22 counted; their aspects and dryness as 15.1 lists, drafts. Parts keep the aspect they serve for. Nothing is a dry Water or Soul material, so neither powder can be made. K10's default, for David |
+| K-58 | A recipe's need for any aspect | Takes the aspect with the most left, then the first in `data/aspects.json`; the player does not choose. No recipe uses it yet. K10's default |
+| K-59 | What the bench needs on | Reading at the desk, since what it makes are the glass's reagents. K10's default |
+| K-60 | What a process yields | One measure of its form: grind, steep and burn turn one material into one, and distil two into one. K10's default |
 
 ## 18. Pull requests, in order
 

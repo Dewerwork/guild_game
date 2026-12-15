@@ -51,7 +51,7 @@
         "sim/summary.gd", "sim/calendar.gd", "sim/desk_visits.gd", "sim/sim_math.gd", "sim/debrief.gd", "sim/resolver.gd",
         "sim/roads.gd", "sim/gear.gd", "sim/layer_fit.gd", "sim/journeys.gd", "sim/pooling.gd",
         "sim/hazards.gd", "sim/return_trouble.gd", "sim/medicine.gd", "sim/remedies.gd", "sim/road_notes.gd", "sim/debrief_layers.gd", "sim/skills.gd", "sim/puzzle.gd", "sim/cover.gd", "sim/shortfall.gd", "sim/puzzle_view.gd",
-        "sim/enchant.gd", "sim/segments.gd", "sim/beats.gd", "sim/reading.gd", "data/reagents.json", "data/reports/glass.json", "data/reports/beats/*", "data/reports/debrief_beats.json", "data/reports/puzzle.json", "data/reports/enchant.json", "data/reports/segments.json", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
+        "sim/enchant.gd", "sim/segments.gd", "sim/beats.gd", "sim/reading.gd", "sim/alchemy.gd", "sim/item_rows.gd", "data/reagents.json", "data/processes.json", "data/recipes.json", "data/reports/glass.json", "data/reports/beats/*", "data/reports/debrief_beats.json", "data/reports/puzzle.json", "data/reports/enchant.json", "data/reports/segments.json", "data/quests/*", "data/roads/*", "data/remedies/*", "data/classes.json",
         "data/items.json", "data/traders.json", "data/talents.json", "data/field_skills.json", "data/return_trouble.json",
         "data/road_notes.json", "data/reports/debrief_layers.json", "data/skills.json", "data/aspects.json",
         "sim/sheet_knowledge.gd", "data/stones.json", "data/trials.json"],
@@ -72,7 +72,7 @@
         "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd",
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
-        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd",
+        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_reagents.gd", "test_alchemy.gd",
         "test_missing_lines.gd", "test_knowledge.gd", "test_automatic_rooms.gd"]
     },
     "conversation": {

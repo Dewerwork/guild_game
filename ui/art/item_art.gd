@@ -12,7 +12,7 @@ const SIZE := 16
 ## Each thing's shape and two colours come from its record's "picture":
 ## [shape, main, second], the colours by their names in the palette. A
 ## monster remedy is an item too, with a file of its own (Remedies), and so
-## is a reagent with a price (Reading).
+## is a reagent with a price or one the alchemy bench makes (Reading, Alchemy).
 const FILES := {"res://data/items.json": "items", "res://data/furnishings.json": "furnishings",
 	"res://data/reagents.json": "reagents"}
 const REMEDIES := "res://data/remedies"
