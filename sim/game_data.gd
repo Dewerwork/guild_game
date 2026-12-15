@@ -243,6 +243,10 @@ var turns: Array[Dictionary] = []
 ## The questions people ask the clerk, one a file (data/questions/; Questions,
 ## dialog D7).
 var questions: Array[Dictionary] = []
+## "Something on their mind" (dispatch puzzle K9; Minds): {"kinds": [the
+## kinds of data/minds/kinds.json], "scenes": {kind id: [its scenes, from
+## data/minds/<kind id>.json]}}.
+var minds: Dictionary = {}
 ## The bestiary, one creature a file (data/bestiary/<id>.json), in file-name
 ## order: {"id", "name", "signs", "tags": [{"tag", "level"}], "pack_adds",
 ## "draft"} (dispatch puzzle K5; FactsToTags).
@@ -433,6 +437,7 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			(folder[2] as Array).append(record)
 		if not extras.has(folder[0]):
 			data.record_files[folder[0]] = files
+	data.minds = extras["minds"] if extras.has("minds") else Minds.read()
 	for remedy: Dictionary in data.remedies:
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
@@ -942,6 +947,16 @@ func warnings() -> Array[String]:
 		var drafted_records := (folder[1] as Array).filter(func(record: Dictionary) -> bool: return bool(record.get("draft", false)))
 		if not drafted_records.is_empty():
 			out.append("Draft: %s, %d of %d." % [folder[0], drafted_records.size(), (folder[1] as Array).size()])
+	# "Something on their mind" (K9): its kinds and scenes.
+	var kinds_drafted := (minds.get("kinds", []) as Array).filter(func(kind: Variant) -> bool:
+		return kind is Dictionary and bool((kind as Dictionary).get("draft", false)))
+	var scenes_all: Array = []
+	for kind_scenes: Variant in (minds.get("scenes", {}) as Dictionary).values():
+		scenes_all.append_array(kind_scenes)
+	var scenes_drafted := scenes_all.filter(func(scene: Variant) -> bool: return scene is Dictionary and bool(scene.get("draft", false)))
+	if not kinds_drafted.is_empty() or not scenes_drafted.is_empty():
+		out.append("Draft: minds, %d of %d kinds and %d of %d scenes." % [kinds_drafted.size(), (minds.get("kinds", []) as Array).size(),
+			scenes_drafted.size(), scenes_all.size()])
 	# The dispatch puzzle's skill table and the class grants it proposes (K0).
 	for table: Array in [["skills", skill_order.map(func(id: String) -> Dictionary: return skills[id])],
 			["aspects", aspects.values()]]:
@@ -1246,6 +1261,7 @@ func validate() -> Array[String]:
 	problems.append_array(Glimpses.validate(self))
 	problems.append_array(Turns.validate(self))
 	problems.append_array(Questions.validate(self))
+	problems.append_array(Minds.validate(self))
 	problems.append_array(Attributes.validate(self))
 	problems.append_array(Townsfolk.validate(self))
 	problems.append_array(Clients.validate(self))

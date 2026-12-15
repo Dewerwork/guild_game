@@ -594,11 +594,20 @@ func bank_line(kind: String) -> Dictionary:
 	return _line(kind, "", "", _self_facts(), {}, {})
 
 
+## True if something on their mind shows in the hall, as behaviour, until
+## they have told it (CTR-10): a memory they would open with. With Minds
+## (K9), never: what is on their mind comes to the desk as a scene.
+static func has_word(sim: Simulation, who: Adventurer) -> bool:
+	return not Minds.on(sim.tuning) and not opener_memory(who, sim.calendar.day, sim.tuning, sim.knowledge.told_by(who.id)).is_empty()
+
+
 ## What is on their mind today (OnMind): the memory they would open a chat
 ## with, unless they have brought the clerk something already today. {} if
 ## nothing.
 static func mind_memory(sim: Simulation, who: Adventurer) -> Dictionary:
-	if OnMind.spoken_today(sim, who):
+	# With "something on their mind" from events (Minds, K9), no memory opens
+	# a chat: what is on their mind comes to the desk as a scene.
+	if OnMind.spoken_today(sim, who) or Minds.on(sim.tuning):
 		return {}
 	var own := opener_memory(who, sim.calendar.day, sim.tuning, sim.knowledge.told_by(who.id))
 	if not Stances.on(sim.tuning):

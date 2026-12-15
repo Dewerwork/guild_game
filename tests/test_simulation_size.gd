@@ -17,7 +17,11 @@ extends GutTest
 ## were shared (Requests.refusal_reason) to make room for stones and trials,
 ## and as the infirmary's morning round moved out (Infirmary.round) to make
 ## room for the rooms that run themselves.
-const LIMIT := 10200
+## moved out to make room for reading at the desk, and as the rooms' refusals
+## were shared (Requests.refusal_reason) to make room for stones and trials,
+## and as the story beats' conditions moved out (BeatConditions) to
+## make room for what is on their mind (K9).
+const LIMIT := 10170
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:

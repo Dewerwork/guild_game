@@ -134,7 +134,7 @@ static func holds(sim: Simulation, adventurer: Adventurer, record: Dictionary) -
 	for key: String in when:
 		if not OWN_CONDITIONS.has(key):
 			rest[key] = when[key]
-	if not rest.is_empty() and not sim._beat_holds(adventurer, record, rest):
+	if not rest.is_empty() and not BeatConditions.hold(sim, adventurer, record, rest):
 		return false
 	for key: String in when:
 		if not OWN_CONDITIONS.has(key):
