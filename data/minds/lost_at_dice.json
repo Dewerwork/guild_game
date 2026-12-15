@@ -22,7 +22,7 @@
       "choices": [
         {
           "answer": "accept",
-          "text": "I'll have something for you soon. You have my word.",
+          "text": "I'll find you something soon. That's a promise.",
           "reply": [
             {
               "speaker": "self",
@@ -39,7 +39,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Fair. I only asked."
+              "text": "It is. I'll find something myself, then."
             }
           ],
           "effects": {
@@ -48,7 +48,7 @@
         },
         {
           "answer": "later",
-          "text": "Ask me again in a few days.",
+          "text": "See me when the next lot of work comes in.",
           "reply": [
             {
               "speaker": "self",
