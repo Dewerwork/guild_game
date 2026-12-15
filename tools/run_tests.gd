@@ -213,12 +213,13 @@ func _changes(map: Dictionary, since: String) -> Dictionary:
 
 ## A change as Selection.select takes it, with "added" for a file git did
 ## not have at the base, and what Selection needs beyond the path: a hub's
-## diff, a tuning file's text before and after.
+## diff, and a hub's or a tuning file's text before and after.
 func _change(map: Dictionary, base: String, path: String, deleted: bool, added: bool) -> Dictionary:
 	var change := {"path": path, "deleted": deleted, "added": added}
-	if (map.get("hubs", []) as Array).has(path):
+	var hub := (map.get("hubs", []) as Array).has(path)
+	if hub:
 		change["diff"] = _git(["diff", "-U0", base, "--", path])
-	if (map.get("tuning_files", []) as Array).has(path):
+	if hub or (map.get("tuning_files", []) as Array).has(path):
 		change["old_text"] = "" if added else _git(["show", "%s:%s" % [base, path]])
 		change["new_text"] = "" if deleted else FileAccess.get_file_as_string("res://" + path)
 	return change

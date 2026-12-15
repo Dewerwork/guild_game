@@ -1149,10 +1149,14 @@ belong to each. `tools/test_selection.gd` reads it. A change to a file runs:
   the modules whose `tuning` lists a section whose numbers changed;
 - for a hub, a file too central to map whole (`sim/simulation.gd`,
   `sim/game_data.gd`, `sim/save_file.gd`, `sim/adventurer.gd`), the modules
-  whose `keywords` or classes appear in the changed lines or the functions
-  they are in. A change to `simulation.gd` inside the downtime runs `town`;
-- every test, when the map has no place for a file, a hub's changed lines
-  name no module, or a tuning section is in no module. The runner says which.
+  whose `keywords` or classes appear in the changed lines of code or the
+  first lines of the functions they are in. A change to `simulation.gd`
+  inside the downtime runs `town`. Comments count for nothing: a change to
+  a hub's comments alone runs only the modules that cover it and the tests
+  that name it. The function is read from the file, not from the name git
+  writes after `@@`, which for a function added whole is the one above it;
+- every test, when the map has no place for a file, a hub's changed code
+  names no module, or a tuning section is in no module. The runner says which.
 
 Some modules also have `catch_all` globs: any change to the simulation or the
 content runs `golden`, any change to a script in `sim/` or `ui/` runs
