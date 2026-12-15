@@ -9,8 +9,9 @@ extends RefCounted
 ##    (preload("res://...") and the like), followed back to the tests.
 ##  - Tests that name the file's class_name, and tests/test_<its name>.gd.
 ##  - A hub (tests/modules.json "hubs") is too central to map whole: each
-##    changed line, and the function it sits in, is split into words, and the
-##    modules whose keywords or classes appear are picked.
+##    changed line of code, and the first line of the function it sits in,
+##    is split into words, and the modules whose keywords or classes appear
+##    are picked. Comments count for nothing.
 ##  - A tuning file: the sections whose numbers changed pick the modules that
 ##    list them under "tuning".
 ##  - A file the map does not place, a hub whose lines name no module, or a
@@ -102,8 +103,8 @@ static func unknown_modules(project: Dictionary, names: Array[String]) -> Array[
 
 ## The tests a set of changes touches.
 ## Each change: {"path": String, "deleted": bool, "diff": String (git diff
-## -U0 of a hub), "old_text": String and "new_text": String (a tuning file's
-## JSON before and after)}.
+## -U0 of a hub), "old_text": String and "new_text": String (a hub's script
+## or a tuning file's JSON, before and after)}.
 ## Returns {"everything": bool, "tests": {test path: Array[String] reasons},
 ## "modules": Array[String] picked, "notes": Array[String]}.
 static func select(project: Dictionary, changes: Array) -> Dictionary:
@@ -186,7 +187,14 @@ static func _select_hub(project: Dictionary, change: Dictionary, out: Dictionary
 	var path: String = change["path"]
 	_add_modules_of(project, path, out)
 	_add_mentioning(project, path, out)
-	var words := words_in_diff(str(change.get("diff", "")))
+	var diff := str(change.get("diff", ""))
+	if not diff.begins_with("@@") and not diff.contains("\n@@"):
+		_everything(out, "%s changed, and git's diff of it shows no line: pass --module=... to narrow it" % path)
+		return
+	var code := changed_code(diff, str(change.get("old_text", "")), str(change.get("new_text", "")))
+	if code.is_empty():
+		return  # comments and blank lines: the tests that cover or name it are enough
+	var words := words_in(code)
 	var found := 0
 	var modules: Dictionary = project["map"].get("modules", {})
 	for name: String in modules:
@@ -282,24 +290,93 @@ static func class_name_in(text: String) -> String:
 	return found.get_string(1) if found != null else ""
 
 
-## The words of a git diff's changed lines and of the functions they sit in
-## (the text after a hunk's second "@@"), each in snake_case pieces:
-## "KinVisits.notify_kin" gives ["kin", "visits"] and ["notify", "kin"].
-static func words_in_diff(diff: String) -> Array[PackedStringArray]:
-	var text := PackedStringArray()
+## The code a change to a script touches, from git's diff of it (-U0) and the
+## script's text before and after: each changed line that holds code, without
+## its comment, and the first line of the function it sits in, read from the
+## text the line comes from (a removed line from the text before). Comments
+## and blank lines give nothing. The name git writes after a chunk's "@@" is
+## not used: for a function added whole, it is the function above it. With
+## no texts, the changed lines alone.
+static func changed_code(diff: String, old_text: String, new_text: String) -> Array[String]:
+	var texts := {"-": old_text.split("\n"), "+": new_text.split("\n")}
+	var functions := {}
+	var at := {"-": -1, "+": -1}
+	var chunk := RegEx.create_from_string("^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@")
+	var out: Array[String] = []
+	var seen := {}
 	for line: String in diff.split("\n"):
-		if line.begins_with("+++") or line.begins_with("---"):
+		var found := chunk.search(line)
+		if found != null:
+			at["-"] = int(found.get_string(1))
+			at["+"] = int(found.get_string(2))
 			continue
-		if line.begins_with("@@"):
-			var parts := line.split("@@")
-			if parts.size() >= 3:
-				text.append(parts[2])
-		elif line.begins_with("+") or line.begins_with("-"):
-			text.append(line.substr(1))
+		var side := line.left(1)
+		# Before the first chunk come the diff's own headers ("--- a/...").
+		if not at.has(side) or int(at[side]) < 0:
+			continue
+		var number: int = at[side]
+		at[side] = number + 1
+		var code := code_part(line.substr(1)).strip_edges()
+		if code.is_empty():
+			continue
+		if not functions.has(side):
+			functions[side] = functions_of(texts[side])
+		var lines: PackedStringArray = functions[side]
+		var function := lines[number - 1] if number >= 1 and number <= lines.size() else ""
+		for text: String in [code, function]:
+			if not text.is_empty() and not seen.has(text):
+				seen[text] = true
+				out.append(text)
+	return out
+
+
+## For each line of a script, the first line of the function it sits in, or
+## "" outside any function. A line at the left edge that holds code starts a
+## function (func, static func) or something that is not one (var, const,
+## class_name and the like); the lines after it belong to it.
+static func functions_of(lines: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	out.resize(lines.size())
+	var current := ""
+	for index: int in lines.size():
+		var line := lines[index]
+		if not line.is_empty() and line[0] != "\t" and line[0] != " ":
+			var code := code_part(line).strip_edges()
+			if not code.is_empty():
+				current = code if code.begins_with("func ") or code.begins_with("static func ") else ""
+		out[index] = current
+	return out
+
+
+## A line of GDScript without its comment: the text before the first "#"
+## that is not inside a string.
+static func code_part(line: String) -> String:
+	if not line.contains("#"):
+		return line
+	var quote := ""
+	var index := 0
+	while index < line.length():
+		var ch := line[index]
+		if quote.is_empty():
+			if ch == "#":
+				return line.substr(0, index)
+			if ch == "\"" or ch == "'":
+				quote = ch
+		elif ch == "\\":
+			index += 1  # the next character is escaped
+		elif ch == quote:
+			quote = ""
+		index += 1
+	return line
+
+
+## The words of some code, each in snake_case pieces: "KinVisits.notify_kin"
+## gives ["kin", "visits"] and ["notify", "kin"].
+static func words_in(code: Array[String]) -> Array[PackedStringArray]:
 	var out: Array[PackedStringArray] = []
 	var seen := {}
 	var regex := RegEx.create_from_string("[A-Za-z_][A-Za-z0-9_]*")
-	for found: RegExMatch in regex.search_all("\n".join(text)):
+	for found: RegExMatch in regex.search_all("\n".join(PackedStringArray(code))):
 		var snake := to_snake(found.get_string())
 		if seen.has(snake):
 			continue

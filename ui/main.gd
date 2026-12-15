@@ -313,11 +313,26 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_stage)
 	_fit_stage()
 	var data := start_data if start_data != null else GameData.load_default()
-	for problem: String in data.validate():
+	for problem: String in content_problems(data):
 		push_error(problem)
 	_build()
 	use_simulation(Simulation.new(data, _pick_seed(), true, _wants_tutorial()))
 	_offer_saved_campaign()
+
+
+## What data.validate() found, by the content's digest (GameData.digest).
+## The check takes a second and a half, and a test run opens the screen
+## hundreds of times on the same content, so each content is checked once a
+## process. The files under data/ do not change while it runs.
+static var _problems_by_digest: Dictionary = {}
+
+
+## The problems with this content, checked the first time the process sees it.
+static func content_problems(data: GameData) -> Array[String]:
+	var key := data.digest()
+	if not _problems_by_digest.has(key):
+		_problems_by_digest[key] = data.validate()
+	return (_problems_by_digest[key] as Array[String]).duplicate()
 
 
 ## Puts the stage where the window shows it: its bottom edge on the window's,

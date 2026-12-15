@@ -325,10 +325,9 @@ var _party_index: Dictionary = {}
 var _run_index: Dictionary = {}
 var _trader_index: Dictionary = {}
 ## The screen asks for view() several times between actions, so it may keep
-## the last one: cache_views is on only for the screen (Main). Tests and tools
-## that change the state directly leave it off. Every action starts and ends
-## by moving _view_revision on (_record, _done, _refuse), as do the tuning
-## setter, take_notices() and changed(). Not the game's state.
+## the last one: cache_views, on for the screen (Main) and the random player's
+## day. Every action moves _view_revision on (_record, _done, _refuse), as do
+## the tuning setter, take_notices() and changed(). Not the game's state.
 var cache_views: bool = false
 var _view_revision: int = 0
 var _cached_view: Dictionary = {}
