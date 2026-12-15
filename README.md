@@ -1120,7 +1120,7 @@ godot --headless -s tools/run_tests.gd --path . -- --all --slow
 On four processors every script in `tests/` ran in nine and a half minutes
 this way, and the scripts' own times added up to about half an hour (in a
 cloud container with four processors). With the slow test the run took
-seventeen minutes: the year at scale alone takes fourteen, beside the
+twenty-one minutes: the year at scale alone takes eighteen, beside the
 others.
 
 GUT's own command still runs every test in one process. Import the project
@@ -1249,7 +1249,7 @@ clerk is never dismissed (`ScaleWorld.WARNINGS_TO_DISMISS`, more warnings
 than a year can give), so it is always a whole year: the random player's
 clerk is careless, and whether they would last is chance, moved by any
 change to the game. The benchmark at scale plays the same world. It
-takes about fourteen minutes (in a cloud container with four processors), so
+takes about eighteen minutes (in a cloud container with four processors), so
 it is not in the everyday suite. `tools/run_tests.gd` runs it with `--slow`
 when a change touches the simulation or the content. Run it before merging
 a refactor, anything meant to leave what the game does as it was, and with
