@@ -1,12 +1,19 @@
 {
   "id": "hill_goat",
   "name": "Hill goat",
-  "signs": [
-    "shaggy and grey",
-    "horns like a pair of scythes",
-    "thatch eaten off a roof"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["shaggy_and_grey", "horns_like_a_pair_of_scythes", "thatch_eaten_off_a_roof"],
+  "lives_in": ["hills", "mountains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -23,7 +23,7 @@
   "facts": {
     "creature": "troll",
     "count": "pack",
-    "signs": ["a toll demanded at a bridge", "ten feet tall and grey as mud"],
+    "signs": ["a_toll_demanded_at_a_bridge", "ten_feet_tall_and_grey"],
     "described": "There are two lots of them on the Black Bridge, one at each end, and each wants its toll, so my caravans pay twice. Ten feet tall and grey as mud, and a dozen to a side. Somebody has to get them to agree or, failing that, to leave.",
     "draft": true
   }

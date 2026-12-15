@@ -1,12 +1,19 @@
 {
   "id": "crayfish",
   "name": "River crayfish",
-  "signs": [
-    "as long as a boot",
-    "a claw that takes a finger off",
-    "up the slipway at night"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["as_long_as_a_boot", "a_claw_that_takes_a_finger", "up_the_slipway_at_night"],
+  "lives_in": ["river"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

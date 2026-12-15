@@ -1,12 +1,19 @@
 {
   "id": "risen_dead",
   "name": "Risen dead",
-  "signs": [
-    "graves broken open from the inside",
-    "the dead seen walking",
-    "a smell of the grave on the wind"
-  ],
-  "tags": [{"tag": "undead", "level": 2}],
-  "pack_adds": 1,
+  "kind": "undead",
+  "rarity": "common",
+  "folk_names": ["walkers"],
+  "signs": ["graves_broken_open_from_the_inside", "the_dead_seen_walking", "a_smell_of_the_grave"],
+  "lives_in": ["tomb", "abbey", "chapel"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["ghoul"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

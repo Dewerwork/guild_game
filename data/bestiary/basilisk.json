@@ -1,11 +1,19 @@
 {
   "id": "basilisk",
   "name": "Basilisk",
-  "signs": [
-    "beasts turned to stone",
-    "a lizard as long as a cart",
-    "grass dead in a line where it crawled"
-  ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 0
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["beasts_turned_to_stone", "a_lizard_as_long", "grass_dead_in_a_line_where"],
+  "lives_in": ["hills", "ruins", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["cockatrice"],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

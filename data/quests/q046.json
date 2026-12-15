@@ -23,7 +23,7 @@
   "facts": {
     "creature": "golem",
     "count": "one",
-    "signs": ["a body of stone that walks", "doesn't stop for walls"],
+    "signs": ["a_body_of_stone_that_walks", "doesnt_stop_for_walls"],
     "described": "The old stone soldier in the castle yard, the one the children climb, got up on Tuesday night and walked. It is coming towards the town, slowly, and it doesn't stop for walls. Someone has woken it.",
     "draft": true
   }

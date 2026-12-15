@@ -22,7 +22,7 @@
   "facts": {
     "creature": "giant_spider",
     "count": "many",
-    "signs": ["webs too strong to break by hand", "drops on you from the rafters"],
+    "signs": ["webs_too_strong_to_break", "drops_on_you_from_the_rafters"],
     "described": "My weaving shed is strung from wall to wall, so thick the looms are stuck fast, and you cannot break it with your hands. There are dozens of them up in the rafters. They wait there, and they drop on you. I want the shed cleared and my looms working.",
     "draft": true
   }

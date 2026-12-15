@@ -1,12 +1,19 @@
 {
   "id": "dragon",
   "name": "Dragon",
-  "signs": [
-    "smoke with no fire lit",
-    "wings that cover the moon",
-    "rock scorched black"
-  ],
-  "tags": [{"tag": "flying", "level": 4}],
-  "pack_adds": 0,
+  "kind": "dragon",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["smoke_with_no_fire_lit", "wings_that_cover_the_moon", "rock_scorched_black"],
+  "lives_in": ["mountains", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 4, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

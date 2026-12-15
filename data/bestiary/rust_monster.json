@@ -1,12 +1,19 @@
 {
   "id": "rust_monster",
   "name": "Rust monster",
-  "signs": [
-    "like a big armadillo, the size of a hound",
-    "two long feelers on its head",
-    "iron eaten away to rust"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 0,
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["like_a_big_armadillo_the_size", "two_long_feelers_on_its_head", "iron_eaten_away_to_rust"],
+  "lives_in": ["cave", "mine", "ruins"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -1,12 +1,22 @@
 {
   "id": "troll",
   "name": "Troll",
-  "signs": [
-    "ten feet tall and grey as mud",
-    "a toll demanded at a bridge",
-    "a cut that closes as you watch"
-  ],
-  "tags": [{"tag": "heavy_combat", "level": 3}],
-  "pack_adds": 0,
+  "kind": "giant",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["ten_feet_tall_and_grey", "a_toll_demanded_at_a_bridge", "a_cut_that_closes_as_you"],
+  "lives_in": ["hills", "bridge", "cave"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 3, "count": "best", "stake": "blood"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["ogre"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

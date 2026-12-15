@@ -1,12 +1,19 @@
 {
   "id": "polecat",
   "name": "Polecat",
-  "signs": [
-    "a mask across the face",
-    "long in the body and short in the leg",
-    "a stink worse than a fox's"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["a_mask_across_the_face", "long_in_the_body_and_short", "a_stink_worse_than_a_foxs"],
+  "lives_in": ["farmland", "forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["stoat"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

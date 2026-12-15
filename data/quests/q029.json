@@ -24,7 +24,7 @@
   "facts": {
     "creature": "wyvern",
     "count": "one",
-    "signs": ["takes sheep and carries them off", "a sting on its tail like a billhook"],
+    "signs": ["takes_sheep_and_carries_them_off", "a_sting_on_its_tail_like"],
     "described": "Something has been taking sheep off my high pasture and carrying them clean away. My shepherd has seen it: no bigger than a pony, he says, with a sting on its tail like a billhook. He did not say where its mother is.",
     "draft": true
   }

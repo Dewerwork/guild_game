@@ -22,7 +22,7 @@
   "facts": {
     "creature": "ghost",
     "count": "one",
-    "signs": ["a door that won't stay shut", "something breathing with nobody there"],
+    "signs": ["a_door_that_wont_stay_shut", "something_breathing_with_nobody_there"],
     "described": "Gran won't go in the privy. She says something breathes in there when she's sat down, and the door won't stay shut however you latch it. I say it's the draught under the door. But she won't go in, and it's getting urgent.",
     "draft": true
   }

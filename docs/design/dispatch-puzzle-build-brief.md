@@ -389,6 +389,35 @@ Built and tested with the switch off in the game while David approved a sample (
 - **The rest.** The sample was approved. The bestiary now holds 62 creatures (every one in the ordinary quests and The Drive's jobs; the roads' encounters are tags, with no creature to enter), and 24 quests have facts, all at the level their rank asked. Quests whose trouble is people, no creature, a creature the client cannot know of, or a mystery the bestiary would give away keep their own lines. The Drive's slips keep the plot's lines; their entries match most of their jobs, and the README lists the ones that ask more or less. The count rule is fixed at two or three for a few and four or more for a pack.
 - **Tests:** as the brief lists, plus `tests/test_ui_missing_lines.gd`, and `tests/test_resolution_hidden.gd` plays a month with the facts on and finds no slip naming a creature the clerk has not written.
 
+### 10.8 As built, K5a (in progress)
+
+K5a is being built behind a new switch, `books.learning` (tuning section `books`), off in the game and in the tests' fixture until the content is written. With it off, every entry is printed in full from the start and nothing is learned, as K5 had it; with it on, each entry prints by its rarity and the clerk learns the rest. It needs `interview.facts`, and so the puzzle.
+
+- **Records.** The 62 creatures are in bestiary 3.1's shape (`Books`, `sim/books.gd`; `docs/content/creature.md`), their signs as ids into `data/bestiary/signs.json`. The book of perils has its folder, `data/perils/`, its `signs.json` and its template (`docs/content/peril.md`), and no entries yet. The quests' facts give signs as ids. The words of both books are `data/reports/books.json`. `GameData.validate()` checks both books (`Books.validate`): every field known and every needed one there, kinds, rarities, signs, places from the map (`Region.TERRAINS` and `Region.PLACE_KINDS`, and `anywhere`), lines (tag, level 0 to 6, counting, stake, no tag twice in one way), the group or how far it runs, look-alikes, parts (aspect, form, a name where the part is no item) and every sign some entry gives. `Books.sign_pairs` lists the entries that share signs.
+- **Ids and levels** (K-34). Every id stays. Names take the requirements' fuller name for the same creature (the giant rat is the marsh rat, the fox the red fox, the griffin the gryphon). A creature that an ordinary quest's facts use keeps its built tags and levels, so every such quest still asks its true rank's level (`tests/test_facts_to_tags.gd` checks it); the others take the requirements' levels. Where the two disagree it is listed for David. The ghoul is Undead 3, as q027's rank asks.
+  Kept as built, against the requirements' section 8:
+
+  | Entry | As built (by force) | The requirements |
+  | --- | --- | --- |
+  | Barrow wight | Undead 3 | Undead 3, Arcane 1 |
+  | Basilisk | Beasts 3 | Beasts 3, Arcane 2 |
+  | Dragon | Flying 4 | Flying 6, Heavy combat 6, Arcane 4 |
+  | Restless spirit (ghost) | Undead 1 | Undead 1, Arcane 1 |
+  | Siege golem | Arcane 4, Heavy combat 4 | Heavy combat 5, Arcane 3 |
+  | Harpy | Flying 2 | Flying 2, Arcane 1 |
+  | Manticore | Flying 3, Beasts 3 | Flying 3, Heavy combat 4, Beasts 3 |
+  | Troll | Heavy combat 3 | Heavy combat 4 |
+  | Vampire | Undead 4 | Undead 4, Negotiation 3, Arcane 2 |
+  | Wyvern | Flying 4, Beasts 4 | Flying 4, Heavy combat 4, Beasts 3 |
+
+  The brown bear and the drowned spirit are in the built bestiary and not the requirements' (q035; q014 and q036).
+- **Rules.** `FactsToTags.fact_lines` gives the creature's lines (by force, or by bargain where the client wants one and the creature takes one) and the peril's, and stacks the two on a shared tag (K-28). The count rule is K-32; "whole" is K-33. With `books.learning` on, a line's counting and stake come from the entry (K-39). A slip still always has a line staking the job (K1).
+- **What the clerk knows.** `books_known` on the simulation, saved under its own name once something is learned. `Books.printed` gives what a new copy prints (`books.known_at_start` by rarity, or an entry's own `known_at_start`); `Books.knows`, `learn` and `complete` read and write it. Each learned key keeps its day, its source and, where there is one, who it came from.
+- **The view.** `BookViews` gives the screen both books as the clerk's copy shows them: entries in order of name, each row in print or in the clerk's hand with its day and source, a blank for each field not yet known, the "?" levels of an uncommon entry, the indexes of names (with folk names), signs and (for perils) places, and the Bestiary's rules. Until K5b the tracking book's last pages show them. `tests/test_book_views.gd` checks no row shows a field the copy has not printed or learned.
+- **Filling in** (`BookLearning`, `sim/book_learning.gd`). At the debrief, once the party reached the job: the levels and `books.debrief_signs` signs (the client's first), in the lead's party's name; the client's folk name, if they used one, and the count or how far it ran; with the job done and every line covered, the look-alikes and the parts; a part brought home, its line. A rare entry has an uncommon copy's print after its first debrief and everything after `books.rare_debriefs`. Nothing is written before the debrief, and nothing for a creature the client wrongly named. A bill with a trader fills a part's line and a sign (K-38). The Collegium's page is the action `buy_page` (K-37).
+- **The day 56 rule** (K-35): up to `interview.name_creature_until_day`, the month's pool takes only ordinary jobs whose creature and peril are common.
+- **Not yet:** the new creatures and the 30 perils, lore and parts for every entry, perils on the quests' facts, scouting and hall talk (K-36), switching on, and the books on screen (K5b).
+
 ## 11. Stage K6: what the clerk knows
 
 **Covers:** redesign 4. **Simulation:** yes. Switch `sheet.knowledge`. Takes over the character sheet plan's PRs 1, 2 and 4 (section 16).
@@ -520,6 +549,14 @@ Where K7's code fills in what the text above leaves open, or departs from it:
 | K-29 | Which healing items alchemy can make, and their recipes | The table in redesign 20.3; monster remedies stay with tradespeople |
 | K-30 | Collegium page prices | 20, 60 and 150 copper for common, uncommon and rare; rare from clerk rank C |
 | K-31 | Alchemy spends no segment | Yes |
+| K-32 | What a count adds | A pack adds `books.pack_adds` (1) and many `books.many_adds` (2), less what the creature's usual group already adds, so a creature usually in a pack adds nothing for a pack and 1 for many, and a swarm creature nothing; an entry's `group` may give its own figure for a count. K5a's default |
+| K-33 | What "the whole party" counts | `books.whole_rule`, the puzzle's `everyone`. K5a's default |
+| K-34 | The built bestiary against the requirements' | Ids kept; the requirements' fuller names; a creature the quests' facts use keeps its built levels, the rest take the requirements', and the differences are listed for David. K5a's default |
+| K-35 | Where the day 56 rule applies | To the month's pool of ordinary jobs, drawn at each month's start: up to the day, only jobs whose creature and peril are common. Plot jobs are never in it. K5a's default |
+| K-36 | Scouting and hall talk | Write nothing yet: no custom quest is aimed at a creature, and the hall's talk names none. K5a's default, to build when they can |
+| K-37 | The Collegium's page | Bought from a trader whose record sells pages (Magister Quell), while they are at the desk, from the desk budget, for a stamp; a rare page from clerk rank `books.rare_page_rank` 2, Senior clerk, since the clerk's ranks have no C (K-30). K5a's default |
+| K-38 | Which entry a traders' part fills | Every entry that lists the part, its line and `books.trader_signs` (1) sign. K5a's default |
+| K-39 | When the entry's counting and stake apply | Only with `books.learning`; before it, K5's rule and `puzzle.other_stake` stand. K5a's default |
 
 ## 18. Pull requests, in order
 

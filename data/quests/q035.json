@@ -23,10 +23,10 @@
     "creature": "bear",
     "count": "one",
     "wrong_creature": "owlbear",
-    "signs": ["fruit stripped off the low branches"],
+    "signs": ["fruit_stripped_off_the_low_branches"],
     "described": "Something's in my orchard. It's had every apple off the low branches, three nights running, and my son found feathers all down the row. I'll not have him out there after dark until it's gone.",
     "more": "He saw it go over the wall in the moonlight. Brown all over, he says, with round ears and a long snout on it, like a dog's. But he saw the feathers, so there you are.",
-    "more_signs": ["round ears and a long snout"],
+    "more_signs": ["round_ears_and_a_long_snout"],
     "draft": true
   }
 }

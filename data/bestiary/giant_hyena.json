@@ -1,12 +1,19 @@
 {
   "id": "giant_hyena",
   "name": "Giant hyena",
-  "signs": [
-    "spotted, with a sloped back",
-    "shoulder high to a man",
-    "a jaw that cracks a leg like a stick"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["spotted_with_a_sloped_back", "shoulder_high_to_a_man", "a_jaw_that_cracks_a_leg"],
+  "lives_in": ["plains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["hill_dog"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

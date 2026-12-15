@@ -23,7 +23,7 @@
   "facts": {
     "creature": "ogre",
     "count": "one",
-    "signs": ["nine feet tall", "sheep eaten bones and all"],
+    "signs": ["nine_feet_tall", "sheep_eaten_bones_and_all"],
     "described": "Something has sat itself down at Fallow Ford and won't let a soul cross unless they pay it a sheep. Nine feet tall if it's an inch, and it eats them where it sits, bones and all. It's reasonable, I'll say that. It counts. But the flock is running out.",
     "draft": true
   }

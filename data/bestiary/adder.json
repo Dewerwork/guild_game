@@ -1,12 +1,19 @@
 {
   "id": "adder",
   "name": "Hill adder",
-  "signs": [
-    "a black zigzag down the back",
-    "short and thick, as long as a forearm",
-    "found in woodpiles"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": ["zigzag"],
+  "signs": ["a_black_zigzag_down_the_back", "short_and_thick_as_long", "found_in_woodpiles"],
+  "lives_in": ["hills", "farmland"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["marsh_snake"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

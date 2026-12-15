@@ -1,12 +1,20 @@
 {
   "id": "swan",
-  "name": "Swan",
-  "signs": [
-    "wings wider than a barge",
-    "goes for anything on the water",
-    "white, and hissing"
-  ],
-  "tags": [{"tag": "flying", "level": 1}, {"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "name": "Mute swan",
+  "kind": "flyer",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["wings_wider_than_a_barge", "goes_for_anything_on_the_water", "white_and_hissing"],
+  "lives_in": ["river", "lake"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 1, "count": "whole", "stake": "blood"},
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

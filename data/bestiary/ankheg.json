@@ -1,12 +1,20 @@
 {
   "id": "ankheg",
   "name": "Ankheg",
-  "signs": [
-    "earth thrown up in a ridge",
-    "beasts that won't go onto a field",
-    "holes that open under a cow"
-  ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 0,
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["earth_thrown_up_in_a_ridge", "beasts_that_wont_go_onto", "holes_that_open_under_a_cow"],
+  "lives_in": ["farmland", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["giant_grub"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

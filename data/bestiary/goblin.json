@@ -1,12 +1,23 @@
 {
   "id": "goblin",
-  "name": "Goblin",
-  "signs": [
-    "small and green-grey, and quick",
-    "runs in a crowd",
-    "pots and tools gone from the yard"
-  ],
-  "tags": [{"tag": "heavy_combat", "level": 2}],
-  "pack_adds": 1,
+  "name": "Marsh goblin",
+  "kind": "folk",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["small_and_green_grey_and_quick", "runs_in_a_crowd", "pots_and_tools_gone"],
+  "lives_in": ["marsh", "river"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "heavy_combat", "level": 1, "count": "whole", "stake": "time"},
+      {"tag": "traps", "level": 1, "count": "whole", "stake": "time"}
+    ],
+    "by_bargain": [
+      {"tag": "negotiation", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -1,12 +1,19 @@
 {
   "id": "red_deer",
   "name": "Red deer",
-  "signs": [
-    "crops grazed to the ground",
-    "a stag with a full head",
-    "hoofprints like a split heart"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["crops_grazed_to_the_ground", "a_stag_with_a_full_head", "hoofprints_like_a_split_heart"],
+  "lives_in": ["forest", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

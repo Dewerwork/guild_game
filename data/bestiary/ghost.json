@@ -1,12 +1,19 @@
 {
   "id": "ghost",
-  "name": "Ghost",
-  "signs": [
-    "a door that won't stay shut",
-    "something breathing with nobody there",
-    "a cold place that moves about a room"
-  ],
-  "tags": [{"tag": "undead", "level": 1}],
-  "pack_adds": 0,
+  "name": "Restless spirit",
+  "kind": "undead",
+  "rarity": "common",
+  "folk_names": ["ghost"],
+  "signs": ["a_door_that_wont_stay_shut", "something_breathing_with_nobody_there", "a_cold_place_that_moves_about"],
+  "lives_in": ["town", "village", "manor", "ruins"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["barrow_wight"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

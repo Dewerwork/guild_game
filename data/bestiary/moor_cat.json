@@ -1,12 +1,19 @@
 {
   "id": "moor_cat",
   "name": "Moor cat",
-  "signs": [
-    "tawny, as tall as a mastiff",
-    "tufted ears and a stump of a tail",
-    "a full-grown ewe carried off"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["tawny_as_tall_as_a_mastiff", "tufted_ears_and_a_stump", "a_full_grown_ewe_carried_off"],
+  "lives_in": ["hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["owlbear"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

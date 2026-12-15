@@ -1,11 +1,19 @@
 {
   "id": "boar",
-  "name": "Boar",
-  "signs": [
-    "fields rooted up overnight",
-    "tusks that score the bark of trees",
-    "tracks like a pig's, pressed deep"
-  ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 1
+  "name": "Great boar",
+  "kind": "beast",
+  "rarity": "uncommon",
+  "folk_names": ["sickle-tusk"],
+  "signs": ["fields_rooted_up_overnight", "tusks_that_score_the_bark", "tracks_like_a_pigs_pressed_deep"],
+  "lives_in": ["forest", "farmland"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

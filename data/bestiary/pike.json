@@ -1,12 +1,19 @@
 {
   "id": "pike",
   "name": "Great pike",
-  "signs": [
-    "eight feet long, green and gold",
-    "a jaw like a gin trap",
-    "ducks gone from the water"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 0,
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["eight_feet_long_green_and_gold", "a_jaw_like_a_gin_trap", "ducks_gone_from_the_water"],
+  "lives_in": ["river", "lake"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

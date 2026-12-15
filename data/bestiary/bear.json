@@ -1,12 +1,19 @@
 {
   "id": "bear",
-  "name": "Bear",
-  "signs": [
-    "fruit stripped off the low branches",
-    "round ears and a long snout",
-    "a hive torn open for the honey"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "name": "Brown bear",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["fruit_stripped_off_the_low_branches", "round_ears_and_a_long_snout", "a_hive_torn_open"],
+  "lives_in": ["forest", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["owlbear"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

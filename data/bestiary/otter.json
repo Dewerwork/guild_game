@@ -1,12 +1,19 @@
 {
   "id": "otter",
   "name": "River otter",
-  "signs": [
-    "as long as a man's leg",
-    "teeth like a terrier's",
-    "up out of the river at night"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["as_long_as_a_mans_leg", "teeth_like_a_terriers", "up_out_of_the_river"],
+  "lives_in": ["river"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "best", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["beaver"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

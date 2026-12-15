@@ -1,12 +1,19 @@
 {
   "id": "stoat",
   "name": "Stoat",
-  "signs": [
-    "the length of a forearm",
-    "birds killed and left where they fell",
-    "a bite at the back of the neck"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["the_length_of_a_forearm", "birds_killed_and_left_where_they", "a_bite_at_the_back"],
+  "lives_in": ["farmland", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["polecat"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -1,11 +1,21 @@
 {
   "id": "cockatrice",
   "name": "Cockatrice",
-  "signs": [
-    "beasts turned to stone",
-    "a cockerel the size of a goose, with a snake's tail",
-    "eggshells as tough as leather"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["beasts_turned_to_stone", "a_cockerel_the_size", "eggshells_as_tough_as_leather"],
+  "lives_in": ["farmland", "ruins"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "best", "stake": "blood"},
+      {"tag": "arcane", "level": 2, "count": "best", "stake": "blood"},
+      {"tag": "flying", "level": 1, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["basilisk"],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

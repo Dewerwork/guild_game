@@ -1,12 +1,20 @@
 {
   "id": "golem",
-  "name": "Golem",
-  "signs": [
-    "a body of stone that walks",
-    "doesn't stop for walls",
-    "letters cut into it that glow"
-  ],
-  "tags": [{"tag": "arcane", "level": 4}, {"tag": "heavy_combat", "level": 4}],
-  "pack_adds": 0,
+  "name": "Siege golem",
+  "kind": "construct",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["a_body_of_stone_that_walks", "doesnt_stop_for_walls", "letters_cut_into_it_that_glow"],
+  "lives_in": ["ruins", "fort", "tower"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "arcane", "level": 4, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 4, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

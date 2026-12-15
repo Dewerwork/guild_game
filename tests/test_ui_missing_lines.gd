@@ -10,11 +10,9 @@ const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const ON := {"resolution.puzzle": true, "interview.facts": true}
-const BESTIARY := [
-	{"id": "rat", "name": "Rat", "signs": ["sacks chewed"], "tags": [{"tag": "beasts", "level": 1}], "pack_adds": 1},
-]
+const BOOKS := preload("res://tests/book_fixtures.gd")
 const QUEST := {"true_rank": "E", "claimed_rank": "E", "visible_tags": ["beasts"], "distance_days": 0,
-	"facts": {"creature": "rat", "count": "many", "signs": ["sacks chewed"], "described": "Sacks chewed through."}}
+	"facts": {"creature": "rat", "count": "pack", "signs": ["sacks_chewed"], "described": "Sacks chewed through."}}
 
 var main: Main
 
@@ -34,7 +32,7 @@ func after_each() -> void:
 
 func _use(overrides: Dictionary = ON) -> void:
 	main.use_simulation(H.quiet_sim(QUEST, [H.adventurer("a1", "Ranger", "D", {"skill_levels": {"tracking": 2},
-		"skills_proven": {"tracking": "card"}})], overrides, {"bestiary": BESTIARY.duplicate(true)}))
+		"skills_proven": {"tracking": "card"}})], overrides, BOOKS.extras()))
 	H.post(main.sim, "q1", "E")
 	main.refresh()
 

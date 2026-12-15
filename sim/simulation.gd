@@ -69,7 +69,7 @@ const FIELD_KINDS := {
 	"living_paid_week": "now", "arrears": "now", "furnishings": "now", "marks_against": "now",
 	"road_notes": "clerk", "road_raises": "now", "map_notes": "clerk", "seeded": "now",
 	"good_reviews": "now", "warnings": "now", "reviews": "then", "onboarding": "meta", "kin_visits": "now", "town_figures": "then",
-	"plot_world": "meta", "fallen_places": "meta",
+	"plot_world": "meta", "fallen_places": "meta", "books_known": "clerk",
 }
 ## Variables whose records mix two kinds, and what they mix. They are split
 ## when knowledge is built (architecture, phase 5).
@@ -103,6 +103,7 @@ const SAVE_SKIP := {
 	"onboarding": "the tutorial week: saved under its own name only in a campaign that has one (save_extra)",
 	"plot_world": "the plots' World tables: saved under its own name once a plot has started (Plots.saved)",
 	"fallen_places": "saved under its own name once a place has fallen (Plots.saved)",
+	"books_known": "the clerk's two books: saved under its own name once something is learned (save_extra)",
 }
 ## The variables that hold other objects (SaveState).
 const SAVE_OBJECTS := {
@@ -148,7 +149,7 @@ const ACTIONS: Array[String] = [
 	"pin_quest", "take_down", "offer", "move_item", "look_in", "send_to_room", "buy_fixture",
 	"tell_reading", "order_drill", "watch_supper", "order_party_exam", "appraise", "set_ward_share",
 	"talk_staff", "pay_living", "buy_furnishing", "hear_passing", "write_request", "plan_route", "note_on_map",
-	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone",
+	"mark_on_map", "lift_curse", "read_item", "write_line", "read_stone", "buy_page",
 ]
 
 ## Where a thing the guild owns can lie (SIM-9). Only looks: no rule reads it
@@ -360,6 +361,10 @@ var runs: Array[TestRun] = []
 ## The clerk's own rank, which sets what they may sign (D8), their quota and
 ## commission (Career). The monthly review raises it.
 var clerk_rank: int = 0
+## What the clerk has written into the two books at the desk: book -> entry
+## id -> key -> {"day", "source", "from"?} (Books; dispatch puzzle K5a).
+## Saved under its own name once there is anything (Books.saved).
+var books_known: Dictionary = {}
 ## Good reviews since the last change of rank, warnings standing, and every
 ## monthly review so far (Career.review).
 var good_reviews: int = 0
@@ -972,6 +977,11 @@ func read_stone(adventurer_id: String, stone_id: String) -> Dictionary:
 	return SheetKnowledge.read_stone(self, adventurer_id, stone_id)
 
 
+## Buys a copied page of one of the books' entries (BookLearning; K5a).
+func buy_page(trader_id: String, book: String, id: String) -> Dictionary:
+	return BookLearning.buy_page(self, trader_id, book, id)
+
+
 ## The skills someone could be sent to a trial of, for the Send to chit (K6).
 func trial_options(adventurer_id: String) -> Array[Dictionary]:
 	return SheetKnowledge.trial_options(self, adventurer_id)
@@ -1198,6 +1208,7 @@ func debrief(party_id: int) -> Dictionary:
 			party.report[part] = plot_parts[part]
 	RoadSights.report(self, party, quest, survivors)
 	Beats.card(party, survivors, data, calendar.day)
+	BookLearning.debriefed(self, party, quest, outcome["result"] == "completed")
 	var key := debrief_key(party.id)
 	var minutes_talk := Conversation.new(data.dialogs["debrief"], key, "%d|debrief:%d|talk" % [rng_seed, party.id])
 	conversations[key] = minutes_talk
@@ -1784,6 +1795,7 @@ func trade(trader_id: String, buy_uids: Array, sell_uids: Array) -> Dictionary:
 	trader.bargain = null
 	trader.bill_buys.clear()
 	trader.bill_sells.clear()
+	BookLearning.traded(self, trader, bought_items + sold_items)
 	var parts: Array[String] = []
 	if not bought_items.is_empty():
 		parts.append("bought %s for %d copper" % [_item_list(bought_items), spent])
@@ -2327,7 +2339,7 @@ func _build_view() -> Dictionary:
 		out["party_kit"] = true  # The kit is the party's, nobody carrying any one piece (K2).
 	if Segments.on(tuning):
 		out["segments"] = Segments.view(self)  # The day in three segments (K7).
-	out.merge(FactsToTags.views(self))  # The tracking book's bestiary, with the facts on (K5).
+	out.merge(BookViews.view(self))  # The two books, with the facts on (K5, K5a).
 	if plot_world != null:
 		# Only once a plot has started (PB61): the tracking book's Case notes
 		# page, and the strangers' talk at the counter end of the hall.
@@ -2918,20 +2930,14 @@ func form_view(quest: Quest) -> Dictionary:
 		"complete": quest.player_rating > 0 and quest.recommended_party_size > 0 and quest.agreed_reward > 0,
 	}
 	if quest.form_open:
-		var deadline: Variant = null
-		if quest.has_deadline():
-			deadline = quest.deadline_day()
-		var tag_labels: Array[String] = []
-		for tag: String in FactsToTags.slip_tags(quest, data):
-			tag_labels.append(data.tag_label(tag))
 		out.merge({
 			"title": quest.title,
 			"client_text": quest.client_text,
 			"claimed_rank": data.rank_letter(quest.claimed_rank),
-			"visible_tags": tag_labels,
+			"visible_tags": FactsToTags.slip_labels(quest, data),
 			"distance_days": quest.distance_days,
 			"work_days": quest.work_days,
-			"deadline_day": deadline,
+			"deadline_day": quest.deadline_shown(),
 			"trip_days": Outcome.expected_return_day(0, quest.distance_days, quest.work_days),
 		})
 	if quest.fee_open and quest.agreed_reward == 0:
@@ -2942,18 +2948,12 @@ func form_view(quest: Quest) -> Dictionary:
 
 ## What a slip shows. The true rank and hidden hazards appear only after a debrief.
 func quest_view(quest: Quest) -> Dictionary:
-	var deadline: Variant = null
-	if quest.has_deadline():
-		deadline = quest.deadline_day()
-	var tag_labels: Array[String] = []
-	for tag: String in FactsToTags.slip_tags(quest, data):
-		tag_labels.append(data.tag_label(tag))
 	var out := {
 		"id": quest.id,
 		"title": quest.title,
 		"client_text": quest.client_text,
 		"claimed_rank": data.rank_letter(quest.claimed_rank),
-		"visible_tags": tag_labels,
+		"visible_tags": FactsToTags.slip_labels(quest, data),
 		"client_name": quest.client_name,
 		"recommended_party_size": quest.recommended_party_size,
 		"distance_days": quest.distance_days,
@@ -2961,7 +2961,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		"work_days": quest.work_days,
 		"reward": quest.agreed_reward,
 		"notes": quest.notes.duplicate(),
-		"deadline_day": deadline,
+		"deadline_day": quest.deadline_shown(),
 		"rating": data.rank_letter(quest.player_rating) if quest.player_rating > 0 else "",
 		"attempts": quest.attempts,
 		# The trip the slip describes: there, the work, and back.
@@ -3024,13 +3024,14 @@ func snapshot() -> Dictionary:
 ## The tutorial week, the day's telling and the plots, each saved only where
 ## it is used.
 func save_extra() -> Dictionary:
-	return Onboarding.saved(onboarding).merged(TownTalk.saved(self)).merged(Plots.saved(self))
+	return Onboarding.saved(onboarding).merged(TownTalk.saved(self)).merged(Plots.saved(self)).merged(Books.saved(self))
 
 
 func load_extra(saved: Dictionary) -> void:
 	onboarding = Onboarding.loaded(self, saved)
 	TownTalk.loaded(self, saved)
 	Plots.loaded(self, saved)
+	Books.loaded(self, saved)
 
 
 # --- The morning -----------------------------------------------------------
@@ -3284,7 +3285,7 @@ func _refill_quest_pool() -> void:
 	for def: Dictionary in data.quests:
 		var def_id := str(def["id"])
 		if not in_play.has(def_id) and not PlotDesk.withdrawn(self).has(def_id) and Repute.goes_back(self, def) \
-				and not Seeding.waiting_defs(self).has(def_id):
+				and not Seeding.waiting_defs(self).has(def_id) and Books.drawable(self, def):
 			quest_pool.append(def_id)
 
 

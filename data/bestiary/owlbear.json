@@ -1,12 +1,20 @@
 {
   "id": "owlbear",
   "name": "Owlbear",
-  "signs": [
-    "fruit stripped off the low branches",
-    "an owl's face and beak on a bear's body",
-    "stands a yard taller than a door"
-  ],
-  "tags": [{"tag": "beasts", "level": 3}],
-  "pack_adds": 1,
+  "kind": "monster",
+  "rarity": "uncommon",
+  "folk_names": ["hooter", "feather-bear"],
+  "signs": ["fruit_stripped_off_the_low_branches", "an_owls_face_and_beak", "stands_a_yard_taller_than"],
+  "lives_in": ["forest", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "best", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 2, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["moor_cat", "bear"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

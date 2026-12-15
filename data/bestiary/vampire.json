@@ -1,12 +1,19 @@
 {
   "id": "vampire",
   "name": "Vampire",
-  "signs": [
-    "never seen by daylight",
-    "servants pale and short of sleep",
-    "no reflection in a glass"
-  ],
-  "tags": [{"tag": "undead", "level": 4}],
-  "pack_adds": 0,
+  "kind": "undead",
+  "rarity": "rare",
+  "folk_names": [],
+  "signs": ["never_seen_by_daylight", "servants_pale_and_short_of_sleep", "no_reflection_in_a_glass"],
+  "lives_in": ["manor", "tower", "tomb"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 4, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

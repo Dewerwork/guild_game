@@ -23,7 +23,7 @@
   "facts": {
     "creature": "harpy",
     "count": "few",
-    "signs": ["screaming from the rocks"],
+    "signs": ["screaming_from_the_rocks"],
     "described": "Escort my daughter to the Glass Monastery. The drovers say there's screaming from the rocks along the pass, two or three voices, and that something comes down on anyone who walks it alone. The last caravan saw nothing worse than crows. I'd still rather she didn't go alone.",
     "draft": true
   }

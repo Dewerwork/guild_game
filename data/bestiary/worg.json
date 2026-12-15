@@ -1,12 +1,20 @@
 {
   "id": "worg",
   "name": "Worg",
-  "signs": [
-    "a wolf the size of a pony",
-    "howling in the dark before it comes",
-    "goes for the horses' legs"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_wolf_the_size", "howling_in_the_dark_before_it", "goes_for_the_horses_legs"],
+  "lives_in": ["deep_forest", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 3, "count": "whole", "stake": "blood"},
+      {"tag": "heavy_combat", "level": 1, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["wolf"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -1,11 +1,19 @@
 {
   "id": "barrow_wight",
   "name": "Barrow wight",
-  "signs": [
-    "comes out at night",
-    "beasts will not go near its mound",
-    "a glint of old armour in the dark"
-  ],
-  "tags": [{"tag": "undead", "level": 3}],
-  "pack_adds": 0
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["comes_out_at_night", "beasts_will_not_go_near", "a_glint_of_old_armour"],
+  "lives_in": ["hills", "tomb", "cairn"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 3, "count": "best", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "one"},
+  "look_alikes": ["ghost"],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

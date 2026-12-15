@@ -28,7 +28,8 @@
     "appraise": 1,
     "chase": 1,
     "read_item": 0,
-    "read_stone": 1
+    "read_stone": 1,
+    "buy_page": 1
   },
   "intake": {
     "min_slips_per_day": 1,
@@ -211,6 +212,25 @@
   "sheet": {
     "field_min": -3,
     "knowledge": true
+  },
+  "books": {
+    "learning": false,
+    "pack_adds": 1,
+    "many_adds": 2,
+    "through_adds": 1,
+    "everywhere_adds": 2,
+    "peril_stack_adds": 1,
+    "whole_rule": "everyone",
+    "known_at_start": {
+      "common": ["all"],
+      "uncommon": ["name", "kind", "lives_in", "signs:3", "tags"],
+      "rare": ["name", "hearsay"]
+    },
+    "debrief_signs": 2,
+    "trader_signs": 1,
+    "rare_debriefs": 2,
+    "collegium_page": {"common": 20, "uncommon": 60, "rare": 150},
+    "rare_page_rank": 2
   },
   "trials": {
     "fee": 10,

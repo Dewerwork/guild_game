@@ -1,12 +1,20 @@
 {
   "id": "blink_dog",
   "name": "Blink dog",
-  "signs": [
-    "yellow-brown, the size of a wolfhound",
-    "gone, and back three yards to one side",
-    "a dog that isn't there"
-  ],
-  "tags": [{"tag": "beasts", "level": 2}, {"tag": "arcane", "level": 2}],
-  "pack_adds": 0,
+  "kind": "fey",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["yellow_brown_the_size", "gone_and_back_three_yards", "a_dog_that_isnt_there"],
+  "lives_in": ["forest", "deep_forest"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "time"},
+      {"tag": "arcane", "level": 2, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["wolf"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

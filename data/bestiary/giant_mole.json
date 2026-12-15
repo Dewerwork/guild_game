@@ -1,12 +1,19 @@
 {
   "id": "giant_mole",
-  "name": "Giant mole",
-  "signs": [
-    "the size of a terrier, black and blind",
-    "hands like coal shovels",
-    "floors lifted from underneath"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "name": "Great mole",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["the_size_of_a_terrier_black", "hands_like_coal_shovels", "floors_lifted_from_underneath"],
+  "lives_in": ["farmland", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "job"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["badger"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

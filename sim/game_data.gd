@@ -29,6 +29,9 @@ const QUESTIONS_DIR := "res://data/questions"
 ## One creature per file: what it looks like and what it asks of a party
 ## (dispatch puzzle K5; FactsToTags).
 const BESTIARY_DIR := "res://data/bestiary"
+const PERILS_DIR := "res://data/perils"
+## Each book's sign words, beside its records (Books).
+const SIGNS_FILE := "signs.json"
 ## The tutorial week (Onboarding): its start record, curated quests, lessons,
 ## fallbacks and quarrel, each in its own file or folder.
 const ONBOARDING_DIR := "res://data/onboarding"
@@ -244,9 +247,13 @@ var turns: Array[Dictionary] = []
 ## dialog D7).
 var questions: Array[Dictionary] = []
 ## The bestiary, one creature a file (data/bestiary/<id>.json), in file-name
-## order: {"id", "name", "signs", "tags": [{"tag", "level"}], "pack_adds",
-## "draft"} (dispatch puzzle K5; FactsToTags).
+## order, and the book of perils, one peril a file (data/perils/<id>.json),
+## in the shapes Books gives (dispatch puzzle K5a).
 var bestiary: Array[Dictionary] = []
+var perils: Array[Dictionary] = []
+## Each book's signs: book ("bestiary", "perils") -> sign id -> its words,
+## from the signs.json beside its records.
+var book_signs: Dictionary = {"bestiary": {}, "perils": {}}
 ## The villain (data/villains/, one file) and the plots (data/plots/<id>/),
 ## as PlotContent.read gives them: each plot its plot.json record with its
 ## facts, beats, ripples and finale under it. Read-only. Checked by
@@ -275,6 +282,7 @@ var _places_by_id: Dictionary = {}
 var _roads_by_id: Dictionary = {}
 var _townsfolk_by_id: Dictionary = {}
 var _bestiary_by_id: Dictionary = {}
+var _perils_by_id: Dictionary = {}
 
 
 static func load_default() -> GameData:
@@ -426,13 +434,17 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["voices", VOICES_DIR, data.voices], ["facts", FACTS_DIR, data.facts],
 			["misremembering", MISREMEMBERING_DIR, data.misremembering],
 			["glimpses", GLIMPSES_DIR, data.glimpses], ["turns", TURNS_DIR, data.turns],
-			["questions", QUESTIONS_DIR, data.questions], ["bestiary", BESTIARY_DIR, data.bestiary]]:
+			["questions", QUESTIONS_DIR, data.questions], ["bestiary", BESTIARY_DIR, data.bestiary],
+			["perils", PERILS_DIR, data.perils]]:
 		var files: Array = []
 		var records: Variant = extras[folder[0]] if extras.has(folder[0]) else read_records(folder[1], files)
 		for record: Variant in records:
 			(folder[2] as Array).append(record)
 		if not extras.has(folder[0]):
 			data.record_files[folder[0]] = files
+	for book: Array in [["bestiary", BESTIARY_DIR], ["perils", PERILS_DIR]]:
+		var signs_doc: Variant = extras.get(book[0] + "_signs", read_json(str(book[1]).path_join(SIGNS_FILE)))
+		data.book_signs[book[0]] = (signs_doc as Dictionary).duplicate() if signs_doc is Dictionary else {}
 	for remedy: Dictionary in data.remedies:
 		# A remedy is an item too, unless items.json already has the id (Remedies.validate says so).
 		if not data.items.has(str(remedy.get("id", ""))):
@@ -533,7 +545,8 @@ static func read_records(dir_path: String, files: Array = []) -> Array:
 	var names := Array(DirAccess.get_files_at(dir_path))
 	names.sort()
 	for file_name: String in names:
-		if not file_name.ends_with(".json"):
+		# A book's signs sit beside its records (Books).
+		if not file_name.ends_with(".json") or file_name == SIGNS_FILE:
 			continue
 		var record: Variant = read_json(dir_path.path_join(file_name))
 		if record is Dictionary:
@@ -726,6 +739,8 @@ func _validate_traders() -> Array[String]:
 		for field: String in ["id", "name", "trade", "standing", "buys", "sells", "greetings"]:
 			if not trader.has(field):
 				problems.append("Trader %s is missing %s." % [label, field])
+		if trader.has("pages") and not trader["pages"] is bool:
+			problems.append("Trader %s's pages should be true or false: whether they sell copied pages of the books." % label)
 		for category: Variant in trader.get("buys", {}):
 			if not item_categories.has(str(category)):
 				problems.append("Trader %s buys unknown category %s." % [label, category])
@@ -1108,9 +1123,14 @@ func road_def(id: String) -> Dictionary:
 	return _def_in(_roads_by_id, roads, id)
 
 
-## A creature's bestiary record, or {} (FactsToTags).
+## A creature's bestiary record, or {} (Books, FactsToTags).
 func creature_def(id: String) -> Dictionary:
 	return _def_in(_bestiary_by_id, bestiary, id)
+
+
+## A peril's record in the book of perils, or {} (Books, FactsToTags).
+func peril_def(id: String) -> Dictionary:
+	return _def_in(_perils_by_id, perils, id)
 
 
 ## A kind of successor a member of staff can take on (RM-8), from the
@@ -1197,6 +1217,7 @@ func validate() -> Array[String]:
 	problems.append_array(Reading.validate(self))
 	problems.append_array(Segments.validate(self))
 	problems.append_array(Beats.validate(self))
+	problems.append_array(Books.validate(self))
 	problems.append_array(FactsToTags.validate(self))
 	problems.append_array(SheetKnowledge.validate(self))
 	problems.append_array(ReturnTrouble.validate(self))

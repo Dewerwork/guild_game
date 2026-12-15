@@ -1,12 +1,19 @@
 {
   "id": "marsh_eel",
   "name": "Marsh eel",
-  "signs": [
-    "arm-long, as thick as a rolling pin",
-    "hides chewed to lace",
-    "a slick on still water"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["arm_long_as_thick", "hides_chewed_to_lace", "a_slick_on_still_water"],
+  "lives_in": ["marsh", "river"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["lamprey"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

@@ -1,12 +1,20 @@
 {
   "id": "hippogriff",
   "name": "Hippogriff",
-  "signs": [
-    "an eagle's front and a horse's back",
-    "a herd scattered in the night",
-    "a scream like a horse's"
-  ],
-  "tags": [{"tag": "flying", "level": 2}, {"tag": "beasts", "level": 2}],
-  "pack_adds": 1,
+  "kind": "flyer",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["an_eagles_front_and_a_horses", "a_herd_scattered_in_the_night", "a_scream_like_a_horses"],
+  "lives_in": ["hills", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "time"},
+      {"tag": "beasts", "level": 2, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["griffin"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

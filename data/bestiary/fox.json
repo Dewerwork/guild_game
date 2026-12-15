@@ -1,11 +1,19 @@
 {
   "id": "fox",
-  "name": "Fox",
-  "signs": [
-    "hens taken in the night",
-    "tracks like a small dog's",
-    "feathers left by a gap in the fence"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1
+  "name": "Red fox",
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["hens_taken_in_the_night", "tracks_like_a_small_dogs", "feathers_left_by_a_gap"],
+  "lives_in": ["farmland", "forest", "town"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "best", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "few"},
+  "look_alikes": ["stoat", "hill_dog"],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

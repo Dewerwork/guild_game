@@ -23,7 +23,7 @@
   "facts": {
     "creature": "boar",
     "count": "one",
-    "signs": ["fields rooted up overnight", "tusks that score the bark of trees"],
+    "signs": ["fields_rooted_up_overnight", "tusks_that_score_the_bark"],
     "described": "Something has had three of my fields up by the roots, a field a night. The hunters went after it twice and found trees by Ashen Wood with the bark ripped through at knee height, and one set of tracks like a pig's, pressed in deep. They have stopped going."
   }
 }

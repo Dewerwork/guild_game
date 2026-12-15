@@ -1,12 +1,19 @@
 {
   "id": "harpy",
   "name": "Harpy",
-  "signs": [
-    "a woman's face on a vulture's body",
-    "talons like a gaff hook",
-    "screaming from the rocks"
-  ],
-  "tags": [{"tag": "flying", "level": 2}],
-  "pack_adds": 1,
+  "kind": "flyer",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["a_womans_face_on_a_vultures", "talons_like_a_gaff_hook", "screaming_from_the_rocks"],
+  "lives_in": ["mountains", "hills", "crag"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "flying", "level": 2, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

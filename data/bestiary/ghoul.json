@@ -1,11 +1,19 @@
 {
   "id": "ghoul",
   "name": "Ghoul",
-  "signs": [
-    "comes out at night",
-    "graves dug open from below",
-    "bones gnawed and left in a heap"
-  ],
-  "tags": [{"tag": "undead", "level": 2}],
-  "pack_adds": 1
+  "kind": "undead",
+  "rarity": "uncommon",
+  "folk_names": [],
+  "signs": ["comes_out_at_night", "graves_dug_open_from_below", "bones_gnawed_and_left"],
+  "lives_in": ["tomb", "abbey", "chapel"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "undead", "level": 3, "count": "whole", "stake": "blood"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": ["risen_dead"],
+  "parts": [],
+  "lore": "",
+  "draft": true
 }

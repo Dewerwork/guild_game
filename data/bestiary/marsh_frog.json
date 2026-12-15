@@ -1,12 +1,19 @@
 {
   "id": "marsh_frog",
   "name": "Marsh frog",
-  "signs": [
-    "green, as big as a fist",
-    "a well choked solid",
-    "water that stinks of them"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "kind": "water",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["green_as_big_as_a_fist", "a_well_choked_solid", "water_that_stinks_of_them"],
+  "lives_in": ["marsh"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["marsh_toad"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

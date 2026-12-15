@@ -23,7 +23,7 @@
   "facts": {
     "creature": "manticore",
     "count": "one",
-    "signs": ["a man's face on a lion's body", "a tail full of spikes"],
+    "signs": ["a_mans_face_on_a_lions", "a_tail_full_of_spikes"],
     "described": "Something has closed the high pass to my herds. The drover who saw it was drunk, but he swears it had a man's face on a lion's body and a tail full of spikes, and he's not a man with much imagination. I need that pass open.",
     "draft": true
   }

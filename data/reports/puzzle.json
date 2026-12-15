@@ -1,5 +1,5 @@
 {
-  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the bestiary page's words in the tracking book. Draft: David's to reword.",
+  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the rules the Bestiary prints after its entries (K5a). Draft: David's to reword.",
   "draft": true,
   "line": "{tag} {level}, {rule}, for {stake}",
   "level_hidden": "?",
@@ -20,10 +20,7 @@
   "found": "As the party found it",
   "facts": {
     "empty_line": "________, {rule}, for {stake}",
-    "heading": "Bestiary",
-    "pack": "A pack raises each line by {adds}.",
-    "no_pack": "A pack raises nothing.",
-    "count_rule": "How many: one, or a few (two or three), take the entry's lines as they are. A pack (four or more) or a swarm raises each line by what the entry says.",
+    "count_rule": "How many: one, a pair or a few (two or three) take the entry's lines as they are. A pack (four or more) raises each line by {pack} and many by {many}, less what the creature's usual number already brings; the entry says what more of them adds.",
     "terrain_rule": "The road: {cells} squares or more of {terrains}, off the made roads, give a {tag} line.",
     "danger_rule": "A road's line is at the map's danger for it: {levels}.",
     "terrains": {"forest": "forest", "deep_forest": "deep forest", "hills": "hills", "mountains": "mountains", "marsh": "marsh",

@@ -1,12 +1,19 @@
 {
   "id": "wild_pony",
   "name": "Wild pony",
-  "signs": [
-    "dun and shaggy, no higher than a man's chest",
-    "a stallion that won't let anyone near",
-    "a shop front kicked in"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 1,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["dun_and_shaggy_no_higher_than", "a_stallion_that_wont_let_anyone", "a_shop_front_kicked"],
+  "lives_in": ["plains", "hills"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "time"}
+    ]
+  },
+  "group": {"usual": "pack"},
+  "look_alikes": [],
+  "parts": [],
+  "lore": "",
   "draft": true
 }

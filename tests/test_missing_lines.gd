@@ -8,19 +8,17 @@ extends GutTest
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"resolution.puzzle": true, "interview.facts": true, "debrief.beats": true, "stake.gap_death_percent": 0}
-const BESTIARY := [
-	{"id": "rat", "name": "Rat", "signs": ["sacks chewed"], "tags": [{"tag": "beasts", "level": 1}], "pack_adds": 1},
-]
-## Rats, many of them: one line, Beasts 2, blank. The client thinks it an E job, and so it is.
+const BOOKS := preload("res://tests/book_fixtures.gd")
+## Rats, a pack of them: one line, Beasts 2, blank. The client thinks it an E job, and so it is.
 const QUEST := {"true_rank": "E", "claimed_rank": "E", "visible_tags": ["beasts"], "distance_days": 0,
-	"facts": {"creature": "rat", "count": "many", "signs": ["sacks chewed"], "described": "Sacks chewed through."}}
+	"facts": {"creature": "rat", "count": "pack", "signs": ["sacks_chewed"], "described": "Sacks chewed through."}}
 
 
 func _sim(overrides: Dictionary = ON) -> Simulation:
 	var sim := H.quiet_sim(QUEST, [
 		H.adventurer("a1", "Fighter", "D", {"name": "Tamsin Ferrow", "skill_levels": {"hunting": 1}, "skills_proven": {"hunting": "card"}}),
 		H.adventurer("a2", "Ranger", "D", {"name": "Bryn Holt", "skill_levels": {"tracking": 3}, "skills_proven": {"tracking": "card"}}),
-	], overrides, {"bestiary": BESTIARY.duplicate(true)})
+	], overrides, BOOKS.extras())
 	H.post(sim, "q1", "E", 1)
 	return sim
 

@@ -1,12 +1,19 @@
 {
   "id": "field_vole",
   "name": "Field vole",
-  "signs": [
-    "no longer than a thumb",
-    "bark eaten in a ring round a trunk",
-    "grass that moves with them like water"
-  ],
-  "tags": [{"tag": "beasts", "level": 1}],
-  "pack_adds": 0,
+  "kind": "beast",
+  "rarity": "common",
+  "folk_names": [],
+  "signs": ["no_longer_than_a_thumb", "bark_eaten_in_a_ring_round", "grass_that_moves_with_them_like"],
+  "lives_in": ["farmland", "plains"],
+  "calls_for": {
+    "by_force": [
+      {"tag": "beasts", "level": 1, "count": "whole", "stake": "reward"}
+    ]
+  },
+  "group": {"usual": "many"},
+  "look_alikes": ["wood_mouse"],
+  "parts": [],
+  "lore": "",
   "draft": true
 }
