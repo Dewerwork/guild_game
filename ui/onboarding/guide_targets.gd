@@ -23,6 +23,7 @@ const StaffNames := preload("res://ui/staff_names.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
 const OptionTags := preload("res://ui/option_tags.gd")
 const StoreView := preload("res://ui/views/store_view.gd")
+const Paper := preload("res://ui/paper/paper.gd")
 
 const S := 3.0
 ## key: [the view it is in, the mark it takes].
@@ -30,7 +31,7 @@ const TABLE := {
 	"guide": ["desk", "tick"],
 	"hall": ["desk", "tick"],
 	"put_down": ["any", "tick"],
-	"desk_lip": ["desk_top", "tick"],
+	"under_desk": ["shelf", "tick"],
 	"question_sheet": ["talk", "tick"],
 	"sheet:*": ["talk", "tick"],
 	"tone_dial": ["talk", "tick"],
@@ -59,14 +60,14 @@ const TABLE := {
 	"loose_thing": ["any", "tick"],
 	"appraise_circle": ["any", "tick"],
 	"store_place": ["any", "tick"],
-	"crate": ["desk_top", "tick"],
+	"crate": ["shelf", "tick"],
 	"store_plate": ["armoury", "tick"],
 	"trader": ["desk", "tick"],
 	"a_table": ["desk", "tick"],
 	"the_door": ["desk", "tick"],
 	"crib_book": ["shelf", "tick"],
 	"stamp_rack": ["any", "tick"],
-	"slip_tray": ["desk_top", "tick"],
+	"slip_tray": ["desk", "tick"],
 	"bare_cork": ["board", "tick"],
 	"applicant": ["desk", "tick"],
 	"anyone": ["desk", "tick"],
@@ -78,7 +79,7 @@ const TABLE := {
 	"ask_of:*": ["talk", "tick"],
 	"person:*": ["desk", "tick"],
 	"party:*": ["desk", "tick"],
-	"slip:*": ["desk_top", "tick"],
+	"slip:*": ["desk", "tick"],
 	"client:*": ["desk", "tick"],
 	"tag:*": ["any", "tick"],
 	"ask:*": ["talk", "tick"],
@@ -96,7 +97,7 @@ const UP_WAY := Rect2(865, 40, 190, 84)
 const BACK_WAY := Rect2(30, 480, 190, 84)
 ## The view each view is reached from; anything not here is reached from
 ## the hall ("desk"), and a room from the hallway.
-const REACHED_FROM := {"desk_top": "desk", "shelf": "desk_top", "hallway": "desk", "board": "desk", "talk": "desk"}
+const REACHED_FROM := {"shelf": "desk", "hallway": "desk", "board": "desk", "talk": "desk"}
 
 
 ## Every key the table knows, as targets.json writes them.
@@ -143,6 +144,10 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		# tried first, and this one only when nothing else is found.
 		if rect.has_area() and (rect.size.x < MIN_CLICK_WIDE or rect.size.y < MIN_CLICK_TALL):
 			return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": "", "poor": true}
+	if rect.has_area() and now == "desk" and _under_a_paper(main, found, rect):
+		# A paper lies open over it, in the hall or on the desk: Esc puts the
+		# paper down first.
+		return {"key": key, "rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 	if rect.has_area():
 		return {"key": key, "rect": rect, "mark": str(row[1]), "way": false, "press": "", "heading": ""}
 	var way := _way(main, _home(main, key, str(row[0])), now)
@@ -150,6 +155,33 @@ static func find(main: Control, key: String, now: String) -> Dictionary:
 		way["key"] = key
 		return way
 	return {}
+
+
+## Whether a paper lying open at the desk covers the middle of something in
+## the hall or on the desk (a book lifted from the drawer, say), so a click
+## there would land on the paper. What is on a paper, or drawn over every
+## paper (the stamp rack), is not under one.
+static func _under_a_paper(main: Control, found: Variant, rect: Rect2) -> bool:
+	if found is Control:
+		var control := found as Control
+		if not (main.desk_view.is_ancestor_of(control) or main.hall.is_ancestor_of(control)):
+			return false
+	elif not found is Rect2:
+		return false
+	# Every paper showing: those laid at the desk, and the books, which lie
+	# over the whole screen.
+	var showing: Array[Control] = []
+	for node: Node in main.get_tree().get_nodes_in_group(Paper.GROUP):
+		var paper := node as Control
+		if paper != null and main.is_ancestor_of(paper) and paper.is_visible_in_tree():
+			showing.append(paper)
+	for paper: Control in showing:
+		if found is Control and (paper == found or paper.is_ancestor_of(found as Control)):
+			return false
+	for paper: Control in showing:
+		if paper.get_global_rect().has_point(rect.get_center()):
+			return true
+	return false
 
 
 ## The part of someone in the hall that a returned party's card, or someone
@@ -186,16 +218,13 @@ static func _rect_of(found: Variant) -> Rect2:
 	return Rect2()
 
 
-## The view a thing is in now: a slip is in the tray on the desk top until
-## it is pinned, and then on the board in the hall.
+## The view a thing is in now: a slip is in the tray on the desk until it
+## is pinned, and then on the board in the hall; both are in the base view.
 static func _home(main: Control, key: String, listed: String) -> String:
 	if key.begins_with("slip:"):
 		if str(main.layout.slip(key.get_slice(":", 1)).get("state", "")) == "taken":
 			# Someone has taken it to the counter: it is on no cork to go to.
 			return "any"
-		for row: Dictionary in main.sim.view()["desk_slips"]:
-			if str(row["id"]) == key.get_slice(":", 1):
-				return "desk_top"
 		return "desk"
 	match key:
 		"infirmary_keeper":
@@ -205,7 +234,10 @@ static func _home(main: Control, key: String, listed: String) -> String:
 			var loose := _loose(main)
 			if loose.is_empty():
 				return "any"
-			return "desk" if loose.any(func(row: Dictionary) -> bool: return str(row["room"]) == "counter") else "desk_top"
+			# On the desk or the counter; or only under it, fallen or stored.
+			return "desk" if loose.any(func(row: Dictionary) -> bool:
+				return str((main.layout.desk.get("item:%d" % int(row["uid"]), {}) as Dictionary).get("under", "")).is_empty()) \
+				else "shelf"
 		"appraise_circle":
 			return "magic_room" if _holding_thing(main) else "any"
 		"store_plate":
@@ -325,7 +357,7 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"stamp_rack":
 			return main.stamp_rack
 		"slip_tray":
-			return main.desk_top_view.find_child("TraySlips", true, false)
+			return main.desk_view.find_child("TraySlips", true, false)
 		"bare_cork":
 			return _bare_cork(main) if now == "board" else null
 		"candles":
@@ -337,13 +369,16 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"the_board":
 			return main.board_view.find_child("Cork", true, false) if now == "board" else main.desk_view.board
 		"loose_thing":
-			# A thing lying on the counter or the desk top, not in hand.
+			# A thing lying at the counter's end of the desk or on it, or fallen
+			# or stored under it, not in hand.
 			for row: Dictionary in _loose(main):
-				var place := "CounterThing_%d" if str(row["room"]) == "counter" else "DeskThing_%d"
-				var under: Control = main.desk_view if now == "desk" else main.desk_top_view if now == "desk_top" else null
-				var thing := _named(under, place % int(row["uid"])) if under != null else null
-				if thing != null:
-					return thing
+				var places: Array = ["CounterThing_%d", "DeskThing_%d"] if now == "desk" \
+					else ["FloorThing_%d", "DrawerThing_%d"] if now == "shelf" else []
+				var under: Control = main.desk_view if now == "desk" else main.shelf_view
+				for place: String in places:
+					var thing := _named(under, place % int(row["uid"]))
+					if thing != null:
+						return thing
 			return null
 		"appraise_circle":
 			if now != "magic_room":
@@ -358,7 +393,7 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 						return lying
 			return main.magic_room_view.find_child("Circle", true, false) if _holding_thing(main) else null
 		"crate":
-			return main.desk_top_view.crate if now == "desk_top" and not main.hands.carrying_crate else null
+			return main.shelf_view.crate if now == "shelf" and not main.hands.carrying_crate else null
 		"store_plate":
 			var shelves := main.stores.get(now) as StoreView
 			return _named(shelves, "Plate_*") if shelves != null else null
@@ -431,14 +466,16 @@ static func _thing(main: Control, kind: String, id: String, now: String) -> Vari
 		"slip":
 			match now:
 				"desk":
-					# Pinned, but not shown on the small board: the board itself.
+					# In the tray on the desk; else pinned, on the small board, or
+					# not shown there: the board itself.
+					var in_tray: Control = main.desk_view.find_child("DeskSlip_%s" % id, true, false)
+					if in_tray != null:
+						return in_tray
 					var small: Control = main.desk_view.board.small_slip(id)
 					var pinned: bool = (main.sim.view()["board"] as Array).any(func(quest: Dictionary) -> bool: return str(quest["id"]) == id)
 					if small == null and pinned and str(main.layout.slip(id).get("state", "")) != "taken":
 						return main.desk_view.board
 					return small
-				"desk_top":
-					return main.desk_top_view.find_child("DeskSlip_%s" % id, true, false)
 				"board":
 					return main.board_view.slip_on_cork(id)
 	return null
@@ -670,7 +707,7 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 			return {"rect": put_away.get_global_rect(), "mark": "tick", "way": false, "press": "", "heading": ""}
 	# A paper left lying open at the desk (a party's written report, say)
 	# keeps the arrow keys from turning the view: Esc puts it down first.
-	if now in ["desk", "desk_top", "shelf"] and main._counter.is_empty() and main._calling.is_empty() \
+	if now in ["desk", "shelf"] and main._counter.is_empty() and main._calling.is_empty() \
 			and main._top_paper() != null:
 		return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
 	var down := _line_home(main, home)
@@ -683,7 +720,7 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 	if at <= 0:
 		# Not on the way: step back toward the hall first. With a book or a
 		# notice open, Esc is what puts it down.
-		var up: bool = now in ["desk_top", "shelf"] and not main._any_dialog_open()
+		var up: bool = now == "shelf" and not main._any_dialog_open()
 		return {"rect": _on(main, UP_WAY if up else BACK_WAY), "mark": "tick", "way": true,
 			"press": "Up" if up else "Esc", "heading": "up" if up else "left"}
 	var next := down[at - 1]
@@ -692,7 +729,7 @@ static func _way(main: Control, home: String, now: String) -> Dictionary:
 			if now == "talk":
 				# An empty close-up: Esc turns back to the desk.
 				return {"rect": _on(main, BACK_WAY), "mark": "tick", "way": true, "press": "Esc", "heading": "left"}
-		"desk_top", "shelf":
+		"shelf":
 			return {"rect": _on(main, DOWN_WAY), "mark": "tick", "way": true, "press": "Down", "heading": "down"}
 		"hallway":
 			return {"rect": _on(main, RIGHT_WAY), "mark": "tick", "way": true, "press": "Right", "heading": "right"}

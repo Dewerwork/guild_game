@@ -239,7 +239,8 @@ func tick() -> void:
 		_push_apart()
 		for key: String in _order:
 			_keep_on_desk(_bodies[key])
-	for key: String in _order:
+	# Over a copy: whoever hears the fall may take the body away.
+	for key: String in _order.duplicate():
 		var body: Body = _bodies[key]
 		if _moves(body) and body.kind == HEAVY and body.rect.get_center().y > desk.end.y:
 			body.under = "floor"

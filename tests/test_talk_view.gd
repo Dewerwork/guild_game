@@ -1434,7 +1434,7 @@ func test_dispatch_is_those_called_over_and_the_form() -> void:
 	assert_eq(main.view_manager.current(), "talk")
 	assert_eq(main.talk_view.people_ids(), ["a1", "a2"] as Array[String], "in the order they stand in the hall")
 	assert_eq(main.talk_view.front(), "a1")
-	# The waiting form on the lip brings the screen back too: its tags
+	# The waiting form on the desk brings the screen back too: its tags
 	# offer Back to the form.
 	main._input(_key(KEY_ESCAPE))
 	main.desk_view.waiting_form.pressed.emit()
@@ -1469,7 +1469,7 @@ func test_a_search_order_is_those_called_over_and_the_order() -> void:
 	assert_true(main.search_order.visible, "the order is out")
 	assert_eq(main.view_manager.current(), "talk", "the order opens at the counter")
 	main._input(_key(KEY_ESCAPE))
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, it waits on the lip")
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, it waits on the desk")
 	main.call_over("a2")
 	await wait_process_frames(2)
 	_assert_paper_in_talk(main.search_order, "a search")

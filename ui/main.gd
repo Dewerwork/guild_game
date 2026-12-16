@@ -22,7 +22,6 @@ const BoardView := preload("res://ui/views/board_view.gd")
 const Hands := preload("res://ui/hands.gd")
 const ViewManager := preload("res://ui/views/view_manager.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
-const DeskTopView := preload("res://ui/views/desk_top_view.gd")
 const Picture := preload("res://ui/picture.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const QuestSlip := preload("res://ui/desk/quest_slip.gd")
@@ -113,8 +112,6 @@ var sim: Simulation
 
 var view_manager: ViewManager
 var desk_view: DeskView
-## The desk top, a look down from the base view (UXD-3).
-var desk_top_view: DeskTopView
 ## What the clerk says with nobody to say it to: a refusal, a word about
 ## carrying. A bubble at the right edge, above the stamp rack (UX-B5).
 var message: PanelContainer
@@ -468,6 +465,7 @@ func save_campaign() -> String:
 func continue_campaign(game: Dictionary, screen: Dictionary) -> void:
 	use_simulation(Simulation.from_save(sim.data, game))
 	layout.from_dict(screen.get("layout", {}))
+	desk_view.forget_pieces()
 	_notices.assign(screen.get("notices", []))
 	_month_summary = (screen.get("month_summary", {}) as Dictionary).duplicate(true)
 	_kept_papers.assign(screen.get("kept_papers", []))
@@ -574,9 +572,8 @@ func _build() -> void:
 	view_manager.name = "Views"
 	add_child(view_manager)
 	desk_view = DeskView.new()
+	desk_view.layout = layout
 	view_manager.register("desk", desk_view)
-	desk_top_view = DeskTopView.new()
-	view_manager.register("desk_top", desk_top_view)
 	talk_view = TalkView.new()
 	talk_view.skip_moves = skip_moves
 	talk_view.person_clicked.connect(_on_talk_person_clicked)
@@ -590,9 +587,12 @@ func _build() -> void:
 	shelf_view.tracking_pressed.connect(func() -> void: _open_book("tracking"))
 	shelf_view.day_book_pressed.connect(func() -> void: _open_book("day"))
 	shelf_view.armoury_pressed.connect(func() -> void: _open_book("stock"))
-	shelf_view.clerk_book_pressed.connect(func(which: String) -> void: _open_book(which))
 	shelf_view.cash_box_pressed.connect(open_cash_box)
 	shelf_view.purse_pressed.connect(open_purse)
+	shelf_view.crate_pressed.connect(take_crate)
+	shelf_view.drawer_thing_clicked.connect(pick_up_thing)
+	shelf_view.drawer_pressed.connect(put_down_in_drawer)
+	shelf_view.floor_thing_clicked.connect(pick_up_from_floor)
 	board_view = BoardView.new()
 	board_view.layout = layout
 	board_view.slip_rows = _slip_rows
@@ -645,15 +645,14 @@ func _build() -> void:
 	hall = desk_view.hall
 	hall.person_clicked.connect(_on_person_clicked)
 	desk_view.board_pressed.connect(go_to_board)
-	desk_view.lip_pressed.connect(go_to_desk_top)
 	desk_view.calendar_pressed.connect(open_calendar)
 	desk_view.quota_pressed.connect(open_tally)
 	desk_view.message.connect(say)
 	desk_view.waiting_form_pressed.connect(func() -> void:
 		option_tags.open_for("waiting_form", "", OptionTags.options_for("waiting_form", "", sim.view()),
 			desk_view.waiting_form.get_global_rect()))
-	desk_top_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
-	desk_top_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
+	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
+	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
 	hall.overheard_requested.connect(_on_overhear)
 	hall.passing_requested.connect(_on_hear_passing)
 	hall.supper_requested.connect(_on_supper)
@@ -680,14 +679,15 @@ func _build() -> void:
 		if Paper.put_away_by_click:
 			return
 		_on_end_day())
-	desk_top_view.tray_pressed.connect(_on_tray)
-	desk_top_view.month_summary_pressed.connect(_on_month_summary)
+	desk_view.tray_pressed.connect(_on_tray)
+	desk_view.month_summary_pressed.connect(_on_month_summary)
 	desk_view.thing_clicked.connect(pick_up_thing)
-	desk_top_view.thing_clicked.connect(pick_up_thing)
-	desk_top_view.crate_pressed.connect(take_crate)
-	desk_top_view.desk_edge_pressed.connect(put_down_on_desk)
-	desk_top_view.map_for = func() -> Dictionary: return sim.region_map_view()
-	desk_top_view.map_pressed.connect(func() -> void: map_paper.open_for(sim.region_map_view()))
+	desk_view.desk_edge_pressed.connect(put_down_on_desk)
+	desk_view.map_for = func() -> Dictionary: return sim.region_map_view()
+	desk_view.map_pressed.connect(func() -> void: map_paper.open_for(sim.region_map_view()))
+	desk_view.clerk_book_pressed.connect(func(which: String) -> void: _open_book(which))
+	desk_view.folder_pressed.connect(_on_open_file)
+	desk_view.thing_fell.connect(func(_uid: int) -> void: shelf_view.show_things(_thing_rows(sim.view())))
 
 	option_tags = OptionTags.new()
 	option_tags.chosen.connect(_on_tag_chosen)
@@ -850,7 +850,7 @@ func _build() -> void:
 			map_paper.open_for(sim.region_map_view()))
 	# Put down, it lies small on the desk again, as now written and ticked.
 	map_paper.put_down.connect(func() -> void:
-		desk_top_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
+		desk_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
 	add_child(map_paper)
 	for which: String in ["bestiary", "perils"]:
 		var clerk_book := ClerkBook.new(which)
@@ -960,7 +960,7 @@ func _build() -> void:
 func refresh() -> void:
 	StaffNames.use(sim.staff_view())
 	var view := sim.view()
-	desk_top_view.tray_papers = _notices.size() + _kept_papers.size()
+	desk_view.tray_papers = _notices.size() + _kept_papers.size()
 	_note_money(view)
 	_keep_slips_in_step(view)
 	view_manager.show_view(view)
@@ -976,8 +976,9 @@ func refresh() -> void:
 	if not _calling.is_empty():
 		_show_calling(view)
 	desk_view.show_things(_thing_rows(view), hands.held_uids())
-	desk_top_view.show_things(_thing_rows(view), hands.held_uids())
 	desk_view.show_waiting_form(not _calling.is_empty())
+	desk_view.show_folders(_desk_folders())
+	shelf_view.show_things(_thing_rows(view), hands.held_uids())
 	if rooms.has(view_manager.current()):
 		_show_room(view_manager.current(), view)
 	hallway_view.show_view(view)
@@ -1066,16 +1067,12 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_DOWN, KEY_UP] and not _any_dialog_open() \
 			and not option_tags.is_open() and not _typing() and _top_paper() == null:
-		# The down arrow looks down at the desk top, and again under the
-		# desk; up comes back, a step at a time (UXD-3). From the hallway,
-		# down comes back to the desk.
+		# The down arrow looks under the desk; up comes back (DR-4). From the
+		# hallway, down comes back to the desk.
 		if key.keycode == KEY_DOWN and view_manager.current() == "desk":
 			get_viewport().set_input_as_handled()
-			go_to_desk_top()
-		elif key.keycode == KEY_DOWN and view_manager.current() == "desk_top":
-			get_viewport().set_input_as_handled()
 			go_to_shelf()
-		elif key.keycode == KEY_UP and view_manager.current() in ["shelf", "desk_top"]:
+		elif key.keycode == KEY_UP and view_manager.current() == "shelf":
 			get_viewport().set_input_as_handled()
 			view_manager.back()
 		elif key.keycode == KEY_DOWN and view_manager.current() == "hallway":
@@ -2322,6 +2319,8 @@ func _on_open_file(adventurer_id: String) -> void:
 	file_dialog.open_file(adventurer, view, here)
 	file_dialog.show_marks(_marks_by_page("file:" + adventurer_id))
 	_arrange_papers()
+	# Lifted, its folder is off the desk until it is put down again.
+	desk_view.show_folders(_desk_folders())
 	if debug_overlay.visible:
 		debug_overlay.show_debug(sim.debug_view(), adventurer_id)
 
@@ -2740,6 +2739,9 @@ func _on_file_update(adventurer_id: String, field: String, value: String) -> voi
 
 func _on_file_closed(adventurer_id: String, notes: String) -> void:
 	_keep_notes(adventurer_id, notes)
+	# Put down at the desk, outside a talk, it rests there as its folder.
+	if file_dialog.get_parent() == desk_view:
+		_rest_folder(adventurer_id)
 
 
 func _keep_notes(adventurer_id: String, notes: String) -> void:
@@ -2857,8 +2859,8 @@ func _show_next_notice() -> void:
 
 ## The tray's count of papers, which changes as notices are read.
 func refresh_tray() -> void:
-	desk_top_view.tray_papers = _notices.size() + _kept_papers.size()
-	desk_top_view.show_tray(sim.view())
+	desk_view.tray_papers = _notices.size() + _kept_papers.size()
+	desk_view.show_tray(sim.view())
 
 
 ## The morning tray: the next notice waiting, or the newest summary kept in
@@ -3075,11 +3077,11 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 ## The slips on the desk and the small board, as they now stand.
 func _show_slips(view: Dictionary) -> void:
 	var held := hands.held_ids()
-	desk_top_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
+	desk_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
 		return not held.has(str(row["id"]))))
 	var spiked: Array = layout.slips_in("spiked").map(func(id: String) -> String:
 		return str((_slip_rows.get(id, {}) as Dictionary).get("title", id)))
-	desk_top_view.show_spike(spiked)
+	desk_view.show_spike(spiked)
 	desk_view.board.show_board(layout, (view["board"] as Array).size())
 	if view_manager.current() == "board":
 		board_view.show_view(view)
@@ -3118,7 +3120,7 @@ func go_to_room(room: String) -> void:
 
 ## The views a lesson of the tutorial week may wait for the clerk to look at,
 ## and what the game is told was seen.
-const GUIDE_NOTICES := {"desk_top": "desk_top", "hallway": "hallway", "stairs": "own_room"}
+const GUIDE_NOTICES := {"shelf": "under_desk", "hallway": "hallway", "stairs": "own_room"}
 
 
 func _on_moved(_from: String, to: String) -> void:
@@ -3140,11 +3142,12 @@ func _on_moved(_from: String, to: String) -> void:
 	if message.visible:
 		_place_message()
 	# The seal is in reach at the desk, and in every room on its cord (STP-9).
-	stamp_rack.visible = to in ["desk", "desk_top", "talk"] or view_manager.view_of(to) is RoomView
+	stamp_rack.visible = to in ["desk", "talk"] or view_manager.view_of(to) is RoomView
 	if to == "desk":
 		bell_mark.visible = false
 	if to == "shelf":
 		shelf_view.show_view(sim.view())
+		shelf_view.show_things(_thing_rows(sim.view()), hands.held_uids())
 	if _from == "desk" and to != "talk" and not _overheard_key.is_empty() and not _listening:
 		# Talk at a table is left behind in the hall.
 		_round += 1
@@ -3257,8 +3260,10 @@ func pick_up_thing(uid: int) -> void:
 	refresh()
 
 
-## The crate under the desk: takes up everything on the desk and the counter
-## in both hands, or, carried, puts it back (CAR-8).
+## The crate under the desk, beside the drawer (DB-16): takes up everything
+## lying at the desk, on the counter and on the floor under the desk in both
+## hands, or, carried, puts it back (CAR-8). What is stored in the drawer
+## stays there.
 func take_crate() -> void:
 	if hands.carrying_crate:
 		hands.put_crate_back()
@@ -3266,7 +3271,8 @@ func take_crate() -> void:
 		return
 	var things: Array = []
 	for row: Dictionary in sim.view()["armoury"]:
-		if row["in_store"] and str(row["room"]) in ["desk", "counter"]:
+		var stored := str((layout.desk.get("item:%d" % int(row["uid"]), {}) as Dictionary).get("under", "")) == "drawer"
+		if row["in_store"] and str(row["room"]) in ["desk", "counter"] and not stored:
 			things.append({"kind": "thing", "id": "item:%d" % int(row["uid"]), "uid": int(row["uid"]), "title": str(row["name"]),
 				"item": str(row["item"]), "wear": str(row.get("wear", "sound"))})
 	if things.is_empty():
@@ -3293,12 +3299,78 @@ func put_back_held() -> void:
 	refresh()
 
 
-## Puts the thing in hand down on the desk's edge.
-func put_down_on_desk() -> void:
+## Puts the thing in hand down on the desk where it was clicked (`at`, in
+## the desk's space), or, with no place, in the back band's next free place.
+func put_down_on_desk(at: Vector2 = Vector2(-1, -1)) -> void:
 	var item := hands.next_item()
 	if item.is_empty() or str(item.get("kind", "")) != "thing":
 		return
+	var key := "item:%d" % int(item["uid"])
+	var corner := desk_view.band_place(key) if at.x < 0.0 \
+		else (at - DeskView.THING / 2.0).clamp(Vector2.ZERO, DeskView.DESK.size - DeskView.THING)
+	desk_view.put_back(key, corner)
 	_put_thing_down(int(item["uid"]), "desk")
+	desk_view.settle()
+
+
+## Puts the thing in hand into the drawer under the desk, with the stored
+## loot (DR-36b): to the simulation it lies at the desk, as before.
+func put_down_in_drawer() -> void:
+	var item := hands.next_item()
+	if item.is_empty() or str(item.get("kind", "")) != "thing":
+		return
+	var key := "item:%d" % int(item["uid"])
+	var row := _ledger_row(int(item["uid"]))
+	if not row.is_empty() and bool(row.get("furnishing", false)):
+		_say_where("%s is yours, not the guild's. Carry it up to your room." % row["name"])
+		return
+	desk_view.forget_piece(key)
+	layout.put_at_desk(key, 0.0, 0.0, layout.top_desk_layer() + 1, "drawer")
+	_put_thing_down(int(item["uid"]), "desk")
+
+
+## A thing that fell off the desk, clicked on the floor under it: it goes
+## back on the desk, in the back band (DR-39).
+func pick_up_from_floor(uid: int) -> void:
+	var key := "item:%d" % uid
+	layout.forget_at_desk(key)
+	refresh()
+
+
+## The folders resting closed on the desk (DB-5), lowest first: a file put
+## down at the desk lies there as its folder, until more than the desk keeps
+## send the oldest back to the shelf. The file lifted now is not among them.
+func _desk_folders() -> Array:
+	var keys: Array = layout.desk.keys().filter(func(key: String) -> bool:
+		return key.begins_with("file:") and str(layout.desk[key]["under"]).is_empty())
+	keys.sort_custom(func(a: String, b: String) -> bool: return int(layout.desk[a]["layer"]) < int(layout.desk[b]["layer"]))
+	var out: Array = []
+	for key: String in keys:
+		var id := key.get_slice(":", 1)
+		if file_dialog.visible and file_dialog.adventurer_id == id:
+			continue
+		var file := sim.file_view(id)
+		if file.is_empty():
+			layout.forget_at_desk(key)
+			continue
+		out.append(file)
+	return out
+
+
+## A file put down at the desk rests there as its folder, the sheet card on
+## its front, where it lay before it was lifted or in the workspace's next
+## free place (DB-5). The oldest past what the desk keeps goes to the shelf.
+func _rest_folder(adventurer_id: String) -> void:
+	var key := "file:%s" % adventurer_id
+	var place: Vector2 = desk_view.folder_place(key)
+	if layout.desk.has(key):
+		place = Vector2(float(layout.desk[key]["x"]), float(layout.desk[key]["y"]))
+	layout.put_at_desk(key, place.x, place.y, layout.top_desk_layer() + 1)
+	var resting: Array = layout.desk.keys().filter(func(other: String) -> bool: return other.begins_with("file:"))
+	resting.sort_custom(func(a: String, b: String) -> bool: return int(layout.desk[a]["layer"]) < int(layout.desk[b]["layer"]))
+	while resting.size() > DeskView.FOLDERS_KEPT:
+		layout.forget_at_desk(str(resting.pop_front()))
+	desk_view.show_folders(_desk_folders())
 
 
 ## A thing in a store was clicked: with nothing to put down, pick it up.
@@ -3422,7 +3494,8 @@ func _say_where(text: String) -> void:
 
 
 ## Rings the bell when someone new comes to the counter while the clerk is
-## away from the desk (SCR-8); its mark shows until the clerk is back.
+## away from the desk (SCR-8): in the hallway or a room, not under the desk
+## (DB-7). Its mark shows until the clerk is back.
 func _ring_for_newcomers(view: Dictionary) -> void:
 	var now := {}
 	for row: Dictionary in view["desk"]:
@@ -3441,7 +3514,7 @@ func _ring_for_newcomers(view: Dictionary) -> void:
 		now["party:%s" % row["id"]] = true
 	var newcomer := now.keys().any(func(key: String) -> bool: return not _at_counter.has(key))
 	_at_counter = now
-	if newcomer and view_manager.current() != "desk" and view_manager.current() != "":
+	if newcomer and not view_manager.current() in ["desk", "shelf", ""]:
 		bell_mark.visible = true
 		if _bell.is_inside_tree():
 			_bell.play()
@@ -3871,19 +3944,12 @@ func go_to_shelf() -> void:
 	await view_manager.go("shelf", "tilt_down")
 
 
-## Looks down at the desk top from the base view (UXD-3).
-func go_to_desk_top() -> void:
-	if view_manager.is_moving() or view_manager.current() == "desk_top":
-		return
-	await view_manager.go("desk_top", "tilt_down" if view_manager.current() == "desk" else "tilt_up")
-
-
-## A book taken from the drawer under the desk: the view goes up to the
-## desk top, and the book lies open there (UXD-3).
+## A book taken from the drawer under the desk, or from the bookends: the
+## view comes up to the desk, and the book is lifted there (DR-36a).
 func _open_book(which: String) -> void:
 	_book_from_shelf = view_manager.current() == "shelf"
-	if view_manager.current() != "desk_top":
-		await view_manager.go("desk_top", "tilt_up")
+	if view_manager.current() == "shelf":
+		await view_manager.go("desk", "tilt_up")
 	match which:
 		"tracking":
 			_on_tracking_book()
@@ -3897,8 +3963,8 @@ func _open_book(which: String) -> void:
 			_open_clerk_book(which)
 
 
-## Opens one of the clerk's two books (K5b): from the drawer, on the desk top
-## as the other books are; or beside the dispatch form (`beside`), a little
+## Opens one of the clerk's two books (K5b): from the bookends, lifted over
+## the desk as the other books are; or beside the dispatch form (`beside`), a little
 ## smaller over the counter, where it stays open while the form is written
 ## on and goes with it. One book lies beside the form at a time.
 func _open_clerk_book(which: String, beside: Control = null) -> void:
@@ -3956,17 +4022,14 @@ func _on_map_note(cell: Vector2i, text: String) -> void:
 		map_paper.open_for(sim.region_map_view())
 
 
-## A book taken from the drawer under the desk is put down: the view goes
-## back under the desk, where the other books and the drawer's stamps are.
-## What changed on the shelf meanwhile is shown there then.
+## A book taken from the drawer under the desk is put down: it goes back in
+## the drawer, and the view stays on the desk (DR-36a). What changed on the
+## shelf meanwhile is shown now.
 func _on_book_put_down() -> void:
 	if not _book_from_shelf:
 		return
 	_book_from_shelf = false
-	if view_manager.current() != "desk_top" or _any_dialog_open() or view_manager.is_moving():
-		return
-	await go_to_shelf()
-	_show_shelf_changes()
+	_show_shelf_changes.call_deferred()
 
 
 ## Notes each change to the desk budget and the purse, as the view shows

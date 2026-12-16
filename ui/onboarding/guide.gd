@@ -101,7 +101,7 @@ func refresh() -> void:
 	_view = main.sim.onboarding_view()
 	var guide: Dictionary = _view.get("guide", {})
 	main.hall.show_guide(guide)
-	main.desk_top_view.show_guide(guide)
+	main.desk_view.show_guide(guide)
 	main.shelf_view.show_crib_book(is_on())
 	marks.quick = main.skip_moves
 	slip.quick = main.skip_moves

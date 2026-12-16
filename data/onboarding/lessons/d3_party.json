@@ -101,7 +101,7 @@
     },
     {
       "task": "Send three together",
-      "how": "Press Esc until you are at the hall, then press Down for the desk top. Click the new slip and choose Dispatch. Click the squares beside three names. Then pick up the guild seal and click its box.",
+      "how": "Press Esc until you are at the desk. Click the new slip in the slip tray and choose Dispatch. Click the squares beside three names. Then pick up the guild seal and click its box.",
       "points_at": [
         "tag:dispatch_slip",
         "dispatch_form",

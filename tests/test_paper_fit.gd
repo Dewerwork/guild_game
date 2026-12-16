@@ -446,8 +446,8 @@ func test_the_desk_with_slips_in_the_tray_and_on_the_spike() -> void:
 		H.post(sim, str(client["id"]), "D")
 	main.refresh()
 	main.take_slip(str(sim.desk_slips[0]))
-	await main.go_to_desk_top()
-	await _check(main.desk_top_view, "the desk top with slips in the tray and on the spike")
+	await main.view_manager.go("desk")
+	await _check(main.desk_view, "the desk with slips in the tray and on the spike")
 	await wait_process_frames(3)
 	assert_eq(_hands_problems(), [] as Array[String], "a slip in hand fits the picture")
 
@@ -488,9 +488,7 @@ func test_the_desk_with_things_on_it_and_the_counter_and_the_crate() -> void:
 		sim._store("healing_draught", "sound", "counter")
 	sim.changed()  # changed directly, not by an action: tell the view cache
 	main.refresh()
-	await _check(main.desk_view, "the hall with things on the counter")
-	await main.go_to_desk_top()
-	await _check(main.desk_top_view, "the desk top with things on it")
+	await _check(main.desk_view, "the hall and the desk with things on the counter and the desk")
 	main.take_crate()
 	await wait_process_frames(3)
 	assert_eq(_hands_problems(), [] as Array[String], "the crate in both hands fits")
@@ -808,13 +806,10 @@ func test_the_desk_with_everything_on_it() -> void:
 	view["log"] = lines
 	main.desk_view.show_view(view)
 	main.say(H.long_text(150))
-	await _check(main.desk_view, "the hall and the desk's lip")
+	await _check(main.desk_view, "the hall and the desk")
 	await wait_process_frames(3)
 	assert_true(main.message.is_visible_in_tree())
 	assert_eq(_problems(main.message), [] as Array[String], "a long message fits")
-	await main.go_to_desk_top()
-	main.desk_top_view.show_view(view)
-	await _check(main.desk_top_view, "the desk top with everything on it")
 
 
 # --- Papers the rework added ---------------------------------------------------------

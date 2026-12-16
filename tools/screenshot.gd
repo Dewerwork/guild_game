@@ -9,8 +9,10 @@ extends SceneTree
 ## Every picture is saved twice: at 1920 by 1080 (name_1080.png) and at
 ## 1920 by 1200 (name_1200.png), where the taller window shows more above.
 ##
-## Always: the base view (the hall and the desk's lip), the desk top, under
-## the desk, the board, the hallway, and each room.
+## Always: the base view (the hall and the desk), under the desk, the board,
+## the hallway, and each room; then the desk in use in the evening (files
+## resting, a form put aside) and under the desk in use (a thing stored in
+## the drawer, one on the floor).
 ## With --dialogs also: every kind of paper (the first and second page of a
 ## long one), the talk view for each dealing (a chat with its transcript and
 ## a file over it, a client's posting, a sign-up, a dispatch, a debrief and
@@ -25,7 +27,7 @@ extends SceneTree
 ## With --tutorial it plays the outgoing clerk's last week instead, with the
 ## player who knows nothing but the screen (tools/mark_follower.gd), and
 ## saves that week's pictures as that player comes to them: the letter of
-## appointment, her first scene, the arrow down to the desk top, the first
+## appointment, her first scene, the arrow down under the desk, the first
 ## talk, the sign-up and posting forms mid-way, the bare cork to pin to, the
 ## dispatch form, the early end, the second morning, a debrief, day 4's
 ## overdue party marked on the way to the drawer and at it, the hallway and
@@ -155,8 +157,6 @@ func _go(id: String) -> bool:
 
 func _views() -> void:
 	await _shot("hall")
-	await main.go_to_desk_top()
-	await _shot("desk_top")
 	await main.go_to_shelf()
 	await _shot("under_the_desk")
 	await _leave()
@@ -166,11 +166,50 @@ func _views() -> void:
 	await main.go_to_hallway(true)
 	await _shot("hallway")
 	for id: String in main.view_manager._views.keys():
-		if id in ["desk", "desk_top", "talk", "board", "shelf", "hallway"]:
+		if id in ["desk", "talk", "board", "shelf", "hallway"]:
 			continue
 		if await _go(id):
 			await _shot("room_%s" % id)
 	await _leave()
+	await _desk_in_use()
+
+
+## The desk in use, in the evening: things along the back band, three files
+## put down resting with their sheet cards, a form put aside, the candlelight;
+## then under the desk with a thing stored in the drawer and one on the floor.
+func _desk_in_use() -> void:
+	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use"):
+		return
+	var moved := 0
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if row["in_store"] and str(row["room"]) == "armoury" and moved < 6:
+			main.sim.move_item(int(row["uid"]), "desk")
+			moved += 1
+	main.refresh()
+	var files := main.sim.files_view()
+	for i: int in range(mini(3, files.size())):
+		main._on_open_file(str(files[i]["id"]))
+		await _settle(2)
+		main.file_dialog.close_file()
+		await _settle(2)
+	main.desk_view.show_waiting_form(true)
+	main.desk_view.show_evening(true)
+	await _shot("desk_in_use")
+	var desk := main.desk_view
+	var things: Array = desk.motion.keys().filter(func(key: String) -> bool: return key.begins_with("item:"))
+	if things.size() >= 2:
+		desk.put_back(str(things[0]), Vector2(960, 300))
+		desk.motion.push(str(things[0]), Vector2(0, 2400))
+		for i: int in range(120):
+			desk.motion.tick()
+		main.pick_up_thing(int(str(things[1]).get_slice(":", 1)))
+		main.put_down_in_drawer()
+	main.refresh()
+	await main.go_to_shelf()
+	await _shot("under_the_desk_in_use")
+	desk.show_waiting_form(false)
+	await _leave()
+	main.refresh()
 
 
 # --- The papers ---------------------------------------------------------------------
@@ -207,15 +246,13 @@ func _papers() -> void:
 		main.open_send_chit(someone)
 		await _paper("paper_send_chit", main.send_chit)
 		await _leave()
-	# Books and ledgers from the desk top and under the desk.
-	await main.go_to_desk_top()
+	# Books and ledgers from the desk and under it.
 	for entry: Array in [["paper_slip_tray", main._on_tray, main.dispatch_form], ["paper_tracking_book", main._on_tracking_book, main.tracking_book],
 			["paper_stock_ledger", main._on_armoury, main.armoury_dialog], ["paper_calendar", main.open_calendar, main.notice_dialog],
-			["paper_tally", main.open_tally, main.notice_dialog], ["paper_map", main.desk_top_view.map_pressed.emit, main.map_paper]]:
+			["paper_tally", main.open_tally, main.notice_dialog], ["paper_map", main.desk_view.map_pressed.emit, main.map_paper]]:
 		(entry[1] as Callable).call()
 		await _paper(str(entry[0]), entry[2])
 		await _leave()
-		await main.go_to_desk_top()
 	await main._open_book("day")
 	await _paper("paper_day_book", main.day_book)
 	await _leave()

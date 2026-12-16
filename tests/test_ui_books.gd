@@ -55,11 +55,14 @@ func _bestiary() -> ClerkBook:
 	return main.clerk_books["bestiary"] as ClerkBook
 
 
-## Opens a book from the drawer under the desk, as the clerk does.
+## Takes a book down as the clerk does: the bestiary and the book of perils
+## from the bookends on the desk (DS3), the ledgers from the drawer under it.
 func _open_from_drawer(node_name: String) -> void:
-	await main.go_to_shelf()
-	var book := main.shelf_view.find_child(node_name, true, false) as BaseButton
-	assert_not_null(book, "the drawer holds %s" % node_name)
+	var book := main.desk_view.find_child(node_name, true, false) as BaseButton
+	if book == null:
+		await main.go_to_shelf()
+		book = main.shelf_view.find_child(node_name, true, false) as BaseButton
+	assert_not_null(book, "the bookends or the drawer hold %s" % node_name)
 	if book != null:
 		book.pressed.emit()
 	await wait_process_frames(3)
@@ -75,19 +78,20 @@ func _texts(root: Node) -> String:
 	return "\n".join(PackedStringArray(out))
 
 
-func test_the_drawer_holds_the_two_books_with_the_facts_on() -> void:
+func test_the_bookends_hold_the_two_books_with_the_facts_on() -> void:
 	_use()
-	await main.go_to_shelf()
+	await wait_process_frames(1)
 	for node_name: String in ["BestiaryBook", "PerilsBook"]:
-		var book := main.shelf_view.find_child(node_name, true, false) as Control
+		var book := main.desk_view.find_child(node_name, true, false) as Control
 		assert_not_null(book, node_name)
 		if book != null:
-			assert_true(book.is_visible_in_tree(), "%s stands in the drawer" % node_name)
+			assert_true(book.is_visible_in_tree(), "%s stands in the bookends on the desk" % node_name)
+		assert_null(main.shelf_view.find_child(node_name, true, false), "%s is not in the drawer" % node_name)
 	_use({"resolution.puzzle": true})
 	await wait_process_frames(1)
 	for node_name: String in ["BestiaryBook", "PerilsBook"]:
-		var book := main.shelf_view.find_child(node_name, true, false) as Control
-		assert_true(book == null or not book.visible, "no %s with the facts off" % node_name)
+		var book := main.desk_view.find_child(node_name, true, false) as Control
+		assert_true(book == null or not book.is_visible_in_tree(), "no %s with the facts off" % node_name)
 
 
 func test_a_book_opens_at_its_contents_and_its_links_turn_the_pages() -> void:
@@ -114,7 +118,7 @@ func test_a_book_opens_at_its_contents_and_its_links_turn_the_pages() -> void:
 		_press(stone, "Link_lizard")
 		await wait_process_frames(2)
 		assert_eq(book.page, book.page_of_block("Entry_lizard"), "turned to the lizard's page")
-	assert_eq(main.view_manager.current(), "desk_top", "opened on the desk")
+	assert_eq(main.view_manager.current(), "desk", "opened on the desk")
 	book.put_away()
 	await wait_process_frames(3)
 

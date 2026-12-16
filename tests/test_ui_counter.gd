@@ -81,13 +81,13 @@ func _to_hall() -> void:
 
 
 ## A book from under the desk: the clerk looks down there and takes it out,
-## and it lies open on the desk top.
+## and it lies open on the desk.
 func _open_book(node_name: String) -> void:
 	await _to_hall()
 	await main.go_to_shelf()
 	_press(node_name, main.shelf_view)
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk_top", "the book lies open on the desk top")
+	assert_eq(main.view_manager.current(), "desk", "the book lies open on the desk")
 
 
 ## What has been said in the talk at the counter, every line.

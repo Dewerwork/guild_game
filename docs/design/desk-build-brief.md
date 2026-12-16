@@ -1,6 +1,6 @@
 # Desk Build Brief: Two States, the Lever and the Kits
 
-Draft 2, 16 December 2026. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
+Draft 2, 16 December 2026; sections 5.1, 6.1 and 7.1 record DS1 to DS3 as built. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
 
 This brief turns the desk redesign into work. It was checked against the code at 8691c9c. It also builds the book of enchantments (`docs/design/enchantments-book-requirements.md`, draft 1). It builds the redesign's proposals ([P]) as written unless a decision here gives one a shape; the redesign's decisions ([D]) are fixed. Where the redesign leaves a detail open, this brief decides it and lists the decision in section 14 (DB-1 onward), so David can overrule it before or during the build. Stages are DS1 to DS7, so they are not confused with the dialog stages D1 to D8 or the layout decisions D1 onward.
 
@@ -141,6 +141,24 @@ Where DS1's code fills in what the text above leaves open:
   - `test_carrying.gd` and `test_board_view.gd`: their desk-top checks move to the desk.
   - `test_ui_onboarding.gd`: its list of views.
 
+### 6.1 As built
+
+Where DS2's code fills in or differs from the text above:
+
+- **The hall's marks.** `HallArt.STAGE_ROWS` is 216 and `COUNTER_TOP` is 200: the counter and the door's lower half are inside the bottom 108 rows (DB-3). The tables come forward to row 178, and every spot in `hall_scene.gd` moves with them. `FACE_FOCUS` is (960, 470).
+- **One view.** `desk_view.gd` takes in all of `desk_top_view.gd` and keeps the desk top's signals, so Main wires one view. `DeskLip` and `lip_pressed` are gone. A click on the empty desk (`DeskEdge`) puts the thing in hand down where it was clicked; with no place, in the back band.
+- **The places**, in the desk's own space (y 0 is the far edge): the bookends at (18, 3), the back band from (228, 21), a place every 60 pixels for 26 places and 90 pixels deep; the morning tray at (18, 102), the slip tray at (312, 102), the spike at (606, 117), the map at (672, 108); the resting files from (1536, 3) leftward; the waiting form at (1140, 27); the snuffer and the candles from (18, 342); the stamp rack in `Rect2(1480, 354, 424, 62)`; the guide's bust at the right. Each tray, the spike, the map, the bookends, the candles and the rack is a fixture in the motion.
+- **A piece** (`ui/desk/desk_piece.gd`) is one prop: a button drawing its shadow and then its picture. A drag of more than 6 pixels holds it in the motion and moves it snapped to the grid; letting go throws it. **Lifted, a prop is drawn 6 pixels higher with its shadow lower, not larger**, so no pixel art is scaled. Things are 48 pixels square (16 art pixels at 3).
+- **Arrivals** take the first back-band place nothing lies on. With none free they go to the last place, and the motion pushes the pile's neighbours aside, so the band's right end crowds rather than stacks.
+- **Papers.** A paper opened at the desk is laid on the desk view, full size over the hall, as the brief's lifted paper; the waiting form rests as a small picture of its page (`DeskArt.resting_paper`), with no words. **Not built yet:** the rule of two lifted papers, and the waiting form lifting like any other paper. A click on it still opens its tags (back to the form, put it away).
+- **A file to hand.** "File" on a person still opens the file at once; there is no `file` kind in `Hands`. A file put down at the desk, outside a talk, rests there closed as its folder with the sheet card on its front, where it lay before or at the workspace's next free place from the right. A click lifts it again. The desk keeps four: a fifth sends the oldest back to the shelf. While a folder rests on the desk its spine on the shelf is faint.
+- **The sheet card** (`ui/desk/sheet_card.gd`) is a drawn card, not a page kind: the name, the class and rank on file (red when examined, "unrated" before), and each skills row of the file's sheet, proven skills in print and claimed ones in the clerk's hand. It reads the same row the shelf's files read.
+- **Candlelight.** In the evening a warm wash lies over the hall (`EveningLight`) and every prop's shadow moves 9 pixels away from the candles' flame, snapped to the grid.
+- **The crate** is under the desk (section 7.1); the bell keeps quiet under the desk too (DB-7).
+- **The click surface** (`DeskEdge`) leaves 18 pixels at the sides and the front, where nothing takes a click (the screen's edge rule).
+- **The guide.** A book or paper lying open now covers the hall, where the desk top used to hide it. When one lies over what a lesson marks in the hall or on the desk, the mark points at Esc to put it down first.
+- **The front tables** sit closer to the counter, so someone seated can show behind the chest of someone standing at it. A click there goes to the one in front unless the head or chest of the one behind is drawn at that point, as before; `HallScene.figure_at`, which the tests use, now takes the nearest figure first, as the screen does.
+
 ## 7. Stage DS3: under the desk (DR-2, DR-4, DR-36 to DR-39)
 
 - **`views/shelf_view.gd` becomes state 2.** It keeps the three shelves of folders and their order (`folders` in the layout record). It gains or keeps, below and beside them:
@@ -155,6 +173,17 @@ Where DS1's code fills in what the text above leaves open:
 - **Stored loot** (DR-36b). A thing at the desk put down on the open drawer lies in it (`under: "drawer"`); clicking it there takes it to hand. It is still `room` "desk" to the simulation.
 - **The floor** (DR-39). Whatever fell lies there (`under: "floor"`). Clicking it puts it back on the desk, in the back band.
 - **Tests:** `test_shelf.gd` and `test_fix_d.gd` (Down goes straight under the desk; a ledger opens on the desk and goes back in the drawer); a thing that fell is on the floor and comes back to the back band; a thing put in the drawer is still `room` "desk" in `view()`.
+
+### 7.1 As built
+
+Where DS3's code fills in or differs from the text above:
+
+- **The tilt.** `Moves.TILT` is the picture's height less the cupboard's underside (`Moves.UNDERSIDE`, 36 pixels, 12 art rows painted by `ShelfArt`). Tilting down, the desk view goes in front and slides up by `TILT`, so its front edge ends at the underside's foot; tilting up, it comes back down in front.
+- **The layout.** The three shelves of folders keep the left 1200 pixels. At the right, from x 1290: the kits' shelf at the top, with the reading kit, the book of enchantments and the alchemy kit as pictures that name themselves on hover and do nothing yet (DS5 opens them); below it the stockroom's two boards, with up to three of each reagent in store standing in a pile and its count on hover. The cash box, the pouch and the crate stand along the bottom, the floor (`Rect2(36, 990, 1350, 60)`) below the files.
+- **The drawer** holds the three ledgers and, after them, 288 pixels of stored loot, five across. With a thing in hand, a click on that room (`DrawerLoot`) puts it there; a furnishing is refused, as it belongs upstairs. A stored thing is out of the crate, which takes everything else at the desk, on the counter and on the floor.
+- **The floor.** A prop that falls is drawn dropping, and lies on the floor under the desk. A click on it there forgets its place, so it lands in the back band again as an arrival.
+- **The ledgers** open on the desk and, put down, go back in the drawer with the view left on the desk. The two books stand in the bookends; the drawer keeps three books' width, plus the crib book's when there is one.
+- **The bell** rings only away from the desk and from under it (DB-7).
 
 ## 8. Stage DS4: leaning in, and the map (DR-21 to DR-23, DR-32 to DR-35, DR-40, DR-41)
 

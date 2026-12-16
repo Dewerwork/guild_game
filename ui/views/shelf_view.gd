@@ -1,23 +1,31 @@
 extends "res://ui/views/view.gd"
-## Under the desk (UXD-3, UXD-4; FIL-1 to FIL-9), reached by looking down
-## from the desk top (the down arrow, or File on a person). Three shelves
-## hold a folder for every file the clerk keeps: On the roster, Away, and
-## Closed (those gone, retired or known dead). More folders than a shelf
-## shows stand closer together, overlapping; nothing scrolls (UXD-7).
+## Under the desk (UXD-3, UXD-4; FIL-1 to FIL-9; desk build brief DS3,
+## DR-2, DR-4, DR-36 to DR-39), reached by looking down from the desk (the
+## down arrow, or File on a person). The underside of the desk top runs along
+## the top. Three shelves hold a folder for every file the clerk keeps: On
+## the roster, Away, and Closed (those gone, retired or known dead). More
+## folders than a shelf shows stand closer together, overlapping; nothing
+## scrolls (UXD-7). A folder resting on the desk stands paler here.
 ##
 ## Clicking a folder pulls it, and the view tilts back up with the file open
 ## on the desk. A folder can be dragged along its shelf; the order is kept in
 ## the layout record, never in the simulation.
 ##
-## Below the shelves: a drawer with the tracking book, the day book and the
-## stock ledger, and with the facts on the Bestiary and the Book of Perils
-## (dispatch puzzle K5b), each opened on the desk top by clicking it; the cash box
-## and the coin pouch, which show no figure until opened; and the small
-## drawer with the Missing and Deceased stamps (STP-6): click it open and
-## pick one up; fetching it is the confirmation. Up arrow or Esc goes back
-## to the desk top.
+## Beside the folders: the kits' shelf, with the reading kit, the book of
+## enchantments and the alchemy kit, drawn here and reached through the
+## lever (DR-38); and the stockroom shelf with the reagents in store (DR-37).
 ##
-## Reads only files_view() and view().
+## Below: the drawer with the tracking book, the day book and the stock
+## ledger, each lifted on the desk by clicking it (DR-36a), and the loot
+## stored in it (DR-36b): a thing in hand put down on the drawer lies there,
+## still at the desk to the simulation, and a click takes it to hand. The
+## cash box and the coin pouch, which show no figure until opened; the small
+## drawer with the Missing and Deceased stamps (STP-6): click it open and
+## pick one up; fetching it is the confirmation. The crate beside the drawer
+## (DB-16), and the floor, where whatever fell off the desk lies (DR-39): a
+## click puts it back on the desk. Up arrow or Esc goes back to the desk.
+##
+## Reads only files_view() and view(), and the stock ledger's rows.
 
 signal folder_pulled(adventurer_id: String)
 signal folder_moved(section: String, adventurer_id: String, to_index: int)
@@ -31,8 +39,14 @@ signal cash_box_pressed
 signal purse_pressed
 ## The outgoing clerk's crib book, beside the others (the tutorial week).
 signal crib_book_pressed
-## One of the clerk's two books (K5b): "bestiary" or "perils".
-signal clerk_book_pressed(book: String)
+## The crate beside the drawer was clicked: take everything up, or put it back.
+signal crate_pressed
+## The drawer of stored loot was clicked: the thing in hand is put in it.
+signal drawer_pressed
+## A thing stored in the drawer was clicked: take it to hand.
+signal drawer_thing_clicked(uid: int)
+## A thing lying on the floor was clicked: it goes back on the desk.
+signal floor_thing_clicked(uid: int)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const ShelfArt := preload("res://ui/art/shelf_art.gd")
@@ -42,12 +56,13 @@ const DeskArt := preload("res://ui/art/desk_art.gd")
 const DeskObject := preload("res://ui/desk/desk_object.gd")
 const Picture := preload("res://ui/picture.gd")
 const P := preload("res://ui/art/palette.gd")
+const ItemArt := preload("res://ui/art/item_art.gd")
 
 const SECTIONS := ["roster", "away", "closed"]
 const TITLES := {"roster": "On the roster", "away": "Away", "closed": "Closed"}
 ## Where each shelf's row of folders sits.
 const ROW_X := 36.0
-const ROW_WIDTH := 1848.0
+const ROW_WIDTH := 1200.0
 const SHELF_TOPS := {"roster": 48.0, "away": 270.0, "closed": 492.0}
 const ROW_HEIGHT := 204.0
 ## Where the folders start below a shelf's plate, and the gap between them
@@ -59,12 +74,24 @@ const GAP := 8.0
 const BOOKS_AT := Vector2(96, 780)
 const BOOK := Vector2i(48, 42)
 const BOOK_STEP := 162.0
-const CASH_BOX_AT := Vector2(1024, 804)
-const POUCH_AT := Vector2(1236, 810)
-## The two books with the facts on, after the ledgers: their places and covers.
-const CLERK_BOOKS := {"bestiary": {"node": "BestiaryBook", "cover": "hide", "tip": "The Bestiary"},
-	"perils": {"node": "PerilsBook", "cover": "black", "tip": "The Book of Perils"}}
+## The loot stored in the drawer, after the books: a thing every LOOT_STEP,
+## LOOT_ACROSS to a row, in two rows; more pile.
+const LOOT_WIDE := 288.0
+const LOOT_STEP := 57.0
+const LOOT_ACROSS := 5
+const THING := Vector2(48, 48)
+const CASH_BOX_AT := Vector2(1062, 780)
+const POUCH_AT := Vector2(1266, 786)
+const CRATE_AT := Vector2(1464, 816)
 const STAMP_DRAWER_AT := Vector2(1410, 978)
+## The kits' shelf and the stockroom shelf, right of the folders.
+const SIDE_X := 1290.0
+const SIDE_WIDTH := 594.0
+const KITS_TOP := 48.0
+const STOCK_TOPS := [270.0, 492.0]
+const KIT_ART := Vector2i(60, 40)
+## The floor under the desk, along the bottom: what fell lies there.
+const FLOOR := Rect2(36, 990, 1350, 60)
 const FOLDER_SIZE := Vector2i(30, 44)
 const S := Pixel.SCALE
 ## How long a folder takes to slide in or out.
@@ -115,8 +142,12 @@ var desk_budget: DeskObject
 var purse: DeskObject
 ## The crib book, or null in a campaign that began without the tutorial.
 var crib_book: DeskObject
-## The Bestiary and the Book of Perils, by book: shown with the facts on.
-var clerk_books: Dictionary = {}
+var crate: DeskObject
+## The stored loot, the floor and the stockroom's reagents.
+var _drawer_things: Control
+var _drawer_room: Button
+var _floor_things: Control
+var _stock: Control
 ## The crib book is smaller than the ledgers.
 const CRIB_BOOK := Vector2i(26, 36)
 
@@ -124,7 +155,7 @@ const CRIB_BOOK := Vector2i(26, 36)
 func _init() -> void:
 	super()
 	name = "Shelf"
-	back_to = "desk_top"
+	back_to = "desk"
 	back_move = "tilt_up"
 	# A taller window shows more of the desk's underside above.
 	var above := ColorRect.new()
@@ -219,6 +250,7 @@ func _init() -> void:
 		x += 180.0
 
 	_build_drawer()
+	_build_kits()
 	_overlay = Control.new()
 	_overlay.name = "Sliding"
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -246,14 +278,34 @@ func _build_drawer() -> void:
 	day_book.pressed.connect(func() -> void: day_book_pressed.emit())
 	armoury = _book("Armoury", 2, "green", "The stock ledger")
 	armoury.pressed.connect(func() -> void: armoury_pressed.emit())
-	var place := 3
-	for which: String in CLERK_BOOKS:
-		var shown: Dictionary = CLERK_BOOKS[which]
-		var book := _book(str(shown["node"]), place, str(shown["cover"]), str(shown["tip"]))
-		book.visible = false
-		book.pressed.connect(func() -> void: clerk_book_pressed.emit(which))
-		clerk_books[which] = book
-		place += 1
+	# The stored loot, after the books: the room in the drawer takes a thing
+	# put down on it.
+	_drawer_room = Button.new()
+	_drawer_room.name = "DrawerLoot"
+	_drawer_room.flat = true
+	_drawer_room.focus_mode = Control.FOCUS_NONE
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		_drawer_room.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_drawer_room.tooltip_text = "The drawer: loot kept here"
+	_drawer_room.size = Vector2(LOOT_WIDE, BOOK.y * S)
+	_drawer_room.pressed.connect(func() -> void: drawer_pressed.emit())
+	add_child(_drawer_room)
+	_drawer_things = Control.new()
+	_drawer_things.name = "DrawerThings"
+	_drawer_things.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_drawer_things)
+	_place_loot()
+	crate = DeskObject.new("Crate", CRATE_AT, Vector2(18, 16) * S)
+	crate.set_picture(DeskArt.crate(false))
+	crate.tooltip_text = UiKit.tip("The crate")
+	crate.pressed.connect(func() -> void: crate_pressed.emit())
+	add_child(crate)
+	_floor_things = Control.new()
+	_floor_things.name = "FloorThings"
+	_floor_things.position = FLOOR.position
+	_floor_things.size = FLOOR.size
+	_floor_things.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_floor_things)
 	desk_budget = DeskObject.new("DeskBudget", CASH_BOX_AT, Vector2(60, 36) * S)
 	desk_budget.set_picture(DeskArt.cash_box(60, 36))
 	desk_budget.tooltip_text = "The cash box"
@@ -285,31 +337,40 @@ func show_crib_book(on: bool) -> void:
 	_fit_drawer()
 
 
-## How many full-sized books stand in the drawer: the three ledgers, and
-## the two books with the facts on.
+## How many full-sized books stand in the drawer: the three ledgers. The
+## Bestiary and the Book of Perils stand in bookends on the desk (DS3).
 func _books_across() -> int:
-	var across := 3
-	for which: String in clerk_books:
-		if (clerk_books[which] as Control).visible:
-			across += 1
-	return across
+	return 3
 
 
-## The drawer is as wide as the books standing in it; the crib book stands
-## after the others.
+## The drawer is as wide as the books standing in it and the room for the
+## stored loot after them; the crib book stands after the ledgers.
 func _fit_drawer() -> void:
 	(get_node("BookDrawer") as Control).size.x = _drawer_wide()
 	if crib_book != null:
 		crib_book.position.x = BOOKS_AT.x + _crib_x()
+	_place_loot()
 
 
 ## From the drawer's left edge to its right: 30 pixels of wood each side of
-## the books, and the crib book after them when it is there.
+## the books, the crib book after them when it is there, and the loot.
 func _drawer_wide() -> float:
+	return _books_wide() + LOOT_WIDE + 24.0
+
+
+func _books_wide() -> float:
 	var wide := (_books_across() - 1) * BOOK_STEP + BOOK.x * S + 60.0
 	if crib_book != null:
 		wide += CRIB_BOOK.x * S + 24.0
 	return wide
+
+
+## The stored loot's room starts after the books.
+func _place_loot() -> void:
+	if _drawer_room == null:
+		return
+	_drawer_room.position = BOOKS_AT + Vector2(_books_wide() - 30.0, 0)
+	_drawer_things.position = _drawer_room.position
 
 
 ## Where the crib book stands, from the first book's left edge.
@@ -330,12 +391,131 @@ func _book(node_name: String, place: int, cover: String, tip: String) -> DeskObj
 func show_view(view: Dictionary) -> void:
 	var worried := (view["tracking"] as Array).any(func(row: Dictionary) -> bool: return str(row["status"]) in ["Overdue", "Missing"])
 	tracking_book.set_picture(DeskArt.book(BOOK.x, BOOK.y, "red", worried))
-	# The two books stand in the drawer while the facts are on (K5b).
-	var books_on := view.has("books")
-	if books_on != (clerk_books["bestiary"] as Control).visible:
-		for which: String in clerk_books:
-			(clerk_books[which] as Control).visible = books_on
-		_fit_drawer()
+
+
+## The kits' shelf (DR-38): the reading kit, the book of enchantments and the
+## alchemy kit, shut. They are drawn here; the lever on the desk raises them
+## (DS5).
+func _build_kits() -> void:
+	var plates := {"kits": [KITS_TOP, "The kits"], "stock": [STOCK_TOPS[0], "The stockroom"]}
+	for which: String in plates:
+		var plate := UiKit.label(str(plates[which][1]), UiKit.TEXT, 14)
+		plate.name = "Title_%s" % which
+		plate.add_theme_font_override("font", UiKit.bold_font())
+		plate.position = Vector2(SIDE_X, float(plates[which][0]))
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(plate)
+	for top: float in [KITS_TOP] + STOCK_TOPS:
+		var board := TextureRect.new()
+		board.texture = ShelfArt.shelf_board(int(SIDE_WIDTH / S) + 4)
+		board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		board.position = Vector2(SIDE_X - 6, top + PLATE + FOLDER_SIZE.y * S + 2)
+		board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(board)
+	var shelf_line := KITS_TOP + PLATE + FOLDER_SIZE.y * S + 2
+	var x := SIDE_X + 12.0
+	for kit: Array in [["ReadingKit", DeskArt.kit_case(KIT_ART.x, KIT_ART.y, "reading"), KIT_ART, "The reading kit"],
+			["EnchantmentsBook", DeskArt.standing_book(22, 36, "worn"), Vector2i(22, 36), "The book of enchantments"],
+			["AlchemyKit", DeskArt.kit_case(KIT_ART.x, KIT_ART.y, "alchemy"), KIT_ART, "The alchemy kit"]]:
+		var art: Vector2i = kit[2]
+		var picture := TextureRect.new()
+		picture.name = str(kit[0])
+		picture.texture = kit[1]
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		picture.position = Vector2(x, shelf_line - art.y * S)
+		picture.tooltip_text = UiKit.tip(str(kit[3]))
+		picture.mouse_filter = Control.MOUSE_FILTER_PASS
+		add_child(picture)
+		x += art.x * S + 24.0
+	_stock = Control.new()
+	_stock.name = "Stockroom"
+	_stock.position = Vector2(SIDE_X + 12.0, 0)
+	_stock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stock)
+
+
+## What lies under the desk, from the stock ledger's rows (and the clerk's
+## own things): the loot stored in the drawer and what fell on the floor,
+## as the layout record's `desk` keeps them; the reagents in store on the
+## stockroom shelf; and the crate, full while anything lies at the desk or
+## on the counter outside the drawer.
+func show_things(rows: Array, held: Array = []) -> void:
+	UiKit.clear(_drawer_things)
+	UiKit.clear(_floor_things)
+	UiKit.clear(_stock)
+	var stored: Array = []
+	var fallen: Array = []
+	var loose := false
+	var reagents := {}
+	for row: Dictionary in rows:
+		if not row["in_store"]:
+			continue
+		if str(row.get("kind", "")) == "reagent" and not str(row["room"]) in ["desk", "counter"]:
+			var item := str(row["item"])
+			if not reagents.has(item):
+				reagents[item] = []
+			(reagents[item] as Array).append(row)
+		if not str(row["room"]) in ["desk", "counter"]:
+			continue
+		var under := str((layout.desk.get("item:%d" % int(row["uid"]), {}) as Dictionary).get("under", ""))
+		if under == "drawer":
+			stored.append(row)
+		else:
+			loose = true
+			if under == "floor":
+				fallen.append(row)
+	crate.set_picture(DeskArt.crate(loose))
+	var down := ceili(stored.size() / float(LOOT_ACROSS))
+	var step_y := minf(THING.y + 6.0, (BOOK.y * S - THING.y) / maxf(1.0, down - 1.0))
+	for i: int in range(stored.size()):
+		var thing := _thing(stored[i], "DrawerThing_%d", held)
+		thing.position = Vector2(12.0 + (i % LOOT_ACROSS) * LOOT_STEP, roundf(floori(i / float(LOOT_ACROSS)) * step_y))
+		var uid := int(stored[i]["uid"])
+		thing.pressed.connect(func() -> void: drawer_thing_clicked.emit(uid))
+		_drawer_things.add_child(thing)
+	var floor_step := minf(THING.x + 24.0, (FLOOR.size.x - THING.x) / maxf(1.0, fallen.size() - 1.0))
+	for i: int in range(fallen.size()):
+		var thing := _thing(fallen[i], "FloorThing_%d", held)
+		thing.position = Vector2(roundf(i * floor_step), 6.0)
+		var uid := int(fallen[i]["uid"])
+		thing.pressed.connect(func() -> void: floor_thing_clicked.emit(uid))
+		_floor_things.add_child(thing)
+	# One picture for each reagent in store, its jars piled behind it.
+	var items: Array = reagents.keys()
+	items.sort()
+	var across := floori(SIDE_WIDTH / (THING.x + 12.0))
+	for i: int in range(items.size()):
+		var kept: Array = reagents[items[i]]
+		var row_top: float = STOCK_TOPS[mini(floori(i / float(across)), STOCK_TOPS.size() - 1)]
+		var at := Vector2((i % across) * (THING.x + 12.0), row_top + PLATE + FOLDER_SIZE.y * S + 2.0 - THING.y)
+		for jar: int in range(mini(kept.size(), 3) - 1, -1, -1):
+			var picture := TextureRect.new()
+			picture.name = "Stock_%s_%d" % [str(items[i]).validate_node_name(), jar]
+			picture.texture = ItemArt.picture(str(items[i]))
+			picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			picture.position = at - Vector2(-6.0 * jar, 9.0 * jar)
+			picture.mouse_filter = Control.MOUSE_FILTER_PASS if jar == 0 else Control.MOUSE_FILTER_IGNORE
+			picture.tooltip_text = "%s: %d in store" % [str(kept[0]["name"]), kept.size()]
+			_stock.add_child(picture)
+
+
+## A thing lying under the desk, as a picture to click; its hover names it.
+func _thing(row: Dictionary, pattern: String, held: Array) -> Button:
+	var uid := int(row["uid"])
+	var thing := Button.new()
+	thing.name = pattern % uid
+	thing.flat = true
+	thing.focus_mode = Control.FOCUS_NONE
+	thing.icon = ItemArt.picture(str(row["item"]), str(row.get("wear", "sound")))
+	thing.size = THING
+	thing.custom_minimum_size = THING
+	thing.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for state: String in ["normal", "pressed", "focus", "hover", "hover_pressed"]:
+		thing.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	thing.tooltip_text = str(row["name"]).left(40)
+	if held.has(uid):
+		thing.modulate = Color(0.55, 0.5, 0.45)
+	return thing
 
 
 ## Pulls the drawer out, or pushes it shut.
@@ -363,7 +543,11 @@ func show_files(rows: Array[Dictionary]) -> void:
 			by_id[str(entry["id"])] = entry
 		var order := layout.folder_order(section, here.map(func(r: Dictionary) -> String: return str(r["id"])))
 		for id: String in order:
-			row.add_child(_spine(by_id[id], section))
+			var spine := _spine(by_id[id], section)
+			# Its folder lies out on the desk: the place on the shelf is empty.
+			if layout.desk.has("file:%s" % id):
+				spine.modulate.a = 0.35
+			row.add_child(spine)
 		# More folders than the shelf shows stand closer, overlapping.
 		var wide := FOLDER_SIZE.x * S
 		var gap := GAP if order.size() < 2 else minf(GAP, floorf((ROW_WIDTH - order.size() * wide) / (order.size() - 1)))

@@ -19,10 +19,13 @@ const Picture := preload("res://ui/picture.gd")
 
 ## Rows painted above the stage's top edge.
 const TOP := Picture.EXTRA_ROWS
-## The whole scene in art pixels: the hall takes 288 rows of the stage, four
-## fifths of it (UXD-1).
+## The whole scene in art pixels: the hall takes 216 rows of the stage, three
+## fifths of it, and the desk the rest (desk redesign DR-3). The back wall is
+## as tall as ever; the floor is shallower, the tables forward. The counter and
+## the lower half of the door lie in the bottom 108 rows, the strip a lean
+## onto the desk leaves (desk build brief, DB-3).
 const WIDTH := 640
-const STAGE_ROWS := 288
+const STAGE_ROWS := 216
 const HEIGHT := TOP + STAGE_ROWS
 
 ## The ceiling's beams come down to here.
@@ -32,7 +35,7 @@ const FLOOR_TOP := TOP + 150
 ## The rail along the top of the wainscot.
 const WAINSCOT := TOP + 122
 ## The far edge of the counter. Anyone standing behind it is hidden below this.
-const COUNTER_TOP := TOP + 272
+const COUNTER_TOP := TOP + 200
 
 ## The side wall at the left runs from the picture's edge back to the corner
 ## at this x, where it meets the back wall.
@@ -49,12 +52,12 @@ const CORK := Rect2i(20, TOP + 86, 40, 36)
 const WINDOWS := [Rect2i(116, TOP + 46, 36, 58), Rect2i(372, TOP + 46, 36, 58)]
 const HEARTH := Rect2i(214, TOP + 40, 92, 110)
 const FIREBOX := Rect2i(240, TOP + 110, 40, 40)
-const DOOR := Rect2i(566, TOP + 62, 52, 88)
+const DOOR := Rect2i(566, TOP + 66, 52, 84)
 ## Where the calendar and the tally slate hang, beside the door (B1).
 const CALENDAR := Rect2i(500, TOP + 50, 48, 54)
 const SLATE := Rect2i(446, TOP + 58, 38, 26)
 ## Tables people sit behind: the top surface's rectangle.
-const TABLES := [Rect2i(168, TOP + 222, 118, 7), Rect2i(392, TOP + 222, 118, 7)]
+const TABLES := [Rect2i(168, TOP + 178, 118, 7), Rect2i(392, TOP + 178, 118, 7)]
 
 
 static func backdrop() -> Image:
@@ -559,7 +562,7 @@ static func _door(img: Image) -> void:
 
 
 static func _rug(img: Image) -> void:
-	var r := Rect2i(292, TOP + 234, 94, 22)
+	var r := Rect2i(292, TOP + 182, 94, 14)
 	Pixel.rect(img, r.position.x, r.position.y, r.size.x, r.size.y, P.RED_1)
 	Pixel.frame(img, r.position.x + 2, r.position.y + 2, r.size.x - 4, r.size.y - 4, P.BRASS_0)
 	for x: int in range(r.position.x + 7, r.end.x - 7, 9):

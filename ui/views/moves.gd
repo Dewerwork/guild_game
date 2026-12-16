@@ -5,10 +5,11 @@ extends RefCounted
 ## moves are skipped.
 ##
 ## Built so far:
-## - "tilt_down": the desk to the shelf under it. Both views slide up: the
-##   desk goes off the top, its front edge passing last, and the shelf comes
-##   up from below.
-## - "tilt_up": back from the shelf to the desk, the same slide reversed.
+## - "tilt_down": the desk to under it (DR-4). Both views slide up until the
+##   desk's front edge has become the underside of the desk top along the
+##   top of the view under the desk (UNDERSIDE deep), then stop. The desk is
+##   drawn over the view coming up, so its edge meets the underside.
+## - "tilt_up": back from under the desk to the desk, the same slide reversed.
 ## - "push_in": the desk to the board. The hall swells about the board until
 ##   the board view takes its place.
 ## - "pull_out": back from the board to the desk, the same reversed.
@@ -27,6 +28,10 @@ const HallwayArt := preload("res://ui/art/hallway_art.gd")
 const Picture := preload("res://ui/picture.gd")
 ## A slide carries a view right off a window taller or wider than the stage.
 const HEIGHT := Picture.BASE.y + Picture.EXTRA_TOP * 2.0
+## How deep the desk top's underside shows along the top of the view under
+## the desk: a tilt slides the views by the rest of the stage.
+const UNDERSIDE := 36.0
+const TILT := Picture.BASE.y - UNDERSIDE
 const WIDTH := Picture.BASE.x * 1.4
 ## How far the hallway swells toward a door, and how high the walk bobs.
 const WALK_SWELL := 2.2
@@ -37,7 +42,7 @@ const DOOR_SECONDS := 0.3
 const BOARD_FOCUS := Vector2(120, 312)
 const SWELL := 2.6
 ## Where the talk view swells from: the talking spot at the counter.
-const FACE_FOCUS := Vector2(960, 700)
+const FACE_FOCUS := Vector2(960, 470)
 const FACE_SWELL := 1.5
 
 
@@ -87,11 +92,14 @@ static func turn_away(old: View, new: View, seconds: float) -> void:
 
 
 static func tilt_down(old: View, new: View, seconds: float) -> void:
-	await _slide(old, new, seconds, -HEIGHT)
+	if old != null:
+		old.move_to_front()
+	await _slide(old, new, seconds, -TILT)
 
 
 static func tilt_up(old: View, new: View, seconds: float) -> void:
-	await _slide(old, new, seconds, HEIGHT)
+	new.move_to_front()
+	await _slide(old, new, seconds, TILT)
 
 
 ## Slides the old view off by `by` and the new one on from the other side.

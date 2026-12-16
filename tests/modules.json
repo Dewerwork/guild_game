@@ -229,7 +229,7 @@
     },
     "ui_desk": {
       "about": "The desk and its papers, the shelf, the store, the board, the counter",
-      "sources": ["ui/desk/*", "ui/map/*", "ui/views/desk_view.gd", "ui/views/desk_top_view.gd", "ui/views/shelf_view.gd",
+      "sources": ["ui/desk/*", "ui/map/*", "ui/views/desk_view.gd", "ui/views/shelf_view.gd",
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
         "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/art/item_pictures.json", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],

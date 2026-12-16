@@ -126,6 +126,7 @@ paperwork on the desk below.
 | 107. Dispatch puzzle stage K5b: the two books on screen (`docs/design/dispatch-puzzle-build-brief.md`, 10.9) | **Done.** With the facts on, so in the game now, the Bestiary and the Book of Perils stand in the drawer under the desk beside the tracking book, in their own bindings, and open on the desk top as books of facing pages (`ClerkBook`, `ui/desk/clerk_book.gd`): contents, a page for each entry with an empty plate, its name and its rows (print for what was printed, the clerk's hand with the day and where from for what was learned, a ruled blank for the rest), indexes whose every line is a link, letter tabs down the edge, and two ribbons each, saved in the layout record. The dispatch form's short form offers "Look it up in" either book, which opens beside the form. With the books learning, an entry's page sells its copied page while Magister Quell is in town (`buy_page`). The tracking book's stand-in pages are gone. Nothing in the simulation changes with learning off, and the golden masters stand. |
 | 108. Item pictures (`docs/design/item-pictures-build-brief.md`) | **Done.** Every item, every furnishing and grave wax has a drawing of its own, 16 art pixels square in the palette's colours, kept as rows of letters in `ui/art/item_pictures.json`, with one for every piece a plot's band brings back and the crate: 95 in all. Where 84 items shared 34 shapes in two colours, no two now look alike. `ItemArt` paints a drawing and outlines it, in three looks: worn darkens and greys every colour and nicks the thing on its painted pixels nearest three places; fine lightens every colour and puts a glint on the painted pixel nearest the top left, so every item now looks different fine (18 did not). A plot find is drawn as a parcel tied with cord and tagged, where it fell back to a crate before; an id with no drawing is the crate. The 41 painted shapes are gone, and the data's `picture` fields are no longer drawn from, though they stay in the data. Nothing in the simulation changed. |
 | 109. Desk stage DS1: the desk's motion and its record (`docs/design/desk-build-brief.md`) | **Done, not yet on screen.** `ui/desk/desk_motion.gd` moves things on the desk in its own arithmetic, not Godot's physics, a sixtieth of a second at a time, so it comes out the same whatever the frame rate. Heavy props slide, slow, push apart along the shorter way and bump off fixtures; papers never collide and lie in layers, the last put down or lifted on top; fixtures never move; a thing held leaves the motion and, let go, keeps the speed of the last tenth of a second of its drag, up to a cap; the side and back edges stop everything, a paper stops at the front edge, and a heavy prop whose middle crosses it falls to the floor, once. The layout record gains `desk`, where each thing at the desk lies (its corner, layer, and whether it is on the desk, on the floor or in the drawer), with a first place for anything never put down, and the layout test shuffles it. Nothing uses either yet: stage DS2 lays the desk out with them. The brief's three questions are answered (draft 2). Nothing in the simulation changed. |
+| 110. Desk stages DS2 and DS3: the desk on screen, and under it (`docs/design/desk-build-brief.md`) | **Done.** The hall is laid again in its top 648 rows (216 art rows), and the desk fills the bottom 432, seen from above: the lip and the desk top are one view now, in sight from the hall. The bestiary and the book of perils stand in bookends at the far left; goods and loot land in the back band beside them; the trays, the spike and the map lie nearer; up to four files rest closed at the right with a sheet card on each (`ui/desk/sheet_card.gd`); the candles and the stamp rack are at the front. Every prop is a piece (`ui/desk/desk_piece.gd`) moved by the desk's motion: it casts a shadow, lifts while held, slides when let go, and falls off the front edge to the floor. In the evening the candlelight warms the hall and lengthens the shadows. Under the desk, reached by the down arrow from the hall, the desk's front edge becoming the cupboard's underside, are the files, the shelf of kits, the stockroom, the drawer of ledgers and stored loot, the crate and the floor. The tutorial's lessons point under the desk where they pointed at the lip. The layout record keeps where everything lies. Nothing in the simulation changed. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -282,12 +283,16 @@ end, by the counter, until the last candle of day 7.
   only. `-- --tutorial` forces it on.
 
 You sit behind the front desk and look out at the guild hall. The hall
-takes four fifths of the screen: people stand and sit in it, the quest
-board hangs on its left wall, and the calendar and the tally slate hang on
-the back wall beside the door. Below the hall is only the lip of the desk:
-the snuffer and the candles at the left, the stamp rack at the right, and
-between them a small form while a dispatch or a search waits. There is no
-top bar and there are no panels. Nothing in the hall or lying on the desk
+takes the top three fifths of the screen: people stand and sit in it, the
+quest board hangs on its left wall, and the calendar and the tally slate
+hang on the back wall beside the door. Below it, the rest of the screen is
+the desk itself, seen from above: the bestiary and the book of perils
+between bookends at the far left edge, and along the far edge the things
+that have landed on the desk; the morning tray, the slip tray, the spike
+and your map nearer you; the files you have put down, resting closed at
+the right; the snuffer and the candles at the front left and the stamp
+rack at the front right; and a small form while a dispatch or a search
+waits. There is no top bar and there are no panels. Nothing in the hall or lying on the desk
 carries printed words: resting the pointer on a thing names it (40
 characters at most), and clicking it reads it or picks it up. People are
 clicked for what you can do with them.
@@ -301,12 +306,10 @@ screen, title bar and taskbar included, and can be dragged to any size
 down to 1280 by 720. F11 switches to full screen and back. The size is
 remembered for next time.
 
-**Looking about.** The down arrow, or a click on the desk lip, looks down
-at the desk top: the morning tray, the slip tray, the spike, the crate and
-whatever has landed on the desk. The down arrow again looks under the
-desk: the shelves of files, the drawer of books, the cash box, the coin
-pouch and the stamp drawer. The up arrow or Esc comes back up, a step at a
-time. A click on the board walks up to it, and Esc walks back. The left or
+**Looking about.** The down arrow looks under the desk: the shelves of
+files, the shelf of kits and the stockroom, the drawer of books and stored
+loot, the cash box, the coin pouch, the crate, the stamp drawer and the
+floor. The up arrow or Esc comes back up to the desk. A click on the board walks up to it, and Esc walks back. The left or
 right arrow turns to the hallway of doors; Esc or the down arrow turns
 back. The left or right arrow also steps back out, as Esc does: from a
 room to the hallway, and from the hallway or the board to the hall. With
@@ -414,10 +417,9 @@ rack; it goes after a few seconds, or when clicked.
 | The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
 | The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
-| The desk lip, below the hall | The snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out. Its tooltip names the part of the day. The stamp rack. A small form, while a dispatch form or a search order waits for people to be called over | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click the waiting form to take it up again. Click anywhere else on the lip to look down at the desk top |
-| The stamp rack, at the right of the desk lip | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry to the dispatch form's seal once no part of the day is left. It is in reach in the hall, on the desk top, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
-| The desk top, **down arrow** from the hall | The morning tray, with a paper for each notice waiting, and the last week's and month's summaries to read again. The slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp. The spike, with this week's filed slips. At the right, the things lying on the desk: goods from a signed bill and loot bought at a debrief land here. The crate. The clerk's map, small, below the slip tray (with the regional map's stage M4). A book taken from the drawer lies open here | Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click a thing to pick it up. With a thing in hand, click the desk where the things lie to put it down there. Click the crate to carry everything on the desk and the counter in it, in both hands; click it again to put it back. Click the map to open it out big, and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; put down, it lies small again as ticked. **Up arrow** or **Esc** to the hall |
-| Under the desk, **down arrow** from the desk top | A folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping. Below the shelves: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger; the cash box; the coin pouch; and the small stamp drawer. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk top. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
+| The desk, below the hall | Seen from above, wood from edge to edge. At the far edge, the bestiary and the book of perils between two bookends, and after them the back band, where goods from a signed bill and loot bought at a debrief land, one beside the next, piling at the right end once the band is full. Nearer you, the morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again; the slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp; the spike, with this week's filed slips; and the clerk's map, small. At the right, up to four files you have put down, each resting closed with its sheet card on the front: name, class and rank, and the skills, proven in print and claimed in the clerk's hand. At the front left the snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out; its tooltip names the part of the day. In the evening the candlelight warms the room and the shadows lengthen away from the flames. At the front right the stamp rack. A small form, while a dispatch form or a search order waits for people to be called over. Every thing on the desk casts a small shadow and lifts a little while held. A book taken from the bookends or from the drawer lies open here | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click a book in the bookends to open it. Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click the map to open it out big, and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; put down, it lies small again as ticked. Click a resting file to lift it open. Click a thing to pick it up, or drag it: let go, it slides on with the speed you gave it, pushes other things aside and stops against the trays and the edges; pushed over the front edge it falls to the floor under the desk. With a thing in hand, click the desk to put it down there. Click the waiting form to take it up again |
+| The stamp rack, at the front right of the desk | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry to the dispatch form's seal once no part of the day is left. It is in reach at the desk, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
+| Under the desk, **down arrow** from the hall | The underside of the desk along the top. At the left, a folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping; a file resting on the desk leaves its place faint. At the right, the shelf of kits (the reading kit, the book of enchantments and the alchemy kit) and below it the stockroom, where the reagents in store stand. Below the files: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger, and after them the room for stored loot; the cash box; the coin pouch; the crate beside the drawer; and the small stamp drawer. On the floor, anything that fell off the desk. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk. With a thing in hand, click the drawer's loot room to store it there: it is still at the desk to the guild's books, out of the way. Click a stored thing to take it up again. Click a thing on the floor to put it back on the desk. Click the crate to carry everything on the desk, the counter and the floor in it, in both hands (stored loot stays in the drawer); click it again to put it back. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
 | The Training Yard, the Magic Room and the Testing Room | Jory Brask, Mirabel Lune and Hugh Tallis (or Thava Sorn during her visit), and whoever spends the day there, each with a word under them for what they are doing. A spot for each fixture the room could have, marked with its name | Walking in looks in, for free: what you see goes into their files. Click someone for the hall's tags. **Talk** happens where they stand: the screen turns to them against the room, with the question sheet on a clipboard. **Come to the desk** brings them up the hallway to the counter. Click a fixture's spot for its order, which gives its price, and seal it to buy it |
 | The Infirmary | Its beds, with the name of whoever lies in each, and Sister Thole at her table. What is on file for them is on the papers, not on a hover | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
@@ -498,7 +500,7 @@ there next time. Words to click on a paper are free, in black ink.
      at the counter. Run it out and they walk out.
    - When the form has a rank, a party size and an agreed fee, press the
      guild seal on it to **post** it. The form folds into a slip in the slip
-     tray on the desk top. Look down, click the slip and choose **Take in
+     tray on the desk. Click the slip and choose **Take in
      hand**, click the board in the hall to walk up to it, and click the
      cork where you want it pinned. Adventurers only ask for what is on the
      board.
@@ -634,7 +636,7 @@ there next time. Words to click on a paper are free, in black ink.
    draws a complaint until you mark it missing: fetch the **Missing** stamp
    from the stamp drawer under the desk and press it on the party's entry in
    the tracking book, which is kept in the drawer of books beside it and
-   opens on the desk top. Fetching it is the confirmation. A missing party
+   opens on the desk. Fetching it is the confirmation. A missing party
    can be marked dead with the **Deceased** stamp, which takes its members
    off the roster. The Missing mark and the Deceased box have their own
    places on the entry. An entry stamped Deceased stays in the book for the
@@ -644,7 +646,7 @@ there next time. Words to click on a paper are free, in black ink.
    the desk owes them back pay.
 7. **Send after them** on any party in the tracking book, at any time. The
    book is put away, the view comes back to the hall, and a search order
-   waits on the desk lip; call the runner or the rescue party over to the
+   waits on the desk; call the runner or the rescue party over to the
    counter as for a dispatch, and press the seal in the news box or the
    rescue box. Searchers are not asked. One
    runner goes for news and comes back with what they saw, which is written
@@ -670,7 +672,7 @@ there next time. Words to click on a paper are free, in black ink.
    that sells something pays your commission. Worn goods fetch less. The stock
    ledger, in the drawer under the desk, lists everything the guild owns, its
    state, and where it is.
-   What you buy lands on the desk top: carry it to the Armoury or the Cellar
+   What you buy lands on the desk: carry it to the Armoury or the Cellar
    and put it where you like. A tradesperson takes what they buy from wherever it
    lies, and a party takes its kit the same way, so where a thing is kept is
    only looks.
@@ -717,7 +719,7 @@ there next time. Words to click on a paper are free, in black ink.
    - **Sit with** is free, once a day: it eases a hurt of the mind a step,
      and you talk with them at the bedside. A fitted hand, hook or leg from
      the blacksmith gives back half of what a lost hand, foot or leg took;
-     carry it from the desk top and put it down on her table first.
+     carry it from the desk and put it down on her table first.
    - Left alone, some injuries get worse, and a grave one can kill. People in
      pain sometimes come in on their own; the restless walk out of their
      beds, and she tells you who. Friends visit, which lifts spirits.
@@ -951,7 +953,7 @@ there next time. Words to click on a paper are free, in black ink.
    - A visiting tradesperson may bring furnishings for your room. They are
      on the bill under **For your own room, from your purse**, each with
      its price and **Buy** in black ink, and buying takes no time slot.
-     What you buy lands on the desk top. Carry it up (a rug, a chair, a quilt,
+     What you buy lands on the desk. Carry it up (a rug, a chair, a quilt,
      a shelf of books or a washstand takes both hands) and click a spot to
      set it down. It stays where you put it, and does nothing but look
      well.
@@ -1549,8 +1551,9 @@ sees. Each picture is saved twice, at 1920 by 1080 and at 1920 by 1200, as
 `<name>_1080.png` and `<name>_1200.png`, so both window shapes can be
 checked side by side.
 
-Without `--dialogs` it saves the views: the hall, the desk top, under the
-desk, the board, the hallway, a chat in the talk view and the back of its
+Without `--dialogs` it saves the views: the hall and the desk, under the
+desk, the board, the hallway, the desk in use in the evening and under the
+desk in use, a chat in the talk view and the back of its
 question sheet, a talk in a room with the clipboard, and an exam in a room
 when that day allows one. With `--dialogs` it also saves every kind of
 paper (the first and second page of any that runs over), and each kind of
@@ -1570,7 +1573,7 @@ named.
 With `--tutorial` it plays Wenna's last week instead, with the player who
 knows nothing but the screen (`tools/mark_follower.gd`), and saves that
 week's pictures as that player comes to them: the letter of appointment,
-her first scene, the arrow down to the desk top, the first talk, the
+her first scene, the arrow down under the desk, the first talk, the
 sign-up and posting forms part filled, the bare cork to pin to, the
 dispatch form, the early end, the second morning, a debrief, day 4's
 overdue party marked on the way to the drawer and at it, the hallway and
@@ -2127,15 +2130,17 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    key to the next thing to click on screen, or the way to it) and
                    crib_book.gd (her book, a ledger in her hand)
   views/           view_manager.gd (shows one view at a time, moves between them),
-                   moves.gd (the moves: tilt down to the shelf and up, push in to
+                   moves.gd (the moves: tilt down under the desk and up, push in to
                    the board and out, swing to the hallway and back, walk to a door
                    and through it),
                    view.gd (the base for a view), desk_view.gd (the base view: the
-                   hall, and below it the lip of the desk with the candles, the
-                   stamp rack and a waiting dispatch form), desk_top_view.gd (the
-                   desk top, looked down on, with what is in use on it),
-                   shelf_view.gd (under the desk: the files, the cash box, the
-                   coin pouch and the drawer of books), talk_view.gd (the talk
+                   hall, and below it the desk seen from above, with the bookends,
+                   the back band where things land, the trays, the spike, the map,
+                   the resting files, the candles, the stamp rack and a waiting
+                   dispatch form, each prop moved by desk_motion.gd),
+                   shelf_view.gd (under the desk: the files, the kits and the
+                   stockroom, the cash box, the coin pouch, the drawer of books
+                   and stored loot, the crate and the floor), talk_view.gd (the talk
                    view: whoever is spoken to on the left, the desk or a room's
                    clipboard and its papers on the right), board_view.gd
                    (the quest board close up: the cork, the pins, notices, basket),
@@ -2168,7 +2173,10 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   desk/            desk_object.gd (one thing on the desk: picture, readouts, hover,
                    click), desk_motion.gd (the desk's own motion: props slide,
                    bump and fall off the front, papers lie in layers, fixtures
-                   stay put, the same on every run),
+                   stay put, the same on every run), desk_piece.gd (a prop lying
+                   on the desk: its picture over its shadow, lifted while held,
+                   clicked or dragged), sheet_card.gd (the card on a resting
+                   file's front: name, standing and skills),
                    tracking_book.gd and day_book.gd (the two books, opened as papers),
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
@@ -2189,7 +2197,7 @@ ui/              The screen, all built in code. Views and papers only read sim.v
   map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
                    terrain hatching, ways, places, and routes in ink and pencil;
                    a click lays a waypoint; the wall map's layers) and
-                   map_paper.gd (the clerk's map opened out big from the desk top,
+                   map_paper.gd (the clerk's map opened out big from the desk,
                    with a box to tick for each layer)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
                    column for each speaker
@@ -2222,12 +2230,14 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     pixel.gd         Painting helpers: rectangles, dithering, outlines, scaling
     palette.gd       The colours the art uses
     figures.gd       A figure for each class and for townsfolk, drawn as rows of letters
-    hall_art.gd      The hall, the tables, the counter, the desk top, the fire, the cat
+    hall_art.gd      The hall, the tables, the counter, the desk seen from above, the fire, the cat
     desk_art.gd      The things on the desk: calendar, candles and snuffer, slate, cash
                      box, pouch, tray, books, message slip, and
                      the stamps, their rack and the ink pad, the spike, the crate, and
-                     the ticks and crosses on the dispatch form
-    shelf_art.gd     The cupboard under the desk, its shelves, a folder, the drawer
+                     the ticks and crosses on the dispatch form; the bookends and
+                     the books in them, resting papers and folders, and the kit
+                     cases
+    shelf_art.gd     The cupboard under the desk, its underside, its shelves, a folder, the drawer
     hallway_art.gd   The hallway of doors in perspective, their signs, the stairs, and
                      the three frames of a door opening
     room_art.gd      The rooms: the Armoury and the Cellar with their furniture where the
@@ -8210,6 +8220,47 @@ the game and in the tests' fixture while David reads the sample
 - **Saved.** `mind_scene`, `mind_mark` and `mind_later` save only when set,
   so a save needs no step.
 - **The random player** answers these scenes as it answers any story.
+
+**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS3; the
+brief's sections 6.1 and 7.1 have them as built). This replaces what the
+entries above say about the lip of the desk, the desk top and the books in
+the drawer; those entries are kept as the record of what was decided then.
+
+- **One view.** The hall takes the top 648 rows of the picture and the
+  desk the bottom 432, seen from above. The lip and the desk top are gone:
+  what lay on either lies on the desk, in sight from the hall. The down
+  arrow goes straight under the desk: the desk slides up until its front
+  edge becomes the cupboard's underside, along the top of the view under
+  it.
+- **Where things land.** Goods from a bill and loot from a debrief land in
+  the back band, from the bookends rightward, one place each; with the band
+  full they pile at its right end and push their neighbours aside.
+- **Props move.** Every prop is a piece of the desk's motion (DS1): it
+  casts a shadow, is drawn 6 pixels higher while held, keeps the speed of
+  its drag when let go, and stops against the trays, the spike, the map,
+  the bookends, the candles and the rack. Pushed over the front edge it
+  falls to the floor under the desk; clicked there, it comes back to the
+  back band. None of this reaches the simulation: to it a thing on the
+  floor or in the drawer is still at the desk.
+- **Files rest on the desk.** **File** still opens a file at once. Put down
+  at the desk, outside a talk, it rests closed as its folder with the sheet
+  card on its front, and its place on the shelf is faint; a click lifts it
+  again. The desk keeps four, and a fifth sends the oldest back to the
+  shelf.
+- **Candlelight.** In the evening the hall is washed warm and the props'
+  shadows lengthen away from the candles.
+- **Under the desk.** The bestiary and the book of perils stand in the
+  bookends on the desk. The drawer keeps the three ledgers and, after them,
+  the stored loot: a thing put there is out of the way and out of the
+  crate, and still at the desk to the guild's books. The shelf of kits
+  (the reading kit, the book of enchantments and the alchemy kit) and the
+  stockroom of reagents stand at the right; the crate stands beside the
+  drawer; the floor is along the bottom.
+- **The bell** rings only when the clerk is away from the desk and from
+  under it (DB-7).
+- **Not yet.** The rule that at most two papers are lifted at once, and the
+  waiting form lifting like any other paper, come with a later stage; the
+  waiting form still opens its tags when clicked.
 
 ## Writing conversations
 

@@ -429,3 +429,110 @@ static func summary_paper(w: int, h: int) -> Texture2D:
 		for y: int in range(8, h - 4, 3):
 			Pixel.hline(img, 3, y, w - 8, PAPER_EDGE)
 		return img)
+
+
+## A bookend at the left end of the desk's back band (DR-19a): an iron
+## upright on a foot, seen from the front.
+static func bookend() -> Texture2D:
+	return _kept("bookend", func() -> Image:
+		var img := Pixel.blank(8, 28)
+		_shadow(img, 0, 24, 7, 3)
+		Pixel.rect(img, 1, 0, 4, 26, P.IRON_1)
+		Pixel.vline(img, 1, 0, 26, P.IRON_2)
+		Pixel.rect(img, 0, 23, 7, 4, P.IRON_1)
+		Pixel.hline(img, 0, 23, 7, P.IRON_2)
+		Pixel.frame(img, 0, 23, 7, 4, P.IRON_0)
+		return img)
+
+
+## A book standing in the bookends, its spine to the clerk: the cover's
+## colour, raised bands and a pale label. The same covers as book().
+static func standing_book(w: int, h: int, cover: String) -> Texture2D:
+	return _kept("standing_book_%d_%d_%s" % [w, h, cover], func() -> Image:
+		var colours := {"hide": [Color("6b4a2a"), Color("9a6d3f"), Color("c09060")],
+			"black": [Color("15120f"), Color("2b2622"), Color("4a423b")],
+			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")]}
+		var shades: Array = colours.get(cover, colours["worn"])
+		var img := Pixel.blank(w, h)
+		_shadow(img, 0, h - 3, w - 1, 3)
+		Pixel.rect(img, 0, 0, w - 1, h - 1, shades[1])
+		Pixel.frame(img, 0, 0, w - 1, h - 1, P.OUTLINE)
+		Pixel.vline(img, 1, 1, h - 3, shades[2])
+		Pixel.vline(img, w - 3, 1, h - 3, shades[0])
+		for band: int in [3, h - 5]:
+			Pixel.hline(img, 1, band, w - 3, shades[0])
+			Pixel.hline(img, 1, band + 1, w - 3, shades[2])
+		_sheet(img, 3, h / 3, w - 7, h / 4)
+		if cover == "black":
+			Pixel.rect(img, 1, 1, 2, 2, P.BRASS_1)
+			Pixel.rect(img, w - 4, h - 4, 2, 2, P.BRASS_1)
+		return img)
+
+
+## A paper resting on the desk as a small picture of its page (DB-4): its
+## heading in ink and its lines as strokes, nothing to read. `heading` is
+## the heading's colour; `clip` puts a slip clipped to its corner, for a form
+## that people were called over for (B8).
+static func resting_paper(w: int, h: int, heading: Color, clip: bool = false) -> Texture2D:
+	return _kept("resting_paper_%d_%d_%s_%s" % [w, h, heading.to_html(), clip], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_shadow(img, 0, 2, w - 2, h - 3)
+		_sheet(img, 0, 2, w - 2, h - 3)
+		Pixel.rect(img, 6, 8, w - 26, 3, heading)
+		Pixel.hline(img, 6, 13, (w - 14) / 2, P.INK_PIXEL)
+		var y := 19
+		var line := 0
+		while y < h - 8:
+			var long := w - 14 - (6 if line % 3 == 2 else 0) - (14 if line % 5 == 4 else 0)
+			Pixel.hline(img, 6, y, long, PAPER_EDGE)
+			y += 4 if line % 4 != 3 else 7
+			line += 1
+		if clip:
+			_sheet(img, w - 22, 0, 18, 22)
+			Pixel.hline(img, w - 19, 5, 11, PAPER_EDGE)
+			Pixel.hline(img, w - 19, 9, 11, PAPER_EDGE)
+			Pixel.rect(img, w - 16, 0, 6, 2, P.IRON_2)
+		return img)
+
+
+## A folder lying closed on the desk (DB-5): a manila cover with the name
+## tab along its top and room on its front for the sheet card clipped there.
+static func folder_on_desk(w: int, h: int, shade: int = 0) -> Texture2D:
+	return _kept("folder_on_desk_%d_%d_%d" % [w, h, shade], func() -> Image:
+		var img := Pixel.blank(w, h)
+		var cover := Color("d9c08c").darkened(0.05 * (shade % 3))
+		_shadow(img, 0, 4, w - 1, h - 5)
+		Pixel.rect(img, 0, 4, w - 2, h - 5, cover)
+		Pixel.frame(img, 0, 4, w - 2, h - 5, Color("7d6238"))
+		Pixel.hline(img, 1, h - 3, w - 4, Color("b89c64"))
+		Pixel.rect(img, 6, 0, 40, 6, Color("efe4c9"))
+		Pixel.frame(img, 6, 0, 40, 6, Color("7d6238"))
+		# The clip that holds the card.
+		Pixel.rect(img, w / 2 - 6, 3, 12, 4, P.IRON_2)
+		Pixel.hline(img, w / 2 - 6, 3, 12, P.STEEL_2)
+		return img)
+
+
+## A kit on its shelf under the desk (DR-38), shut: a wooden case with brass
+## corners and a handle. The reading kit is dark wood, the alchemy kit has a
+## green cloth band.
+static func kit_case(w: int, h: int, kind: String) -> Texture2D:
+	return _kept("kit_case_%d_%d_%s" % [w, h, kind], func() -> Image:
+		var img := Pixel.blank(w, h)
+		var wood: Color = P.WOOD_2 if kind == "reading" else P.WOOD_3
+		_shadow(img, 0, h - 3, w - 1, 3)
+		Pixel.rect(img, 0, 4, w - 1, h - 5, wood)
+		Pixel.frame(img, 0, 4, w - 1, h - 5, P.WOOD_0)
+		Pixel.hline(img, 1, 5, w - 3, wood.lightened(0.15))
+		Pixel.hline(img, 0, h / 2 + 2, w - 1, P.WOOD_0)
+		if kind == "alchemy":
+			Pixel.rect(img, 0, h / 2 - 2, w - 1, 3, P.GREEN_1)
+		else:
+			Pixel.rect(img, w / 2 - 4, h / 2, 8, 5, P.BRASS_1)
+		for corner: Vector2i in [Vector2i(0, 4), Vector2i(w - 4, 4), Vector2i(0, h - 4), Vector2i(w - 4, h - 4)]:
+			Pixel.rect(img, corner.x, corner.y, 3, 3, P.BRASS_1)
+		# The handle on the lid.
+		Pixel.hline(img, w / 2 - 6, 0, 12, P.BRASS_0)
+		Pixel.vline(img, w / 2 - 6, 0, 4, P.BRASS_0)
+		Pixel.vline(img, w / 2 + 5, 0, 4, P.BRASS_0)
+		return img)

@@ -47,9 +47,9 @@
     "title": "Kit",
     "text": "What the guild owns stays where you put it.\nWeapons and armour go in the Armoury, loot in the Cellar.\nYou lend kit on the dispatch form, and it comes back with the party.",
     "steps": [
-      "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
+      "Click a thing on the desk to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
     ]
   },
   "task": "Put something away",
-  "how": "Click a thing on the desk top to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
+  "how": "Click a thing on the desk to pick it up. Go to the Armoury, or the Cellar for loot, by the hallway and click an empty place."
 }

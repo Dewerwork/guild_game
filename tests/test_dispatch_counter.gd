@@ -155,7 +155,7 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	assert_eq(float(main.hall.person_for("a1").get("goal_scale")), HallPerson.FAR, "a1 is back in the hall, at hall scale")
 	assert_eq(main.talk_view.people_ids(), ["a3"] as Array[String], "and gone from the talk view")
 	_to_hall()
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "Esc steps back to the hall: the form waits on the lip")
+	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "Esc steps back to the hall: the form waits on the desk")
 	assert_true(form.visible, "still out")
 	_press("File_a1")
 	assert_not_null(_find("CallOver_a1", main.option_tags), "a1 can be called over again")
@@ -286,7 +286,7 @@ func test_putting_the_form_away_sends_everyone_back() -> void:
 	main.dispatch_form.put_away()
 	assert_false(main.dispatch_form.visible)
 	assert_eq(main.view_manager.current(), "desk", "back in the hall")
-	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
+	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the desk")
 	assert_true(main.hall.talking().is_empty())
 	assert_true(main.called_over().is_empty())
 	_press("File_a1")
@@ -332,7 +332,7 @@ func test_the_form_can_be_put_away_from_itself_and_from_the_lip() -> void:
 	assert_not_null(_find("PutAwayForm", main.option_tags), "the waiting form offers to be put away")
 	_press("PutAwayForm", main.option_tags)
 	assert_false(main.dispatch_form.visible)
-	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
+	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the desk")
 
 
 func test_a_slip_in_the_tray_is_pinned_without_carrying_it() -> void:

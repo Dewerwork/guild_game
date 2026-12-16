@@ -5,7 +5,7 @@ extends GutTest
 ## the days and the desk's guess are written under it, and a party that
 ## would rather go its own way has it drawn in pencil, to be taken with
 ## "Take their way". With routes off, or for a job in town, there is no map.
-## The clerk's own map (M4) lies small on the desk top and opens out big.
+## The clerk's own map (M4) lies small on the desk and opens out big.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -152,19 +152,19 @@ func _on_the_desk(overrides: Dictionary) -> void:
 	main.use_simulation(H.quiet_sim({"region_place": "westcombe", "party_size": 2, "visible_tags": []},
 		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")], overrides))
 	main.refresh()
-	await main.go_to_desk_top()
+	await wait_process_frames(1)
 
 
 func test_the_map_lies_small_on_the_desk_and_opens_out_big() -> void:
 	await _on_the_desk(GROWING)
-	var small: MapView = main.desk_top_view.desk_map_view
-	assert_true(main.desk_top_view.desk_map.visible, "lying small on the desk top")
+	var small: MapView = main.desk_view.desk_map_view
+	assert_true(main.desk_view.desk_map.visible, "lying small on the desk")
 	assert_true(small.whole, "the whole map, small")
 	assert_eq(small.cells(), int(main.sim.region_map_view()["size"]), "the clerk's map drawn on it")
 	assert_false(small.shows("lie"), "as the big sheet first shows it")
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "desk_top")
+	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.map_paper.visible, "opened out on the desk")
 	var view := main.map_paper.map_view
 	assert_gt(view.custom_minimum_size.x, small.size.x * 2.0, "much bigger")
@@ -187,21 +187,21 @@ func test_the_map_lies_small_on_the_desk_and_opens_out_big() -> void:
 	assert_eq(main.map_paper.note_line.text, "Ask about the mill", "the note there, to change")
 	main.map_paper.put_away()
 	await wait_process_frames(1)
-	assert_true(main.desk_top_view.desk_map.visible, "put down small again")
+	assert_true(main.desk_view.desk_map.visible, "put down small again")
 	assert_true(small.shows("lie"), "with the layers as ticked")
 	assert_false(small.shows("pencil"))
 
 
 func test_without_the_map_growing_there_is_no_map_on_the_desk() -> void:
 	await _on_the_desk(ON)
-	assert_false(main.desk_top_view.desk_map.visible)
+	assert_false(main.desk_view.desk_map.visible)
 
 
 func test_a_marker_on_the_map_is_raised_and_struck_by_hand() -> void:
 	await _on_the_desk(GROWING)
 	var road := str(main.sim.data.roads[0]["id"])
 	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
 	var mark: Dictionary = (main.sim.region_map_view()["markers"] as Array).filter(
 		func(each: Dictionary) -> bool: return int(each["id"]) >= 0)[0]
@@ -226,7 +226,7 @@ func test_the_map_shows_the_markers_heard_of_within_the_days_ticked() -> void:
 	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
 	RoadNotes.hear(main.sim, road, "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q8")
 	((main.sim.map_notes[MapNotes.MARKERS] as Array)[0] as Dictionary)["heard_day"] = main.sim.calendar.day - 10
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
 	var view := main.map_paper.map_view
 	var marks: Array = main.sim.region_map_view()["markers"]
@@ -240,7 +240,7 @@ func test_the_map_shows_the_markers_heard_of_within_the_days_ticked() -> void:
 	assert_true(view.heard_within(new))
 	main.map_paper.put_away()
 	await wait_process_frames(1)
-	assert_eq(main.desk_top_view.desk_map_view.within_days, 7, "the small map as ticked")
+	assert_eq(main.desk_view.desk_map_view.within_days, 7, "the small map as ticked")
 
 
 func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
