@@ -432,7 +432,7 @@ func test_a_click_on_the_desk_outside_the_map_only_folds_it() -> void:
 		click.pressed = pressed
 		click.position = at
 		click.global_position = at
-		get_viewport().push_input(click)
+		get_viewport().push_input(click, true)
 	await wait_process_frames(1)
 	assert_false(main.map_paper.visible, "the map folded")
 	assert_eq(desk.leaning, "", "the view level")

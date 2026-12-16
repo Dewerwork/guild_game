@@ -118,6 +118,11 @@ func velocity(key: String) -> Vector2:
 	return (_bodies[key] as Body).velocity
 
 
+## "heavy", "paper" or "fixture".
+func kind(key: String) -> String:
+	return (_bodies[key] as Body).kind
+
+
 func layer(key: String) -> int:
 	return (_bodies[key] as Body).layer
 

@@ -61,6 +61,14 @@ static func on(tuning: Tuning) -> bool:
 	return bool(tuning.value("items.reading")) and Enchant.on(tuning)
 
 
+## The kits the desk's lever can bring up (desk build brief DS5, DB-10),
+## for Simulation.kits_view: {"reading", "alchemy"}, each true while its
+## switch is on. The alchemy kit's switch comes with K10. Not in view(),
+## which the golden masters trace day by day.
+static func kits(tuning: Tuning) -> Dictionary:
+	return {"reading": on(tuning), "alchemy": tuning.has("items.alchemy") and bool(tuning.value("items.alchemy"))}
+
+
 # --- The reagents --------------------------------------------------------------------
 
 

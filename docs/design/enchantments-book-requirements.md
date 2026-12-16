@@ -88,7 +88,7 @@ Each section is built from the records the game already plays by, so nothing is 
 - **[P]** **Words:** `data/reports/enchantments_book.json` holds the headings, each section's opening paragraph, the line for each curse and each process, and "Not known to the College". Drafts for David.
 - **[P]** **The view:** `BookViews` (`sim/book_views.gd`) gains the book as a third, `enchantments`, shown with `items.reading` on. Its alchemy section and the materials index are shown only with `items.alchemy` on as well. Its shape is the other books' (entries with rows, and indexes), with two new kinds of row: a table (the grid, the ring) and a rune, by its id.
 - **[P]** **What it learns** is kept as the other books' learning is (`BookLearning`, `books_known`), under this book's own key, so a save gains at most one key.
-- **[P]** **The screen:** `ClerkBook` gains section tabs in place of letter tabs, the table row and the rune row. The rune shapes move out of `ui/desk/reading_paper.gd` into one place both use (`ui/art/runes.gd`), so the glass and the book draw a rune the same way.
+- **[P]** **The screen:** `ClerkBook` gains section tabs in place of letter tabs, the table row and the rune row. The rune shapes move out of `ui/kits/reading_kit.gd` (the reading paper's, until DS5) into one place both use (`ui/art/runes.gd`), so the glass and the book draw a rune the same way.
 - **[P]** **Tests:**
   - The book prints nothing the rules contradict: every skill's pair is the one in `data/skills.json`, and every reagent's opposed aspects are the ones in `data/reagents.json`.
   - Every number in it comes from tuning.

@@ -12,8 +12,9 @@ extends SceneTree
 ## Always: the base view (the hall and the desk), under the desk, the board,
 ## the hallway, and each room; then the desk in use in the evening (files
 ## resting, a form put aside), leaned in on the clerk's map over that desk,
-## and under the desk in use (a thing stored in the drawer, one on the
-## floor).
+## the reading kit up mid-reading (a found piece on the mat, the glass over
+## it, a rune lit and one tried), and under the desk in use (a thing stored
+## in the drawer, one on the floor).
 ## With --dialogs also: every kind of paper (the first and second page of a
 ## long one), the talk view for each dealing (a chat with its transcript and
 ## a file over it, a client's posting, a sign-up, a dispatch, a debrief and
@@ -181,7 +182,7 @@ func _views() -> void:
 ## the drawer and one on the floor.
 func _desk_in_use() -> void:
 	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use") \
-			and not _only.has("leaned_in_map"):
+			and not _only.has("leaned_in_map") and not _only.has("reading_kit"):
 		return
 	var moved := 0
 	for row: Dictionary in main.sim.view()["armoury"]:
@@ -205,6 +206,8 @@ func _desk_in_use() -> void:
 		await _shot("leaned_in_map")
 		await main.level_view()
 		await _settle(2)
+	if _only.is_empty() or _only.has("reading_kit"):
+		await _reading_kit()
 	var desk := main.desk_view
 	var things: Array = desk.motion.keys().filter(func(key: String) -> bool: return key.begins_with("item:"))
 	if things.size() >= 2:
@@ -220,6 +223,52 @@ func _desk_in_use() -> void:
 	desk.show_waiting_form(false)
 	await _leave()
 	main.refresh()
+
+
+## The lever at Reading and the kit up through the hatch (DS5), mid-reading:
+## a found piece on the mat (one is put in the stores if none is there),
+## the glass swung over it, its first rune lit and another tried.
+func _reading_kit() -> void:
+	var uid := -1
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if bool(row.get("unread", false)) and row["in_store"]:
+			uid = int(row["uid"])
+			break
+	if uid < 0:
+		main.sim._store("ashford_falchion")
+		main.sim.changed()
+		uid = int(main.sim.armoury[main.sim.armoury.size() - 1]["uid"])
+	main.refresh()
+	if not await main.pull_lever("reading"):
+		print("  (no reading kit: the switch is off)")
+		return
+	main._lay_on_mat(uid)
+	if main.sim.calendar.slots_left <= 0:
+		# Late in the day: a time slot for the picture's sake.
+		main.sim.calendar.slots_left = 1
+	main._on_glass_swung(uid)
+	await _settle(2)
+	var entry := main.sim.find_stored(uid)
+	var all := Enchant.runes(Enchant.of_item(main.sim.data.item_def(str(entry["item"]))), main.sim.data)
+	var order := Reading.slots(entry, main.sim.data)
+	if order.size() >= 2:
+		var first: String = all[order[0]]
+		main.reading_kit.picked = 0
+		main.reading_kit.test_requested.emit(uid, 0, first if main.sim.data.aspects.has(first) else "earth")
+		await _settle(2)
+		var tried := "wind" if all[order[1]] != "wind" else "fire"
+		main.reading_kit.picked = 1
+		main.reading_kit.test_requested.emit(uid, 1, tried)
+		await _settle(30)
+	# Notices the tests brought are read first: the kit shows clear.
+	for i: int in range(10):
+		if not main.notice_dialog.visible:
+			break
+		main.notice_dialog.put_away()
+		await _settle(2)
+	await _shot("reading_kit")
+	await main.pull_lever("desk")
+	await _settle(2)
 
 
 # --- The papers ---------------------------------------------------------------------

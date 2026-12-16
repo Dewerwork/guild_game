@@ -128,6 +128,7 @@ paperwork on the desk below.
 | 109. Desk stage DS1: the desk's motion and its record (`docs/design/desk-build-brief.md`) | **Done, not yet on screen.** `ui/desk/desk_motion.gd` moves things on the desk in its own arithmetic, not Godot's physics, a sixtieth of a second at a time, so it comes out the same whatever the frame rate. Heavy props slide, slow, push apart along the shorter way and bump off fixtures; papers never collide and lie in layers, the last put down or lifted on top; fixtures never move; a thing held leaves the motion and, let go, keeps the speed of the last tenth of a second of its drag, up to a cap; the side and back edges stop everything, a paper stops at the front edge, and a heavy prop whose middle crosses it falls to the floor, once. The layout record gains `desk`, where each thing at the desk lies (its corner, layer, and whether it is on the desk, on the floor or in the drawer), with a first place for anything never put down, and the layout test shuffles it. Nothing uses either yet: stage DS2 lays the desk out with them. The brief's three questions are answered (draft 2). Nothing in the simulation changed. |
 | 110. Desk stages DS2 and DS3: the desk on screen, and under it (`docs/design/desk-build-brief.md`) | **Done.** The hall is laid again in its top 648 rows (216 art rows), and the desk fills the bottom 432, seen from above: the lip and the desk top are one view now, in sight from the hall. The bestiary and the book of perils stand in bookends at the far left; goods and loot land in the back band beside them; the trays, the spike and the map lie nearer; up to four files rest closed at the right with a sheet card on each (`ui/desk/sheet_card.gd`); the candles and the stamp rack are at the front. Every prop is a piece (`ui/desk/desk_piece.gd`) moved by the desk's motion: it casts a shadow, lifts while held, slides when let go, and falls off the front edge to the floor. In the evening the candlelight warms the hall and lengthens the shadows. Under the desk, reached by the down arrow from the hall, the desk's front edge becoming the cupboard's underside, are the files, the shelf of kits, the stockroom, the drawer of ledgers and stored loot, the crate and the floor. The tutorial's lessons point under the desk where they pointed at the lip. The layout record keeps where everything lies. Nothing in the simulation changed. |
 | 111. Desk stage DS4: leaning in, and the map (`docs/design/desk-build-brief.md`) | **Done.** Clicking the clerk's map on the desk unfolds it on the desk itself and leans the view in, inside the desk view: the hall slides up to a strip of its bottom 108 art rows, with the counter, who waits there and the door, and the desk spreads over the 252 below, everything on it at its own place spread down the deeper desk, nothing scaled and nothing moving. Leaning in and out take 0.4 seconds each way on the same curve, and are cuts with moves skipped. The map's sheet is 248 rows tall now, the map drawn as large as fits beside its layers. A click on the sheet, Esc (before anything else) or a click off it folds the map and levels the view; a click on someone in the strip levels the view and then opens their tags; leaving the desk leaves it level. Nothing changes the view or rings at the desk when someone walks up. Nothing in the simulation changed. |
+| 112. Desk stage DS5: the lever, the hatch and the reading kit (`docs/design/desk-build-brief.md`) | **Done.** A brass lever at the desk's right end has three stops, Desk, Reading and Alchemy (`ui/desk/lever.gd`), moved by dragging its handle, clicking a stop, or the keys D, R and A, and the player sees it move and hears it clunk into its notch. A stop whose switch is off is pinned: the handle stops short and the hover says why (Alchemy is pinned until K10). To a kit, the map folds, the hatch in the middle of the desk (`ui/desk/hatch.gd`) pushes what lies on it off to the sides and opens, the view leans in, and the kit rises through it; kit to kit, the view stays leaned in and the book's place stays up; to Desk, the kit sinks, the hatch closes and the view levels. The reading kit (`ui/kits/reading_kit.gd`) replaces the reading paper: a mat to lay an unread piece on, a glass that a click swings over it to open the reading (the one step that spends a part of the day), the strip of runes in the lens, a rack of seven jars to drag onto a rune, the condition bar along the mat, a glow, sparks, cracks and a break in two, and the rune sheet with the call. "Read it under the glass" in the armoury ledger moves the lever and lays the piece on the mat. The book of enchantments' place is empty until DS7. The only change in the simulation is a view for the screen, `Simulation.kits_view()`, which says which stops are free, so the screen need not read the switches; it is not part of `view()`, so the golden masters stand. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -329,6 +330,30 @@ anywhere off it folds the map and levels the view; a click on someone in
 the strip levels the view and then opens their tags. Leaning in and out
 take the same short moment each way, and are cuts with Shift held.
 
+**The lever and the kits.** The brass lever at the desk's right end has
+three stops, Desk at the bottom, Reading and Alchemy above, with their keys
+D, R and A engraved beside them. Drag the handle to a stop, click the stop,
+or press its key: the map folds if it is open, the hatch in the middle of
+the desk pushes whatever lies on it off to the sides and opens, you lean
+in, and that stop's kit rises through it. Moving from one kit to the other
+keeps you leaned in. Desk (D, Esc, or a click on someone in the strip)
+sinks the kit, shuts the hatch and levels the view. A stop with a pin in
+its notch is not ready yet: the handle stops short, and its hover says why.
+Whatever you were doing in a kit is there when it comes up again.
+
+**Reading a piece.** In the reading kit, lay an unread piece on the felt
+mat: click the mat with the piece in hand, or with nothing in hand to take
+the first unread piece lying at the desk, or pick one in the armoury
+ledger with "Read it under the glass", which moves the lever for you.
+Click the glass to swing it over the piece and open the reading: that is
+the step that takes a part of the day, the first time each day for that
+piece. The runes show in the lens as rough shapes. Drag a jar from the
+rack onto a rune, or click a rune and then a jar, to lay a measure on it:
+the rune glows if it lights, sparks fly if it flares, and the piece cracks
+as its condition runs down, shown by the bar along the mat's edge; at
+nothing it falls in two. The rune sheet at the right says what the piece
+could still be, and makes the call.
+
 **Papers.** Every form, slip, file, book and notice is a paper with pages
 of a fixed size. Nothing scrolls, and nothing dims the screen behind a
 paper. When there is more than fits on a page, the bottom right corner is
@@ -428,7 +453,8 @@ rack; it goes after a few seconds, or when clicked.
 | The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
 | The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
-| The desk, below the hall | Seen from above, wood from edge to edge. At the far edge, the bestiary and the book of perils between two bookends, and after them the back band, where goods from a signed bill and loot bought at a debrief land, one beside the next, piling at the right end once the band is full. Nearer you, the morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again; the slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp; the spike, with this week's filed slips; and the clerk's map, small. At the right, up to four files you have put down, each resting closed with its sheet card on the front: name, class and rank, and the skills, proven in print and claimed in the clerk's hand. At the front left the snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out; its tooltip names the part of the day. In the evening the candlelight warms the room and the shadows lengthen away from the flames. At the front right the stamp rack. A small form, while a dispatch form or a search order waits for people to be called over. Every thing on the desk casts a small shadow and lifts a little while held. A book taken from the bookends or from the drawer lies open here | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click a book in the bookends to open it. Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click the map to unfold it over the desk and lean in (see Leaning in), and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; folded, it lies small again as ticked. Click a resting file to lift it open. Click a thing to pick it up, or drag it: let go, it slides on with the speed you gave it, pushes other things aside and stops against the trays and the edges; pushed over the front edge it falls to the floor under the desk. With a thing in hand, click the desk to put it down there. Click the waiting form to take it up again |
+| The desk, below the hall | Seen from above, wood from edge to edge. At the far edge, the bestiary and the book of perils between two bookends, and after them the back band, where goods from a signed bill and loot bought at a debrief land, one beside the next, piling at the right end once the band is full. Nearer you, the morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again; the slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp; the spike, with this week's filed slips; and the clerk's map, small. At the right, up to four files you have put down, each resting closed with its sheet card on the front: name, class and rank, and the skills, proven in print and claimed in the clerk's hand. At the right end, the lever, with its three stops: Desk, Reading and Alchemy. In the middle, the hatch, shut. At the front left the snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out; its tooltip names the part of the day. In the evening the candlelight warms the room and the shadows lengthen away from the flames. At the front right the stamp rack. A small form, while a dispatch form or a search order waits for people to be called over. Every thing on the desk casts a small shadow and lifts a little while held. A book taken from the bookends or from the drawer lies open here | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click a book in the bookends to open it. Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click the map to unfold it over the desk and lean in (see Leaning in), and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; folded, it lies small again as ticked. Click a resting file to lift it open. Click a thing to pick it up, or drag it: let go, it slides on with the speed you gave it, pushes other things aside and stops against the trays and the edges; pushed over the front edge it falls to the floor under the desk. With a thing in hand, click the desk to put it down there. Click the waiting form to take it up again. Drag the lever's handle to a stop, click the stop, or press **D**, **R** or **A** to bring up that stop's kit (see The lever and the kits) |
+| The reading kit, the lever at **Reading** | Leaned in over the open hatch: the book of enchantments' place at the left (empty for now), the felt mat with the piece on it and the condition bar along its edge, the glass parked beside it or, once open, the lens over it with the strip of runes, the rack of seven jars below, each as full as the measures in store, and the rune sheet at the right | Click the mat to lay an unread piece on it. Click the glass to open the reading. Drag a jar onto a rune, or click a rune and then a jar, to test it. Pick the call's rows on the rune sheet and **Make the call**. **D** or **Esc** for the desk; **A** for the alchemy kit, once there is one |
 | The stamp rack, at the front right of the desk | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry to the dispatch form's seal once no part of the day is left. It is in reach at the desk, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
 | Under the desk, **down arrow** from the hall | The underside of the desk along the top. At the left, a folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping; a file resting on the desk leaves its place faint. At the right, the shelf of kits (the reading kit, the book of enchantments and the alchemy kit) and below it the stockroom, where the reagents in store stand. Below the files: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger, and after them the room for stored loot; the cash box; the coin pouch; the crate beside the drawer; and the small stamp drawer. On the floor, anything that fell off the desk. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk. With a thing in hand, click the drawer's loot room to store it there: it is still at the desk to the guild's books, out of the way. Click a stored thing to take it up again. Click a thing on the floor to put it back on the desk. Click the crate to carry everything on the desk, the counter and the floor in it, in both hands (stored loot stays in the drawer); click it again to put it back. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
 | The hallway, left or right arrow from the hall | Four doors on the left (Armoury, Cellar, Testing Room, Training Yard), three and a window on the right (Magic Room, Infirmary, the guild master's office), and the stairs to your room at the end, each with its sign. A door's sign also says, under its name, what anyone passing would notice today: "Exam in progress", a lamp lit outside the Infirmary while a bed is taken, sounds from the yard, the visiting examiner in the Testing Room. A party sent out walks through on its way to fetch its kit | Click a door to walk to it and go in. Every room opens; the office says "Not to be disturbed", and the stairs lead up to your room. **Esc** or the **down arrow** turns back to the hall |
@@ -1564,7 +1590,7 @@ checked side by side.
 
 Without `--dialogs` it saves the views: the hall and the desk, under the
 desk, the board, the hallway, the desk in use in the evening, leaned in
-on the clerk's map over it, and under the desk in use, a chat in the talk view and the back of its
+on the clerk's map over it, the reading kit mid-reading, and under the desk in use, a chat in the talk view and the back of its
 question sheet, a talk in a room with the clipboard, and an exam in a room
 when that day allows one. With `--dialogs` it also saves every kind of
 paper (the first and second page of any that runs over), and each kind of
@@ -2187,7 +2213,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    stay put, the same on every run), desk_piece.gd (a prop lying
                    on the desk: its picture over its shadow, lifted while held,
                    clicked or dragged), sheet_card.gd (the card on a resting
-                   file's front: name, standing and skills),
+                   file's front: name, standing and skills), lever.gd (the
+                   lever at the desk's right end: its stops, keys and pins),
+                   hatch.gd (the hatch in the middle of the desk, its lid),
                    tracking_book.gd and day_book.gd (the two books, opened as papers),
                    stamp_rack.gd (the seal, the rank stamps and the ink pad),
                    stamp_box.gd (the faint box on a paper where a stamp goes), and
@@ -2205,6 +2233,11 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    (Mirabel's chalk ledger, and the desk's share of the wards), and
                    strongbox_paper.gd (your strongbox: the purse, what is due,
                    arrears, and Pay)
+  kits/            kit.gd (a kit that rises through the hatch and sinks again),
+                   reading_kit.gd (the mat, the glass, the strip, the rack of
+                   jars, the condition bar and what a test does) and
+                   rune_sheet.gd (the rune sheet: what the piece could still
+                   be, and the call)
   map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
                    terrain hatching, ways, places, and routes in ink and pencil;
                    a click lays a waypoint; the wall map's layers) and
@@ -2254,6 +2287,9 @@ ui/              The screen, all built in code. Views and papers only read sim.v
     room_art.gd      The rooms: the Armoury and the Cellar with their furniture where the
                      slots are, the Infirmary's beds and her table, the Testing Room,
                      the Training Yard, the Magic Room and your room
+    kit_art.gd       The lever's plate, handle and pins, the hatch, and the kits:
+                     the mat, the glass and its lens, the jars and their rack,
+                     and the book's place
     item_art.gd      A small picture of every item, worn, sound or fine, and of
                      every furnishing
     item_pictures.json
@@ -7937,11 +7973,13 @@ enchantments; it came after K4):
   read under the glass at the desk, not in the circle."); everything else
   she appraises as before, until K8 retires appraisal (`Appraisal`,
   `sim/appraisal.gd`, out of `Simulation`).
-- **The screen.** The reading paper (`ui/desk/reading_paper.gd`): the
+- **The screen.** The reading paper (`ui/desk/reading_paper.gd`, since DS5
+  the reading kit, `ui/kits/reading_kit.gd`): the
   piece, its condition as a bar of segments, the strip of slots to pick
   from, the tray with the measures in store, the call's rows from the sheet
   (a row with one choice left is filled in), and what the last test did.
-  It goes back to the ledger once the piece is read or broken.
+  A piece read or broken leaves the mat (the paper went back to the
+  ledger; the kit stays up).
 - **Saved.** An armoury entry keeps `read`, `gone`, `condition`, `notes`,
   `reading_day` and `known`. An entry without them is unread, untouched and
   whole, so a save needs no step.
@@ -8232,8 +8270,8 @@ the game and in the tests' fixture while David reads the sample
   so a save needs no step.
 - **The random player** answers these scenes as it answers any story.
 
-**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS4; the
-brief's sections 6.1, 7.1 and 8.1 have them as built). This replaces what the
+**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS5; the
+brief's sections 6.1, 7.1, 8.1 and 9.1 have them as built). This replaces what the
 entries above say about the lip of the desk, the desk top and the books in
 the drawer; those entries are kept as the record of what was decided then.
 
@@ -8282,8 +8320,37 @@ the drawer; those entries are kept as the record of what was decided then.
   of layers, and the sheet's heading over that column. It lies flat over
   the middle of the desk, clear of the candles and the stamp rack, and is
   not dragged about: a click on the sheet itself folds it, as Esc does
-  before anything else, and as a click off it does. The hatch and the
-  lever come with stage DS5.
+  before anything else, and as a click off it does.
+- **The lever** stands at the desk's right end, a fixture: Alchemy at the
+  top, Reading, Desk at the bottom, with D, R and A engraved. A drag, a
+  click on a stop or the key moves it, 0.12 seconds a notch, with a clunk.
+  The keys work at the desk, level or leaned in, while no paper is open
+  over the screen and nothing is typed. A stop whose switch is off is
+  pinned (Reading without `items.reading` and the enchantments, Alchemy
+  without `items.alchemy`, which waits for K10; `Simulation.kits_view()`
+  says which are free): the handle stops 8 art
+  pixels short, the hover says why, and so does the clerk. A key pressed
+  while the lever is busy waits, and only the last one counts.
+- **The hatch** lies in the middle of the desk, a panel of its boards in a
+  brass ring. Before it opens, everything over it, props and resting
+  papers, is pushed to the nearer side by the desk's motion, never onto the
+  map or off the desk; while open it is a fixture.
+- **The kits** rise through the open hatch as clear layers over the
+  leaned-in desk. The book of enchantments' place is a kit of its own,
+  empty until DS7, up with either kit, so it stays up from one to the
+  other. The alchemy kit is empty until K10. Leaving the desk with a kit up
+  puts everything away at once; Esc, a click in the strip, and the map all
+  send the lever to Desk first. With a kit up, a click on the desk beside it
+  does nothing.
+- **The reading kit** replaces the reading paper. A piece is laid on the
+  mat (from the hand, from the desk, or from the armoury ledger) and not
+  opened until the glass is swung over it, the one click that spends a
+  part of the day. A jar dragged onto a rune, or a rune and then a jar,
+  tests it. The rune sheet is a small paper fixed in the kit (kind
+  `runes`, 180 by 186 art pixels). The kit keeps the piece and the rune
+  picked while it is down; the simulation keeps the reading itself.
+- **The folders' places** on the desk moved 90 pixels left to clear the
+  lever.
 - **Not yet.** The rule that at most two papers are lifted at once, and the
   waiting form lifting like any other paper, come with a later stage; the
   waiting form still opens its tags when clicked.

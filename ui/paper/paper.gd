@@ -39,6 +39,9 @@ const SIZES := {
 	# The clerk's map, opened out on the leaned-in desk (regional map M4;
 	# DR-32): no taller than the desk's 252 rows there.
 	"map": Vector2i(360, 248),
+	# The reading kit's rune sheet (DS5), short enough to stand clear of the
+	# stamp rack on the leaned-in desk.
+	"runes": Vector2i(180, 186),
 	# Loose sheets that lie together on the talk view's desk, each sized to
 	# its place there: the debrief sheet with the loot bill under it; the
 	# bill of sale with the trader's wares under it, and the guild's own
@@ -50,7 +53,7 @@ const SIZES := {
 	"stub": Vector2i(130, 102),
 }
 ## The kinds with narrow margins: the small sheets.
-const SMALL_KINDS := ["slip", "order", "sheet", "tally", "bill", "wares", "stub"]
+const SMALL_KINDS := ["slip", "order", "sheet", "runes", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.

@@ -35,6 +35,11 @@ extends "res://ui/views/view.gd"
 ## on the desk outside what was leaned in for, levels the view first
 ## (`level_pressed`; DB-6).
 ##
+## At the desk's right end stands the lever (DS5; DR-26, DR-27): Desk,
+## Reading and Alchemy. In the middle of the desk is the hatch its kits rise
+## through (DR-28): before it opens, whatever lies on it is pushed off to the
+## sides (`clear_hatch`). What a stop brings up is Main's.
+##
 ## Nothing here carries printed words but the sheet cards (UX-B2). Under the
 ## desk is a look down (shelf_view.gd).
 
@@ -91,6 +96,9 @@ const MapView := preload("res://ui/map/map_view.gd")
 const MapPaper := preload("res://ui/map/map_paper.gd")
 const Layout := preload("res://ui/layout.gd")
 const P := preload("res://ui/art/palette.gd")
+const KitArt := preload("res://ui/art/kit_art.gd")
+const Lever := preload("res://ui/desk/lever.gd")
+const Hatch := preload("res://ui/desk/hatch.gd")
 
 const S := Pixel.SCALE
 ## Where the desk starts on screen: the counter's near edge, three fifths
@@ -137,10 +145,10 @@ const FORM_AT := Vector2(876, 27)
 ## screen's own edge).
 const EDGE_MARGIN := 18.0
 ## A folder resting closed, the sheet card on its front, and where folders
-## go when put down: the workspace from the right. At most FOLDERS_KEPT lie
-## on the desk; the oldest goes back to the shelf.
+## go when put down: the workspace from the right, short of the lever. At
+## most FOLDERS_KEPT lie on the desk; the oldest goes back to the shelf.
 const FOLDER_ART := Vector2i(124, 142)
-const FOLDER_SLOTS := [Vector2(1536, 3), Vector2(1158, 3), Vector2(780, 3), Vector2(402, 3)]
+const FOLDER_SLOTS := [Vector2(1446, 3), Vector2(1068, 3), Vector2(690, 3), Vector2(312, 3)]
 const FOLDERS_KEPT := 4
 ## Where the outgoing clerk stands through the tutorial week: at the desk's
 ## far right, beyond its back edge.
@@ -155,6 +163,11 @@ const LEAN_SECONDS := 0.4
 ## Where the clerk's map lies opened out, on the leaned-in desk: over the
 ## middle, clear of the candles and the stamp rack (DR-32, DR-35).
 const MAP_OPEN_AT := Vector2(381, 6)
+## The lever at the desk's right end, and the hatch in its middle (DS5).
+const LEVER_AT := Vector2(1830, 96)
+const HATCH_AT := Vector2(876, 147)
+## How far past the hatch's rim a thing pushed off it comes to rest.
+const HATCH_CLEAR := 9.0
 
 var hall: HallScene
 var board: SmallBoard
@@ -186,7 +199,7 @@ var layout: Layout = Layout.new()
 var motion := DeskMotion.new()
 ## Whether the evening's candlelight is on (DR-20).
 var evening: bool = false
-## What the view is leaned in for: "", or "map" (later "reading" and
+## What the view is leaned in for: "", "map", or a kit ("reading" or
 ## "alchemy"); one at a time (DR-23).
 var leaning: String = ""
 ## How far leaned in the view is drawn, from 0 (level) to 1 (leaned in).
@@ -194,8 +207,18 @@ var lean_amount: float = 0.0:
 	set(value):
 		lean_amount = clampf(value, 0.0, 1.0)
 		_lay_lean()
-## Leaning in and out are cuts when moves are skipped (SCR-7).
-var skip_moves: bool = false
+## Leaning in and out, the lever and the hatch are cuts when moves are
+## skipped (SCR-7).
+var skip_moves: bool = false:
+	set(value):
+		skip_moves = value
+		if lever != null:
+			lever.skip_moves = value
+		if hatch != null:
+			hatch.skip_moves = value
+## The lever (DS5; DR-26, DR-27) and the hatch (DR-28).
+var lever: Lever
+var hatch: Hatch
 ## The stamp rack, which Main lays over everything at the desk's front
 ## right: leaned in, it lies at its own spread place.
 var rack: Control = null
@@ -219,6 +242,9 @@ var _lean: Tween
 ## hall, and a cover over the desk under what was leaned in for.
 var _strip: Control
 var _cover: Control
+## Whether the desk keeps a map, to lie small on it when nothing is leaned
+## over it.
+var _map_kept: bool = false
 ## What was last said with nobody to say it, for whoever asks.
 var last_message: String = ""
 
@@ -344,6 +370,10 @@ func _build_desk() -> void:
 		_edge_press = Vector2(-1, -1)
 		desk_edge_pressed.emit(at))
 	surface.add_child(_edge)
+	# The hatch, flush with the desk top, under whatever lies on it.
+	hatch = Hatch.new()
+	hatch.position = HATCH_AT
+	surface.add_child(hatch)
 	_build_bookends()
 	tray = _object("MorningTray", TRAY_AT, TRAY_SIZE, DeskArt.tray(TRAY_SIZE.x, TRAY_SIZE.y, 0), "The morning tray")
 	tray.pressed.connect(func() -> void: tray_pressed.emit())
@@ -409,21 +439,31 @@ func _build_desk() -> void:
 	surface.add_child(_spike_fan)
 	# Leaned in, a click on the desk outside what was leaned in for only
 	# levels the view: nothing on the desk is taken or moved meanwhile.
-	_cover = _catcher("LeanedDesk", DESK.size)
+	_cover = _catcher("LeanedDesk", DESK.size, "map")
 	surface.add_child(_cover)
+	# The lever stands over everything on the desk, in reach leaned in too;
+	# it counts as a paper's tool, so a press on it leaves the map open
+	# until the lever folds it (DR-34).
+	lever = Lever.new()
+	lever.position = LEVER_AT
+	lever.add_to_group("paper_tools")
+	surface.add_child(lever)
 	for fixture: Array in [["fixture:books", Rect2(BOOKENDS_AT, Vector2(192, 84))],
 			["fixture:tray", Rect2(TRAY_AT, Vector2(TRAY_SIZE) * S)],
 			["fixture:slip_tray", Rect2(SLIP_TRAY_AT, Vector2(TRAY_SIZE) * S)],
 			["fixture:spike", Rect2(SPIKE_AT, Vector2(14, 30) * S)],
 			["fixture:map", Rect2(MAP_AT, Vector2(MAP_ART) * S)],
 			["fixture:candles", Rect2(SNUFFER_AT, Vector2(CANDLES_AT.x - SNUFFER_AT.x + CANDLE_STEP * 8, 66))],
-			["fixture:rack", RACK]]:
+			["fixture:rack", RACK],
+			["fixture:lever", Rect2(LEVER_AT, lever.size)]]:
 		motion.add(str(fixture[0]), DeskMotion.FIXTURE, fixture[1])
 
 
 ## A clear surface that takes a click while the view is leaned in, and asks
-## for the view to level.
-func _catcher(node_name: String, catch_size: Vector2) -> Control:
+## for the view to level: whatever it is leaned in for, or only `only_for`.
+## Leaned in for a kit, a click on the desk outside it does nothing: the
+## lever, Esc or a click in the strip levels the view.
+func _catcher(node_name: String, catch_size: Vector2, only_for: String = "") -> Control:
 	var catcher := Control.new()
 	catcher.name = node_name
 	catcher.size = catch_size
@@ -433,7 +473,8 @@ func _catcher(node_name: String, catch_size: Vector2) -> Control:
 		var click := event as InputEventMouseButton
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			catcher.accept_event()
-			level_pressed.emit())
+			if only_for.is_empty() or leaning == only_for:
+				level_pressed.emit())
 	return catcher
 
 
@@ -683,9 +724,9 @@ func lean_in(what: String) -> void:
 	var was := leaning
 	leaning = what
 	fan_spike(false)
-	# The map unfolded is not also lying small (DR-33).
-	if what == "map":
-		desk_map.visible = false
+	# The map unfolded is not also lying small (DR-33); folded under a kit,
+	# it lies hidden by it.
+	desk_map.visible = false
 	if was != what:
 		leaning_changed.emit(what)
 	_lean_to(1.0)
@@ -697,6 +738,7 @@ func lean_in(what: String) -> void:
 func lean_out(cut: bool = false) -> void:
 	var was := leaning
 	leaning = ""
+	desk_map.visible = _map_kept
 	if not was.is_empty():
 		leaning_changed.emit("")
 	if not was.is_empty() or cut:
@@ -750,7 +792,8 @@ func _lay_lean() -> void:
 	_pieces.size.y = surface.size.y
 	_cover.size.y = surface.size.y
 	for fixture: Array in [[_bookends, BOOKENDS_AT], [tray, TRAY_AT], [slip_tray, SLIP_TRAY_AT], [spike, SPIKE_AT],
-			[desk_map, MAP_AT], [end_day, SNUFFER_AT], [candles, CANDLES_AT], [_spike_fan, SPIKE_AT + SPIKE_FAN]]:
+			[desk_map, MAP_AT], [end_day, SNUFFER_AT], [candles, CANDLES_AT], [_spike_fan, SPIKE_AT + SPIKE_FAN],
+			[lever, LEVER_AT], [hatch, HATCH_AT]]:
 		(fixture[0] as Control).position = on_desk(fixture[1])
 	if guide_at_edge != null:
 		guide_at_edge.position = on_desk(GUIDE_AT - Vector2(0, guide_at_edge.texture.get_height()))
@@ -760,6 +803,89 @@ func _lay_lean() -> void:
 	var leaned := not leaning.is_empty() or lean_amount > 0.0
 	_strip.visible = leaned
 	_cover.visible = leaned
+
+
+# --- The hatch ----------------------------------------------------------------------
+
+## The hatch's lid, in the desk's space.
+func hatch_rect() -> Rect2:
+	return Rect2(HATCH_AT, hatch.size)
+
+
+## Pushes whatever lies on the hatch off to the nearer side (DR-28): props
+## and papers alike slide clear of its rim and stop. Looks only: nothing is
+## put anywhere it was not (rule 3). Returns once all is still.
+func clear_hatch() -> void:
+	var lid := hatch_rect()
+	var pushed := false
+	for key: String in motion.keys():
+		if key.begins_with("fixture:") or motion.under(key) != "" or motion.is_held(key):
+			continue
+		var at := motion.footprint(key)
+		if not at.intersects(lid):
+			continue
+		var way := _way_off_hatch(key, at, lid)
+		# The speed that slides it that far before it stops (desk_motion.gd).
+		var keep: float = DeskMotion.KEEP[motion.kind(key)]
+		var reach := 1.0 / (DeskMotion.RATE * (1.0 - pow(keep, DeskMotion.TICK)))
+		motion.push(key, Vector2(signf(way) * (absf(way) / reach + DeskMotion.STOP_SPEED * 2.0), 0.0))
+		pushed = true
+	if pushed:
+		if skip_moves or Input.is_key_pressed(KEY_SHIFT) or not is_inside_tree():
+			settle(DeskMotion.RATE * 3)
+		else:
+			set_process(true)
+			var waited := 0.0
+			while not motion.is_still() and waited < 2.0 and is_inside_tree():
+				waited += get_process_delta_time()
+				await get_tree().process_frame
+	# Whatever a bump stopped short is set clear of the rim.
+	for key: String in motion.keys():
+		if key.begins_with("fixture:") or motion.under(key) != "" or motion.is_held(key):
+			continue
+		var at := motion.footprint(key)
+		if at.intersects(lid):
+			motion.move_to(key, at.position + Vector2(_way_off_hatch(key, at, lid), 0.0))
+	_keep_places()
+	_lay_pieces()
+
+
+## How far across a thing lying on the hatch goes to be clear of it: to the
+## nearer side, unless a prop would land on a fixture there (the folded map
+## beside the hatch) and the other side is free.
+func _way_off_hatch(key: String, at: Rect2, lid: Rect2) -> float:
+	var left := -(at.end.x - lid.position.x + HATCH_CLEAR)
+	var right := lid.end.x - at.position.x + HATCH_CLEAR
+	var nearer := left if -left <= right else right
+	var ways: Array[float] = [nearer, right if nearer == left else left]
+	if motion.kind(key) != DeskMotion.HEAVY:
+		return nearer
+	for way: float in ways:
+		var landing := Rect2(at.position + Vector2(way, 0.0), at.size)
+		if landing.position.x >= 0.0 and landing.end.x <= DESK.size.x and not motion.keys().any(func(other: String) -> bool:
+				return other.begins_with("fixture:") and motion.footprint(other).intersects(landing)):
+			return way
+	return nearer
+
+
+## Clears the hatch and opens it; open, it is a fixture of the desk, so
+## nothing slides into it. Returns once open.
+func open_hatch() -> void:
+	if hatch.is_open:
+		return
+	await clear_hatch()
+	motion.add("fixture:hatch", DeskMotion.FIXTURE, hatch_rect())
+	settle(DeskMotion.PASSES)
+	await hatch.open_lid()
+
+
+## Shuts the hatch again; `cut` at once. Returns once shut.
+func close_hatch(cut: bool = false) -> void:
+	if not hatch.is_open:
+		return
+	await hatch.close_lid(cut)
+	if motion.has("fixture:hatch"):
+		motion.remove("fixture:hatch")
 
 
 # --- Papers resting on the desk -----------------------------------------------------
@@ -844,8 +970,9 @@ func piece_for(key: String) -> Control:
 ## big sheet when it was put down, kept as they were when not given. A click
 ## unfolds it and leans the view in over it (Main's open_map).
 func show_map(map: Dictionary, layers: Dictionary = {}, within: int = -1) -> void:
-	# Unfolded, it is not also lying small on the desk.
-	desk_map.visible = not map.is_empty() and leaning != "map"
+	# Unfolded, or under a kit, it is not also lying small on the desk.
+	_map_kept = not map.is_empty()
+	desk_map.visible = _map_kept and leaning.is_empty()
 	if not layers.is_empty():
 		desk_map_view.layers = layers.duplicate()
 	if within >= 0:

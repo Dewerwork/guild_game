@@ -130,7 +130,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view", "trial_options", "train_options"]
+	"region_map_view", "cover_view", "trial_options", "train_options", "kits_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -959,6 +959,9 @@ func cover_view(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Di
 ## The temple lifts the curse on a thing in the stores, for a price (Enchant.lift_curse).
 func lift_curse(item_uid: int) -> Dictionary:
 	return Enchant.lift_curse(self, item_uid)
+
+
+func kits_view() -> Dictionary: return Reading.kits(tuning)  # The desk lever's free stops (Reading.kits).
 
 
 ## A step in reading a piece at the desk: open, test or call (Reading.act).

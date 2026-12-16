@@ -43,7 +43,9 @@ const AdventurerFile := preload("res://ui/file_dialog.gd")
 const NoticeDialog := preload("res://ui/notice_dialog.gd")
 const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
-const ReadingPaper := preload("res://ui/desk/reading_paper.gd")
+const Kit := preload("res://ui/kits/kit.gd")
+const ReadingKit := preload("res://ui/kits/reading_kit.gd")
+const KitArt := preload("res://ui/art/kit_art.gd")
 const InfirmaryPaper := preload("res://ui/views/rooms/infirmary_paper.gd")
 const InfirmaryView := preload("res://ui/views/rooms/infirmary_view.gd")
 const TestingRoomView := preload("res://ui/views/rooms/testing_room_view.gd")
@@ -194,8 +196,23 @@ var stamps_key: bool = false
 var notice_dialog: NoticeDialog
 var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
-## A found piece under the glass (K3).
-var reading_paper: ReadingPaper
+## The kits under the desk that the lever brings up through the hatch
+## (DS5; DR-24 to DR-30), by its stop: a found piece is read in the reading
+## kit (K3); the alchemy kit is empty until K10. The book's place is up with
+## either, and stays up between them (DR-30a, DR-30b).
+var reading_kit: ReadingKit
+var alchemy_kit: Kit
+var book_kit: Kit
+var kits: Dictionary = {}
+## The kit up, by the lever's stop, or "" for none.
+var kit_up: String = ""
+## The keys that move the lever at the desk (DB-9).
+const LEVER_KEYS := {KEY_D: "desk", KEY_R: "reading", KEY_A: "alchemy"}
+var _lever_busy: bool = false
+var _lever_wanted: String = "desk"
+## True while the lever folds the open map for a kit: the view stays
+## leaned in (DR-34).
+var _folding_for_kit: bool = false
 ## The Infirmary (R3), and the paper laid there: her order book, or the
 ## orders at a bedside.
 var infirmary_view: InfirmaryView
@@ -300,6 +317,9 @@ var skip_moves: bool = false:
 			view_manager.skip_moves = value
 		if desk_view != null:
 			desk_view.skip_moves = value
+		for kit: Kit in [reading_kit, alchemy_kit, book_kit]:
+			if kit != null:
+				kit.skip_moves = value
 		if hall != null:
 			hall.skip_moves = value
 		if hallway_view != null:
@@ -804,12 +824,6 @@ func _build() -> void:
 	armoury_dialog.lift_requested.connect(_on_lift_curse)
 	armoury_dialog.read_requested.connect(_on_read_item)
 	add_child(armoury_dialog)
-	reading_paper = ReadingPaper.new()
-	reading_paper.test_requested.connect(func(uid: int, position: int, aspect: String) -> void:
-		_after_reading(uid, sim.read_item(uid, "test", [position, aspect])))
-	reading_paper.call_requested.connect(func(uid: int, guess: Dictionary) -> void:
-		_after_reading(uid, sim.read_item(uid, "call", [guess])))
-	add_child(reading_paper)
 
 	# The papers laid in the Infirmary: her order book, or a bedside's orders.
 	infirmary_paper = InfirmaryPaper.new()
@@ -870,10 +884,32 @@ func _build() -> void:
 	# Folded, it lies small on the desk again, as now written and ticked, and
 	# the view levels (DR-33).
 	map_paper.put_down.connect(func() -> void:
-		desk_view.lean_out()
+		# Folded for a kit, the view stays leaned in for it (DR-34).
+		if not _folding_for_kit:
+			desk_view.lean_out()
 		desk_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
 	# It is opened out on the desk itself, over everything there (DR-35).
 	desk_view.surface.add_child(map_paper)
+	# The kits stand on the leaned-in desk, over everything on it.
+	book_kit = Kit.new("BookKit")
+	book_kit.add_picture("BookPlace", KitArt.book_place(), ReadingKit.BOOK_AT, "Where the book of enchantments will lie")
+	reading_kit = ReadingKit.new()
+	reading_kit.test_requested.connect(func(uid: int, position: int, aspect: String) -> void:
+		var logged := _day_lines()
+		_after_reading(uid, sim.read_item(uid, "test", [position, aspect]), logged, position))
+	reading_kit.call_requested.connect(func(uid: int, guess: Dictionary) -> void:
+		var logged := _day_lines()
+		_after_reading(uid, sim.read_item(uid, "call", [guess]), logged))
+	reading_kit.glass_swung.connect(_on_glass_swung)
+	reading_kit.mat_pressed.connect(_on_mat_pressed)
+	alchemy_kit = Kit.new("AlchemyKit")
+	kits = {"reading": reading_kit, "alchemy": alchemy_kit}
+	for kit: Kit in [book_kit, reading_kit, alchemy_kit]:
+		kit.skip_moves = skip_moves
+		desk_view.surface.add_child(kit)
+	desk_view.lever.moved.connect(_on_lever)
+	desk_view.lever.refused.connect(func(stop: String, why: String) -> void:
+		say("The handle stops short of %s: %s." % [DeskView.Lever.NAMES[stop], why]))
 	for which: String in ["bestiary", "perils"]:
 		var clerk_book := ClerkBook.new(which)
 		clerk_book.page_wanted.connect(_on_buy_page)
@@ -998,7 +1034,11 @@ func refresh() -> void:
 			(clerk_books[which] as ClerkBook).show_view(view)
 	if not _calling.is_empty():
 		_show_calling(view)
-	desk_view.show_things(_thing_rows(view), hands.held_uids())
+	desk_view.lever.set_pins(_lever_pins())
+	_check_mat()
+	# A piece on the reading kit's mat is not also lying on the desk.
+	desk_view.show_things(_thing_rows(view).filter(func(row: Dictionary) -> bool: return int(row["uid"]) != reading_kit.uid),
+		hands.held_uids())
 	desk_view.show_waiting_form(not _calling.is_empty())
 	desk_view.show_folders(_desk_folders())
 	shelf_view.show_things(_thing_rows(view), hands.held_uids())
@@ -1047,8 +1087,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not desk_view.leaning.is_empty() \
 			and view_manager.current() == "desk" and not option_tags.is_open() and not _typing():
-		# Leaned in, Esc steps back first: the map is folded and the view
-		# levels, before anything else is put down.
+		# Leaned in, Esc steps back first: the map is folded, or the lever
+		# goes to Desk, and the view levels, before anything else is put down.
 		get_viewport().set_input_as_handled()
 		level_view()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _book_beside() != null \
@@ -1087,6 +1127,16 @@ func _input(event: InputEvent) -> void:
 		else:
 			# Esc steps back toward the desk (SCR-5). From the desk there is nowhere to go.
 			_step_back()
+	elif key != null and key.pressed and not key.echo and LEVER_KEYS.has(key.keycode) and not key.ctrl_pressed \
+			and not key.alt_pressed and not key.meta_pressed and view_manager.current() == "desk" and not option_tags.is_open() \
+			and not _typing() and _top_paper() == null and (not _any_dialog_open() or top_dialog() == map_paper):
+		# D, R and A move the lever, and the player sees it move (DB-9, DR-31).
+		get_viewport().set_input_as_handled()
+		var stop: String = LEVER_KEYS[key.keycode]
+		if stop == "desk" and desk_view.lever.stop == "desk":
+			level_view()
+		else:
+			desk_view.lever.move_to(stop)
 	elif key != null and key.pressed and not key.echo and key.keycode in [KEY_ENTER, KEY_KP_ENTER] and stamps_key \
 			and not _typing() and not option_tags.is_open():
 		# The fast path: Enter seals the open paper, in its box.
@@ -2211,27 +2261,179 @@ func _on_armoury() -> void:
 	armoury_dialog.open_for(sim.view())
 
 
-## A found piece goes under the glass (K3): opened for the day, the ledger
-## put away and the reading paper laid out.
+## "Read it under the glass" in the armoury ledger (K3, DB-11): the ledger
+## is put away, the clerk comes up to the desk, the lever goes to Reading,
+## and the piece is laid on the mat. It is not opened yet: the glass does
+## that.
 func _on_read_item(uid: int) -> void:
+	armoury_dialog.close()
+	if view_manager.current() != "desk":
+		await view_manager.go("desk", "tilt_up")
+	if not await pull_lever("reading"):
+		return
+	_lay_on_mat(uid)
+
+
+## A piece on the reading kit's mat, by its row.
+func _lay_on_mat(uid: int) -> void:
+	reading_kit.lay(_ledger_row(uid))
+	refresh()
+
+
+## A click on the reading kit's mat (DB-11): the unread piece in hand is
+## laid on it, or, with the hand empty and the mat bare, the first unread
+## piece lying at the desk.
+func _on_mat_pressed() -> void:
+	var held := hands.next_item()
+	if not held.is_empty() and str(held.get("kind", "")) == "thing":
+		var uid := int(held["uid"])
+		if not bool(_ledger_row(uid).get("unread", false)):
+			say("Only a piece still unread goes under the glass.")
+			return
+		reading_kit.lay(_ledger_row(uid))
+		_put_thing_down(uid, "desk")
+		return
+	if reading_kit.uid >= 0:
+		return
+	for row: Dictionary in _thing_rows(sim.view()):
+		var lying := str((layout.desk.get("item:%d" % int(row["uid"]), {}) as Dictionary).get("under", "")).is_empty()
+		if bool(row.get("unread", false)) and row["in_store"] and str(row["room"]) == "desk" and lying:
+			_lay_on_mat(int(row["uid"]))
+			return
+	say("Nothing unread lies at the desk. Bring one in hand, or pick one in the armoury ledger.")
+
+
+## The glass swung over the piece on the mat: the reading opens, the first
+## time each day for a time slot (K3).
+func _on_glass_swung(uid: int) -> void:
 	var result := sim.read_item(uid, "open", [])
 	_report(result)
-	if result["ok"]:
-		armoury_dialog.close()
-		reading_paper.open_for(_ledger_row(uid))
+	if not result["ok"]:
+		reading_kit.note(str(result["error"]))
 
 
-## After a test or the call: the paper again, with what happened, or put
-## away with it when the piece is read or broken.
-func _after_reading(uid: int, result: Dictionary) -> void:
-	_report(result)
-	var row := _ledger_row(uid)
-	if row.is_empty() or not row.has("reading"):
-		reading_paper.close()
-		armoury_dialog.open_for(sim.view())
+## Keeps the mat as the piece on it is now: bare once it is read, broken,
+## gone or taken up, and up to date while the kit is up.
+func _check_mat() -> void:
+	if reading_kit.uid < 0:
 		return
-	reading_paper.open_for(row)
-	reading_paper.show_result(str(result.get("words", "")) if result["ok"] else str(result["error"]))
+	var row := _ledger_row(reading_kit.uid)
+	if row.is_empty() or not bool(row.get("unread", false)) or not row["in_store"] or hands.holding("item:%d" % reading_kit.uid):
+		reading_kit.clear_mat()
+	elif reading_kit.is_up:
+		reading_kit.show_row(row)
+
+
+## How many lines the day book has today, to find the ones an action adds.
+func _day_lines() -> int:
+	return (sim.view().get("log", []) as Array).size()
+
+
+## After a test or the call: the kit shows what happened. A piece read, or
+## broken, leaves the mat; what the day book wrote of it (K3) is the note.
+func _after_reading(uid: int, result: Dictionary, logged: int, position: int = -1) -> void:
+	var name := str(_ledger_row(uid).get("name", "")).to_lower()
+	_report(result)
+	if not result["ok"]:
+		reading_kit.note(str(result["error"]))
+		return
+	var row := _ledger_row(uid)
+	reading_kit.show_result(result, position)
+	var said := str(result.get("words", ""))
+	if row.is_empty() or not row.has("reading"):
+		# Broken, read right, or with nothing left on it to read.
+		for line: Variant in (sim.view().get("log", []) as Array).slice(logged):
+			if not name.is_empty() and str(line).contains(name):
+				said = str(line)
+		if not row.is_empty():
+			said = "%s %s" % [said, row.get("card", "")]
+	reading_kit.note(said.strip_edges())
+
+
+# --- The lever and the kits (DS5) ------------------------------------------------------
+
+## The stops whose switch is off, each with why (DB-10), as the
+## simulation's kits_view says. The alchemy kit comes with K10.
+func _lever_pins() -> Dictionary:
+	var ready := sim.kits_view()
+	var out := {}
+	if not bool(ready.get("reading", false)):
+		out["reading"] = "nothing is read yet"
+	if not bool(ready.get("alchemy", false)):
+		out["alchemy"] = "no kit yet"
+	return out
+
+
+## Moves the lever to a stop as the hand would (a key, the armoury ledger),
+## and returns once what it brings up is up: false if the stop is pinned.
+func pull_lever(stop: String) -> bool:
+	if not desk_view.lever.move_to(stop):
+		return false
+	await lever_settled()
+	return kit_up == stop or stop == "desk"
+
+
+## Returns once the lever's kits have stopped moving.
+func lever_settled() -> void:
+	while _lever_busy and is_inside_tree():
+		await get_tree().process_frame
+
+
+## The lever has come to a stop (DR-26, DR-29): its kit comes up through
+## the hatch, or at Desk the kit goes down, the hatch shuts and the view
+## levels. A move made while the last is under way waits for it.
+func _on_lever(stop: String) -> void:
+	_lever_wanted = stop
+	if _lever_busy:
+		return
+	_lever_busy = true
+	while _lever_wanted != (kit_up if not kit_up.is_empty() else "desk"):
+		await _lever_step(_lever_wanted)
+	_lever_busy = false
+
+
+func _lever_step(to: String) -> void:
+	if to == "desk":
+		var down: Kit = kits[kit_up]
+		kit_up = ""
+		book_kit.sink()
+		await down.sink()
+		await desk_view.close_hatch()
+		await desk_view.lean_out()
+		return
+	# A kit folds the map (DR-34); the view stays leaned in for the kit.
+	if map_paper.visible:
+		_folding_for_kit = true
+		map_paper.put_away()
+		_folding_for_kit = false
+	if not kit_up.is_empty():
+		# Kit to kit (DR-29): the first sinks while the view stays leaned in,
+		# and the book stays up (DR-30b).
+		var down: Kit = kits[kit_up]
+		kit_up = ""
+		await down.sink()
+	else:
+		await desk_view.open_hatch()
+	await desk_view.lean_in(to)
+	kit_up = to
+	if to == "reading":
+		_check_mat()
+		reading_kit.show_row(_ledger_row(reading_kit.uid) if reading_kit.uid >= 0 else {})
+	if not book_kit.is_up:
+		book_kit.rise()
+	await (kits[to] as Kit).rise()
+
+
+## Leaving the desk with a kit up: it goes down at once, as it is (DR-30),
+## the hatch shuts and the lever is at Desk again.
+func _put_kits_away() -> void:
+	_lever_wanted = "desk"
+	desk_view.lever.show_stop("desk")
+	for kit: Kit in kits.values():
+		kit.sink(true)
+	book_kit.sink(true)
+	kit_up = ""
+	desk_view.close_hatch(true)
 
 
 ## The temple lifts a curse (K2): paid, and the ledger shows it gone.
@@ -3165,7 +3367,9 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
-	# The desk is left level, with the map folded.
+	# The desk is left level, with the map folded and any kit down.
+	if to != "desk" and (not kit_up.is_empty() or desk_view.hatch.is_open or desk_view.lever.stop != "desk"):
+		_put_kits_away()
 	if to != "desk" and (not desk_view.leaning.is_empty() or desk_view.lean_amount > 0.0):
 		if map_paper.visible:
 			map_paper.put_away()
@@ -3984,14 +4188,25 @@ func go_to_shelf() -> void:
 func open_map() -> void:
 	if view_manager.current() != "desk":
 		return
+	# Only one thing is leaned into at a time (DR-23).
+	if not kit_up.is_empty():
+		await level_view()
 	map_paper.lay_at(DeskView.MAP_OPEN_AT)
 	map_paper.open_for(sim.region_map_view())
 	await desk_view.lean_in("map")
 
 
-## Levels the view if it is leaned in, folding the map first (DB-6). Returns
-## once level, at once when it is.
+## Levels the view if it is leaned in (DB-6): the map is folded, or the
+## lever goes to Desk and the kit sinks. Returns once level, at once when it
+## is.
 func level_view() -> void:
+	if not kit_up.is_empty() or _lever_busy or desk_view.lever.stop != "desk":
+		if desk_view.lever.stop != "desk":
+			desk_view.lever.move_to("desk")
+		else:
+			_on_lever("desk")
+		await lever_settled()
+		return
 	if map_paper.visible:
 		map_paper.put_away()
 	await desk_view.lean_out()
