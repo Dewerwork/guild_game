@@ -10,6 +10,15 @@ Draft 2, 8 December 2026. Draft 1 (1 December) came from a design conversation w
 - **Quest resolution is built** (Q1 to Q8), with eight roads as data standing in for the map. Sections 14 and 16 now describe how the map replaces them.
 - **The region is written** (later on 8 December). David adopted the map made in the Region Map Maker. Section 18 says what it holds; `claude/region-gazetteer.md` lists every place, way and area.
 
+Draft 3, 16 December 2026. Stages M1 to M9 are built. Draft 3 changes the clerk's map:
+
+- **The map is charted from the start** (MAP-6, rewritten). The old survey that filled in from debriefs is gone; the clerk learns what is happening, never the lie of the land. NAV-3, DBT-2, DBT-4, RGN-2 and RGN-3 follow, and section 19 says what changes in the built game.
+- **The map looks like a regular map** (MAP-11 and MAP-12, new): drawn, not a grid of coloured cells.
+- **The marks get a new look** (MRK-1's table, and MRK-10, new).
+- **An open question** on plot facts, which the built map draws in red (section 17).
+
+The mockups are on the design canvas (https://claude.ai/artifact/QuQr1AjWR4tcUczDT6exxA), pictures 12 and 13.
+
 It sits beside `quest-resolution-requirements.md` and changes part of it (section 14 here).
 
 Markers, as in the other requirement docs:
@@ -42,7 +51,7 @@ Before this work, a quest was a slip with a distance in days, and the tracking b
 - **REG-4 [D]** Places and ways sit on top of the ground: villages, farms, landmarks, roads, paths, trails, fords and bridges. A road makes the cells it crosses cheap and safe to travel. (Proposed: a cell's cost is its terrain cost, or the way's cost if it holds one, whichever is lower.)
 - **REG-5 [D]** A cell's danger comes from its terrain and from what is happening around it on the true map: quests, events and the villain's plots nearby. A road with several C-rank troubles along it is a dangerous road.
 - **REG-6 [P]** Danger is given as a rank, F to S, so it can be measured against a party's rank as the quest resolution doc does for roads.
-- **REG-7 [D]** Seasons change the ground: winter makes roads and high ground harder, the wet season floods marsh and fords. (Proposed: a seasonal multiplier on each terrain's crossing time and follow chance, and a seasonal step up in danger for some terrain, all in tuning. The clerk's survey map does not show the season's effect; the clerk learns it from debriefs like anything else.)
+- **REG-7 [D]** Seasons change the ground: winter makes roads and high ground harder, the wet season floods marsh and fords. (Proposed: a seasonal multiplier on each terrain's crossing time and follow chance, and a seasonal step up in danger for some terrain, all in tuning. The clerk's map does not show the season's effect; the clerk learns it from debriefs like anything else.)
 - **REG-8 [D]** The town is a cell (or a few) near the middle. Town quests have no travel (distance 0), and the town's own places live in `data/places/`, not on the grid.
 
 ## 4. The clerk's map
@@ -52,11 +61,21 @@ Before this work, a quest was a slip with a distance in days, and the tracking b
 - **MAP-3 [D]** The clerk can add their own notes and points of interest.
 - **MAP-4 [D]** The map has layers the clerk can filter, to make it easier to read. (Proposed layers: terrain, ways, the danger estimate, markers by confidence, by source and by age, open quests, parties away with their routes and expected positions, the clerk's own notes, and plot facts placed on the map.)
 - **MAP-5 [D]** An overlay shows the static features of the region as a gradient: how hard each cell is to cross, with rivers, fords and passes marked, so the lie of the land is easy to read.
-- **MAP-6 [D]** The guild starts with an old survey map. It is filled in over time. (Proposed: cells start well charted near town, sketchy further out and blank at the edges. A cell a party has crossed becomes charted from their account.)
+- **MAP-6 [D]** The clerk's map is fully charted from the start (David, 16 December; replaces draft 2's old survey, charted near town and blank at the edges, which filled in as parties crossed it). Every cell's terrain, every way and crossing, every place with what the survey says of it (RGN-3), and every named area are on it from the first day. Nothing about the ground is learned. What fills the map over time is what the clerk learns of what is happening: markers (section 5), pencil lines (MAP-7) and the clerk's own notes (MAP-3).
+  - **[P]** The ground on the map is the ground as it always is: no season (REG-7), no danger but the clerk's estimate (MAP-8), and nothing of the quests, events and plots on the true map (PRN-1). The two maps differ in what is happening, not in the lie of the land.
 - **MAP-7 [D]** After each debrief the party's actual path is drawn on the map in pencil. It shows whether they followed the route, and how lost they got. (Was proposed in draft 1; scope decision S4 makes it a requirement.)
-- **MAP-8 [P]** The danger shown on the clerk's map is the clerk's estimate, worked out only from what they know: terrain from the survey, and the quests, sightings and reports they have heard of. A road nobody has asked about looks safer than it is.
+- **MAP-8 [P]** The danger shown on the clerk's map is the clerk's estimate, worked out only from what they know: terrain from the map, and the quests, sightings and reports they have heard of. A road nobody has asked about looks safer than it is.
 - **MAP-9 [P]** The map hangs on the wall behind the desk and can be rolled out on the desk, opened the way the files are. The same map opens at dispatch. It looks like paper, in the paperwork style, with no computer-interface elements (UI direction, 3 December).
 - **MAP-10 [D]** Facts from the villain's plots that land on the map (`lands: map` in `plot-content-requirements.md`, FCT-4) become markers like any other, with the same four confidence levels. The map draws no conclusions from them. Until the map is built they sit on the case notes page in the clerk's journal (FCT-5), and stage M5 moves them across.
+- **MAP-11 [D]** The map looks like a regular map (David, 16 December): a drawn map of the region, like the map in an atlas or at the front of a fantasy novel, not a grid of coloured cells.
+- **MAP-12 [P]** How it is drawn:
+  - **Ground:** soft washes of colour that blend from one terrain into the next, with no cell edges showing. Forest is drawn as trees, deep forest as dark pines, hills and mountains as drawn hills and peaks, marsh as reeds, ruins as broken walls. Symbols are drawn from the back of the map to the front, so nearer ones overlap farther ones.
+  - **Water:** lakes with a shore line; rivers as winding lines.
+  - **Ways:** roads as smooth, edged lines; paths dashed; trails dotted. Bridges and fords are marked.
+  - **Places:** a small symbol for each kind (RGN-4), and Thornwick drawn as a town on the guild's cell. Names in the book's serif, larger for larger places. Area names are lettered across their areas in spaced capitals.
+  - **The frame:** a double border, a compass rose, and a scale bar of two days on foot.
+  - **Sizes:** the same drawing at every size (the map paper, the dispatch form, the map on the desk), with fewer names the smaller it is: the most important places keep theirs, area names show on the map paper alone, and the desk map has none. No name is smaller than the game's smallest text (18 pixels).
+  - **The grid stays:** under the drawing the map is still cells. Routes, markers, pencil lines and the clerk's clicks work on cells as before; only the drawing changes.
 
 ## 5. Markers and confidence
 
@@ -64,10 +83,12 @@ Before this work, a quest was a slip with a distance in days, and the tracking b
 
 | Level | When | Look [P] |
 | --- | --- | --- |
-| Hearsay | Someone mentions it, or the clerk overhears it in conversation | Faint pencil |
-| Likely | Hearsay about the same thing from more than one source | Heavy pencil |
-| Reported | Someone reports it in an official capacity: an adventurer in a debrief or status report, a search party, a member of staff, a coworker | Ink |
-| Confirmed | Two different reports, a custom mission that comes back with confirmation, or a client who posts a quest about it | Ink and a stamp |
+| Hearsay | Someone mentions it, or the clerk overhears it in conversation | A hollow ring in pencil, with a dashed ring round the area it could be in |
+| Likely | Hearsay about the same thing from more than one source | A pencil dot, with a soft wash over its area |
+| Reported | Someone reports it in an official capacity: an adventurer in a debrief or status report, a search party, a member of staff, a coworker | An ink dot, with a soft wash over its area if it has one |
+| Confirmed | Two different reports, a custom mission that comes back with confirmation, or a client who posts a quest about it | An ink dot in a stamped square, set a little askew |
+
+The looks are draft 3's (MAP-12's map needs marks that read over a drawing). Draft 2's were faint pencil, heavy pencil, ink, and ink and a stamp; the idea stays the same.
 
 - **MRK-2 [D]** A client posting a quest counts as confirmed. If they are willing to pay, it counts for a lot.
 - **MRK-3 [D]** Staff and coworkers are official sources.
@@ -77,6 +98,15 @@ Before this work, a quest was a slip with a distance in days, and the tracking b
 - **MRK-7 [D]** Things that move show their last known position and when. (Proposed: with the direction they were heading, if the source said.)
 - **MRK-8 [D]** Filtering by age shows trends: a cluster of beast sightings in the northern woods over four weeks says something before any quest arrives.
 - **MRK-9 [P]** A marker's position is as good as its source. Hearsay gives a rough area a few cells wide; a report narrows it; a confirmation pins it to a cell.
+- **MRK-10 [P]** The other marks on the map (draft 3):
+  - **Raised by hand** (MRK-4): the same mark in the clerk's blue ink.
+  - **Struck** (MRK-5): a slanted line through the mark, which fades.
+  - **Old** (MRK-6): faded.
+  - **Seen moving** (MRK-7): a dotted trail through the earlier sightings, a small ring at each, and an arrow to the latest.
+  - **A job posted:** a bold X. **A party away:** a small blue flag on a staff where it should be (FIX-3). **The clerk's notes:** a small scrap of paper in blue ink. **Pencil lines** (MAP-7): in graphite.
+  - Every mark sits on a small halo of paper, so it reads over the drawing.
+  - A key, "The marks", on the map paper under the layers: a line for each kind of mark.
+  - On the map on the desk the marks are drawn at about half size.
 
 ## 6. Sources
 
@@ -123,10 +153,12 @@ terrain:  road 99, path 95, trail 85,
 + 4 per point of Wilderness strength
 + 3 per pooled Perception                (landmarks)
 + 2 per pooled Wisdom modifier
-+ the clerk's map for that cell:         charted +10, sketchy 0, blank −15
++ 10 for the clerk's map                 (every cell is charted, MAP-6)
 × the season's factor for the terrain    (REG-7)
 held between 30 and 98
 ```
+
+- **NAV-3a [P]** With every cell charted (MAP-6, draft 3), the map's term is +10 on every cell; draft 2 had 0 for a sketchy cell and −15 for a blank one. Near town nothing changes. Trips through country the old survey had sketchy or blank get easier, and the balance tool's report shows by how much (section 19).
 
 - **NAV-4 [D]** A missed clue is not a random step. The party still heads roughly the right way, by the sun and the lie of the land, and picks a neighbouring cell weighted toward where it believes the target is. It drifts sideways and almost never turns back. The less skilled the party, the wider the drift.
 
@@ -162,13 +194,13 @@ held between 30 and 98
 | A step that takes them farther from the target | High, more the farther |
 | Realizing they are lost | A jump, larger each time it happens |
 | Each day over the planned trip | Steady |
-| Crossing cells blank on the map | Small |
 | A member hurt | Medium |
 | Low morale in the party | Small, every step |
 | A step that brings them closer | Takes a little away |
 
 - **DBT-3 [P]** The limit rises with Courage, Ambition and Discipline. A heroic member (TMP-4 in the quest resolution doc) ignores it while lives are at stake.
-- **DBT-4 [P]** Turning back, the Guide plans the way home from where the party really is, which is easier than the way out because the ways near town are well charted. The quest goes back on the board.
+- **DBT-4 [P]** Turning back, the Guide plans the way home from where the party really is. The quest goes back on the board. (Draft 2 said the way home was easier because the ways near town were well charted; with every cell charted, that difference is gone.)
+- **DBT-5 [P]** Draft 2's doubt for crossing cells blank on the map goes, with the blank cells (MAP-6, draft 3).
 
 ### 9.6 What stays fixed
 
@@ -243,7 +275,7 @@ Quest resolution is built (Q1 to Q8). Roads are data in `data/roads.json`, read 
 | `region.season.*` | Crossing time, follow chance and danger by terrain and season; proposed below |
 | `nav.follow_by_terrain` | road 99, path 95, trail 85, plains 85, hills 75, forest 60, mountains 55, marsh 50 |
 | `nav.follow_per_survival`, `nav.follow_per_wilderness`, `nav.follow_per_perception`, `nav.follow_per_wisdom` | 8, 4, 3, 2 |
-| `nav.follow_by_chart` | charted +10, sketchy 0, blank −15 |
+| `nav.follow_by_chart` | charted +10, on every cell (NAV-3a); sketchy and blank go |
 | `nav.follow_min`, `nav.follow_max` | 30, 98 |
 | `nav.lost_follow_factor` | 0.5 |
 | `nav.bearings_days` | 0.25 |
@@ -281,17 +313,19 @@ Four seasons of three months each. Each changes some terrain's crossing time, fo
   9. **M9 Custom missions**: investigate and resolve, then scout, patrol and escort.
 - **ORD-2 [P]** The balance tool from Q1 is run at M1 and M3, against the committed report, since both change the trip every quest makes.
 - **ORD-3 [P]** Each stage keeps the golden masters unchanged until it switches on, as the quest resolution stages did.
+- **ORD-4 [P]** Stages M1 to M9 are built. Draft 3's changes are a stage of their own, **M10 The map redrawn**: charted from the start (MAP-6, section 19), drawn as a regular map (MAP-11, MAP-12), and the new marks with their key (MRK-1, MRK-10). When it comes relative to the desk redesign is David's call; the desk redesign moves where the map lies (its DR-32 to DR-35), not how it is drawn.
 
 ## 17. Open questions
 
 1. **Close enough to find the site** (ARR-2). Now that the region exists, check the proposed two cells against how close its places sit.
 2. **Seasons** (REG-7). Claude's proposal is in section 15.1, waiting on David.
+3. **Plot facts in red** (MAP-10). The built map draws the plot's facts in red, and the mockups keep that, but MAP-10 says they are markers like any other. Red tells the clerk which rumours are the villain's before they have worked it out. Claude recommends following MAP-10: the same marks as any other fact, red nowhere on the map. If David wants them told apart, a better way is for the clerk to mark a fact as part of the case by hand, in their own ink, as MRK-4 does for levels.
 
 ## 18. The region as drawn
 
 - **RGN-1 [D]** The region is the map David adopted on 8 December, made in the Region Map Maker artifact (https://claude.ai/artifact/6eabtKmeJykXHFz3h6Um7t). Its `map.json` (format `guild-region-map`, version 2) is the source of truth, and the repository holds the copy the game uses (RGN-5). `region-gazetteer.md` is a readable copy taken the same day.
-- **RGN-2** What the file holds: the guild's cell (32, 32); terrain for every cell; which cells the old survey charts, sketches or leaves blank (MAP-6); 21 named areas, each with a kind and a danger rank (REG-5, REG-6); 86 places and 5 ways out of the region, each with a kind; 31 ways (road, path or trail) as lists of cells; and the river crossings, each a bridge or a ford. Every region name in the cast, quests, staff and tutorial is placed.
-- **RGN-3 [D]** Every place and area carries two texts. **Notes for writers** hold the truth and are never shown to the player. **What the old survey says** is what the clerk's map shows: from the start if the place's cells are charted or sketchy, otherwise once the clerk learns of it. It holds no secrets and nothing that could go out of date (PRN-4).
+- **RGN-2** What the file holds: the guild's cell (32, 32); terrain for every cell; which cells the old survey charts, sketches or leaves blank (draft 2's MAP-6; no longer used, section 19); 21 named areas, each with a kind and a danger rank (REG-5, REG-6); 86 places and 5 ways out of the region, each with a kind; 31 ways (road, path or trail) as lists of cells; and the river crossings, each a bridge or a ford. Every region name in the cast, quests, staff and tutorial is placed.
+- **RGN-3 [D]** Every place and area carries two texts. **Notes for writers** hold the truth and are never shown to the player. **What the old survey says** is what the clerk's map shows of it, from the start for every place and area (MAP-6, draft 3). It holds no secrets and nothing that could go out of date (PRN-4).
 - **RGN-4 [P]** Place kinds: town, village, hamlet, farm, manor; mine, barrow or tomb, abbey, chapel, shrine, tower, fort, ruin, cave, camp, cove; landmark, crag, cairn, pass, bridge, ford; and a way out of the region, which sits on the map's edge. Landmarks, crags, cairns, passes, bridges and fords count as landmarks for NAV-7.
 - **RGN-5 [D]** The map is in the repository as `data/region/map.json` (8 December), with its format in `docs/content/region-map.md`. Nothing loads it yet. The Region Map Maker stays the editor: after a change there, a build session copies the saved map over this file and commits it. Stage M1 adds the loader and checks, and gives each quest a `place` id from it; a quest's distance then comes from the route to its place, not from `distance_days`.
 - **RGN-6 [D]** The longer trips stand (David, 8 December). Many quest places sit three to six days out where their slips say one to three; quests keep their places, and their trip length comes from the map. M1 updates `distance_days` where it is still read, and the balance tool's report at M1 shows the effect (ORD-2).
@@ -302,3 +336,16 @@ Four seasons of three months each. Each changes some terrain's crossing time, fo
   - `docs/design/town.md`: "Lower Wend, two days' walk south" (sections 1.2 and 1.2's list) becomes "Lower Wend, six days' walk south-west".
   - The map's survey line for Lower Wend: "A mill village on the Wend, in the south-west."
   - Nothing else names the distance: Hob's letters, Tamsin's letters home and her promise to be home by harvest all still read true.
+
+## 19. Charted from the start: what changes in the built game
+
+Stages M1 to M9 built the old survey and its filling in. With MAP-6 as draft 3 has it, stage M10 (ORD-4) changes these. Each is **[P]**.
+
+- **CHT-1** The clerk's map shows every cell as charted from the first day. A debrief no longer charts the cells a party crossed (M4's MB40); its pencil line stays (MAP-7).
+- **CHT-2** Every place is on the map from the start, with what the survey says of it. The tracking book's "near Westcombe" (FIX-3) can name any place, not only those on cells the map shows today.
+- **CHT-3** Routes at dispatch are planned on the real terrain and ways everywhere. No cell is blank, so `route.blank_days` (a day and a half for a blank cell) and a cautious party's extra cost on blank cells go. Routes to far places may change.
+- **CHT-4** Navigation: the map's term is +10 on every cell (NAV-3a), and the doubt for crossing blank cells goes (DBT-5, `doubt.blank_cell`). A landmark on a cell the old survey left blank now corrects a lost party's position (NAV-7), as any other landmark does.
+- **CHT-5** The danger estimate (MAP-8), the lie of the land (MAP-5), jobs posted and parties away are drawn on every cell, where today they leave blank cells empty.
+- **CHT-6** The survey states stay in `data/region/map.json` and in the Region Map Maker, and the game stops reading them, so neither the file's format nor the map maker changes. The `survey` a save keeps in `map_notes` is no longer needed.
+- **CHT-7** Trips change, so the golden masters and the campaign at scale are recorded again, and the balance tool is run against its committed report (ORD-2).
+- **CHT-8** The regional map build brief and the README describe the survey filling in. They change with the build, not before.
