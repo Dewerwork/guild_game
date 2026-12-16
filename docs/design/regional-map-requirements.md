@@ -15,7 +15,7 @@ Draft 3, 16 December 2026. Stages M1 to M9 are built. Draft 3 changes the clerk'
 - **The map is charted from the start** (MAP-6, rewritten). The old survey that filled in from debriefs is gone; the clerk learns what is happening, never the lie of the land. NAV-3, DBT-2, DBT-4, RGN-2 and RGN-3 follow, and section 19 says what changes in the built game.
 - **The map looks like a regular map** (MAP-11 and MAP-12, new): drawn, not a grid of coloured cells.
 - **The marks get a new look** (MRK-1's table, and MRK-10, new).
-- **An open question** on plot facts, which the built map draws in red (section 17).
+- **Plot facts are drawn like any other marker** (MAP-10 stands, David, 16 December). The built map draws them in red; M10 takes the red away (CHT-9).
 
 The mockups are on the design canvas (https://claude.ai/artifact/QuQr1AjWR4tcUczDT6exxA), pictures 12 and 13.
 
@@ -67,6 +67,7 @@ Before this work, a quest was a slip with a distance in days, and the tracking b
 - **MAP-8 [P]** The danger shown on the clerk's map is the clerk's estimate, worked out only from what they know: terrain from the map, and the quests, sightings and reports they have heard of. A road nobody has asked about looks safer than it is.
 - **MAP-9 [P]** The map hangs on the wall behind the desk and can be rolled out on the desk, opened the way the files are. The same map opens at dispatch. It looks like paper, in the paperwork style, with no computer-interface elements (UI direction, 3 December).
 - **MAP-10 [D]** Facts from the villain's plots that land on the map (`lands: map` in `plot-content-requirements.md`, FCT-4) become markers like any other, with the same four confidence levels. The map draws no conclusions from them. Until the map is built they sit on the case notes page in the clerk's journal (FCT-5), and stage M5 moves them across.
+  - **[D]** Nothing on the map tells a plot fact from any other: not its colour, not the key, not the words under the pointer (David, 16 December). The built map draws them in red, which tells the clerk which rumours are the villain's before they have worked it out; stage M10 takes the red away (CHT-9).
 - **MAP-11 [D]** The map looks like a regular map (David, 16 December): a drawn map of the region, like the map in an atlas or at the front of a fantasy novel, not a grid of coloured cells.
 - **MAP-12 [P]** How it is drawn:
   - **Ground:** soft washes of colour that blend from one terrain into the next, with no cell edges showing. Forest is drawn as trees, deep forest as dark pines, hills and mountains as drawn hills and peaks, marsh as reeds, ruins as broken walls. Symbols are drawn from the back of the map to the front, so nearer ones overlap farther ones.
@@ -313,13 +314,12 @@ Four seasons of three months each. Each changes some terrain's crossing time, fo
   9. **M9 Custom missions**: investigate and resolve, then scout, patrol and escort.
 - **ORD-2 [P]** The balance tool from Q1 is run at M1 and M3, against the committed report, since both change the trip every quest makes.
 - **ORD-3 [P]** Each stage keeps the golden masters unchanged until it switches on, as the quest resolution stages did.
-- **ORD-4 [P]** Stages M1 to M9 are built. Draft 3's changes are a stage of their own, **M10 The map redrawn**: charted from the start (MAP-6, section 19), drawn as a regular map (MAP-11, MAP-12), and the new marks with their key (MRK-1, MRK-10). When it comes relative to the desk redesign is David's call; the desk redesign moves where the map lies (its DR-32 to DR-35), not how it is drawn.
+- **ORD-4 [P]** Stages M1 to M9 are built. Draft 3's changes are a stage of their own, **M10 The map redrawn**: charted from the start (MAP-6, section 19), drawn as a regular map (MAP-11, MAP-12), the new marks with their key (MRK-1, MRK-10), and plot facts drawn like any other (MAP-10). When it comes relative to the desk redesign is David's call; the desk redesign moves where the map lies (its DR-32 to DR-35), not how it is drawn.
 
 ## 17. Open questions
 
 1. **Close enough to find the site** (ARR-2). Now that the region exists, check the proposed two cells against how close its places sit.
 2. **Seasons** (REG-7). Claude's proposal is in section 15.1, waiting on David.
-3. **Plot facts in red** (MAP-10). The built map draws the plot's facts in red, and the mockups keep that, but MAP-10 says they are markers like any other. Red tells the clerk which rumours are the villain's before they have worked it out. Claude recommends following MAP-10: the same marks as any other fact, red nowhere on the map. If David wants them told apart, a better way is for the clerk to mark a fact as part of the case by hand, in their own ink, as MRK-4 does for levels.
 
 ## 18. The region as drawn
 
@@ -337,9 +337,9 @@ Four seasons of three months each. Each changes some terrain's crossing time, fo
   - The map's survey line for Lower Wend: "A mill village on the Wend, in the south-west."
   - Nothing else names the distance: Hob's letters, Tamsin's letters home and her promise to be home by harvest all still read true.
 
-## 19. Charted from the start: what changes in the built game
+## 19. Stage M10: what changes in the built game
 
-Stages M1 to M9 built the old survey and its filling in. With MAP-6 as draft 3 has it, stage M10 (ORD-4) changes these. Each is **[P]**.
+Stages M1 to M9 built the old survey and its filling in, and drew the plot's facts in red. Stage M10 (ORD-4) changes these. Each is **[P]** unless it says otherwise.
 
 - **CHT-1** The clerk's map shows every cell as charted from the first day. A debrief no longer charts the cells a party crossed (M4's MB40); its pencil line stays (MAP-7).
 - **CHT-2** Every place is on the map from the start, with what the survey says of it. The tracking book's "near Westcombe" (FIX-3) can name any place, not only those on cells the map shows today.
@@ -349,3 +349,4 @@ Stages M1 to M9 built the old survey and its filling in. With MAP-6 as draft 3 h
 - **CHT-6** The survey states stay in `data/region/map.json` and in the Region Map Maker, and the game stops reading them, so neither the file's format nor the map maker changes. The `survey` a save keeps in `map_notes` is no longer needed.
 - **CHT-7** Trips change, so the golden masters and the campaign at scale are recorded again, and the balance tool is run against its committed report (ORD-2).
 - **CHT-8** The regional map build brief and the README describe the survey filling in. They change with the build, not before.
+- **CHT-9 [D]** Plot facts lose their red (MAP-10): the same marks as any other fact, at the same four levels, in the same layer.
