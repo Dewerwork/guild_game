@@ -18,6 +18,7 @@ const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const HallArt := preload("res://ui/art/hall_art.gd")
+const HallScene := preload("res://ui/hall_scene.gd")
 const StampRack := preload("res://ui/desk/stamp_rack.gd")
 
 const ON := {"region.enabled": true, "route.enabled": true}
@@ -288,10 +289,12 @@ func test_the_map_unfolds_on_the_desk_and_the_view_leans_in_over_it() -> void:
 	assert_eq(desk.leaning, "map")
 	assert_eq(desk.lean_amount, 1.0)
 	# The hall is a strip of its bottom 108 rows, the desk the 252 below (DB-1, DB-3).
-	assert_eq(desk.hall.position.y, -float(DeskView.DESK_TOP - DeskView.STRIP), "the hall up to its strip")
+	assert_eq(desk.hall.position.y, HallScene.TOP_LEFT.y - float(DeskView.DESK_TOP - DeskView.STRIP), "the hall up to its strip")
+	assert_almost_eq(desk.hall.position.y + desk.hall.size.y, float(DeskView.STRIP), 0.5, "its bottom rows are the strip")
 	assert_eq(desk.surface.position.y, float(DeskView.STRIP), "the desk from the strip down")
 	assert_eq(desk.surface.size.y, float(DeskView.LEANED_DESK))
-	assert_between((HallArt.COUNTER_TOP - HallArt.TOP) * DeskView.S + desk.hall.position.y, 0.0, float(DeskView.STRIP),
+	# The art's rows count from the hall's own top, the ceiling above the stage included.
+	assert_between(HallArt.COUNTER_TOP * DeskView.S + desk.hall.position.y, 0.0, float(DeskView.STRIP),
 		"the counter is in the strip")
 	assert_true(main.map_paper.visible, "unfolded")
 	assert_false(desk.desk_map.visible, "and no longer lying small")
@@ -304,7 +307,8 @@ func test_the_map_unfolds_on_the_desk_and_the_view_leans_in_over_it() -> void:
 	main.map_paper.put_away()
 	await wait_process_frames(1)
 	assert_eq(desk.leaning, "", "folding levels the view")
-	assert_eq(desk.hall.position.y, 0.0)
+	assert_eq(desk.hall.position.y, HallScene.TOP_LEFT.y, "the hall back where it was")
+	assert_almost_eq(desk.hall.position.y + desk.hall.size.y, float(DeskView.DESK_TOP), 0.5, "ending where the desk begins")
 	assert_eq(desk.surface.position.y, float(DeskView.DESK_TOP))
 	assert_eq(main.stamp_rack.position.y, StampRack.RECT.position.y, "the rack back at the front")
 	assert_true(desk.desk_map.visible, "folded small again")
