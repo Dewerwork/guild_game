@@ -124,17 +124,17 @@ func _tag_at_counter(id: String, tag: String) -> void:
 	_press(tag, main.option_tags)
 
 
-## Looks down at the desk top, by the desk's lip.
+## Back at the desk, where the slip tray, the month's summary and the rest
+## lie in sight below the hall (DS2).
 func _look_down() -> void:
 	_back_to_the_hall()
-	_press("DeskLip", main.desk_view)
-	assert_eq(_where(), "desk_top", "the lip looks down at the desk top")
+	assert_eq(_where(), "desk", "at the desk")
 
 
 ## Takes a posted slip from the tray into a hand and pins it to the board (L4).
 func _pin(quest_id: String) -> void:
 	_look_down()
-	_press("DeskSlip_%s" % quest_id, main.desk_top_view)
+	_press("DeskSlip_%s" % quest_id, main.desk_view)
 	assert_true(main.slip_reader.visible, "the slip is read in full")
 	_press("PickUp_%s" % quest_id, main.option_tags)
 	assert_true(main.hands.holding(quest_id), "the slip is in hand")
@@ -171,13 +171,13 @@ func _press_end_day() -> Array[String]:
 
 
 ## Takes the tracking book from the drawer under the desk: it lies open on
-## the desk top (UXD-3).
+## the desk (UXD-3, DR-36a).
 func _open_tracking_book() -> void:
 	_look_down()
 	main._input(_key(KEY_DOWN))
-	assert_eq(_where(), "shelf", "down again, under the desk")
+	assert_eq(_where(), "shelf", "down, under the desk")
 	_press("TrackingBook", main.shelf_view)
-	assert_eq(_where(), "desk_top", "the book is laid on the desk top")
+	assert_eq(_where(), "desk", "the book is laid on the desk")
 
 
 ## Walks into the Infirmary. A scene of Sister Thole's story waiting there is
@@ -377,7 +377,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("Dispatch_%s" % slip["id"], main.option_tags)
 			_back_to_the_hall()
 			assert_true(main.dispatch_form.visible, "the dispatch form is out")
-			assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "and waits on the desk's lip")
+			assert_true(main.desk_view.job_slip.is_visible_in_tree(), "and the job's slip lies on the desk")
 			# Call people over from the hall. Anyone Sister Thole has not
 			# cleared would need signing fit first; leave them.
 			var free: Array[String] = []
@@ -425,7 +425,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 		"each week's summary, then the month's")
 	assert_true(_find("EndDay").disabled, "End Day is off once the month is over")
 	_look_down()
-	_press("MonthSummary", main.desk_top_view)
+	_press("MonthSummary", main.desk_view)
 	assert_true(main.notice_dialog.visible, "the month summary can be opened again")
 	_dismiss_notices()
 	for key: String in ["posts", "dispatches", "debriefs", "files", "questions"]:

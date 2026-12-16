@@ -30,14 +30,22 @@ const S := 3
 ## Page sizes, in art pixels.
 const SIZES := {
 	"slip": Vector2i(90, 120),
+	# A job's slip laid out on the desk to dispatch (desk build brief DS6): a
+	# slip as tall as the desk's 144 rows allow, for its lines, the short
+	# forms and the gauge at its foot.
+	"job": Vector2i(90, 140),
 	"order": Vector2i(130, 180),
 	"form": Vector2i(180, 250),
 	"file": Vector2i(180, 250),
 	"ledger": Vector2i(180, 250),
 	"notice": Vector2i(160, 220),
 	"sheet": Vector2i(130, 210),
-	# The clerk's map, opened out big on the desk top (regional map M4).
-	"map": Vector2i(360, 312),
+	# The clerk's map, opened out on the leaned-in desk (regional map M4;
+	# DR-32): no taller than the desk's 252 rows there.
+	"map": Vector2i(360, 248),
+	# The reading kit's rune sheet (DS5), short enough to stand clear of the
+	# stamp rack on the leaned-in desk.
+	"runes": Vector2i(180, 186),
 	# Loose sheets that lie together on the talk view's desk, each sized to
 	# its place there: the debrief sheet with the loot bill under it; the
 	# bill of sale with the trader's wares under it, and the guild's own
@@ -49,7 +57,7 @@ const SIZES := {
 	"stub": Vector2i(130, 102),
 }
 ## The kinds with narrow margins: the small sheets.
-const SMALL_KINDS := ["slip", "order", "sheet", "tally", "bill", "wares", "stub"]
+const SMALL_KINDS := ["slip", "job", "order", "sheet", "runes", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.

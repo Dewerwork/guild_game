@@ -44,7 +44,7 @@ const HallPerson := preload("res://ui/hall_person.gd")
 
 const S := Pixel.SCALE
 const Picture := preload("res://ui/picture.gd")
-## The hall's height on the stage: four fifths of it (UXD-1). The art has
+## The hall's height on the stage: three fifths of it (DR-3). The art has
 ## Picture.EXTRA_ROWS more rows above, so the scene itself is placed that
 ## much higher (TOP_LEFT) and a taller window shows more of the ceiling.
 const HEIGHT := HallArt.STAGE_ROWS * S
@@ -54,26 +54,26 @@ const T := HallArt.TOP
 ## Places in the hall, best first, by where the feet go (art pixels). People at
 ## tables are hidden from the chest down by the table in front of them.
 const SPOTS := [
-	Vector2(190, T + 250), Vector2(487, T + 250), Vector2(206, T + 198), Vector2(264, T + 250),
-	Vector2(374, T + 198), Vector2(414, T + 250), Vector2(168, T + 198), Vector2(336, T + 198),
-	Vector2(412, T + 199), Vector2(227, T + 250), Vector2(451, T + 250), Vector2(130, T + 200),
+	Vector2(190, T + 208), Vector2(487, T + 208), Vector2(206, T + 168), Vector2(264, T + 208),
+	Vector2(374, T + 168), Vector2(414, T + 208), Vector2(168, T + 168), Vector2(336, T + 168),
+	Vector2(412, T + 169), Vector2(227, T + 208), Vector2(451, T + 208), Vector2(130, T + 170),
 ]
 ## The spots that make each table, by their places in the hall: front left,
 ## front right, back left and back right of the hearth. Who sits where comes
 ## from the simulation's hall_groups.
 const TABLE_SPOTS := [[0, 9, 3], [5, 10, 1], [11, 6, 2], [7, 4, 8]]
 ## Where people stand when they sit at no table: by the walls.
-const WALL_SPOTS := [Vector2(112, T + 226), Vector2(546, T + 222), Vector2(108, T + 262), Vector2(590, T + 260)]
+const WALL_SPOTS := [Vector2(112, T + 174), Vector2(546, T + 172), Vector2(108, T + 192), Vector2(590, T + 190)]
 const DOOR := Vector2(592, T + 152)
 ## In front of the quest board, where someone stands to take a slip down.
-const BOARD_SPOT := Vector2(72, T + 196)
+const BOARD_SPOT := Vector2(72, T + 170)
 ## Where the hallway opens off the hall, by the counter's left end, on
 ## screen: a party fetching its kit goes in there and comes back out (HAL-8).
-const HALLWAY_SPOT := Vector2(60, (T + 300) * 3)
+const HALLWAY_SPOT := Vector2(60, (T + 228) * 3)
 ## How long they are gone into the hallway.
 const HALLWAY_SECONDS := 1.6
 ## Feet of someone at the counter, up close: hidden below the waist.
-const COUNTER_FEET_Y := T + 299.0
+const COUNTER_FEET_Y := T + 227.0
 const COUNTER_LEFT := 150.0
 const COUNTER_RIGHT := 1770.0
 ## Where the outgoing clerk stands through the tutorial week: the desk end of
@@ -454,14 +454,16 @@ func _someone_behind(front: HallPerson, point: Vector2) -> bool:
 	return false
 
 
-## The figure a click at a point on screen goes to, or null: for tests.
+## The figure a click at a point on screen goes to, or null: for tests. As
+## the screen does it, the nearest figure drawn there takes it, unless it
+## yields to someone behind (`yields_to`), and then the next.
 func figure_at(point: Vector2) -> HallPerson:
 	var found: HallPerson = null
 	for group: Dictionary in [_people, _clients, _applicants, _traders, _kin, _visitors]:
 		for person: HallPerson in group.values():
 			if is_instance_valid(person) and person.visible and not person.disabled \
 					and person._has_point(person.get_global_transform().affine_inverse() * point):
-				if found == null or person.art_scale < found.art_scale:
+				if found == null or person.art_scale > found.art_scale:
 					found = person
 	return found
 
@@ -628,7 +630,7 @@ func _hall_feet(id: String) -> Vector2:
 		return WALL_SPOTS[extra] * S
 	# More people than places: line them up along the back wall.
 	extra -= WALL_SPOTS.size()
-	return Vector2(120 + (extra * 37) % 400, T + 196 + (floori(extra / 8.0) % 2) * 3) * S
+	return Vector2(120 + (extra * 37) % 400, T + 166 + (floori(extra / 8.0) % 2) * 3) * S
 
 
 ## Screen x of everyone waiting at the counter, either side of the talking

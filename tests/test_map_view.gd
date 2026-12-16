@@ -5,13 +5,20 @@ extends GutTest
 ## the days and the desk's guess are written under it, and a party that
 ## would rather go its own way has it drawn in pencil, to be taken with
 ## "Take their way". With routes off, or for a job in town, there is no map.
-## The clerk's own map (M4) lies small on the desk top and opens out big.
+## The clerk's own map (M4) lies small on the desk and opens out big.
+## Unfolded, it lies on the desk itself and the view leans in over it,
+## inside the desk view (desk build brief DS4: DR-21 to DR-23, DR-32 to
+## DR-35, DR-40, DR-41, DB-1, DB-2, DB-6, DB-7).
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const MapView := preload("res://ui/map/map_view.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
+const Paper := preload("res://ui/paper/paper.gd")
+const HallArt := preload("res://ui/art/hall_art.gd")
+const StampRack := preload("res://ui/desk/stamp_rack.gd")
 
 const ON := {"region.enabled": true, "route.enabled": true}
 
@@ -152,19 +159,19 @@ func _on_the_desk(overrides: Dictionary) -> void:
 	main.use_simulation(H.quiet_sim({"region_place": "westcombe", "party_size": 2, "visible_tags": []},
 		[H.adventurer("a1", "Fighter", "D"), H.adventurer("a2", "Cleric", "D")], overrides))
 	main.refresh()
-	await main.go_to_desk_top()
+	await wait_process_frames(1)
 
 
 func test_the_map_lies_small_on_the_desk_and_opens_out_big() -> void:
 	await _on_the_desk(GROWING)
-	var small: MapView = main.desk_top_view.desk_map_view
-	assert_true(main.desk_top_view.desk_map.visible, "lying small on the desk top")
+	var small: MapView = main.desk_view.desk_map_view
+	assert_true(main.desk_view.desk_map.visible, "lying small on the desk")
 	assert_true(small.whole, "the whole map, small")
 	assert_eq(small.cells(), int(main.sim.region_map_view()["size"]), "the clerk's map drawn on it")
 	assert_false(small.shows("lie"), "as the big sheet first shows it")
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "desk_top")
+	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.map_paper.visible, "opened out on the desk")
 	var view := main.map_paper.map_view
 	assert_gt(view.custom_minimum_size.x, small.size.x * 2.0, "much bigger")
@@ -187,21 +194,21 @@ func test_the_map_lies_small_on_the_desk_and_opens_out_big() -> void:
 	assert_eq(main.map_paper.note_line.text, "Ask about the mill", "the note there, to change")
 	main.map_paper.put_away()
 	await wait_process_frames(1)
-	assert_true(main.desk_top_view.desk_map.visible, "put down small again")
+	assert_true(main.desk_view.desk_map.visible, "put down small again")
 	assert_true(small.shows("lie"), "with the layers as ticked")
 	assert_false(small.shows("pencil"))
 
 
 func test_without_the_map_growing_there_is_no_map_on_the_desk() -> void:
 	await _on_the_desk(ON)
-	assert_false(main.desk_top_view.desk_map.visible)
+	assert_false(main.desk_view.desk_map.visible)
 
 
 func test_a_marker_on_the_map_is_raised_and_struck_by_hand() -> void:
 	await _on_the_desk(GROWING)
 	var road := str(main.sim.data.roads[0]["id"])
 	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
 	var mark: Dictionary = (main.sim.region_map_view()["markers"] as Array).filter(
 		func(each: Dictionary) -> bool: return int(each["id"]) >= 0)[0]
@@ -226,7 +233,7 @@ func test_the_map_shows_the_markers_heard_of_within_the_days_ticked() -> void:
 	RoadNotes.hear(main.sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7")
 	RoadNotes.hear(main.sim, road, "quiet", RoadNotes.CLIENT, "Ma Tull", "client:q8")
 	((main.sim.map_notes[MapNotes.MARKERS] as Array)[0] as Dictionary)["heard_day"] = main.sim.calendar.day - 10
-	main.desk_top_view.desk_map.pressed.emit()
+	main.desk_view.desk_map.pressed.emit()
 	await wait_process_frames(2)
 	var view := main.map_paper.map_view
 	var marks: Array = main.sim.region_map_view()["markers"]
@@ -240,7 +247,7 @@ func test_the_map_shows_the_markers_heard_of_within_the_days_ticked() -> void:
 	assert_true(view.heard_within(new))
 	main.map_paper.put_away()
 	await wait_process_frames(1)
-	assert_eq(main.desk_top_view.desk_map_view.within_days, 7, "the small map as ticked")
+	assert_eq(main.desk_view.desk_map_view.within_days, 7, "the small map as ticked")
 
 
 func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
@@ -252,3 +259,204 @@ func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
 	for label: Label in main.tracking_book.find_children("*", "Label", true, false):
 		said.append(label.text)
 	assert_false(said.has("Roads"), "the map has what is heard of the roads (CHG-5)")
+
+
+# --- Leaning in over the map (DS4) ----------------------------------------------------
+
+
+## A rect on screen in the stage's own pixels.
+func _on_stage(rect: Rect2) -> Rect2:
+	return Rect2(rect.position - main.global_position, rect.size)
+
+
+func _esc() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	main._input(key)
+
+
+func test_the_map_unfolds_on_the_desk_and_the_view_leans_in_over_it() -> void:
+	await _on_the_desk(GROWING)
+	var desk := main.desk_view
+	assert_eq(main.map_paper.get_parent(), desk.surface, "laid on the desk, not over the screen")
+	assert_lte(Paper.SIZES["map"].y, 248, "the sheet fits the leaned-in desk's 252 rows")
+	assert_eq(desk.leaning, "", "level at first")
+	desk.desk_map.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "desk", "leaning in is inside the desk view")
+	assert_eq(desk.leaning, "map")
+	assert_eq(desk.lean_amount, 1.0)
+	# The hall is a strip of its bottom 108 rows, the desk the 252 below (DB-1, DB-3).
+	assert_eq(desk.hall.position.y, -float(DeskView.DESK_TOP - DeskView.STRIP), "the hall up to its strip")
+	assert_eq(desk.surface.position.y, float(DeskView.STRIP), "the desk from the strip down")
+	assert_eq(desk.surface.size.y, float(DeskView.LEANED_DESK))
+	assert_between((HallArt.COUNTER_TOP - HallArt.TOP) * DeskView.S + desk.hall.position.y, 0.0, float(DeskView.STRIP),
+		"the counter is in the strip")
+	assert_true(main.map_paper.visible, "unfolded")
+	assert_false(desk.desk_map.visible, "and no longer lying small")
+	assert_eq(main.map_paper.page_count(), 1, "all on one sheet")
+	var sheet := _on_stage(main.map_paper.get_global_rect())
+	assert_true(Rect2(0, DeskView.STRIP, 1920, DeskView.LEANED_DESK).encloses(sheet), "on the leaned-in desk: %s" % sheet)
+	assert_false(sheet.intersects(_on_stage(main.stamp_rack.get_global_rect())), "clear of the stamp rack")
+	assert_gt(main.map_paper.map_view.size.y, sheet.size.y * 0.8, "the map as large as fits")
+	main.map_paper.boxes["lie"].button_pressed = true
+	main.map_paper.put_away()
+	await wait_process_frames(1)
+	assert_eq(desk.leaning, "", "folding levels the view")
+	assert_eq(desk.hall.position.y, 0.0)
+	assert_eq(desk.surface.position.y, float(DeskView.DESK_TOP))
+	assert_eq(main.stamp_rack.position.y, StampRack.RECT.position.y, "the rack back at the front")
+	assert_true(desk.desk_map.visible, "folded small again")
+	assert_true(desk.desk_map_view.shows("lie"), "with the layers kept")
+
+
+func test_a_click_on_the_sheet_folds_the_map() -> void:
+	await _on_the_desk(GROWING)
+	await main.open_map()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(12, 12)
+	main.map_paper._gui_input(press)
+	assert_true(main.map_paper.visible, "pressed, not yet let go")
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	main.map_paper._gui_input(release)
+	await wait_process_frames(1)
+	assert_false(main.map_paper.visible, "a click on it again folds it (DR-33)")
+	assert_eq(main.desk_view.leaning, "")
+
+
+func test_leaning_in_spreads_the_desk_and_moves_nothing_on_it() -> void:
+	await _on_the_desk(GROWING)
+	var desk := main.desk_view
+	var uid := H.stock(main.sim, "spell_scrolls")
+	main.sim.move_item(uid, "desk")
+	main.refresh()
+	desk.show_waiting_form(true)
+	await wait_process_frames(1)
+	var key := "item:%d" % uid
+	var place := desk.layout.desk_place(key)
+	var piece := desk.piece_for(key)
+	var form_at := desk.waiting_form.position
+	assert_eq(piece.position, Vector2(float(place["x"]), float(place["y"])), "level, where the record keeps it")
+	await main.open_map()
+	var spread := Vector2(float(place["x"]), roundf(float(place["y"]) * DeskView.SPREAD / DeskView.S) * DeskView.S)
+	assert_eq(piece.position, spread, "leaned in, its place spread down the desk (y times 7/4), on the grid")
+	assert_eq(desk.tray.position, Vector2(DeskView.TRAY_AT.x, 180.0), "the tray too: 102 times 7/4, on the grid")
+	assert_eq(desk.layout.desk_place(key), place, "its place is unchanged")
+	assert_eq(piece.size, DeskView.THING, "its picture unchanged")
+	assert_true(desk.motion.is_still(), "nothing on the desk moves")
+	await main.level_view()
+	assert_eq(piece.position, Vector2(float(place["x"]), float(place["y"])), "level again, where it lay")
+	assert_eq(desk.waiting_form.position, form_at, "folding leaves the desk as it was (DR-35)")
+	assert_eq(desk.tray.position, DeskView.TRAY_AT)
+
+
+func test_leaning_takes_the_same_time_each_way() -> void:
+	await _on_the_desk(GROWING)
+	var desk := main.desk_view
+	desk.skip_moves = false
+	var start := Time.get_ticks_msec()
+	desk.lean_in("map")
+	assert_true(desk.is_leaning_moving(), "a move, not a cut")
+	await desk.lean_settled()
+	var going_in := Time.get_ticks_msec() - start
+	assert_eq(desk.lean_amount, 1.0)
+	start = Time.get_ticks_msec()
+	desk.lean_out()
+	assert_true(desk.is_leaning_moving())
+	await desk.lean_settled()
+	var coming_out := Time.get_ticks_msec() - start
+	assert_eq(desk.lean_amount, 0.0)
+	assert_between(going_in, 300, 800, "about %.1f seconds in" % DeskView.LEAN_SECONDS)
+	assert_almost_eq(float(going_in), float(coming_out), 150.0, "the same time each way (DR-21)")
+	desk.skip_moves = true
+	desk.lean_in("map")
+	assert_eq(desk.lean_amount, 1.0, "with moves skipped, a cut")
+	desk.lean_out()
+	assert_eq(desk.lean_amount, 0.0)
+
+
+func test_esc_folds_the_map_before_anything_else() -> void:
+	await _on_the_desk(GROWING)
+	H.post(main.sim, "q1", "D", 2)
+	main.refresh()
+	await main.open_map()
+	# A slip read close lies over everything, the map included.
+	main.read_slip("q1")
+	assert_true(main.slip_reader.visible and main.map_paper.visible)
+	_esc()
+	await wait_process_frames(1)
+	assert_false(main.map_paper.visible, "Esc folds the map first")
+	assert_eq(main.desk_view.leaning, "", "and levels the view")
+	assert_true(main.slip_reader.visible, "before anything else is put down")
+	_esc()
+	assert_false(main.slip_reader.visible, "then Esc goes on as it did")
+	assert_eq(main.view_manager.current(), "desk")
+
+
+func test_someone_clicked_in_the_strip_has_their_tags_opened_once_the_view_levels() -> void:
+	await _on_the_desk(GROWING)
+	var desk := main.desk_view
+	await main.open_map()
+	var figure: Control = null
+	for id: String in ["a1", "a2"]:
+		var each := main.hall.figure_for("adventurer", id)
+		if each != null and each.visible and _on_stage(each.get_global_rect()).get_center().y < DeskView.STRIP:
+			figure = each
+	assert_not_null(figure, "someone shows in the strip")
+	if figure == null:
+		return
+	desk.skip_moves = false
+	(figure as BaseButton).pressed.emit()
+	assert_false(main.option_tags.is_open(), "not while the view levels")
+	assert_false(main.map_paper.visible, "the map folded first")
+	await wait_seconds(DeskView.LEAN_SECONDS + 0.2)
+	assert_eq(desk.lean_amount, 0.0, "level")
+	assert_true(main.option_tags.is_open(), "then their tags open (DB-6)")
+	assert_true(_on_stage(figure.get_global_rect()).get_center().y > DeskView.STRIP, "beside them where they stand, level")
+
+
+func test_a_click_on_the_desk_outside_the_map_only_folds_it() -> void:
+	await _on_the_desk(GROWING)
+	var desk := main.desk_view
+	await main.open_map()
+	watch_signals(desk)
+	# Over the morning tray, at the desk's left, beside the map.
+	var at := desk.tray.get_global_rect().get_center()
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		click.global_position = at
+		get_viewport().push_input(click, true)
+	await wait_process_frames(1)
+	assert_false(main.map_paper.visible, "the map folded")
+	assert_eq(desk.leaning, "", "the view level")
+	assert_signal_not_emitted(desk, "tray_pressed", "and the tray under the click not taken up")
+
+
+func test_nothing_rings_at_the_desk_when_someone_arrives_leaned_in() -> void:
+	await _on_the_desk(GROWING)
+	await main.open_map()
+	# Everyone at the counter is new to the bell.
+	main._at_counter = {}
+	main.refresh()
+	await wait_process_frames(1)
+	assert_false(main.bell_mark.visible, "no bell at the desk (DB-7)")
+	assert_eq(main.view_manager.current(), "desk", "nothing changes the view (DR-40)")
+	assert_eq(main.desk_view.leaning, "map", "still leaned in")
+	assert_true(main.map_paper.visible, "the map still open")
+	assert_false(main.desk_view.desk_map.visible, "and not also lying small")
+
+
+func test_leaving_the_desk_leaves_it_level_with_the_map_folded() -> void:
+	await _on_the_desk(GROWING)
+	await main.open_map()
+	await main.view_manager.go("shelf")
+	assert_false(main.map_paper.visible)
+	assert_eq(main.desk_view.leaning, "")
+	assert_eq(main.desk_view.lean_amount, 0.0)

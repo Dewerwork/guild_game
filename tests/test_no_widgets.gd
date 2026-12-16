@@ -156,9 +156,9 @@ func _a_day(day: int) -> void:
 		await _walk("day %d: a debrief" % day)
 		await _leave()
 		break
-	# The desk top and what lies on it, and under the desk.
-	await main.go_to_desk_top()
-	await _walk("day %d: the desk top" % day)
+	# The desk and what lies on it, and under the desk.
+	await main.view_manager.go("desk")
+	await _walk("day %d: the desk" % day)
 	for open: Callable in [main._on_tray, main._on_tracking_book, main._on_armoury, main.open_calendar, main.open_tally,
 			main.open_cash_box, main.open_purse]:
 		open.call()
@@ -178,7 +178,7 @@ func _a_day(day: int) -> void:
 	await main.go_to_hallway(true)
 	await _walk("day %d: the hallway" % day)
 	for id: String in main.view_manager._views.keys():
-		if id in ["desk", "desk_top", "talk", "board", "shelf", "hallway"]:
+		if id in ["desk", "talk", "board", "shelf", "hallway"]:
 			continue
 		await main.view_manager.go(id)
 		await _walk("day %d: %s" % [day, id])

@@ -1,11 +1,12 @@
 extends GutTest
-## The base view, the desk top and under the desk (UXD-1 to UXD-4; DSK-1 to
-## DSK-6): the hall takes four fifths of the screen over the lip of the desk;
-## the desk top is a look down, and under the desk another; each thing shows
-## what it holds as a picture, from sim.view() only, and opens what it opens.
-## Nothing in the base view or on the desk top carries printed words: a thing
-## is named by its hover, and read by opening it. The moves between the views
-## are those of the build brief's table (5.5).
+## The base view and under the desk (UXD-1 to UXD-4; DSK-1 to DSK-6; desk
+## build brief DS2 and DS3): the hall takes three fifths of the screen over
+## the desk, which holds what the lip and the old desk top held; under the
+## desk is a look down; each thing shows what it holds as a picture, from
+## sim.view() only, and opens what it opens. Nothing in the base view carries
+## printed words but a sheet card: a thing is named by its hover, and read by
+## opening it. The moves between the views are those of the build brief's
+## table (5.5).
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -16,10 +17,10 @@ const UiKit := preload("res://ui/ui_kit.gd")
 const Picture := preload("res://ui/picture.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
-const DeskTopView := preload("res://ui/views/desk_top_view.gd")
 const ShelfView := preload("res://ui/views/shelf_view.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
 const View := preload("res://ui/views/view.gd")
+const Moves := preload("res://ui/views/moves.gd")
 
 var main: Main
 ## The moves the view manager was asked for, in order (see _record_moves).
@@ -120,13 +121,12 @@ func _read_notices() -> void:
 		main._show_next_notice()
 
 
-## The words on the things of the base view: the wall, the board, the lip
-## and what lies on the counter. The people in the hall are not desk things.
+## The words on the things of the base view: the wall, the board and the
+## desk, with what lies on it. The people in the hall are not desk things.
 func _base_words() -> Array[String]:
 	var desk := main.desk_view
 	var out := _words_on(desk, desk.hall)
 	out.append_array(_words_on(desk.hall.board_slot))
-	out.append_array(_words_on(desk.find_child("CounterThings", true, false) as Control))
 	return out
 
 
@@ -139,44 +139,64 @@ func _named(object: Control, where: String) -> void:
 # --- The base view ----------------------------------------------------------------
 
 
-func test_the_hall_is_at_least_three_quarters_of_the_visible_height() -> void:
+func test_the_hall_and_the_desk_share_the_stage_three_fifths_to_two() -> void:
 	_start()
 	await wait_process_frames(2)
 	assert_eq(main.view_manager.current(), "desk", "the game opens on the base view")
+	assert_almost_eq(float(DeskView.DESK_TOP) / Picture.BASE.y, 0.6, 0.005, "the hall three fifths at 1920 by 1080 (DR-3)")
+	assert_almost_eq(DeskView.DESK.size.y / Picture.BASE.y, 0.4, 0.005, "the desk two fifths")
 	for size: Vector2 in [Vector2(1920, 1080), Vector2(1920, 1200), Vector2(2560, 1080)]:
 		var shown := Picture.visible_rect_for(size)
-		var hall_height := DeskView.LIP_TOP - shown.position.y
-		assert_gte(hall_height / shown.size.y, 0.75, "the hall at %s" % size)
-		assert_almost_eq(shown.end.y, Picture.BASE.y, 0.5, "the lip keeps the bottom edge at %s" % size)
-	assert_almost_eq(float(DeskView.LIP_TOP) / Picture.BASE.y, 0.8, 0.005, "four fifths at 1920 by 1080")
+		assert_gte((DeskView.DESK_TOP - shown.position.y) / shown.size.y, 0.6, "the hall at %s" % size)
+		assert_almost_eq(shown.end.y, Picture.BASE.y, 0.5, "the desk keeps the bottom edge at %s" % size)
 	var hall := main.desk_view.hall
 	assert_lte(hall.position.y, 0.0, "the hall starts at the top of the stage, or above it for a taller window")
-	assert_almost_eq(hall.position.y + hall.size.y, float(DeskView.LIP_TOP), 0.5, "and ends where the lip begins")
-	var lip := main.desk_view.lip
-	assert_eq(lip.name, "DeskLip")
-	assert_gte(lip.get_global_rect().position.y, main.desk_view.global_position.y + DeskView.LIP_TOP, "the lip lies under the hall")
-	assert_lte(lip.get_global_rect().end.y, main.desk_view.global_position.y + Picture.BASE.y)
+	assert_almost_eq(hall.position.y + hall.size.y, float(DeskView.DESK_TOP), 0.5, "and ends where the desk begins")
+	var surface := main.desk_view.surface
+	assert_eq(surface.name, "DeskSurface")
+	assert_almost_eq(surface.get_global_rect().position.y, main.desk_view.global_position.y + DeskView.DESK_TOP, 0.5,
+		"the desk lies under the hall")
+	assert_almost_eq(surface.size.y, Picture.BASE.y - DeskView.DESK_TOP, 0.5, "to the bottom of the stage")
+	assert_null(main.desk_view.find_child("DeskLip", true, false), "the lip is gone")
 
 
-func test_the_base_view_holds_the_hall_and_only_the_lip_of_the_desk() -> void:
+## Nothing that lay on the desk top is missing from the desk (DS2), and each
+## thing stands where section 4 of the brief puts it.
+func test_the_desk_holds_what_the_lip_and_the_desk_top_held() -> void:
 	_start()
 	await wait_process_frames(2)
 	var desk := main.desk_view
 	assert_true(desk.is_ancestor_of(desk.hall), "the hall")
 	assert_true(desk.hall.is_ancestor_of(desk.board), "the board hangs in the hall")
 	for object: Control in [desk.calendar, desk.quota]:
-		assert_lt(object.position.y + object.size.y, DeskView.LIP_TOP * 0.6, "%s hangs on the hall's back wall" % object.name)
+		assert_lt(object.position.y + object.size.y, DeskView.DESK_TOP * 0.75, "%s hangs on the hall's back wall" % object.name)
+	for found: String in ["EndDay", "Candles", "MorningTray", "MonthSummary", "SlipTray", "TraySlips", "Spike", "SpikeFan",
+			"DeskMap", "DeskThings", "DeskEdge", "WaitingForm", "Bookends", "BestiaryBook", "PerilsBook"]:
+		var node := desk.surface.find_child(found, true, false)
+		assert_not_null(node, "%s is on the desk" % found)
+	var on_desk := Rect2(Vector2.ZERO, DeskView.DESK.size)
+	for object: Control in [desk.end_day, desk.candles, desk.tray, desk.slip_tray, desk.spike]:
+		assert_true(desk.surface.is_ancestor_of(object), "%s lies on the desk" % object.name)
+		assert_true(on_desk.encloses(Rect2(object.position, object.size)), "%s inside the desk: %s" % [object.name, object.position])
+	# The trays and the spike at the back left, under the books; the snuffer
+	# and the candles at the front left.
+	for object: Control in [desk.tray, desk.slip_tray, desk.spike]:
+		assert_gte(object.position.y, DeskView.BAND_DEEP, "%s below the back band" % object.name)
+		assert_lt(object.position.x, Picture.BASE.x / 3.0, "%s at the left" % object.name)
 	for object: Control in [desk.end_day, desk.candles]:
-		assert_gte(object.position.y, float(DeskView.LIP_TOP), "%s stands on the lip" % object.name)
+		assert_gt(object.position.y, DeskView.DESK.size.y * 0.66, "%s at the front" % object.name)
 	assert_lt(desk.end_day.position.x, desk.candles.position.x, "the snuffer left of the candles")
+	assert_lt(DeskView.BOOKENDS_AT.y + 84.0, DeskView.BAND_DEEP, "the books stand in the back band")
 	assert_true(main.stamp_rack.visible, "the stamp rack is in reach")
 	assert_gt(main.stamp_rack.get_global_rect().get_center().x, main.global_position.x + Picture.BASE.x / 2.0, "at the right")
+	assert_gt(main.stamp_rack.get_global_rect().position.y, main.global_position.y + DeskView.DESK_TOP, "on the desk")
 	assert_false(desk.waiting_form.visible, "no form waits until people are called over for one")
-	# Everything else that was on the desk is on the desk top, or under it.
-	for gone: String in ["MorningTray", "SlipTray", "Spike", "Crate", "TrackingBook", "DayBook", "Armoury", "DeskBudget", "Purse",
-			"Message", "ExamsToday"]:
+	# The crate and the ledgers are under the desk.
+	for gone: String in ["Crate", "TrackingBook", "DayBook", "Armoury", "DeskBudget", "Purse", "Message", "ExamsToday", "DeskLip"]:
 		assert_null(desk.find_child(gone, true, false), "%s is not in the base view" % gone)
-	for object: Control in [desk.calendar, desk.quota, desk.end_day, desk.candles, desk.lip]:
+	assert_not_null(main.shelf_view.find_child("Crate", true, false), "the crate is under the desk (DB-16)")
+	assert_false(main.view_manager._views.has("desk_top"), "the desk top is no longer a view")
+	for object: Control in [desk.calendar, desk.quota, desk.end_day, desk.candles, desk.tray, desk.slip_tray, desk.spike]:
 		_named(object, "the base view")
 
 
@@ -229,9 +249,9 @@ func test_each_readout_matches_the_view() -> void:
 	await wait_process_frames(1)
 	assert_eq(_heading(main.day_book), "Day book  ·  day %d" % view["day"])
 	main.day_book.put_away()
-	var top := main.desk_top_view
-	for object: Control in [top.tray, top.slip_tray, top.spike, top.crate]:
-		_named(object, "the desk top")
+	for object: Control in [main.desk_view.tray, main.desk_view.slip_tray, main.desk_view.spike]:
+		_named(object, "the desk")
+	_named(main.shelf_view.crate, "under the desk")
 
 
 func test_the_candles_follow_the_slots_and_the_snuffer_ends_the_day() -> void:
@@ -280,7 +300,6 @@ func test_the_calendar_says_where_an_exam_is_and_the_line_goes_when_it_ends() ->
 		return lines
 	assert_eq(today.call(), [], "no exams open")
 	assert_null(main.desk_view.find_child("ExamsToday", true, false), "nothing is printed in the base view")
-	assert_null(main.desk_top_view.find_child("ExamsToday", true, false), "nor on the desk top")
 	var id := ""
 	for adventurer: Dictionary in main.sim.view()["hall"]:
 		if adventurer["available"]:
@@ -348,40 +367,60 @@ func test_a_refusal_with_nobody_to_say_it_is_the_clerks_bubble_and_is_put_aside(
 	assert_eq(main.desk_view.last_message, "The campaign is over.")
 
 
-# --- The desk top -----------------------------------------------------------------
+# --- The desk ---------------------------------------------------------------------
 
 
-func test_the_desk_top_holds_the_trays_the_spike_and_the_crate() -> void:
+## Things arriving land along the back band, left to right from the books,
+## and once it is full pile at its right end (DR-19); nothing new lands in
+## the middle. Each lies where the layout record keeps it.
+func test_arrivals_land_in_the_back_band_and_pile_at_its_end() -> void:
 	_start()
 	await wait_process_frames(2)
-	var top := main.desk_top_view
-	assert_false(top.visible, "not seen from the base view")
-	(main.desk_view.lip as BaseButton).pressed.emit()
-	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk_top", "a click on the lip looks down")
-	assert_true(top.visible)
-	assert_false(main.desk_view.visible)
-	for object: Control in [top.tray, top.slip_tray, top.spike, top.crate]:
-		assert_true(object.is_visible_in_tree(), "%s is on the desk top" % object.name)
-		assert_true(Rect2(Vector2.ZERO, Picture.BASE).encloses(Rect2(object.position, object.size)), "%s lies on the stage" % object.name)
-	assert_true(main.stamp_rack.visible, "the stamps are in reach here too")
-	for gone: String in ["Calendar", "Quota", "Candles", "EndDay", "TrackingBook", "DayBook", "Armoury", "DeskBudget", "Purse"]:
-		assert_null(top.find_child(gone, true, false), "%s is not on the desk top" % gone)
+	var desk := main.desk_view
+	desk.show_things([], [])
+	var rows: Array = []
+	for i: int in range(DeskView.BAND_SLOTS):
+		rows.append({"uid": 900 + i, "item": "rope", "name": "Rope %d" % i, "wear": "sound", "in_store": true, "room": "desk"})
+		desk.show_things(rows, [])
+		var place: Dictionary = main.layout.desk["item:%d" % (900 + i)]
+		assert_eq(Vector2(float(place["x"]), float(place["y"])), DeskView.BAND_FIRST + Vector2(i * DeskView.BAND_STEP, 0),
+			"thing %d took the band's next place" % i)
+		assert_eq(str(place["under"]), "")
+	for i: int in range(DeskView.BAND_SLOTS, DeskView.BAND_SLOTS + 2):
+		rows.append({"uid": 900 + i, "item": "rope", "name": "Rope %d" % i, "wear": "sound", "in_store": true, "room": "desk"})
+		desk.show_things(rows, [])
+	for i: int in range(DeskView.BAND_SLOTS + 2):
+		var place: Dictionary = main.layout.desk["item:%d" % (900 + i)]
+		if i >= DeskView.BAND_SLOTS:
+			assert_gt(float(place["x"]), Picture.BASE.x * 0.6, "thing %d piles at the band's right end" % i)
+		assert_lt(float(place["y"]), DeskView.BAND_DEEP, "thing %d is in the back band, not the middle" % i)
+		var piece := desk.find_child("DeskThing_%d" % (900 + i), true, false) as Control
+		assert_not_null(piece)
+		assert_true(Rect2(Vector2.ZERO, DeskView.DESK.size).encloses(Rect2(piece.position, piece.size)), "and stays on the desk")
+	# One taken away leaves its place free for the next to arrive.
+	rows.remove_at(3)
+	desk.show_things(rows, [])
+	assert_false(main.layout.desk.has("item:903"), "forgotten once it has left the desk")
+	rows.append({"uid": 990, "item": "rope", "name": "Rope", "wear": "sound", "in_store": true, "room": "counter"})
+	desk.show_things(rows, [])
+	var place: Dictionary = main.layout.desk["item:990"]
+	assert_eq(Vector2(float(place["x"]), float(place["y"])), DeskView.BAND_FIRST + Vector2(3 * DeskView.BAND_STEP, 0),
+		"what the counter has lies in the band too (DB-8), in the first free place")
+	assert_not_null(desk.find_child("CounterThing_990", true, false), "and keeps its name")
 
 
 func test_the_tray_shows_a_stack_of_the_papers_in_it() -> void:
 	_start()
-	var top := main.desk_top_view
+	var top := main.desk_view
 	assert_eq(top.tray_papers, 0)
-	assert_eq(top.tray.picture.texture, DeskArt.tray(DeskTopView.TRAY_SIZE.x, DeskTopView.TRAY_SIZE.y, 0), "an empty tray")
+	assert_eq(top.tray.picture.texture, DeskArt.tray(DeskView.TRAY_SIZE.x, DeskView.TRAY_SIZE.y, 0), "an empty tray")
 	for i: int in range(7):
 		main._on_end_day()
 		_read_notices()
 	assert_eq(top.tray_papers, 1, "the week's summary is kept to read again")
-	assert_eq(top.tray.picture.texture, DeskArt.tray(DeskTopView.TRAY_SIZE.x, DeskTopView.TRAY_SIZE.y, 1), "one paper in the stack")
-	assert_ne(DeskArt.tray(DeskTopView.TRAY_SIZE.x, DeskTopView.TRAY_SIZE.y, 1), DeskArt.tray(DeskTopView.TRAY_SIZE.x, DeskTopView.TRAY_SIZE.y, 0))
+	assert_eq(top.tray.picture.texture, DeskArt.tray(DeskView.TRAY_SIZE.x, DeskView.TRAY_SIZE.y, 1), "one paper in the stack")
+	assert_ne(DeskArt.tray(DeskView.TRAY_SIZE.x, DeskView.TRAY_SIZE.y, 1), DeskArt.tray(DeskView.TRAY_SIZE.x, DeskView.TRAY_SIZE.y, 0))
 	assert_eq(top.tray.find_children("*", "Label", true, false).size(), 0, "no count is printed on it")
-	await main.go_to_desk_top()
 	(top.tray as BaseButton).pressed.emit()
 	assert_true(main.notice_dialog.visible, "the tray opens it")
 	assert_string_contains(_heading(main.notice_dialog), "week 1 summary")
@@ -389,8 +428,8 @@ func test_the_tray_shows_a_stack_of_the_papers_in_it() -> void:
 
 func test_slips_in_the_tray_are_small_papers_with_their_rating_and_pile() -> void:
 	_start()
-	await main.go_to_desk_top()
-	var top := main.desk_top_view
+	await wait_process_frames(2)
+	var top := main.desk_view
 	var rows: Array = []
 	for i: int in range(3):
 		rows.append({"id": "q%d" % i, "title": "Rats in the cellar %d" % i, "rating": "DEF"[i]})
@@ -424,49 +463,50 @@ func test_slips_in_the_tray_are_small_papers_with_their_rating_and_pile() -> voi
 		assert_lte(slip.get_global_rect().end.x, tray_rect.end.x + 0.5, "slip %d stays inside the tray" % i)
 		assert_gt(slip.get_global_rect().position.x, last_x, "each a little further along")
 		last_x = slip.get_global_rect().position.x
-	assert_eq(_words_on(top), [] as Array[String], "nothing says how many more")
+	assert_eq(_words_on(top.slip_tray), [] as Array[String], "nothing says how many more")
 
 
-func test_things_on_the_desk_are_pictures_and_pile() -> void:
+func test_things_on_the_desk_are_pictures_to_click_or_carry() -> void:
 	_start()
-	await main.go_to_desk_top()
-	var top := main.desk_top_view
+	await wait_process_frames(2)
+	var top := main.desk_view
 	var rows: Array = []
-	for i: int in range(60):
+	for i: int in range(12):
 		rows.append({"uid": 900 + i, "item": "rope", "name": "A coil of good hempen rope, number %d of the lot" % i, "wear": "sound",
 			"in_store": true, "room": "desk"})
 	rows.append({"uid": 2000, "item": "rope", "name": "Rope in the armoury", "wear": "sound", "in_store": true, "room": "armoury"})
 	top.show_things(rows, [900])
 	await wait_process_frames(2)
-	assert_null(top.find_child("DeskThing_2000", true, false), "only what lies on the desk")
-	var place := Rect2(top.global_position + DeskTopView.THINGS.position, DeskTopView.THINGS.size).grow(1.0)
+	assert_null(top.find_child("DeskThing_2000", true, false), "only what lies at the desk")
 	var picked: Array = []
 	top.thing_clicked.connect(func(uid: int) -> void: picked.append(uid))
-	for i: int in range(60):
+	for i: int in range(12):
 		var thing := top.find_child("DeskThing_%d" % (900 + i), true, false) as Button
 		assert_not_null(thing, "thing %d lies on the desk" % i)
 		if thing == null:
 			continue
 		assert_eq(thing.text, "", "a picture only")
-		assert_not_null(thing.icon)
+		assert_not_null(thing.get("picture"))
 		assert_lte(thing.tooltip_text.length(), 40, "named on hover, briefly")
-		assert_true(place.encloses(thing.get_global_rect()), "thing %d is in its place on the desk: %s" % [i, thing.get_global_rect()])
+		assert_true(top.surface.get_global_rect().encloses(thing.get_global_rect()), "thing %d is on the desk" % i)
+	assert_ne((top.find_child("DeskThing_900", true, false) as Control).modulate, Color.WHITE, "the one in hand shows dimmed")
 	(top.find_child("DeskThing_901", true, false) as Button).pressed.emit()
 	assert_eq(picked, [901], "a click picks it up")
-	assert_eq(top.crate.picture.texture, DeskArt.crate(true), "the crate shows there is something to take")
-	assert_eq(_words_on(top), [] as Array[String], "no words, and no count of what does not fit")
-	top.show_things([], [])
-	assert_eq(top.crate.picture.texture, DeskArt.crate(false))
+	main.shelf_view.show_things(rows, [])
+	assert_eq(main.shelf_view.crate.picture.texture, DeskArt.crate(true), "the crate shows there is something to take")
+	assert_eq(_words_on(top, top.hall), [] as Array[String], "no words")
+	main.shelf_view.show_things([], [])
+	assert_eq(main.shelf_view.crate.picture.texture, DeskArt.crate(false))
 
 
 func test_the_spike_shows_its_slips_and_fans_them_out_to_read() -> void:
 	_start()
-	await main.go_to_desk_top()
-	var top := main.desk_top_view
+	await wait_process_frames(2)
+	var top := main.desk_view
 	top.show_spike(["Rats in the cellar", "A lost goat"])
 	assert_eq(top.spike.picture.texture, DeskArt.spike(2), "two slips on the spike")
 	assert_false(top.is_spike_fanned())
-	assert_eq(_words_on(top), [] as Array[String], "nothing to read until it is fanned")
+	assert_eq(_words_on(top.surface), [] as Array[String], "nothing to read until it is fanned")
 	(top.spike as BaseButton).pressed.emit()
 	assert_true(top.is_spike_fanned(), "a click fans them out")
 	assert_eq(top.find_child("SpikeFan", true, false).get_child_count(), 2)
@@ -474,21 +514,18 @@ func test_the_spike_shows_its_slips_and_fans_them_out_to_read() -> void:
 	assert_false(top.is_spike_fanned(), "gathered again on looking away")
 
 
-## Nothing in the base view or on the desk top carries printed words (UX-B2):
-## no label and no button with text. What a thing is called is its hover.
-func test_nothing_in_the_base_view_or_on_the_desk_top_carries_text() -> void:
+## Nothing in the base view carries printed words (UX-B2): no label and no
+## button with text. What a thing is called is its hover. A form resting on
+## the desk is a small picture of its page (DB-4), and a click lifts it.
+func test_nothing_in_the_base_view_carries_text() -> void:
 	_start({"examiner.months_between": 1})
 	await wait_process_frames(3)
 	assert_eq(_base_words(), [] as Array[String], "the base view, the examiner announced")
 	for object: Control in [main.desk_view.calendar, main.desk_view.quota, main.desk_view.end_day, main.desk_view.candles,
-			main.desk_view.lip, main.desk_view.waiting_form, main.desk_view.board]:
+			main.desk_view.waiting_form, main.desk_view.board, main.desk_view.tray, main.desk_view.slip_tray, main.desk_view.spike]:
 		assert_eq(object.find_children("*", "Label", true, false).size(), 0, "%s has no label at all" % object.name)
 		if object is Button:
 			assert_eq((object as Button).text, "", "%s has no caption" % object.name)
-	await main.go_to_desk_top()
-	await wait_process_frames(2)
-	assert_eq(_words_on(main.desk_top_view), [] as Array[String], "the desk top")
-	await main.view_manager.go("desk")
 	# A week on: the tally chalked, candles burnt, slips about, the tray full.
 	for i: int in range(8):
 		main._on_end_day()
@@ -500,15 +537,18 @@ func test_nothing_in_the_base_view_or_on_the_desk_top_carries_text() -> void:
 	main.desk_view.show_waiting_form(true)
 	main.desk_view.show_things([{"uid": 7, "item": "rope", "name": "A coil of rope", "wear": "sound", "in_store": true, "room": "counter"}])
 	assert_not_null(main.desk_view.find_child("CounterThing_7", true, false), "a thing left on the counter")
-	assert_eq(_base_words(), [] as Array[String], "with a form waiting on the lip and a thing on the counter")
+	assert_eq(_base_words(), [] as Array[String], "with a form resting and a thing on the counter")
+	var form := main.desk_view.waiting_form
+	assert_true(main.desk_view.surface.is_ancestor_of(form), "the form rests on the desk")
+	assert_gt(form.position.x, DeskView.SPIKE_AT.x, "in the workspace")
+	var lifted: Array = []
+	main.desk_view.waiting_form_pressed.connect(func() -> void: lifted.append(true))
+	form.pressed.emit()
+	assert_eq(lifted.size(), 1, "a click takes it up")
 	main.desk_view.show_waiting_form(false)
-	await main.go_to_desk_top()
-	await wait_process_frames(2)
-	assert_eq(_words_on(main.desk_top_view), [] as Array[String], "the desk top, a week on")
-	for view: Control in [main.desk_view, main.desk_top_view]:
-		for node: Node in view.find_children("*", "Control", true, false):
-			var tip := (node as Control).tooltip_text
-			assert_true(tip.length() <= 40 and not tip.contains("\n"), "%s: \"%s\" is a short name" % [node.name, tip])
+	for node: Node in main.desk_view.find_children("*", "Control", true, false):
+		var tip := (node as Control).tooltip_text
+		assert_true(tip.length() <= 40 and not tip.contains("\n"), "%s: \"%s\" is a short name" % [node.name, tip])
 
 
 # --- Under the desk ---------------------------------------------------------------
@@ -574,8 +614,8 @@ func test_the_ribbon_goes_red_when_a_party_is_overdue() -> void:
 	assert_eq(book.picture.texture, ribboned, "red once overdue")
 	(book as BaseButton).pressed.emit()
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk_top", "the view goes up to the desk top")
-	assert_true(main.tracking_book.visible, "where the book lies open")
+	assert_eq(main.view_manager.current(), "desk", "the view comes up to the desk")
+	assert_true(main.tracking_book.visible, "where the book is lifted")
 	assert_has(_texts(main.tracking_book), "Overdue")
 	assert_not_null(main.tracking_book.find_child("Missing_%d" % party_id, true, false), "with Mark missing in its row")
 
@@ -585,13 +625,13 @@ func test_the_stock_ledger_opens_the_armoury_list() -> void:
 	await main.go_to_shelf()
 	(main.shelf_view.armoury as BaseButton).pressed.emit()
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk_top", "taken from the drawer, it lies on the desk top")
+	assert_eq(main.view_manager.current(), "desk", "taken from the drawer, it is lifted on the desk (DR-36a)")
 	assert_true(main.armoury_dialog.visible)
 	assert_eq(_heading(main.armoury_dialog), "Stock ledger")
 	await _press_key(KEY_ESCAPE)
-	assert_false(main.armoury_dialog.visible, "Esc puts it away")
+	assert_false(main.armoury_dialog.visible, "Esc puts it back in the drawer")
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "shelf", "and the view goes back under the desk, where it was taken from")
+	assert_eq(main.view_manager.current(), "desk", "and the view stays on the desk")
 
 
 func test_the_day_book_opens_on_todays_lines() -> void:
@@ -603,7 +643,7 @@ func test_the_day_book_opens_on_todays_lines() -> void:
 	assert_eq(main.shelf_view.day_book.find_children("*", "Label", true, false).size(), 0, "its cover shows no line")
 	(main.shelf_view.day_book as BaseButton).pressed.emit()
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk_top")
+	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.day_book.visible)
 	var shown := _texts(main.day_book)
 	if lines.is_empty():
@@ -617,48 +657,39 @@ func test_the_day_book_opens_on_todays_lines() -> void:
 # --- Moving between the views (the brief's table, 5.5) ----------------------------
 
 
-func test_down_and_up_step_between_the_base_view_the_desk_top_and_under_the_desk() -> void:
+func test_down_goes_straight_under_the_desk_and_up_comes_back() -> void:
 	_start()
 	await wait_process_frames(2)
 	_record_moves()
 	await _press_key(KEY_DOWN)
-	_assert_moved("desk_top", "tilt_down", "down from the base view")
-	await _press_key(KEY_DOWN)
-	_assert_moved("shelf", "tilt_down", "down again, under the desk")
+	_assert_moved("shelf", "tilt_down", "down from the base view, straight under the desk (DR-4)")
 	await _press_key(KEY_DOWN)
 	assert_eq(main.view_manager.current(), "shelf", "there is nothing lower")
 	assert_eq(used, [] as Array[String])
 	await _press_key(KEY_UP)
-	_assert_moved("desk_top", "tilt_up", "up from under the desk")
-	await _press_key(KEY_UP)
-	_assert_moved("desk", "tilt_up", "up from the desk top")
+	_assert_moved("desk", "tilt_up", "up from under the desk")
 	await _press_key(KEY_UP)
 	assert_eq(main.view_manager.current(), "desk", "there is nothing higher")
 	assert_eq(used, [] as Array[String])
-	# Esc steps back the same way, a step at a time.
-	await _press_key(KEY_DOWN)
+	# Esc steps back the same way.
 	await _press_key(KEY_DOWN)
 	used.clear()
 	await _press_key(KEY_ESCAPE)
-	_assert_moved("desk_top", "tilt_up", "Esc from under the desk")
-	await _press_key(KEY_ESCAPE)
-	_assert_moved("desk", "tilt_up", "Esc from the desk top")
+	_assert_moved("desk", "tilt_up", "Esc from under the desk")
 	await _press_key(KEY_ESCAPE)
 	assert_eq(main.view_manager.current(), "desk", "from the base view there is nowhere to go")
 	assert_eq(used, [] as Array[String])
 
 
-func test_the_desk_lip_looks_down_at_the_desk_top() -> void:
+## The tilt slides both views by the stage less the underside's depth, so
+## the desk's front edge ends as the underside along the top (DR-4).
+func test_under_the_desk_steps_back_to_the_desk() -> void:
 	_start()
 	await wait_process_frames(2)
-	_record_moves()
-	(main.desk_view.lip as BaseButton).pressed.emit()
-	await wait_process_frames(1)
-	_assert_moved("desk_top", "tilt_down", "a click on the lip")
-	assert_eq(main.desk_top_view.back_to, "desk")
-	assert_eq(main.desk_top_view.back_move, "tilt_up")
-	assert_eq(main.shelf_view.back_to, "desk_top", "under the desk steps back to the desk top")
+	assert_eq(main.shelf_view.back_to, "desk", "under the desk steps back to the desk")
 	assert_eq(main.shelf_view.back_move, "tilt_up")
+	assert_almost_eq(Moves.TILT, Picture.BASE.y - Moves.UNDERSIDE, 0.01)
+	assert_lt(Moves.UNDERSIDE, ShelfView.SHELF_TOPS["roster"], "the underside lies above the first shelf")
 
 
 func test_the_board_is_a_push_in_and_back_a_pull_out() -> void:
@@ -688,7 +719,7 @@ func test_left_and_right_swing_to_the_hallway() -> void:
 	await _press_key(KEY_DOWN)
 	used.clear()
 	await _press_key(KEY_RIGHT)
-	assert_eq(main.view_manager.current(), "desk_top", "not from the desk top")
+	assert_eq(main.view_manager.current(), "shelf", "not from under the desk")
 	assert_eq(used, [] as Array[String])
 
 
@@ -746,7 +777,9 @@ func test_someone_stepping_up_with_business_turns_to_the_talk_view() -> void:
 	_assert_moved("desk", "turn_away", "and away when it ends")
 
 
-func test_the_bell_rings_on_the_desk_top_under_the_desk_and_in_the_hallway() -> void:
+## The bell rings while the clerk is away from the desk: in the hallway, not
+## under the desk (DB-7).
+func test_the_bell_rings_in_the_hallway_not_at_the_desk_or_under_it() -> void:
 	_start()
 	await wait_process_frames(2)
 	main.refresh()
@@ -754,11 +787,14 @@ func test_the_bell_rings_on_the_desk_top_under_the_desk_and_in_the_hallway() -> 
 	main._at_counter = {}
 	main.refresh()
 	assert_false(main.bell_mark.visible, "in the base view the clerk sees them come")
-	for view: String in ["desk_top", "shelf", "hallway"]:
-		await main.view_manager.go(view)
-		assert_false(main.bell_mark.visible, "%s: nobody new" % view)
-		main._at_counter = {}
-		main.refresh()
-		assert_true(main.bell_mark.visible, "%s: the bell rings (SCR-8)" % view)
-		await main.view_manager.go("desk")
-		assert_false(main.bell_mark.visible, "gone once the clerk is back")
+	await main.view_manager.go("shelf")
+	main._at_counter = {}
+	main.refresh()
+	assert_false(main.bell_mark.visible, "under the desk: nothing rings")
+	await main.view_manager.go("hallway")
+	assert_false(main.bell_mark.visible, "hallway: nobody new")
+	main._at_counter = {}
+	main.refresh()
+	assert_true(main.bell_mark.visible, "hallway: the bell rings (SCR-8)")
+	await main.view_manager.go("desk")
+	assert_false(main.bell_mark.visible, "gone once the clerk is back")

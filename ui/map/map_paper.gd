@@ -1,6 +1,9 @@
 extends "res://ui/paper/paper.gd"
-## The clerk's map, opened out big on its own sheet from where it lies small
-## on the desk top (regional map M4; MAP-4, MAP-9): the whole map as the
+## The clerk's map, unfolded on its own sheet from where it lies small on the
+## desk (regional map M4; MAP-4, MAP-9; DR-32 to DR-35). It is laid on the
+## desk itself, which leans in under it, and lies flat there: it is not
+## moved about, and a click on the sheet folds it again, as Esc or a click
+## outside it does. It shows the whole map as the
 ## clerk knows it, drawn as the dispatch form draws it, with the layers the
 ## clerk can tick off in a column beside it to read it: the terrain, the
 ## ways, the lie of the land, the trips in pencil, the jobs on the board,
@@ -29,8 +32,10 @@ const AGES := [[7, "A week"], [28, "Four weeks"], [0, "Any time"]]
 const OFF_AT_FIRST := ["lie", "danger"]
 ## The longest note, as MapNotes.NOTE_LENGTH.
 const NOTE_LENGTH := 60
-## The map's side on the sheet, and the gap between it and the boxes.
-const MAP_SIDE := 720.0
+## The map's side on the sheet, as large as the page leaves room for above
+## the note line, and the gap between it and the column of layers, which is
+## headed with the sheet's name.
+const MAP_SIDE := 621.0
 const GAP := 18
 
 var map_view: MapView
@@ -47,6 +52,7 @@ var note_line: Blank
 var _map: Dictionary = {}
 ## The words to click for the marker by the cell picked: raise it, strike it.
 var marker_row: VBoxContainer
+var _pressed_at := Vector2(-1, -1)
 
 
 func _init() -> void:
@@ -59,7 +65,6 @@ func _init() -> void:
 ## map: MapNotes.view, through Simulation.region_map_view.
 func open_for(map: Dictionary) -> void:
 	clear()
-	add_heading("The clerk's map")
 	map_view = MapView.new()
 	map_view.whole = true
 	map_view.custom_minimum_size = Vector2(MAP_SIDE, MAP_SIDE)
@@ -75,6 +80,16 @@ func open_for(map: Dictionary) -> void:
 	column.name = "Layers"
 	column.custom_minimum_size = Vector2(page_width() - MAP_SIDE - GAP, 0)
 	spread.add_child(column)
+	# The sheet's heading, printed as add_heading prints one, over the
+	# column, so the map has the page's height.
+	var heading := UiKit.vbox(3)
+	heading.name = "Heading"
+	var words := UiKit.heading("The clerk's map")
+	words.name = "HeadingText"
+	words.add_theme_font_size_override("font_size", UiKit.fs(21))
+	heading.add_child(words)
+	heading.add_child(rule())
+	column.add_child(heading)
 	boxes.clear()
 	for entry: Array in LAYERS:
 		var layer: String = entry[0]
@@ -102,6 +117,20 @@ func open_for(map: Dictionary) -> void:
 	if map.is_empty():
 		add_text("Nothing drawn yet.", "faint")
 	open()
+
+
+## The map lies flat on the desk: pressed and let go on the sheet itself (not
+## on the map, a box or the line, which take their own clicks), it is folded.
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if click.pressed:
+		_pressed_at = click.position
+	elif _pressed_at.x >= 0.0 and click.position.distance_to(_pressed_at) < 6.0:
+		_pressed_at = Vector2(-1, -1)
+		put_away()
+	accept_event()
 
 
 ## Picks a cell to write at: its note, if any, is on the line to change.

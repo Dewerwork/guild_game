@@ -119,10 +119,13 @@ func test_a_chartered_party_is_called_over_in_one_click() -> void:
 	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
 	_press("Dispatch_q1", main.option_tags)
 	await wait_process_frames(1)
-	# The form opens at the counter.
-	assert_eq(main.view_manager.current(), "talk")
-	_press("Charter_1", main.dispatch_form)
+	# The job's slip is laid on the desk, with the charter on it (DS6).
+	assert_eq(main.view_manager.current(), "desk")
+	_press("Charter_1", main.desk_view.job_slip)
+	await wait_process_frames(1)
+	assert_eq(main.view_manager.current(), "talk", "at the counter with them")
 	assert_eq(main.called_over(), ["a1", "a2", "a3"] as Array[String], "the whole party")
+	assert_eq(main.job_row(), ["a3", "a1", "a2"] as Array[String], "their files beside the slip")
 	var note := _find("SplitNote", main.dispatch_form) as Label
 	assert_false(note.visible, "nothing to pay for the whole party")
 	main.send_back("a3")

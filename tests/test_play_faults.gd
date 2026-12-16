@@ -75,11 +75,16 @@ func _tick(id: String) -> TickBox:
 # --- The roster ------------------------------------------------------------------
 
 
-func test_a_dispatch_opens_at_the_counter_with_a_roster_to_tick() -> void:
+## Since DS6 a dispatch starts with the job's slip on the desk; "Call them
+## over" with nobody beside it still takes the clerk to the roster.
+func test_a_dispatch_reaches_the_counter_and_its_roster_in_one_click() -> void:
 	_five()
 	main._on_dispatch_requested("q1")
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "talk", "straight to the counter")
+	assert_eq(main.view_manager.current(), "desk", "the job's slip is laid on the desk")
+	(main.desk_view.job_slip.find_child("CallThemOver", true, false) as BaseButton).pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "one click to the counter")
 	assert_true(main.roster.is_visible_in_tree(), "the roster lies beside the form")
 	assert_true(main.talk_view.roster_board, "on a clipboard")
 	for id: String in ["a1", "a2", "a3", "a4", "a5"]:

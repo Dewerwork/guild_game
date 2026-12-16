@@ -44,7 +44,7 @@ static func sheet(kind: String, w: int, h: int, pages: int = 1, letterhead: bool
 			Pixel.frame(img, 1, 1, full + 6, h + 6, COVER_DARK)
 		else:
 			Pixel.blend_rect(img, MARGIN + 1, MARGIN + 2, full, h, Color(0, 0, 0, 0.26))
-		var rough := kind == "slip"
+		var rough := kind in ["slip", "job"]
 		for page: int in range(pages):
 			_page(img, MARGIN + page * w, MARGIN, w, h, rough, rng)
 		if kind == "ledger":

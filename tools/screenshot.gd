@@ -9,8 +9,15 @@ extends SceneTree
 ## Every picture is saved twice: at 1920 by 1080 (name_1080.png) and at
 ## 1920 by 1200 (name_1200.png), where the taller window shows more above.
 ##
-## Always: the base view (the hall and the desk's lip), the desk top, under
-## the desk, the board, the hallway, and each room.
+## Always: the base view (the hall and the desk), under the desk, the board,
+## the hallway, and each room; then the desk in use in the evening (files
+## resting, a form put aside), leaned in on the clerk's map over that desk,
+## the reading kit up mid-reading (a found piece on the mat, the glass over
+## it, a rune lit and one tried), the book of enchantments open beside it at
+## the grid and at the curses, the desk mid-dispatch (a job's slip laid
+## out, two files in the party row beside it, a piece and a piece's card on
+## it), and under the desk in use (a thing stored in the drawer, one on the
+## floor).
 ## With --dialogs also: every kind of paper (the first and second page of a
 ## long one), the talk view for each dealing (a chat with its transcript and
 ## a file over it, a client's posting, a sign-up, a dispatch, a debrief and
@@ -25,7 +32,7 @@ extends SceneTree
 ## With --tutorial it plays the outgoing clerk's last week instead, with the
 ## player who knows nothing but the screen (tools/mark_follower.gd), and
 ## saves that week's pictures as that player comes to them: the letter of
-## appointment, her first scene, the arrow down to the desk top, the first
+## appointment, her first scene, the arrow down under the desk, the first
 ## talk, the sign-up and posting forms mid-way, the bare cork to pin to, the
 ## dispatch form, the early end, the second morning, a debrief, day 4's
 ## overdue party marked on the way to the drawer and at it, the hallway and
@@ -36,6 +43,8 @@ const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const Follower := preload("res://tools/mark_follower.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
+const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 
 const SIZES := {"1080": Vector2i(1920, 1080), "1200": Vector2i(1920, 1200)}
 
@@ -155,8 +164,6 @@ func _go(id: String) -> bool:
 
 func _views() -> void:
 	await _shot("hall")
-	await main.go_to_desk_top()
-	await _shot("desk_top")
 	await main.go_to_shelf()
 	await _shot("under_the_desk")
 	await _leave()
@@ -166,11 +173,180 @@ func _views() -> void:
 	await main.go_to_hallway(true)
 	await _shot("hallway")
 	for id: String in main.view_manager._views.keys():
-		if id in ["desk", "desk_top", "talk", "board", "shelf", "hallway"]:
+		if id in ["desk", "talk", "board", "shelf", "hallway"]:
 			continue
 		if await _go(id):
 			await _shot("room_%s" % id)
 	await _leave()
+	await _desk_in_use()
+
+
+## The desk in use, in the evening: things along the back band, three files
+## put down resting with their sheet cards, a form put aside, the candlelight;
+## leaned in on the map over it; then under the desk with a thing stored in
+## the drawer and one on the floor.
+func _desk_in_use() -> void:
+	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use") \
+			and not _only.has("leaned_in_map") and not _only.has("reading_kit") and not _only.has("enchantments_book") \
+			and not _only.has("enchantments_curses") and not _only.has("desk_dispatch"):
+		return
+	var moved := 0
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if row["in_store"] and str(row["room"]) == "armoury" and moved < 6:
+			main.sim.move_item(int(row["uid"]), "desk")
+			moved += 1
+	main.refresh()
+	var files := main.sim.files_view()
+	for i: int in range(mini(3, files.size())):
+		main._on_open_file(str(files[i]["id"]))
+		await _settle(2)
+		main.file_dialog.close_file()
+		await _settle(2)
+	main.desk_view.show_waiting_form(true)
+	main.desk_view.show_evening(true)
+	await _shot("desk_in_use")
+	# Leaned in on the map, unfolded over the same desk (DR-32, DR-33).
+	if main.desk_view.desk_map.visible:
+		await main.open_map()
+		await _settle(4)
+		await _shot("leaned_in_map")
+		await main.level_view()
+		await _settle(2)
+	if _only.is_empty() or _only.has("reading_kit") or _only.has("enchantments_book") or _only.has("enchantments_curses"):
+		await _reading_kit()
+	if _only.is_empty() or _only.has("desk_dispatch"):
+		await _desk_dispatch()
+	var desk := main.desk_view
+	var things: Array = desk.motion.keys().filter(func(key: String) -> bool: return key.begins_with("item:"))
+	if things.size() >= 2:
+		desk.put_back(str(things[0]), Vector2(960, 300))
+		desk.motion.push(str(things[0]), Vector2(0, 2400))
+		for i: int in range(120):
+			desk.motion.tick()
+		main.pick_up_thing(int(str(things[1]).get_slice(":", 1)))
+		main.put_down_in_drawer()
+	main.refresh()
+	await main.go_to_shelf()
+	await _shot("under_the_desk_in_use")
+	desk.show_waiting_form(false)
+	await _leave()
+	main.refresh()
+
+
+## The lever at Reading and the kit up through the hatch (DS5), mid-reading:
+## a found piece on the mat (one is put in the stores if none is there),
+## the glass swung over it, its first rune lit and another tried.
+func _reading_kit() -> void:
+	var uid := -1
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if bool(row.get("unread", false)) and row["in_store"]:
+			uid = int(row["uid"])
+			break
+	if uid < 0:
+		main.sim._store("ashford_falchion")
+		main.sim.changed()
+		uid = int(main.sim.armoury[main.sim.armoury.size() - 1]["uid"])
+	main.refresh()
+	if not await main.pull_lever("reading"):
+		print("  (no reading kit: the switch is off)")
+		return
+	main._lay_on_mat(uid)
+	if main.sim.calendar.slots_left <= 0:
+		# Late in the day: a time slot for the picture's sake.
+		main.sim.calendar.slots_left = 1
+	main._on_glass_swung(uid)
+	await _settle(2)
+	var entry := main.sim.find_stored(uid)
+	var all := Enchant.runes(Enchant.of_item(main.sim.data.item_def(str(entry["item"]))), main.sim.data)
+	var order := Reading.slots(entry, main.sim.data)
+	if order.size() >= 2:
+		var first: String = all[order[0]]
+		main.reading_kit.picked = 0
+		main.reading_kit.test_requested.emit(uid, 0, first if main.sim.data.aspects.has(first) else "earth")
+		await _settle(2)
+		var tried := "wind" if all[order[1]] != "wind" else "fire"
+		main.reading_kit.picked = 1
+		main.reading_kit.test_requested.emit(uid, 1, tried)
+		await _settle(30)
+	# Notices the tests brought are read first: the kit shows clear.
+	for i: int in range(10):
+		if not main.notice_dialog.visible:
+			break
+		main.notice_dialog.put_away()
+		await _settle(2)
+	await _shot("reading_kit")
+	# The book of enchantments lifted from its place beside the kit (DS7):
+	# at the grid, as a skill picked on the rune sheet turns it, and at the
+	# curses.
+	main.open_enchantments_book("grid")
+	await _settle(30)
+	await _shot("enchantments_book")
+	main.enchantments_book.go_to("Section_curses")
+	await _settle(10)
+	await _shot("enchantments_curses")
+	main.enchantments_book.put_away()
+	await _settle(2)
+	await main.pull_lever("desk")
+	await _settle(2)
+
+
+## The desk mid-dispatch (DS6; DR-8): a job's slip laid in the workspace,
+## the first two in the hall in the party row beside it, a piece lying
+## at the desk let go on it and another piece's card from the stock ledger.
+func _desk_dispatch() -> void:
+	var view := main.sim.view()
+	var slips: Array = view["desk_slips"] + view["board"]
+	if slips.is_empty() and not (view["desk"] as Array).is_empty():
+		# Nothing posted lies about: the first client's job is posted.
+		var quest_id := str(view["desk"][0]["id"])
+		var key := Simulation.intake_key(quest_id)
+		main.sim.see_client(quest_id)
+		main.sim.set_form(quest_id, "rating", "D")
+		main.sim.set_form(quest_id, "party_size", 2)
+		main.sim.choose(key, "talk_fee")
+		main.sim.choose(key, "accept_fee")
+		main.sim.post_quest(quest_id)
+		main.refresh()
+		view = main.sim.view()
+		slips = view["desk_slips"] + view["board"]
+	# The free first, then anyone else in the hall.
+	var free: Array = (view["hall"] as Array).filter(func(row: Dictionary) -> bool: return bool(row["available"])) \
+		+ (view["hall"] as Array).filter(func(row: Dictionary) -> bool:
+			return not bool(row["available"]) and not bool(row["waiting_debrief"]))
+	if slips.is_empty() or free.size() < 2:
+		print("  (no job to lay out, or nobody free: %d slips, %d free, %d clients)" % [slips.size(), free.size(), (view["desk"] as Array).size()])
+		return
+	for key: String in main.layout.desk.keys():
+		if key.begins_with("file:"):
+			main.layout.forget_at_desk(key)
+	main.desk_view.show_evening(false)
+	await main._open_dispatch(str(slips[0]["id"]))
+	await _settle(2)
+	main._place_row(str(free[0]["id"]), 1)
+	main._place_row(str(free[1]["id"]), 2)
+	var desk := main.desk_view
+	var pieces: Array = []
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if ArmouryDialog.can_go_out(row):
+			pieces.append(row)
+	for row: Dictionary in pieces:
+		if str(row["room"]) == "desk" and desk.motion.has("item:%d" % int(row["uid"])):
+			desk.snap("item:%d" % int(row["uid"]), DeskView.WORK_AT + Vector2(195, 150))
+			main._tick_kit(int(row["uid"]))
+			break
+	for row: Dictionary in pieces:
+		if not main.job_kit().has(int(row["uid"])):
+			main._on_card_dropped(int(row["uid"]), desk.job_slip.get_global_transform() * Vector2(54, 190))
+			break
+	# Only the row's folders lie by the slip.
+	for key: String in main.layout.desk.keys():
+		if key.begins_with("file:") and not main.job_row().has(key.trim_prefix("file:")):
+			main.layout.forget_at_desk(key)
+	main.refresh()
+	await _settle(4)
+	await _shot("desk_dispatch")
+	main.put_away_form()
+	await _settle(2)
 
 
 # --- The papers ---------------------------------------------------------------------
@@ -207,15 +383,13 @@ func _papers() -> void:
 		main.open_send_chit(someone)
 		await _paper("paper_send_chit", main.send_chit)
 		await _leave()
-	# Books and ledgers from the desk top and under the desk.
-	await main.go_to_desk_top()
+	# Books and ledgers from the desk and under it.
 	for entry: Array in [["paper_slip_tray", main._on_tray, main.dispatch_form], ["paper_tracking_book", main._on_tracking_book, main.tracking_book],
 			["paper_stock_ledger", main._on_armoury, main.armoury_dialog], ["paper_calendar", main.open_calendar, main.notice_dialog],
-			["paper_tally", main.open_tally, main.notice_dialog], ["paper_map", main.desk_top_view.map_pressed.emit, main.map_paper]]:
+			["paper_tally", main.open_tally, main.notice_dialog], ["paper_map", main.desk_view.map_pressed.emit, main.map_paper]]:
 		(entry[1] as Callable).call()
 		await _paper(str(entry[0]), entry[2])
 		await _leave()
-		await main.go_to_desk_top()
 	await main._open_book("day")
 	await _paper("paper_day_book", main.day_book)
 	await _leave()

@@ -52,10 +52,10 @@ func test_a_slip_in_hand_is_pinned_where_the_cork_is_clicked() -> void:
 	var posted := sim.desk_slips.duplicate()
 	assert_gt(posted.size(), 0, "slips in the tray")
 	var id := str(posted[0])
-	assert_not_null(main.desk_top_view.find_child("DeskSlip_%s" % id, true, false), "the slip lies in the tray")
+	assert_not_null(main.desk_view.find_child("DeskSlip_%s" % id, true, false), "the slip lies in the tray")
 	main.take_slip(id)
 	assert_true(main.hands.holding(id), "in hand")
-	assert_null(main.desk_top_view.find_child("DeskSlip_%s" % id, true, false), "and no longer in the tray")
+	assert_null(main.desk_view.find_child("DeskSlip_%s" % id, true, false), "and no longer in the tray")
 	await main.go_to_board()
 	assert_eq(main.view_manager.current(), "board")
 	main._on_pin_requested(Vector2(400, 260))
@@ -146,7 +146,7 @@ func test_taking_down_puts_it_in_hand_and_the_tray_offers_dispatch_and_pinning_b
 	assert_true(sim.desk_slips.has(id), "off the board")
 	main._on_slip_tray_pressed()
 	assert_false(main.hands.holding(id), "laid in the tray")
-	assert_not_null(main.desk_top_view.find_child("DeskSlip_%s" % id, true, false))
+	assert_not_null(main.desk_view.find_child("DeskSlip_%s" % id, true, false))
 	main.open_slip_tags(id, Rect2(300, 300, 10, 10))
 	for tag: String in ["PickUp_%s" % id, "Dispatch_%s" % id]:
 		assert_not_null(main.option_tags.find_child(tag, true, false), "%s offered" % tag)
@@ -248,10 +248,10 @@ func test_a_dispatched_slip_is_clipped_and_a_filed_one_goes_on_the_spike() -> vo
 	main._on_file_debrief(party_id)
 	assert_eq(str(main.layout.slip("q1")["state"]), "spiked", "on the spike")
 	# The spike is a picture; fanned out, its slips can be read (UX-F2).
-	assert_eq(main.desk_top_view.spike.tooltip_text, "The spike")
-	main.desk_top_view.fan_spike(true)
-	assert_true(main.desk_top_view.is_spike_fanned())
-	var spiked: Array = main.desk_top_view.find_child("SpikeFan", true, false).find_children("*", "Label", true, false).map(
+	assert_eq(main.desk_view.spike.tooltip_text, "The spike")
+	main.desk_view.fan_spike(true)
+	assert_true(main.desk_view.is_spike_fanned())
+	var spiked: Array = main.desk_view.find_child("SpikeFan", true, false).find_children("*", "Label", true, false).map(
 		func(l: Node) -> String: return (l as Label).text)
 	assert_has(spiked, str(main._slip_rows["q1"]["title"]))
 	H.end_days_until(sim, 8)

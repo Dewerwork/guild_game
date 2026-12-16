@@ -231,7 +231,7 @@ func test_words_at_a_crowded_counter_never_cover_each_other() -> void:
 	assert_gte(slips.size(), 6, "words over those asking, the moods seen and the tradespeople")
 	for i: int in range(slips.size()):
 		var rect := (slips[i] as Control).get_global_rect()
-		assert_true(Rect2(main.global_position, Vector2(Picture.BASE.x, DeskView.LIP_TOP)).encloses(rect),
+		assert_true(Rect2(main.global_position, Vector2(Picture.BASE.x, DeskView.DESK_TOP)).encloses(rect),
 			"%s is inside the hall: %s" % [slips[i].name, rect])
 		for j: int in range(i + 1, slips.size()):
 			assert_false(rect.intersects((slips[j] as Control).get_global_rect()),

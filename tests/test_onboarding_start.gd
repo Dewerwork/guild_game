@@ -118,7 +118,7 @@ func test_without_the_tutorial_none_of_it_is_there() -> void:
 	assert_null(sim.onboarding)
 	assert_eq(sim.onboarding_view(), {})
 	assert_eq(sim.take_guide_lines().size(), 0)
-	sim.noticed("desk_top")
+	sim.noticed("shelf")
 	assert_eq(sim.parties.size(), 0)
 	assert_eq(sim.money.purse, sim.tuning.get_int("money.starting_purse"))
 	assert_false(sim.snapshot().has("onboarding"), "nothing of it in the save")

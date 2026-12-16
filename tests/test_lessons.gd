@@ -85,9 +85,9 @@ func test_conditions_read_what_has_happened() -> void:
 	assert_false(Lessons.holds(ob, _c("party_returned", "party_a")))
 	assert_false(Lessons.holds(ob, _c("overdue", "party_b")))
 	# Things looked at on the screen.
-	assert_false(Lessons.holds(ob, _c("seen", "desk_top")))
-	sim.noticed("desk_top")
-	assert_true(Lessons.holds(ob, _c("seen", "desk_top")))
+	assert_false(Lessons.holds(ob, _c("seen", "shelf")))
+	sim.noticed("shelf")
+	assert_true(Lessons.holds(ob, _c("seen", "shelf")))
 	assert_false(Lessons.holds(ob, _c("recalled")))
 	sim.noticed("recall")
 	assert_true(Lessons.holds(ob, _c("recalled")))
@@ -241,7 +241,7 @@ func test_a_lesson_in_steps_is_walked_in_order() -> void:
 	var sim := _sim([
 		_lesson("walk", _c("always"), _c("seen", "end"), {"steps": [
 			{"task": "First", "how": "Click the first.", "points_at": "counter", "done_when": _c("seen", "one")},
-			{"task": "Second", "how": "Press Down.", "points_at": "desk_lip", "done_when": _c("seen", "two"), "say": "Now the second."},
+			{"task": "Second", "how": "Press Down.", "points_at": "under_desk", "done_when": _c("seen", "two"), "say": "Now the second."},
 			{"task": "Third", "how": "Click the third.", "done_when": _c("seen", "end")},
 		]}),
 	])
@@ -252,7 +252,7 @@ func test_a_lesson_in_steps_is_walked_in_order() -> void:
 	assert_eq(ob.pointing, ["counter"])
 	sim.noticed("one")
 	assert_eq(_said(sim), ["Now the second."])
-	assert_eq(ob.pointing, ["desk_lip"])
+	assert_eq(ob.pointing, ["under_desk"])
 	sim.noticed("two")
 	task = sim.onboarding_view()["task"]
 	assert_eq([task["text"], task["step"]], ["Third", 3])

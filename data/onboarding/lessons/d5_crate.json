@@ -37,7 +37,7 @@
     "title": "The crate and the stores",
     "text": "The crate carries everything lying on the desk and the counter at once.\nIn a store, put things in empty places one by one, or put the rest on the table.\nDrag a thing to another place to move it. Write on a brass plate to label a shelf.",
     "steps": [
-      "Press the Down arrow to look at the desk top, then click the crate.",
+      "Press the Down arrow to look under the desk, then click the crate beside the drawer.",
       "Go to the Armoury by the hallway. Click empty places to put things down, or click Put the rest on the table.",
       "Click a brass plate under a shelf, type a label, and press Enter."
     ]
@@ -47,7 +47,7 @@
   "steps": [
     {
       "task": "Pick up the crate",
-      "how": "Press the Down arrow to look at the desk top, then click the crate. It picks up everything lying on the desk and the counter.",
+      "how": "Press the Down arrow to look under the desk, then click the crate beside the drawer. It picks up everything lying on the desk and the counter.",
       "say": "The crate takes both hands, so put down anything you are holding first.",
       "points_at": [
         "crate"

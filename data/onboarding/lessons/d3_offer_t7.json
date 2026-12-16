@@ -57,5 +57,5 @@
   "about": "eager_asker",
   "stamps": 1,
   "task": "Offer {name} a smaller job",
-  "how": "Click the slip on the board and choose Dispatch. Click the square beside {name} on the roster, then press the guild seal in its box."
+  "how": "Click the slip on the board and choose Dispatch. Click Call them over on the slip on the desk, then the square beside {name} on the roster, then press the guild seal in its box."
 }

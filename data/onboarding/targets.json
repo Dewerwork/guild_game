@@ -2,7 +2,7 @@
   "about": "Every key a lesson's points_at may use. The screen's table (ui/onboarding/guide_targets.gd) says how each is found. A key ending in :* takes a role (person, party) or a quest id (slip, client).",
   "targets": [
     "guide",
-    "desk_lip",
+    "under_desk",
     "question_sheet",
     "sheet:*",
     "tone_dial",
