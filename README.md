@@ -1291,9 +1291,11 @@ the game, and two problems of its own: one in the test, and one in its year
 the desk marked dead coming home later with its dead (on day 51; the deaths
 the desk has seen are not the Journal's deaths), which the everyday campaigns
 never play and the rest of the year never played again. The first 56 days
-keep it: with the bug put back, the campaign at scale goes differently from
-day 51 and the everyday golden master still passes. Its last check fails if a
-change plays that party away, and then the campaign needs seeds that keep it.
+kept it until the rooms ran themselves (K8), which played that party away,
+and sixteen pairs of seeds at scale found it in none. `tests/test_missing.gd`
+now plays it on purpose: a party marked dead comes home with its dead, and
+the desk counts those deaths once, on the day it marked them; with the bug
+put back, that test fails.
 The benchmark at scale (`tools/bench.gd -- --scale`) still plays the whole
 year.
 
