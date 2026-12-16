@@ -45,6 +45,28 @@ func add_picture(node_name: String, texture: Texture2D, at: Vector2, tip: String
 	return out
 
 
+## A picture that takes a click, standing in the kit (or in `into`) at a
+## place: a button with no face of its own.
+func plain_button(node_name: String, at: Vector2, area: Vector2, texture: Texture2D, into: Control = null) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	button.position = at
+	button.size = area
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var picture := TextureRect.new()
+	picture.name = "Picture"
+	picture.texture = texture
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(picture)
+	(into if into != null else self).add_child(button)
+	return button
+
+
 ## Brings the kit up through the hatch; `cut` at once. Returns once up.
 func rise(cut: bool = false) -> void:
 	is_up = true

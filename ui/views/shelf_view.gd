@@ -415,7 +415,7 @@ func _build_kits() -> void:
 	var shelf_line := KITS_TOP + PLATE + FOLDER_SIZE.y * S + 2
 	var x := SIDE_X + 12.0
 	for kit: Array in [["ReadingKit", DeskArt.kit_case(KIT_ART.x, KIT_ART.y, "reading"), KIT_ART, "The reading kit"],
-			["EnchantmentsBook", DeskArt.standing_book(22, 36, "worn"), Vector2i(22, 36), "The book of enchantments"],
+			["EnchantmentsBook", DeskArt.standing_book(24, 42, "enchantments"), Vector2i(24, 42), "The book of enchantments"],
 			["AlchemyKit", DeskArt.kit_case(KIT_ART.x, KIT_ART.y, "alchemy"), KIT_ART, "The alchemy kit"]]:
 		var art: Vector2i = kit[2]
 		var picture := TextureRect.new()

@@ -130,10 +130,12 @@ paperwork on the desk below.
 | 111. Desk stage DS4: leaning in, and the map (`docs/design/desk-build-brief.md`) | **Done.** Clicking the clerk's map on the desk unfolds it on the desk itself and leans the view in, inside the desk view: the hall slides up to a strip of its bottom 108 art rows, with the counter, who waits there and the door, and the desk spreads over the 252 below, everything on it at its own place spread down the deeper desk, nothing scaled and nothing moving. Leaning in and out take 0.4 seconds each way on the same curve, and are cuts with moves skipped. The map's sheet is 248 rows tall now, the map drawn as large as fits beside its layers. A click on the sheet, Esc (before anything else) or a click off it folds the map and levels the view; a click on someone in the strip levels the view and then opens their tags; leaving the desk leaves it level. Nothing changes the view or rings at the desk when someone walks up. Nothing in the simulation changed. |
 | 112. Desk stage DS5: the lever, the hatch and the reading kit (`docs/design/desk-build-brief.md`) | **Done.** A brass lever at the desk's right end has three stops, Desk, Reading and Alchemy (`ui/desk/lever.gd`), moved by dragging its handle, clicking a stop, or the keys D, R and A, and the player sees it move and hears it clunk into its notch. A stop whose switch is off is pinned: the handle stops short and the hover says why (Alchemy is pinned until K10). To a kit, the map folds, the hatch in the middle of the desk (`ui/desk/hatch.gd`) pushes what lies on it off to the sides and opens, the view leans in, and the kit rises through it; kit to kit, the view stays leaned in and the book's place stays up; to Desk, the kit sinks, the hatch closes and the view levels. The reading kit (`ui/kits/reading_kit.gd`) replaces the reading paper: a mat to lay an unread piece on, a glass that a click swings over it to open the reading (the one step that spends a part of the day), the strip of runes in the lens, a rack of seven jars to drag onto a rune, the condition bar along the mat, a glow, sparks, cracks and a break in two, and the rune sheet with the call. "Read it under the glass" in the armoury ledger moves the lever and lays the piece on the mat. The book of enchantments' place is empty until DS7. The only change in the simulation is a view for the screen, `Simulation.kits_view()`, which says which stops are free, so the screen need not read the switches; it is not part of `view()`, so the golden masters stand. |
 | 113. Desk stage DS6: talking and dispatch (`docs/design/desk-build-brief.md`) | **Done.** In the talk view at the desk, the bestiary and the book of perils lie closed along the bottom edge and open beside the papers, one at a time, and the dispatch form's "Look it up in" row is gone. **Dispatch** now starts at the desk: the job's slip is laid in the middle (`ui/desk/desk_slip.gd`), with the dispatch puzzle's lines, their cover marks, the short form for a line not yet written, which moves here from the form, and the gauge. The player builds the party there: a file's folder let go beside the slip joins the party row, two places each side, and snaps in, while a folder only nudged there by the desk's motion does not; with the party kit on, a piece on the desk or a line of the armoury ledger dragged onto the slip ticks it for the party, a piece each at most. **Call them over** takes the row to the counter with the dispatch form filled in, or with nobody in it to the roster there, and calling someone over or sending them back there changes the row too; a chartered party is one click on the slip. The tutorial's lessons say to click **Call them over** after **Dispatch** (drafts for David). After the seal the folders go back on the shelf and the cards go. A posted slip lands loose in the back band, the slip tray keeps only what is laid in it, and a new file's folder lies on the desk until the day ends. Nothing in the simulation changed. |
+| 114. Desk stage DS7: the book of enchantments (`docs/design/desk-build-brief.md`, `docs/design/enchantments-book-requirements.md`) | **Done, without alchemy.** The clerk's third book lies closed in the reading kit's book place, deep blue cloth with the seven aspect runes in silver down its spine, and stands in the same binding on the kits' shelf. A click lifts it open beside the kit, a little smaller, clear of the rune sheet. It prints the game's own rules, built from the records the game plays by, so it cannot drift from them: the aspects and their opposites, the runes in three kinds with their shapes, the grid of 28 pairs and the skills under each tag, what a piece does, the curses with their numbers from tuning and what Tithe takes, the rules of the glass, and the ring of reagents with their sellers and parts; then the index of names and the makers' marks. Section tabs stand down its edge, every name is a link, and a lit rune clicked in the glass or a pick on the rune sheet turns it to that line in one click. Two kinds of line fill in, in the clerk's hand with the day: a spare cell of the grid, once a piece on it is called right, and a maker's mark, once its piece is. A click on the kit or Esc puts it back, open where it was left. The words are drafts for David. The alchemy section and the materials index wait for alchemy. The book is its own screen view, `Simulation.enchantments_view()` (`sim/enchantments_book.gd`), not part of `view()`; what the clerk writes in is kept with the other books' learning. The golden masters stand, and the campaign at scale, recorded again as the plan's last stage, came out the same. |
 
-2870 tests in 243 scripts pass headless, the slow year at scale among them
-(every test run together on 12 December 2026, after the regional map
-merged and with dialog stages D1 to D8 and misremembering). Every phase of `docs/design/full-build-plan.md`
+3365 tests in 276 scripts run headless, the slow year at scale among them
+(every test run together on 16 December 2026, with desk stages DS1 to DS7),
+and all pass but one: `test_scramble.gd` finds a hidden truth shown on the
+board, and fails the same way on the default branch. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
 (`docs/design/quest-resolution-build-brief.md`): stages Q1 to Q9 are done.
 "How quests are decided", at the end of section 3, says how it plays. The
@@ -8288,8 +8290,8 @@ the game and in the tests' fixture while David reads the sample
   so a save needs no step.
 - **The random player** answers these scenes as it answers any story.
 
-**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS6; the
-brief's sections 6.1, 7.1, 8.1, 9.1 and 10.1 have them as built). This
+**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS7; the
+brief's sections 6.1, 7.1, 8.1, 9.1, 10.1 and 11.1 have them as built). This
 replaces what the entries above say about the lip of the desk, the desk top,
 the books in the drawer, the dispatch form opening at the counter at once,
 the waiting form and "Look it up in" beside the form; those entries are kept
@@ -8357,8 +8359,8 @@ as the record of what was decided then.
   map or off the desk; while open it is a fixture.
 - **The kits** rise through the open hatch as clear layers over the
   leaned-in desk. The book of enchantments' place is a kit of its own,
-  empty until DS7, up with either kit, so it stays up from one to the
-  other. The alchemy kit is empty until K10. Leaving the desk with a kit up
+  with the book lying closed in it (DS7), up with either kit, so it stays
+  up from one to the other. The alchemy kit is empty until K10. Leaving the desk with a kit up
   puts everything away at once; Esc, a click in the strip, and the map all
   send the lever to Desk first. With a kit up, a click on the desk beside it
   does nothing.
@@ -8409,6 +8411,26 @@ as the record of what was decided then.
   lies loose; dragged into the slip tray it goes in it. The tray keeps
   only the slips laid in it. A new file's folder lies on the desk until the
   day ends.
+- **The book of enchantments** (DS7; `docs/design/enchantments-book-requirements.md`)
+  lies closed in its place in the kit and opens over the kit's left, at
+  0.86, clear of the rune sheet (`ClerkBook` with the book
+  `enchantments`). Its sections run in the order a reading goes, each
+  from a new page: aspects, runes, skills, what a piece does, curses,
+  reading and reagents, then the indexes. Section tabs stand down its
+  edge. A rune row draws the rune as the glass does (`ui/art/runes.gd`),
+  and the tables (the aspects, the grid, the mirror, the road, the ring)
+  run on over a page. A click on a lit rune in the glass, or on a skill,
+  a count or a mark on the rune sheet, turns it to that line, opening it
+  if it is closed. A click on anything but a paper, Esc, or the kit going
+  down puts it back, and it opens again where it was left. Nothing in it
+  is ever wrong: everything is printed from the start but the four spare
+  cells of the grid and the makers' marks, which the clerk writes in when
+  a piece is called right (`EnchantmentsBook.read()`), kept in
+  `books_known["enchantments"]`. Every number comes from tuning or the
+  data. The book is read through `Simulation.enchantments_view()`, not
+  `view()`. Its words are `data/reports/enchantments_book.json`, drafts
+  for David. The alchemy section and the materials index wait for
+  alchemy.
 - **Not yet.** The rule that at most two papers are lifted at once comes
   with a later stage.
 

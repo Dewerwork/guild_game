@@ -11,6 +11,11 @@ extends "res://ui/paper/paper.gd"
 
 ## The whole card named: {"skill", "boost", "grants", "mark", "level"}.
 signal call_made(card: Dictionary)
+## A pick was made: the book of enchantments turns to its line (DS7;
+## enchantments-book-requirements 3.1), a block of
+## Simulation.enchantments_view(): the skill's cell in the grid ("grid" for
+## no skill), the impact rune for a count, the mark among the curses.
+signal looked_up(block: String)
 
 ## What the call names so far: skill id ("" for none), boost, grants, and
 ## the mark's index in the sheet's marks; null or -1 where nothing is picked.
@@ -73,13 +78,17 @@ func _draw_sheet() -> void:
 	var skill_choices: Array = []
 	for skill: Variant in sheet["skills"]:
 		skill_choices.append([str((sheet["skill_names"] as Dictionary).get(skill, skill)), skill])
-	_choice_row(str(headings.get("skill", "")), "Skill", skill_choices, "skill")
-	_choice_row(str(headings.get("boost", "")), "Boost", (sheet["boost"] as Array).map(func(n: int) -> Array: return ["+%d" % n, n]), "boost")
-	_choice_row(str(headings.get("grants", "")), "Grants", (sheet["grants"] as Array).map(func(n: int) -> Array: return [str(n), n]), "grants")
+	_choice_row(str(headings.get("skill", "")), "Skill", skill_choices, "skill",
+		func(skill: Variant) -> String: return "grid" if str(skill).is_empty() else "skill_" + str(skill))
+	_choice_row(str(headings.get("boost", "")), "Boost", (sheet["boost"] as Array).map(func(n: int) -> Array: return ["+%d" % n, n]), "boost",
+		func(_n: Variant) -> String: return "rune_boost")
+	_choice_row(str(headings.get("grants", "")), "Grants", (sheet["grants"] as Array).map(func(n: int) -> Array: return [str(n), n]), "grants",
+		func(_n: Variant) -> String: return "rune_grant")
 	var marks: Array = []
 	for i: int in (sheet["marks"] as Array).size():
 		marks.append([str(sheet["mark_names"][i]), i])
-	_choice_row(str(headings.get("mark", "")), "Mark", marks, "mark")
+	_choice_row(str(headings.get("mark", "")), "Mark", marks, "mark", func(i: Variant) -> String:
+		return mark_block(str(((sheet["marks"] as Array)[int(i)] as Dictionary).get("kind", ""))))
 	var call := UiKit.button("Make the call", "MakeCall")
 	call.disabled = guess["skill"] == null or int(guess["boost"]) < 0 or int(guess["grants"]) < 0 or int(guess["mark"]) < 0
 	call.pressed.connect(func() -> void:
@@ -106,7 +115,7 @@ func _preset(sheet: Dictionary) -> void:
 		guess["mark"] = -1
 
 
-func _choice_row(heading: String, node_name: String, choices: Array, key: String) -> void:
+func _choice_row(heading: String, node_name: String, choices: Array, key: String, block_of: Callable) -> void:
 	# The heading goes over the page with its row.
 	add_text(heading, "faint").set_meta(Page.KEEP_WITH_NEXT, true)
 	var row := HFlowContainer.new()
@@ -118,9 +127,16 @@ func _choice_row(heading: String, node_name: String, choices: Array, key: String
 		UiKit.rank_box(box, guess[key] != null and guess[key] == value)
 		box.pressed.connect(func() -> void:
 			guess[key] = value
-			_draw_sheet())
+			_draw_sheet()
+			looked_up.emit(str(block_of.call(value))))
 		row.add_child(box)
 	add_block(row)
+
+
+## The book of enchantments' block for a mark on the sheet: the curse's
+## own entry, or the mark runes' heading for no mark.
+static func mark_block(kind: String) -> String:
+	return "mark" if kind.is_empty() else "curse_" + kind
 
 
 ## What is known of the rune picked in the glass: what lit it, or what was

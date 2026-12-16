@@ -20,8 +20,9 @@ extends "res://ui/kits/kit.gd"
 ##
 ## Everything shown comes from the piece's armoury row; the kit keeps only
 ## which piece is on the mat, the rune picked and the call's picks, and keeps
-## them while it is down (DR-30). The book of enchantments has its place at
-## the kit's left (BookKit in Main), empty until DS7.
+## them while it is down (DR-30). The book of enchantments lies at the
+## kit's left (BookKit in Main, DS7): a lit rune clicked in the glass and a
+## pick on the sheet turn it to their lines (book_turned).
 
 ## Lay a measure of the reagent for this aspect on the rune at position.
 signal test_requested(uid: int, position: int, aspect: String)
@@ -31,12 +32,16 @@ signal call_requested(uid: int, guess: Dictionary)
 signal glass_swung(uid: int)
 ## A click on the mat: lay a piece on it, from the hand or the desk.
 signal mat_pressed
+## Turn the book of enchantments to a block (DS7): a lit rune clicked in
+## the glass, or a pick on the rune sheet (requirements 3.1).
+signal book_turned(block: String)
 
 const KitArt := preload("res://ui/art/kit_art.gd")
 const ItemArt := preload("res://ui/art/item_art.gd")
 const UiKit := preload("res://ui/ui_kit.gd")
 const P := preload("res://ui/art/palette.gd")
 const RuneSheet := preload("res://ui/kits/rune_sheet.gd")
+const Runes := preload("res://ui/art/runes.gd")
 
 ## Where the parts stand on the leaned-in desk, around the hatch (whose
 ## middle, leaned in, is at x 960, y 327): the mat over it, the glass parked
@@ -64,40 +69,6 @@ const JARS := {
 	"mind": [P.GREEN_2, P.GREEN_1],
 	"body": [P.CREAM_2, P.STONE_2],
 	"soul": [P.PURPLE_2, P.PURPLE_1],
-}
-
-## The rough shapes the glass draws an unread rune with, by the view's
-## "shape": strokes across a unit square, the same whatever the rune is.
-const ROUGH := [
-	[[Vector2(0.3, 0.15), Vector2(0.7, 0.85)], [Vector2(0.75, 0.2), Vector2(0.25, 0.6)]],
-	[[Vector2(0.5, 0.1), Vector2(0.5, 0.9)], [Vector2(0.2, 0.35), Vector2(0.8, 0.55)]],
-	[[Vector2(0.2, 0.8), Vector2(0.5, 0.2), Vector2(0.8, 0.75)]],
-	[[Vector2(0.25, 0.2), Vector2(0.75, 0.3), Vector2(0.3, 0.55), Vector2(0.7, 0.85)]],
-	[[Vector2(0.35, 0.1), Vector2(0.35, 0.9)], [Vector2(0.65, 0.2), Vector2(0.6, 0.8)]],
-	[[Vector2(0.2, 0.5), Vector2(0.8, 0.45)], [Vector2(0.45, 0.15), Vector2(0.55, 0.85)], [Vector2(0.2, 0.85), Vector2(0.4, 0.7)]],
-	[[Vector2(0.7, 0.15), Vector2(0.3, 0.5), Vector2(0.7, 0.85)]],
-	[[Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.75, 0.75)], [Vector2(0.3, 0.55), Vector2(0.45, 0.85)]],
-]
-## Each rune's own shape, once it lights (redesign 10's alphabet).
-const SHAPES := {
-	"fire": [[Vector2(0.2, 0.85), Vector2(0.5, 0.15), Vector2(0.8, 0.85), Vector2(0.2, 0.85)]],
-	"water": [[Vector2(0.15, 0.4), Vector2(0.35, 0.25), Vector2(0.65, 0.55), Vector2(0.85, 0.4)],
-		[Vector2(0.15, 0.7), Vector2(0.35, 0.55), Vector2(0.65, 0.85), Vector2(0.85, 0.7)]],
-	"wind": [[Vector2(0.15, 0.3), Vector2(0.85, 0.3)], [Vector2(0.25, 0.5), Vector2(0.75, 0.5)], [Vector2(0.15, 0.7), Vector2(0.85, 0.7)]],
-	"earth": [[Vector2(0.2, 0.2), Vector2(0.8, 0.2), Vector2(0.8, 0.8), Vector2(0.2, 0.8), Vector2(0.2, 0.2)],
-		[Vector2(0.2, 0.5), Vector2(0.8, 0.5)]],
-	"mind": [[Vector2(0.5, 0.15), Vector2(0.85, 0.5), Vector2(0.5, 0.85), Vector2(0.15, 0.5), Vector2(0.5, 0.15)],
-		[Vector2(0.5, 0.42), Vector2(0.5, 0.58)]],
-	"body": [[Vector2(0.5, 0.1), Vector2(0.5, 0.9)], [Vector2(0.2, 0.4), Vector2(0.8, 0.4)], [Vector2(0.3, 0.9), Vector2(0.5, 0.7), Vector2(0.7, 0.9)]],
-	"soul": [[Vector2(0.5, 0.15), Vector2(0.8, 0.35), Vector2(0.8, 0.65), Vector2(0.5, 0.85), Vector2(0.2, 0.65),
-		Vector2(0.2, 0.35), Vector2(0.5, 0.15)], [Vector2(0.5, 0.15), Vector2(0.5, 0.85)]],
-	"boost": [[Vector2(0.5, 0.15), Vector2(0.5, 0.85)], [Vector2(0.25, 0.4), Vector2(0.5, 0.15), Vector2(0.75, 0.4)]],
-	"grant": [[Vector2(0.2, 0.3), Vector2(0.5, 0.6), Vector2(0.8, 0.3)], [Vector2(0.5, 0.6), Vector2(0.5, 0.9)]],
-	"maker": [[Vector2(0.2, 0.8), Vector2(0.2, 0.2), Vector2(0.5, 0.5), Vector2(0.8, 0.2), Vector2(0.8, 0.8)]],
-	"tithe": [[Vector2(0.2, 0.2), Vector2(0.8, 0.8)], [Vector2(0.8, 0.2), Vector2(0.2, 0.8)], [Vector2(0.2, 0.5), Vector2(0.8, 0.5)]],
-	"unlucky": [[Vector2(0.25, 0.2), Vector2(0.75, 0.8)], [Vector2(0.25, 0.8), Vector2(0.5, 0.5)], [Vector2(0.75, 0.2), Vector2(0.6, 0.35)]],
-	"hunger": [[Vector2(0.2, 0.3), Vector2(0.35, 0.7), Vector2(0.5, 0.3), Vector2(0.65, 0.7), Vector2(0.8, 0.3)]],
-	"dawdle": [[Vector2(0.2, 0.5), Vector2(0.4, 0.3), Vector2(0.6, 0.7), Vector2(0.8, 0.5)], [Vector2(0.2, 0.8), Vector2(0.8, 0.8)]],
 }
 
 ## The piece on the mat, by uid, or -1.
@@ -129,7 +100,7 @@ var _cracked: int = 0
 
 func _init() -> void:
 	super("ReadingKit")
-	mat = _plain_button("Mat", MAT_AT, Vector2(KitArt.MAT) * S, KitArt.mat())
+	mat = plain_button("Mat", MAT_AT, Vector2(KitArt.MAT) * S, KitArt.mat())
 	mat.pressed.connect(func() -> void: mat_pressed.emit())
 	_piece = TextureRect.new()
 	_piece.name = "MatPiece"
@@ -151,7 +122,7 @@ func _init() -> void:
 	_bar.mouse_filter = Control.MOUSE_FILTER_PASS
 	_bar.draw.connect(_draw_bar)
 	mat.add_child(_bar)
-	glass = _plain_button("Glass", GLASS_AT, Vector2(KitArt.GLASS_PARKED) * S, KitArt.glass_parked())
+	glass = plain_button("Glass", GLASS_AT, Vector2(KitArt.GLASS_PARKED) * S, KitArt.glass_parked())
 	glass.tooltip_text = "The glass: swing it over the piece"
 	glass.pressed.connect(_on_glass)
 	lens = TextureRect.new()
@@ -180,7 +151,7 @@ func _init() -> void:
 	tray.add_child(board)
 	var x := 0.0
 	for aspect: String in JARS:
-		var jar := _plain_button("Reagent_%s" % aspect, Vector2(x, 0), Vector2(KitArt.JAR) * S, _jar_picture(aspect, -1), tray)
+		var jar := plain_button("Reagent_%s" % aspect, Vector2(x, 0), Vector2(KitArt.JAR) * S, _jar_picture(aspect, -1), tray)
 		jar.pressed.connect(func() -> void: _on_jar(aspect))
 		jar.set_drag_forwarding(func(_at: Vector2) -> Variant: return _jar_drag(aspect), Callable(), Callable())
 		_jars[aspect] = jar
@@ -188,6 +159,7 @@ func _init() -> void:
 	sheet = RuneSheet.new()
 	sheet.lay_at(SHEET_AT)
 	sheet.call_made.connect(func(card: Dictionary) -> void: call_requested.emit(uid, card))
+	sheet.looked_up.connect(func(block: String) -> void: book_turned.emit(block))
 	add_child(sheet)
 	_effects = Control.new()
 	_effects.name = "Effects"
@@ -195,26 +167,6 @@ func _init() -> void:
 	_effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_effects)
 	show_row({})
-
-
-func _plain_button(node_name: String, at: Vector2, area: Vector2, texture: Texture2D, into: Control = null) -> Button:
-	var button := Button.new()
-	button.name = node_name
-	button.flat = true
-	button.focus_mode = Control.FOCUS_NONE
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	button.position = at
-	button.size = area
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var picture := TextureRect.new()
-	picture.name = "Picture"
-	picture.texture = texture
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(picture)
-	(into if into != null else self).add_child(button)
-	return button
 
 
 # --- What the kit shows -----------------------------------------------------------
@@ -307,7 +259,7 @@ func _slot_box(slot: Dictionary) -> Button:
 	box.custom_minimum_size = SLOT
 	box.size = SLOT
 	box.tooltip_text = UiKit.tip(_slot_tip(slot))
-	var strokes: Array = SHAPES.get(str(slot["rune"]), []) if bool(slot["lit"]) else ROUGH[int(slot["shape"]) % ROUGH.size()]
+	var strokes: Array = Runes.shape(str(slot["rune"])) if bool(slot["lit"]) else Runes.rough(int(slot["shape"]))
 	# On the picked box, dark with an amber edge, the shape is drawn in amber.
 	var ink := UiKit.INK_FAINT if bool(slot["burnt"]) else (UiKit.INK if bool(slot["lit"]) else Color(UiKit.INK, 0.45))
 	if position == picked:
@@ -315,17 +267,17 @@ func _slot_box(slot: Dictionary) -> Button:
 	var burnt := bool(slot["burnt"])
 	box.draw.connect(func() -> void:
 		var inside := Rect2(Vector2(9, 9), box.size - Vector2(18, 18))
-		for stroke: Array in strokes:
-			var points := PackedVector2Array()
-			for point: Vector2 in stroke:
-				points.append(inside.position + point * inside.size)
-			box.draw_polyline(points, ink, 3.0)
+		Runes.draw(box, strokes, inside, ink)
 		if burnt:
 			box.draw_line(inside.position, inside.end, UiKit.INK_WARN, 3.0)
 			box.draw_line(Vector2(inside.end.x, inside.position.y), Vector2(inside.position.x, inside.end.y), UiKit.INK_WARN, 3.0))
+	var lit := bool(slot["lit"]) and not burnt
+	var rune := str(slot.get("rune", ""))
 	box.pressed.connect(func() -> void:
 		picked = position
-		show_row(_row))
+		show_row(_row)
+		if lit and not rune.is_empty():
+			book_turned.emit("rune_" + rune))
 	box.set_drag_forwarding(Callable(),
 		func(_at: Vector2, data: Variant) -> bool: return data is Dictionary and (data as Dictionary).has("jar") and not burnt,
 		func(_at: Vector2, data: Variant) -> void:

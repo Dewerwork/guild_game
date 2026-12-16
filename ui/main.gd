@@ -139,6 +139,10 @@ var day_book: DayBook
 var clerk_books: Dictionary = {}
 ## How much smaller a book lies beside the dispatch form, to fit the counter.
 const BOOK_BESIDE_SCALE := 0.86
+## The book of enchantments (DS7): lifted from its place in the kit, it lies
+## this much smaller over the kit's left, clear of the rune sheet.
+var enchantments_book: ClerkBook
+const KIT_BOOK_AT := Vector2(12, 330)
 ## The clerk's map, rolled out from the drawer (regional map M4).
 var map_paper: MapPaper
 ## The tags beside a clicked person.
@@ -216,6 +220,8 @@ var armoury_dialog: ArmouryDialog
 var reading_kit: ReadingKit
 var alchemy_kit: Kit
 var book_kit: Kit
+## The book of enchantments lying closed in the book's place.
+var kit_book: Button
 var kits: Dictionary = {}
 ## The kit up, by the lever's stop, or "" for none.
 var kit_up: String = ""
@@ -903,7 +909,11 @@ func _build() -> void:
 	desk_view.surface.add_child(map_paper)
 	# The kits stand on the leaned-in desk, over everything on it.
 	book_kit = Kit.new("BookKit")
-	book_kit.add_picture("BookPlace", KitArt.book_place(), ReadingKit.BOOK_AT, "Where the book of enchantments will lie")
+	book_kit.add_picture("BookPlace", KitArt.book_place(), ReadingKit.BOOK_AT)
+	kit_book = book_kit.plain_button("EnchantmentsBook", ReadingKit.BOOK_AT + Vector2(KitArt.BOOK_IN_PLACE) * Kit.S,
+		Vector2(KitArt.BOOK) * Kit.S, KitArt.enchantments_book())
+	kit_book.tooltip_text = UiKit.tip("The book of enchantments")
+	kit_book.pressed.connect(func() -> void: open_enchantments_book())
 	reading_kit = ReadingKit.new()
 	reading_kit.test_requested.connect(func(uid: int, position: int, aspect: String) -> void:
 		var logged := _day_lines()
@@ -913,6 +923,7 @@ func _build() -> void:
 		_after_reading(uid, sim.read_item(uid, "call", [guess]), logged))
 	reading_kit.glass_swung.connect(_on_glass_swung)
 	reading_kit.mat_pressed.connect(_on_mat_pressed)
+	reading_kit.book_turned.connect(func(block: String) -> void: open_enchantments_book(block))
 	alchemy_kit = Kit.new("AlchemyKit")
 	kits = {"reading": reading_kit, "alchemy": alchemy_kit}
 	for kit: Kit in [book_kit, reading_kit, alchemy_kit]:
@@ -929,6 +940,11 @@ func _build() -> void:
 		clerk_books[which] = clerk_book
 	for book: Paper in [tracking_book, day_book, armoury_dialog, map_paper] + clerk_books.values():
 		book.put_down.connect(_on_book_put_down)
+	enchantments_book = ClerkBook.new(ClerkBook.ENCHANTMENTS)
+	enchantments_book.scale = Vector2.ONE * BOOK_BESIDE_SCALE
+	enchantments_book.ribbons_moved.connect(func(book_id: String, marks: Array) -> void: layout.ribbons[book_id] = marks)
+	enchantments_book.put_down.connect(_show_kit_book)
+	add_child(enchantments_book)
 
 	notice_dialog = NoticeDialog.new()
 	notice_dialog.closed.connect(_show_next_notice)
@@ -1043,6 +1059,8 @@ func refresh() -> void:
 	for which: String in clerk_books:
 		if (clerk_books[which] as ClerkBook).visible:
 			(clerk_books[which] as ClerkBook).show_view(view)
+	if enchantments_book.visible:
+		enchantments_book.show_view(_enchantments_view())
 	talk_view.show_books(view.get("books", {}))
 	if not _calling.is_empty():
 		_show_calling(view)
@@ -1099,6 +1117,12 @@ func _input(event: InputEvent) -> void:
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and enchantments_book.visible \
+			and not _any_dialog_open() and not option_tags.is_open() and not _typing():
+		# Esc puts the book of enchantments back in its place before the
+		# view steps back (DS7).
+		get_viewport().set_input_as_handled()
+		enchantments_book.put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not desk_view.leaning.is_empty() \
 			and view_manager.current() == "desk" and not option_tags.is_open() and not _typing():
 		# Leaned in, Esc steps back first: the map is folded, or the lever
@@ -2703,6 +2727,7 @@ func _lever_step(to: String) -> void:
 	if to == "desk":
 		var down: Kit = kits[kit_up]
 		kit_up = ""
+		_close_kit_book()
 		book_kit.sink()
 		await down.sink()
 		await desk_view.close_hatch()
@@ -2738,9 +2763,45 @@ func _put_kits_away() -> void:
 	desk_view.lever.show_stop("desk")
 	for kit: Kit in kits.values():
 		kit.sink(true)
+	_close_kit_book()
 	book_kit.sink(true)
 	kit_up = ""
 	desk_view.close_hatch(true)
+
+
+## The book of enchantments' view, as the clerk's book reads a book's.
+func _enchantments_view() -> Dictionary:
+	return {"books": {ClerkBook.ENCHANTMENTS: sim.enchantments_view()}, "campaign_over": bool(sim.view()["campaign_over"])}
+
+
+## Lifts the book of enchantments from its place in the kit (DS7;
+## enchantments-book-requirements 3), a little smaller over the kit's left,
+## open at the pages it was left at, or turned to `block` (a block of
+## Simulation.enchantments_view(): a lit rune or a pick on the rune sheet,
+## requirements 3.1). Open already, it only turns. It goes back to its place
+## at a click away from it but on the rune sheet, which is a paper (the
+## glass, a jar, the mat), at Esc, and when the kit goes down; it keeps its
+## pages meanwhile.
+func open_enchantments_book(block: String = "") -> void:
+	if sim.enchantments_view().is_empty():
+		return
+	if not enchantments_book.visible:
+		enchantments_book.lay_at(KIT_BOOK_AT)
+		enchantments_book.set_ribbons(layout.ribbons.get(ClerkBook.ENCHANTMENTS, []))
+	enchantments_book.open_book(_enchantments_view(), block)
+	_show_kit_book()
+
+
+## The kit goes down: the book with it, closed in its place.
+func _close_kit_book() -> void:
+	if enchantments_book.visible:
+		enchantments_book.close()
+	_show_kit_book()
+
+
+## The closed book lies in its place while the book is not open.
+func _show_kit_book() -> void:
+	kit_book.visible = not enchantments_book.visible
 
 
 ## The temple lifts a curse (K2): paid, and the ledger shows it gone.

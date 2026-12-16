@@ -9,6 +9,7 @@ extends RefCounted
 
 const Pixel := preload("res://ui/art/pixel.gd")
 const P := preload("res://ui/art/palette.gd")
+const Runes := preload("res://ui/art/runes.gd")
 
 ## The lever's plate, in art pixels.
 const PLATE := Vector2i(24, 76)
@@ -24,6 +25,9 @@ const GLASS_PARKED := Vector2i(30, 70)
 const LENS := Vector2i(158, 48)
 const JAR := Vector2i(18, 26)
 const BOOK_PLACE := Vector2i(72, 110)
+## The book of enchantments lying closed in its place (DS7).
+const BOOK := Vector2i(60, 98)
+const BOOK_IN_PLACE := Vector2i(6, 5)
 ## The most measures a jar shows by how full it is.
 const JAR_LEVELS := 5
 
@@ -242,3 +246,50 @@ static func book_place() -> Texture2D:
 		Pixel.rect(img, 8, h - 20, w - 16, 5, P.WOOD_2)
 		Pixel.hline(img, 8, h - 20, w - 16, P.WOOD_5)
 		return img)
+
+
+## The book of enchantments lying closed (desk build brief DS7;
+## enchantments-book-requirements 3): deep blue cloth, the spine down its
+## left with the seven aspect runes stamped in silver, a silver rule round
+## the board and the seven runes in a ring on it, and the pages' edge.
+static func enchantments_book() -> Texture2D:
+	return _kept("enchantments_book", func() -> Image:
+		var img := Pixel.blank(BOOK.x, BOOK.y)
+		var w := BOOK.x - 3
+		var h := BOOK.y - 3
+		Pixel.blend_rect(img, 3, 3, w, h, Color(0, 0, 0, 0.3))
+		# The pages' edge, showing along the foot and the fore-edge.
+		Pixel.rect(img, 3, 2, w - 1, h, P.CREAM_2)
+		for y: int in range(5, h + 1, 3):
+			Pixel.hline(img, w - 1, y, 3, P.CREAM_0)
+		Pixel.frame(img, 3, 2, w - 1, h, P.OUTLINE)
+		# The boards, in blue cloth.
+		Pixel.rect(img, 0, 0, w - 1, h - 1, P.BLUE_1)
+		Pixel.dither(img, 12, 1, w - 14, h - 3, P.BLUE_1, Color(P.BLUE_1.darkened(0.08)))
+		Pixel.frame(img, 0, 0, w - 1, h - 1, P.OUTLINE)
+		# The spine, with its runes down it.
+		Pixel.rect(img, 1, 1, 9, h - 3, P.BLUE_0)
+		Pixel.vline(img, 1, 1, h - 3, P.BLUE_2)
+		Pixel.vline(img, 10, 1, h - 3, P.OUTLINE)
+		var step := (h - 12) / Runes.ASPECTS.size()
+		for i: int in Runes.ASPECTS.size():
+			_silver_rune(img, Runes.ASPECTS[i], 3, 7 + i * step, 5)
+		# The rule round the board, and the ring of runes on it.
+		Pixel.frame(img, 14, 4, w - 19, h - 9, P.STEEL_1)
+		Pixel.frame(img, 16, 6, w - 23, h - 13, P.STEEL_0)
+		var centre := Vector2(14 + (w - 19) / 2.0, h * 0.42)
+		for i: int in Runes.ASPECTS.size():
+			var at := centre + Vector2.from_angle(-PI / 2.0 + TAU * i / Runes.ASPECTS.size()) * 13.0
+			_silver_rune(img, Runes.ASPECTS[i], roundi(at.x) - 2, roundi(at.y) - 2, 5)
+		# The title's lines under the ring.
+		Pixel.hline(img, int(centre.x) - 10, int(h * 0.72), 21, P.STEEL_2)
+		Pixel.hline(img, int(centre.x) - 7, int(h * 0.72) + 3, 15, P.STEEL_1)
+		return img)
+
+
+## A rune stamped in silver, `across` pixels a side, with its shade.
+static func _silver_rune(img: Image, rune: String, x: int, y: int, across: int) -> void:
+	for at: Vector2i in Runes.pixels(rune, across):
+		Pixel.px(img, x + at.x + 1, y + at.y + 1, P.STEEL_0)
+	for at: Vector2i in Runes.pixels(rune, across):
+		Pixel.px(img, x + at.x, y + at.y, P.STEEL_2)

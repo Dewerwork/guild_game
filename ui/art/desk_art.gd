@@ -9,6 +9,7 @@ extends RefCounted
 
 const Pixel := preload("res://ui/art/pixel.gd")
 const P := preload("res://ui/art/palette.gd")
+const Runes := preload("res://ui/art/runes.gd")
 
 const PAPER := Color("efe4c9")
 const PAPER_SHADE := Color("d8c9a6")
@@ -465,7 +466,8 @@ static func standing_book(w: int, h: int, cover: String) -> Texture2D:
 	return _kept("standing_book_%d_%d_%s" % [w, h, cover], func() -> Image:
 		var colours := {"hide": [Color("6b4a2a"), Color("9a6d3f"), Color("c09060")],
 			"black": [Color("15120f"), Color("2b2622"), Color("4a423b")],
-			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")]}
+			"worn": [Color("5d3f28"), Color("7d5a3a"), Color("9c7650")],
+			"enchantments": [P.BLUE_0, P.BLUE_1, P.BLUE_2]}
 		var shades: Array = colours.get(cover, colours["worn"])
 		var img := Pixel.blank(w, h)
 		_shadow(img, 0, h - 3, w - 1, 3)
@@ -476,7 +478,15 @@ static func standing_book(w: int, h: int, cover: String) -> Texture2D:
 		for band: int in [3, h - 5]:
 			Pixel.hline(img, 1, band, w - 3, shades[0])
 			Pixel.hline(img, 1, band + 1, w - 3, shades[2])
-		_sheet(img, 3, h / 3, w - 7, h / 4)
+		if cover == "enchantments":
+			# The book of enchantments (DS7): the seven aspect runes stamped
+			# in silver down its spine, between the bands.
+			var step := (h - 12) / Runes.ASPECTS.size()
+			for i: int in Runes.ASPECTS.size():
+				for at: Vector2i in Runes.pixels(Runes.ASPECTS[i], 3):
+					Pixel.px(img, (w - 4) / 2 + at.x, 7 + i * step + at.y, P.STEEL_2)
+		else:
+			_sheet(img, 3, h / 3, w - 7, h / 4)
 		if cover == "black":
 			Pixel.rect(img, 1, 1, 2, 2, P.BRASS_1)
 			Pixel.rect(img, w - 4, h - 4, 2, 2, P.BRASS_1)

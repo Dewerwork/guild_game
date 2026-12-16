@@ -4,6 +4,8 @@ Draft 1, 16 December 2026. For David, and for the Claude Code sessions that buil
 
 Markers: **[D]** decided by David. **[P]** Claude's proposal, open to change.
 
+Built in desk stage DS7, without the alchemy section and the materials index (question 1). Section 11.1 of `docs/design/desk-build-brief.md` records where the build fills in or differs from this note: the book is its own view (`EnchantmentsBook`, `Simulation.enchantments_view()`), not a third book in `BookViews`, so the golden masters stand.
+
 Checked against `Dewerwork/guild_game` at 8691c9c: `data/aspects.json`, `data/skills.json`, `data/reagents.json`, `data/reports/glass.json`, the enchantments in `data/items.json`, `sim/enchant.gd`, `sim/reading.gd`, `sim/book_views.gd`, `ui/desk/reading_paper.gd` and `ui/desk/clerk_book.gd`.
 
 ---

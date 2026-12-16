@@ -13,7 +13,8 @@ extends SceneTree
 ## the hallway, and each room; then the desk in use in the evening (files
 ## resting, a form put aside), leaned in on the clerk's map over that desk,
 ## the reading kit up mid-reading (a found piece on the mat, the glass over
-## it, a rune lit and one tried), the desk mid-dispatch (a job's slip laid
+## it, a rune lit and one tried), the book of enchantments open beside it at
+## the grid and at the curses, the desk mid-dispatch (a job's slip laid
 ## out, two files in the party row beside it, a piece and a piece's card on
 ## it), and under the desk in use (a thing stored in the drawer, one on the
 ## floor).
@@ -186,7 +187,8 @@ func _views() -> void:
 ## the drawer and one on the floor.
 func _desk_in_use() -> void:
 	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use") \
-			and not _only.has("leaned_in_map") and not _only.has("reading_kit") and not _only.has("desk_dispatch"):
+			and not _only.has("leaned_in_map") and not _only.has("reading_kit") and not _only.has("enchantments_book") \
+			and not _only.has("enchantments_curses") and not _only.has("desk_dispatch"):
 		return
 	var moved := 0
 	for row: Dictionary in main.sim.view()["armoury"]:
@@ -210,7 +212,7 @@ func _desk_in_use() -> void:
 		await _shot("leaned_in_map")
 		await main.level_view()
 		await _settle(2)
-	if _only.is_empty() or _only.has("reading_kit"):
+	if _only.is_empty() or _only.has("reading_kit") or _only.has("enchantments_book") or _only.has("enchantments_curses"):
 		await _reading_kit()
 	if _only.is_empty() or _only.has("desk_dispatch"):
 		await _desk_dispatch()
@@ -273,6 +275,17 @@ func _reading_kit() -> void:
 		main.notice_dialog.put_away()
 		await _settle(2)
 	await _shot("reading_kit")
+	# The book of enchantments lifted from its place beside the kit (DS7):
+	# at the grid, as a skill picked on the rune sheet turns it, and at the
+	# curses.
+	main.open_enchantments_book("grid")
+	await _settle(30)
+	await _shot("enchantments_book")
+	main.enchantments_book.go_to("Section_curses")
+	await _settle(10)
+	await _shot("enchantments_curses")
+	main.enchantments_book.put_away()
+	await _settle(2)
 	await main.pull_lever("desk")
 	await _settle(2)
 

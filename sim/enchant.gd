@@ -43,6 +43,8 @@ const LEVELLED: Array[String] = [UNLUCKY, DAWDLE]
 const MAX_LEVEL := 3
 ## The most Boost runes an item carries (redesign 10).
 const MAX_BOOST := 3
+## The level a Grant rune gives the skill at.
+const GRANT_LEVEL := 1
 const BOOST := "boost"
 const GRANT := "grant"
 
@@ -409,7 +411,7 @@ static func _use(levels: Array[Dictionary], enchant: Dictionary, skill: String, 
 	lacking.sort_custom(func(a: int, b: int) -> bool:
 		return _best(levels[a]) < _best(levels[b]) or (_best(levels[a]) == _best(levels[b]) and a < b))
 	for i: int in lacking.slice(0, int(enchant.get("grants", 0))):
-		out[i][skill] = {"level": 1, "unproven": false}
+		out[i][skill] = {"level": GRANT_LEVEL, "unproven": false}
 	for i: int in out.size():
 		if not helpless[i] and int(out[i][skill]["level"]) > 0:
 			out[i][skill]["level"] = int(out[i][skill]["level"]) + int(enchant.get(BOOST, 0))
