@@ -552,7 +552,7 @@ Built and tested with the switch off in the game while David reads a sample, as 
 - **Recipes** (`data/recipes.json`): each a product and a list of constraints `{"form", "aspect"}`, where `"aspect": "opposite"` means the product aspect's opposite. The table in redesign 20.3. A recipe is met by any stocks that satisfy its constraints; it never names a material.
 - **Products:** the seven reagents at three rarities (common from powder, uncommon from essence, rare from essence plus the opposite's ash), and the healing and consumable items in redesign 20.3. Everything made is also sold by tradespeople as now.
 - **No segment.** Alchemy is free; materials are the limit.
-- **Screen:** a bench paper on the desk top beside the reading paper: the four tools, the stocks, the recipe book (the same book as the rune sheet), and what the guild holds. Pick a process and the materials, or a recipe, and it is done.
+- **Screen:** *Superseded by the alchemy kit in `desk-redesign.md` (section 7, DR-24 to DR-30b). Build the screen into the kit, not as a bench paper; the simulation side of this stage need not wait for it.* A bench paper on the desk top beside the reading paper: the four tools, the stocks, the recipe book (the same book as the rune sheet), and what the guild holds. Pick a process and the materials, or a recipe, and it is done.
 - **Tests:** `tests/test_alchemy.gd` (each process and its form, two aspects needed to distil, a recipe met by any matching stock, the opposite rule with Soul, nothing fails, stocks round-trip through save).
 
 ## 16. What this supersedes
