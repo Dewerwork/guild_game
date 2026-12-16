@@ -41,6 +41,7 @@ The game's rules do not change, and neither do its data files.
   - `test_store_view.gd`, `test_every_item_has_a_picture_in_each_wear` (:186): every item has a picture in each wear, and worn differs from sound.
   - `test_reagents.gd`, `test_a_reagent_with_a_price_is_an_item_with_a_picture` (:55).
   - No test looks at a furnishing's picture today.
+- **Other work in flight:** pull request #119 (dispatch puzzle K10, part one: the alchemy bench's simulation), open as of this draft, touches `data/items.json`, `data/reagents.json`, `tests/test_reagents.gd` and `ui/art/item_art.gd`. It adds no item with a picture of its own. It makes grave wax an item once the bench can make it (with a `value` of 30), so with it the items number 85; grave wax's drawing is already in `PICTURES`, and its reagent test still finds a picture. Its one change to `item_art.gd` is the comment above `FILES`, which this build removes; if the two meet, take this build's side. Nothing in this brief waits for it.
 
 ### 2.1 What the code does today
 
