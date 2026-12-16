@@ -1,8 +1,8 @@
 # Item Pictures: the Drawings
 
-Appendix to `docs/design/item-pictures-build-brief.md`, draft 1, 16 December 2026.
+Appendix to `docs/design/item-pictures-build-brief.md`, draft 2, 16 December 2026.
 
-This holds the 84 item drawings and the one for plot finds, written as the GDScript the brief asks for, so they can be copied into `ui/art/item_pictures.gd` as they stand. They are the drawings on the design canvas, boards 14 and 15, with two moved by one pixel since (the huntsman's tusk up, the smoked rations right) so that no drawing touches the edge of its square.
+This holds 95 drawings, written as the GDScript the brief asks for, so they can be copied into `ui/art/item_pictures.gd` as they stand: the 84 items, the 8 furnishings, grave wax, one for every plot find, and the crate an id with no drawing falls back to. They are the drawings on the design canvas, boards 14 and 15, except that two items were moved by one pixel since (the huntsman's tusk up, the smoked rations right) so that no drawing touches the edge of its square.
 
 How to read one:
 
@@ -13,7 +13,7 @@ How to read one:
 
 ## A. The painting, as checked
 
-This is the function that was run in Godot 4.7.2 at ff3cef6 over every drawing in all three wears. Its images matched the mockups' to within one step in one colour channel (the mockups were made by a copy of the same steps in Python, which rounds at each step). It is here as the reference for section 5 of the brief; the builder fits it into `ItemArt.image`.
+This is the function that was run in Godot 4.7.2 at ff3cef6 over all 95 drawings in all three wears. Its images matched the mockups' to within one step in one colour channel (the mockups were made by a copy of the same steps in Python, which rounds at each step). It is here as the reference for section 5 of the brief; the builder fits it into `ItemArt.image`.
 
 ```gdscript
 const NICKS := [Vector2i(5, 6), Vector2i(10, 9), Vector2i(7, 11)]
@@ -63,18 +63,20 @@ static func _drawn(entry: Dictionary, wear: String) -> Image:
 
 ## B. The drawings
 
-`ui/art/item_pictures.gd` is this file's header and then the two constants below, as they are. The items are in order of id.
+`ui/art/item_pictures.gd` is this file's header and then the three constants below, as they are. `PICTURES` holds the items, the furnishings and grave wax together, in order of id.
 
 ```gdscript
 extends RefCounted
-## The drawing of every item, and of a piece a plot's band brings back, for
+## The drawing of every item, every furnishing and grave wax, of a piece a
+## plot's band brings back, and of the crate anything else is drawn as, for
 ## ItemArt to paint.
 
 const P := preload("res://ui/art/palette.gd")
 
-## Each item's picture: 16 rows of 16 letters, one letter to an art pixel,
+## Each thing's drawing: 16 rows of 16 letters, one letter to an art pixel,
 ## and a key from letter to palette colour. "." is empty and "#" is the
-## outline colour; ItemArt adds the outline round the outside.
+## outline colour; ItemArt adds the outline round the outside. Every item,
+## every furnishing and grave wax, in order of id.
 const PICTURES := {
 	"antivenom": {
 		"key": {"c": P.CORK_2, "C": P.CREAM_2, "g": P.GREEN_1, "G": P.GREEN_2, "h": P.GREEN_0, "K": P.SKY_1,
@@ -290,6 +292,28 @@ const PICTURES := {
 			".LlllllllllllM..",
 			"..MMMMMMMMMMM...",
 			"................",
+			"................",
+		],
+	},
+	"brass_lamp": {
+		"key": {"b": P.BRASS_0, "B": P.BRASS_1, "f": P.FIRE_3, "F": P.FIRE_2, "k": P.SKY_1, "l": P.BRASS_0,
+			"s": P.SKY_2, "w": P.FIRE_4, "y": P.BRASS_2, "Y": P.BRASS_2},
+		"rows": [
+			"................",
+			"................",
+			".......ss.......",
+			".......sw.......",
+			"......swwk......",
+			".....swfFwk.....",
+			".....swFFw#.....",
+			".....swwfwk.....",
+			"......swwk......",
+			".....BBBBBB.....",
+			"...yBYYBBBBbll..",
+			"..yBYBBBBBBb.l..",
+			"..yBBBBBBBBbll..",
+			"...bbbbbbbbb....",
+			"....yBBBBBBb....",
 			"................",
 		],
 	},
@@ -765,6 +789,28 @@ const PICTURES := {
 			"................",
 		],
 	},
+	"grave_wax": {
+		"key": {"d": P.PLASTER_1, "D": P.PLASTER_2, "k": P.IRON_0, "T": P.CREAM_2, "w": P.PLASTER_3,
+			"W": P.CREAM_1},
+		"rows": [
+			"................",
+			"................",
+			"................",
+			".........k......",
+			"........k.......",
+			"........k.......",
+			"......TTTTT.....",
+			"......WwwwD.....",
+			".....WWwwwD.....",
+			".....WWwwwDd....",
+			".....WWwwwDd....",
+			"......WwwwD.....",
+			"...WWWwwwwDdd...",
+			"..WwwwwwwwwwwD..",
+			"...ddddddddddd..",
+			"................",
+		],
+	},
 	"griffin_arrows": {
 		"key": {"d": P.FUR_0, "f": P.FUR_2, "n": P.WOOD_2, "r": P.RED_1, "s": P.STEEL_2, "S": P.STEEL_1,
 			"w": P.WOOD_5, "z": P.STEEL_0},
@@ -1022,6 +1068,27 @@ const PICTURES := {
 			"................",
 		],
 	},
+	"iron_chair": {
+		"key": {"i": P.IRON_2, "I": P.IRON_1, "j": P.IRON_2, "v": P.WOOD_5, "w": P.WOOD_4, "W": P.WOOD_3},
+		"rows": [
+			"................",
+			"....iiiiiiii....",
+			"....IIIIIIII....",
+			"....I.I..I.I....",
+			"....I.I..I.I....",
+			"....I.I..I.I....",
+			"....IIIIIIII....",
+			"...vvvvvvvvvv...",
+			"..wwwwwwwwwwww..",
+			"..WWWWWWWWWWWW..",
+			"..I.I......I.I..",
+			"..I.I......I.I..",
+			"..jjjjjjjjjjjj..",
+			"..I..........I..",
+			".II..........II.",
+			"................",
+		],
+	},
 	"iron_hook": {
 		"key": {"b": P.BRASS_1, "B": P.BRASS_2, "i": P.IRON_1, "I": P.IRON_2, "k": P.LEATHER_0,
 			"l": P.LEATHER_1, "L": P.LEATHER_2, "m": P.LEATHER_0, "s": P.STEEL_1, "S": P.STEEL_2, "z": P.STEEL_0},
@@ -1129,6 +1196,50 @@ const PICTURES := {
 			"................",
 		],
 	},
+	"painted_view": {
+		"key": {"a": P.FIRE_2, "f": P.WOOD_4, "F": P.WOOD_2, "g": P.GREEN_0, "O": P.ORANGE_2, "p": P.PURPLE_2,
+			"P": P.PURPLE_1, "q": P.RED_2, "r": P.BLUE_1, "Y": P.FIRE_3},
+		"rows": [
+			"................",
+			"................",
+			".ffffffffffffff.",
+			".fPPPPPPPPPPPPF.",
+			".fPPPppPPPPpPPF.",
+			".fqqqqqqqqqqqqF.",
+			".fOOOOOOYYOOOOF.",
+			".fgggOOOYYOgggF.",
+			".fggggrraargggF.",
+			".fgggrrraarrggF.",
+			".fggrrrrarrrrgF.",
+			".fgrrrrrarrrrrF.",
+			".frrrrrrrrrrrrF.",
+			".fFFFFFFFFFFFFF.",
+			"................",
+			"................",
+		],
+	},
+	"patched_quilt": {
+		"key": {"c": P.CREAM_1, "k": P.CREAM_0, "K": P.CREAM_2, "n": P.GREEN_2, "r": P.RED_1, "s": P.CREAM_2,
+			"u": P.BLUE_1},
+		"rows": [
+			"................",
+			"................",
+			"................",
+			"..rrrrccccuuuu..",
+			"..rrrrscccuuuu..",
+			"..rrrrccccuuuu..",
+			"..rrrrccccsuuu..",
+			"..nnsnrrrrccsk..",
+			"..nnnnrrrrcckK..",
+			"..nnnnsrrrckKK..",
+			"..nnnnrrrrkKKK..",
+			"..ccccuuskKKK...",
+			"..ccccuukKKK....",
+			"..ccccukKKK.....",
+			"................",
+			"................",
+		],
+	},
 	"pathfinder_compass": {
 		"key": {"b": P.BRASS_1, "B": P.BRASS_2, "c": P.CREAM_1, "C": P.CREAM_2, "R": P.RED_2, "s": P.STEEL_0,
 			"y": P.BRASS_0},
@@ -1169,6 +1280,27 @@ const PICTURES := {
 			".......yy.......",
 			"......yyyy......",
 			"................",
+			"................",
+		],
+	},
+	"potted_rosemary": {
+		"key": {"f": P.SKY_1, "g": P.GREEN_2, "G": P.GREEN_1, "o": P.ORANGE_0, "O": P.ORANGE_1, "y": P.ORANGE_2},
+		"rows": [
+			"................",
+			"......f..G......",
+			"......G.gGggf...",
+			"...f.gG..G..Gg..",
+			"..gG..Gggf..Gg..",
+			"...g.gG..Ggg....",
+			"....Gg.GGg.G....",
+			"....G..gG..G....",
+			".....G.GG.G.....",
+			"....yyyyyyyy....",
+			"....OOOOOOOo....",
+			".....OOOOOo.....",
+			".....OOOOOo.....",
+			"......OOOo......",
+			"......oooo......",
 			"................",
 		],
 	},
@@ -1340,6 +1472,29 @@ const PICTURES := {
 			"...kkk......k...",
 			"...kk........kk.",
 			"...k..........k.",
+			"................",
+		],
+	},
+	"shelf_of_books": {
+		"key": {"c": P.CREAM_1, "C": P.CREAM_0, "e": P.GREEN_1, "l": P.GREEN_2, "m": P.PURPLE_1,
+			"M": P.PURPLE_0, "o": P.LEATHER_2, "O": P.LEATHER_1, "r": P.RED_1, "R": P.RED_0, "u": P.BLUE_1,
+			"U": P.BLUE_0, "w": P.WOOD_4, "W": P.WOOD_2, "y": P.BRASS_2},
+		"rows": [
+			"................",
+			"................",
+			"................",
+			"................",
+			"..rR....ll......",
+			"..rRuU..lmM.....",
+			"..yyuUecCmM...O.",
+			"..rRccecCyy..oO.",
+			"..rRuUyCCmM..oO.",
+			"..rRuUecCmM.oO..",
+			"..yyccyCCyy.oO..",
+			"..rRuUecCmMoO...",
+			".wwwwwwwwwwwwww.",
+			".WWWWWWWWWWWWWW.",
+			"..W..........W..",
 			"................",
 		],
 	},
@@ -1691,6 +1846,28 @@ const PICTURES := {
 			"................",
 		],
 	},
+	"washstand": {
+		"key": {"c": P.CREAM_2, "C": P.CREAM_1, "i": P.IRON_0, "I": P.IRON_1, "j": P.IRON_2, "k": P.CREAM_0,
+			"s": P.SKY_1, "S": P.SKY_2},
+		"rows": [
+			"................",
+			"................",
+			"................",
+			"........c.......",
+			"...cccSSsscccc..",
+			"..ccssssssssscc.",
+			"...cccccccccic..",
+			"....CCCCCCCCC...",
+			".....kkkkkkk....",
+			"...IIIIIIIIIII..",
+			"...I....I....I..",
+			"...I....I....I..",
+			"..IjjjjjjjjjjjI.",
+			"..I.....I.....I.",
+			"..I.....I.....I.",
+			"................",
+		],
+	},
 	"wayfarers_cord": {
 		"key": {"r": P.ORANGE_1, "R": P.ORANGE_2},
 		"rows": [
@@ -1771,6 +1948,27 @@ const PICTURES := {
 			".GgGgGgGgGgGgt..",
 			".GGGGGGGGGGGGg..",
 			"..hhhhhhhhhhh...",
+			"................",
+			"................",
+			"................",
+		],
+	},
+	"wolf_rug": {
+		"key": {"b": P.STONE_3, "B": P.STONE_2, "h": P.STONE_1, "p": P.CREAM_0},
+		"rows": [
+			"................",
+			"................",
+			".b..............",
+			".bb.bb...p...p..",
+			".bbbbbb.bb..bb..",
+			".b#bb#bbbbbbbb..",
+			".bbppbbbbbbbbbb.",
+			"..p##pbhhhhhhbp.",
+			"...ppbbbbbbbbbb.",
+			".....BBBBBBBBB..",
+			"......BBBBBBBB..",
+			"........BB..BB..",
+			".........p...p..",
 			"................",
 			"................",
 			"................",
@@ -1907,6 +2105,29 @@ const PLOT_FIND := {
 		".abbbkbbbbc.trt.",
 		".abbbkbbcbc.ttt.",
 		"..cccKcccc......",
+		"................",
+	],
+}
+
+## What an id with no drawing is drawn as: a crate, as today.
+const FALLBACK := {
+	"key": {"b": P.WOOD_5, "B": P.WOOD_2, "d": P.WOOD_3, "w": P.WOOD_3, "W": P.WOOD_4},
+	"rows": [
+		"................",
+		"................",
+		".....bbbbbbbbd..",
+		"....bbbbbbbbdd..",
+		"...bbbbbbbbddd..",
+		"..BBBBBBBBBddd..",
+		"..BWWWWWWWBddd..",
+		"..BWWWWWWBBddd..",
+		"..BwwwwwBwBddd..",
+		"..BWWWWBWWBddd..",
+		"..BWWWBWWWBddd..",
+		"..BwwBwwwwBdd...",
+		"..BWBWWWWWBd....",
+		"..BBBBBBBBB.....",
+		"................",
 		"................",
 	],
 }
