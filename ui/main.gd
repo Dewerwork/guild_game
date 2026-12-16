@@ -321,7 +321,10 @@ func _ready() -> void:
 	for problem: String in content_problems(data):
 		push_error(problem)
 	_build()
-	use_simulation(Simulation.new(data, _pick_seed(), true, _wants_tutorial()))
+	var campaign := Simulation.new(data, _pick_seed(), true, _wants_tutorial())
+	if _wants_reading_test():
+		Reading.stock_test_shelf(campaign)
+	use_simulation(campaign)
 	_offer_saved_campaign()
 
 
@@ -548,6 +551,12 @@ func _wants_tutorial() -> bool:
 		if arg in ["--tutorial", "--no-tutorial"]:
 			return arg == "--tutorial"
 	return use_settings and bool(settings.get_value("game/tutorial", true))
+
+
+## Whether a new campaign starts with unread pieces and reagents to try the
+## glass on (Reading.stock_test_shelf): --reading-test on the command line.
+func _wants_reading_test() -> bool:
+	return OS.get_cmdline_user_args().has("--reading-test")
 
 
 func _pick_seed() -> int:

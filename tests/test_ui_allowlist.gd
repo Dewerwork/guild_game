@@ -40,6 +40,7 @@ const OTHER_CLASSES := {
 	"SaveFile": [["PATH", "fingerprint", "pack", "unpack", "missing", "write", "read"], "Main writes and reads the save file"],
 	"Segments": [["left_for"], "how many more times an action can be stamped today, read from the view: a number, not state"],
 	"PlotContent": [["LOOT_PREFIX"], "the item art knows a piece a plot's band brings back by its id's prefix: a word, not state"],
+	"Reading": [["stock_test_shelf"], "with --reading-test, Main stocks the new campaign it makes, before play, to try the glass on"],
 }
 
 var _code: Array = []
