@@ -2,8 +2,8 @@ extends GutTest
 ## The layout record (SIM-1, SIM-2): where things are put is looks only. A
 ## month played twice, once with every layout entry (folder order, stamp
 ## marks, slips on the board, things' places in the stores, the stores'
-## labels, and furnishings' spots in your room) shuffled each day, ends in
-## the same simulation. Each phase that
+## labels, furnishings' spots in your room, and where everything lies at the
+## desk) shuffled each day, ends in the same simulation. Each phase that
 ## adds a key to the layout adds it to the shuffle here.
 
 const MainScene := preload("res://ui/main.tscn")
@@ -68,6 +68,19 @@ func _play(shuffle: bool) -> Dictionary:
 			var spots: Array = OwnRoomView.SPOTS.keys()
 			for owned: Dictionary in main.sim.furnishings:
 				main.layout.place_furnishing(int(owned["uid"]), str(spots[rng.randi_range(0, spots.size() - 1)]))
+			# Everything at the desk (DS1): each thing the guild owns, each slip,
+			# each file and the props, somewhere else, on another layer, on the
+			# desk, on the floor or in the drawer.
+			var at_desk: Array[String] = ["prop:ink_pot", "prop:coin_pouch", "paper:roster:%d" % day]
+			for entry: Dictionary in main.sim.armoury:
+				at_desk.append("item:%d" % int(entry["uid"]))
+			for id: String in main.layout.slips:
+				at_desk.append("slip:%s" % id)
+			for record: Dictionary in main.sim.files_view():
+				at_desk.append("file:%s" % record["id"])
+			for key: String in at_desk:
+				main.layout.put_at_desk(key, rng.randf_range(0.0, 1800.0), rng.randf_range(0.0, 400.0),
+					rng.randi_range(0, 60), ["", "floor", "drawer"][rng.randi_range(0, 2)])
 			await main.go_to_shelf()
 			main.view_manager.back()
 		# Both runs walk into a store each day: looking in is the simulation's
@@ -97,3 +110,23 @@ func test_the_layout_record_round_trips() -> void:
 	assert_eq(copy.folder_order("roster", ["a", "b", "c"]), ["c", "a", "b"] as Array[String])
 	assert_eq(copy.folder_order("roster", ["a", "b", "c", "d"]), ["c", "a", "b", "d"] as Array[String],
 		"a new file joins at the end")
+
+
+func test_where_things_lie_at_the_desk_round_trips_and_starts_in_order() -> void:
+	var layout := Layout.new()
+	var first := layout.desk_place("slip:q1")
+	var second := layout.desk_place("slip:q2")
+	var thing := layout.desk_place("item:7")
+	assert_eq(layout.desk_place("slip:q1"), first, "a place once given is kept")
+	assert_eq(float(first["y"]), 0.0, "an arrival lands at the back edge")
+	assert_gt(float(second["x"]), float(first["x"]), "the next arrival lands beside it")
+	assert_gt(int(thing["layer"]), int(second["layer"]), "the last to come lies on top")
+	var again := Layout.new()
+	assert_eq(again.desk_place("slip:q1"), first, "the same things in the same order get the same places")
+	layout.put_at_desk("item:7", 300.5, 120.0, 9, "floor")
+	var copy := Layout.new()
+	copy.from_dict(JSON.parse_string(JSON.stringify(layout.to_dict())))
+	assert_eq(copy.desk, layout.desk, "kept through a save, a layer still a whole number")
+	assert_eq(copy.top_desk_layer(), 9)
+	copy.forget_at_desk("item:7")
+	assert_false(copy.desk.has("item:7"))

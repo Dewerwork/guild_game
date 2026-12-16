@@ -1,8 +1,10 @@
 # Desk Build Brief: Two States, the Lever and the Kits
 
-Draft 1, 16 December 2026. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
+Draft 2, 16 December 2026. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
 
 This brief turns the desk redesign into work. It was checked against the code at 8691c9c. It also builds the book of enchantments (`docs/design/enchantments-book-requirements.md`, draft 1). It builds the redesign's proposals ([P]) as written unless a decision here gives one a shape; the redesign's decisions ([D]) are fixed. Where the redesign leaves a detail open, this brief decides it and lists the decision in section 14 (DB-1 onward), so David can overrule it before or during the build. Stages are DS1 to DS7, so they are not confused with the dialog stages D1 to D8 or the layout decisions D1 onward.
+
+Draft 2 takes in David's answers to draft 1's three questions (section 17). He accepted its recommendations, so the decisions stand as written and no questions are open.
 
 Line numbers below are as of 8691c9c and will drift; the function names will not.
 
@@ -97,6 +99,18 @@ Built and tested on its own, before anything uses it.
   - the same pushes give the same places.
 
   `tests/test_layout.gd` shuffles the `desk` key.
+
+### 5.1 As built
+
+Where DS1's code fills in what the text above leaves open:
+
+- **`step(delta)`** keeps the accumulator itself: it runs the whole ticks `delta` holds and carries the rest to the next call, so the desk view only passes its frame's time. `tick()` runs one.
+- **Friction** is what is left of a thing's speed after a second: 0.05 for a heavy prop, 0.01 for a paper, and under 10 pixels a second a thing has stopped. Thrown at the cap, 2400 pixels a second, a prop slides about 820 pixels and a paper about 540. A firm flick, 1200, sends a paper about 270.
+- **Pushing apart** moves two heavy props half each along the shorter way out, four times a tick, and a prop out of a fixture whole. A prop moving into another shares its speed with it, with a quarter turned back; into a fixture, a quarter of it turned back. Two let go exactly together part by their keys, the same way every time.
+- **The back edge** is the desk's own, y 0. Things may lie in the back band; nothing slides past the back edge.
+- **A throw** is the drag's last tenth of a second. The desk view passes the seconds since the last move with each move and with the letting go, so a hand held still before letting go throws nothing.
+- **The layout record's `desk`** keeps each thing's footprint corner, as `slips` does. A first place comes from the key's first word: slips and papers along the back edge from x 600, overlapping like a pile; files and cards three across the middle; things and props along the back band from the right. DS2 moves these once the desk is drawn. Read back from a save, a layer is a whole number again.
+- **The motion knows nothing of the layout record.** `places()` gives the entries for it, and the view (DS2) writes them in.
 
 ## 6. Stage DS2: state 1, the hall and the desk (DR-1, DR-3, DR-18 to DR-20, DR-19a)
 
@@ -276,8 +290,12 @@ Played by hand at 1920 by 1080 and 1920 by 1200:
 - The map unfolds with the view leaning in, and folds back with the desk as it was.
 - Nothing rings, moves or prompts at the desk when someone walks in. The strip shows them.
 
-## 17. Open questions for David
+## 17. Questions answered
 
-1. **DB-12, the pieces on the slip.** The redesign says items are dropped on the slip, but the pieces live in the stores down the hallway. This brief uses a piece's card from the armoury ledger so no trip is needed. Fetching the pieces themselves would be more physical, and more of the "filing paperwork" the playtest warned against.
-2. **DB-4, tall papers.** Reading a form or a file lifted over the hall keeps the desk at 40% but hides most of the hall while it is up. The other way is a desk that grows when a paper is opened, as the lean does.
-3. **The hall at 216 rows** is the code-painted stand-in laid again. Drawn art for the hall, when it comes, has to keep the marks DS2 lists.
+David answered draft 1's three questions on 16 December 2026, taking its recommendations.
+
+1. **DB-12, the pieces on the slip.** A piece's card from the armoury ledger, as the brief has it, so no trip to the stores is needed to build a party. The pieces stay in the stores until the party leaves.
+2. **DB-4, tall papers.** Lifted over the hall, as the brief has it. The desk keeps its 40%, and a lifted paper hides the hall only while it is up.
+3. **The hall at 216 rows.** The code-painted hall, laid again, stands in. Drawn art for the hall, when it comes, keeps the marks DS2 lists.
+
+No questions are open.

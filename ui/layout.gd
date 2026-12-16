@@ -24,6 +24,14 @@ extends RefCounted
 ## - `ribbons`: each of the clerk's two books ("bestiary", "perils") to where
 ##   its two ribbons lie, each the name of the block its pages start with,
 ##   "" for one not in the book (dispatch puzzle K5b).
+## - `desk`: a thing at the desk (desk build brief, DS1) to {x, y, layer,
+##   under}: where the corner of its footprint lies in the desk's space (x
+##   from 0 to 1920, y from 0 at the back edge to 432 at the front), its
+##   layer (higher lies over lower), and where it is when not on the desk: ""
+##   on it, "floor" under it, "drawer" in the drawer. Keys: "item:<uid>",
+##   "slip:<quest id>", "file:<adventurer id>", "card:<uid>",
+##   "paper:<kind>:<id>" and "prop:<name>". The desk's motion
+##   (ui/desk/desk_motion.gd) moves them.
 ##
 ## Anything without an entry gets a place worked out from what it is, never a
 ## random draw: a folder nobody has moved sits in the order the shelf gives
@@ -39,6 +47,7 @@ var labels: Dictionary = {}
 var ribbons: Dictionary = {}
 ## Each furnishing's spot in your room, by uid (L7).
 var furnishings: Dictionary = {}
+var desk: Dictionary = {}
 
 ## The most a shelf's label may say (ARM-4).
 const LABEL_LENGTH := 24
@@ -47,6 +56,21 @@ const LABEL_LENGTH := 24
 const CORK_SIZE := Vector2(1650, 885)
 const SLIP_SIZE := Vector2(135, 180)
 const PIN_COLOURS := 5
+
+## Where a thing nobody has put down first lies at the desk, by what it is
+## (its key's first word): the corner of the first such thing, the step to the
+## next, and how many go in a row before the next row. Arrivals (slips and
+## papers) lie along the back edge, right of the books; a file's card and a
+## piece's card in the middle; things and props along the back band from the
+## right. The desk's stages (DS2 onward) may move these.
+const DESK_HOMES := {
+	"slip": "arrivals", "paper": "arrivals", "file": "workspace", "card": "workspace", "item": "things",
+	"prop": "things"}
+const DESK_ROWS := {
+	"arrivals": {"first": Vector2(600, 0), "step": Vector2(36, 0), "per_row": 12, "row": Vector2(0, 24)},
+	"workspace": {"first": Vector2(660, 30), "step": Vector2(390, 0), "per_row": 3, "row": Vector2(30, 30)},
+	"things": {"first": Vector2(1770, 6), "step": Vector2(-81, 0), "per_row": 6, "row": Vector2(0, 81)},
+}
 
 
 ## The ids in a section, in the clerk's order: those placed by hand first, in
@@ -239,10 +263,46 @@ func set_label(spot: String, text: String) -> void:
 		labels[spot] = words
 
 
+## Where a thing lies at the desk, {x, y, layer, under}, made if it has no
+## entry: its kind's next place in the order it came in (DESK_HOMES), on top
+## of the rest, never a random draw.
+func desk_place(key: String) -> Dictionary:
+	if not desk.has(key):
+		var home := str(DESK_HOMES.get(key.get_slice(":", 0), "things"))
+		var row: Dictionary = DESK_ROWS[home]
+		var count := 0
+		for other: String in desk:
+			if str(DESK_HOMES.get(other.get_slice(":", 0), "things")) == home:
+				count += 1
+		var per_row := int(row["per_row"])
+		var at: Vector2 = row["first"] + row["step"] * float(count % per_row) + row["row"] * floorf(float(count) / per_row)
+		desk[key] = {"x": at.x, "y": at.y, "layer": top_desk_layer() + 1, "under": ""}
+	return desk[key]
+
+
+## Keeps where a thing lies at the desk, as the motion left it.
+func put_at_desk(key: String, x: float, y: float, layer: int, under: String = "") -> void:
+	desk[key] = {"x": x, "y": y, "layer": layer, "under": under}
+
+
+## Forgets a thing that has left the desk for good: a slip dispatched, a piece
+## sold.
+func forget_at_desk(key: String) -> void:
+	desk.erase(key)
+
+
+## The highest layer at the desk: 0 if nothing lies there.
+func top_desk_layer() -> int:
+	var top := 0
+	for entry: Dictionary in desk.values():
+		top = maxi(top, int(entry["layer"]))
+	return top
+
+
 func to_dict() -> Dictionary:
 	return {"folders": folders.duplicate(true), "stamps": stamps.duplicate(true), "slips": slips.duplicate(true),
 		"items": items.duplicate(true), "labels": labels.duplicate(), "furnishings": furnishings.duplicate(),
-		"ribbons": ribbons.duplicate(true)}
+		"ribbons": ribbons.duplicate(true), "desk": desk.duplicate(true)}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -253,3 +313,9 @@ func from_dict(data: Dictionary) -> void:
 	labels = (data.get("labels", {}) as Dictionary).duplicate()
 	furnishings = (data.get("furnishings", {}) as Dictionary).duplicate()
 	ribbons = (data.get("ribbons", {}) as Dictionary).duplicate(true)
+	# Read back from a save, a number is a float: a layer is a whole number.
+	desk = {}
+	for key: String in (data.get("desk", {}) as Dictionary):
+		var entry: Dictionary = data["desk"][key]
+		put_at_desk(key, float(entry.get("x", 0.0)), float(entry.get("y", 0.0)), int(entry.get("layer", 0)),
+			str(entry.get("under", "")))
