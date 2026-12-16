@@ -1,6 +1,6 @@
 # Desk Redesign: Two States, Physics, and the Lever
 
-Draft 3, 16 December 2026. Needed for the version 1 playtest. A design note on how the clerk's desk looks and works. It covers the desk only: the split talk view, the quest board, the hallway and the rooms are unchanged. Markers as elsewhere: **[D]** decided by David, **[P]** proposed by Claude and not yet confirmed. Draft 3 settles what came up when draft 2 was checked against the code (section 14).
+Draft 3, 16 December 2026. Needed for the version 1 playtest. A design note on how the clerk's desk looks and works. It covers the desk only: the split talk view, the quest board, the hallway and the rooms are unchanged. Markers as elsewhere: **[D]** decided by David, **[P]** proposed by Claude and not yet confirmed. Draft 3 settles what came up when draft 2 was checked against the code (section 14). The build brief is `desk-build-brief.md`.
 
 ## 1. Why
 
@@ -61,7 +61,7 @@ Light physics, for feel. It is cosmetic: like all placement (layout rule: nothin
 - **DR-28 [P] The hatch.** A fixed panel in the desk top marked with a brass ring. When it opens, anything lying on it slides off to the sides.
 - **DR-29 [P] Moving between kits.** Going straight from one kit to another sinks the first and raises the second while the view stays tilted. Going to Desk sinks the kit, closes the hatch and levels the view.
 - **DR-30 [P] Work travels with its kit.** A half-read item sinks with the reading kit, with its rune sheet as far as it got, and comes back up as it was left.
-- **DR-30a [D] One book of enchantments for both kits.** It holds the rune kinds and aspects, which reagents light or flare on each, the marks and curses, and alchemy's recipes (K10 planned its recipe book as "the same book as the rune sheet"). It is built on the same book code as the bestiary (`ClerkBook`, `ui/desk/clerk_book.gd`). The book does not exist yet: like the bestiary (`bestiary-requirements.md`), it gets a short requirements note of its own before it is built.
+- **DR-30a [D] One book of enchantments for both kits.** It holds the rune kinds and aspects, which reagents light or flare on each, the marks and curses, and alchemy's recipes (K10 planned its recipe book as "the same book as the rune sheet"). It is built on the same book code as the bestiary (`ClerkBook`, `ui/desk/clerk_book.gd`). The book does not exist yet. Like the bestiary (`bestiary-requirements.md`), it has a requirements note of its own: `enchantments-book-requirements.md`.
 - **DR-30b [P] The book stays up between kits.** Going straight from one kit to the other, the book of enchantments stays open while the tools change.
 - **DR-31 [P] Number keys move the lever,** and the player still sees it move.
 

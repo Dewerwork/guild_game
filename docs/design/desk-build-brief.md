@@ -1,0 +1,283 @@
+# Desk Build Brief: Two States, the Lever and the Kits
+
+Draft 1, 16 December 2026. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
+
+This brief turns the desk redesign into work. It was checked against the code at 8691c9c. It also builds the book of enchantments (`docs/design/enchantments-book-requirements.md`, draft 1). It builds the redesign's proposals ([P]) as written unless a decision here gives one a shape; the redesign's decisions ([D]) are fixed. Where the redesign leaves a detail open, this brief decides it and lists the decision in section 14 (DB-1 onward), so David can overrule it before or during the build. Stages are DS1 to DS7, so they are not confused with the dialog stages D1 to D8 or the layout decisions D1 onward.
+
+Line numbers below are as of 8691c9c and will drift; the function names will not.
+
+---
+
+## 1. What this delivers
+
+When it is done:
+
+- The base screen is the hall above and a working desk below, 60% and 40% (DR-3). The desk holds what the lip and the desk-top view held: the candles, the stamp rack, the trays, the spike, the folded map, the two books in bookends, and whatever has arrived. The separate desk-top view is gone.
+- Looking down goes straight under the desk (DR-2, DR-4): the files, the drawer, the money, the kits on their shelf, the stockroom and the floor.
+- Heavy props slide, bump and can be nudged aside or fall to the floor. Papers stack and can be flicked. All of it is looks: nothing in the simulation reads where a thing lies (DR-10 to DR-17a).
+- A brass lever at the desk's right end has three stops: Desk, Reading and Alchemy. Moving it opens a hatch in the desk and raises that stop's kit, and the view leans in (DR-21 to DR-31). The reading kit replaces the reading paper. The alchemy kit comes with alchemy itself (K10).
+- The clerk's map lies folded on the desk. Clicking it unfolds it and leans the view in (DR-32 to DR-35).
+- Dispatch splits in two (DR-8). The party is built at the desk: the slip with sheets beside it, piece cards dropped on it, and the gauge moving. Then they are called over and asked in the talk view, as now.
+- In the talk view, the bestiary and the book of perils lie closed along the bottom edge and open over the papers (DR-9a, DR-9b). What a conversation produces lands at the desk's back edge (DR-7).
+- The book of enchantments exists and rises with the reading kit.
+
+The game's rules do not change. The only simulation work is the book of enchantments' view and learning (stage DS7).
+
+## 2. Where to start
+
+- **Base:** the default branch once `claude/blissful-keller-q9sgny` (this brief and its two notes) has merged into it.
+- **Read first:**
+  - `docs/design/desk-redesign.md` (draft 3) and `docs/design/enchantments-book-requirements.md` (draft 1).
+  - `docs/design/ux-rework-build-brief.md`, sections 3, 5 and 7: how today's desk, desk top, shelf and talk view were built, and the house rules they kept.
+  - `docs/design/dispatch-puzzle-build-brief.md`: 6.5 and 6.8 (the gauge and the slip as asked), 8 and 8.1 (reading as built), 10.5 and 10.9 (the two books on screen), and 15 (K10, alchemy).
+  - `CLAUDE.md` on running the tests.
+- **In `ui/`:**
+  - `main.gd`: `_build` (about :573 to :644), `_input` and `_step_back` (:1051 to :1116), `_on_read_item` and `_after_reading` (:2190 to :2208), the dispatch form's wiring (:708 to :744, :1180 to :1267), carrying (`pick_up_thing` :3244 to `put_down_on_desk` :3297), `go_to_shelf` and `go_to_desk_top` (:3871 to :3878), `_open_book` to `_place_beside` (:3883 to :3932), `pull_file` (:4083), `_paper_holder` and `_lay_paper` (:4538 to :4562), `_arrange_papers` (:4599).
+  - `views/desk_view.gd`, `views/desk_top_view.gd`, `views/shelf_view.gd`, `views/talk_view.gd`, `views/view_manager.gd`, `views/moves.gd`.
+  - `hall_scene.gd`, `art/hall_art.gd`, `layout.gd`, `hands.gd`, `picture.gd`.
+  - `paper/paper.gd`, `desk/desk_object.gd`, `desk/dispatch_form.gd`, `desk/quest_slip.gd`, `desk/reading_paper.gd`, `desk/clerk_book.gd`, `map/map_paper.gd`, `map/map_view.gd`, `armoury_dialog.gd`.
+- **Tests that pin today's desk**, and will change:
+  - `test_views.gd`, `test_desk.gd` (the hall at four fifths, :151; the lip to the desk top; Down, Up and Esc), `test_shelf.gd`, `test_fix_d.gd`, `test_fix_s.gd` and `test_map_view.gd` (the map small on the desk top).
+  - `test_carrying.gd` (things, the crate and the desk edge on the desk top) and `test_board_view.gd` (slips in the desk top's tray).
+  - `test_ui.gd`, `test_ui_books.gd` (a book beside the form), `test_ui_counter.gd`, `test_own_room.gd`, `test_paper_fit.gd`, `test_no_widgets.gd`, `test_ui_onboarding.gd` and `test_option_tags.gd` (tags inside `DeskView.LIP_TOP`).
+  - `test_ui_reading.gd` (the reading paper).
+  - The talk view's placement tests: `test_counter.gd`, `test_talk_view.gd`, `test_dispatch_counter.gd` and `test_fix_p.gd`.
+- **Other work in flight:** K10, alchemy, is not built. Its screen is the alchemy kit (section 12), and its simulation does not wait for this brief.
+
+## 3. House rules this work must keep
+
+Breaking any of them is a bug.
+
+1. **No changes under `sim/`**, except stage DS7's view and learning for the book of enchantments, which its requirements note sets out. If anything else seems to need one, stop and ask David.
+2. The screen reads only the view functions, as now. The gauge at the desk comes from `Simulation.cover_view(quest_id, member_ids, kit_uids)`, which the dispatch form already uses.
+3. **The motion decides nothing.** A thing joins the party, is ticked as kit, goes under the glass or into a tool only because the player put it there: a drop or a click. A prop nudged by another prop, or by the hatch opening, changes nothing but where it lies.
+4. The layout record (`ui/layout.gd`) stays looks only, and nothing under `sim/` reads it. Every new key joins the shuffle in `tests/test_layout.gd`.
+5. Art is painted in code in `ui/art/`, the same every time for the same inputs. Positions are kept as numbers and snapped to the art grid (3 screen pixels) when drawn (DR-16). Nothing rotates.
+6. **Click shortcuts stay** (redesign section 1). Every handling has a click that does the same: clicking a person still brings their file to hand, stamping still works, a stop on the lever can be clicked, a jar can be picked and then a rune.
+7. Node names that tests find stay the same where the thing still exists in a new form (as rule 8 of the UX rework brief).
+8. Tests are GUT tests, run as `CLAUDE.md` says. A new source or test file goes in `tests/modules.json`. Read the summary, not the exit code.
+9. The README is kept current. Design documents use no em or en dashes.
+
+## 4. The screen in numbers (DR-3, DR-22)
+
+| State | Hall | Desk |
+| --- | --- | --- |
+| State 1, at rest | y 0 to 648, 216 art rows | y 648 to 1080, 144 art rows |
+| Leaned in (a kit or the map) | A strip, y 0 to 324, 108 art rows | y 324 to 1080, 252 art rows |
+| State 2, under the desk | None | The whole screen: the underside of the desk top along the top, then the space under it |
+
+- On a 16:10 window the 120 extra pixels show above the stage, as now (`Picture.EXTRA_TOP`): more ceiling at rest, more hall in the strip.
+- **Desk places** (DB-2). A thing on the desk has a place in state 1's desk space: x from 0 to 1920, y from 0 (the back edge, where the desk meets the counter) to 432 (the front edge). Leaning in draws the same places spread over the taller desk (y times 7/4), snapped to the art grid. Nothing on the desk moves while the view is leaned in; the kit or the map lies over the middle.
+- **Where things stand on the desk** (state 1; targets, the builder places them exactly):
+  - Along the back edge, a band about 90 pixels deep: arrivals (DR-19), and the things left on the counter (DB-8). At its left end, the bestiary and the book of perils in bookends (DR-19a).
+  - The front left: the snuffer and the candles, as on the lip now. The back left, under the books: the morning tray, the slip tray and the spike.
+  - The front right: the stamp rack, as now. The right end: the lever (DS5).
+  - The middle: the hatch, a brass ring set in the boards (DS5), and the player's workspace around it. The folded map lies left of the hatch.
+- **What a desk this size holds** (DR-3): a slip (90 by 120 art pixels) and up to four sheet cards (DB-5, 120 by 136) side by side, with room for a piece's card on the slip.
+
+## 5. Stage DS1: the motion and the desk's record (DR-10 to DR-17a)
+
+Built and tested on its own, before anything uses it.
+
+- **`ui/desk/desk_motion.gd`** (a `RefCounted`). It keeps bodies, each with a key, a footprint (a rectangle in desk space: the sprite's box less its shadow), a velocity and a kind: `heavy`, `paper` or `fixture`.
+  - `step(delta)` advances them at a fixed 60 steps a second. The desk view calls it from `_process` with an accumulator, and tests call it directly, so the result is the same on every run whatever the frame rate.
+  - **Friction.** Each kind slows by its own factor a second (a heavy prop slides further than a paper; both in `ui/desk/desk_motion.gd` as constants, not tuning, since they are looks).
+  - **Heavy props** (DR-11) push apart where they overlap, along the shorter way out, and bump off fixtures. Fixtures never move: the candles, the snuffer, the stamp rack, the lever, the bookends, the trays, the spike and the hatch's rim.
+  - **Papers** (DR-12) never collide. They lie in layers: the one last put down or lifted is on top.
+  - **Held things** (DR-13) leave the motion until they are put down, then rejoin where they were let go and are pushed clear.
+  - **Throws** (DR-14). A thing let go while moving keeps the speed of the last tenth of a second of the drag, up to a cap, and slides to a stop.
+  - **Edges.** The side edges and the back band stop everything. A paper stops at the front edge. A heavy prop whose middle crosses the front edge falls (DR-15): the desk view plays a short drop, and it lies on the floor under the desk (DS3).
+- **The layout record** gains `desk`: a thing's key to `{x, y, layer, under}`, where `under` is `""` on the desk, `"floor"` or `"drawer"`. Keys: `item:<uid>`, `slip:<quest id>`, `file:<adventurer id>`, `card:<uid>`, `paper:<kind>:<id>` and `prop:<name>`. A thing with no entry gets a place worked out from what it is and the order it came in, never a random draw (the layout record's own rule).
+- **Tests:** `tests/test_desk_motion.gd`:
+  - a slide comes to a stop;
+  - two heavy props let go overlapping end apart;
+  - a fixture never moves;
+  - a paper never collides and never falls;
+  - a heavy prop over the front edge falls, once;
+  - the same pushes give the same places.
+
+  `tests/test_layout.gd` shuffles the `desk` key.
+
+## 6. Stage DS2: state 1, the hall and the desk (DR-1, DR-3, DR-18 to DR-20, DR-19a)
+
+- **The hall at 216 rows.** `HallArt.STAGE_ROWS` becomes 216 and the hall's marks are laid again for it: the ceiling, the wainscot, the floor line, the counter, the door, the board on the left wall, and every spot in `hall_scene.gd` (`SPOTS`, `WALL_SPOTS`, `DOOR`, `BOARD_SPOT`, `COUNTER_FEET_Y`). `moves.gd`'s `BOARD_FOCUS` and `FACE_FOCUS` follow. People must stay easy to click (DR-3): the figures keep their size, and the tables come forward rather than shrink. **For the strip** (DS4), the counter and the lower half of the door must lie in the hall's bottom 108 rows (DB-3).
+- **The desk replaces the lip.** `desk_view.gd` gains the desk surface, a `DeskSurface` node over the bottom 432 pixels. It holds everything that was on the lip and in `desk_top_view.gd`, placed as section 4 says:
+  - the candles and snuffer, and the stamp rack, which Main still lays over every paper;
+  - the morning tray, the month summary, the slip tray and the spike;
+  - the things lying at the desk (`room` "desk") and those on the counter (`room` "counter", DB-8);
+  - the folded map, which DS4 wires;
+  - the bestiary and the book of perils in bookends (DR-19a; fixed, not moving props; a click opens one lifted, as the shelf's drawer opens it today);
+  - a form put aside while people are called over (B8), which now rests on the desk like any paper.
+- **The crate** goes under the desk, beside the drawer (DS3). It still takes up everything lying at the desk and on the counter.
+- **`views/desk_top_view.gd` is removed**, and `"desk_top"` is no longer a view. `DeskLip` goes. `go_to_desk_top` and the down arrow's first step go; Down from the desk goes under it (DS3).
+- **Papers on the desk** (DR-12, DR-18; DB-4):
+  - A paper whose page fits the desk lies readable: the slip, the sheet card, a stub.
+  - Any other paper rests as a small picture of its page: its heading in ink and its lines as strokes, half size, no words to read.
+  - Clicking a resting paper, or picking it up, **lifts** it. A lifted paper is drawn full size over the hall and works as papers do now: pages turn, blanks are written in, boxes are stamped. Putting it down (Esc, or a click outside it) lays it back where it was.
+  - At most two papers are lifted at once, side by side: a file beside a form, or a book beside the slip.
+  - `_paper_holder` lays a paper on the desk surface outside a conversation. Notices, summaries and the F3 overlay stay as they are.
+- **Props: resting and lifted** (DR-18). Every heavy prop has a resting picture and a lifted one, a little larger with its shadow lower, drawn by `ui/art/desk_art.gd` and `item_art.gd`.
+- **Arrivals** (DR-19, DB-8) land along the back band in the order they come, left to right from the books. When the band is full they pile at its right end. Nothing new ever lands in the middle.
+- **Candlelight** (DR-20). In the evening segment (`calendar.segments`), the props' shadows lengthen away from the candles and the hall above darkens a step.
+- **A file to hand.** "File" on a person still works (rule 6). With moves on, the shelf slides up briefly, as `pull_file` does today; the folder comes to hand (`Hands` gains a `file` kind); a click on the desk lays it there. A folder on the desk is closed, with the person's sheet card clipped to its front (DB-5), and lifting it opens the file.
+- **The sheet card** (DB-5): new `ui/desk/sheet_card.gd`, page kind `card`, 120 by 136 art pixels. It shows the person's name, class and rank, and their skills with levels as the file's sheet writes them (claimed skills in the other hand, K0). It reads `adventurer_view()`. It is the face of a folder lying on the desk, and the thing that joins a party (DS6).
+- **Tests:**
+  - `test_desk.gd`: the hall is 0.6 of the stage and the desk 0.4; nothing from the desk top is missing from the desk; arrivals land in the back band and pile at its end; a resting form shows no words and lifts on a click.
+  - `test_option_tags.gd`: tags stay inside the hall (y under 648).
+  - `test_carrying.gd` and `test_board_view.gd`: their desk-top checks move to the desk.
+  - `test_ui_onboarding.gd`: its list of views.
+
+## 7. Stage DS3: under the desk (DR-2, DR-4, DR-36 to DR-39)
+
+- **`views/shelf_view.gd` becomes state 2.** It keeps the three shelves of folders and their order (`folders` in the layout record). It gains or keeps, below and beside them:
+  - the drawer: the tracking book, the day book and the stock ledger (DR-36a), the Missing and Deceased stamps, and stored loot (DR-36b);
+  - the cash box and the coin pouch (DR-36);
+  - the kits' shelf, with the reading kit, the alchemy kit and the book of enchantments between them (DR-38). They are drawn from this stage on, and reached only through the lever;
+  - the stockroom shelf (DR-37): the reagents in store, from the same view the armoury ledger reads, and with K10 what alchemy makes;
+  - the crate (DS2), and the floor (DR-39).
+- **The look down** (DR-4). `tilt_down` and `tilt_up` are reworked: the desk view slides up until the desk's front edge has become the underside of the desk top along the top of state 2, then stops. Down from the desk goes here; Up or Esc goes back. `shelf_view.back_to` is `"desk"`.
+- **The ledgers** (DR-36a). Clicking one returns the view to the desk with the ledger lifted. Putting it down puts it back in the drawer; the view stays on the desk. (Today `_on_book_put_down` goes back to the shelf.)
+- **The two books** leave the drawer for the bookends (DS2). Their drawer places go, and the drawer's books stand wider again.
+- **Stored loot** (DR-36b). A thing at the desk put down on the open drawer lies in it (`under: "drawer"`); clicking it there takes it to hand. It is still `room` "desk" to the simulation.
+- **The floor** (DR-39). Whatever fell lies there (`under: "floor"`). Clicking it puts it back on the desk, in the back band.
+- **Tests:** `test_shelf.gd` and `test_fix_d.gd` (Down goes straight under the desk; a ledger opens on the desk and goes back in the drawer); a thing that fell is on the floor and comes back to the back band; a thing put in the drawer is still `room` "desk" in `view()`.
+
+## 8. Stage DS4: leaning in, and the map (DR-21 to DR-23, DR-32 to DR-35, DR-40, DR-41)
+
+- **Leaning in is inside the desk view**, not a move between views. The view manager's current view stays `"desk"`. `desk_view.leaning` is `""`, `"map"`, `"reading"` or `"alchemy"`, and only one at a time (DR-23). `lean_in()` and `lean_out()` take the same 0.4 seconds every time, along the same curve (DR-21): the hall slides up to its strip while the desk spreads over 252 rows (section 4). With moves skipped they are cuts.
+- **Esc** while leaned in steps back first: it folds the map, or moves the lever to Desk (DS5), before anything else.
+- **The strip** shows the hall's bottom 108 rows: the counter, who waits at it, and the door (DR-41, DB-3). Nothing changes the view, prompts or sounds when someone walks up (DR-40). A click on someone in the strip levels the view (folding the map, or the lever to Desk) and then opens their tags (DB-6).
+- **The bell.** The bell that rings for someone at the counter while the clerk is away in the hallway or a room (L6) stays: it is outside the desk. At the desk, leaned in or under it, nothing rings (DB-7).
+- **The map** (DR-32 to DR-35). The folded map lies on the desk (`DeskMap`, from the desk top). A click unfolds it and leans in; a click on it again, or Esc, folds it and levels the view. The hatch stays shut and the lever does not move. Opening lays the map over everything without moving a thing; folding leaves the desk as it was.
+  - The map sheet must fit the leaned-in desk: the `map` page kind becomes at most 248 art rows tall (it is 312 now), with the map drawn as large as fits beside its column of layers.
+  - `map_paper.gd` is laid on the desk surface, not on Main.
+  - Moving the lever to a kit while the map is open folds it first (DR-34).
+- **Tests:** `test_map_view.gd` (the map on the desk, opening leans in, folding levels, layers kept); leaning takes the same time each way; Esc folds the map before anything else; the strip's people can be clicked; nothing rings at the desk when someone arrives.
+
+## 9. Stage DS5: the lever, the hatch and the reading kit (DR-24 to DR-31, DR-30a, DR-30b)
+
+- **The lever** (DR-26, DR-27, DR-31): new `ui/desk/lever.gd`, a fixture at the desk's right end.
+  - A brass plate with three engraved stops, Desk, Reading and Alchemy, and a handle that clunks into its notch with a small bell. Dragging the handle to a stop, or clicking a stop's name, moves it.
+  - **Keys** D, R and A move it (DB-9). The player sees it move.
+  - **A switched-off stop.** A stop whose switch is off (`items.reading` for Reading; `items.alchemy` for Alchemy) has a pin in its notch: the handle stops short, and the stop's hover says why (DB-10).
+- **The hatch** (DR-28): new `ui/desk/hatch.gd`, a panel in the middle of the desk inside its brass ring.
+  - Before it opens, the motion pushes anything lying on it off to the sides; papers slide off too.
+  - The sequence to a kit: the map folds if it is open (DR-34), the hatch opens, the view leans in, and the kit rises through it.
+  - Kit to kit (DR-29): the first sinks and the second rises while the view stays leaned in; the book of enchantments stays up (DR-30b).
+  - To Desk: the kit sinks, the hatch closes, and the view levels.
+- **Work travels with its kit** (DR-30). A kit keeps its own state on the desk view: the piece on the mat, the slot picked and the call's picks. The simulation already keeps a piece open under the glass for the day.
+- **The reading kit**: new `ui/kits/reading_kit.gd`, built from `desk/reading_paper.gd`'s parts. The reading paper is removed. Its parts:
+  - **The mat.** An unread piece lying at the desk, or in hand, is dropped on it. From the armoury ledger, "Read it under the glass" moves the lever to Reading and lays that piece on the mat (DB-11). A piece laid on the mat is not opened yet.
+  - **The glass.** Swung over the piece by a click, it opens the reading: `read_item(uid, "open")`, which spends a segment the first time that day, as now, and the candles show it. It shows the strip of rough shapes. Opening is the one step that costs, so it is the player's own click, like a stamp.
+  - **The rack.** The seven jars, each showing the measures in store (the `tray` in the open piece's `reading` row, as the paper reads it now). A jar dragged onto a rune is a test (`read_item(uid, "test", [position, aspect])`). The click shortcut is a rune, then a jar, as on the paper now.
+  - **Effects.** A lit rune glows with its own shape, a flare spits, a used-up segment cracks the piece across, and a piece that breaks falls in two. The condition bar is a row of segments along the mat's edge.
+  - **The rune sheet.** A small paper in the kit: what the piece could still be, crossed off (`Reading.candidates`, as the paper's sheet), and the call's rows. The call is made as now (`read_item(uid, "call", [guess])`).
+  - **The book's place**, at the kit's left. Empty until DS7.
+  - Node names `tests/test_ui_reading.gd` finds on the paper are kept on the kit's parts.
+- **Tests:**
+  - `tests/test_lever.gd`: three stops; the keys; a pinned stop with its switch off; kit to kit stays leaned in; to Desk levels; the map folds when a kit is chosen.
+  - `test_ui_reading.gd`, through the kit: a piece dropped on the mat is not opened until the glass is swung; a segment is spent once a day; a jar on a rune tests it; the call; a piece left half read comes back as it was after Desk and Reading again.
+  - The hatch pushes things off before opening, and none of them joins anything (rule 3).
+
+## 10. Stage DS6: talking and dispatch (DR-5 to DR-9b)
+
+- **The talk view's right half** stays the separate, cleaner surface it is (DR-5, DR-6): the question sheet and the dealing's papers, with no props and no motion.
+- **The two books in the talk view** (DR-9a, DR-9b). The bestiary and the book of perils lie closed along the bottom edge of the right half. A click opens one over the papers, at today's `BOOK_BESIDE_SCALE` (0.86) so it fits the half. A click on it again, or Esc, closes it. One is open at a time. The dispatch form's "Look it up in" row goes, since the books are always there (K-54 superseded). The clerk's map is not in the talk view. The dispatch form's own route map stays: it is part of the form.
+- **Results land on the desk** (DR-7). When a conversation ends, the view turns away to the desk, and what it produced is in the back band:
+  - a posting's slip (today it goes into the slip tray: it now lands in the band, and the slip tray keeps the slips the clerk lays in it);
+  - what a party hands over (`room` "counter", DB-8);
+  - an applicant's papers: the new file's folder. It lies in the band until the clerk puts it under the desk or the day ends, and its place on the shelf shows empty meanwhile.
+- **Building the party at the desk** (DR-8):
+  - **The slip.** The job's slip lies in the workspace: taken from the slip tray, or brought back from the board. With the puzzle on, `quest_slip.gd` gains, while it lies on the desk, each line's cover mark and the gauge at its foot, from `cover_view`.
+  - **The party row.** A sheet card or a folder put down against the slip's left or right side joins the party row, two places each side (`party.max_size`, 4), and snaps into place. Dragged away, it leaves. Only the player's drop changes the row (rule 3).
+  - **Piece cards** (DB-12). A piece's card dropped on the slip ticks that piece as the party's kit, under the form's rule of a piece each at most. A card comes from the armoury ledger, lifted, by dragging a piece's line out of it, or is a piece lying at the desk dropped itself. A card dragged off the slip unticks it. The pieces stay where they are kept until the party leaves, as now.
+  - **The gauge moves** as the row and the kit change: `cover_view(quest_id, member_ids, kit_uids)`.
+  - **"Call them over"**, in black ink at the slip's foot: those in the row walk to the counter, and the talk view opens with the dispatch form filled from the desk (the names and the kit). From there it goes as now: Offer the job, the ticks and crosses, the route, the seal.
+  - **The tag path stays** (rule 6). Calling someone over from their tags still works, and adds their sheet card to the desk's row. The row and the form are one list.
+  - **After the seal**, the slip is clipped in the tracking book, as now. The folders go back under the desk, and the piece cards are gone.
+- **Missing lines at the desk** (DR-9). The short form for a missing line or a "?" level moves from the dispatch form to the slip on the desk. The book it needs is opened from the bookends, lifted beside the slip.
+- **Tests:**
+  - `test_dispatch_counter.gd`, `test_counter.gd` and `test_talk_view.gd`: the form filled from the desk's row; the tag path adds to the row; the books along the talk view's edge.
+  - A new `tests/test_desk_dispatch.gd`: a card dropped beside the slip joins; one nudged there by the motion does not; a piece's card ticks and unticks; the gauge follows `cover_view`; "Call them over" brings them to the counter with the form filled in.
+  - `test_ui_books.gd`: the books in the bookends and along the talk view's edge, in place of beside the form.
+
+## 11. Stage DS7: the book of enchantments
+
+- As `enchantments-book-requirements.md` section 6 sets out:
+  - `BookViews` gains the third book;
+  - `BookLearning` keeps its filled-in lines;
+  - `ClerkBook` gains section tabs, the table row and the rune row;
+  - the rune shapes move from the reading kit into `ui/art/runes.gd`;
+  - `data/reports/enchantments_book.json` holds its words, as drafts.
+- It lies in the reading kit's book place, and on the kits' shelf between the kits (DS3).
+- **The links from the rune sheet** (requirements 3.1): a lit rune, a skill, a count or a mark turns the book to its line.
+- The Alchemy section waits for redesign section 20 to be in the repository (requirements question 1). Without it, the book is built without that section and the materials index.
+- **Tests:** as the requirements note's section 6 lists.
+
+## 12. The alchemy kit, with K10
+
+Not a stage of this brief. K10 builds alchemy's simulation, and its screen is this kit (the brief's K10 screen bullet points here). The kit holds the mortar, kettle, still and crucible, a reagent rack and the book of enchantments (desk-redesign section 7). Each process is done by hand: a material dropped in a tool and worked (the pestle ground, the kettle steeped, the still run, the crucible fired). What is made goes to the stockroom shelf (DS3). Until K10 is on, the Alchemy stop is pinned (DB-10).
+
+## 13. Onboarding, the README and the screenshots
+
+- **The tutorial week.** Six lessons wait for or speak of the desk top: `d1_look_down`, `d1_pin`, `d3_party`, `d4_armoury`, `d4_appraise` and `d5_crate` in `data/onboarding/lessons/`. Their `seen` checks and their words are rewritten for the new desk with DS2 and DS3; the screen stops reporting `"desk_top"` as seen. Words are drafts for David.
+  - `d1_look_down` becomes looking under the desk and back.
+  - `d3_party` follows the new dispatch with DS6.
+  - `d5_crate` finds the crate under the desk.
+  - No new lesson for the lever (DB-13): its hover names each stop and its key.
+- **The README:** "How to play", "Project layout", the status rows and the data files, with each stage.
+- **`tools/screenshot.gd`:** the hall and desk at rest; under the desk; leaned in on the map; the reading kit mid-reading; the desk mid-dispatch with a slip, cards and a piece; the talk view with a book open. Each at 1080 and 1200 high, as now.
+- **Documents**, with the last stage:
+  - `layout-requirements.md` marks DSK-5 superseded by DR-19 (desk-redesign 11);
+  - `desk-redesign.md` notes what was built and where it differs;
+  - `dispatch-puzzle-build-brief.md` marks K-54 (the book beside the form) superseded by DR-9b.
+
+## 14. Decisions this brief takes
+
+| # | Question | Decision |
+| --- | --- | --- |
+| DB-1 | Rows for each state | At rest: hall 216 art rows, desk 144. Leaned in: strip 108, desk 252. Under the desk: the whole screen. The extra rows of a taller window go above, as now |
+| DB-2 | How the desk "grows" when leaned in (DR-22) with no scaling of pixel art | Things keep their places in state 1's desk space. Leaning in spreads those places over the taller desk (y times 7/4), snapped to the grid, with sprites unchanged. Nothing on the desk moves while leaned in |
+| DB-3 | What the strip shows | The hall's own bottom 108 rows, not a second painting. The hall at 216 rows keeps the counter and the lower half of the door inside them |
+| DB-4 | Papers taller than the desk (a form is 250 art rows, the desk 144) | Papers that fit lie readable (slip, sheet card, stub). Taller papers rest as a small picture of their page and are read lifted, full size, over the hall. Two lifted at most |
+| DB-5 | The "sheets" laid beside a slip (DR-3, DR-8) | A sheet card, 120 by 136 art pixels: name, class, rank, skills and levels. It is the face of a folder on the desk. Four and a slip fit across the desk |
+| DB-6 | Clicks on people in the strip | They work: the view levels first (the map folded, the lever to Desk), then their tags open |
+| DB-7 | The bell (L6) against DR-40 | The bell rings only while the clerk is away from the desk (hallway, rooms), as now. At the desk, leaned in or under it, nothing rings |
+| DB-8 | Things the simulation puts on the counter (`room` "counter"), and DR-7's loot that lands on the desk | They are drawn in the desk's back band, where the counter meets the desk. The simulation is unchanged |
+| DB-9 | Keys for the lever (DR-31), since 1 to 8 at the desk already go to rooms (SCR-7) | D, R and A, engraved under each stop |
+| DB-10 | A stop whose switch is off | Pinned: the handle stops short, and the hover says why |
+| DB-11 | Which piece goes on the mat | An unread piece at the desk or in hand, dropped on it; or one picked in the armoury ledger, which moves the lever and lays it there. Swinging the glass over it opens the reading and spends the segment |
+| DB-12 | Where the items dropped on the slip come from | A piece's card, dragged from a line of the armoury ledger, or a piece lying at the desk. The pieces stay in the stores until the party leaves |
+| DB-13 | A tutorial lesson for the lever | None: the hover names each stop and its key. A lesson can be added if the playtest shows the need |
+| DB-14 | Which props move | Heavy props: things at the desk (pieces, goods), an ink pot (new, drawn for the desk), the coin pouch when brought up, and the reagent jars in a kit. Fixtures: candles, snuffer, stamp rack, lever, bookends, trays, spike, the hatch's rim. Stamps go back to their rack after use, as now |
+| DB-15 | What can fall off the front edge (DR-15) | Heavy props only. A paper slides to a stop at the edge, so no slip is lost under the desk |
+| DB-16 | Where the crate goes, with the desk top gone | Under the desk, beside the drawer |
+
+## 15. Pull requests, in order
+
+1. **DS1:** the motion and the `desk` key. No change on screen.
+2. **DS2 and DS3 together:** the hall at 60%, the desk, papers resting and lifted, the sheet card, the desk top gone, under the desk reworked, and the tutorial lessons that spoke of the desk top. They go together because removing the desk top leaves its things with nowhere to be until both are in.
+3. **DS4:** leaning in and the map.
+4. **DS5:** the lever, the hatch and the reading kit.
+5. **DS6:** the talk view's books, results on the desk, and dispatch at the desk.
+6. **DS7:** the book of enchantments. It can be built alongside DS6 once DS5 is in.
+
+Each pull request runs the tests it touches, as `CLAUDE.md` says. The last one runs everything with `--slow`. Since no stage but DS7 changes the simulation, the golden masters should stand. If they move, find out why before recording them again.
+
+## 16. Done when
+
+Played by hand at 1920 by 1080 and 1920 by 1200:
+
+- The hall and the desk share the screen 60 to 40. Everyone at the counter and the tables can be clicked.
+- Down goes under the desk and Up comes back, the desk's front edge becoming the underside of the desk top.
+- A piece pushed into another nudges it. A piece pushed off the front edge is found on the floor under the desk and comes back to the desk.
+- A posting's slip lands at the back edge. A slip laid in the workspace, with two sheet cards beside it and a piece's card on it, shows the gauge moving. "Call them over" brings both to the counter, and the job is offered and sealed as before.
+- The lever on R raises the reading kit. A piece is read by jars dragged onto runes, left half read on D, and found as it was on R. The book of enchantments turns to a rune clicked on the sheet.
+- The map unfolds with the view leaning in, and folds back with the desk as it was.
+- Nothing rings, moves or prompts at the desk when someone walks in. The strip shows them.
+
+## 17. Open questions for David
+
+1. **DB-12, the pieces on the slip.** The redesign says items are dropped on the slip, but the pieces live in the stores down the hallway. This brief uses a piece's card from the armoury ledger so no trip is needed. Fetching the pieces themselves would be more physical, and more of the "filing paperwork" the playtest warned against.
+2. **DB-4, tall papers.** Reading a form or a file lifted over the hall keeps the desk at 40% but hides most of the hall while it is up. The other way is a desk that grows when a paper is opened, as the lean does.
+3. **The hall at 216 rows** is the code-painted stand-in laid again. Drawn art for the hall, when it comes, has to keep the marks DS2 lists.
