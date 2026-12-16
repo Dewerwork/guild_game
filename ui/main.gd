@@ -592,10 +592,21 @@ func _wants_tutorial() -> bool:
 	return use_settings and bool(settings.get_value("game/tutorial", true))
 
 
+## For now, while the reading at the desk is being tried out, every new
+## campaign the game starts holds the test shelf (Reading.stock_test_shelf).
+## Set it false, or take it out, once that is done. Tests and tools, which
+## keep no settings, start without the shelf unless --reading-test asks.
+const READING_TEST_SHELF := true
+
+
 ## Whether a new campaign starts with unread pieces and reagents to try the
-## glass on (Reading.stock_test_shelf): --reading-test on the command line.
+## glass on: --reading-test or --no-reading-test on the command line, or else
+## READING_TEST_SHELF in the game itself.
 func _wants_reading_test() -> bool:
-	return OS.get_cmdline_user_args().has("--reading-test")
+	for arg: String in OS.get_cmdline_user_args():
+		if arg in ["--reading-test", "--no-reading-test"]:
+			return arg == "--reading-test"
+	return READING_TEST_SHELF and use_settings
 
 
 func _pick_seed() -> int:

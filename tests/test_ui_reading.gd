@@ -305,3 +305,17 @@ func test_the_dispatch_form_offers_no_reagent_as_kit() -> void:
 			reagents += 1
 			assert_null(form.find_child("PartyKit_%d" % int(entry["uid"]), true, false), "%s stays home" % entry["item"])
 	assert_gt(reagents, 0, "the stores hold reagents")
+
+
+## While the reading is tried out, the game itself starts every new campaign
+## with the test shelf (ui/main.gd); tests and tools, which keep no settings,
+## start without it.
+func test_the_game_starts_with_the_test_shelf_while_it_is_switched_on() -> void:
+	var fresh := Main.new()
+	fresh.use_settings = true
+	assert_eq(fresh._wants_reading_test(), Main.READING_TEST_SHELF, "the game, as the switch says")
+	fresh.use_settings = false
+	assert_false(fresh._wants_reading_test(), "tests and tools play without it unless they ask")
+	fresh.free()
+	var stores: Array = main.sim.armoury.filter(func(entry: Dictionary) -> bool: return Reading.is_unread(entry, main.sim.data))
+	assert_eq(stores.size(), 0, "this test's campaign has no shelf")
