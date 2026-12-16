@@ -817,7 +817,8 @@ func on_desk(at: Vector2) -> Vector2:
 ## spread place. The catchers stay until the view is level again.
 func _lay_lean() -> void:
 	var rise := roundf((DESK_TOP - STRIP) * lean_amount / S) * S
-	hall.position.y = -rise
+	# The hall keeps its own lift (its ceiling above the stage) as it rises.
+	hall.position.y = HallScene.TOP_LEFT.y - rise
 	_evening_light.position.y = -Picture.EXTRA_TOP - rise
 	surface.position.y = DESK_TOP - rise
 	surface.size.y = DESK.size.y + rise

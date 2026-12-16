@@ -253,6 +253,20 @@ func test_leaving_the_desk_takes_the_kit_down_and_levels_it() -> void:
 	assert_eq(main.desk_view.lean_amount, 0.0)
 
 
+func test_the_hall_stands_on_the_desk_again_after_a_kit() -> void:
+	await _on_the_desk()
+	var desk := main.desk_view
+	var level := desk.hall.position.y
+	_key(KEY_R)
+	await main.lever_settled()
+	assert_almost_eq(desk.hall.position.y + desk.hall.size.y, float(DeskView.STRIP), 0.5, "leaned in, its bottom rows are the strip")
+	_key(KEY_D)
+	await main.lever_settled()
+	assert_eq(desk.hall.position.y, level, "the hall back where it began")
+	assert_almost_eq(desk.hall.position.y + desk.hall.size.y, float(DeskView.DESK_TOP), 0.5,
+		"so the people stand at the counter, not sunk behind the desk")
+
+
 func test_the_hatch_pushes_things_off_before_opening_and_none_joins_anything() -> void:
 	await _on_the_desk()
 	var desk := main.desk_view
