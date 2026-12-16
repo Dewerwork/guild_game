@@ -203,6 +203,18 @@ exactly, start with that seed:
 godot --path . -- --seed=42
 ```
 
+To try reading at the desk without waiting for parties to bring pieces home,
+start with `--reading-test`. A new campaign then begins with nine unread
+pieces in the Armoury, one of each kind of card the glass reads differently
+(a Boost alone, Grants alone, both, a maker's mark, each of the four curses,
+and a spare cell's), and six measures of every reagent, Soul's included
+(`Reading.stock_test_shelf`). It affects new campaigns only, and does
+nothing with `items.reading` off:
+
+```bash
+godot --path . -- --reading-test --no-tutorial
+```
+
 ### How to play
 
 **Wenna's last week.** A new campaign begins on the first of Wenna Coll's

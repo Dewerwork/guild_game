@@ -501,3 +501,33 @@ func test_an_unread_piece_is_not_appraised_but_other_things_are() -> void:
 
 func test_the_reagents_and_the_words_check_clean() -> void:
 	assert_eq(Reading.validate(H.content_data(ON)), [] as Array[String])
+
+
+## The command line's --reading-test (ui/main.gd): an unread piece in the
+## Armoury for each kind of card, and enough of every reagent, Soul's from a
+## part, to read them with.
+func test_the_test_shelf_holds_a_piece_of_each_kind_and_reagents_to_read_them() -> void:
+	var sim := _sim()
+	var pieces := Reading.stock_test_shelf(sim)
+	var shapes: Array[String] = []
+	for uid: int in pieces:
+		var entry := sim.find_stored(uid)
+		assert_true(Reading.is_unread(entry, sim.data), str(entry["item"]))
+		assert_eq(str(entry["room"]), "armoury")
+		shapes.append(Reading.test_shape(Enchant.of_item(sim.data.item_def(str(entry["item"])))))
+	for shape: String in ["spare", Enchant.BOOST, Enchant.GRANT, "both", Enchant.MAKER] + Enchant.CURSES:
+		assert_true(shapes.has(shape), "a piece that is %s" % shape)
+	assert_eq(shapes.size(), pieces.size(), "one piece of each kind")
+	for row: Dictionary in Reading.tray(sim):
+		assert_true(int(row["count"]) >= Reading.TEST_MEASURES, "measures of %s" % row["aspect"])
+	# Run again, it adds pieces but no reagents past the measure.
+	var before := Reading.measures(sim, "fire").size()
+	Reading.stock_test_shelf(sim)
+	assert_eq(Reading.measures(sim, "fire").size(), before)
+
+
+func test_the_test_shelf_stocks_nothing_with_reading_off() -> void:
+	var sim := _sim({"items.reading": false})
+	var before := sim.armoury.size()
+	assert_eq(Reading.stock_test_shelf(sim), [] as Array[int])
+	assert_eq(sim.armoury.size(), before)
