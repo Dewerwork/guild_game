@@ -18,6 +18,9 @@ Everything lives in `res://prototype/hall3d/`:
 | `shaders/` | The style filter, the outline pass, the sunlight shafts |
 | `tools/` | Command-line screenshots and marks export |
 | `hall3d_marks.json` | The staging marks, projected to the 640 by 360 picture |
+| `hall3d_guild_hall.tscn` | The same look test around the guild hall model (see [The guild hall model](#the-guild-hall-model)) |
+| `guild_hall/` | The guild hall model: 47 meshes, its scene and its script |
+| `hall3d_guild_hall_marks.json` | The guild hall's staging marks |
 
 Palette v2 is read from `res://art/palette/guild_palette_v2.gpl`, the
 style guide's palette file. Every colour in the hall (placeholders, lights,
@@ -63,6 +66,8 @@ xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl
 It saves `morning.png`, `day.png`, `evening.png` and `night.png` at 1920 by
 1080. `--times=day,night` takes only some; `--raw` also saves each without the
 palette lock and outline; `--edges` saves what the outline pass found.
+`--scene=res://prototype/hall3d/hall3d_guild_hall.tscn` takes the guild hall
+instead, and `--prefix=guild_hall_` puts a word in front of each file's name.
 
 ## Swap in a model
 
@@ -298,7 +303,10 @@ Press **Export marks** on the root (under Editing), or from the command line:
 godot --headless --path . -s res://prototype/hall3d/tools/export_marks.gd
 ```
 
-Either writes `res://prototype/hall3d/hall3d_marks.json`: the camera, and for
+Either writes the root's `marks_file`: `res://prototype/hall3d/hall3d_marks.json`
+for this hall, `hall3d_guild_hall_marks.json` for the guild hall. The
+command line exports both scenes; `--scene=PATH` exports one. The file holds
+the camera, and for
 each mark its fields, its place in the hall in metres, where its foot point
 lands on the 640 by 360 picture (`screen`), where the top of a head would be
 (`head`: 1.7 m up standing, 1.3 m sitting), how far it is from the eye,
@@ -306,6 +314,113 @@ whether any of a person there would show (`in_picture`), and whether the foot
 point itself does (`foot_in_picture`: at the counter the feet are below the
 picture's edge). Export again after moving marks or the camera: the test
 checks that the file matches the hall.
+
+## The guild hall model
+
+`hall3d_guild_hall.tscn` is a second look test: the same desk camera, filter,
+time of day, marks and stand-ins, around the guild hall model in `guild_hall/`
+(from `Adventurers_Guild_Hall_Godot4.zip`) in place of the placeholder props.
+Open it and run it like `hall3d.tscn`; the keys are the same.
+
+| Morning | Day |
+| --- | --- |
+| ![Morning](hall3d-shots/guild_hall_morning.png) | ![Day](hall3d-shots/guild_hall_day.png) |
+| **Evening** | **Night** |
+| ![Evening](hall3d-shots/guild_hall_evening.png) | ![Night](hall3d-shots/guild_hall_night.png) |
+
+### What it takes to show it
+
+The model is a level asset, made to be looked at from outside as a cutaway,
+with its own lights. To see it from the clerk's seat:
+
+- **Its colours.** Godot 4.7's glTF import never turns on "vertex colour as
+  albedo" for the first material in each file, though it does for the others.
+  The first material is usually `Matte`, so most of the hall came in white.
+  `guild_hall.gd` turns it on for every surface that has vertex colours, when
+  the hall loads, and `Hall3DProp` does the same for models in `models/`.
+  That and the paths are the only changes to the asset's own files.
+- **Its size.** The asset says one unit is a metre, but its furniture is
+  about 1.3 times life size (tables 0.97 m high, the counter 1.3 m, the doors
+  2.8 m). It is placed at 0.77, turned half round, with the clerk's chair on
+  the origin: the floor is at 0 and the desk camera looks down -Z, out at the
+  door, as in the first hall.
+- **Every wall up.** The front wall, the right wall, the roof and the trusses
+  are switched on; the asset hides them, for its cutaway view.
+- **The adapter.** `Room` (`scripts/whole_hall.gd`, `Hall3DWholeHall`) reads
+  the model each time it loads and:
+  - takes out the window glass (material `Glazed`), so the sky shows
+    through, and puts a daylight (sky pane, fill light, sun shaft, dust) at
+    each of the nine windows;
+  - puts a flickering light at every flame (materials `flame` and `ember`):
+    flames close together share one, and the one by the embers is the hearth,
+    which casts shadows;
+  - switches off the asset's own `LocalLights`;
+  - cuts the big pieces (walls, floor, roof, trusses) into 2 m tiles.
+
+The tiles are for the renderer. The Compatibility renderer lights each mesh
+with at most eight omni lights and eight spot lights and leaves out the rest
+without a warning, so a 12 m wall near sixteen flames would show only some of
+them. Cut into tiles, each piece is near few enough lights. With the settings
+as they are, no piece takes more than eight of either; the test checks it.
+
+Because the adapter works from the model each time, moving furniture in
+`guild_hall/guild_hall.tscn`, or swapping one of its meshes, moves the lights
+with it. After moving furniture, export the marks again: the test checks that
+every standing mark is clear of the hall's collision boxes.
+
+The adapter's settings, on `Room`:
+
+| Setting | What it does |
+| --- | --- |
+| `clear_window_glass`, `own_lights`, `window_light`, `flame_light` | Each step above, on or off |
+| `candle_energy`, `candle_range` | One candle's light; flames that share a light make it brighter and reach further, by the square root of how many |
+| `hearth_energy`, `hearth_range` | The hearth's light |
+| `flame_merge` | How close flames are to share a light, in metres |
+| `window_fill_range`, `window_fill_angle` | How far and how wide each window's fill light reaches |
+| `window_motes` | Dust motes at each window |
+| `tile_size` | The tiles' size; 0 leaves the pieces whole |
+
+A longer candle range or a wider window fill can put a piece over eight
+lights; the test names the piece.
+
+### The layout
+
+The model's hall is laid out differently from the first hall. From the clerk's
+seat:
+
+- the counter runs across the front, with the asset's ledger, inkwell, quill
+  and candle on it, close to the eye and so large in the picture;
+- the entrance is straight ahead at the far end, with two tables on the right
+  and one running into the picture on the left;
+- the hearth is on the right wall, out of the picture; the quest board is on
+  the wall behind the clerk.
+
+The marks are placed for this layout: the counter, a queue running back from
+it (left of the door, so the door shows), two waiting spots, the tables'
+seats, the walls, the hearth, the door and the board. Eleven of the 33 are
+out of the picture (table 2, just off the right edge, two of table 1's near
+seats, a spot on the left wall, the hearth and the board); the marks file
+says which (`in_picture`).
+
+### The asset's own notes
+
+From the README that came with it (not copied, with its demo scene, project
+file and preview pictures):
+
+- Y is up, the entry faces +Z in the file, the floor surface is at Y 0.16,
+  and the floor plan is about 12 by 9.6 m.
+- The root of `guild_hall.tscn` has `show_front_wall`, `show_right_wall`,
+  `show_roof`, `show_trusses` and `doors_open`, and the methods
+  `set_cutaway()` and `set_doors_open()`. Hidden walls keep their collision.
+- `NavigationRegion/Architecture` holds the building. The reception,
+  furniture, quest board, hearth, storage and decorations are in their own
+  nodes, each model with its own pivot and collider: move the parent node to
+  move a piece and its collider. Things on a table follow the table, and the
+  ledger's things follow the counter.
+- `Markers/` holds the asset's own approach points (the entry, customer and
+  clerk, the board, the hearth, the tables). The look test uses its own marks.
+- The collision boxes are on physics layer 1. Navigation is set up but not
+  baked: select `NavigationRegion` and bake it in the editor.
 
 ## The test
 
@@ -326,10 +441,29 @@ loads the hall and checks that:
 - every flame has its own seed;
 - `hall3d_marks.json` matches the hall, and every mark is in the picture.
 
-Run it on its own with:
+`tests/test_hall3d_guild_hall.gd` does the same for the guild hall, and
+checks that:
+
+- every wall and the roof are up and the asset's own lights are off;
+- all 47 meshes load, and every vertex-coloured surface shows its colours;
+- the hall is at real size (the floor at 0, tables 0.75 m, the counter 1 m);
+- the desk camera sits over the clerk's chair at seated eye height, with the
+  counter in front and the door in the picture;
+- each of the nine windows has a daylight and no glass is drawn in them;
+- every flame has a light at it with its own seed, and one hearth casts
+  shadows;
+- each time of day sets the windows, the sun and the flames;
+- no piece of the hall, nor any stand-in, is reached by more than eight omni
+  or eight spot lights, by day and at night;
+- a long triangle is cut at the tile borders without losing any of it;
+- every mark is filled in, and every standing mark is clear of the furniture;
+- `hall3d_guild_hall_marks.json` matches the hall, and the counter, the queue
+  and the door are in the picture.
+
+Run them on their own with:
 
 ```bash
-godot --headless -s tools/run_tests.gd --path . -- --file=test_hall3d_prototype.gd
+godot --headless -s tools/run_tests.gd --path . -- --file=test_hall3d_prototype.gd,test_hall3d_guild_hall.gd
 ```
 
 ## What was guessed
@@ -351,3 +485,12 @@ godot --headless -s tools/run_tests.gd --path . -- --file=test_hall3d_prototype.
   itself a third of the way down instead.
 - **The light setups' numbers**, tuned by eye on the renders in the pull
   request.
+- **The guild hall's scale**, 0.77, from its furniture: tables to 0.75 m, the
+  counter to 1 m, the doors to 2.2 m.
+- **The guild hall's camera**: 1.32 m over the clerk's chair, 5 cm forward,
+  field of view 48, lens shift (0.25, 0.22), chosen to show the door and the
+  tables on both sides. The ledger and candle are the asset's own and
+  sit just in front of the eye; move them in `guild_hall/guild_hall.tscn`, or
+  raise the camera, to give the room more of the picture.
+- **What counts as a window**: glass at least 0.4 m wide and tall and under
+  0.15 m thick. Other glass (bottles, lanterns) stays.

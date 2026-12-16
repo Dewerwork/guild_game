@@ -1,0 +1,755 @@
+[gd_scene load_steps=82 format=3]
+
+[ext_resource type="Script" path="res://prototype/hall3d/guild_hall/guild_hall.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/foundation.glb" id="2_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/wide_oak_planks.glb" id="3_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/back_wall.glb" id="4_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/left_wall.glb" id="5_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/right_wall.glb" id="6_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/front_wall.glb" id="7_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/door_right.glb" id="8_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/door_left.glb" id="9_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/stone_fireplace.glb" id="10_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/main_counter.glb" id="11_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/return_counter.glb" id="12_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/ledger_and_supplies.glb" id="13_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/archive_shelves.glb" id="14_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/noticeboard.glb" id="15_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/guild_banners.glb" id="16_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/wall_sconces.glb" id="17_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/right_sconces.glb" id="18_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/front_sconces.glb" id="19_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/entrance_runner.glb" id="20_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/reception_runner.glb" id="21_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/hearth_rug.glb" id="22_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_01.glb" id="23_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_01_bench_1.glb" id="24_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_01_bench_2.glb" id="25_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_01_setting.glb" id="26_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_02.glb" id="27_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_02_bench_1.glb" id="28_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_02_bench_2.glb" id="29_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_02_setting.glb" id="30_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_03.glb" id="31_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_03_bench_1.glb" id="32_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_03_bench_2.glb" id="33_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/table_03_setting.glb" id="34_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/clerk_chair.glb" id="35_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/waiting_chair_a.glb" id="36_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/waiting_chair_b.glb" id="37_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/weapon_rack.glb" id="38_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/barrel_01.glb" id="39_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/barrel_02.glb" id="40_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/barrel_03.glb" id="41_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/crate_stack_01.glb" id="42_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/crate_stack_02.glb" id="43_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/chest.glb" id="44_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/gables.glb" id="45_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/timber_trusses.glb" id="46_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/shingled_roof.glb" id="47_mesh"]
+[ext_resource type="PackedScene" path="res://prototype/hall3d/guild_hall/meshes/exterior_chimney.glb" id="48_mesh"]
+
+[sub_resource type="NavigationMesh" id="NavMesh_guild"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.25
+agent_height = 1.65
+agent_max_climb = 0.15
+filter_baking_aabb = AABB(-5.6, -0.15, -4.4, 11.2, 2.35, 8.8)
+
+[sub_resource type="BoxShape3D" id="Box_001"]
+size = Vector3(12.16, 0.56, 9.76)
+
+[sub_resource type="BoxShape3D" id="Box_002"]
+size = Vector3(12, 4.14, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_003"]
+size = Vector3(0.45, 4.14, 9.6)
+
+[sub_resource type="BoxShape3D" id="Box_004"]
+size = Vector3(0.45, 4.14, 9.6)
+
+[sub_resource type="BoxShape3D" id="Box_005"]
+size = Vector3(4.84, 4.14, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_006"]
+size = Vector3(4.84, 4.14, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_007"]
+size = Vector3(2.32, 1.22, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_008"]
+size = Vector3(1.1, 2.81, 0.22)
+
+[sub_resource type="BoxShape3D" id="Box_009"]
+size = Vector3(1.1, 2.81, 0.22)
+
+[sub_resource type="BoxShape3D" id="Box_010"]
+size = Vector3(1.85, 4.28, 3.60916)
+
+[sub_resource type="BoxShape3D" id="Box_011"]
+size = Vector3(4.5, 1.3, 1.0875)
+
+[sub_resource type="BoxShape3D" id="Box_012"]
+size = Vector3(0.98, 1.3, 1.34)
+
+[sub_resource type="BoxShape3D" id="Box_013"]
+size = Vector3(2.92, 3.15, 0.7315)
+
+[sub_resource type="BoxShape3D" id="Box_014"]
+size = Vector3(2.3, 0.9735, 1.114)
+
+[sub_resource type="BoxShape3D" id="Box_015"]
+size = Vector3(2.02, 0.605, 0.48)
+
+[sub_resource type="BoxShape3D" id="Box_016"]
+size = Vector3(2.02, 0.605, 0.48)
+
+[sub_resource type="BoxShape3D" id="Box_017"]
+size = Vector3(2.3, 0.9735, 1.114)
+
+[sub_resource type="BoxShape3D" id="Box_018"]
+size = Vector3(2.02, 0.605, 0.48)
+
+[sub_resource type="BoxShape3D" id="Box_019"]
+size = Vector3(2.02, 0.605, 0.48)
+
+[sub_resource type="BoxShape3D" id="Box_020"]
+size = Vector3(1.114, 0.9735, 2.3)
+
+[sub_resource type="BoxShape3D" id="Box_021"]
+size = Vector3(0.48, 0.605, 2.02)
+
+[sub_resource type="BoxShape3D" id="Box_022"]
+size = Vector3(0.48, 0.605, 2.02)
+
+[sub_resource type="BoxShape3D" id="Box_023"]
+size = Vector3(0.58, 1.175, 0.57)
+
+[sub_resource type="BoxShape3D" id="Box_024"]
+size = Vector3(0.58, 1.175, 0.57)
+
+[sub_resource type="BoxShape3D" id="Box_025"]
+size = Vector3(0.58, 1.175, 0.57)
+
+[sub_resource type="BoxShape3D" id="Box_026"]
+size = Vector3(0.855, 2.26, 2.24)
+
+[sub_resource type="BoxShape3D" id="Box_027"]
+size = Vector3(0.7012, 0.786, 0.7012)
+
+[sub_resource type="BoxShape3D" id="Box_028"]
+size = Vector3(0.622, 0.656, 0.622)
+
+[sub_resource type="BoxShape3D" id="Box_029"]
+size = Vector3(0.6814, 0.766, 0.6814)
+
+[sub_resource type="BoxShape3D" id="Box_030"]
+size = Vector3(0.68, 1.0075, 0.6725)
+
+[sub_resource type="BoxShape3D" id="Box_031"]
+size = Vector3(0.77, 1.0575, 0.7625)
+
+[sub_resource type="BoxShape3D" id="Box_032"]
+size = Vector3(0.751, 0.8475, 1.1)
+
+[node name="GuildHall" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="NavigationRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh_guild")
+
+[node name="Architecture" type="Node3D" parent="NavigationRegion"]
+
+[node name="PermanentWalls" type="Node3D" parent="NavigationRegion/Architecture"]
+
+[node name="FrontWall" type="Node3D" parent="NavigationRegion/Architecture"]
+visible = false
+
+[node name="RightWall" type="Node3D" parent="NavigationRegion/Architecture"]
+visible = false
+
+[node name="Roof" type="Node3D" parent="NavigationRegion/Architecture"]
+visible = false
+
+[node name="Trusses" type="Node3D" parent="NavigationRegion/Architecture"]
+visible = false
+
+[node name="Hearth" type="Node3D" parent="NavigationRegion"]
+
+[node name="Reception" type="Node3D" parent="NavigationRegion"]
+
+[node name="QuestBoard" type="Node3D" parent="NavigationRegion"]
+
+[node name="Decor" type="Node3D" parent="NavigationRegion"]
+
+[node name="Rugs" type="Node3D" parent="NavigationRegion"]
+
+[node name="Furniture" type="Node3D" parent="NavigationRegion"]
+
+[node name="Equipment" type="Node3D" parent="NavigationRegion"]
+
+[node name="Storage" type="Node3D" parent="NavigationRegion"]
+
+[node name="Foundation" type="Node3D" parent="NavigationRegion/Architecture"]
+position = Vector3(0, -0.4, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/Foundation" instance=ExtResource("2_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/Foundation"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/Foundation/Collision"]
+position = Vector3(0, 0.28, 0)
+shape = SubResource("Box_001")
+
+[node name="WideOakPlanks" type="Node3D" parent="NavigationRegion/Architecture"]
+position = Vector3(0, 0.05, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/WideOakPlanks" instance=ExtResource("3_mesh")]
+
+[node name="BackWall" type="Node3D" parent="NavigationRegion/Architecture/PermanentWalls"]
+position = Vector3(0, 0.14, -4.795)
+
+[node name="Model" parent="NavigationRegion/Architecture/PermanentWalls/BackWall" instance=ExtResource("4_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/PermanentWalls/BackWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/PermanentWalls/BackWall/Collision"]
+position = Vector3(0, 2.09, -0.005)
+shape = SubResource("Box_002")
+
+[node name="LeftWall" type="Node3D" parent="NavigationRegion/Architecture/PermanentWalls"]
+position = Vector3(-5.995, 0.14, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/PermanentWalls/LeftWall" instance=ExtResource("5_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/PermanentWalls/LeftWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/PermanentWalls/LeftWall/Collision"]
+position = Vector3(-0.005, 2.09, 0)
+shape = SubResource("Box_003")
+
+[node name="RightWall" type="Node3D" parent="NavigationRegion/Architecture/RightWall"]
+position = Vector3(5.995, 0.14, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/RightWall/RightWall" instance=ExtResource("6_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/RightWall/RightWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/RightWall/RightWall/Collision"]
+position = Vector3(0.005, 2.09, 0)
+shape = SubResource("Box_004")
+
+[node name="FrontWall" type="Node3D" parent="NavigationRegion/Architecture/FrontWall"]
+position = Vector3(0, 0.135, 4.8445)
+
+[node name="Model" parent="NavigationRegion/Architecture/FrontWall/FrontWall" instance=ExtResource("7_mesh")]
+
+[node name="WallCollision1" type="StaticBody3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall/WallCollision1"]
+position = Vector3(-3.58, 2.095, -0.0445)
+shape = SubResource("Box_005")
+
+[node name="WallCollision2" type="StaticBody3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall/WallCollision2"]
+position = Vector3(3.58, 2.095, -0.0445)
+shape = SubResource("Box_006")
+
+[node name="LintelCollision" type="StaticBody3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/FrontWall/FrontWall/LintelCollision"]
+position = Vector3(0, 3.555, -0.0445)
+shape = SubResource("Box_007")
+
+[node name="DoorRight" type="Node3D" parent="NavigationRegion/Architecture/FrontWall"]
+position = Vector3(1.12, 0.16, 4.8)
+
+[node name="Model" parent="NavigationRegion/Architecture/FrontWall/DoorRight" instance=ExtResource("8_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/FrontWall/DoorRight"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/FrontWall/DoorRight/Collision"]
+position = Vector3(-0.555, 1.41, 0)
+shape = SubResource("Box_008")
+
+[node name="DoorLeft" type="Node3D" parent="NavigationRegion/Architecture/FrontWall"]
+position = Vector3(-1.12, 0.16, 4.8)
+
+[node name="Model" parent="NavigationRegion/Architecture/FrontWall/DoorLeft" instance=ExtResource("9_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Architecture/FrontWall/DoorLeft"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Architecture/FrontWall/DoorLeft/Collision"]
+position = Vector3(0.555, 1.41, 0)
+shape = SubResource("Box_009")
+
+[node name="StoneFireplace" type="Node3D" parent="NavigationRegion/Hearth"]
+position = Vector3(-5.125, 0.145, -0.396251)
+
+[node name="Model" parent="NavigationRegion/Hearth/StoneFireplace" instance=ExtResource("10_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Hearth/StoneFireplace"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Hearth/StoneFireplace/Collision"]
+position = Vector3(0, 2.155, 0)
+shape = SubResource("Box_010")
+
+[node name="MainCounter" type="Node3D" parent="NavigationRegion/Reception"]
+position = Vector3(2.77, 0.16, -2.58625)
+
+[node name="Model" parent="NavigationRegion/Reception/MainCounter" instance=ExtResource("11_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Reception/MainCounter"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Reception/MainCounter/Collision"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("Box_011")
+
+[node name="ReturnCounter" type="Node3D" parent="NavigationRegion/Reception"]
+position = Vector3(4.6, 0.16, -3.34)
+
+[node name="Model" parent="NavigationRegion/Reception/ReturnCounter" instance=ExtResource("12_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Reception/ReturnCounter"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Reception/ReturnCounter/Collision"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("Box_012")
+
+[node name="LedgerAndSupplies" type="Node3D" parent="NavigationRegion/Reception/MainCounter"]
+position = Vector3(0.076467, 1.308, -0.255955)
+
+[node name="Model" parent="NavigationRegion/Reception/MainCounter/LedgerAndSupplies" instance=ExtResource("13_mesh")]
+
+[node name="ArchiveShelves" type="Node3D" parent="NavigationRegion/Reception"]
+position = Vector3(2.74, 0.21, -4.25425)
+
+[node name="Model" parent="NavigationRegion/Reception/ArchiveShelves" instance=ExtResource("14_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Reception/ArchiveShelves"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Reception/ArchiveShelves/Collision"]
+position = Vector3(0, 1.575, 0)
+shape = SubResource("Box_013")
+
+[node name="Noticeboard" type="Node3D" parent="NavigationRegion/QuestBoard"]
+position = Vector3(-2.82, 1.415, -4.3325)
+
+[node name="Model" parent="NavigationRegion/QuestBoard/Noticeboard" instance=ExtResource("15_mesh")]
+
+[node name="GuildBanners" type="Node3D" parent="NavigationRegion/Decor"]
+position = Vector3(-2.9867, 2.33, -1.158)
+
+[node name="Model" parent="NavigationRegion/Decor/GuildBanners" instance=ExtResource("16_mesh")]
+
+[node name="WallSconces" type="Node3D" parent="NavigationRegion/Decor"]
+position = Vector3(-0.80125, 2.54, -1.16125)
+
+[node name="Model" parent="NavigationRegion/Decor/WallSconces" instance=ExtResource("17_mesh")]
+
+[node name="RightSconces" type="Node3D" parent="NavigationRegion/Architecture/RightWall"]
+position = Vector3(5.549431, 2.55, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/RightWall/RightSconces" instance=ExtResource("18_mesh")]
+
+[node name="FrontSconces" type="Node3D" parent="NavigationRegion/Architecture/FrontWall"]
+position = Vector3(0, 2.55, 4.349431)
+
+[node name="Model" parent="NavigationRegion/Architecture/FrontWall/FrontSconces" instance=ExtResource("19_mesh")]
+
+[node name="EntranceRunner" type="Node3D" parent="NavigationRegion/Rugs"]
+position = Vector3(0, 0.1695, 2.94)
+
+[node name="Model" parent="NavigationRegion/Rugs/EntranceRunner" instance=ExtResource("20_mesh")]
+
+[node name="ReceptionRunner" type="Node3D" parent="NavigationRegion/Rugs"]
+position = Vector3(2.7, 0.1695, -1.34)
+
+[node name="Model" parent="NavigationRegion/Rugs/ReceptionRunner" instance=ExtResource("21_mesh")]
+
+[node name="HearthRug" type="Node3D" parent="NavigationRegion/Rugs"]
+position = Vector3(-3.91, 0.1695, -0.45)
+
+[node name="Model" parent="NavigationRegion/Rugs/HearthRug" instance=ExtResource("22_mesh")]
+
+[node name="Table01" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.62, 0.17, 1.91)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table01" instance=ExtResource("23_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table01"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table01/Collision"]
+position = Vector3(0, 0.48675, 0)
+shape = SubResource("Box_014")
+
+[node name="Table01Bench1" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.62, 0.155, 2.82)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table01Bench1" instance=ExtResource("24_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table01Bench1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table01Bench1/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_015")
+
+[node name="Table01Bench2" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.62, 0.155, 1)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table01Bench2" instance=ExtResource("25_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table01Bench2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table01Bench2/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_016")
+
+[node name="Table01Setting" type="Node3D" parent="NavigationRegion/Furniture/Table01"]
+position = Vector3(0.091467, 0.97, 0.02)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table01/Table01Setting" instance=ExtResource("26_mesh")]
+
+[node name="Table02" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.5, 0.17, -1.04)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table02" instance=ExtResource("27_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table02"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table02/Collision"]
+position = Vector3(0, 0.48675, 0)
+shape = SubResource("Box_017")
+
+[node name="Table02Bench1" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.5, 0.155, -0.13)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table02Bench1" instance=ExtResource("28_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table02Bench1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table02Bench1/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_018")
+
+[node name="Table02Bench2" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-2.5, 0.155, -1.95)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table02Bench2" instance=ExtResource("29_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table02Bench2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table02Bench2/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_019")
+
+[node name="Table02Setting" type="Node3D" parent="NavigationRegion/Furniture/Table02"]
+position = Vector3(0.091492, 0.968, 0.003634)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table02/Table02Setting" instance=ExtResource("30_mesh")]
+
+[node name="Table03" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(3.3, 0.17, 2.19)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table03" instance=ExtResource("31_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table03"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table03/Collision"]
+position = Vector3(0, 0.48675, 0)
+shape = SubResource("Box_020")
+
+[node name="Table03Bench1" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(4.21, 0.155, 2.19)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table03Bench1" instance=ExtResource("32_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table03Bench1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table03Bench1/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_021")
+
+[node name="Table03Bench2" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(2.39, 0.155, 2.19)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table03Bench2" instance=ExtResource("33_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/Table03Bench2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/Table03Bench2/Collision"]
+position = Vector3(0, 0.3075, 0)
+shape = SubResource("Box_022")
+
+[node name="Table03Setting" type="Node3D" parent="NavigationRegion/Furniture/Table03"]
+position = Vector3(0.002956, 0.97, -0.089408)
+
+[node name="Model" parent="NavigationRegion/Furniture/Table03/Table03Setting" instance=ExtResource("34_mesh")]
+
+[node name="ClerkChair" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(2.02, 0.16, -3.675)
+
+[node name="Model" parent="NavigationRegion/Furniture/ClerkChair" instance=ExtResource("35_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/ClerkChair"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/ClerkChair/Collision"]
+position = Vector3(0, 0.5875, 0)
+shape = SubResource("Box_023")
+
+[node name="WaitingChairA" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-1.3, 0.16, -3.725)
+
+[node name="Model" parent="NavigationRegion/Furniture/WaitingChairA" instance=ExtResource("36_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/WaitingChairA"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/WaitingChairA/Collision"]
+position = Vector3(0, 0.5875, 0)
+shape = SubResource("Box_024")
+
+[node name="WaitingChairB" type="Node3D" parent="NavigationRegion/Furniture"]
+position = Vector3(-0.54, 0.16, -3.725)
+
+[node name="Model" parent="NavigationRegion/Furniture/WaitingChairB" instance=ExtResource("37_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Furniture/WaitingChairB"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Furniture/WaitingChairB/Collision"]
+position = Vector3(0, 0.5875, 0)
+shape = SubResource("Box_025")
+
+[node name="WeaponRack" type="Node3D" parent="NavigationRegion/Equipment"]
+position = Vector3(-4.9525, 0.15, 3.58)
+
+[node name="Model" parent="NavigationRegion/Equipment/WeaponRack" instance=ExtResource("38_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Equipment/WeaponRack"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Equipment/WeaponRack/Collision"]
+position = Vector3(0, 1.14, 0)
+shape = SubResource("Box_026")
+
+[node name="Barrel01" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(-4.97, 0.16, -3.67)
+
+[node name="Model" parent="NavigationRegion/Storage/Barrel01" instance=ExtResource("39_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/Barrel01"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/Barrel01/Collision"]
+position = Vector3(0, 0.393, 0)
+shape = SubResource("Box_027")
+
+[node name="Barrel02" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(-4.22, 0.16, -3.92)
+
+[node name="Model" parent="NavigationRegion/Storage/Barrel02" instance=ExtResource("40_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/Barrel02"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/Barrel02/Collision"]
+position = Vector3(0, 0.328, 0)
+shape = SubResource("Box_028")
+
+[node name="Barrel03" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(5.13, 0.16, -3.87)
+
+[node name="Model" parent="NavigationRegion/Storage/Barrel03" instance=ExtResource("41_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/Barrel03"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/Barrel03/Collision"]
+position = Vector3(0, 0.383, 0)
+shape = SubResource("Box_029")
+
+[node name="CrateStack01" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(-4.83, 0.16, -2.85875)
+
+[node name="Model" parent="NavigationRegion/Storage/CrateStack01" instance=ExtResource("42_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/CrateStack01"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/CrateStack01/Collision"]
+position = Vector3(0, 0.50375, 0)
+shape = SubResource("Box_030")
+
+[node name="CrateStack02" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(4.98, 0.16, 3.97125)
+
+[node name="Model" parent="NavigationRegion/Storage/CrateStack02" instance=ExtResource("43_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/CrateStack02"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/CrateStack02/Collision"]
+position = Vector3(0, 0.52875, 0)
+shape = SubResource("Box_031")
+
+[node name="Chest" type="Node3D" parent="NavigationRegion/Storage"]
+position = Vector3(5.0145, 0.175, 0.53)
+
+[node name="Model" parent="NavigationRegion/Storage/Chest" instance=ExtResource("44_mesh")]
+
+[node name="Collision" type="StaticBody3D" parent="NavigationRegion/Storage/Chest"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Storage/Chest/Collision"]
+position = Vector3(0, 0.42375, 0)
+shape = SubResource("Box_032")
+
+[node name="Gables" type="Node3D" parent="NavigationRegion/Architecture/Roof"]
+position = Vector3(0, 4.238522, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/Roof/Gables" instance=ExtResource("45_mesh")]
+
+[node name="TimberTrusses" type="Node3D" parent="NavigationRegion/Architecture/Trusses"]
+position = Vector3(0, 3.209689, 0)
+
+[node name="Model" parent="NavigationRegion/Architecture/Trusses/TimberTrusses" instance=ExtResource("46_mesh")]
+
+[node name="ShingledRoof" type="Node3D" parent="NavigationRegion/Architecture/Roof"]
+position = Vector3(0, 4.211181, 0.00625)
+
+[node name="Model" parent="NavigationRegion/Architecture/Roof/ShingledRoof" instance=ExtResource("47_mesh")]
+
+[node name="ExteriorChimney" type="Node3D" parent="NavigationRegion/Architecture/Roof"]
+position = Vector3(-5.59, 4.34, -0.45)
+
+[node name="Model" parent="NavigationRegion/Architecture/Roof/ExteriorChimney" instance=ExtResource("48_mesh")]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="EntrySpawn" type="Marker3D" parent="Markers" groups=["guild_spawn"]]
+position = Vector3(0, 0.16, 3.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="ReceptionCustomer" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(2.65, 0.16, -1.55)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="ReceptionClerk" type="Marker3D" parent="Markers" groups=["guild_staff"]]
+position = Vector3(3, 0.16, -3.51)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="QuestBoardApproach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-2.8, 0.16, -3.58)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="HearthApproach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-3.95, 0.16, -0.42)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="EquipmentApproach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-4.05, 0.16, 3.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WaitingArea" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-0.8, 0.16, -2.9)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Table01Approach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-1.03, 0.16, 1.91)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Table02Approach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(-0.92, 0.16, -1.04)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Table03Approach" type="Marker3D" parent="Markers" groups=["guild_interaction"]]
+position = Vector3(3.3, 0.16, 3.75)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="LocalLights" type="Node3D" parent="."]
+
+[node name="HearthGlow" type="OmniLight3D" parent="LocalLights"]
+position = Vector3(-4.6, 1.1, -0.45)
+light_color = Color(1, 0.45, 0.18, 1)
+light_energy = 1.6
+omni_range = 4.4
+omni_attenuation = 1.5
+
+[node name="ReceptionGlow" type="OmniLight3D" parent="LocalLights"]
+position = Vector3(2.65, 2.35, -2.55)
+light_color = Color(1, 0.66, 0.35, 1)
+light_energy = 0.8
+omni_range = 3.2
+omni_attenuation = 1.5
+
+[node name="TableGlow" type="OmniLight3D" parent="LocalLights"]
+position = Vector3(-2.55, 1.7, 1.9)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 0.6
+omni_range = 2.7
+omni_attenuation = 1.5
+
+[node name="BackWallGlow" type="OmniLight3D" parent="LocalLights"]
+position = Vector3(-2.7, 3, -4.1)
+light_color = Color(1, 0.65, 0.36, 1)
+light_energy = 0.55
+omni_range = 3.5
+omni_attenuation = 1.5
