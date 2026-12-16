@@ -231,13 +231,14 @@
       "about": "The desk and its papers, the shelf, the store, the board, the counter",
       "sources": ["ui/desk/*", "ui/map/*", "ui/views/desk_view.gd", "ui/views/desk_top_view.gd", "ui/views/shelf_view.gd",
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
-        "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
+        "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/art/item_pictures.json", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],
       "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks", "resolution", "items", "reading", "interview", "books"],
       "keywords": ["desk", "shelf", "store", "board", "counter", "stamp", "roster", "armoury"],
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
-        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd"]
+        "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd",
+        "test_item_pictures.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

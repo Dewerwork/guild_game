@@ -4,6 +4,8 @@ Appendix to `docs/design/item-pictures-build-brief.md`, draft 2, 16 December 202
 
 This holds 95 drawings, written as the GDScript the brief asks for, so they can be copied into `ui/art/item_pictures.gd` as they stand: the 84 items, the 8 furnishings, grave wax, one for every plot find, and the crate an id with no drawing falls back to. They are the drawings on the design canvas, boards 14 and 15, except that two items were moved by one pixel since (the huntsman's tusk up, the smoked rations right) so that no drawing touches the edge of its square.
 
+As built, the drawings went into `ui/art/item_pictures.json`, not a script (the brief's section 14), with the same keys and rows, each colour by its palette name. That file is the one to change now. This appendix is how they were drawn and checked.
+
 How to read one:
 
 - `"rows"` is 16 strings of 16 letters: one letter to an art pixel, top row first.
