@@ -420,6 +420,20 @@ static func small_slip(w: int, h: int, grey: bool = false) -> Texture2D:
 		return img)
 
 
+## A piece's card (desk build brief DB-12), lifted from the stock ledger to
+## lie on a job's slip: a stiff tag with its string hole at the top, the
+## piece's picture going under it, and a line for the name.
+static func piece_card(w: int, h: int) -> Texture2D:
+	return _kept("piece_card_%d_%d" % [w, h], func() -> Image:
+		var img := Pixel.blank(w, h)
+		_shadow(img, 0, 2, w - 2, h - 3)
+		_sheet(img, 0, 0, w - 2, h - 3)
+		Pixel.rect(img, w / 2 - 2, 2, 3, 2, P.OUTLINE)
+		Pixel.hline(img, w / 2 - 1, 0, 1, P.WOOD_1)
+		Pixel.hline(img, 3, h - 6, w - 8, PAPER_EDGE)
+		return img)
+
+
 ## A paper lying in the morning tray to be read: the campaign's summary.
 static func summary_paper(w: int, h: int) -> Texture2D:
 	return _kept("summary_paper_%d_%d" % [w, h], func() -> Image:

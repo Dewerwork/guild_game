@@ -1412,15 +1412,14 @@ func test_dispatch_is_those_called_over_and_the_form() -> void:
 	main.use_simulation(sim)
 	main._on_dispatch_requested("q1")
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "talk", "the form opens at the counter")
-	assert_true(main.roster.is_visible_in_tree(), "with the roster beside it")
-	main._input(_key(KEY_ESCAPE))
-	assert_eq(main.view_manager.current(), "desk", "Esc steps back: the form waits in the hall")
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "small, on the desk lip")
+	assert_eq(main.view_manager.current(), "desk", "the job's slip is laid on the desk, to build the party (DS6)")
+	assert_true(main.desk_view.job_slip.is_visible_in_tree())
+	assert_false(main.desk_view.waiting_form.visible, "the slip stands for the form")
 	assert_false(main.dispatch_form.is_visible_in_tree(), "not out in full there")
 	main.call_over("a1")
 	await wait_process_frames(2)
 	_assert_paper_in_talk(main.dispatch_form, "a dispatch")
+	assert_true(main.roster.is_visible_in_tree(), "with the roster beside it")
 	assert_false(main.question_sheet.is_open(), "there is nothing to ask: no question sheet")
 	assert_eq(main.talk_view.people_ids(), ["a1"] as Array[String], "whoever was called over stands there")
 	assert_true(main.counter().is_empty(), "nobody is being talked with")
@@ -1428,19 +1427,16 @@ func test_dispatch_is_those_called_over_and_the_form() -> void:
 	main._input(_key(KEY_ESCAPE))
 	assert_eq(main.view_manager.current(), "desk")
 	assert_true(main.dispatch_form.visible, "the form is still out")
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree())
+	assert_true(main.desk_view.job_slip.is_visible_in_tree(), "and the slip on the desk")
 	main.call_over("a2")
 	await wait_process_frames(2)
 	assert_eq(main.view_manager.current(), "talk")
 	assert_eq(main.talk_view.people_ids(), ["a1", "a2"] as Array[String], "in the order they stand in the hall")
 	assert_eq(main.talk_view.front(), "a1")
-	# The waiting form on the desk brings the screen back too: its tags
-	# offer Back to the form.
+	# "Call them over" on the job's slip brings the screen back too.
 	main._input(_key(KEY_ESCAPE))
-	main.desk_view.waiting_form.pressed.emit()
-	assert_true(main.option_tags.is_open(), "clicking the waiting form opens its tags")
-	(main.option_tags.find_child("BackToForm", true, false) as BaseButton).pressed.emit()
-	assert_eq(main.view_manager.current(), "talk", "Back to the form turns to the counter")
+	(main.desk_view.job_slip.find_child("CallThemOver", true, false) as BaseButton).pressed.emit()
+	assert_eq(main.view_manager.current(), "talk", "Call them over turns to the counter")
 	# Their answers come as bubbles, each from whoever said it.
 	(main.dispatch_form.find_child("Offer", true, false) as BaseButton).pressed.emit()
 	var answers := main.talk_view.bubbles.shown()
@@ -1456,6 +1452,7 @@ func test_dispatch_is_those_called_over_and_the_form() -> void:
 	assert_eq(main.view_manager.current(), "desk", "the form put down, everyone goes back")
 	assert_true(main.called_over().is_empty())
 	assert_false(main.desk_view.waiting_form.visible)
+	assert_false(main.desk_view.job_slip.visible, "the slip back in the tray")
 
 
 func test_a_search_order_is_those_called_over_and_the_order() -> void:

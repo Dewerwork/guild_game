@@ -168,6 +168,19 @@ var _calling: Dictionary = {}
 ## True while that form lies aside for a talk with someone else: it and its
 ## ticks wait, and come back with those called over when the talk ends.
 var _calling_aside: bool = false
+## The job being dispatched at the desk (desk build brief DS6; DR-8), while
+## the dispatch form is out for it: {"quest", "row", "kit", "cards"}. "row"
+## is the party row's four places beside its slip, left to right, each an
+## adventurer id or ""; "kit" the pieces ticked for the party, in the order
+## laid on the slip; "cards" those of them laid as cards from the stock
+## ledger. {} with no job laid. Who is called over is always in the row.
+var _job: Dictionary = {}
+## What the job's slip was last drawn from, so it is drawn again only when
+## that changes.
+var _job_drawn: int = 0
+## Files signed today: their folders lie on the desk until the day ends,
+## their places on the shelf empty meanwhile (DR-7).
+var _new_files: Array[String] = []
 ## Counts offers, so answers still being said stop when a new one is made.
 var _offer_round: int = 0
 var debrief_dialog: DebriefDialog
@@ -599,6 +612,7 @@ func _build() -> void:
 	talk_view = TalkView.new()
 	talk_view.skip_moves = skip_moves
 	talk_view.person_clicked.connect(_on_talk_person_clicked)
+	talk_view.book_pressed.connect(_on_talk_book)
 	talk_view.bubbles.recall_requested.connect(func(line_index: int) -> void:
 		_on_recall(_overheard_key if not _overheard_key.is_empty() else str(_counter.get("key", "")), line_index))
 	view_manager.register("talk", talk_view)
@@ -685,6 +699,14 @@ func _build() -> void:
 			desk_view.waiting_form.get_global_rect()))
 	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
 	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
+	desk_view.piece_dropped.connect(_on_piece_dropped)
+	desk_view.job_slip.call_requested.connect(call_row_over)
+	desk_view.job_slip.put_back_requested.connect(put_away_form)
+	desk_view.job_slip.line_written.connect(_on_line_written)
+	desk_view.job_slip.piece_card_dropped.connect(_on_card_dropped)
+	desk_view.job_slip.charter_requested.connect(func(member_ids: Array) -> void:
+		for member_id: Variant in member_ids:
+			call_over(str(member_id)))
 	hall.overheard_requested.connect(func(day: int, index: int) -> void:
 		await level_view()
 		_on_overhear(day, index))
@@ -763,24 +785,13 @@ func _build() -> void:
 	dispatch_form.stamp_requested.connect(_on_stamp_dispatch)
 	dispatch_form.put_away_requested.connect(put_away_form)
 	dispatch_form.route_requested.connect(_on_route)
-	dispatch_form.line_written.connect(_on_line_written)
+	dispatch_form.party_kit_changed.connect(_on_form_kit)
 	dispatch_form.sign_fit_requested.connect(_on_dispatch_sign_fit)
 	dispatch_form.charter_requested.connect(func(member_ids: Array) -> void:
 		for member_id: Variant in member_ids:
 			call_over(str(member_id)))
 	_add_talk_paper(dispatch_form)
 	dispatch_form.visibility_changed.connect(_on_calling_paper_shown.bind(dispatch_form))
-	# The short form for a missing line opens a book beside it (K5b); the
-	# book goes when the form does.
-	dispatch_form.book_requested.connect(func(which: String) -> void:
-		var book := clerk_books.get(which) as ClerkBook
-		if book != null and book.visible and not book.outside_puts_down:
-			book.put_away()
-		else:
-			_open_clerk_book(which, dispatch_form))
-	dispatch_form.visibility_changed.connect(func() -> void:
-		if not dispatch_form.visible and _book_beside() != null:
-			_book_beside().close())
 
 	debrief_dialog = DebriefDialog.new()
 	debrief_dialog.buy_loot_requested.connect(_on_buy_loot)
@@ -1032,6 +1043,7 @@ func refresh() -> void:
 	for which: String in clerk_books:
 		if (clerk_books[which] as ClerkBook).visible:
 			(clerk_books[which] as ClerkBook).show_view(view)
+	talk_view.show_books(view.get("books", {}))
 	if not _calling.is_empty():
 		_show_calling(view)
 	desk_view.lever.set_pins(_lever_pins())
@@ -1039,7 +1051,9 @@ func refresh() -> void:
 	# A piece on the reading kit's mat is not also lying on the desk.
 	desk_view.show_things(_thing_rows(view).filter(func(row: Dictionary) -> bool: return int(row["uid"]) != reading_kit.uid),
 		hands.held_uids())
-	desk_view.show_waiting_form(not _calling.is_empty())
+	# With a job laid on the desk, its slip stands for the form (DS6).
+	desk_view.show_waiting_form(not _calling.is_empty() and _job.is_empty())
+	_show_job(view)
 	desk_view.show_folders(_desk_folders())
 	shelf_view.show_things(_thing_rows(view), hands.held_uids())
 	if rooms.has(view_manager.current()):
@@ -1091,11 +1105,11 @@ func _input(event: InputEvent) -> void:
 		# goes to Desk, and the view levels, before anything else is put down.
 		get_viewport().set_input_as_handled()
 		level_view()
-	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _book_beside() != null \
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _talk_book() != null \
 			and not _any_dialog_open() and not option_tags.is_open() and not _typing():
-		# Esc puts down the book lying beside the dispatch form (K5b).
+		# Esc closes the book opened over the talk view's papers (DR-9b).
 		get_viewport().set_input_as_handled()
-		_book_beside().put_away()
+		_talk_book().put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _any_dialog_open() \
 			and not option_tags.is_open() and not _typing():
 		# Esc puts down the paper on top: a notice, a book, a slip read close (6.1).
@@ -1203,6 +1217,9 @@ func _on_post(quest_id: String) -> void:
 		interview_dialog.show_error(str(result["error"]))
 		_report(result)
 		return
+	# Its slip lands in the desk's back band (DS6; DR-7).
+	var landed := desk_view.band_place("slip:%s" % quest_id)
+	layout.put_at_desk("slip:%s" % quest_id, landed.x, landed.y, layout.top_desk_layer() + 1)
 	interview_dialog.show_view(result["conversation"], sim.view())
 	interview_dialog.set_stamping(true)
 	_sheet().set_choices_enabled(false)
@@ -1210,7 +1227,7 @@ func _on_post(quest_id: String) -> void:
 	_stamp_then(interview_dialog, "POSTED", func() -> void:
 		interview_dialog.close()
 		_report(result)
-		say("Posted. The slip is in the tray on the desk top (Down)."))
+		say("Posted. The slip lies at the back of the desk."))
 
 
 ## Signs the applicant. They say their thanks, and the stamp lands on the
@@ -1227,6 +1244,10 @@ func _on_sign(adventurer_id: String) -> void:
 	_talk_on(Simulation.sign_up_key(adventurer_id))
 	_stamp_then(sign_up_dialog, "SIGNED", func() -> void:
 		sign_up_dialog.close()
+		# The new file's folder lies on the desk until the day ends (DR-7).
+		if not _new_files.has(adventurer_id):
+			_new_files.append(adventurer_id)
+		_rest_folder(adventurer_id)
 		_report(result))
 
 
@@ -1238,6 +1259,9 @@ func _on_stamp_dispatch(quest_id: String, member_ids: Array, kit_uids: Array = [
 		dispatch_form.show_error(str(result["error"]))
 		_report(result)
 		return
+	# The job's slip is clipped in the tracking book: its folders go back on
+	# the shelf, and the pieces' cards are gone (DS6).
+	_end_job(true)
 	# They fetch their kit from the stores on the way out (HAL-8).
 	hall.via_hallway(member_ids)
 	var walkers: Array = []
@@ -1301,19 +1325,23 @@ func _on_route(quest_id: String, out_points: Array, back_points: Array, theirs: 
 	refresh()
 
 
-## A line written on the slip's empty one, or rubbed out (K5).
+## A line written on the slip's empty one, or rubbed out (K5): on the job's
+## slip at the desk (DS6, DR-9).
 func _on_line_written(quest_id: String, index: int, tag: String, level: int) -> void:
 	var result := sim.write_line(quest_id, index, tag, level)
 	if not result["ok"]:
-		dispatch_form.show_error(str(result["error"]))
+		say(str(result["error"]))
 	dispatch_form.refresh_lines()
 	refresh()
 
 
 ## Opens the dispatch form for a slip, from the tray or the board: the slip
-## is laid on the desk, with the form under it, and the tags on people in
-## the hall gain Call over. Anyone in `call` is called over at once, such as
-## someone just told they could go on it, or a chartered party.
+## is laid in the desk's workspace as the job (DS6; DR-8), with the form
+## ready at the counter, and the tags on people in the hall gain Call over.
+## The party is built at the desk, and "Call them over" on the slip takes
+## them to the counter. Anyone in `call` is called over at once, such as
+## someone just told they could go on it, or a chartered party, and the
+## view turns to the counter.
 func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	var view := sim.view()
 	var slip := {}
@@ -1330,7 +1358,7 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	if not _calling.is_empty():
 		for id: Variant in call:
 			call_over(str(id))
-		if _counter.is_empty():
+		if not call.is_empty() and _counter.is_empty():
 			_enter_calling()
 		return
 	_put_aside()
@@ -1342,12 +1370,16 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	_calling = {"kind": "dispatch", "quest": quest_id, "called": [] as Array[String]}
 	dispatch_form.lay_at(TalkView.PAPER_AT)
 	dispatch_form.open_for(slip, view)
+	# The slip is laid in the workspace, out of the tray or off the band.
+	_job = {"quest": quest_id, "row": ["", "", "", ""], "kit": [] as Array[int], "cards": [] as Array[int]}
+	_job_drawn = 0
+	layout.forget_at_desk("slip:%s" % quest_id)
 	for id: Variant in call:
 		call_over(str(id))
 	_show_calling(sim.view())
 	refresh()
-	# Straight to the counter: the roster there calls people over.
-	_enter_calling()
+	if not call.is_empty():
+		_enter_calling()
 
 
 ## Calls someone in the hall over to the counter for the job on the form
@@ -1361,16 +1393,21 @@ func call_over(adventurer_id: String) -> void:
 	if called.size() >= int(sim.view()["party_max"]):
 		say("The counter takes %d at most. Send someone back first." % int(sim.view()["party_max"]))
 		return
+	# Their file joins the party row beside the job's slip (DS6; rule 6).
+	if not _job.is_empty() and not job_row().has(adventurer_id) and not _place_row(adventurer_id, _free_row_place()):
+		return
 	called.append(adventurer_id)
 	_show_calling(sim.view())
 	_enter_calling()
 
 
-## Sends someone at the counter back to their place (DSP-5).
+## Sends someone at the counter back to their place (DSP-5). Their file
+## leaves the party row and goes back on the shelf.
 func send_back(adventurer_id: String) -> void:
 	if _calling.is_empty():
 		return
 	(_calling["called"] as Array).erase(adventurer_id)
+	_leave_row(adventurer_id, true)
 	_show_calling(sim.view())
 
 
@@ -1380,6 +1417,274 @@ func called_over() -> Array[String]:
 	if not _calling.is_empty():
 		out.assign(_calling["called"])
 	return out
+
+
+# --- A job at the desk (desk build brief DS6; DR-8, DR-9) ----------------------------
+
+
+## The party row beside the job's slip, left to right: the ids in it.
+func job_row() -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in _job.get("row", []):
+		if not str(id).is_empty():
+			out.append(str(id))
+	return out
+
+
+## The pieces ticked for the party on the job's slip, in the order laid.
+func job_kit() -> Array[int]:
+	var out: Array[int] = []
+	out.assign(_job.get("kit", []))
+	return out
+
+
+## The row's first free place, nearest the slip first, or -1.
+func _free_row_place() -> int:
+	var row: Array = _job.get("row", [])
+	for place: int in [1, 2, 0, 3]:
+		if place < row.size() and str(row[place]).is_empty():
+			return place
+	return -1
+
+
+## Puts someone's file in a place of the party row, their folder snapped
+## there. Refused, with a line, for a place taken by someone else or with
+## the row full, or for someone not in the hall. Returns whether they are in it.
+func _place_row(adventurer_id: String, place: int) -> bool:
+	if _job.is_empty():
+		return false
+	var row: Array = _job["row"]
+	if place < 0:
+		say("Two places each side of the slip, and all four are taken.")
+		return false
+	if not str(row[place]).is_empty() and str(row[place]) != adventurer_id:
+		say("That place beside the slip is taken.")
+		return false
+	if not _in_the_hall(adventurer_id):
+		say("%s is not in the hall." % _name_of(adventurer_id))
+		return false
+	var was := row.find(adventurer_id)
+	if was >= 0:
+		row[was] = ""
+	row[place] = adventurer_id
+	var key := "file:%s" % adventurer_id
+	var corner: Vector2 = DeskView.ROW_PLACES[place]
+	layout.put_at_desk(key, corner.x, corner.y, layout.top_desk_layer() + 1)
+	_keep_folders_to(DeskView.FOLDERS_KEPT)
+	desk_view.show_folders(_desk_folders())
+	desk_view.snap(key, corner)
+	refresh()
+	return true
+
+
+## Takes someone's file out of the party row: they are no longer called
+## over, and the kit keeps a piece each at most. With `home`, their folder
+## goes back on the shelf; otherwise it lies where it was left.
+func _leave_row(adventurer_id: String, home: bool) -> void:
+	if _job.is_empty():
+		return
+	var row: Array = _job["row"]
+	var at := row.find(adventurer_id)
+	if at < 0:
+		return
+	row[at] = ""
+	if not _calling.is_empty() and (_calling["called"] as Array).has(adventurer_id):
+		(_calling["called"] as Array).erase(adventurer_id)
+		_show_calling(sim.view())
+	var kit: Array = _job["kit"]
+	while kit.size() > job_row().size():
+		(_job["cards"] as Array).erase(kit.pop_back())
+	if home:
+		layout.forget_at_desk("file:%s" % adventurer_id)
+	refresh()
+
+
+func _in_the_hall(adventurer_id: String) -> bool:
+	for row: Dictionary in sim.view()["hall"]:
+		if str(row["id"]) == adventurer_id:
+			return not bool(row["waiting_debrief"])
+	return false
+
+
+## The job's slip in the workspace, the party row beside it and the pieces'
+## cards on it, as they now stand. A slip no longer to be had (gone from the
+## board and the desk) is put away with the form.
+func _show_job(view: Dictionary) -> void:
+	if _job.is_empty():
+		desk_view.show_cards([])
+		if desk_view.job_slip.visible:
+			desk_view.job_slip.close()
+		_job_drawn = 0
+		return
+	var quest_id := str(_job["quest"])
+	var slip := {}
+	for row: Dictionary in view["board"] + view["desk_slips"]:
+		if str(row["id"]) == quest_id:
+			slip = row
+	if slip.is_empty():
+		put_away_form.call_deferred()
+		return
+	var row: Array = _job["row"]
+	for i: int in range(row.size()):
+		if not str(row[i]).is_empty() and not _in_the_hall(str(row[i])):
+			row[i] = ""
+	var ids := job_row()
+	var names: Array = ids.map(func(id: String) -> Dictionary: return {"id": id, "name": _name_of(id)})
+	var stores := {}
+	for entry: Dictionary in view["armoury"]:
+		stores[int(entry["uid"])] = entry
+	var kit: Array = _job["kit"]
+	for uid: int in kit.duplicate():
+		if not stores.has(uid) or not ArmouryDialog.can_go_out(stores[uid]):
+			kit.erase(uid)
+	while kit.size() > ids.size():
+		kit.pop_back()
+	var cards: Array = _job["cards"]
+	for uid: int in cards.duplicate():
+		if not kit.has(uid):
+			cards.erase(uid)
+	var kit_rows: Array = []
+	var card_rows: Array = []
+	for uid: int in kit:
+		var entry: Dictionary = stores[uid]
+		kit_rows.append({"uid": uid, "name": str(entry["name"]), "card": str(entry.get("card", ""))})
+		if cards.has(uid):
+			card_rows.append({"uid": uid, "name": str(entry["name"]), "item": str(entry["item"])})
+	var cover: Dictionary = {} if (slip.get("puzzle", {}) as Dictionary).is_empty() \
+		else sim.cover_view(quest_id, ids, kit)
+	var party_kit := bool(view.get("party_kit", false))
+	var charters: Array = view.get("charters", [])
+	var drawn := [slip, names, kit_rows, cover, party_kit, charters].hash()
+	if drawn != _job_drawn or not desk_view.job_slip.visible:
+		_job_drawn = drawn
+		desk_view.job_slip.show_job(slip, names, kit_rows, cover, party_kit, charters)
+	desk_view.show_cards(card_rows)
+
+
+## The job is done with. Sealed and sent (`sent`), the row's folders go back
+## on the shelf; put back, they lie where they are. The pieces' cards go,
+## and the slip leaves the workspace (put back, to the slip tray).
+func _end_job(sent: bool) -> void:
+	if _job.is_empty():
+		return
+	if sent:
+		for id: String in job_row():
+			layout.forget_at_desk("file:%s" % id)
+	_job = {}
+	_show_job({})
+	desk_view.show_folders(_desk_folders())
+
+
+## "Call them over" on the job's slip (DR-8): everyone in the party row
+## walks to the counter, in the row's order, and the dispatch form there is
+## filled from the desk, the names and the kit. With nobody in the row the
+## clerk goes to the counter alone, where the roster calls people over.
+func call_row_over() -> void:
+	if _job.is_empty() or _calling.is_empty():
+		return
+	var ids := job_row()
+	var called: Array = _calling["called"]
+	for id: String in ids:
+		if not called.has(id):
+			called.append(id)
+	called.sort_custom(func(a: String, b: String) -> bool: return ids.find(a) < ids.find(b))
+	_show_calling(sim.view())
+	dispatch_form.set_party_kit(job_kit())
+	_enter_calling()
+
+
+## Something on the desk let go after a drag (DS6). Only the clerk's drop
+## counts, never the motion's nudges (rule 3):
+## - a folder let go by one of the row's places joins the party row there and
+##   snaps into it; one of the row let go elsewhere leaves it;
+## - a piece, or a piece's card, let go on the job's slip is ticked for the
+##   party's kit and stays there; one ticked let go off it is unticked, and a
+##   card is gone;
+## - a loose slip let go over the slip tray goes into it.
+func _on_piece_dropped(key: String, footprint: Rect2) -> void:
+	var id := key.get_slice(":", 1)
+	if key.begins_with("slip:"):
+		if desk_view.over_slip_tray(footprint):
+			layout.forget_at_desk(key)
+			refresh()
+		return
+	if _job.is_empty():
+		return
+	if key.begins_with("file:"):
+		var place := DeskView.row_place_at(footprint)
+		var was := (_job["row"] as Array).find(id)
+		if place >= 0 and _place_row(id, place):
+			return
+		if was >= 0 and place >= 0:
+			# Refused a taken place, it goes back to its own.
+			desk_view.snap(key, DeskView.ROW_PLACES[was])
+		elif was >= 0:
+			_leave_row(id, false)
+		return
+	if key.begins_with("item:") or key.begins_with("card:"):
+		var uid := int(id)
+		if desk_view.on_job_slip(footprint):
+			if _tick_kit(uid):
+				desk_view.snap(key, footprint.position)
+				refresh()
+		elif (_job["kit"] as Array).has(uid):
+			(_job["kit"] as Array).erase(uid)
+			(_job["cards"] as Array).erase(uid)
+			refresh()
+
+
+## A piece's line dragged out of the stock ledger and let go on the job's
+## slip (DB-12): the piece is ticked, and its card lies where it was let go.
+func _on_card_dropped(uid: int, at: Vector2) -> void:
+	if _job.is_empty() or not _tick_kit(uid):
+		return
+	var cards: Array = _job["cards"]
+	if not cards.has(uid):
+		cards.append(uid)
+	# It lies where it was let go, kept on the slip.
+	var card := Vector2(DeskView.CARD_ART) * DeskView.S
+	var slip := desk_view.job_rect()
+	var corner := (desk_view.desk_point(at) - card / 2.0).clamp(slip.position, slip.end - card)
+	layout.put_at_desk("card:%d" % uid, corner.x, corner.y, layout.top_desk_layer() + 1)
+	desk_view.snap("card:%d" % uid, corner)
+	refresh()
+
+
+## Ticks a piece for the party's kit on the job's slip, under the form's
+## rule: a piece each at most, of what can go out. Refused with a line.
+## Returns whether it is ticked.
+func _tick_kit(uid: int) -> bool:
+	var view := sim.view()
+	var kit: Array = _job["kit"]
+	if kit.has(uid):
+		return true
+	if not bool(view.get("party_kit", false)):
+		say("Each carries their own: ring it under their name on the dispatch form.")
+		return false
+	var entry := {}
+	for row: Dictionary in view["armoury"]:
+		if int(row["uid"]) == uid:
+			entry = row
+	if entry.is_empty() or not ArmouryDialog.can_go_out(entry):
+		say("That does not go out with a party.")
+		return false
+	if kit.size() >= job_row().size():
+		say("A piece each at most: lay another file beside the slip first.")
+		return false
+	kit.append(uid)
+	return true
+
+
+## The party's kit ticked on the dispatch form at the counter: the job's
+## slip shows the same, and a card no longer ticked is gone.
+func _on_form_kit(uids: Array) -> void:
+	if _job.is_empty():
+		return
+	var kit: Array = _job["kit"]
+	kit.clear()
+	for uid: Variant in uids:
+		kit.append(int(uid))
+	refresh()
 
 
 ## The dispatch form or search order put away: whoever was called over goes
@@ -1392,8 +1697,10 @@ func _on_calling_paper_shown(paper: Paper) -> void:
 	_calling_put_away()
 
 
-## The form people were called over for is gone: they go back.
+## The form people were called over for is gone: they go back, and the
+## job's slip goes back in the slip tray.
 func _calling_put_away() -> void:
+	_end_job(false)
 	_calling = {}
 	_calling_aside = false
 	_offer_round += 1
@@ -2993,6 +3300,10 @@ func _on_end_day() -> void:
 	var file_open := file_dialog.adventurer_id if file_dialog.visible else ""
 	if not file_open.is_empty():
 		_keep_notes(file_open, file_dialog.notes_text())
+	# The day's new files go back to the shelf with the day (DR-7).
+	for id: String in _new_files:
+		layout.forget_at_desk("file:%s" % id)
+	_new_files.clear()
 	_report(sim.end_day())
 	_show_the_new_day(file_open)
 	save_campaign()
@@ -3190,7 +3501,10 @@ func take_slip(quest_id: String) -> void:
 	var row: Dictionary = _slip_rows.get(quest_id, {})
 	if not hands.hold({"kind": "slip", "id": quest_id, "title": str(row.get("title", quest_id))}):
 		say("Both hands are full.")
-	elif slip_reader.visible:
+		return
+	# Off the desk: laid down again, it goes in the tray unless put on the desk.
+	layout.forget_at_desk("slip:%s" % quest_id)
+	if slip_reader.visible:
 		# In hand, it is no longer held up to read.
 		slip_reader.put_away()
 
@@ -3286,6 +3600,10 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 			_taken_by.erase(quest_id)
 	for id: String in on_desk:
 		layout.slip(id)["state"] = "desk"
+	# A slip no longer lying loose on the desk is forgotten there.
+	for key: String in layout.desk.keys():
+		if key.begins_with("slip:") and not on_desk.has(key.trim_prefix("slip:")):
+			layout.forget_at_desk(key)
 	for id: String in on_board:
 		layout.slip(id)["state"] = "taken" if asked.has(id) else "live"
 	for id: String in layout.slips.keys():
@@ -3308,8 +3626,13 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 ## The slips on the desk and the small board, as they now stand.
 func _show_slips(view: Dictionary) -> void:
 	var held := hands.held_ids()
-	desk_view.show_desk_slips((view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
-		return not held.has(str(row["id"]))))
+	var job := str(_job.get("quest", ""))
+	var lying: Array = (view["desk_slips"] as Array).filter(func(row: Dictionary) -> bool:
+		return not held.has(str(row["id"])) and str(row["id"]) != job)
+	# Those the clerk laid in the slip tray lie there; a posting's slip lies
+	# loose on the desk where it landed or was left (DS6; DR-7).
+	desk_view.show_desk_slips(lying.filter(func(row: Dictionary) -> bool: return not layout.desk.has("slip:%s" % row["id"])))
+	desk_view.show_lying_slips(lying.filter(func(row: Dictionary) -> bool: return layout.desk.has("slip:%s" % row["id"])))
 	var spiked: Array = layout.slips_in("spiked").map(func(id: String) -> String:
 		return str((_slip_rows.get(id, {}) as Dictionary).get("title", id)))
 	desk_view.show_spike(spiked)
@@ -3367,6 +3690,9 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
+	# A book opened in the talk view stays there (DR-9b).
+	if to != "talk" and _talk_book() != null:
+		_talk_book().close()
 	# The desk is left level, with the map folded and any kit down.
 	if to != "desk" and (not kit_up.is_empty() or desk_view.hatch.is_open or desk_view.lever.stop != "desk"):
 		_put_kits_away()
@@ -3541,6 +3867,16 @@ func put_back_held() -> void:
 ## the desk's space), or, with no place, in the back band's next free place.
 func put_down_on_desk(at: Vector2 = Vector2(-1, -1)) -> void:
 	var item := hands.next_item()
+	if not item.is_empty() and str(item.get("kind", "")) == "slip":
+		# A slip lies loose where it was put down (DS6).
+		var key := "slip:%s" % item["id"]
+		var slip_size := Vector2(DeskView.SMALL_SLIP) * DeskView.S
+		var place := desk_view.band_place(key) if at.x < 0.0 \
+			else (at - slip_size / 2.0).clamp(Vector2.ZERO, DeskView.DESK.size - slip_size)
+		layout.put_at_desk(key, place.x, place.y, layout.top_desk_layer() + 1)
+		hands.release(str(item["id"]))
+		refresh()
+		return
 	if item.is_empty() or str(item.get("kind", "")) != "thing":
 		return
 	var key := "item:%d" % int(item["uid"])
@@ -3604,11 +3940,19 @@ func _rest_folder(adventurer_id: String) -> void:
 	if layout.desk.has(key):
 		place = Vector2(float(layout.desk[key]["x"]), float(layout.desk[key]["y"]))
 	layout.put_at_desk(key, place.x, place.y, layout.top_desk_layer() + 1)
-	var resting: Array = layout.desk.keys().filter(func(other: String) -> bool: return other.begins_with("file:"))
-	resting.sort_custom(func(a: String, b: String) -> bool: return int(layout.desk[a]["layer"]) < int(layout.desk[b]["layer"]))
-	while resting.size() > DeskView.FOLDERS_KEPT:
-		layout.forget_at_desk(str(resting.pop_front()))
+	_keep_folders_to(DeskView.FOLDERS_KEPT)
 	desk_view.show_folders(_desk_folders())
+
+
+## Sends the oldest folders resting on the desk back to the shelf until no
+## more than `most` lie there. Those in the job's party row stay (DS6).
+func _keep_folders_to(most: int) -> void:
+	var row := job_row()
+	var resting: Array = layout.desk.keys().filter(func(other: String) -> bool:
+		return other.begins_with("file:") and not row.has(other.trim_prefix("file:")))
+	resting.sort_custom(func(a: String, b: String) -> bool: return int(layout.desk[a]["layer"]) < int(layout.desk[b]["layer"]))
+	while resting.size() + row.size() > most and not resting.is_empty():
+		layout.forget_at_desk(str(resting.pop_front()))
 
 
 ## A thing in a store was clicked: with nothing to put down, pick it up.
@@ -4232,42 +4576,49 @@ func _open_book(which: String) -> void:
 
 
 ## Opens one of the clerk's two books (K5b): from the bookends, lifted over
-## the desk as the other books are; or beside the dispatch form (`beside`), a little
-## smaller over the counter, where it stays open while the form is written
-## on and goes with it. One book lies beside the form at a time.
-func _open_clerk_book(which: String, beside: Control = null) -> void:
+## the desk as the other books are; or in the talk view (`in_talk`), from the
+## edge of its right half, a little smaller over the papers there, where it
+## stays open while they are written on, until clicked again, Esc, or the
+## talk is left (DR-9a, DR-9b). One is open in the talk view at a time.
+func _open_clerk_book(which: String, in_talk: bool = false) -> void:
 	var book: ClerkBook = clerk_books.get(which)
 	if book == null:
 		return
 	for other: String in clerk_books:
 		var open_one := clerk_books[other] as ClerkBook
-		if other != which and open_one.visible and beside != null:
+		if other != which and open_one.visible and in_talk:
 			open_one.close()
-	var moved := book.visible and book.outside_puts_down != (beside == null)
-	book.outside_puts_down = beside == null
+	var moved := book.visible and book.outside_puts_down != (not in_talk)
+	book.outside_puts_down = not in_talk
 	if not book.visible or moved:
 		book.moved_by_hand = false
-		book.scale = Vector2.ONE * (BOOK_BESIDE_SCALE if beside != null else 1.0)
-		book.lay_at(_place_beside(beside, book.sheet_size() * book.scale) if beside != null else book.default_place())
+		book.scale = Vector2.ONE * (BOOK_BESIDE_SCALE if in_talk else 1.0)
+		book.lay_at(_talk_book_place(book.sheet_size() * book.scale) if in_talk else book.default_place())
 	book.set_ribbons(layout.ribbons.get(which, []))
 	book.open_book(sim.view())
 
 
-## Where a book lies beside a paper: to its left, else to its right, kept
-## inside the picture.
-func _place_beside(paper: Control, wide: Vector2) -> Vector2:
-	var to_main := get_global_transform().affine_inverse()
-	var at: Vector2 = to_main * paper.get_global_rect().position
-	var end: Vector2 = to_main * paper.get_global_rect().end
-	var x := at.x - wide.x - 14.0
-	if x < 16.0:
-		x = end.x + 14.0
-	x = clampf(x, 16.0, Picture.BASE.x - wide.x - 16.0)
-	return Vector2(x, clampf(at.y + 20.0, 16.0, maxf(16.0, Picture.BASE.y - wide.y - 16.0))).round()
+## Where a book opened in the talk view lies: over the papers on its right
+## half, in the middle of it.
+static func _talk_book_place(wide: Vector2) -> Vector2:
+	var x := TalkView.HALF + maxf(6.0, (TalkView.HALF - wide.x) / 2.0)
+	return Vector2(minf(x, Picture.BASE.x - wide.x), TalkView.PAPER_AT.y).round()
 
 
-## A book lying beside the dispatch form, or null.
-func _book_beside() -> ClerkBook:
+## A click on a closed book along the talk view's edge: it opens over the
+## papers, or, open already, closes (DR-9b).
+func _on_talk_book(which: String) -> void:
+	var book: ClerkBook = clerk_books.get(which)
+	if book == null:
+		return
+	if book.visible and not book.outside_puts_down:
+		book.put_away()
+	else:
+		_open_clerk_book(which, true)
+
+
+## The book open over the talk view's papers, or null.
+func _talk_book() -> ClerkBook:
 	for which: String in clerk_books:
 		var book := clerk_books[which] as ClerkBook
 		if book.visible and not book.outside_puts_down:
@@ -5031,8 +5382,8 @@ func press_stamp(stamp: String, box: StampBox) -> String:
 	return stamp_hand.press_box(stamp, box)
 
 
-## The papers that open over the views. A book lying beside the dispatch
-## form is not one: the form stays in use (K5b).
+## The papers that open over the views. A book opened in the talk view is
+## not one: the papers under it stay in use (DR-9b).
 func _dialogs() -> Array:
 	var out: Array = [notice_dialog, armoury_dialog, tracking_book, day_book, map_paper, slip_reader, cash_ledger,
 		guide.crib_book]

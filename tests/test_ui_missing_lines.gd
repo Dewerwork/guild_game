@@ -1,11 +1,12 @@
 extends GutTest
 ## The screens for facts and missing lines, stage K5
 ## (docs/design/dispatch-puzzle-build-brief.md, 10): with the switch on, the
-## dispatch form shows an empty line with a short form under it, a tag and a
-## level to ring; ringing both writes the line on the slip, and the form's
-## cover reads it; "none" rubs it out. The Bestiary, a book of its own since
-## K5b (test_ui_books.gd), has the creature's page. Like test_ui.gd, these
-## press the real buttons.
+## job's slip on the desk (desk build brief DS6, DR-9; the dispatch form
+## until then) shows an empty line with a short form under it, a tag and a
+## level to ring; ringing both writes the line on the slip, and the cover,
+## on the slip and on the form, reads it; "none" rubs it out. The Bestiary,
+## a book of its own since K5b (test_ui_books.gd), has the creature's page.
+## Like test_ui.gd, these press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
@@ -49,23 +50,28 @@ func _ring(form: Node, choices: String, option: String) -> void:
 		button.pressed.emit()
 
 
-func test_an_empty_line_is_written_from_the_short_form_and_the_cover_reads_it() -> void:
+func test_an_empty_line_is_written_on_the_jobs_slip_and_the_cover_reads_it() -> void:
 	_use()
 	main._open_dispatch("q1", ["a1"])
 	await wait_process_frames(2)
-	var form := main.dispatch_form
-	var line := form.find_child("PuzzleLine0", true, false) as Label
+	var slip: Control = main.desk_view.job_slip
+	assert_true(slip.visible, "the job's slip lies on the desk")
+	assert_null(main.dispatch_form.find_child("LineForm0", true, false), "the short form is no longer on the form")
+	var line := slip.find_child("PuzzleLine0", true, false) as Label
 	assert_not_null(line)
 	assert_string_contains(line.text, "________")
-	assert_not_null(form.find_child("LineForm0", true, false), "a short form under the empty line")
-	_ring(form, "LineTag0", "Tag_beasts")
+	assert_not_null(slip.find_child("LineForm0", true, false), "a short form under the empty line")
+	_ring(slip, "LineTag0", "Tag_beasts")
 	assert_true(main.sim.quests["q1"].written_lines.is_empty(), "nothing written until a level is ringed too")
-	_ring(form, "LineLevel0", "Level_3")
+	_ring(slip, "LineLevel0", "Level_3")
 	assert_eq_deep(main.sim.quests["q1"].written_lines, {"0": {"tag": "beasts", "level": 3}})
 	await wait_process_frames(1)
+	line = slip.find_child("PuzzleLine0", true, false) as Label
 	assert_string_contains(line.text, "%s 3" % main.sim.data.tag_label("beasts"))
 	assert_string_contains(line.text, "short 1", "the ranger's Tracking 2 against the Beasts 3 written")
-	_ring(form, "LineTag0", "Tag_none")
+	var on_form := main.dispatch_form.find_child("PuzzleLine0", true, false) as Label
+	assert_string_contains(on_form.text, "short 1", "the form at the counter reads it too")
+	_ring(slip, "LineTag0", "Tag_none")
 	assert_true(main.sim.quests["q1"].written_lines.is_empty(), "rubbed out")
 
 
@@ -73,6 +79,7 @@ func test_with_the_facts_off_there_is_no_short_form() -> void:
 	_use({"resolution.puzzle": true})
 	main._open_dispatch("q1", ["a1"])
 	await wait_process_frames(2)
+	assert_null(main.desk_view.job_slip.find_child("LineForm0", true, false))
 	assert_null(main.dispatch_form.find_child("LineForm0", true, false))
 
 

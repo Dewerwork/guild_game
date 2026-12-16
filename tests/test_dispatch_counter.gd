@@ -1,9 +1,12 @@
 extends GutTest
-## Dispatch in person (L5; DSP-1 to DSP-7; UX brief 7.8): the dispatch form
-## opens at the counter with the roster on a clipboard beside it; a tick by
-## a name calls them over. Esc steps back to the hall, where the form waits
-## on the desk lip and people can be called over from their tags too, and
-## sent back from their tags at the counter; the form follows who stands there; "Offer the job" brings a
+## Dispatch in person (L5; DSP-1 to DSP-7; UX brief 7.8; desk build brief
+## DS6): Dispatch lays the job's slip on the desk, where the party is built;
+## calling someone over from their tags adds their file to the party row
+## beside the slip and turns to the counter, where the dispatch form lies
+## with the roster on a clipboard beside it. Esc steps back to the desk,
+## where the slip still lies and others can be called over from their tags,
+## and people are sent back from their tags at the counter; the form and the
+## row follow who stands there; "Offer the job" brings a
 ## tick or a cross by each name, and the words in bubbles; the seal takes
 ## only once everyone has a tick; someone Sister Thole kept back is signed
 ## fit at the counter; and the party walks out.
@@ -86,11 +89,10 @@ func _to_hall() -> void:
 	assert_eq(main.view_manager.current(), "desk", "back in the hall")
 
 
-## The form waiting on the desk lip, clicked: face to face, with the form.
+## "Call them over" on the job's slip: face to face, with the form.
 func _to_form() -> void:
 	if main.view_manager.current() == "desk":
-		_press("WaitingForm", main.desk_view)
-		_press("BackToForm", main.option_tags)
+		_press("CallThemOver", main.desk_view)
 	assert_eq(main.view_manager.current(), "talk", "the form is in the talk view")
 
 
@@ -126,18 +128,18 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	await _lay_out_form()
 	var form := main.dispatch_form
 	assert_true(form.visible, "the form is out")
-	assert_eq(main.view_manager.current(), "talk", "the screen turns to the counter at once, with the form")
-	assert_true(main.roster.is_visible_in_tree(), "and the roster on the clipboard, to call people over from")
-	_to_hall()
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, it waits on the desk lip as a small form")
-	_to_form()
-	assert_true(form.is_visible_in_tree(), "clicked, it lies on the desk in the talk view")
-	assert_eq(form.get_parent(), main.talk_view.papers as Node)
+	assert_eq(main.view_manager.current(), "desk", "the party is built at the desk")
+	assert_true(main.desk_view.job_slip.is_visible_in_tree(), "the job's slip laid in the workspace")
+	assert_false(main.desk_view.waiting_form.visible, "the slip stands for the form there")
 	assert_true((_find("NobodyCalled", form) as Control).visible, "nobody at the counter yet")
-	assert_false(_enabled(_find("Offer", form)), "nobody to ask")
+	assert_false(bool((_find("CallThemOver", main.desk_view) as BaseButton).disabled), "with nobody in the row, it goes to the roster")
 	_call("a1")
+	assert_true(form.is_visible_in_tree(), "it lies on the desk in the talk view")
+	assert_eq(form.get_parent(), main.talk_view.papers as Node)
+	assert_true(main.roster.is_visible_in_tree(), "with the roster on the clipboard, to call others over from")
 	_call("a3")
 	assert_eq(main.called_over(), ["a1", "a3"] as Array[String])
+	assert_eq(main.job_row(), ["a1", "a3"] as Array[String], "their files in the row beside the slip")
 	assert_eq(main.talk_view.people_ids(), ["a1", "a3"] as Array[String], "those called over stand in the talk view")
 	assert_eq(str(main.hall.talking()["kind"]), "called")
 	assert_true(main.hall.is_talker_here(), "both stand at the counter")
@@ -154,9 +156,11 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	assert_null(_find("Row_a1", form), "the form follows the counter")
 	assert_eq(float(main.hall.person_for("a1").get("goal_scale")), HallPerson.FAR, "a1 is back in the hall, at hall scale")
 	assert_eq(main.talk_view.people_ids(), ["a3"] as Array[String], "and gone from the talk view")
+	assert_eq(main.job_row(), ["a3"] as Array[String], "and the row")
+	assert_false(main.layout.desk.has("file:a1"), "a1's folder back on the shelf")
 	_to_hall()
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "Esc steps back to the hall: the form waits on the desk")
-	assert_true(form.visible, "still out")
+	assert_true(main.desk_view.job_slip.is_visible_in_tree(), "Esc steps back to the desk: the slip still lies there")
+	assert_true(form.visible, "and the form is still out")
 	_press("File_a1")
 	assert_not_null(_find("CallOver_a1", main.option_tags), "a1 can be called over again")
 	assert_null(_find("SendBack_a1", main.option_tags))
@@ -301,11 +305,12 @@ func test_dispatch_from_the_board_comes_back_to_the_desk() -> void:
 	main.open_slip_tags("q1", Rect2(400, 300, 20, 20))
 	_press("Dispatch_q1", main.option_tags)
 	await wait_process_frames(2)
-	assert_eq(main.view_manager.current(), "talk", "from the board, straight to the counter")
-	assert_true(main.dispatch_form.is_visible_in_tree())
+	assert_eq(main.view_manager.current(), "desk", "from the board, back to the desk")
+	assert_true(main.desk_view.job_slip.is_visible_in_tree(), "with the slip laid out as the job")
+	assert_eq(main.desk_view.job_slip.quest_id(), "q1")
 	main.slip_reader.put_away()
-	_to_hall()
-	assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "stepped back, the form waits on the desk lip")
+	_call("a1")
+	assert_true(main.dispatch_form.is_visible_in_tree(), "the form at the counter")
 
 
 func test_the_fit_preview_shows_on_the_form_under_f3() -> void:
@@ -319,20 +324,21 @@ func test_the_fit_preview_shows_on_the_form_under_f3() -> void:
 	main.toggle_debug()
 
 
-func test_the_form_can_be_put_away_from_itself_and_from_the_lip() -> void:
+func test_the_form_can_be_put_away_from_itself_and_from_the_desks_slip() -> void:
 	_start()
 	await _lay_out_form()
 	_call("a1")
 	_press("PutAway", main.dispatch_form)
 	assert_false(main.dispatch_form.visible, "Put it away: the form is gone")
 	assert_eq(main.called_over(), [] as Array[String], "and those called over go back")
+	assert_false(main.desk_view.job_slip.visible, "the job's slip is off the workspace")
+	assert_not_null(_find("DeskSlip_q1", main.desk_view), "back in the slip tray")
 	await _lay_out_form()
 	_to_hall()
-	_press("WaitingForm", main.desk_view)
-	assert_not_null(_find("PutAwayForm", main.option_tags), "the waiting form offers to be put away")
-	_press("PutAwayForm", main.option_tags)
+	_press("PutBack", main.desk_view)
 	assert_false(main.dispatch_form.visible)
-	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the desk")
+	assert_false(main.desk_view.job_slip.visible, "Put it back: nothing waits on the desk")
+	assert_false(main.desk_view.waiting_form.visible)
 
 
 func test_a_slip_in_the_tray_is_pinned_without_carrying_it() -> void:

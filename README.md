@@ -129,6 +129,7 @@ paperwork on the desk below.
 | 110. Desk stages DS2 and DS3: the desk on screen, and under it (`docs/design/desk-build-brief.md`) | **Done.** The hall is laid again in its top 648 rows (216 art rows), and the desk fills the bottom 432, seen from above: the lip and the desk top are one view now, in sight from the hall. The bestiary and the book of perils stand in bookends at the far left; goods and loot land in the back band beside them; the trays, the spike and the map lie nearer; up to four files rest closed at the right with a sheet card on each (`ui/desk/sheet_card.gd`); the candles and the stamp rack are at the front. Every prop is a piece (`ui/desk/desk_piece.gd`) moved by the desk's motion: it casts a shadow, lifts while held, slides when let go, and falls off the front edge to the floor. In the evening the candlelight warms the hall and lengthens the shadows. Under the desk, reached by the down arrow from the hall, the desk's front edge becoming the cupboard's underside, are the files, the shelf of kits, the stockroom, the drawer of ledgers and stored loot, the crate and the floor. The tutorial's lessons point under the desk where they pointed at the lip. The layout record keeps where everything lies. Nothing in the simulation changed. |
 | 111. Desk stage DS4: leaning in, and the map (`docs/design/desk-build-brief.md`) | **Done.** Clicking the clerk's map on the desk unfolds it on the desk itself and leans the view in, inside the desk view: the hall slides up to a strip of its bottom 108 art rows, with the counter, who waits there and the door, and the desk spreads over the 252 below, everything on it at its own place spread down the deeper desk, nothing scaled and nothing moving. Leaning in and out take 0.4 seconds each way on the same curve, and are cuts with moves skipped. The map's sheet is 248 rows tall now, the map drawn as large as fits beside its layers. A click on the sheet, Esc (before anything else) or a click off it folds the map and levels the view; a click on someone in the strip levels the view and then opens their tags; leaving the desk leaves it level. Nothing changes the view or rings at the desk when someone walks up. Nothing in the simulation changed. |
 | 112. Desk stage DS5: the lever, the hatch and the reading kit (`docs/design/desk-build-brief.md`) | **Done.** A brass lever at the desk's right end has three stops, Desk, Reading and Alchemy (`ui/desk/lever.gd`), moved by dragging its handle, clicking a stop, or the keys D, R and A, and the player sees it move and hears it clunk into its notch. A stop whose switch is off is pinned: the handle stops short and the hover says why (Alchemy is pinned until K10). To a kit, the map folds, the hatch in the middle of the desk (`ui/desk/hatch.gd`) pushes what lies on it off to the sides and opens, the view leans in, and the kit rises through it; kit to kit, the view stays leaned in and the book's place stays up; to Desk, the kit sinks, the hatch closes and the view levels. The reading kit (`ui/kits/reading_kit.gd`) replaces the reading paper: a mat to lay an unread piece on, a glass that a click swings over it to open the reading (the one step that spends a part of the day), the strip of runes in the lens, a rack of seven jars to drag onto a rune, the condition bar along the mat, a glow, sparks, cracks and a break in two, and the rune sheet with the call. "Read it under the glass" in the armoury ledger moves the lever and lays the piece on the mat. The book of enchantments' place is empty until DS7. The only change in the simulation is a view for the screen, `Simulation.kits_view()`, which says which stops are free, so the screen need not read the switches; it is not part of `view()`, so the golden masters stand. |
+| 113. Desk stage DS6: talking and dispatch (`docs/design/desk-build-brief.md`) | **Done.** In the talk view at the desk, the bestiary and the book of perils lie closed along the bottom edge and open beside the papers, one at a time, and the dispatch form's "Look it up in" row is gone. **Dispatch** now starts at the desk: the job's slip is laid in the middle (`ui/desk/desk_slip.gd`), with the dispatch puzzle's lines, their cover marks, the short form for a line not yet written, which moves here from the form, and the gauge. The player builds the party there: a file's folder let go beside the slip joins the party row, two places each side, and snaps in, while a folder only nudged there by the desk's motion does not; with the party kit on, a piece on the desk or a line of the armoury ledger dragged onto the slip ticks it for the party, a piece each at most. **Call them over** takes the row to the counter with the dispatch form filled in, or with nobody in it to the roster there, and calling someone over or sending them back there changes the row too; a chartered party is one click on the slip. The tutorial's lessons say to click **Call them over** after **Dispatch** (drafts for David). After the seal the folders go back on the shelf and the cards go. A posted slip lands loose in the back band, the slip tray keeps only what is laid in it, and a new file's folder lies on the desk until the day ends. Nothing in the simulation changed. |
 
 2870 tests in 243 scripts pass headless, the slow year at scale among them
 (every test run together on 12 December 2026, after the regional map
@@ -453,7 +454,7 @@ rack; it goes after a few seconds, or when clicked.
 | The counter, along the bottom of the hall | Kit a returning party has brought back, at its left end. The talking spot in the middle, where whoever you deal with walks to before the screen turns to them. Either side of it, those waiting: a party back from a quest, up close under a bubble; clients waiting to be seen, applicants who want to sign up, anyone asking for work (or to go out with someone next time, or not to), anyone wanting a word or come to say goodbye, and any tradesperson. Someone with something on their mind comes to the counter in the morning to wait for a word. A small word over each of them says why they are there ("Wants work", "Has come to say goodbye"), or their mood once seen, or how warmly a tradesperson greets you | Click **Debrief** in a party's bubble. Click anyone else for their tags: **See client** (or **Carry on**) and **Turn away**; **See applicant** and **Turn away**; **Answer** or **Hear them out**, and **File**; **Trade** and **Send away**. Click a thing on the counter to pick it up |
 | The quest board, on the hall's left wall | From the desk it is too small to read: each slip pinned on it is a fleck of colour, grey once lapsed. Click it to walk up to the board: a cork board with your slips where you pinned them, overlapping, each shown small with its title, fee and your rating stamped in red; a corner for notices such as the examiner's visit; a tin of pins and a basket | With a slip in hand, click the cork to pin it there. Drag a slip to move it (it goes on top); right click to send it to the back; click its pin to change the colour. Click a slip to pick it up and read it in full, on as many slip pages as it needs: its tags, agreed fee, deadline, the client's own words, and what a debrief has shown. Its tags open beside it: **Take down** or **Dispatch**; a lapsed slip, grey, goes **Into the basket**. Click a notice to read it. **Esc** walks back to the desk |
 | The calendar and the tally slate, on the hall's back wall | The calendar: a mark for each day of the month, with the days gone crossed off, today in red, and the visiting examiner's days ringed in red while her visit is announced. The slate: a chalk mark for each quest completed this week. Neither carries words | Click the calendar to read it: the day and the week, the examiner's days and when nominations close, and a line for each exam held in the guild today, saying who sits it and in which room. Click the slate for the week's figures against the quota |
-| The desk, below the hall | Seen from above, wood from edge to edge. At the far edge, the bestiary and the book of perils between two bookends, and after them the back band, where goods from a signed bill and loot bought at a debrief land, one beside the next, piling at the right end once the band is full. Nearer you, the morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again; the slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp; the spike, with this week's filed slips; and the clerk's map, small. At the right, up to four files you have put down, each resting closed with its sheet card on the front: name, class and rank, and the skills, proven in print and claimed in the clerk's hand. At the right end, the lever, with its three stops: Desk, Reading and Alchemy. In the middle, the hatch, shut. At the front left the snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out; its tooltip names the part of the day. In the evening the candlelight warms the room and the shadows lengthen away from the flames. At the front right the stamp rack. A small form, while a dispatch form or a search order waits for people to be called over. Every thing on the desk casts a small shadow and lifts a little while held. A book taken from the bookends or from the drawer lies open here | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click a book in the bookends to open it. Click the morning tray to read what is in it. Click a slip in the slip tray to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down. Click the spike to fan its slips out. Click the map to unfold it over the desk and lean in (see Leaning in), and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; folded, it lies small again as ticked. Click a resting file to lift it open. Click a thing to pick it up, or drag it: let go, it slides on with the speed you gave it, pushes other things aside and stops against the trays and the edges; pushed over the front edge it falls to the floor under the desk. With a thing in hand, click the desk to put it down there. Click the waiting form to take it up again. Drag the lever's handle to a stop, click the stop, or press **D**, **R** or **A** to bring up that stop's kit (see The lever and the kits) |
+| The desk, below the hall | Seen from above, wood from edge to edge. At the far edge, the bestiary and the book of perils between two bookends, and after them the back band, where goods from a signed bill and loot bought at a debrief land, one beside the next, piling at the right end once the band is full. Nearer you, the morning tray, with a paper for each notice waiting and the last week's and month's summaries to read again; the slip tray, with the slips you have posted and not pinned, each a small paper showing its rating stamp; the spike, with this week's filed slips; and the clerk's map, small. At the right, up to four files you have put down, each resting closed with its sheet card on the front: name, class and rank, and the skills, proven in print and claimed in the clerk's hand. At the right end, the lever, with its three stops: Desk, Reading and Alchemy. In the middle, the hatch, shut. At the front left the snuffer, and a candle for each part of the day (morning, afternoon, evening), lit while it is left, which burns down when a party is sent out; its tooltip names the part of the day. In the evening the candlelight warms the room and the shadows lengthen away from the flames. At the front right the stamp rack. A small form, while a search order waits for people to be called over. While you build a party, the job's slip in the middle, the party's files two each side of it, and the pieces and cards laid on it for their kit. A slip you have just posted lies loose in the back band until you lay it in the tray. Every thing on the desk casts a small shadow and lifts a little while held. A book taken from the bookends or from the drawer lies open here | **End Day**: the snuffer at the end of the candles, or the bed in your room. Click a book in the bookends to open it. Click the morning tray to read what is in it. Click a slip in the slip tray, or lying loose, to read it in full, with **Take in hand** or **Dispatch**; click the tray with a slip in hand to lay it down, and drag a loose slip into the tray to put it there. With a job's slip out, drag a resting file's folder beside it to put them in the party, and away to take them out; drag a piece, or a line of the armoury ledger, onto it for their kit; click **Call them over** to go to the counter with them (with nobody beside it, to the roster there), or **Put it back**. Click the spike to fan its slips out. Click the map to unfold it over the desk and lean in (see Leaning in), and tick or cross the boxes beside it to show or hide its layers and how far back its markers go; folded, it lies small again as ticked. Click a resting file to lift it open. Click a thing to pick it up, or drag it: let go, it slides on with the speed you gave it, pushes other things aside and stops against the trays and the edges; pushed over the front edge it falls to the floor under the desk. With a thing in hand, click the desk to put it down there. Click the waiting search order to take it up again. Drag the lever's handle to a stop, click the stop, or press **D**, **R** or **A** to bring up that stop's kit (see The lever and the kits) |
 | The reading kit, the lever at **Reading** | Leaned in over the open hatch: the book of enchantments' place at the left (empty for now), the felt mat with the piece on it and the condition bar along its edge, the glass parked beside it or, once open, the lens over it with the strip of runes, the rack of seven jars below, each as full as the measures in store, and the rune sheet at the right | Click the mat to lay an unread piece on it. Click the glass to open the reading. Drag a jar onto a rune, or click a rune and then a jar, to test it. Pick the call's rows on the rune sheet and **Make the call**. **D** or **Esc** for the desk; **A** for the alchemy kit, once there is one |
 | The stamp rack, at the front right of the desk | The guild seal, the seven rank stamps F to S, and the ink pad, which looks dry to the dispatch form's seal once no part of the day is left. It is in reach at the desk, in a talk and in every room | Click a stamp to pick it up; it follows the pointer. Click on a paper to press it; a right click or Esc puts it back |
 | Under the desk, **down arrow** from the hall | The underside of the desk along the top. At the left, a folder for every file you keep, on three shelves: **On the roster**, **Away** and **Closed** (anyone gone, retired or known dead). More folders than a shelf has room for stand closer together, overlapping; a file resting on the desk leaves its place faint. At the right, the shelf of kits (the reading kit, the book of enchantments and the alchemy kit) and below it the stockroom, where the reagents in store stand. Below the files: the drawer of books, with the tracking book (it wears a red ribbon while any party is overdue or missing), the day book and the stock ledger, and after them the room for stored loot; the cash box; the coin pouch; the crate beside the drawer; and the small stamp drawer. On the floor, anything that fell off the desk. None of them shows a figure until it is opened | Click a folder to pull it: the view comes back up with the file open. Drag a folder along its shelf to put it where you like. Click a book to open it on the desk. With a thing in hand, click the drawer's loot room to store it there: it is still at the desk to the guild's books, out of the way. Click a stored thing to take it up again. Click a thing on the floor to put it back on the desk. Click the crate to carry everything on the desk, the counter and the floor in it, in both hands (stored loot stays in the drawer); click it again to put it back. Click the cash box for the desk budget and what came in and went out this week. Click the coin pouch for your own purse and the commission earned this week. Click the stamp drawer to pull it out and pick up the **Missing** or **Deceased** stamp. **Up arrow** or **Esc** to go back |
@@ -462,7 +463,7 @@ rack; it goes after a few seconds, or when clicked.
 | The Infirmary | Its beds, with the name of whoever lies in each, and Sister Thole at her table. What is on file for them is on the papers, not on a hover | Click a bed for **Assess**, **Treat** and **Sign fit** (each lays the orders at the bedside, for the seal), **Send home**, **Fit limb** (once the limb lies on her table) and **Sit with**, which talks with them at the bedside. Click her for her order book: everyone in her beds, everyone she is keeping back at home, anyone else with something on file, and the assessment order for anyone in town |
 | The Armoury and the Cellar | Everything the guild keeps there, each thing in a slot: shelves, a weapon rack, pegs and a table in the Armoury; barrels, crates, hooks and a bench in the Cellar. Each spot has a brass plate for a label. Something lent out leaves a faint outline where it was kept. More things than slots: a bar at the side shows further bays. Hover over a thing for its name; the stock ledger says the rest | Click a thing to pick it up, and an empty slot to put down what you hold (or the next thing out of the crate); or drag a thing from slot to slot. Click a plate and type to write on it, up to 24 characters. Carrying the crate, **Put the rest on the table** empties it, each thing back in its old slot if that is free. **Esc** to the hallway |
 | Your room, up the stairs | A bed, a strongbox by the door, a window showing the season, a shelf for letters (empty: nothing sends any yet), a paper on the door saying what is owed for room and board and when, and six marked spots on the floor and walls, with each furnishing where you put it | Click the bed: **Turn in** ends the day and the morning starts at the desk; **Not yet** stays. Click the strongbox for your purse, what is due and when, and any arrears, with **Pay**, which is free. With a furnishing in hand, click a spot to put it down; click one standing on a spot to pick it up again. **Esc** to the hallway |
-| The talk view, while you deal with someone | Them on the left half, with what is said in a column of bubbles above them. On the right half, the desk, with the question sheet and the dealing's paper; in a room, the room and a clipboard (see **Talking**, above) | Click a line on the sheet, or press its number key, to say it. Click the dial to change how you ask. **Tab** turns the sheet over to the transcript. Click one of their bubbles or lines to remember what you know about it. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
+| The talk view, while you deal with someone | Them on the left half, with what is said in a column of bubbles above them. On the right half, the desk, with the question sheet and the dealing's paper; in a room, the room and a clipboard (see **Talking**, above). At the desk, the bestiary and the book of perils lie closed along the bottom edge, once you have them | Click a line on the sheet, or press its number key, to say it. Click a book along the bottom edge to open it beside the papers, and click it again, or press **Esc**, to close it; one is open at a time. Click the dial to change how you ask. **Tab** turns the sheet over to the transcript. Click one of their bubbles or lines to remember what you know about it. **Esc** says goodbye, or puts a client, applicant, party or tradesperson aside to wait |
 | Tracking book, from the drawer under the desk | Parties away: who, which quest, the day they left, the day they are expected back, and Away, Overdue, or Missing. Any news brought back about them, and anyone you sent after them. Anyone sitting an exam with the visiting examiner, at the quarry, with the day they are back. The marks pressed on each entry | **Send after them**: the book is put away and a search order waits for people to be called over. Press the **Missing** stamp on an overdue party's entry, then the **Deceased** stamp; both are in the stamp drawer under the desk |
 | Day book, from the drawer under the desk | What happened today, down the left page and then the right, opened at its newest lines | Turn its pages |
 | Stock ledger, from the drawer under the desk | Everything the guild owns, its state, and where it is: the room it lies in, or the party it is out with | Turn its pages |
@@ -545,17 +546,35 @@ there next time. Words to click on a paper are free, in black ink.
      the hall, sends them off for free.
    - Number keys 1 to 9 pick the lines on the question sheet, but never
      while you are writing in a file's notes or in a blank.
-3. Click a slip, on the board or in the slip tray, and choose **Dispatch**:
-   the screen turns to the counter, with the dispatch form, what the slip
-   says copied at its head, on the desk, and the roster on a clipboard
-   beside it. Tick a name on the roster to call them over; cross the tick
-   out to send them back. Nobody has to be fetched from the hall, though
-   Esc still steps back to it (the form waits as a small form on the desk
-   lip; click it to take it up again, and **Call over** on someone's tags
-   there works too). Once the seal lands, the party leave at once. Up to four stand at the
-   counter and are written on the form (**Send back** on their tag returns
-   them). Under each name the armoury's kit is printed: ring one piece of
-   gear or a consumable at most. Gear is lent and comes back with the party;
+3. Click a slip, on the board, in the slip tray or lying on the desk, and
+   choose **Dispatch**: the slip is laid in the middle of the desk, the
+   job's title and rating at its head, and with the dispatch puzzle on,
+   its lines, each with its cover mark, and the gauge along its foot.
+   Build the party there. Lift a file from the shelf under the desk, put
+   it down on the desk, and drag its folder beside the slip: two places
+   each side of it, the folder snapping into the nearest. Only your drop
+   counts; a folder the desk's motion nudges there does not join. Drag a
+   folder away and they leave the party. With the party kit on, drag a
+   piece lying on the desk, or a line of the armoury ledger (which lays a
+   card for it), onto the slip to send it with the party, one piece for
+   each person at most; drag it off the slip to take it back. Then click
+   **Call them over**: the screen turns to the counter, with the dispatch
+   form, what the slip says copied at its head, the kit ticked as on the
+   slip, and the roster on a clipboard beside it. With nobody beside the
+   slip, it takes you to the counter all the same, to call them over from
+   the roster; a chartered party is called over from the slip in one
+   click. Tick a name on the
+   roster to call someone else over, and their folder joins the row in the
+   first free place (left of the slip, then right, then the outer two);
+   cross the tick out to send them back, and their file goes back on the
+   shelf. Esc steps back to the desk, where the slip waits with the row;
+   **Put it back** on the slip puts it back in the slip tray and the form
+   away, and those called over go back. **Call over** on
+   someone's tags in the hall works too. Once the seal lands, the party
+   leave at once, their folders go back on the shelf and the cards go. Up
+   to four stand at the counter and are written on the form (**Send back**
+   on their tag returns them). Under each name the armoury's kit is
+   printed: ring one piece of gear or a consumable at most. Gear is lent and comes back with the party;
    a consumable is used up. The form gives no advice, though it warns in red
    ink when the party at the counter would break a promise, and you can
    still seal it. Click **Offer the job**: each answers in turn,
@@ -572,9 +591,8 @@ there next time. Words to click on a paper are free, in black ink.
    the Infirmary, a test booked) is greyed on the form with the reason, and
    is not asked. Someone Sister Thole is keeping back shows her note, with
    a fitness slip beside them: the seal on it signs them fit over her
-   advice before you ask (see the infirmary, below). Esc in the hall, with
-   the form waiting, puts the form away, and those called over go back to
-   their places.
+   advice before you ask (see the infirmary, below). Esc at the desk, with
+   the slip waiting, does as **Put it back** does.
    - Some mornings someone from the hall comes to the desk asking for work,
      sometimes for a particular quest; then they go to the board first and
      take its slip down to bring it to you. Click them and choose **Answer**:
@@ -8270,10 +8288,12 @@ the game and in the tests' fixture while David reads the sample
   so a save needs no step.
 - **The random player** answers these scenes as it answers any story.
 
-**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS5; the
-brief's sections 6.1, 7.1, 8.1 and 9.1 have them as built). This replaces what the
-entries above say about the lip of the desk, the desk top and the books in
-the drawer; those entries are kept as the record of what was decided then.
+**The desk** (`docs/design/desk-build-brief.md`, stages DS1 to DS6; the
+brief's sections 6.1, 7.1, 8.1, 9.1 and 10.1 have them as built). This
+replaces what the entries above say about the lip of the desk, the desk top,
+the books in the drawer, the dispatch form opening at the counter at once,
+the waiting form and "Look it up in" beside the form; those entries are kept
+as the record of what was decided then.
 
 - **One view.** The hall takes the top 648 rows of the picture and the
   desk the bottom 432, seen from above. The lip and the desk top are gone:
@@ -8350,10 +8370,47 @@ the drawer; those entries are kept as the record of what was decided then.
   `runes`, 180 by 186 art pixels). The kit keeps the piece and the rune
   picked while it is down; the simulation keeps the reading itself.
 - **The folders' places** on the desk moved 90 pixels left to clear the
-  lever.
-- **Not yet.** The rule that at most two papers are lifted at once, and the
-  waiting form lifting like any other paper, come with a later stage; the
-  waiting form still opens its tags when clicked.
+  lever in DS5, and in DS6 to the party row's four places, two each side
+  of the workspace in the middle.
+- **The books beside a talk.** In the talk view at the desk, the bestiary
+  and the book of perils lie closed along the bottom edge, clear of the
+  papers on the right half. A click opens one beside the papers, a little
+  smaller; a click on it again, or Esc, closes it, and opening the other
+  closes the first. The dispatch form's "Look it up in" row is gone.
+- **Dispatch starts at the desk.** **Dispatch** on a slip lays the job's
+  slip in the workspace in the middle of the desk, a paper of its own kind
+  (`job`, 90 by 140 art pixels; `DeskSlip`, `ui/desk/desk_slip.gd`): the
+  title and rating, and with the dispatch puzzle on the lines, each with
+  its cover mark, the short form under a line not yet written, and the
+  gauge along its foot on every page; then the party and the kit, a pick
+  for each chartered party, **Put it back** and **Call them over**. It
+  replaces the waiting form, which now
+  waits only for a search order. A request said yes to, with the one who
+  asked already named, still goes straight to the counter.
+- **The party row.** Two places each side of the slip. A folder let go near
+  a place joins the party there and snaps into it; a folder the desk's
+  motion only nudges there does not (rule 3), and one dragged away leaves.
+  Called over from the roster or from their tags, someone's folder takes
+  the first free place, nearest the slip first; sent back, their file goes
+  back on the shelf. The row's folders stay while others resting on the
+  desk give way to the four kept.
+- **The kit on the slip.** With the party kit on, a piece on the desk, or a
+  line of the armoury ledger dragged out as a card, let go on the slip is
+  ticked for the party and stays there, one piece for each person in the
+  row at most; let go off the slip it is unticked, and a card is gone.
+  Ticks on the dispatch form come back to the slip, and the slip's ticks
+  fill the form when the row is called over.
+- **Call them over** brings the row to the counter, in the row's order,
+  with the form filled; with nobody in the row, the clerk goes to the
+  counter alone, to the roster, so a party can still be put together
+  without leaving it (the play fault David found). After the seal the folders go back on the shelf,
+  the cards go, and the slip is clipped in the tracking book as before.
+- **Results land on the desk.** A posting's slip lands in the back band and
+  lies loose; dragged into the slip tray it goes in it. The tray keeps
+  only the slips laid in it. A new file's folder lies on the desk until the
+  day ends.
+- **Not yet.** The rule that at most two papers are lifted at once comes
+  with a later stage.
 
 ## Writing conversations
 

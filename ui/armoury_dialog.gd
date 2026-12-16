@@ -2,8 +2,14 @@ extends "res://ui/paper/paper.gd"
 ## The stock ledger: everything the guild owns, what it is for, and where
 ## it is: the room it lies in, or the party it is out with. Gear goes out on the dispatch form and comes back with its party;
 ## consumables are used up; healing comes back if nobody needed it; loot waits for the right tradesperson.
+##
+## A line of a piece that can go out is its card (desk build brief DS6,
+## DB-12): dragged out of the ledger onto a job's slip on the desk, it ticks
+## the piece for the party (ui/desk/desk_slip.gd).
 
 const UiArt := preload("res://ui/art/ui_art.gd")
+const DeskArt := preload("res://ui/art/desk_art.gd")
+const ItemArt := preload("res://ui/art/item_art.gd")
 
 ## The temple lifts the curse on a thing in store (K2).
 signal lift_requested(uid: int)
@@ -32,6 +38,12 @@ func open_for(view: Dictionary) -> void:
 		list.add_child(UiKit.wrapped("The shelves are bare. Tradespeople sell gear, and parties bring back loot.", UiKit.INK_FAINT))
 	for entry: Dictionary in stores:
 		var row := UiKit.vbox(1)
+		row.name = "Line_%d" % int(entry["uid"])
+		if can_go_out(entry):
+			# Its card is lifted out of the ledger by dragging the line.
+			row.mouse_filter = Control.MOUSE_FILTER_STOP
+			row.mouse_default_cursor_shape = Control.CURSOR_DRAG
+			row.set_drag_forwarding(func(_at: Vector2) -> Variant: return card_of(entry, row), Callable(), Callable())
 		var top := UiKit.hbox(9)
 		var shown_name := str(entry["name"])
 		if str(entry.get("wear", "sound")) != "sound":
@@ -76,6 +88,33 @@ func open_for(view: Dictionary) -> void:
 		row.add_child(rule())
 		list.add_child(row)
 
-	body.add_child(UiKit.wrapped("Tick gear, consumables and healing on the dispatch form to send them with a party, one each. Sell anything to a tradesperson who deals in it.",
+	body.add_child(UiKit.wrapped("Drag a line onto a job's slip on the desk, or tick it on the dispatch form, to send it with a party, one each. Sell anything to a tradesperson who deals in it.",
 		UiKit.INK_FAINT, SMALL_PRINT))
 	open()
+
+
+## Whether a piece can go out with a party: gear and consumables in store,
+## and a magical thing lent like gear (R7). A reagent stays for the glass
+## (K3). The dispatch form lists the same.
+static func can_go_out(entry: Dictionary) -> bool:
+	return bool(entry["in_store"]) and not ["limb", "reagent"].has(str(entry["kind"])) \
+		and (str(entry["kind"]) != "loot" or bool(entry.get("lendable", false)))
+
+
+## A line dragged out of the ledger: the piece's card in the hand, its
+## picture on a tag, and what a drop is told ({"piece": uid}).
+static func card_of(entry: Dictionary, row: Control) -> Dictionary:
+	var card := TextureRect.new()
+	card.name = "CardInHand"
+	card.texture = DeskArt.piece_card(22, 26)
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var face := TextureRect.new()
+	face.texture = ItemArt.picture(str(entry.get("item", "")))
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.position = Vector2(9, 21)
+	card.add_child(face)
+	if row.is_inside_tree():
+		row.set_drag_preview(card)
+	else:
+		card.free()
+	return {"piece": int(entry["uid"])}

@@ -377,7 +377,7 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_press("Dispatch_%s" % slip["id"], main.option_tags)
 			_back_to_the_hall()
 			assert_true(main.dispatch_form.visible, "the dispatch form is out")
-			assert_true(main.desk_view.waiting_form.is_visible_in_tree(), "and waits on the desk's lip")
+			assert_true(main.desk_view.job_slip.is_visible_in_tree(), "and the job's slip lies on the desk")
 			# Call people over from the hall. Anyone Sister Thole has not
 			# cleared would need signing fit first; leave them.
 			var free: Array[String] = []

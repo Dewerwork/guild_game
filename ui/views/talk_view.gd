@@ -10,8 +10,15 @@ extends "res://ui/views/view.gd"
 ## overheard), whoever spoke last is centred at full size and the rest stand
 ## as busts along the counter; when someone else speaks the two swap places.
 ## Nobody's mood is printed (UX-E3). Clicking someone opens their tags.
+##
+## At the counter, the bestiary and the book of perils lie closed along the
+## bottom edge of the right half (desk build brief DS6; DR-9a, DR-9b): a
+## click opens one over the papers, to look something up while whoever is
+## there still waits. The map is not here.
 
 signal person_clicked(id: String, around: Rect2)
+## One of the clerk's two books, closed along the edge, was clicked.
+signal book_pressed(which: String)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const Picture := preload("res://ui/picture.gd")
@@ -20,6 +27,7 @@ const HallArt := preload("res://ui/art/hall_art.gd")
 const TalkArt := preload("res://ui/art/talk_art.gd")
 const Portraits := preload("res://ui/art/portraits.gd")
 const BubbleColumn := preload("res://ui/talk/bubble_column.gd")
+const DeskArt := preload("res://ui/art/desk_art.gd")
 
 const S := 3
 const HALF := 960.0
@@ -44,6 +52,15 @@ const CLIPBOARD := Rect2(1490, 16, 438, 690)
 const SWAP_SECONDS := 0.2
 ## Where busts stand along the counter, by how near the middle.
 const BUST_XS := [156.0, 804.0, 54.0, 906.0, 250.0, 710.0]
+## The two books lying closed along the bottom edge of the right half, left
+## of the stamp rack: each one's size in art pixels, and where the first lies.
+const BOOK_ART := Vector2i(40, 26)
+const BOOKS_AT := Vector2(984, 990)
+const BOOK_STEP := 132.0
+## The book covers: the bestiary in hide, the book of perils in black, as in
+## the bookends on the desk.
+const BOOK_COVERS := {"bestiary": "hide", "perils": "black"}
+const BOOK_NAMES := {"bestiary": "The Bestiary", "perils": "The Book of Perils"}
 
 var bubbles: BubbleColumn
 ## Papers laid in this view: they show only here.
@@ -61,6 +78,9 @@ var _clipboard: TextureRect
 var _edge: ColorRect
 var _counter: TextureRect
 var _figures: Control
+## The closed books along the edge, by which.
+var _books: Dictionary = {}
+var _book_row: Control
 ## Who is there, in the order they stand: [{"id", "name", "figure", "look", "condition"}].
 var _people: Array = []
 var _front: String = ""
@@ -106,6 +126,28 @@ func _init() -> void:
 	bubbles = BubbleColumn.new()
 	bubbles.foot = PORTRAIT_TOP - 12.0
 	add_child(bubbles)
+	_book_row = Control.new()
+	_book_row.name = "TalkBooks"
+	_book_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_book_row)
+	var x := BOOKS_AT.x
+	for which: String in ["bestiary", "perils"]:
+		var book := TextureButton.new()
+		book.name = "TalkBook_%s" % which
+		book.texture_normal = DeskArt.book(BOOK_ART.x, BOOK_ART.y, str(BOOK_COVERS[which]), false)
+		book.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		book.ignore_texture_size = true
+		book.stretch_mode = TextureButton.STRETCH_SCALE
+		book.position = Vector2(x, BOOKS_AT.y)
+		book.size = Vector2(BOOK_ART) * S
+		book.focus_mode = Control.FOCUS_NONE
+		book.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		book.tooltip_text = str(BOOK_NAMES[which])
+		book.visible = false
+		book.pressed.connect(func() -> void: book_pressed.emit(which))
+		_book_row.add_child(book)
+		_books[which] = book
+		x += BOOK_STEP
 	papers = Control.new()
 	papers.name = "Papers"
 	papers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -144,6 +186,8 @@ func set_place(room_backdrop: Texture2D) -> void:
 	_room_right.visible = in_room
 	_edge.visible = not in_room
 	_clipboard.visible = in_room or roster_board
+	# The books lie on the desk at the counter: a room has none.
+	_book_row.visible = not in_room
 	if in_room:
 		var whole := room_backdrop.get_size()
 		var left := AtlasTexture.new()
@@ -159,6 +203,18 @@ func set_place(room_backdrop: Texture2D) -> void:
 ## Whether the talk is in a room, on the clipboard.
 func in_room() -> bool:
 	return _room.visible
+
+
+## Shows the clerk's books the guild keeps (the view's "books", with the
+## facts on, K5b), closed along the edge; none without them.
+func show_books(books: Dictionary) -> void:
+	for which: String in _books:
+		(_books[which] as Control).visible = books.has(which)
+
+
+## A closed book along the edge, or null: for tests and the guide.
+func book_button(which: String) -> BaseButton:
+	return _books.get(which)
 
 
 ## Who is there, in the order they stand in the hall. The first is in front

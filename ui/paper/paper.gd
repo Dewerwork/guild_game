@@ -30,6 +30,10 @@ const S := 3
 ## Page sizes, in art pixels.
 const SIZES := {
 	"slip": Vector2i(90, 120),
+	# A job's slip laid out on the desk to dispatch (desk build brief DS6): a
+	# slip as tall as the desk's 144 rows allow, for its lines, the short
+	# forms and the gauge at its foot.
+	"job": Vector2i(90, 140),
 	"order": Vector2i(130, 180),
 	"form": Vector2i(180, 250),
 	"file": Vector2i(180, 250),
@@ -53,7 +57,7 @@ const SIZES := {
 	"stub": Vector2i(130, 102),
 }
 ## The kinds with narrow margins: the small sheets.
-const SMALL_KINDS := ["slip", "order", "sheet", "runes", "tally", "bill", "wares", "stub"]
+const SMALL_KINDS := ["slip", "job", "order", "sheet", "runes", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.

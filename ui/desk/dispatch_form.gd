@@ -22,14 +22,16 @@ extends "res://ui/paper/paper.gd"
 ## party that would rather go its own way says so when the job is offered:
 ## their way is drawn in pencil, and "Take their way" takes it.
 ##
-## With the facts on (K5), a line the client did not give is an empty one,
-## and under it a short form: a tag and a level to ring, which the slip
-## takes as written (line_written); "none" rubs it out. The cover and the
-## gauge then count the line as written. Under the lines, "Look it up in"
-## names the clerk's two books (K5b): each opens beside the form.
+## With the facts on (K5), a line the client did not give is an empty one.
+## It is written on the job's slip on the desk (desk build brief DS6, DR-9;
+## ui/desk/desk_slip.gd), and the cover and the gauge here count it as
+## written. The clerk's two books lie along the talk view's edge (DR-9b),
+## not named on the form.
 ##
-## Who is called over and sent back is Main's business, through the tags on
-## people in the hall; the form is told with show_counter().
+## Who is called over and sent back is Main's business: the party row laid
+## beside the job's slip on the desk, and the tags on people in the hall;
+## the form is told with show_counter(), and the desk's kit with
+## set_party_kit().
 
 signal offer_requested(quest_id: String, member_ids: Array, kit_uids: Array)
 signal stamp_requested(quest_id: String, member_ids: Array, kit_uids: Array)
@@ -41,10 +43,9 @@ signal put_away_requested
 ## A click on the map, or "Take their way": the clerk's waypoints for the
 ## route there and home, or the party's own (Simulation.plan_route).
 signal route_requested(quest_id: String, out_points: Array, back_points: Array, theirs: bool)
-## A tag and level written on an empty line of the slip, or tag "" to rub it out (K5).
-signal line_written(quest_id: String, index: int, tag: String, level: int)
-## One of the clerk's two books is wanted beside the form (K5b).
-signal book_requested(book: String)
+## The party's kit ticked or unticked on the form (K2): the pieces now
+## ticked, so the desk's slip shows the same.
+signal party_kit_changed(uids: Array)
 
 const DebugText := preload("res://ui/debug_text.gd")
 const Choices := preload("res://ui/paper/choices.gd")
@@ -176,18 +177,12 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	_gauge = null
 	if not puzzle.is_empty():
 		add_section(str(puzzle.get("heading", "The job asks")))
-		var forms := 0
 		for i: int in (puzzle["lines"] as Array).size():
 			var line: Dictionary = puzzle["lines"][i]
 			var line_label := UiKit.wrapped(str(line["text"]), UiKit.INK, SMALL_PRINT)
 			line_label.name = "PuzzleLine%d" % i
 			add_block(line_label)
 			_line_labels.append(line_label)
-			if puzzle.has("write") and (bool(line.get("empty", false)) or bool(line.get("written", false))):
-				add_block(_line_form(line, puzzle["write"]))
-				forms += 1
-		if forms > 0 and not (view.get("books", {}) as Dictionary).is_empty():
-			add_block(_look_up(view["books"]))
 		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
 		_gauge.name = "Gauge"
 		add_block(_gauge)
@@ -287,6 +282,26 @@ func _tick_party_kit(uid: int, on: bool) -> void:
 	_party_kit_uids.erase(uid)
 	if on:
 		_party_kit_uids.append(uid)
+	_answers.clear()
+	_build_rows()
+	_update()
+	party_kit_changed.emit(_party_kit_uids.duplicate())
+
+
+## The party's kit as it was laid on the job's slip at the desk (DS6;
+## DB-12): those pieces ticked, in that order, a piece each at most. One the
+## form does not list is left out. Clears the marks if it changes anything.
+func set_party_kit(uids: Array) -> void:
+	if not _party_kit:
+		return
+	var listed := _kit_rows.map(func(entry: Dictionary) -> int: return int(entry["uid"]))
+	var now: Array[int] = []
+	for uid: Variant in uids:
+		if listed.has(int(uid)) and not now.has(int(uid)):
+			now.append(int(uid))
+	if now == _party_kit_uids:
+		return
+	_party_kit_uids = now
 	_answers.clear()
 	_build_rows()
 	_update()
@@ -680,51 +695,6 @@ func _person_row(id: String, row: Dictionary) -> Control:
 			block.add_child(pickers[0])
 	block.add_child(rule())
 	return block
-
-
-## The short form under an empty line of the slip (K5): a tag to ring, or
-## none, and a level. Once both are ringed the slip takes the line as written.
-func _line_form(line: Dictionary, choices: Dictionary) -> Control:
-	var index := int(line["index"])
-	var box := UiKit.vbox(0)
-	box.name = "LineForm%d" % index
-	var tags := Choices.new("LineTag%d" % index)
-	tags.add_item("none", "", "Tag_none")
-	for tag: Dictionary in choices.get("tags", []):
-		tags.add_item(str(tag["label"]), str(tag["id"]), "Tag_%s" % tag["id"])
-	var levels := Choices.new("LineLevel%d" % index)
-	for level: int in range(1, int(choices.get("top", 6)) + 1):
-		levels.add_item(str(level), level, "Level_%d" % level)
-	tags.select_id(str(line.get("tag_id", "")))
-	if bool(line.get("written", false)):
-		levels.select_id(int(line["level"]))
-	var write := func() -> void:
-		var tag := str(tags.selected_id()) if tags.selected >= 0 else ""
-		if tag.is_empty():
-			levels.select(-1)
-			line_written.emit(_quest_id, index, "", 0)
-		elif levels.selected >= 0:
-			line_written.emit(_quest_id, index, tag, int(levels.selected_id()))
-	tags.chosen.connect(func(_id: Variant) -> void: write.call())
-	levels.chosen.connect(func(_id: Variant) -> void: write.call())
-	box.add_child(tags)
-	box.add_child(levels)
-	return box
-
-
-## "Look it up in" and each of the clerk's books by name: pressed, it opens
-## beside the form, and pressed again, it is put down.
-func _look_up(books: Dictionary) -> Control:
-	var row := HFlowContainer.new()
-	row.name = "LookUp"
-	var words := UiKit.label("Look it up in", UiKit.PRINT_FADED, SMALL_PRINT)
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(words)
-	for book: String in books:
-		var open_it := UiKit.button(str((books[book] as Dictionary).get("heading", book)), "LookUp_" + book)
-		open_it.pressed.connect(func() -> void: book_requested.emit(book))
-		row.add_child(open_it)
-	return row
 
 
 ## After a line is written on the slip: each line's cover, read again.

@@ -666,6 +666,10 @@ static func _next_on_sign_up(main: Control) -> Variant:
 
 static func _next_on_dispatch(main: Control) -> Variant:
 	if not main.dispatch_form.is_visible_in_tree():
+		# The job's slip on the desk (DS6): Call them over goes to the counter.
+		var job_slip: Control = main.desk_view.job_slip
+		if job_slip.is_visible_in_tree():
+			return _named(job_slip, "CallThemOver")
 		return null
 	var seal: Variant = _press(main, "seal", "Stamp")
 	if seal != null:

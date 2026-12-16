@@ -239,7 +239,7 @@
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
         "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd",
-        "test_item_pictures.gd", "test_desk_motion.gd", "test_lever.gd"]
+        "test_item_pictures.gd", "test_desk_motion.gd", "test_lever.gd", "test_desk_dispatch.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

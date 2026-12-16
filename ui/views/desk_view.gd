@@ -17,7 +17,10 @@ extends "res://ui/views/view.gd"
 ##     the middle; the stamp rack at the front right (Main lays it there);
 ##   - in the middle, the clerk's workspace: a form put aside while people
 ##     are called over (B8) rests there, and so does a file put down, as a
-##     folder with the sheet card on its front (DB-5).
+##     folder with the sheet card on its front (DB-5);
+##   - a job being dispatched (DS6; DR-8): its slip laid readable in the
+##     middle (`job_slip`), the party row's four places beside it, two each
+##     side (ROW_PLACES), and the pieces' cards lying on it (DB-12).
 ##
 ## Things lying on the desk slide, bump and can be thrown, and a piece pushed
 ## off the front edge falls under the desk (ui/desk/desk_motion.gd). That is
@@ -78,6 +81,10 @@ signal leaning_changed(what: String)
 ## Leaned in, the strip of hall or the desk outside the open map was
 ## clicked: the view levels (DB-6).
 signal level_pressed
+## A piece, folder, card or slip was let go after a drag, its footprint then
+## in the desk's space (DS6): Main decides whether that put it in the party
+## row or on the job's slip. The motion's own nudges never say so (rule 3).
+signal piece_dropped(key: String, footprint: Rect2)
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
@@ -99,6 +106,7 @@ const P := preload("res://ui/art/palette.gd")
 const KitArt := preload("res://ui/art/kit_art.gd")
 const Lever := preload("res://ui/desk/lever.gd")
 const Hatch := preload("res://ui/desk/hatch.gd")
+const DeskSlip := preload("res://ui/desk/desk_slip.gd")
 
 const S := Pixel.SCALE
 ## Where the desk starts on screen: the counter's near edge, three fifths
@@ -148,8 +156,19 @@ const EDGE_MARGIN := 18.0
 ## go when put down: the workspace from the right, short of the lever. At
 ## most FOLDERS_KEPT lie on the desk; the oldest goes back to the shelf.
 const FOLDER_ART := Vector2i(124, 142)
-const FOLDER_SLOTS := [Vector2(1446, 3), Vector2(1068, 3), Vector2(690, 3), Vector2(312, 3)]
+const FOLDER_SLOTS := [Vector2(1440, 3), Vector2(1062, 3), Vector2(408, 3), Vector2(30, 3)]
 const FOLDERS_KEPT := 4
+## A job being dispatched (DS6; DR-8): its slip's corner in the middle of
+## the workspace, and the party row's places, left to right, two each side
+## of it, the folders' own places (FOLDER_SLOTS). A folder let go with its
+## corner within ROW_SNAP of a place goes into it.
+const WORK_AT := Vector2(786, 6)
+const ROW_PLACES := [Vector2(30, 3), Vector2(408, 3), Vector2(1062, 3), Vector2(1440, 3)]
+const ROW_SNAP := 90.0
+## A piece's card (DB-12), lifted from the stock ledger onto the job's slip,
+## with the piece's picture on it at CARD_PICTURE.
+const CARD_ART := Vector2i(22, 26)
+const CARD_PICTURE := Vector2(9, 21)
 ## Where the outgoing clerk stands through the tutorial week: at the desk's
 ## far right, beyond its back edge.
 const GUIDE_AT := Vector2(1806, 60)
@@ -222,11 +241,15 @@ var hatch: Hatch
 ## The stamp rack, which Main lays over everything at the desk's front
 ## right: leaned in, it lies at its own spread place.
 var rack: Control = null
+## The slip of the job being dispatched, laid in the workspace (DS6). Main
+## fills it and opens or closes it.
+var job_slip: DeskSlip
 
 var _days: Control
 var _tally: Control
 var _pieces: Control
 var _tray_slips: Control
+var _job_holder: Control
 var _spike_fan: Control
 var _spiked: Array = []
 var _evening_light: ColorRect
@@ -413,6 +436,15 @@ func _build_desk() -> void:
 	candles.mouse_filter = Control.MOUSE_FILTER_STOP
 	candles.tooltip_text = "Candles: the time left today"
 	surface.add_child(candles)
+	# The job's slip lies under whatever is put on it or beside it.
+	_job_holder = Control.new()
+	_job_holder.name = "JobSlip"
+	_job_holder.size = DESK.size
+	_job_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.add_child(_job_holder)
+	job_slip = DeskSlip.new()
+	_job_holder.add_child(job_slip)
+	job_slip.lay_at(WORK_AT)
 	# What lies on the desk and moves: pieces, resting papers and folders,
 	# drawn in their layers over the fixtures.
 	_pieces = Control.new()
@@ -526,7 +558,8 @@ func _handle(piece: DeskPiece, kind: String) -> void:
 			return
 		motion.let_go(piece.key, seconds)
 		piece.lifted = false
-		set_process(true))
+		set_process(true)
+		piece_dropped.emit(piece.key, motion.footprint(piece.key)))
 
 
 static func _snapped(at: Vector2) -> Vector2:
@@ -791,6 +824,8 @@ func _lay_lean() -> void:
 	_boards.size.y = surface.size.y
 	_pieces.size.y = surface.size.y
 	_cover.size.y = surface.size.y
+	# Leaned in for close work, the job's slip is out of the way.
+	_job_holder.visible = is_zero_approx(lean_amount)
 	for fixture: Array in [[_bookends, BOOKENDS_AT], [tray, TRAY_AT], [slip_tray, SLIP_TRAY_AT], [spike, SPIKE_AT],
 			[desk_map, MAP_AT], [end_day, SNUFFER_AT], [candles, CANDLES_AT], [_spike_fan, SPIKE_AT + SPIKE_FAN],
 			[lever, LEVER_AT], [hatch, HATCH_AT]]:
@@ -943,7 +978,7 @@ func show_folders(files: Array) -> void:
 
 
 ## Where a folder put down goes: the workspace's first free place from the
-## right, else on top of the first.
+## right, else on top of the first. The places are the party row's (DS6).
 func folder_place(key: String) -> Vector2:
 	for slot: Vector2 in FOLDER_SLOTS:
 		var free := true
@@ -960,6 +995,124 @@ func folder_place(key: String) -> Vector2:
 ## guide's marks.
 func piece_for(key: String) -> Control:
 	return waiting_form if key == "paper:form" else _by_key.get(key)
+
+
+# --- A job at the desk (DS6) ---------------------------------------------------------
+
+## The job's slip, where it lies in the desk's space.
+func job_rect() -> Rect2:
+	return Rect2(WORK_AT, job_slip.sheet_size())
+
+
+## The party row's place a folder let go with this footprint goes into, or
+## -1: the place whose corner is nearest, within ROW_SNAP.
+static func row_place_at(footprint: Rect2) -> int:
+	var best := -1
+	var least := ROW_SNAP
+	for i: int in range(ROW_PLACES.size()):
+		var gap := footprint.position.distance_to(ROW_PLACES[i])
+		if gap <= least:
+			least = gap
+			best = i
+	return best
+
+
+## Whether a footprint was let go on the job's slip: its middle over it.
+func on_job_slip(footprint: Rect2) -> bool:
+	return job_slip.visible and job_rect().has_point(footprint.get_center())
+
+
+## Whether a footprint was let go over the slip tray: its middle over it.
+func over_slip_tray(footprint: Rect2) -> bool:
+	return Rect2(SLIP_TRAY_AT, Vector2(TRAY_SIZE) * S).has_point(footprint.get_center())
+
+
+## Moves a piece to a corner at once and stops it there: a folder snapped
+## into its place in the row, a piece kept where it was let go.
+func snap(key: String, corner: Vector2) -> void:
+	if not motion.has(key):
+		return
+	motion.move_to(key, corner)
+	_keep_places()
+	_lay_pieces()
+
+
+## A point on screen, in the desk's space as it lies level.
+func desk_point(on_screen: Vector2) -> Vector2:
+	var local := _pieces.get_global_transform().affine_inverse() * on_screen
+	return Vector2(local.x, local.y / (1.0 + (SPREAD - 1.0) * lean_amount))
+
+
+## The pieces' cards lying on the job's slip (DB-12): {uid, name, item}, each
+## a stiff tag with the piece's picture, where the layout record keeps it.
+## A card no longer wanted goes, and is forgotten.
+func show_cards(cards: Array) -> void:
+	var wanted := {}
+	for card: Dictionary in cards:
+		wanted["card:%d" % int(card["uid"])] = card
+	for key: String in _by_key.keys():
+		if key.begins_with("card:") and not wanted.has(key):
+			_drop_piece(key)
+	for key: String in layout.desk.keys():
+		if key.begins_with("card:") and not wanted.has(key):
+			layout.forget_at_desk(key)
+	for key: String in wanted:
+		var card: Dictionary = wanted[key]
+		var piece: DeskPiece = _by_key.get(key)
+		if piece == null:
+			piece = DeskPiece.new(key, DeskArt.piece_card(CARD_ART.x, CARD_ART.y), Vector2(CARD_ART) * S)
+			piece.name = "DeskCard_%d" % int(card["uid"])
+			var face := TextureRect.new()
+			face.name = "Piece"
+			face.texture = ItemArt.picture(str(card.get("item", "")))
+			face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			face.position = CARD_PICTURE
+			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			piece.add_child(face)
+			_handle(piece, DeskMotion.PAPER)
+			_pieces.add_child(piece)
+			_by_key[key] = piece
+			var place := layout.desk_place(key)
+			motion.add(key, DeskMotion.PAPER, Rect2(Vector2(float(place["x"]), float(place["y"])), Vector2(CARD_ART) * S),
+				int(place["layer"]))
+		piece.tooltip_text = str(card.get("name", "")).left(40)
+	_lay_pieces()
+
+
+## The slips lying loose on the desk (DS6; DR-7): a posting's slip lands in
+## the back band, and lies where the clerk leaves it until it is laid in the
+## slip tray, taken in hand or laid out as a job. Each is a small slip with
+## its rating stamp, carried like a paper; a click opens its tags.
+func show_lying_slips(rows: Array) -> void:
+	var wanted := {}
+	for row: Dictionary in rows:
+		wanted["slip:%s" % row["id"]] = row
+	for key: String in _by_key.keys():
+		if key.begins_with("slip:") and not wanted.has(key):
+			_drop_piece(key)
+	var slip_size := Vector2(SMALL_SLIP) * S
+	for key: String in wanted:
+		var row: Dictionary = wanted[key]
+		var id := str(row["id"])
+		var piece: DeskPiece = _by_key.get(key)
+		if piece == null:
+			piece = DeskPiece.new(key, DeskArt.small_slip(SMALL_SLIP.x, SMALL_SLIP.y), slip_size)
+			piece.name = "DeskSlip_%s" % id
+			var mark := RatingMark.new(str(row["rating"]))
+			mark.position = Vector2(slip_size.x - 36.0, slip_size.y - 39.0)
+			piece.add_child(mark)
+			piece.pressed.connect(func() -> void:
+				if not piece.take_drag():
+					slip_clicked.emit(id, piece.get_global_rect()))
+			_handle(piece, DeskMotion.PAPER)
+			_pieces.add_child(piece)
+			_by_key[key] = piece
+			var place := layout.desk_place(key)
+			motion.add(key, DeskMotion.PAPER, Rect2(Vector2(float(place["x"]), float(place["y"])), slip_size),
+				int(place["layer"]))
+		piece.tooltip_text = str(row["title"]).left(40)
+		(piece.get_node("Rating") as RatingMark).letter = str(row["rating"])
+	_lay_pieces()
 
 
 # --- The trays, the spike and the map --------------------------------------------------

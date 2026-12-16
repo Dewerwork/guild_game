@@ -5,15 +5,17 @@ extends GutTest
 ## facing pages: a contents page, a page for each entry with a plate at the
 ## top, print for what was printed and the clerk's hand for what was
 ## learned, indexes whose lines are links, letter tabs, and two ribbons kept
-## in the layout record. The dispatch form's short form opens a book beside
-## it; a trader who copies pages sells one from its entry. Like test_ui.gd,
-## these press the real buttons.
+## in the layout record. In the talk view they lie closed along the right
+## half's bottom edge and open over the papers (desk build brief DS6,
+## DR-9a, DR-9b); a trader who copies pages sells one from its entry. Like
+## test_ui.gd, these press the real buttons.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const BOOKS := preload("res://tests/book_fixtures.gd")
 const ClerkBook := preload("res://ui/desk/clerk_book.gd")
+const TalkView := preload("res://ui/views/talk_view.gd")
 const Layout := preload("res://ui/layout.gd")
 const ON := {"resolution.puzzle": true, "interview.facts": true}
 const LEARNING := {"resolution.puzzle": true, "interview.facts": true, "books.learning": true}
@@ -206,31 +208,62 @@ func test_a_ribbon_is_laid_in_turned_to_taken_out_and_kept() -> void:
 	await wait_process_frames(3)
 
 
-func test_the_dispatch_forms_short_form_opens_a_book_beside_it() -> void:
+func test_the_books_lie_along_the_talk_views_edge_and_open_over_the_papers() -> void:
 	_use()
 	main._open_dispatch("q1", ["a1"])
 	await wait_process_frames(2)
+	assert_eq(main.view_manager.current(), "talk", "at the counter")
 	var form := main.dispatch_form
-	_press(form, "LookUp_perils")
+	assert_null(form.find_child("LookUp", true, false), "the form names no book: they lie along the edge")
+	var edge := main.talk_view.book_button("perils")
+	assert_true(edge.is_visible_in_tree(), "the Book of Perils lies closed along the edge")
+	assert_true(main.talk_view.book_button("bestiary").is_visible_in_tree(), "and the Bestiary")
+	assert_gt(edge.get_global_rect().position.x, main.talk_view.get_global_rect().position.x + TalkView.HALF * main.talk_view.get_global_transform().get_scale().x - 1.0,
+		"on the right half")
+	edge.pressed.emit()
 	await wait_process_frames(3)
 	var perils := main.clerk_books["perils"] as ClerkBook
 	assert_true(perils.visible, "the Book of Perils is open")
-	_press(form, "LookUp_bestiary")
+	assert_almost_eq(perils.scale.x, Main.BOOK_BESIDE_SCALE, 0.001, "a little smaller, to fit the half")
+	assert_true(perils.get_global_rect().intersects(form.get_global_rect()), "over the papers")
+	assert_true(main.get_global_rect().grow(0.5).encloses(perils.get_global_rect()), "inside the picture")
+	main.talk_view.book_button("bestiary").pressed.emit()
 	await wait_process_frames(3)
 	var book := _bestiary()
 	assert_true(book.visible, "the Bestiary is open")
-	assert_false(perils.visible, "one book beside the form at a time")
-	assert_false(book.get_global_rect().intersects(form.get_global_rect()), "beside the form, not over it")
-	assert_true(main.get_global_rect().grow(0.5).encloses(book.get_global_rect()), "inside the picture")
+	assert_false(perils.visible, "one book open at a time")
 	assert_eq(main.view_manager.current(), "talk", "the counter stays")
-	# Ringing the form leaves the book open beside it.
-	var picker := form.find_child("LineTag0", true, false)
-	(picker.find_child("Tag_beasts", true, false) as BaseButton).pressed.emit()
+	# Working the form under it leaves the book open.
+	(form.find_child("Offer", true, false) as BaseButton).pressed.emit()
 	await wait_process_frames(2)
-	assert_true(book.visible, "still open while the form is written")
+	assert_true(book.visible, "still open while the job is offered on the form")
+	main.talk_view.book_button("bestiary").pressed.emit()
+	await wait_process_frames(3)
+	assert_false(book.visible, "a click on it again closes it")
+	main.talk_view.book_button("bestiary").pressed.emit()
+	await wait_process_frames(3)
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	main._input(esc)
+	await wait_process_frames(3)
+	assert_false(book.visible, "Esc closes it")
+	assert_true(form.visible, "and the form stays")
+	main.talk_view.book_button("perils").pressed.emit()
+	await wait_process_frames(3)
 	main.put_away_form()
 	await wait_process_frames(3)
-	assert_false(book.visible, "put away with the form")
+	assert_false(perils.visible, "the book stays in the talk view when it is left")
+
+
+func test_no_books_lie_along_the_edge_with_the_facts_off_or_in_a_room() -> void:
+	_use({"resolution.puzzle": true})
+	assert_false(main.talk_view.book_button("bestiary").visible, "no Bestiary with the facts off")
+	_use()
+	assert_true(main.talk_view.book_button("bestiary").visible)
+	main.talk_view.set_place(main.talk_view.get_node("Desk").texture)
+	assert_false(main.talk_view.book_button("bestiary").is_visible_in_tree(), "a room's talk has no books")
+	main.talk_view.set_place(null)
 
 
 func test_a_copied_page_is_bought_from_its_entry() -> void:

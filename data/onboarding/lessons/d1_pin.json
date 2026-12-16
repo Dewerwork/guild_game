@@ -48,7 +48,7 @@
     "text": "A slip on the board is a job adventurers can ask for.\nA slip left on your desk is seen by nobody.\nPinning is free, and you can take a slip down again.",
     "steps": [
       "Press Esc until you are at the desk, with the hall above it.",
-      "Click the small slip in the slip tray at the left and choose Take in hand.",
+      "Click the new slip lying at the back of the desk, by the books, and choose Take in hand.",
       "Click the cork board on the hall's left wall.",
       "Click anywhere on the cork."
     ]
@@ -68,7 +68,7 @@
     },
     {
       "task": "Take the slip in hand",
-      "how": "Click the small slip in the slip tray, then click Take in hand in the list.",
+      "how": "Click the new slip at the back of the desk, then click Take in hand in the list.",
       "points_at": [
         "tag:pick_up",
         "slip:ob_t02"
@@ -78,7 +78,7 @@
         "arg": "slip_in_hand",
         "fresh": true
       },
-      "say": "Your slip is in the slip tray. Take it in hand."
+      "say": "Your slip lies at the back of the desk. Take it in hand."
     },
     {
       "task": "Walk to the board",

@@ -13,8 +13,10 @@ extends SceneTree
 ## the hallway, and each room; then the desk in use in the evening (files
 ## resting, a form put aside), leaned in on the clerk's map over that desk,
 ## the reading kit up mid-reading (a found piece on the mat, the glass over
-## it, a rune lit and one tried), and under the desk in use (a thing stored
-## in the drawer, one on the floor).
+## it, a rune lit and one tried), the desk mid-dispatch (a job's slip laid
+## out, two files in the party row beside it, a piece and a piece's card on
+## it), and under the desk in use (a thing stored in the drawer, one on the
+## floor).
 ## With --dialogs also: every kind of paper (the first and second page of a
 ## long one), the talk view for each dealing (a chat with its transcript and
 ## a file over it, a client's posting, a sign-up, a dispatch, a debrief and
@@ -40,6 +42,8 @@ const RandomPlayer := preload("res://tools/random_player.gd")
 const Main := preload("res://ui/main.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const Follower := preload("res://tools/mark_follower.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
+const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 
 const SIZES := {"1080": Vector2i(1920, 1080), "1200": Vector2i(1920, 1200)}
 
@@ -182,7 +186,7 @@ func _views() -> void:
 ## the drawer and one on the floor.
 func _desk_in_use() -> void:
 	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use") \
-			and not _only.has("leaned_in_map") and not _only.has("reading_kit"):
+			and not _only.has("leaned_in_map") and not _only.has("reading_kit") and not _only.has("desk_dispatch"):
 		return
 	var moved := 0
 	for row: Dictionary in main.sim.view()["armoury"]:
@@ -208,6 +212,8 @@ func _desk_in_use() -> void:
 		await _settle(2)
 	if _only.is_empty() or _only.has("reading_kit"):
 		await _reading_kit()
+	if _only.is_empty() or _only.has("desk_dispatch"):
+		await _desk_dispatch()
 	var desk := main.desk_view
 	var things: Array = desk.motion.keys().filter(func(key: String) -> bool: return key.begins_with("item:"))
 	if things.size() >= 2:
@@ -268,6 +274,65 @@ func _reading_kit() -> void:
 		await _settle(2)
 	await _shot("reading_kit")
 	await main.pull_lever("desk")
+	await _settle(2)
+
+
+## The desk mid-dispatch (DS6; DR-8): a job's slip laid in the workspace,
+## the first two in the hall in the party row beside it, a piece lying
+## at the desk let go on it and another piece's card from the stock ledger.
+func _desk_dispatch() -> void:
+	var view := main.sim.view()
+	var slips: Array = view["desk_slips"] + view["board"]
+	if slips.is_empty() and not (view["desk"] as Array).is_empty():
+		# Nothing posted lies about: the first client's job is posted.
+		var quest_id := str(view["desk"][0]["id"])
+		var key := Simulation.intake_key(quest_id)
+		main.sim.see_client(quest_id)
+		main.sim.set_form(quest_id, "rating", "D")
+		main.sim.set_form(quest_id, "party_size", 2)
+		main.sim.choose(key, "talk_fee")
+		main.sim.choose(key, "accept_fee")
+		main.sim.post_quest(quest_id)
+		main.refresh()
+		view = main.sim.view()
+		slips = view["desk_slips"] + view["board"]
+	# The free first, then anyone else in the hall.
+	var free: Array = (view["hall"] as Array).filter(func(row: Dictionary) -> bool: return bool(row["available"])) \
+		+ (view["hall"] as Array).filter(func(row: Dictionary) -> bool:
+			return not bool(row["available"]) and not bool(row["waiting_debrief"]))
+	if slips.is_empty() or free.size() < 2:
+		print("  (no job to lay out, or nobody free: %d slips, %d free, %d clients)" % [slips.size(), free.size(), (view["desk"] as Array).size()])
+		return
+	for key: String in main.layout.desk.keys():
+		if key.begins_with("file:"):
+			main.layout.forget_at_desk(key)
+	main.desk_view.show_evening(false)
+	await main._open_dispatch(str(slips[0]["id"]))
+	await _settle(2)
+	main._place_row(str(free[0]["id"]), 1)
+	main._place_row(str(free[1]["id"]), 2)
+	var desk := main.desk_view
+	var pieces: Array = []
+	for row: Dictionary in main.sim.view()["armoury"]:
+		if ArmouryDialog.can_go_out(row):
+			pieces.append(row)
+	for row: Dictionary in pieces:
+		if str(row["room"]) == "desk" and desk.motion.has("item:%d" % int(row["uid"])):
+			desk.snap("item:%d" % int(row["uid"]), DeskView.WORK_AT + Vector2(195, 150))
+			main._tick_kit(int(row["uid"]))
+			break
+	for row: Dictionary in pieces:
+		if not main.job_kit().has(int(row["uid"])):
+			main._on_card_dropped(int(row["uid"]), desk.job_slip.get_global_transform() * Vector2(54, 190))
+			break
+	# Only the row's folders lie by the slip.
+	for key: String in main.layout.desk.keys():
+		if key.begins_with("file:") and not main.job_row().has(key.trim_prefix("file:")):
+			main.layout.forget_at_desk(key)
+	main.refresh()
+	await _settle(4)
+	await _shot("desk_dispatch")
+	main.put_away_form()
 	await _settle(2)
 
 
