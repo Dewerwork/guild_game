@@ -39,6 +39,7 @@ const OTHER_CLASSES := {
 	"Chemistry": [["pair_key"], "the F3 overlay reads pairs from debug_view"],
 	"SaveFile": [["PATH", "fingerprint", "pack", "unpack", "missing", "write", "read"], "Main writes and reads the save file"],
 	"Segments": [["left_for"], "how many more times an action can be stamped today, read from the view: a number, not state"],
+	"PlotContent": [["LOOT_PREFIX"], "the item art knows a piece a plot's band brings back by its id's prefix: a word, not state"],
 }
 
 var _code: Array = []

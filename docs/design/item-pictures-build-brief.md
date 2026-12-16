@@ -8,6 +8,8 @@ Draft 2 takes in David's answers to draft 1's questions (section 13). He accepte
 
 Line numbers below are as of ff3cef6 and will drift; the function names will not.
 
+As built, the drawings are in a JSON file, `ui/art/item_pictures.json`, not a script: a script keyed by item ids breaks the guard on content ids. Section 14 has this and the build's other departures.
+
 ---
 
 ## 1. What this delivers
@@ -136,7 +138,7 @@ The cache stays keyed by id and wear. Every plot find has the same picture, so a
 
 | # | Question | Decision |
 | --- | --- | --- |
-| IP-1 | Where the drawings live | Constants in a new script, `ui/art/item_pictures.gd`, as `figures.gd` keeps its figures. Not in `data/`: nothing in the simulation reads a picture, and a data change would run the `quests` module's tests for looks alone. Not a file per thing: 95 files to keep in step with the data, where one script is checked whole by one test |
+| IP-1 | Where the drawings live | Constants in a new script, `ui/art/item_pictures.gd`, as `figures.gd` keeps its figures. Not in `data/`: nothing in the simulation reads a picture, and a data change would run the `quests` module's tests for looks alone. Not a file per thing: 95 files to keep in step with the data, where one script is checked whole by one test. As built, a JSON file in the same place, `ui/art/item_pictures.json` (section 14) |
 | IP-2 | What a drawing is | 16 by 16 art pixels, as now. Rows of letters with a key of palette colours for each drawing. `.` empty, `#` outline inside. The outer ring empty |
 | IP-3 | Worn and fine, now that a picture has many colours | Every colour changes the same way: worn, darkened 0.2 and then 0.2 of the way to `STONE_2`; fine, lightened 0.08. These are the mockup's. Fine stays about as quiet as today (David, draft 1's question 4) |
 | IP-4 | Where the nicks and the glint go | Nicks on the painted pixels nearest today's three places. The glint on the painted pixel nearest the top left, and its right and lower neighbours. Never on empty space or the outline |
@@ -174,3 +176,13 @@ David answered draft 1's four questions on 16 December 2026, taking its recommen
 4. **Fine at a glance.** It stays about as quiet as today: a touch brighter, with a glint (IP-3).
 
 No questions are open.
+
+## 14. As built
+
+Where the build departs from the text above:
+
+- **The drawings are a JSON file, `ui/art/item_pictures.json`, not constants in `ui/art/item_pictures.gd`** (IP-1, section 4). `tests/test_no_content_ids.gd` keeps item and furnishing ids out of the strings of every script under `sim/` and `ui/`, unless `sim/content_hooks.gd` lists them with a reason (game scope 5.2). A script keyed by 93 ids broke it 91 times, and listing every one as a hook would leave the guard meaning nothing. The file holds what the script would have: `pictures` (for each id, a `key` from each letter to the name of a palette colour, and its `rows`), `plot_find` and `fallback`. It stays in `ui/art/`, not `data/`, for IP-1's reasons: only the screen reads it, and any change under `data/` runs the `golden` module's campaigns. `ItemArt` reads it once and turns the names into the palette's colours. The screen reads `data/fixtures.json` the same way already (`room_view.gd`).
+- **`ItemArt.pictures()`** now gives every thing's own drawing by id, its colours read. The old `pictures()`, which gathered the data's `picture` fields, went with the shapes; nothing else called it. `ItemArt.drawing(id)` gives the drawing a thing is painted from: its own, the plot find's or the crate.
+- **`PlotContent.LOOT_PREFIX`** joins the classes the screen may name, in `tests/test_ui_allowlist.gd`: the item art tells a plot find by its id's prefix, a word, not state.
+- **The tests** (section 8) read the file as written, so a key naming a colour the palette lacks fails test 2, where `ItemArt` would leave that letter unpainted.
+- **`tests/modules.json`** lists `ui/art/item_pictures.json` among the `ui_desk` module's `sources`.
