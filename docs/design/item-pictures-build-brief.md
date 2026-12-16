@@ -1,0 +1,157 @@
+# Item Pictures Build Brief: A Drawing for Every Item
+
+Draft 1, 16 December 2026. For the Claude Code session that builds the new item pictures, and for David.
+
+This brief turns the proposed item pictures into work: the ones on the design canvas, board 15 (today's beside the proposed) and board 14 (every item with its new picture, as the stock book would show it). It was checked against the code at ff3cef6. The pictures are drawn already. Its appendix, `docs/design/item-pictures-drawings.md`, holds all 84 and one more for plot finds, written as GDScript ready to copy in, with the painting function they were checked with. Where a detail was open, this brief decides it and lists the decision in section 10 (IP-1 onward), so David can overrule it before or during the build.
+
+Line numbers below are as of ff3cef6 and will drift; the function names will not.
+
+---
+
+## 1. What this delivers
+
+When it is done:
+
+- Every item has a picture of its own, drawn pixel by pixel in the game's palette: the 76 in `data/items.json`, the two remedies and the six reagents with a price, 84 in all. Today the 84 share 34 shapes in two colours each. Nine are the same bundle, seven the same gem, six the same bottle and six the same jar.
+- The new pictures show wherever an item is drawn now, and nothing else on screen changes. That covers the Armoury and the Cellar, a thing carried (in hand and as the ghost over a slot), the things at the desk, and the Magic Room's circle. Each is still 16 art pixels square, 48 on screen.
+- Worn, sound and fine still look different. Worn things are duller and nicked, fine things a touch brighter with a glint. Today 18 of the 84 look the same fine as sound, because the glint's fixed places miss them; after this, none do.
+- A piece a plot's band brings back is drawn as a parcel in sacking, tied with cord and tagged. Today it falls back to a brown crate (2.1).
+- The furnishings in the clerk's room, and grave wax, keep the pictures they have.
+
+The game's rules do not change, and neither do its data files.
+
+## 2. Where to start
+
+- **Base:** the default branch once `claude/blissful-keller-q9sgny` (this brief and its appendix) has merged into it.
+- **Read first:**
+  - This brief and `docs/design/item-pictures-drawings.md`.
+  - The design canvas, boards 14 and 15, and the note beside them on how the pictures were made.
+  - `CLAUDE.md` on running the tests.
+- **In `ui/`:**
+  - `art/item_art.gd`, the whole file (291 lines): `has_picture` (:24), `pictures` (:30), `picture` (:52), `image` (:60), `_paint` (:92).
+  - `art/pixel.gd`: `grid` (:105) and `outline` (:115), which the new painting uses.
+  - `art/figures.gd`: `GRIDS` (:31) and `image` (:544), the house's way of keeping a drawing as rows of letters with a palette.
+  - The callers, which do not change: `views/store_view.gd` `_picture` (:384) and the ghost (:490), `views/desk_view.gd` `thing_button` (:181), `hands.gd` `picture_of` (:91), `views/rooms/magic_room_view.gd` `show_circle` (:132), and `views/own_room_view.gd` (:204, the furnishings).
+- **In `sim/`, to read only:** `plot_content.gd`, `LOOT_PREFIX` (:56) and `LOOT_PICTURE` (:58); `game_data.gd`, `item_def` (:1071).
+- **Tests that pin today's pictures.** Both should pass unchanged:
+  - `test_store_view.gd`, `test_every_item_has_a_picture_in_each_wear` (:186): every item has a picture in each wear, and worn differs from sound.
+  - `test_reagents.gd`, `test_a_reagent_with_a_price_is_an_item_with_a_picture` (:55).
+
+### 2.1 What the code does today
+
+- Each record in `data/items.json`, `data/furnishings.json`, `data/reagents.json` and `data/remedies/*.json` has a `"picture"`: a shape, a main colour and a second colour, the colours by their names in the palette. `ItemArt.pictures()` reads all four once. `_paint` draws the shape, one of 34 for items and 7 more for furnishings, in the two colours, and `Pixel.outline` rings it.
+- Worn darkens both colours, the main one also towards `STONE_2`, and puts nicks at three fixed places, (5, 6), (10, 9) and (7, 11), where something is painted. Fine puts white glints at (4, 3), (5, 2) and (3, 4) where anything is opaque. That is after the outline, so a glint can land on the outline; where all three places are empty, as on 18 items, fine looks the same as sound.
+- An id with no picture falls back to a crate, `["crate", WOOD_4, WOOD_2]`.
+- **Plot finds draw as that crate.** A piece a plot's band brings back has an id that begins `plot_loot:`. `GameData.item_def` builds its record on the fly with `PlotContent.LOOT_PICTURE`, a bundle in two stone colours. `ItemArt` never sees that record, because it reads only the data files, so `has_picture` is false for a plot find and its picture is the crate. This was checked in Godot at ff3cef6: `ItemArt.image("plot_loot:anything")` is the same image as for an id nobody knows.
+
+## 3. House rules this work must keep
+
+Breaking any of them is a bug.
+
+1. **No changes under `sim/`, and none to the data files.** The pictures are looks only. If anything seems to need a change there, stop and ask David.
+2. Art is painted in code in `ui/art/`, the same every time for the same inputs. The drawings are constants in a script, as `figures.gd` keeps its figures.
+3. **Every colour is the palette's.** A drawing's key names constants of `ui/art/palette.gd` and nothing else. No new colours.
+4. The callers keep their calls. `ItemArt.picture(id, wear)`, `ItemArt.image(id, wear)` and `ItemArt.has_picture(id)` keep their names, arguments and meaning, so nothing outside `ui/art/` changes.
+5. The drawings are copied as the appendix has them. A drawing that needs changing is changed in its rows, not painted over in code.
+6. Tests are GUT tests, run as `CLAUDE.md` says. A new source or test file goes in `tests/modules.json`. Read the summary, not the exit code.
+7. The README is kept current. Design documents use no em or en dashes.
+
+## 4. The drawings (IP-1, IP-2)
+
+- **A new script, `ui/art/item_pictures.gd`,** with two constants copied from the appendix: `PICTURES`, the drawings by item id, and `PLOT_FIND`. It is about 1,840 lines, nearly all rows of letters.
+- **A drawing** is a dictionary of two things:
+  - `"rows"`: 16 strings of 16 letters, one letter to an art pixel.
+  - `"key"`: each letter to its palette colour, as `P.BLUE_2`. Letters belong to their drawing; most drawings use five to eight.
+  - `.` is empty. `#` is the outline colour drawn inside the thing: a hole, a seam, a gap between two pieces. Eight drawings use it. It is in no key, and it never changes with wear.
+- **The outer ring of every drawing is empty,** so the outline added round the outside always has room.
+- **Some choices in the drawings were made on purpose.** Keep them unless David says otherwise (section 13, question 3):
+  - Things alike in kind are told apart by what they are, not by colour alone. The Ashford falchion lies flat with a knuckle bow and a red grip, where the silvered blade is drawn on the slant. The three rings have different bezels: a blue stone on the silver tongue ring, a red seal on the Calloway signet, a skull on the wight ring. The drover's whistle lies flat, so it is not taken for the drillmaster's baton or the rowan wand.
+  - The blessed amulet is a lantern pendant, the guild's lamp. The dented arms are a nasal helm with a broken sword in front of it. The two-faced coin is two coins, each showing a head.
+  - Every pair of drawings differs in at least 10 pixels of shape alone (which pixels are painted), colour aside. The closest are the silver tongue ring beside the Calloway signet, and spring water beside the necromancer's phial.
+
+## 5. Painting a drawing (IP-3 to IP-5)
+
+`ItemArt.image(id, wear)` changes. `picture`, the cache and the callers do not.
+
+1. **Find the drawing.** If `item_pictures.gd` has one for the id, use it. If the id begins with `PlotContent.LOOT_PREFIX`, use `PLOT_FIND`. Otherwise, the record's shape as today: the furnishings, grave wax, and any item added before it is drawn.
+2. **Colour it for its wear.** Every colour in the key changes the same way. Worn is `colour.darkened(0.2).lerp(P.STONE_2, 0.2)`. Fine is `colour.lightened(0.08)`. Sound is the colour as drawn. `#` is always `P.OUTLINE`.
+3. **Paint it.** `Pixel.grid` with the key, then `Pixel.outline(img, P.OUTLINE)`, as now.
+4. **Mark the wear on the thing itself.** Take the painted pixels (every letter but `.` and `#`) in order from the top left: by x + y, then by y.
+   - Worn: for each of today's three nick places, (5, 6), (10, 9) and (7, 11), the painted pixel nearest it becomes `P.OUTLINE`. On a tie, the first in that order.
+   - Fine: the first painted pixel, and the pixels right of it and below it where they are painted, become white.
+5. **`has_picture(id)`** is true for a drawn item, for any plot find, and for a record with a `"picture"`, as now.
+
+Today's fixed places suited shapes that all filled the square the same way. The drawings fill it differently, so a nick at a fixed place can fall on empty space and a glint on the outline. The nearest painted pixel always marks the thing. Section A of the appendix gives this as one function, `_drawn(entry, wear)`. It was run in Godot 4.7.2 at ff3cef6 over all 85 drawings in all three wears, and its images matched the mockups to within one step in one colour channel.
+
+The cache stays keyed by id and wear. Every plot find has the same picture, so all of them may share one cache entry under the prefix; that is a saving, not a rule.
+
+## 6. Plot finds (IP-6)
+
+- **One drawing for every plot find:** a parcel wrapped in sacking (`STONE_1` to `STONE_3`), tied crosswise with cord (`LEATHER_1`, `LEATHER_2`) in a bow, with a cream tag on a string (`CREAM_1`, a mark in `RED_1`). It says "brought back, not known yet", and it keeps to the stone colours `LOOT_PICTURE` names.
+- `ItemArt` knows a plot find by `PlotContent.LOOT_PREFIX`. Using the constant, rather than copying the string, keeps the two in step.
+- The simulation is untouched. `LOOT_PICTURE` stays as it is; once this is built, nothing on screen reads it.
+
+## 7. What stays as it is (IP-7, IP-8)
+
+- **The furnishings** in the clerk's room (the wolf rug, the brass lamp, the iron chair, the painted view, the shelf of books, the patched quilt, the potted rosemary and the washstand) keep their shapes. Drawing them is the same kind of work and can follow (section 13, question 1).
+- **Grave wax** keeps its shape. It is no item (it has no price), and nothing draws it today.
+- **The `"picture"` field stays** in every data file, and `Remedies` and `Reading` pass it on as now. `_paint` keeps all its shapes. Together they are the fallback for an item added before it is drawn. Removing the field from the items would touch `sim/remedies.gd`, `sim/reading.gd`, three data files and the tests of the `quests` module, for no change on screen. The new test (section 8) keeps any item from shipping without a drawing, so in practice the fallback draws only the furnishings and grave wax.
+
+## 8. Tests
+
+- **Keep** `test_every_item_has_a_picture_in_each_wear` and `test_a_reagent_with_a_price_is_an_item_with_a_picture` as they are. Both must pass.
+- **A new `tests/test_item_pictures.gd`:**
+  1. Every item in `GameData.load_default().items` has a drawing, and every drawing is of an item: no strays left behind by a renamed item.
+  2. Each drawing is well formed. It has 16 rows of 16. Every letter in its rows is `.`, `#` or in its key. Every letter in its key is used. Every colour in its key is a constant of the palette. Its outer ring is empty. `PLOT_FIND` passes the same checks.
+  3. No two drawings look alike: every pair differs in at least 8 pixels of shape (painted or not), colour aside. The closest pair today differs in 10.
+  4. For every item, its worn, sound and fine pictures all differ from one another.
+  5. A plot find has a picture: `has_picture` is true for an id with the prefix, its image is `PLOT_FIND`'s and not the crate, and two plot finds look the same.
+  6. Every furnishing still has a picture.
+- **`tests/modules.json`:** `ui/art/item_pictures.gd` joins the `ui_desk` module's `sources`, beside `ui/art/item_art.gd`, and `test_item_pictures.gd` its `tests`.
+- **Golden masters.** Nothing under `sim/` or `data/` changes, so they stand. If either moves, find out why before recording it again.
+
+## 9. The README and the screenshots
+
+- **The README:**
+  - a status row for this brief, saying what was built;
+  - in "Project layout", under `ui/art/`, a line for `item_pictures.gd` ("The drawing of every item, and of a plot's finds, as rows of letters"). `item_art.gd`'s line ("A small picture of every item, worn, sound or fine, and of every furnishing") still holds.
+- **Screenshots** for the pull request, with `tools/screenshot.gd` at 1080 and 1200 high: `room_armoury`, `room_cellar`, `room_magic_room`, `hall` and `desk_top` (things on the counter and at the desk), and `room_stairs` (the furnishings, unchanged). Pick a seed and enough days for the stores to hold worn and fine things. A plot find needs a campaign that reached a plot's end; if none is at hand, a test image of `PLOT_FIND` in its three wears will do.
+
+## 10. Decisions this brief takes
+
+| # | Question | Decision |
+| --- | --- | --- |
+| IP-1 | Where the drawings live | Constants in a new script, `ui/art/item_pictures.gd`, as `figures.gd` keeps its figures. Not in `data/`: nothing in the simulation reads a picture, and a data change would run the `quests` module's tests for looks alone. Not a file per item: 84 files to keep in step with the item list, where one script is checked whole by one test |
+| IP-2 | What a drawing is | 16 by 16 art pixels, as now. Rows of letters with a key of palette colours for each drawing. `.` empty, `#` outline inside. The outer ring empty |
+| IP-3 | Worn and fine, now that a picture has many colours | Every colour changes the same way: worn, darkened 0.2 and then 0.2 of the way to `STONE_2`; fine, lightened 0.08. These are the mockup's |
+| IP-4 | Where the nicks and the glint go | Nicks on the painted pixels nearest today's three places. The glint on the painted pixel nearest the top left, and its right and lower neighbours. Never on empty space or the outline |
+| IP-5 | An item with no drawing | It draws its data shape, as today. A test keeps every item drawn |
+| IP-6 | Plot finds | One drawing for all of them, a tied parcel with a tag in the stone colours of `LOOT_PICTURE`, chosen by `PlotContent.LOOT_PREFIX`. This ends the crate |
+| IP-7 | The furnishings and grave wax | They keep their shapes |
+| IP-8 | The data's `"picture"` field | It stays, unchanged, as the fallback. No data or simulation change |
+| IP-9 | How many pull requests | One. The drawings show nothing without the painting, and the painting has nothing new to show without the drawings |
+
+## 11. Pull requests, in order
+
+1. **Item pictures: a drawing for every item.** `ui/art/item_pictures.gd` from the appendix; the changes to `ItemArt` in section 5; `tests/test_item_pictures.gd`; `tests/modules.json`; the README; the screenshots.
+
+Run the tests it touches, as `CLAUDE.md` says. That should be the `ui_desk` module; `--list` shows what the runner picks and why. No `--slow`: the change is not meant to leave the game as it was on screen, and the simulation does not move.
+
+## 12. Done when
+
+Played by hand at 1920 by 1080 and 1920 by 1200:
+
+- In a full Armoury and a full Cellar, every thing can be told from every other at a glance, with no hover needed to tell the bundles, gems, bottles and jars apart.
+- The same item worn, sound and fine, side by side, looks duller and nicked, as drawn, and brighter with a glint.
+- A thing picked up shows the same drawing in hand and as the ghost over a slot, and at the desk.
+- A thing laid in the Magic Room's circle for the warden shows its drawing there.
+- A plot find shows the parcel, not the crate.
+- The clerk's room shows its furnishings as before.
+- The tests the runner picks pass, the new file among them, and the summary shows no `FAILED`, `DID NOT RUN` or `PROBLEM` line.
+
+## 13. Open questions for David
+
+1. **The furnishings.** This brief leaves the eight furnishings as shapes, so the clerk's room will be drawn in the old style beside new items in the stores. Drawing them is eight more grids of the same kind, and could go in the same pull request. Then the item shapes in `_paint` could go too.
+2. **One picture for every plot find.** A plot's pieces are few, and one parcel says "brought back from the plot" well enough. If a plot's piece should have a drawing of its own, the record `item_def` builds already carries a picture, and `ItemArt` would read it from there. That needs `ItemArt` to ask `GameData`, which it does not do now.
+3. **The drawings are a proposal.** Section 4 lists the choices made on purpose: the falchion lying flat, the amulet as a lantern, the whistle lying flat, the dented arms as a helm and a broken sword, and the coin as two coins. Is there any you want redrawn before the build? A redrawing changes only the appendix.
+4. **Fine at a glance.** A fine thing is a touch brighter with a glint, about as quiet as today, though now it shows on every item. If fine things should stand out more in a full store, say so. A stronger shine is a change to IP-3 alone.
