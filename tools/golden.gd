@@ -146,7 +146,7 @@ const SETTINGS := {
 const CAMPAIGNS: Array[Dictionary] = [
 	{"sim_seed": 1234, "player_seed": 99},
 	{"sim_seed": 7, "player_seed": 3},
-	{"sim_seed": 2026, "player_seed": 3},
+	{"sim_seed": 2026, "player_seed": 1},
 ]
 
 ## The campaign at scale: a year of twelve months with about 100 people,
