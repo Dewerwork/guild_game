@@ -11,8 +11,9 @@ extends SceneTree
 ##
 ## Always: the base view (the hall and the desk), under the desk, the board,
 ## the hallway, and each room; then the desk in use in the evening (files
-## resting, a form put aside) and under the desk in use (a thing stored in
-## the drawer, one on the floor).
+## resting, a form put aside), leaned in on the clerk's map over that desk,
+## and under the desk in use (a thing stored in the drawer, one on the
+## floor).
 ## With --dialogs also: every kind of paper (the first and second page of a
 ## long one), the talk view for each dealing (a chat with its transcript and
 ## a file over it, a client's posting, a sign-up, a dispatch, a debrief and
@@ -176,9 +177,11 @@ func _views() -> void:
 
 ## The desk in use, in the evening: things along the back band, three files
 ## put down resting with their sheet cards, a form put aside, the candlelight;
-## then under the desk with a thing stored in the drawer and one on the floor.
+## leaned in on the map over it; then under the desk with a thing stored in
+## the drawer and one on the floor.
 func _desk_in_use() -> void:
-	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use"):
+	if not _only.is_empty() and not _only.has("desk_in_use") and not _only.has("under_the_desk_in_use") \
+			and not _only.has("leaned_in_map"):
 		return
 	var moved := 0
 	for row: Dictionary in main.sim.view()["armoury"]:
@@ -195,6 +198,13 @@ func _desk_in_use() -> void:
 	main.desk_view.show_waiting_form(true)
 	main.desk_view.show_evening(true)
 	await _shot("desk_in_use")
+	# Leaned in on the map, unfolded over the same desk (DR-32, DR-33).
+	if main.desk_view.desk_map.visible:
+		await main.open_map()
+		await _settle(4)
+		await _shot("leaned_in_map")
+		await main.level_view()
+		await _settle(2)
 	var desk := main.desk_view
 	var things: Array = desk.motion.keys().filter(func(key: String) -> bool: return key.begins_with("item:"))
 	if things.size() >= 2:

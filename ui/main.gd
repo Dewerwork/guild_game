@@ -298,6 +298,8 @@ var skip_moves: bool = false:
 			talk_view.bubbles.slide_seconds = 0.0 if value else 0.15
 		if view_manager != null:
 			view_manager.skip_moves = value
+		if desk_view != null:
+			desk_view.skip_moves = value
 		if hall != null:
 			hall.skip_moves = value
 		if hallway_view != null:
@@ -643,19 +645,35 @@ func _build() -> void:
 	hallway_view.open_rooms.assign(rooms.keys())
 	view_manager.go("desk")
 	hall = desk_view.hall
-	hall.person_clicked.connect(_on_person_clicked)
-	desk_view.board_pressed.connect(go_to_board)
-	desk_view.calendar_pressed.connect(open_calendar)
-	desk_view.quota_pressed.connect(open_tally)
+	# Whatever is clicked in the hall, leaned in, is done once the view has
+	# levelled: someone in the strip has their tags opened (DB-6).
+	hall.person_clicked.connect(func(kind: String, id: String, at: Vector2) -> void:
+		await level_view()
+		_on_person_clicked(kind, id, at))
+	desk_view.board_pressed.connect(func() -> void:
+		await level_view()
+		go_to_board())
+	desk_view.calendar_pressed.connect(func() -> void:
+		await level_view()
+		open_calendar())
+	desk_view.quota_pressed.connect(func() -> void:
+		await level_view()
+		open_tally())
 	desk_view.message.connect(say)
 	desk_view.waiting_form_pressed.connect(func() -> void:
 		option_tags.open_for("waiting_form", "", OptionTags.options_for("waiting_form", "", sim.view()),
 			desk_view.waiting_form.get_global_rect()))
 	desk_view.slip_clicked.connect(func(id: String, around: Rect2) -> void: open_slip_tags(id, around))
 	desk_view.slip_tray_pressed.connect(_on_slip_tray_pressed)
-	hall.overheard_requested.connect(_on_overhear)
-	hall.passing_requested.connect(_on_hear_passing)
-	hall.supper_requested.connect(_on_supper)
+	hall.overheard_requested.connect(func(day: int, index: int) -> void:
+		await level_view()
+		_on_overhear(day, index))
+	hall.passing_requested.connect(func(index: int) -> void:
+		await level_view()
+		_on_hear_passing(index))
+	hall.supper_requested.connect(func(member_ids: Array) -> void:
+		await level_view()
+		_on_supper(member_ids))
 	hall.talker_arrived.connect(_on_talker_arrived)
 	# Set before the screen is built (a test, a tool), moves skipped also mean
 	# talk in the hall waits to be asked for. The player's own setting does not.
@@ -684,7 +702,8 @@ func _build() -> void:
 	desk_view.thing_clicked.connect(pick_up_thing)
 	desk_view.desk_edge_pressed.connect(put_down_on_desk)
 	desk_view.map_for = func() -> Dictionary: return sim.region_map_view()
-	desk_view.map_pressed.connect(func() -> void: map_paper.open_for(sim.region_map_view()))
+	desk_view.map_pressed.connect(open_map)
+	desk_view.level_pressed.connect(level_view)
 	desk_view.clerk_book_pressed.connect(func(which: String) -> void: _open_book(which))
 	desk_view.folder_pressed.connect(_on_open_file)
 	desk_view.thing_fell.connect(func(_uid: int) -> void: shelf_view.show_things(_thing_rows(sim.view())))
@@ -848,10 +867,13 @@ func _build() -> void:
 		_report(result)
 		if result["ok"]:
 			map_paper.open_for(sim.region_map_view()))
-	# Put down, it lies small on the desk again, as now written and ticked.
+	# Folded, it lies small on the desk again, as now written and ticked, and
+	# the view levels (DR-33).
 	map_paper.put_down.connect(func() -> void:
+		desk_view.lean_out()
 		desk_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
-	add_child(map_paper)
+	# It is opened out on the desk itself, over everything there (DR-35).
+	desk_view.surface.add_child(map_paper)
 	for which: String in ["bestiary", "perils"]:
 		var clerk_book := ClerkBook.new(which)
 		clerk_book.page_wanted.connect(_on_buy_page)
@@ -902,6 +924,7 @@ func _build() -> void:
 	stamp_rack = StampRack.new()
 	stamp_rack.stamp_chosen.connect(func(stamp: String) -> void: stamp_hand.pick_up(stamp))
 	add_child(stamp_rack)
+	desk_view.rack = stamp_rack
 	hands = Hands.new()
 	hands.changed.connect(func() -> void: _show_slips(sim.view()))
 	hands.put_back_pressed.connect(put_back_held)
@@ -1022,6 +1045,12 @@ func _input(event: InputEvent) -> void:
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_F11:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not desk_view.leaning.is_empty() \
+			and view_manager.current() == "desk" and not option_tags.is_open() and not _typing():
+		# Leaned in, Esc steps back first: the map is folded and the view
+		# levels, before anything else is put down.
+		get_viewport().set_input_as_handled()
+		level_view()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _book_beside() != null \
 			and not _any_dialog_open() and not option_tags.is_open() and not _typing():
 		# Esc puts down the book lying beside the dispatch form (K5b).
@@ -3136,6 +3165,11 @@ func _on_moved(_from: String, to: String) -> void:
 		_talk_view = "desk"
 	# Tags belong to whoever they were opened on, in the view they stood in.
 	option_tags.close()
+	# The desk is left level, with the map folded.
+	if to != "desk" and (not desk_view.leaning.is_empty() or desk_view.lean_amount > 0.0):
+		if map_paper.visible:
+			map_paper.put_away()
+		desk_view.lean_out(true)
 	guide.moved()
 	if to in GUIDE_NOTICES:
 		guide.noticed(str(GUIDE_NOTICES[to]))
@@ -3942,6 +3976,25 @@ func go_to_shelf() -> void:
 	shelf_view.show_files(sim.files_view())
 	shelf_view.show_view(sim.view())
 	await view_manager.go("shelf", "tilt_down")
+
+
+## The folded map on the desk is clicked: it is unfolded on the desk and the
+## view leans in over it (DR-33). The hatch stays shut and the lever where
+## it is. Returns once leaned in.
+func open_map() -> void:
+	if view_manager.current() != "desk":
+		return
+	map_paper.lay_at(DeskView.MAP_OPEN_AT)
+	map_paper.open_for(sim.region_map_view())
+	await desk_view.lean_in("map")
+
+
+## Levels the view if it is leaned in, folding the map first (DB-6). Returns
+## once level, at once when it is.
+func level_view() -> void:
+	if map_paper.visible:
+		map_paper.put_away()
+	await desk_view.lean_out()
 
 
 ## A book taken from the drawer under the desk, or from the bookends: the

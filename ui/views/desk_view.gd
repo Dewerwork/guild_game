@@ -25,6 +25,16 @@ extends "res://ui/views/view.gd"
 ## `desk`, and nothing in the simulation reads it. A click on anything does
 ## what it did before: a piece to hand, a folder lifted, a tray opened.
 ##
+## Leaning in (DS4; DR-21 to DR-23) happens here, not as a move between
+## views: the hall slides up until only its bottom 108 rows show, a strip
+## with the counter, who waits at it and the door, while the desk spreads
+## over the 252 rows below. Each thing keeps its place in the desk's space;
+## leaned in, the places are drawn spread down the taller desk (y times
+## 7/4, on the art grid), with the pictures unchanged, and nothing on the
+## desk moves until the view levels again (DB-2). A click in the strip, or
+## on the desk outside what was leaned in for, levels the view first
+## (`level_pressed`; DB-6).
+##
 ## Nothing here carries printed words but the sheet cards (UX-B2). Under the
 ## desk is a look down (shelf_view.gd).
 
@@ -58,6 +68,11 @@ signal clerk_book_pressed(book: String)
 signal folder_pressed(adventurer_id: String)
 ## A piece went off the desk's front edge: it lies under the desk now.
 signal thing_fell(uid: int)
+## Leaned in for close work ("map"), or level again ("").
+signal leaning_changed(what: String)
+## Leaned in, the strip of hall or the desk outside the open map was
+## clicked: the view levels (DB-6).
+signal level_pressed
 
 const UiKit := preload("res://ui/ui_kit.gd")
 const HallScene := preload("res://ui/hall_scene.gd")
@@ -100,6 +115,8 @@ const TRAY_SIZE := Vector2i(92, 60)
 const TRAY_AT := Vector2(18, 102)
 const SLIP_TRAY_AT := Vector2(312, 102)
 const SPIKE_AT := Vector2(606, 117)
+## The spike's slips fan out up over the hall from here, to be read.
+const SPIKE_FAN := Vector2(60, -480)
 const SNUFFER_AT := Vector2(18, 342)
 const CANDLES_AT := Vector2(78, 342)
 const CANDLE_STEP := 36.0
@@ -128,6 +145,16 @@ const FOLDERS_KEPT := 4
 ## Where the outgoing clerk stands through the tutorial week: at the desk's
 ## far right, beyond its back edge.
 const GUIDE_AT := Vector2(1806, 60)
+## Leaned in (section 4 of the desk build brief, DB-1, DB-2): the hall's
+## strip is its bottom 108 rows, the desk the 252 below, and the desk's
+## places are spread down it by SPREAD. Both ways take LEAN_SECONDS.
+const STRIP := 108 * S
+const LEANED_DESK := Picture.BASE.y - STRIP
+const SPREAD := LEANED_DESK / DESK.size.y
+const LEAN_SECONDS := 0.4
+## Where the clerk's map lies opened out, on the leaned-in desk: over the
+## middle, clear of the candles and the stamp rack (DR-32, DR-35).
+const MAP_OPEN_AT := Vector2(381, 6)
 
 var hall: HallScene
 var board: SmallBoard
@@ -159,6 +186,19 @@ var layout: Layout = Layout.new()
 var motion := DeskMotion.new()
 ## Whether the evening's candlelight is on (DR-20).
 var evening: bool = false
+## What the view is leaned in for: "", or "map" (later "reading" and
+## "alchemy"); one at a time (DR-23).
+var leaning: String = ""
+## How far leaned in the view is drawn, from 0 (level) to 1 (leaned in).
+var lean_amount: float = 0.0:
+	set(value):
+		lean_amount = clampf(value, 0.0, 1.0)
+		_lay_lean()
+## Leaning in and out are cuts when moves are skipped (SCR-7).
+var skip_moves: bool = false
+## The stamp rack, which Main lays over everything at the desk's front
+## right: leaned in, it lies at its own spread place.
+var rack: Control = null
 
 var _days: Control
 var _tally: Control
@@ -172,6 +212,13 @@ var _slots_shown: int = -1
 var _by_key: Dictionary = {}
 var _edge: Button
 var _edge_press := Vector2(-1, -1)
+var _boards: TextureRect
+var _bookends: Control
+var _lean: Tween
+## Leaned in: the hall's strip, under everything that takes a click in the
+## hall, and a cover over the desk under what was leaned in for.
+var _strip: Control
+var _cover: Control
 ## What was last said with nobody to say it, for whoever asks.
 var last_message: String = ""
 
@@ -205,6 +252,14 @@ func _init() -> void:
 	board.pressed.connect(func() -> void: board_pressed.emit())
 	hall.board_slot.add_child(board)
 	_build_wall()
+	# Leaned in, a click on the strip of hall that nothing there takes levels
+	# the view; it counts as a paper's tool, so the open map stays open until
+	# the view levels for whoever was clicked in the strip.
+	_strip = _catcher("HallStrip", Vector2(Picture.BASE.x, DESK_TOP + Picture.EXTRA_TOP))
+	_strip.position = Vector2(0, -Picture.EXTRA_TOP)
+	_strip.add_to_group("paper_tools")
+	hall.add_child(_strip)
+	hall.move_child(_strip, 1)
 	_evening_light = ColorRect.new()
 	_evening_light.name = "EveningLight"
 	_evening_light.color = Color(0.08, 0.05, 0.14, 0.0)
@@ -256,16 +311,17 @@ func _build_desk() -> void:
 	surface.size = DESK.size
 	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(surface)
-	var boards := TextureRect.new()
-	boards.name = "DeskBoards"
-	boards.texture = Pixel.texture(HallArt.desk(ceili(DESK.size.x / S), ceili(DESK.size.y / S)))
-	boards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	boards.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	boards.stretch_mode = TextureRect.STRETCH_TILE
+	_boards = TextureRect.new()
+	_boards.name = "DeskBoards"
+	# Painted as deep as the leaned-in desk: level, its top 144 rows show.
+	_boards.texture = Pixel.texture(HallArt.desk(ceili(DESK.size.x / S), ceili(LEANED_DESK / S)))
+	_boards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_boards.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_boards.stretch_mode = TextureRect.STRETCH_TILE
 	# A taller window's extra rows go above the stage, to the hall.
-	boards.size = DESK.size
-	boards.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	surface.add_child(boards)
+	_boards.size = DESK.size
+	_boards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.add_child(_boards)
 	# The surface takes a thing put down, all but a margin at the sides and
 	# the front, where nothing on screen takes a click; what lies on it is
 	# above.
@@ -347,10 +403,14 @@ func _build_desk() -> void:
 	_spike_fan = Control.new()
 	_spike_fan.name = "SpikeFan"
 	# Fanned up over the hall, to be read.
-	_spike_fan.position = SPIKE_AT + Vector2(60, -480)
+	_spike_fan.position = SPIKE_AT + SPIKE_FAN
 	_spike_fan.visible = false
 	_spike_fan.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	surface.add_child(_spike_fan)
+	# Leaned in, a click on the desk outside what was leaned in for only
+	# levels the view: nothing on the desk is taken or moved meanwhile.
+	_cover = _catcher("LeanedDesk", DESK.size)
+	surface.add_child(_cover)
 	for fixture: Array in [["fixture:books", Rect2(BOOKENDS_AT, Vector2(192, 84))],
 			["fixture:tray", Rect2(TRAY_AT, Vector2(TRAY_SIZE) * S)],
 			["fixture:slip_tray", Rect2(SLIP_TRAY_AT, Vector2(TRAY_SIZE) * S)],
@@ -361,10 +421,27 @@ func _build_desk() -> void:
 		motion.add(str(fixture[0]), DeskMotion.FIXTURE, fixture[1])
 
 
+## A clear surface that takes a click while the view is leaned in, and asks
+## for the view to level.
+func _catcher(node_name: String, catch_size: Vector2) -> Control:
+	var catcher := Control.new()
+	catcher.name = node_name
+	catcher.size = catch_size
+	catcher.visible = false
+	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	catcher.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			catcher.accept_event()
+			level_pressed.emit())
+	return catcher
+
+
 ## The Bestiary and the Book of Perils standing between two bookends at the
 ## back band's left end (DR-19a): fixed, not props. Shown with the facts on.
 func _build_bookends() -> void:
 	var ends := Control.new()
+	_bookends = ends
 	ends.name = "Bookends"
 	ends.position = BOOKENDS_AT
 	ends.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -541,7 +618,7 @@ func _lay_pieces() -> void:
 		if piece == null:
 			continue
 		if not motion.is_held(key):
-			piece.position = _snapped(motion.footprint(key).position)
+			piece.position = on_desk(motion.footprint(key).position)
 		_pieces.move_child(piece, -1)
 	_light_pieces()
 
@@ -592,6 +669,97 @@ func _light_pieces() -> void:
 			var away := (piece.position + piece.size / 2.0 - flame).normalized()
 			piece.shadow_offset = _snapped(away * 9.0)
 		piece.queue_redraw()
+
+
+# --- Leaning in ----------------------------------------------------------------------
+
+## Leans the view in over the desk for close work (DR-21, DR-22): "map", or
+## with DS5 a kit. Only one thing at a time (DR-23): leaning in for another
+## takes the place of the first. Returns once leaned in.
+func lean_in(what: String) -> void:
+	if what.is_empty():
+		await lean_out()
+		return
+	var was := leaning
+	leaning = what
+	fan_spike(false)
+	# The map unfolded is not also lying small (DR-33).
+	if what == "map":
+		desk_map.visible = false
+	if was != what:
+		leaning_changed.emit(what)
+	_lean_to(1.0)
+	await lean_settled()
+
+
+## Levels the view again, the same way back (DR-21); `cut` at once. Returns
+## once level.
+func lean_out(cut: bool = false) -> void:
+	var was := leaning
+	leaning = ""
+	if not was.is_empty():
+		leaning_changed.emit("")
+	if not was.is_empty() or cut:
+		_lean_to(0.0, cut)
+	await lean_settled()
+
+
+## Whether the view is on its way in or out.
+func is_leaning_moving() -> bool:
+	return _lean != null and _lean.is_valid() and _lean.is_running()
+
+
+## Returns once the view has stopped leaning in or out.
+func lean_settled() -> void:
+	while is_leaning_moving() and is_inside_tree():
+		await get_tree().process_frame
+
+
+## Goes to a lean, over LEAN_SECONDS along the same curve each way, or at
+## once with moves skipped (SCR-7).
+func _lean_to(amount: float, cut: bool = false) -> void:
+	if _lean != null and _lean.is_valid():
+		_lean.kill()
+	_lean = null
+	if cut or skip_moves or Input.is_key_pressed(KEY_SHIFT) or not is_inside_tree() or is_equal_approx(lean_amount, amount):
+		lean_amount = amount
+		return
+	_strip.visible = true
+	_cover.visible = true
+	_lean = create_tween()
+	_lean.tween_property(self, "lean_amount", amount, LEAN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+## Where a place in the desk's space is drawn on the desk as it is leaned
+## now: spread down the taller desk, on the art grid (DB-2).
+func on_desk(at: Vector2) -> Vector2:
+	var spread := 1.0 + (SPREAD - 1.0) * lean_amount
+	return _snapped(Vector2(at.x, at.y * spread))
+
+
+## Lays the hall, the desk and everything on it for the lean drawn now: the
+## hall up toward its strip, the desk up and deeper, each thing at its
+## spread place. The catchers stay until the view is level again.
+func _lay_lean() -> void:
+	var rise := roundf((DESK_TOP - STRIP) * lean_amount / S) * S
+	hall.position.y = -rise
+	_evening_light.position.y = -Picture.EXTRA_TOP - rise
+	surface.position.y = DESK_TOP - rise
+	surface.size.y = DESK.size.y + rise
+	_boards.size.y = surface.size.y
+	_pieces.size.y = surface.size.y
+	_cover.size.y = surface.size.y
+	for fixture: Array in [[_bookends, BOOKENDS_AT], [tray, TRAY_AT], [slip_tray, SLIP_TRAY_AT], [spike, SPIKE_AT],
+			[desk_map, MAP_AT], [end_day, SNUFFER_AT], [candles, CANDLES_AT], [_spike_fan, SPIKE_AT + SPIKE_FAN]]:
+		(fixture[0] as Control).position = on_desk(fixture[1])
+	if guide_at_edge != null:
+		guide_at_edge.position = on_desk(GUIDE_AT - Vector2(0, guide_at_edge.texture.get_height()))
+	if rack != null:
+		rack.position.y = surface.position.y + on_desk(RACK.position).y
+	_lay_pieces()
+	var leaned := not leaning.is_empty() or lean_amount > 0.0
+	_strip.visible = leaned
+	_cover.visible = leaned
 
 
 # --- Papers resting on the desk -----------------------------------------------------
@@ -674,9 +842,10 @@ func piece_for(key: String) -> Control:
 ## gives it, with no words; nothing lies there while the desk keeps no map
 ## ({}). The layers and how far back the markers go are those ticked on the
 ## big sheet when it was put down, kept as they were when not given. A click
-## opens it out big.
+## unfolds it and leans the view in over it (Main's open_map).
 func show_map(map: Dictionary, layers: Dictionary = {}, within: int = -1) -> void:
-	desk_map.visible = not map.is_empty()
+	# Unfolded, it is not also lying small on the desk.
+	desk_map.visible = not map.is_empty() and leaning != "map"
 	if not layers.is_empty():
 		desk_map_view.layers = layers.duplicate()
 	if within >= 0:
@@ -721,7 +890,7 @@ func show_guide(guide: Dictionary) -> void:
 		surface.add_child(guide_at_edge)
 		surface.move_child(guide_at_edge, _pieces.get_index())
 	guide_at_edge.texture = Figures.bust(str(guide.get("figure", "")), Figures.look_for(str(guide["id"])), "Healthy", 3)
-	guide_at_edge.position = GUIDE_AT - Vector2(0, guide_at_edge.texture.get_height())
+	guide_at_edge.position = on_desk(GUIDE_AT - Vector2(0, guide_at_edge.texture.get_height()))
 
 
 ## The slips on the spike: this week's filed debriefs. Clicking the spike

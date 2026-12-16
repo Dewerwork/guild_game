@@ -1,6 +1,6 @@
 # Desk Build Brief: Two States, the Lever and the Kits
 
-Draft 2, 16 December 2026; sections 5.1, 6.1 and 7.1 record DS1 to DS3 as built. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
+Draft 2, 16 December 2026; sections 5.1, 6.1, 7.1 and 8.1 record DS1 to DS4 as built. For the Claude Code sessions that build `docs/design/desk-redesign.md` (draft 3), and for David.
 
 This brief turns the desk redesign into work. It was checked against the code at 8691c9c. It also builds the book of enchantments (`docs/design/enchantments-book-requirements.md`, draft 1). It builds the redesign's proposals ([P]) as written unless a decision here gives one a shape; the redesign's decisions ([D]) are fixed. Where the redesign leaves a detail open, this brief decides it and lists the decision in section 14 (DB-1 onward), so David can overrule it before or during the build. Stages are DS1 to DS7, so they are not confused with the dialog stages D1 to D8 or the layout decisions D1 onward.
 
@@ -196,6 +196,19 @@ Where DS3's code fills in or differs from the text above:
   - `map_paper.gd` is laid on the desk surface, not on Main.
   - Moving the lever to a kit while the map is open folds it first (DR-34).
 - **Tests:** `test_map_view.gd` (the map on the desk, opening leans in, folding levels, layers kept); leaning takes the same time each way; Esc folds the map before anything else; the strip's people can be clicked; nothing rings at the desk when someone arrives.
+
+### 8.1 As built
+
+Where DS4's code fills in or differs from the text above:
+
+- **The lean.** `desk_view.lean_amount` runs from 0 (level) to 1 (leaned in) over `LEAN_SECONDS` (0.4) along one cubic ease in and out, whichever way; `lean_in(what)` and `lean_out()` return once there, and `lean_settled()` waits for a lean under way. With moves skipped, or Shift held as for any move, they are cuts. The hall rises by 324 pixels and the desk's surface with it, while the surface deepens from 432 to 756. The boards are painted 252 rows deep once; level, their top 144 show.
+- **The places.** Every fixture, piece, resting paper and folder is drawn at `on_desk(place)`: its x, and its y times 1 to 7/4 as the lean goes, on the 3 pixel grid. The motion and the layout record keep the level places throughout. The stamp rack, which Main lays, goes to its own spread place (y 945 leaned in). The spike's fan is gathered when the view leans in.
+- **Two catchers.** Leaned in, a clear `LeanedDesk` over the desk, under the open map, takes any click on the desk outside the map: the map's own rule (a click outside a paper puts it down) folds it, and nothing under the click is taken or pushed. A clear `HallStrip` lies over the hall's backdrop and under everything in it that takes a click; it counts as a paper's tool, so a click in the strip does not fold the map at once. Instead whatever is clicked in the hall (a person, a table's talk, a debrief card, the board, the calendar, the slate, or the strip's bare floor) first levels the view through `Main.level_view()`, which folds the map and waits for the lean, and then does what it does. That is how a person's tags open beside where they stand level (DB-6).
+- **The map** (`map_paper.gd`) is a child of the desk's surface, laid at `MAP_OPEN_AT` (381, 6) on the leaned-in desk: over the middle, from the candles' right to 18 pixels short of the stamp rack, y 330 to 1074 on the stage. The `map` page kind is 360 by 248. The heading moves to the top of the column of layers, so the map's side is 621 pixels, the most that leaves room for the note line under it on one page. The sheet is not dragged; a press and release on the sheet itself, not on the map, a box or the line, folds it ("a click on it again", DR-33). While it is unfolded the small map does not lie on the desk.
+- **Esc** while leaned in at the desk folds the map and levels the view before any other Esc rule, the book beside a form and the papers open over the screen included.
+- **Leaving the desk** while leaned in (a view move made by the game, since the arrows and number keys wait while the map is open) folds the map and levels the view at once.
+- **Nothing rings** at the desk, leaned in or not, as DS3 left it; the strip changes nothing when someone walks up.
+- **The screenshot** `leaned_in_map` is taken after `desk_in_use`, over the same desk in the evening.
 
 ## 9. Stage DS5: the lever, the hatch and the reading kit (DR-24 to DR-31, DR-30a, DR-30b)
 
