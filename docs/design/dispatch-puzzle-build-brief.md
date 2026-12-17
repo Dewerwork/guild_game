@@ -658,12 +658,12 @@ K10 is built in parts, as K5 and K8 were. The first is the simulation, behind `i
 | K-53 | How a ribbon is used | Clicks alone: in at the pages shown, then turning to them, and out from them; kept in the layout record by the block its pages start with, not a page number. K5b's default |
 | K-54 | Which book the dispatch form opens | Either: the form offers both, since the slip cannot say whether the trouble is a creature or a peril. It lies beside the form, a little smaller, over the counter. K5b's default |
 | K-55 | Where the Collegium's page is bought | From the entry's own page, while the trader who copies pages is in town, rather than from a list at the counter. K5b's default |
-| K-56 | Whether a part still serves under the glass with the bench on | No: the bench makes the reagent, which is the point of it (two venom sacs distil into one bone meal, where under K3 they were two measures). With the bench off, K3 stands. K10's default |
-| K-57 | Which loot is a material, and each one's aspect and dryness | The seventeen hides, parts, salvage and herbs, not the five found pieces the brief's 22 counted; their aspects and dryness as 15.1 lists, drafts. Parts keep the aspect they serve for. Nothing is a dry Water or Soul material, so neither powder can be made. K10's default, for David |
-| K-58 | A recipe's need for any aspect | Takes the aspect with the most left, then the first in `data/aspects.json`; the player does not choose. No recipe uses it yet. K10's default |
-| K-59 | What the bench needs on | Reading at the desk, since what it makes are the glass's reagents. K10's default |
-| K-60 | What a process yields | One measure of its form: grind, steep and burn turn one material into one, and distil two into one. K10's default |
-| K-61 | Which blank lines show as empty lines | Only those the client's facts call for. A hidden hazard's and a road's are not on the slip, and come after the client's lines, so the screen does not tell how many a job has (`tests/test_scramble.gd`). Decided after K10 (10.10); it replaces K5's "every blank line shows empty" |
+| K-56 | Whether a part still serves under the glass with the bench on | No: the bench makes the reagent, which is the point of it (two venom sacs distil into one bone meal, where under K3 they were two measures). With the bench off, K3 stands. K10's default, kept on 17 December 2026 |
+| K-57 | Which loot is a material, and each one's aspect and dryness | The seventeen hides, parts, salvage and herbs, not the five found pieces the brief's 22 counted; their aspects and dryness as 15.1 lists, drafts. Parts keep the aspect they serve for. Nothing is a dry Water or Soul material, so neither powder can be made. K10's default, kept on 17 December 2026; the aspects and dryness stay drafts in the data |
+| K-58 | A recipe's need for any aspect | Takes the aspect with the most left, then the first in `data/aspects.json`; the player does not choose. No recipe uses it yet. K10's default, kept on 17 December 2026 |
+| K-59 | What the bench needs on | Reading at the desk, since what it makes are the glass's reagents. K10's default, kept on 17 December 2026 |
+| K-60 | What a process yields | One measure of its form: grind, steep and burn turn one material into one, and distil two into one. K10's default, kept on 17 December 2026 |
+| K-61 | Which blank lines show as empty lines | Only those the client's facts call for. A hidden hazard's and a road's are not on the slip, and come after the client's lines, so the screen does not tell how many a job has (`tests/test_scramble.gd`). Decided after K10 (10.10); it replaces K5's "every blank line shows empty". Kept on 17 December 2026 |
 
 ## 18. Pull requests, in order
 
