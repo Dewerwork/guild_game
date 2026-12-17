@@ -25,7 +25,7 @@
     "default": "This slip is a posted job. Sending a party out is called a dispatch: you pick who goes, they agree, and you seal the form. {suits} has the right class and rank for it, but you choose."
   },
   "nudge": {
-    "default": "Open the slip on the board, choose Dispatch, tick a name on the roster, and seal the form."
+    "default": "Open the slip on the board, choose Dispatch, click Call them over on the slip on the desk, tick a name on the roster, and seal the form."
   },
   "early": {
     "default": "You sent it out on your own. Good."
@@ -42,6 +42,7 @@
     "steps": [
       "Press Esc until you are at the hall, then click the cork board on the left wall.",
       "Click the slip on the cork and choose Dispatch.",
+      "Click Call them over on the slip laid on the desk.",
       "On the roster at the right, click the square beside {suits}, or anyone you would rather send.",
       "Click the guild seal on the rack at the bottom right to pick it up, then click the Guild seal box on the form."
     ]
@@ -75,7 +76,7 @@
     },
     {
       "task": "Call someone over",
-      "how": "On the roster, click the square beside {suits}, or anyone you would rather send. They walk to the counter.",
+      "how": "Click Call them over on the slip laid on the desk. On the roster, click the square beside {suits}, or anyone you would rather send. They walk to the counter.",
       "points_at": [
         "dispatch_form"
       ],

@@ -16,7 +16,7 @@
     "arg": [
       {
         "kind": "seen",
-        "arg": "desk_top"
+        "arg": "under_desk"
       },
       {
         "kind": "seen",
@@ -29,13 +29,13 @@
     ]
   },
   "points_at": [
-    "desk_lip"
+    "under_desk"
   ],
   "say": {
-    "default": "This is your desk now. Look down at the desk top, then back up at the hall. You switch between the two all day."
+    "default": "This is your desk now. The hall is above it, and your papers, trays and candles lie on it. Look under the desk, then back up. You keep the files and books under there."
   },
   "nudge": {
-    "default": "Press the Down arrow to look at the desk, then the Up arrow to look back at the hall."
+    "default": "Press the Down arrow to look under the desk, then the Up arrow to come back."
   },
   "early": {
     "default": ""
@@ -46,9 +46,9 @@
   "requires_system": "",
   "crib_page": {
     "title": "The desk",
-    "text": "Look down at the desk for papers. Look up at the hall for people.\nThe stamp rack is at the right. The slip tray is on the desk top.\nFiles, books and the cash box are under the desk.",
+    "text": "The hall is at the top. Your desk is below it: the slip tray, the morning tray and the candles are on it.\nThe stamp rack is at the right.\nFiles, books and the cash box are under the desk.",
     "steps": [
-      "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "Press the Down arrow key.",
       "Press the Up arrow key, or Esc.",
       "Press the Right arrow key. The Left arrow goes the other way round.",
       "Press Esc."
@@ -56,18 +56,18 @@
   },
   "steps": [
     {
-      "task": "Look down at your desk",
-      "how": "Press the Down arrow key, or click the wooden desk edge along the bottom of the screen.",
+      "task": "Look under your desk",
+      "how": "Press the Down arrow key.",
       "done_when": {
         "kind": "seen",
-        "arg": "desk_top"
+        "arg": "under_desk"
       },
       "points_at": [
-        "desk_lip"
+        "under_desk"
       ]
     },
     {
-      "task": "Look back up at the hall",
+      "task": "Come back up to the desk",
       "how": "Press the Up arrow key, or Esc.",
       "done_when": {
         "kind": "seen",
@@ -77,7 +77,7 @@
       "points_at": [
         "hall"
       ],
-      "say": "Press the Up arrow or Esc to look back up. Esc always takes you one step back."
+      "say": "Press the Up arrow or Esc to come back up. Esc always takes you one step back."
     },
     {
       "task": "Turn to the hallway",

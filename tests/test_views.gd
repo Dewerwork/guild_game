@@ -9,7 +9,6 @@ const ViewManager := preload("res://ui/views/view_manager.gd")
 const View := preload("res://ui/views/view.gd")
 const Moves := preload("res://ui/views/moves.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
-const DeskTopView := preload("res://ui/views/desk_top_view.gd")
 const ShelfView := preload("res://ui/views/shelf_view.gd")
 const BoardView := preload("res://ui/views/board_view.gd")
 const HallwayView := preload("res://ui/views/hallway_view.gd")
@@ -153,27 +152,32 @@ func test_every_move_in_the_table_is_built_and_takes_time() -> void:
 		assert_lte(float(ViewManager.DURATIONS.get(move, 0.0)), 0.5, "%s, but no more than half a second" % move)
 
 
+## Under the desk, the desk's front edge becomes the cupboard's underside:
+## tilting down, the desk slides up in front until its front edge is at the
+## underside's foot, at the top of the view under it (DS3).
 func test_tilt_down_brings_the_new_view_up_from_below() -> void:
-	var views := await _pair("desk", "desk_top")
-	manager.go("desk_top", "tilt_down")
+	var views := await _pair("desk", "shelf")
+	manager.go("shelf", "tilt_down")
 	assert_true(manager.is_moving())
-	assert_true(views[1].visible, "the desk top is coming")
-	assert_gt(views[1].position.y, 1000.0, "from below the screen")
+	assert_true(views[1].visible, "under the desk is coming")
+	assert_eq(views[1].position.y, Moves.TILT, "from below, all but the underside")
+	assert_gt(views[0].get_index(), views[1].get_index(), "the desk goes in front")
 	assert_true(views[0].visible, "while the base view is still going")
 	await _settled()
-	assert_eq(manager.current(), "desk_top")
+	assert_eq(manager.current(), "shelf")
 	assert_eq(views[1].position, Vector2.ZERO, "in place")
 	assert_false(views[0].visible, "the base view has gone off the top")
 	assert_eq(views[0].position, Vector2.ZERO, "and is put back for next time")
 
 
 func test_tilt_up_brings_the_new_view_down_from_above() -> void:
-	var views := await _pair("shelf", "desk_top")
-	manager.go("desk_top", "tilt_up")
+	var views := await _pair("shelf", "desk")
+	manager.go("desk", "tilt_up")
 	assert_true(manager.is_moving())
-	assert_lt(views[1].position.y, -1000.0, "from above the screen")
+	assert_eq(views[1].position.y, -Moves.TILT, "the desk comes down from above")
+	assert_gt(views[1].get_index(), views[0].get_index(), "in front of what is under it")
 	await _settled()
-	assert_eq(manager.current(), "desk_top")
+	assert_eq(manager.current(), "desk")
 	assert_eq(views[1].position, Vector2.ZERO)
 	assert_false(views[0].visible)
 	assert_eq(views[0].position, Vector2.ZERO)
@@ -239,7 +243,7 @@ func test_facing_someone_swells_toward_them_and_turning_away_settles_back() -> v
 
 
 ## The game's own views name their way back as the table does: under the
-## desk to the desk top to the base view by tilt_up, the board by pull_out,
+## desk to the base view by tilt_up, the board by pull_out,
 ## the hallway by a swing, the talk view by turning away.
 func test_the_views_step_back_by_the_moves_in_the_table() -> void:
 	var used: Array[String] = []
@@ -250,21 +254,17 @@ func test_the_views_step_back_by_the_moves_in_the_table() -> void:
 				old.visible = false
 			new.visible = true
 	manager.register("desk", DeskView.new())
-	manager.register("desk_top", DeskTopView.new())
 	manager.register("shelf", ShelfView.new())
 	manager.register("board", BoardView.new())
 	manager.register("hallway", HallwayView.new())
 	manager.register("talk", TalkView.new())
 	await manager.go("desk")
 	assert_eq(manager.view_of("desk").back_to, "", "the base view is where back ends")
-	await manager.go("desk_top", "tilt_down")
 	await manager.go("shelf", "tilt_down")
 	used.clear()
 	manager.back()
-	assert_eq(manager.current(), "desk_top", "from under the desk, back is the desk top")
-	manager.back()
-	assert_eq(manager.current(), "desk", "and from the desk top, the base view")
-	assert_eq(used, ["tilt_up", "tilt_up"] as Array[String])
+	assert_eq(manager.current(), "desk", "from under the desk, back is the desk")
+	assert_eq(used, ["tilt_up"] as Array[String])
 	manager.back()
 	assert_eq(manager.current(), "desk", "from the base view there is nowhere to go")
 	for row: Array in [["board", "push_in", "pull_out"], ["hallway", "swing", "swing_left"], ["talk", "face", "turn_away"]]:

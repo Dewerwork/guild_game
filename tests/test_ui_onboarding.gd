@@ -12,6 +12,7 @@ const HallScene := preload("res://ui/hall_scene.gd")
 const HallPerson := preload("res://ui/hall_person.gd")
 const Settings := preload("res://ui/settings.gd")
 const GuideTargets := preload("res://ui/onboarding/guide_targets.gd")
+const DeskView := preload("res://ui/views/desk_view.gd")
 const GuideMarks := preload("res://ui/onboarding/guide_marks.gd")
 const Bubbles := preload("res://ui/bubbles.gd")
 const Clerk := preload("res://tools/tutorial_clerk.gd")
@@ -70,9 +71,8 @@ func test_she_stands_at_the_desk_end_of_the_counter() -> void:
 	assert_almost_eq(figure.art_scale, HallPerson.NEAR, 0.01, "up at the counter")
 	assert_true(figure.is_visible_in_tree())
 	assert_eq(figure.person_id, _guide_id())
-	await main.go_to_desk_top()
 	await wait_process_frames(2)
-	assert_not_null(main.desk_top_view.guide_at_edge, "and at the desk top's edge")
+	assert_not_null(main.desk_view.guide_at_edge, "and at the desk's far edge, below the hall")
 
 
 func test_her_lines_are_bubbles_above_her() -> void:
@@ -124,10 +124,10 @@ func test_a_thing_in_another_view_is_marked_on_the_way_to_it() -> void:
 	await main._leave_talk("desk")
 	# The book in the drawer is the thing; from the hall the arrow leads down.
 	var way := _mark("tracking_book") as GuideMarks.Mark
-	assert_not_null(way, "on the desk lip, in the hall")
+	assert_not_null(way, "at the desk's front edge")
 	assert_true(way.way)
 	assert_eq(way.key, "Down", "with the key that goes there")
-	assert_gt(way.global_position.y, main.desk_view.lip.global_position.y - 30.0)
+	assert_gt(way.global_position.y, main.desk_view.global_position.y + DeskView.DESK_TOP + 150.0)
 	await main.go_to_shelf()
 	await wait_process_frames(2)
 	var at_drawer := _mark("tracking_book") as GuideMarks.Mark
@@ -184,7 +184,7 @@ func test_the_table_finds_every_key_a_lesson_may_use() -> void:
 		assert_eq(row.size(), 2, key)
 		assert_has(["tick", "tag"], row[1])
 		# Asking for it never fails, whatever view is up.
-		for view: String in ["desk", "desk_top", "shelf", "hallway", "talk", "board"]:
+		for view: String in ["desk", "shelf", "hallway", "talk", "board"]:
 			GuideTargets.find(main, key.replace("*", "nobody"), view)
 	assert_eq(GuideTargets.find(main, "no_such_thing", "desk"), {})
 
@@ -226,7 +226,7 @@ func test_the_crib_book_opens_from_the_drawer_and_turns_its_pages() -> void:
 	await wait_process_frames(4)
 	var book := main.guide.crib_book
 	assert_true(book.visible, "open on the desk")
-	assert_eq(main.view_manager.current(), "desk_top")
+	assert_eq(main.view_manager.current(), "desk")
 	assert_eq(book.kind, "ledger")
 	book.lay_out()
 	assert_eq(book.page_count(), ceili(pages.size() / 2.0), "one page for each, two to an opening")
@@ -263,7 +263,7 @@ func test_on_day_8_she_has_gone_and_the_book_stays() -> void:
 	await wait_process_frames(2)
 	assert_eq(int(main.sim.view()["day"]), 8)
 	assert_null(main.hall.guide_figure(), "she is not in the hall")
-	assert_null(main.desk_top_view.guide_at_edge)
+	assert_null(main.desk_view.guide_at_edge)
 	assert_eq(main.guide.marks.shown().size(), 0, "nothing is pointed at")
 	assert_not_null(main.shelf_view.crib_book, "her book is still in the drawer")
 	assert_gt((main.sim.onboarding_view()["crib"] as Array).size(), 10)
@@ -282,11 +282,12 @@ func test_a_campaign_without_her_shows_none_of_it() -> void:
 	assert_null(main.shelf_view.crib_book)
 	assert_eq(main.guide.says.texts().size(), 0)
 	assert_eq(main.guide.marks.shown().size(), 0)
-	# Three ledgers and no crib book: 30 pixels of wood each side of them.
+	# Three ledgers and no crib book: 30 pixels of wood each side of them,
+	# then the room for the stored loot.
 	assert_eq((main.shelf_view.get_node("BookDrawer") as Control).size.x,
-		2 * main.shelf_view.BOOK_STEP + main.shelf_view.BOOK.x * 3 + 60.0, "the drawer is as it was")
-	await main.go_to_desk_top()
-	assert_null(main.desk_top_view.guide_at_edge)
+		2 * main.shelf_view.BOOK_STEP + main.shelf_view.BOOK.x * 3 + 60.0 + main.shelf_view.LOOT_WIDE + 24.0,
+		"the drawer is as it was")
+	assert_null(main.desk_view.guide_at_edge)
 
 
 func test_the_setting_starts_new_campaigns_with_her_unless_turned_off() -> void:
@@ -332,11 +333,9 @@ func test_her_note_is_on_screen_in_every_view_with_the_task_and_the_how() -> voi
 	var task: Dictionary = main.sim.onboarding_view()["task"]
 	assert_eq(slip.words(), [str(task["text"]), str(task["how"])] as Array[String])
 	assert_string_contains(slip.words()[1], "Down arrow", "the how names the key")
-	for view: String in ["desk_top", "shelf", "desk", "hallway", "board"]:
+	for view: String in ["shelf", "desk", "hallway", "board"]:
 		if view == "desk":
 			await main.view_manager.go("desk")
-		elif view == "desk_top":
-			await main.go_to_desk_top()
 		elif view == "shelf":
 			await main.go_to_shelf()
 		elif view == "hallway":
@@ -469,7 +468,6 @@ func test_her_notes_lesson_leads_under_the_desk_to_the_file() -> void:
 	main.guide.place_marks()
 	arrow = main.guide.marks.shown().values()[0] as GuideMarks.Mark
 	assert_true(arrow.way and arrow.key == "Down", "from the hall the way is Down")
-	await main.go_to_desk_top()
 	await main.go_to_shelf()
 	await wait_process_frames(2)
 	main.guide.place_marks()
@@ -496,7 +494,7 @@ func test_she_marks_the_no_when_the_lesson_is_to_say_no() -> void:
 func test_a_view_elsewhere_is_shown_by_an_arrow_with_its_key() -> void:
 	Clerk.new("full").follow(main.sim, {"kind": "mode_chosen"})
 	main.refresh()
-	var arrow := _mark("desk_lip") as GuideMarks.Mark
+	var arrow := _mark("under_desk") as GuideMarks.Mark
 	assert_not_null(arrow, "the first lesson is to look down")
 	assert_true(arrow.way)
 	assert_eq(arrow.key, "Down", "and the arrow says which key")
@@ -603,19 +601,16 @@ func test_a_thing_lying_loose_is_marked_then_led_to_where_it_goes() -> void:
 	await _play_to_day(4)
 	var loose: Array = (main.sim.view()["armoury"] as Array).filter(func(row: Dictionary) -> bool:
 		return bool(row["in_store"]) and str(row["room"]) == "desk")
-	assert_false(loose.is_empty(), "something lies on the desk top on day 4")
-	assert_eq(str(GuideTargets.find(main, "loose_thing", "desk").get("press", "")), "Down", "from the hall the way is Down")
+	assert_false(loose.is_empty(), "something lies on the desk on day 4")
 	assert_true(GuideTargets.find(main, "store_place", "desk").is_empty(), "with nothing in hand there is nowhere to put it")
-	await main.go_to_desk_top()
 	await wait_process_frames(2)
 	var uid := int(loose[0]["uid"])
-	var thing := main.desk_top_view.find_child("DeskThing_%d" % uid, true, false) as Control
-	assert_eq(GuideTargets.find(main, "loose_thing", "desk_top").get("rect"), thing.get_global_rect(), "the thing itself is ringed")
+	var thing := main.desk_view.find_child("DeskThing_%d" % uid, true, false) as Control
+	assert_eq(GuideTargets.find(main, "loose_thing", "desk").get("rect"), thing.get_global_rect(),
+		"the thing itself is ringed, on the desk below the hall")
 	main.pick_up_thing(uid)
 	await wait_process_frames(2)
-	assert_false(GuideTargets.find(main, "appraise_circle", "desk_top").is_empty(), "in hand, a way leads to the circle")
-	await main.view_manager.go("desk", "tilt_up")
-	await wait_process_frames(2)
+	assert_false(GuideTargets.find(main, "appraise_circle", "desk").is_empty(), "in hand, a way leads to the circle")
 	await main.go_to_hallway()
 	await wait_process_frames(2)
 	var store := "cellar" if str(loose[0]["kind"]) == "loot" else "armoury"

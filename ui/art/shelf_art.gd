@@ -23,7 +23,7 @@ static func _kept(key: String, painter: Callable) -> Texture2D:
 
 
 ## The inside of the cupboard under the desk: dark boards, with the desk's
-## underside along the top. w and h are art pixels.
+## underside along the top (Moves.UNDERSIDE). w and h are art pixels.
 static func cupboard(w: int, h: int) -> Texture2D:
 	return _kept("cupboard_%d_%d" % [w, h], func() -> Image:
 		var img := Pixel.blank(w, h)
@@ -35,10 +35,15 @@ static func cupboard(w: int, h: int) -> Texture2D:
 		for x: int in range(0, w, board):
 			Pixel.vline(img, x, 0, h, P.WOOD_0)
 			Pixel.vline(img, x + 1, 0, h, P.WOOD_2.darkened(0.25))
-		# The underside of the desk top.
-		Pixel.rect(img, 0, 0, w, 6, P.WOOD_3)
-		Pixel.hline(img, 0, 6, w, P.WOOD_0)
-		Pixel.blend_rect(img, 0, 7, w, 4, Color(0, 0, 0, 0.35))
+		# The underside of the desk top, 12 rows deep: its boards end on, and
+		# the front edge the desk's own front edge becomes in a tilt.
+		Pixel.rect(img, 0, 0, w, 12, P.WOOD_2)
+		for x: int in range(9, w, 37):
+			Pixel.vline(img, x, 0, 10, P.WOOD_1)
+		Pixel.hline(img, 0, 9, w, P.WOOD_4)
+		Pixel.hline(img, 0, 10, w, P.WOOD_3)
+		Pixel.hline(img, 0, 11, w, P.WOOD_0)
+		Pixel.blend_rect(img, 0, 12, w, 4, Color(0, 0, 0, 0.35))
 		return img)
 
 

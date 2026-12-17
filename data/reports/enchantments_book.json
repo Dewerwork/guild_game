@@ -1,0 +1,100 @@
+{
+  "about": "The words of the book of enchantments, the clerk's third book (docs/design/enchantments-book-requirements.md; desk build brief DS7; EnchantmentsBook, sim/enchantments_book.gd): its title, each section's name and opening paragraph, the headings of its tables, and the lines it prints about the runes, the curses and the glass. Every number in it is filled in from tuning or the data ({name}). Drafts for David.",
+  "draft": true,
+  "heading": "Enchantments",
+  "title": "The Book of Enchantments",
+  "subtitle": "As the College teaches it",
+  "sections": {
+    "aspects": {"name": "Aspects", "intro": "Everything that is made has its aspects, and an enchanted piece has two. There are seven, and each but Soul has an opposite. A reagent belongs to one aspect, and lights that aspect's rune."},
+    "runes": {"name": "Runes", "intro": "The glass shows a piece's runes, and the College writes them in three kinds. A piece carries two domain runes, the pair its skill is made of, then its impact. The mark sits apart: the glass never counts it, and shows it last."},
+    "skills": {"name": "Skills", "intro": "Each skill is a pair of aspects, and no two skills share a pair. Of the twenty-eight pairs, twenty-four are skills. The other four the College has not seen worked."},
+    "pieces": {"name": "What a piece does", "intro": "A piece helps one skill, never a whole tag, by its Grant runes, its Boost runes, or both."},
+    "curses": {"name": "Curses", "intro": "A mark is either a maker's mark, which is no curse, or one of four curses. A curse works on the whole party that carries the piece."},
+    "reading": {"name": "Reading", "intro": "The rules of the glass, as the College sets them down. Every test strains the piece, and a piece strained too far gives up a rune, or breaks."},
+    "reagents": {"name": "Reagents", "intro": "Seven reagents, one for each aspect, set round a ring. Each lights its own aspect's rune and flares against two others."},
+    "index": {"name": "Index"}
+  },
+  "headings": {
+    "domain": "Domain runes",
+    "impact": "Impact runes",
+    "mark": "The mark",
+    "grid": "The grid of pairs",
+    "under_tags": "Under each tag",
+    "mirror": "What Tithe takes from",
+    "road": "On the road",
+    "ring": "The ring"
+  },
+  "columns": {
+    "rune": "Rune",
+    "aspect": "Aspect",
+    "opposite": "Opposite",
+    "reagent": "Reagent",
+    "pair": "Pair",
+    "skill": "Skill",
+    "takes": "Tithe takes from",
+    "flares": "Flares against",
+    "level": "Level",
+    "pieces": "Pieces",
+    "runes": "Runes"
+  },
+  "pair": "{one} and {other}",
+  "own_opposite": "Itself",
+  "not_known": "Not known to the College",
+  "nothing": "Nothing",
+  "cell_read": "{item}: {card}",
+  "learned": "Read at the desk, day {day}.",
+  "rune_lines": {
+    "domain": "The rune of {aspect}. {reagent} lights it.",
+    "boost": "Boost. One for each point the piece adds to the skill.",
+    "grant": "Grant. One for each member the piece gives the skill to.",
+    "maker": "A maker's mark. No curse: it names whose work the piece is.",
+    "curse": "The curse {curse}, one rune for each level it has."
+  },
+  "does": {
+    "grant": "Each Grant rune gives the skill, at level {level}, to one member who lacks it: whoever knows least of that kind of work first.",
+    "boost": "Each Boost rune raises everyone in the party with the skill by one, a member just granted it included.",
+    "card": "The College writes a piece's card plainly, as \"{example}\", and then its mark.",
+    "stack": "Pieces never stack. For each skill only one piece counts on a line: the one that does the line the most good.",
+    "kit": "A party takes one piece for each member at most, and nobody carries any one of them alone."
+  },
+  "curse_lines": {
+    "maker": "A maker's mark is no curse. It names the maker, and a piece with one is worth {maker} copper more to the guild.",
+    "tithe": "Tithe takes from the skill across the ring: the pair of the opposites of the piece's own aspects, Soul its own opposite. One level off as many members as the piece has Grant runes, those best at it first, then its boost off everyone with that skill. Where the mirror is the piece's own skill, or no skill, it takes nothing.",
+    "unlucky": "Unlucky brings home {loot} in a hundred of a job's loot. From level {from} it also makes a short line likelier to go wrong:",
+    "unlucky_level": "Unlucky {level}: {per_level} more in a hundred for each level a line is short, {per_gap} more where nobody covers it.",
+    "hunger": "Hunger eats the piece's boost, or a grant-only piece's grants, one after every job it goes on. When nothing is left, the piece breaks.",
+    "dawdle": "Dawdle adds {days} to each leg of the road for each level it has.",
+    "day": "a day",
+    "days": "{days} days",
+    "highest": "A curse with levels counts once in a party's kit, at the highest level any piece there has.",
+    "off": "A curse comes off a piece by burning its rune under the glass, or at the temple, for {cost} copper. Either way it is gone for good, and the rest of the piece stays."
+  },
+  "reading_lines": {
+    "open": "A piece is opened under the glass for the day. The first time each day, that takes a part of the day.",
+    "test": "A test lays one measure of one reagent on one rune, and uses it up. The rune lights if the reagent is its aspect's, flares if the reagent is opposed to its aspect, and otherwise does nothing.",
+    "impact": "Boost, Grant and the mark do nothing to any reagent while a domain rune left is unlit. Once both are lit, they light to any reagent.",
+    "stress": "Each test strains the piece: {aligned} when the rune lights, {opposed} when it flares, {neutral} when nothing happens.",
+    "condition": "A piece starts at {segment} for each rune it was made with, the mark's included. Each time a test uses up another {segment}, the rune under test burns out for good, unless that test is the one that first lit it. At nothing the piece breaks.",
+    "burn": "Working a lit rune again is how the desk takes off a Boost, a curse, or a skill.",
+    "mark": "The glass shows the mark's runes only once every other rune left on the piece is lit.",
+    "call": "The call names the whole card: the skill, the boost, the grants, and the mark with its level. Right, the piece is known. Wrong, it costs {wrong} off the condition, and burns nothing.",
+    "road": "After a job, whoever in the party is best at the {tag} skills reads a few runes on the unread pieces it carried, without strain or reagent:"
+  },
+  "reagent_line": "{rarity}. {sold}",
+  "rarities": {"common": "Common", "uncommon": "Uncommon", "rare": "Rare"},
+  "sold_by": "Sold by {trader}.",
+  "sold_by_nobody": "Nobody sells it.",
+  "parts": "Parts that serve for it: {parts}.",
+  "index_names": "Index of names",
+  "index_makers": "Makers' marks",
+  "maker_line": "{text}",
+  "maker_note": "On the {item}. Read at the desk, day {day}.",
+  "index_kinds": {
+    "aspect": "the aspect",
+    "rune": "the rune",
+    "skill": "the skill",
+    "curse": "the curse",
+    "reagent": "the reagent",
+    "tag": "the tag"
+  }
+}

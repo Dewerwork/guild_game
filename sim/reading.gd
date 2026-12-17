@@ -61,6 +61,14 @@ static func on(tuning: Tuning) -> bool:
 	return bool(tuning.value("items.reading")) and Enchant.on(tuning)
 
 
+## The kits the desk's lever can bring up (desk build brief DS5, DB-10),
+## for Simulation.kits_view: {"reading", "alchemy"}, each true while its
+## switch is on. The alchemy kit's switch comes with K10. Not in view(),
+## which the golden masters trace day by day.
+static func kits(tuning: Tuning) -> Dictionary:
+	return {"reading": on(tuning), "alchemy": tuning.has("items.alchemy") and bool(tuning.value("items.alchemy"))}
+
+
 # --- The reagents --------------------------------------------------------------------
 
 
@@ -349,8 +357,9 @@ static func _strain(sim: Simulation, entry: Dictionary, stress: int, burn: int) 
 
 
 ## The call: right, the piece is known (and anything its record tells the
-## case notes is learned, as an appraisal did); wrong, reading.wrong_call
-## off its condition.
+## case notes is learned, as an appraisal did, and a spare cell or a maker's
+## mark is written into the book of enchantments, DS7); wrong,
+## reading.wrong_call off its condition.
 static func _call_card(sim: Simulation, entry: Dictionary, guess: Dictionary) -> Dictionary:
 	if not is_open(entry, sim):
 		return sim._refuse("Put it under the glass first.")
@@ -360,6 +369,7 @@ static func _call_card(sim: Simulation, entry: Dictionary, guess: Dictionary) ->
 		entry["known"] = true
 		entry.erase("reading_day")
 		CaseNotes.appraised(sim, item)
+		EnchantmentsBook.read(sim, entry)
 		sim._log(str(words_of(sim.data).get("right", "")).format({"item": name}))
 		return sim._done({"uid": int(entry["uid"]), "right": true})
 	var out := {"uid": int(entry["uid"]), "right": false,
@@ -679,6 +689,68 @@ static func _marks(entry: Dictionary, data: GameData, first_mark: int, kept: Arr
 		if runes == showing and (lit.is_empty() or str(mark["kind"]) == lit):
 			out.append(mark)
 	return out
+
+
+# --- A shelf to try the glass on -----------------------------------------------------
+
+
+## How many measures of each reagent the test shelf leaves in the stores.
+const TEST_MEASURES := 6
+
+
+## Stocks a campaign for trying the glass out (the command line's
+## --reading-test, ui/main.gd; nothing in play calls it): an unread piece in
+## the Armoury for each kind of card the glass reads differently, the first
+## of each in data/items.json (test_shape()), and each reagent topped up to
+## TEST_MEASURES measures, Soul's from the cheapest part that serves for it.
+## The uids of the pieces, in the order stored; none with reading off.
+static func stock_test_shelf(sim: Simulation) -> Array[int]:
+	var pieces: Array[int] = []
+	if not on(sim.tuning):
+		return pieces
+	var shapes := {}
+	for item_id: String in sim.data.items:
+		var item := sim.data.item_def(item_id)
+		var shape := test_shape(Enchant.of_item(item))
+		if not found_unread(item) or shapes.has(shape):
+			continue
+		shapes[shape] = true
+		sim._store(item_id, "sound", "armoury")
+		pieces.append(int(sim.armoury.back()["uid"]))
+	for record: Variant in reagents(sim.data):
+		var aspect := str(record["aspect"])
+		var measure := _cheapest_measure(sim, aspect)
+		if measure.is_empty():
+			continue
+		var room := "cellar" if str(sim.data.item_def(measure).get("kind", "")) == "loot" else "armoury"
+		for i: int in range(measures(sim, aspect).size(), TEST_MEASURES):
+			sim._store(measure, "sound", room)
+	sim.changed()  # stocked directly, not by an action: tell the view cache
+	return pieces
+
+
+## The kind of card an enchantment is, as the test shelf tells them apart:
+## "spare" (a spare cell's), its mark's kind, or, with no mark, "boost",
+## "grant" or "both".
+static func test_shape(enchant: Dictionary) -> String:
+	if enchant.has("aspects"):
+		return "spare"
+	if not Enchant.mark_kind(enchant).is_empty():
+		return Enchant.mark_kind(enchant)
+	if int(enchant.get("grants", 0)) <= 0:
+		return Enchant.BOOST
+	return Enchant.GRANT if int(enchant.get(Enchant.BOOST, 0)) <= 0 else "both"
+
+
+## The cheapest item that serves as a measure of an aspect's reagent, or "".
+static func _cheapest_measure(sim: Simulation, aspect: String) -> String:
+	var best := ""
+	for item_id: String in sim.data.items:
+		var item := sim.data.item_def(item_id)
+		if str(item.get("reagent", "")) == aspect and (best.is_empty()
+				or Market.value_of(item, sim.tuning) < Market.value_of(sim.data.item_def(best), sim.tuning)):
+			best = item_id
+	return best
 
 
 # --- Checks --------------------------------------------------------------------------

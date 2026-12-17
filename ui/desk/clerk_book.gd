@@ -24,12 +24,27 @@ extends "res://ui/paper/paper.gd"
 ## entry the copy does not yet show in full has a line to buy its page.
 ##
 ## Reads only view()["books"][book].
+##
+## The book of enchantments (desk build brief DS7; enchantments-book-
+## requirements 3) is the third, on the same code: its view is
+## Simulation.enchantments_view(), handed in as {"books": {"enchantments":
+## ...}}. It has no entries and no plates. Its sections run in the order a
+## reading goes, each from a new page, and section tabs stand down the edge
+## in place of letter tabs. Besides the other books' rows it has a rune row
+## (the rune's shape, drawn by ui/art/runes.gd as the glass draws it, its
+## name and its line) and tables (the aspects, the grid, the ring), a block
+## for each line of a table so a table runs on over the page. Every block
+## the view gives an id is named "Entry_<id>", so the links, the indexes and
+## the rune sheet's links (go_to) find it as they find an entry. Put away,
+## it keeps the pages it was open at, and opens at them again.
 
 ## The clerk asks to buy an entry's copied page from a trader.
 signal page_wanted(trader_id: String, book: String, id: String)
 ## A ribbon was laid in or taken out: `marks` holds each ribbon's block
 ## name, "" for one not in the book.
 signal ribbons_moved(book: String, marks: Array)
+
+const Runes := preload("res://ui/art/runes.gd")
 
 const RIBBONS := 2
 ## Each ribbon's colour, and where it lies across the top margin.
@@ -39,8 +54,16 @@ const RIBBON_SIZE := Vector2(18, 30)
 ## A letter tab, standing in the right margin.
 const TAB_SIZE := Vector2(30, 24)
 const PLATE_HEIGHT := 132.0
+const ENCHANTMENTS := "enchantments"
+## The sections with a tab of their own (requirements 3.1), then the index.
+const SECTION_TABS: Array[String] = ["aspects", "runes", "skills", "curses", "reading", "reagents"]
+## A section tab, standing in the right margin: its word reads down it.
+const SECTION_TAB_SIZE := Vector2(30, 84)
+## A rune drawn beside its line, and a rune in a table's cell.
+const RUNE_SIZE := 36.0
+const CELL_RUNE_SIZE := 21.0
 
-## "bestiary" or "perils".
+## "bestiary", "perils" or "enchantments".
 var book: String = ""
 ## The book as last shown, from the view.
 var _shown: Dictionary = {}
@@ -59,12 +82,15 @@ var campaign_over: bool = false
 ## to it again, unless the clerk turns a page by hand meanwhile.
 var _settle_to: String = ""
 var _turning: bool = false
+## The book of enchantments, put away: the block its pages started with,
+## to open at again.
+var _left_at: String = ""
 
 
 func _init(which: String = "bestiary") -> void:
 	super("ledger")
 	book = which
-	name = "Bestiary" if which == "bestiary" else "BookOfPerils"
+	name = {"bestiary": "Bestiary", "perils": "BookOfPerils", ENCHANTMENTS: "BookOfEnchantments"}.get(which, "BookOfPerils")
 	_tabs = Control.new()
 	_tabs.name = "LetterTabs"
 	_tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -87,10 +113,13 @@ func _init(which: String = "bestiary") -> void:
 
 ## Opens the book at its first pages, or at `id`'s page.
 func open_book(view: Dictionary, id: String = "") -> void:
+	var was_open := visible
 	show_view(view)
 	open()
 	if not id.is_empty():
 		go_to("Entry_" + id)
+	elif not was_open and not _left_at.is_empty():
+		go_to(_left_at)
 
 
 ## Where the ribbons lie, as the layout record keeps them.
@@ -113,8 +142,11 @@ func clear() -> void:
 	_letters.clear()
 
 
-## Put away, it forgets where go_to was turning.
+## Put away, it forgets where go_to was turning. The book of enchantments
+## keeps the pages it was open at.
 func close() -> void:
+	if book == ENCHANTMENTS and visible:
+		_left_at = _first_block_shown()
 	_settle_to = ""
 	super()
 
@@ -125,6 +157,8 @@ func show_view(view: Dictionary) -> void:
 	_shown = ((view.get("books", {}) as Dictionary).get(book, {}) as Dictionary)
 	campaign_over = bool(view.get("campaign_over", false))
 	_contents()
+	for section: Dictionary in _shown.get("sections", []):
+		_section_pages(section)
 	for entry: Dictionary in _shown.get("entries", []):
 		_entry_page(entry)
 	for index: Dictionary in _shown.get("indexes", []):
@@ -135,7 +169,10 @@ func show_view(view: Dictionary) -> void:
 		_anchor(add_section("Rules"), "Rules")
 		for line: Variant in rules:
 			add_text(str(line), "small")
-	_letter_tabs()
+	if book == ENCHANTMENTS:
+		_section_tabs()
+	else:
+		_letter_tabs()
 	_show_ribbons()
 
 
@@ -176,14 +213,18 @@ func page_of_block(block_name: String) -> int:
 
 func _contents() -> void:
 	_anchor(add_heading(str(_shown.get("title", ""))).get_parent() as Control, "Contents")
+	if not str(_shown.get("subtitle", "")).is_empty():
+		add_text(str(_shown["subtitle"]), "faint")
 	add_section("Contents")
+	for section: Dictionary in _shown.get("sections", []):
+		add_block(_link(str(section["name"]), "Section_" + str(section["id"]), "ToSection_" + str(section["id"])))
 	for index: Dictionary in _shown.get("indexes", []):
 		if str(index.get("heading", "")).is_empty():
 			continue
 		add_block(_link(str(index["heading"]), "Index_" + str(index["id"]), "ToIndex_" + str(index["id"])))
 	if not (_shown.get("rules", []) as Array).is_empty():
 		add_block(_link("Rules", "Rules", "ToRules"))
-	if (_shown.get("entries", []) as Array).is_empty():
+	if (_shown.get("entries", []) as Array).is_empty() and (_shown.get("sections", []) as Array).is_empty():
 		add_text("Nothing is entered yet.", "faint")
 
 
@@ -272,6 +313,137 @@ func _page_offer(id: String, page: Dictionary) -> Control:
 	return block
 
 
+# --- The book of enchantments' sections ----------------------------------------------
+
+## A section: its name on a new page, its opening paragraph, then its rows.
+func _section_pages(section: Dictionary) -> void:
+	var id := str(section["id"])
+	start_page()
+	_anchor(add_section(str(section["name"])), "Section_" + id)
+	if not str(section.get("intro", "")).is_empty():
+		add_text(str(section["intro"]), "small")
+	var rows: Array = section.get("rows", [])
+	for i: int in rows.size():
+		var row: Dictionary = rows[i]
+		match str(row.get("kind", "")):
+			"heading":
+				var heading := add_section(str(row["text"]))
+				if row.has("id"):
+					_anchor(heading, "Entry_" + str(row["id"]))
+			"rune":
+				_add_as(_rune_row(row), "RuneRow_%s_%d" % [id, i], row)
+			"table":
+				_table(id, i, row)
+			_:
+				_add_as(_row(id, i, row), "Row_%s_%d" % [id, i], row)
+
+
+## A block under the name of the view's id for it, "Entry_<id>", or its own.
+func _add_as(block: Control, own_name: String, row: Dictionary) -> void:
+	block.name = "Entry_" + str(row["id"]) if row.has("id") else own_name
+	_add_named(block)
+
+
+## A rune's line: its shape, its name, and what it is.
+func _rune_row(row: Dictionary) -> Control:
+	var block := UiKit.hbox(9)
+	block.add_child(_rune(str(row["rune"]), RUNE_SIZE))
+	var words := UiKit.vbox(0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.custom_minimum_size.x = page_width() - RUNE_SIZE - 9.0
+	var named := UiKit.title(str(row.get("name", "")), UiKit.INK, SMALL_PRINT + 1)
+	named.name = "RuneName"
+	words.add_child(named)
+	var said := UiKit.wrapped(str(row["text"]), UiKit.INK, SMALL_PRINT)
+	said.name = "Print"
+	words.add_child(said)
+	var links: Array = row.get("links", [])
+	if not links.is_empty():
+		var flow := HFlowContainer.new()
+		flow.name = "Links"
+		for link: Dictionary in links:
+			flow.add_child(_link(str(link["name"]), "Entry_" + str(link["id"]), "Link_" + str(link["id"])))
+		words.add_child(flow)
+	block.add_child(words)
+	return block
+
+
+## A rune's shape in a box, drawn as the glass draws it (ui/art/runes.gd).
+func _rune(rune: String, wide: float) -> Control:
+	var out := Control.new()
+	out.name = "Rune_" + rune
+	out.custom_minimum_size = Vector2(wide, wide)
+	out.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var strokes := Runes.shape(rune)
+	out.draw.connect(func() -> void:
+		out.draw_rect(Rect2(Vector2.ZERO, out.size), Color(UiKit.PRINT_FADED, 0.6), false, 1.0)
+		var edge := maxf(3.0, roundf(wide / 6.0))
+		Runes.draw(out, strokes, Rect2(Vector2.ONE * edge, out.size - Vector2.ONE * edge * 2.0), UiKit.INK,
+			Runes.WIDTH if wide >= RUNE_SIZE else 2.0))
+	return out
+
+
+## A table: its columns' heads, then a block for each line, so it runs on
+## over the page as it must.
+func _table(section_id: String, index: int, table: Dictionary) -> void:
+	var columns: Array = table.get("columns", [])
+	var wide := (page_width() - 6.0 * (columns.size() - 1)) / maxf(1.0, columns.size())
+	var head := UiKit.vbox(2)
+	head.name = "TableHead_%s_%d" % [section_id, index]
+	head.set_meta(Page.KEEP_WITH_NEXT, true)
+	var heads := UiKit.hbox(6)
+	for column: Variant in columns:
+		var said := UiKit.wrapped(str(column), UiKit.PRINT_FADED, SMALL_PRINT)
+		said.custom_minimum_size.x = wide
+		heads.add_child(said)
+	head.add_child(heads)
+	head.add_child(rule())
+	add_block(head)
+	var rows: Array = table.get("rows", [])
+	for i: int in rows.size():
+		var line: Dictionary = rows[i]
+		var block := UiKit.hbox(6)
+		for cell: Variant in line.get("cells", []):
+			block.add_child(_cell(cell, wide))
+		_add_as(block, "TableRow_%s_%d_%d" % [section_id, index, i], line)
+
+
+## One cell of a table: its runes, then its words, a link where it names a
+## block of the book, in the clerk's hand where the clerk wrote it in.
+func _cell(cell: Dictionary, wide: float) -> Control:
+	var box := UiKit.hbox(3)
+	box.custom_minimum_size.x = wide
+	var runes: Array = cell.get("runes", [])
+	for rune: Variant in runes:
+		box.add_child(_rune(str(rune), CELL_RUNE_SIZE))
+	var text := str(cell.get("text", ""))
+	if text.is_empty():
+		return box
+	var room := maxf(24.0, wide - runes.size() * (CELL_RUNE_SIZE + 3.0))
+	var link := str(cell.get("link", ""))
+	if not link.is_empty():
+		var named := _link(text, "Entry_" + link, "Link_" + link)
+		named.add_theme_font_size_override("font_size", UiKit.fs(PRINT_SIZE))
+		box.add_child(named)
+		return box
+	var words := UiKit.vbox(0)
+	words.custom_minimum_size.x = room
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var said: Label = UiKit.hand(text, PRINT_SIZE) if bool(cell.get("hand", false)) \
+		else UiKit.wrapped(text, UiKit.INK_FAINT if bool(cell.get("faint", false)) else UiKit.INK, SMALL_PRINT)
+	said.name = "Hand" if bool(cell.get("hand", false)) else "Print"
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(said)
+	if not str(cell.get("note", "")).is_empty():
+		var note := UiKit.wrapped(str(cell["note"]), UiKit.INK_FAINT, SMALL_PRINT)
+		note.name = "Learned"
+		words.add_child(note)
+	box.add_child(words)
+	return box
+
+
 ## An index: its heading on a new page, then a line for each name, sign or
 ## place, each a link to the entries it names.
 func _index_pages(index: Dictionary) -> void:
@@ -284,6 +456,13 @@ func _index_pages(index: Dictionary) -> void:
 	for i: int in lines.size():
 		var line: Dictionary = lines[i]
 		var links: Array = line.get("links", [])
+		if links.is_empty():
+			# A line that names nothing in the book: a maker's mark, in the
+			# clerk's hand, with where it was read.
+			var said := _row(id, i, line)
+			said.name = "IndexLine_%s_%d" % [id, i]
+			_add_named(said)
+			continue
 		var names := ", ".join(PackedStringArray(links.map(func(link: Dictionary) -> String: return str(link["name"]))))
 		var text := str(line["text"])
 		if not text.ends_with(": " + names):
@@ -342,22 +521,52 @@ func _letter_tabs() -> void:
 	var step := minf(TAB_SIZE.y + 2.0, room / maxf(1.0, letters.size()))
 	for i: int in letters.size():
 		var letter := str(letters[i])
-		var tab := UiKit.button(letter, "Tab_" + letter)
+		var tab := _tab(letter, "Tab_" + letter, str(_letters[letter]))
 		tab.custom_minimum_size = TAB_SIZE
 		tab.size = TAB_SIZE
 		tab.position = Vector2(sheet.x - TAB_SIZE.x - 3.0, top + i * step)
-		tab.add_theme_font_override("font", UiKit.HEADING_FONT)
-		tab.add_theme_font_size_override("font_size", UiKit.fs(SMALL_PRINT))
-		for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var face := StyleBoxFlat.new()
-			face.bg_color = UiKit.PAPER_DARK if state != "hover" else UiKit.PAPER
-			face.border_color = Color(UiKit.PRINT_FADED, 0.9)
-			face.set_border_width_all(1)
-			tab.add_theme_stylebox_override(state, face)
-		tab.tooltip_text = UiKit.tip("Turn to %s" % letter)
-		var to := str(_letters[letter])
-		tab.pressed.connect(func() -> void: go_to(to))
-		_tabs.add_child(tab)
+
+
+## The book of enchantments' tabs, one for each section that has one and
+## one for the index, down the right margin: each word reads down its tab
+## (requirements 3.1).
+func _section_tabs() -> void:
+	UiKit.clear(_tabs)
+	var tabs: Array = []
+	for section: Dictionary in _shown.get("sections", []):
+		if SECTION_TABS.has(str(section["id"])):
+			tabs.append([str(section["name"]), "Tab_" + str(section["id"]), "Section_" + str(section["id"])])
+	var indexes: Array = _shown.get("indexes", [])
+	if not indexes.is_empty():
+		tabs.append([str(_shown.get("index_name", "")), "Tab_index", "Index_" + str(indexes[0]["id"])])
+	var sheet := sheet_size()
+	var top := top_margin()
+	var room := sheet.y - top - bottom_margin() - 36.0
+	var step := minf(SECTION_TAB_SIZE.y + 2.0, room / maxf(1.0, tabs.size()))
+	for i: int in tabs.size():
+		var tab := _tab(str(tabs[i][0]), str(tabs[i][1]), str(tabs[i][2]))
+		# Laid along, then stood up in the margin, turned a quarter.
+		tab.custom_minimum_size = Vector2(SECTION_TAB_SIZE.y, SECTION_TAB_SIZE.x)
+		tab.size = tab.custom_minimum_size
+		tab.rotation = PI / 2.0
+		tab.position = Vector2(sheet.x - 3.0, top + i * step)
+
+
+## A tab in the margin that turns to a block.
+func _tab(text: String, node_name: String, to: String) -> Button:
+	var tab := UiKit.button(text, node_name)
+	tab.add_theme_font_override("font", UiKit.HEADING_FONT)
+	tab.add_theme_font_size_override("font_size", UiKit.fs(SMALL_PRINT))
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var face := StyleBoxFlat.new()
+		face.bg_color = UiKit.PAPER_DARK if state != "hover" else UiKit.PAPER
+		face.border_color = Color(UiKit.PRINT_FADED, 0.9)
+		face.set_border_width_all(1)
+		tab.add_theme_stylebox_override(state, face)
+	tab.tooltip_text = UiKit.tip("Turn to %s" % text)
+	tab.pressed.connect(func() -> void: go_to(to))
+	_tabs.add_child(tab)
+	return tab
 
 
 ## Draws each ribbon in the top margin: bright and long when it is in the

@@ -101,7 +101,7 @@ func refresh() -> void:
 	_view = main.sim.onboarding_view()
 	var guide: Dictionary = _view.get("guide", {})
 	main.hall.show_guide(guide)
-	main.desk_top_view.show_guide(guide)
+	main.desk_view.show_guide(guide)
 	main.shelf_view.show_crib_book(is_on())
 	marks.quick = main.skip_moves
 	slip.quick = main.skip_moves
@@ -342,7 +342,8 @@ func watch() -> void:
 		"slip_in_hand": str(held.get("kind", "")) == "slip",
 		"file": main.file_dialog.visible,
 		"wrote": main.file_dialog.visible and main.file_dialog.notes_text() != _notes_were,
-		"form:dispatch": main.dispatch_form.is_visible_in_tree(),
+		# The dispatch form, or the job's slip it starts as on the desk (DS6).
+		"form:dispatch": main.dispatch_form.is_visible_in_tree() or main.desk_view.job_slip.is_visible_in_tree(),
 		"called": not main.called_over().is_empty(),
 	}
 	var told := false

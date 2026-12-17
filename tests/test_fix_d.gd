@@ -186,7 +186,7 @@ func test_a_form_lying_aside_is_put_away_at_the_end_of_the_day() -> void:
 	_read_notices()
 	assert_true(main._calling.is_empty(), "yesterday's form is not today's")
 	assert_false(main.dispatch_form.visible)
-	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the lip")
+	assert_false(main.desk_view.waiting_form.visible, "nothing waits on the desk")
 
 
 ## A second slip's dispatch puts the form that is out away and opens its own
@@ -347,31 +347,31 @@ func test_the_examiners_seat_list_is_kept_while_it_applies() -> void:
 # --- 6. Books from under the desk -----------------------------------------------------
 
 
-func test_a_book_taken_from_under_the_desk_goes_back_there_when_put_down() -> void:
+## A ledger taken from the drawer is lifted on the desk; put down, it goes
+## back in the drawer and the view stays on the desk (DR-36a).
+func test_a_ledger_from_under_the_desk_opens_on_the_desk_and_goes_back_in_the_drawer() -> void:
 	_read_notices()
 	for book_name: String in ["tracking_book", "day_book", "armoury"]:
 		await main.go_to_shelf()
 		assert_eq(main.view_manager.current(), "shelf")
 		(main.shelf_view.get(book_name) as BaseButton).pressed.emit()
 		await wait_process_frames(2)
-		assert_eq(main.view_manager.current(), "desk_top", "%s lies open on the desk top" % book_name)
+		assert_eq(main.view_manager.current(), "desk", "%s is lifted on the desk" % book_name)
 		assert_not_null(main.top_dialog(), "%s is open" % book_name)
 		main._input(_key(KEY_ESCAPE))
 		await wait_process_frames(3)
 		assert_null(main.top_dialog(), "Esc puts it down")
-		assert_eq(main.view_manager.current(), "shelf", "and the view is back under the desk after %s" % book_name)
-		main.view_manager.go("desk")
-		await wait_process_frames(2)
+		assert_eq(main.view_manager.current(), "desk", "back in the drawer, and the view stays on the desk after %s" % book_name)
+		assert_true((main.shelf_view.get(book_name) as Control).visible, "%s is in the drawer again" % book_name)
 
 
-func test_a_book_opened_on_the_desk_top_leaves_the_view_there() -> void:
+func test_a_book_opened_on_the_desk_leaves_the_view_there() -> void:
 	_read_notices()
-	await main.go_to_desk_top()
 	main._on_tracking_book()
 	await wait_process_frames(2)
 	main._input(_key(KEY_ESCAPE))
 	await wait_process_frames(3)
-	assert_eq(main.view_manager.current(), "desk_top")
+	assert_eq(main.view_manager.current(), "desk")
 
 
 # --- 7. The roster and the form -------------------------------------------------------

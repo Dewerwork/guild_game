@@ -47,28 +47,28 @@
     "title": "The board",
     "text": "A slip on the board is a job adventurers can ask for.\nA slip left on your desk is seen by nobody.\nPinning is free, and you can take a slip down again.",
     "steps": [
-      "Press Esc until you are at the hall, then press the Down arrow.",
-      "Click the small slip in the slip tray at the left and choose Take in hand.",
-      "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "Press Esc until you are at the desk, with the hall above it.",
+      "Click the new slip lying at the back of the desk, by the books, and choose Take in hand.",
+      "Click the cork board on the hall's left wall.",
       "Click anywhere on the cork."
     ]
   },
   "steps": [
     {
-      "task": "Look down at the desk top",
-      "how": "Press Esc until you are at the hall, then press the Down arrow.",
+      "task": "Come back to the desk",
+      "how": "Press Esc until you are at the desk, with the hall above it.",
       "points_at": [
         "slip:ob_t02"
       ],
       "done_when": {
         "kind": "seen",
-        "arg": "desk_top",
+        "arg": "view:desk",
         "fresh": true
       }
     },
     {
       "task": "Take the slip in hand",
-      "how": "Click the small slip in the slip tray, then click Take in hand in the list.",
+      "how": "Click the new slip at the back of the desk, then click Take in hand in the list.",
       "points_at": [
         "tag:pick_up",
         "slip:ob_t02"
@@ -78,11 +78,11 @@
         "arg": "slip_in_hand",
         "fresh": true
       },
-      "say": "Your slip is in the slip tray. Take it in hand."
+      "say": "Your slip lies at the back of the desk. Take it in hand."
     },
     {
       "task": "Walk to the board",
-      "how": "Press the Up arrow, then click the cork board on the hall's left wall.",
+      "how": "Click the cork board on the hall's left wall.",
       "points_at": [
         "the_board"
       ],
@@ -91,7 +91,7 @@
         "arg": "view:board",
         "fresh": true
       },
-      "say": "Look up and walk to the board."
+      "say": "Walk to the board."
     },
     {
       "task": "Pin it",

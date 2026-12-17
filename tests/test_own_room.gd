@@ -88,12 +88,10 @@ func test_pay_the_rent_set_down_a_rug_and_go_to_bed() -> void:
 	var uid := int(sim.furnishings[0]["uid"])
 	main.trade_dialog.close()
 	await wait_process_frames(1)
-	# What is bought lands on the desk: look down at the desk top to take it up.
-	await main.go_to_desk_top()
-	_press("DeskThing_%d" % uid, main.desk_top_view)
-	main.view_manager.back()
+	# What is bought lands on the desk, in sight below the hall: take it up.
+	assert_eq(main.view_manager.current(), "desk", "at the desk")
+	_press("DeskThing_%d" % uid, main.desk_view)
 	await wait_process_frames(1)
-	assert_eq(main.view_manager.current(), "desk", "back up to the base view")
 	assert_true(main.hands.holding("item:%d" % uid))
 	assert_true(main.hands.is_full(), "a rug takes both hands")
 	await _up_the_stairs()

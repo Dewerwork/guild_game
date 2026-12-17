@@ -299,7 +299,7 @@ func test_the_seat_list_names_every_desk_and_the_quarry_is_in_the_tracking_book(
 	await main.go_to_shelf()
 	_press("TrackingBook", main.shelf_view)
 	await wait_process_frames(2)
-	assert_true(main.tracking_book.visible, "the tracking book, open on the desk top")
+	assert_true(main.tracking_book.visible, "the tracking book, open on the desk")
 	var entry := main.tracking_book.find_child("Quarry_%s" % id, true, false)
 	assert_not_null(entry)
 	assert_string_contains(_text_under(entry), "At the quarry")

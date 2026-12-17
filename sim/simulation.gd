@@ -131,7 +131,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view", "trial_options", "train_options"]
+	"region_map_view", "cover_view", "trial_options", "train_options", "kits_view", "enchantments_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -362,9 +362,8 @@ var runs: Array[TestRun] = []
 ## The clerk's own rank, which sets what they may sign (D8), their quota and
 ## commission (Career). The monthly review raises it.
 var clerk_rank: int = 0
-## What the clerk has written into the two books at the desk: book -> entry
-## id -> key -> {"day", "source", "from"?} (Books; dispatch puzzle K5a).
-## Saved under its own name once there is anything (Books.saved).
+## What the clerk has written into the books: book -> entry id -> key -> {"day", "source", "from"?}
+## (Books, K5a; EnchantmentsBook, DS7). Saved under its own name once there is anything (Books.saved).
 var books_known: Dictionary = {}
 ## The alchemy bench's stocks: form -> aspect -> measures (Alchemy; dispatch
 ## puzzle K10). Saved under its own name once there are any (Alchemy.saved).
@@ -964,6 +963,10 @@ func cover_view(quest_id: String, member_ids: Array, kit_uids: Array = []) -> Di
 ## The temple lifts the curse on a thing in the stores, for a price (Enchant.lift_curse).
 func lift_curse(item_uid: int) -> Dictionary:
 	return Enchant.lift_curse(self, item_uid)
+
+
+func kits_view() -> Dictionary: return Reading.kits(tuning)  # The desk lever's free stops (Reading.kits).
+func enchantments_view() -> Dictionary: return EnchantmentsBook.view(self)  # The book of enchantments (DS7).
 
 
 ## A step in reading a piece at the desk: open, test or call (Reading.act).

@@ -36,9 +36,9 @@
     "title": "Appraisal",
     "text": "Some things a party brings home are unidentified.\nCarry them to the Magic Room to have them appraised.\nDo not sell a thing until you know what it is.",
     "steps": [
-      "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
+      "Click a thing on the desk to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
     ]
   },
   "task": "Have something appraised",
-  "how": "Click a thing on the desk top to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
+  "how": "Click a thing on the desk to pick it up. Go to the Magic Room by the hallway, click the circle on its floor, then press the guild seal on the order."
 }
