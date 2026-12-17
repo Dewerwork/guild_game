@@ -1,5 +1,5 @@
 {
-  "about": "The alchemy bench's recipes (dispatch puzzle K10; brief 15; redesign 20.3). Each makes one of an item (makes) and is met by any stocks that answer its needs: a form, and an aspect, which is \"opposite\" for the opposite of the recipe's own aspect (Soul's is Soul) or left out for any. A recipe never names a material. The seven reagents follow their rarity: a common one from its aspect's powder, an uncommon one from its essence, and a rare one from its essence and its opposite's ash. The healing and consumable items wait for redesign 20.3's table (K-29). Draft: David's to change.",
+  "about": "The alchemy bench's recipes (dispatch puzzle K10; brief 15; redesign 20.3). Each makes one of an item (makes) and is met by any stocks that answer its needs: a form, and an aspect, which is \"opposite\" for the opposite of the recipe's own aspect (Soul's is Soul) or left out for any. A recipe never names a material. The seven reagents follow their rarity: a common one from its aspect's powder, an uncommon one from its essence, and a rare one from its essence and its opposite's ash. The healing and consumable items follow redesign 20.3's table, the antivenom's second powder of any aspect (K-58). Each product is worth what its materials cost at the least, and items.alchemy_worth_percent of that (K-67; the checks hold it). Draft: David's to change.",
   "draft": true,
   "recipes": [
     {"id": "ember_salts", "makes": "ember_salts", "aspect": "fire", "needs": [{"form": "powder", "aspect": "fire"}]},
@@ -8,6 +8,13 @@
     {"id": "red_clay", "makes": "red_clay", "aspect": "earth", "needs": [{"form": "powder", "aspect": "earth"}]},
     {"id": "sage_ink", "makes": "sage_ink", "aspect": "mind", "needs": [{"form": "essence", "aspect": "mind"}]},
     {"id": "bone_meal", "makes": "bone_meal", "aspect": "body", "needs": [{"form": "essence", "aspect": "body"}]},
-    {"id": "grave_wax", "makes": "grave_wax", "aspect": "soul", "needs": [{"form": "essence", "aspect": "soul"}, {"form": "ash", "aspect": "opposite"}]}
+    {"id": "grave_wax", "makes": "grave_wax", "aspect": "soul", "needs": [{"form": "essence", "aspect": "soul"}, {"form": "ash", "aspect": "opposite"}]},
+    {"id": "field_dressings", "makes": "field_dressings", "aspect": "body", "needs": [{"form": "tincture", "aspect": "body"}]},
+    {"id": "healing_draught", "makes": "healing_draught", "aspect": "body", "needs": [{"form": "essence", "aspect": "body"}, {"form": "tincture", "aspect": "water"}]},
+    {"id": "restorative_tea", "makes": "restorative_tea", "aspect": "wind", "needs": [{"form": "tincture", "aspect": "wind"}]},
+    {"id": "antivenom", "makes": "antivenom", "aspect": "water", "needs": [{"form": "powder", "aspect": "water"}, {"form": "powder"}]},
+    {"id": "purging_salts", "makes": "purging_salts", "aspect": "water", "needs": [{"form": "powder", "aspect": "water"}, {"form": "ash", "aspect": "earth"}]},
+    {"id": "holy_water", "makes": "holy_water", "aspect": "soul", "needs": [{"form": "tincture", "aspect": "soul"}]},
+    {"id": "fire_oil", "makes": "fire_oil", "aspect": "fire", "needs": [{"form": "essence", "aspect": "fire"}]}
   ]
 }

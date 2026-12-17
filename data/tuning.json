@@ -276,6 +276,7 @@
     },
     "unlucky_loot_factor": 0.5,
     "dawdle_days": 1,
+    "alchemy_worth_percent": 125,
     "price": {"base": 20, "per_boost": 30, "per_grant": 40, "maker": 20, "curse_percent": 50}
   },
   "puzzle": {
@@ -1139,7 +1140,7 @@
     "friend_pull": 20, "taste_lean": 20, "mourning_days": 14, "family_morale": 2,
     "rest_fatigue": 5, "work_fatigue": 3, "company_liking": 1, "tended_days": 7,
     "brawl_liking": -5, "dice_stake": 10, "family_feeling": 5, "catch_coin": 6,
-    "outcome_percent": 8, "effects_cap": 25,
+    "outcome_percent": 8, "effects_cap": 30,
     "debt_morale": -1, "debt_days": 14,
     "gossip": true, "townsfolk_out_percent": 30, "week_end_talk_percent": 0,
     "kin_visits": true, "kin_payment": 20

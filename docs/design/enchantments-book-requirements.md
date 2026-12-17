@@ -101,6 +101,6 @@ Each section is built from the records the game already plays by, so nothing is 
 
 ## 7. Open questions
 
-1. **Redesign section 20 is not in the repository.** K10 builds alchemy from it ("the table in redesign 20.3", `dispatch-puzzle-build-brief.md` section 15), and this book's Alchemy section prints its recipes. `docs/design/dispatch-puzzle-redesign.md` ends at section 19. Section 20 should be added from the claude.ai project before K10, or this book's Alchemy section, is built.
+1. **Redesign section 20 is not in the repository.** K10 builds alchemy from it ("the table in redesign 20.3", `dispatch-puzzle-build-brief.md` section 15), and this book's Alchemy section prints its recipes. `docs/design/dispatch-puzzle-redesign.md` ends at section 19. Section 20 should be added from the claude.ai project before K10, or this book's Alchemy section, is built. **Answered:** K10 built the section from its own data (`dispatch-puzzle-build-brief.md` 15.2), and redesign draft 3 added section 20 on 17 December 2026; its recipes are in the section since 15.3. The book stays the book of enchantments, not the bestiary (K-69).
 2. **Printed in full, or learned?** This draft prints the rules in full (section 2). If David wants the rules to fill in too (for example, the ring learned one reagent at a time), the rune sheet's crossing-off would have to stop using anything the book does not yet show. That is a bigger change to reading as built.
 3. **Look.** The title, the binding and the order of sections (section 3) are proposals.

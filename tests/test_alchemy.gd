@@ -43,7 +43,7 @@ func test_nothing_with_the_bench_off() -> void:
 
 func test_each_process_makes_its_form_of_the_materials_aspect() -> void:
 	var sim := _sim()
-	for case: Array in [["grind", ["boar_tusks"], "powder", "earth"], ["steep", ["troll_blood"], "tincture", "water"],
+	for case: Array in [["grind", ["boar_tusks"], "powder", "earth"], ["steep", ["troll_blood"], "tincture", "body"],
 			["distil", ["venom_sac", "bear_hide"], "essence", "body"], ["burn", ["ectoplasm"], "ash", "soul"]]:
 		var result := _work(sim, str(case[0]), case[1])
 		_ok(result)
@@ -153,6 +153,64 @@ func test_the_reagents_follow_their_rarity() -> void:
 		assert_eq(needs, forms[str(reagent["rarity"])], str(reagent["id"]))
 
 
+## Redesign 20.3's healing and consumable items, made from any stocks that
+## answer them: troll blood is Body (K-65), crayfish shell the dry Water
+## material (K-66), herbs picked by the road an Earth one (K-68), and the
+## antivenom's second powder of any aspect (K-58).
+func test_the_healing_recipes_make_their_items() -> void:
+	var sim := _sim()
+	for case: Array in [
+			["field_dressings", [["steep", ["troll_blood"]]]],
+			["healing_draught", [["distil", ["wolf_pelts", "bear_hide"]], ["steep", ["crayfish_shell"]]]],
+			["restorative_tea", [["steep", ["griffin_feathers"]]]],
+			["antivenom", [["grind", ["crayfish_shell"]], ["grind", ["boar_tusks"]]]],
+			["purging_salts", [["grind", ["crayfish_shell"]], ["burn", ["gathered_herbs"]]]],
+			["holy_water", [["steep", ["ectoplasm"]]]],
+			["fire_oil", [["distil", ["wyvern_gall", "bandit_steel"]]]]]:
+		var before := _stored(sim, str(case[0]))
+		assert_false(bool(sim.use_bench("make", [case[0]])["ok"]), "no stocks, no %s" % case[0])
+		for step: Array in case[1]:
+			_ok(_work(sim, str(step[0]), step[1]))
+		_ok(sim.use_bench("make", [case[0]]))
+		assert_eq(_stored(sim, str(case[0])), before + 1, "%s goes to the stores" % case[0])
+		assert_true(sim.alchemy_stocks.is_empty(), "%s uses what was made for it" % case[0])
+
+
+## K-67: everything the bench makes is worth the least its materials cost,
+## and a quarter on top; the checks say so when a product is not, and when a
+## recipe needs a measure no material makes.
+func test_every_product_is_worth_what_goes_into_it_and_a_quarter() -> void:
+	var data := H.content_data(ON)
+	var expected := {"field_dressings": [20, 25], "healing_draught": [55, 69], "antivenom": [30, 38],
+		"purging_salts": [15, 19], "grave_wax": [105, 131], "spring_water": [15, 19]}
+	for record: Dictionary in Alchemy.recipes(data):
+		var item := data.item_def(str(record["makes"]))
+		assert_eq(int(item["value"]), Alchemy.worth(data, record), "%s is worth what goes into it" % record["id"])
+		if expected.has(record["id"]):
+			assert_eq([Alchemy.cost(data, record), Alchemy.worth(data, record)], expected[record["id"]], str(record["id"]))
+	data.items["field_dressings"]["value"] = 2
+	data.items.erase("crayfish_shell")
+	var problems := "\n".join(PackedStringArray(Alchemy.validate(data)))
+	for said: String in ["field_dressings, worth 2; its materials cost 20 at the least, so it is worth 25",
+			"The recipe spring_water needs a measure no material makes"]:
+		assert_string_contains(problems, said)
+
+
+## With the bench off, nothing is worth more than it was (value_without, as
+## the healing draught is for medicine), and no crayfish shell is found.
+func test_with_the_bench_off_everything_keeps_its_old_worth() -> void:
+	var on := H.content_data(ON.merged({"resolution.medicine": true}, true))
+	var off := H.content_data(ON.merged({"resolution.medicine": true, "items.alchemy": false}, true))
+	for record: Dictionary in Alchemy.recipes(on):
+		var item := on.item_def(str(record["makes"]))
+		assert_eq(int(Market.value_of(item, on.tuning)), int(item["value"]), "%s at the bench's worth" % record["makes"])
+	for case: Array in [["field_dressings", 2], ["healing_draught", 40], ["restorative_tea", 1], ["antivenom", 25],
+			["purging_salts", 15], ["holy_water", 30], ["fire_oil", 30], ["ember_salts", 2], ["sage_ink", 10]]:
+		assert_eq(int(Market.value_of(off.item_def(str(case[0])), off.tuning)), int(case[1]), "%s as before" % case[0])
+	assert_true(Loot.found_now(on.item_def("crayfish_shell"), on.tuning))
+	assert_false(Loot.found_now(off.item_def("crayfish_shell"), off.tuning), "found only with the bench on")
+
+
 func test_nothing_fails_draws_a_roll_or_spends_the_day() -> void:
 	var sim := _sim({"calendar.segments": true})
 	var state := sim.rng.state
@@ -222,7 +280,7 @@ func test_every_material_has_an_aspect_and_says_whether_it_is_dry() -> void:
 			count += 1
 			assert_true(data.aspects.has(str(item["aspect"])), item_id)
 			assert_true(item.get("dry") is bool, item_id)
-	assert_eq(count, 17, "the hides, parts, salvage and herbs a party brings home")
+	assert_eq(count, 19, "the hides, parts, salvage and herbs a party brings home, and the herbs picked by the road")
 
 
 func test_a_broken_bench_names_its_problems() -> void:

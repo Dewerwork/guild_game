@@ -17,7 +17,7 @@
   "group": {"usual": "many"},
   "look_alikes": ["ogre"],
   "parts": [
-    {"id": "troll_blood", "aspect": "water", "form": "raw"}
+    {"id": "troll_blood", "aspect": "body", "form": "raw"}
   ],
   "lore": "A troll heals almost anything but fire. It keeps a bridge or a cave, and asks a toll, and eats those who will not pay.",
   "draft": true

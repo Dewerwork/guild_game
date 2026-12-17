@@ -539,9 +539,12 @@ func test_the_starting_armoury_gains_cheap_healing_items_with_medicine_on() -> v
 func test_the_draught_is_worth_forty_with_medicine_on_and_twenty_five_off() -> void:
 	var draught := _data.item_def("healing_draught")
 	assert_eq(Market.value_of(draught, _data.tuning), 40.0, "MED-4")
+	assert_eq(Market.value_of(_data.item_def("field_dressings"), _data.tuning), 2.0, "the rest have one value")
+	_tune({"items.alchemy": true, "items.reading": true, "items.enchant": true})
+	assert_eq(Market.value_of(draught, _data.tuning), 69.0, "with the bench, what goes into it and a quarter (K-67)")
+	assert_eq(Market.value_of(_data.item_def("field_dressings"), _data.tuning), 25.0, "and the dressings too")
 	_tune({"resolution.medicine": false})
 	assert_eq(Market.value_of(draught, _data.tuning), 25.0, "with it off, as before")
-	assert_eq(Market.value_of(_data.item_def("field_dressings"), _data.tuning), 2.0, "the rest have one value")
 
 
 func test_the_apothecary_sells_the_new_items_only_with_medicine_on() -> void:

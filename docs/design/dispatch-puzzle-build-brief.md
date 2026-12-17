@@ -560,7 +560,7 @@ Built and tested with the switch off in the game while David reads a sample, as 
 - **Processes** (`data/processes.json`): grind (mortar, powder, one dry material), steep (kettle, tincture, one material), distil (still, essence, two of the same aspect), burn (crucible, ash, any). All four tools are present from day one; nothing fails or spoils.
 - **Stocks:** `stocks[form][aspect] = count` on the simulation, saved.
 - **Recipes** (`data/recipes.json`): each a product and a list of constraints `{"form", "aspect"}`, where `"aspect": "opposite"` means the product aspect's opposite. The table in redesign 20.3. A recipe is met by any stocks that satisfy its constraints; it never names a material.
-- **Products:** the seven reagents at three rarities (common from powder, uncommon from essence, rare from essence plus the opposite's ash), and the healing and consumable items in redesign 20.3. Everything made is also sold by tradespeople as now.
+- **Products:** the seven reagents at three rarities (common from powder, uncommon from essence, rare from essence plus the opposite's ash), and the healing and consumable items in redesign 20.3. Everything made is also sold by tradespeople as now (but grave wax, which stays unsold: 15.3).
 - **No segment.** Alchemy is free; materials are the limit.
 - **Screen:** *Superseded by the alchemy kit in `desk-redesign.md` (section 7, DR-24 to DR-30b). Build the screen into the kit, not as a bench paper; the simulation side of this stage need not wait for it.* A bench paper on the desk top beside the reading paper: the four tools, the stocks, the recipe book (the same book as the rune sheet), and what the guild holds. Pick a process and the materials, or a recipe, and it is done.
 - **Tests:** `tests/test_alchemy.gd` (each process and its form, two aspects needed to distil, a recipe met by any matching stock, the opposite rule with Soul, nothing fails, stocks round-trip through save).
@@ -605,6 +605,52 @@ The second part puts the bench on screen as the alchemy kit (`desk-build-brief.m
 - **Screenshots** `alchemy_kit` (a material worked, one lying in the still) and `alchemy_book` (the book at the first process), after `reading_kit`.
 - **Tests:** `tests/test_ui_alchemy.gd` (a material ground and red clay made from the powder; the mortar refusing a wet one and the still a second aspect; a material taken back out, and kept in its tool while the kit is down; a jar not answered saying what it needs; a real drag from the tray; an empty tool and a jar turning the book, and its tab; the stop pinned with the bench off), the bench view in `tests/test_alchemy.gd`, and the Alchemy section in `tests/test_enchantments_book.gd` (after the reagents, every process and recipe printed from the data, the index's links).
 
+### 15.3 As built, the healing recipes
+
+The third part builds redesign 20.3's healing and consumable items. Redesign draft 3 (`c33e07a`) added section 20, and checking it against what 15.1 and 15.2 built found seventeen places where the two disagree, or where 20 leaves something open. David chose for each on 17 December 2026; the choices are below, with the decisions they make (K-65 to K-69).
+
+**David's choices:**
+
+1. **Troll blood is Body**, as redesign 20.1 says, and serves for Body under the glass (K-65). It was Water, the only Water material.
+2. **Deepwood mushrooms stay Mind**, and **old lockwork stays Earth**, against 20.1's examples (K-57 stands for both).
+3. **River amber stays a relic** for now. David asked what leaving it so means; the answer is in the pull request, and the choice is open.
+4. **One material is Water and dry** (K-66), so Water's powder can be made: spring water, the antivenom and the purging salts need it.
+5. **Steep's water is free** and always to hand, as built (20.2's "one material and water").
+6. **Every recipe in 20.3 is built**, and each product is worth what its materials cost and a quarter on top, the seven reagents included (K-67). Before, everything the bench made was worth less than what went into it.
+7. **The antivenom's second powder is of any aspect**, the one with the most left (K-58).
+8. **Grave wax stays unsold**: section 16's rule (rare reagents come only from parts) wins over 20's line that everything the bench makes can also be bought.
+9. **Herbs picked by the road are a material** (K-68), as 20.4 has it.
+10. **The recipes stay in the book of enchantments and the alchemy kit** (K-69), as the desk redesign settled, though 20 says "the same book as the bestiary" and "a bench paper beside the reading paper".
+
+**As built:**
+
+- **Materials.** Troll blood is Body and serves for Body (`data/items.json`, and the troll's part in `data/bestiary/troll.json`). Crayfish shell, the river crayfish's part the bestiary already named as Water, is a new loot item: Water, dry, worth 15, a reagent part that serves for Water under the glass, found on jobs for beasts, and only with the bench on (`"needs": "items.alchemy"`), with a drawing of its own (`ui/art/item_pictures.json`). Gathered herbs carry `aspect` Earth and `dry` false, so the herbs a party brings home can go on the bench before they spoil. There are nineteen materials; every aspect has one, and every aspect but Soul a dry one.
+- **Recipes** (`data/recipes.json`), after the seven reagents: field dressings from Body's tincture; the healing draught from Body's essence and Water's tincture; restorative tea from Wind's tincture; the antivenom from Water's powder and a powder of any aspect; the antidote and purging salts from Water's powder and Earth's ash; holy water from Soul's tincture; fire oil from Fire's essence. The monster remedies stay with the tradespeople (K-29).
+- **Worth** (K-67). `Alchemy.measure_cost` is the least one measure costs: the cheapest material its process can take (a dry one for the mortar), as many as the process takes. `Alchemy.cost` adds a recipe's needs, a need for any aspect at the cheapest. `Alchemy.worth` is that cost and `items.alchemy_worth_percent` (125) of it, rounded half up. `Alchemy.validate` holds every product to it, and says when a recipe needs a measure no material makes. The products' values, and the common and uncommon reagents' prices (in place of K-11's 2 and 10 copper), were set to match:
+
+  | Product | Least cost | Worth | Was |
+  | --- | --- | --- | --- |
+  | Ember salts | 30 | 38 | 2 |
+  | Hawk down | 25 | 31 | 2 |
+  | Spring water | 15 | 19 | 2 |
+  | Red clay | 15 | 19 | 2 |
+  | Sage ink | 30 | 38 | 10 |
+  | Bone meal | 40 | 50 | 10 |
+  | Grave wax | 105 | 131 | 30 |
+  | Field dressings | 20 | 25 | 2 |
+  | Healing draught | 55 | 69 | 40 |
+  | Restorative tea | 25 | 31 | 1 |
+  | Antivenom | 30 | 38 | 25 |
+  | Antidote and purging salts | 15 | 19 | 15 |
+  | Holy water | 35 | 44 | 30 |
+  | Fire oil | 60 | 75 | 30 |
+
+  Gathered herbs are worth nothing, so Earth's tincture, essence and ash cost nothing at the least, which is why the purging salts are cheap.
+- **With the bench off, as before.** Each product keeps what it was worth as its `value_without` under `items.alchemy`, as the healing draught keeps its worth from before medicine (MED-4): the draught's is now `{"resolution.medicine": 25, "items.alchemy": 40}`. A reagent's record in `data/reagents.json` carries K-11's price the same way, and `Reading.item_of` passes it to the item. Medicine's choice between two items that do as much takes the cheaper by `Market.value_of`, so by the worth of the day. With the bench off, nothing a tradesperson charges or pays has moved, and the save fixtures, played on, still end as the campaign does.
+- **The kit.** The rack holds fourteen jars now, on two shelves of seven: the reagents on the first and the rest under it, clear of the note. The book's opening line for Alchemy says a recipe makes a reagent, a remedy or a healing item; a product that is no reagent links nowhere.
+- **What it changes, with the bench on.** A tradesperson charges and pays from these values, so the hedge mage's common reagents cost about ten times what they did, and the apothecary's dressings and tea about twenty times. Reading at the desk costs more, unless the bench makes the measures. `town.effects_cap`, which only `tests/test_downtime.gd` reads, is 30, since a golden campaign's Ivo Kesh now spends 26 copper in a month of downtime. Both golden masters were recorded again: the campaigns end day 56 with 19, 18 and 19 alive and 19, 40 and 5 in the purse, against 17, 17 and 18 and 0, 19 and 0, and the year at scale with 100 alive and 23 in the purse, against 98 and 54.
+- **Tests:** `tests/test_alchemy.gd` (the seven new recipes made from stocks of the new aspects; every product worth what goes into it and a quarter, and the checks naming a product that is not, and a recipe no material can make), `tests/test_reagents.gd` (the reagents' prices are the bench's worth, in place of K-11's), and updated expectations in `tests/test_medicine.gd` and `tests/test_enchantments_book.gd`.
+
 ## 16. What this supersedes
 
 - Quest resolution Q2 to Q5's fit, pooling, discovery, push-on and return encounters are off under `resolution.puzzle`. The files stay until a later cleanup; the switch is the seam.
@@ -627,7 +673,7 @@ The second part puts the bench on screen as the alchemy kit (`desk-build-brief.m
 | K-8 | Tier mapping for memories and relations | As 6.3 |
 | K-9 | Impact and mark runes light to any reagent once the domain runes are lit | Yes |
 | K-10 | Destroying one domain rune makes the skill the other aspect's double | Yes; if that cell is spare, the item loses its skill and is plain gear |
-| K-11 | Reagent prices and rarity | Common 2 copper, uncommon 10, rare from parts only |
+| K-11 | Reagent prices and rarity | Common 2 copper, uncommon 10, rare from parts only. The prices are now the bench's worth (K-67); the rarities and the rare one from parts only stand |
 | K-12 | Segment size and wrong-call cost | 3 stress per segment; a wrong call costs 3 |
 | K-13 | The temple's price to lift a curse | 200 copper |
 | K-14 | Days per training level | 5 |
@@ -645,7 +691,7 @@ The second part puts the bench on screen as the alchemy kit (`desk-build-brief.m
 | K-26 | Whose stones read odd | Isaura Vell's and Nessa Pryce's Charisma, Bram Oxley's Wisdom, with their texts, as drafts. K6's default |
 | K-27 | The better stones | The grey stone, 20 copper from the desk; the guild lodestone, free from clerk rank 2 (Senior clerk). K6's default |
 | K-28 | Creature plus peril on one tag | The higher level plus 1, capped at 6, as one line (perils 2) |
-| K-29 | Which healing items alchemy can make, and their recipes | The table in redesign 20.3; monster remedies stay with tradespeople |
+| K-29 | Which healing items alchemy can make, and their recipes | The table in redesign 20.3; monster remedies stay with tradespeople. Built in 15.3 |
 | K-30 | Collegium page prices | 20, 60 and 150 copper for common, uncommon and rare; rare from clerk rank C |
 | K-31 | Alchemy spends no segment | Yes |
 | K-32 | What the infirmary sees to without an order | Every wound, sickness and fatigue on file that heals and that nothing treats: bed rest, or care where rest does nothing, free, in a bed if one is free. Hidden hurts wait to be filed; the mind's, magical and lasting ones are still ordered. K8's default |
@@ -673,14 +719,19 @@ The second part puts the bench on screen as the alchemy kit (`desk-build-brief.m
 | K-54 | Which book the dispatch form opens | Either: the form offers both, since the slip cannot say whether the trouble is a creature or a peril. It lies beside the form, a little smaller, over the counter. K5b's default. Superseded by DR-9b (desk build brief, DS6) |
 | K-55 | Where the Collegium's page is bought | From the entry's own page, while the trader who copies pages is in town, rather than from a list at the counter. K5b's default |
 | K-56 | Whether a part still serves under the glass with the bench on | No: the bench makes the reagent, which is the point of it (two venom sacs distil into one bone meal, where under K3 they were two measures). With the bench off, K3 stands. K10's default, kept on 17 December 2026 |
-| K-57 | Which loot is a material, and each one's aspect and dryness | The seventeen hides, parts, salvage and herbs, not the five found pieces the brief's 22 counted; their aspects and dryness as 15.1 lists, drafts. Parts keep the aspect they serve for. Nothing is a dry Water or Soul material, so neither powder can be made. K10's default, kept on 17 December 2026; the aspects and dryness stay drafts in the data |
-| K-58 | A recipe's need for any aspect | Takes the aspect with the most left, then the first in `data/aspects.json`; the player does not choose. No recipe uses it yet. K10's default, kept on 17 December 2026 |
+| K-57 | Which loot is a material, and each one's aspect and dryness | The seventeen hides, parts, salvage and herbs, not the five found pieces the brief's 22 counted; their aspects and dryness as 15.1 lists, drafts. Parts keep the aspect they serve for. Nothing is a dry Water or Soul material, so neither powder can be made. K10's default, kept on 17 December 2026; the aspects and dryness stay drafts in the data. Troll blood is now Body (K-65), and crayfish shell (K-66) and gathered herbs (K-68) are materials too, so there is Water powder; still no Soul powder |
+| K-58 | A recipe's need for any aspect | Takes the aspect with the most left, then the first in `data/aspects.json`; the player does not choose. K10's default, kept on 17 December 2026. The antivenom's second powder uses it (David, 17 December 2026) |
 | K-59 | What the bench needs on | Reading at the desk, since what it makes are the glass's reagents. K10's default, kept on 17 December 2026 |
 | K-60 | What a process yields | One measure of its form: grind, steep and burn turn one material into one, and distil two into one. K10's default, kept on 17 December 2026 |
 | K-61 | Which blank lines show as empty lines | Only those the client's facts call for. A hidden hazard's and a road's are not on the slip, and come after the client's lines, so the screen does not tell how many a job has (`tests/test_scramble.gd`). Decided after K10 (10.10); it replaces K5's "every blank line shows empty". Kept on 17 December 2026 |
 | K-62 | How the alchemy kit is worked | On a bench board over the hatch: a material dragged from the tray to a tool, or picked and the tool clicked; a full tool clicked works it, an empty one turns the book to its process; a jar clicked makes its reagent, or, if the stocks do not answer it, says what it needs and turns the book to the recipe. What lies in a tool stays while the kit is down. K10's default (15.2), kept on 17 December 2026 |
 | K-63 | The book's materials index (requirements 5.3) | Waits. Its line says where the guild first held a material ("from Dunmore's party"), and the stores do not keep where a thing came from; the Alchemy section says what a material is instead. K10's default (15.2), kept on 17 December 2026 |
 | K-64 | When the bench goes on | Now, on 17 December 2026, before redesign 20.3's healing items: the reagents alone are worth the bench, though spring water cannot be made there (K-57). K10's default (15.2), kept on 17 December 2026 |
+| K-65 | Troll blood's aspect | Body, as redesign 20.1 says, and it serves for Body under the glass, so the two still agree. David, 17 December 2026 (15.3) |
+| K-66 | Which material is the dry Water one | Crayfish shell: the river crayfish's part, which the bestiary already names as Water, made a loot item (worth 15, found on jobs for beasts and only with the bench on, serving for Water under the glass). David chose to have one; crayfish shell is K10's default (15.3) |
+| K-67 | What the bench's products are worth | What their materials cost and a quarter on top (`items.alchemy_worth_percent`, 125), the reagents' prices included, in place of K-11's. With the bench off, everything keeps its old worth (`value_without`). David, 17 December 2026; the old worth with the bench off is K10's default. "What the materials cost" as the least, the cheapest material each process can take, is K10's default (15.3) |
+| K-68 | Gathered herbs as a material | They are one, as redesign 20.4 has it. David, 17 December 2026. Earth, like the rare herbs, and wet, is K10's default (15.3) |
+| K-69 | Where the recipes are | In the book of enchantments and the alchemy kit, as the desk redesign settled; it supersedes section 20's "the same book as the bestiary" and "a bench paper beside the reading paper". David, 17 December 2026 (15.3) |
 
 ## 18. Pull requests, in order
 
