@@ -339,6 +339,7 @@ Built with K10's second part (`dispatch-puzzle-build-brief.md` 15.2, K-62 to K-6
 - **The hand.** A kind dragged to a tool or picked and the tool clicked goes in; a full tool clicked is worked, an empty one turns the book to `process_<id>`; a jar clicked is made, or turns the book to `recipe_<id>` with what it needs on the note. A worked heap and a made jar glow (`MAGIC_1`, cut with moves skipped).
 - **The book** gains its Alchemy section and tab with the bench on (15.2). The materials index still waits (K-63).
 - **Tests and screenshots:** `tests/test_ui_alchemy.gd`; `alchemy_kit` and `alchemy_book` in `tools/screenshot.gd`.
+- **With the healing recipes** (`dispatch-puzzle-build-brief.md` 15.3): the rack holds a jar for each of the fourteen recipes, on shelves of seven (`RACK_COLUMNS`), each shelf 90 pixels under the last (`SHELF_STEP`; `RackBoard`, then `RackBoard2`): the reagents on the first, the healing and other items under it, clear of the note.
 
 ## 13. Onboarding, the README and the screenshots
 

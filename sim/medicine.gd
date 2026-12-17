@@ -347,11 +347,11 @@ static func _kit_in_hand(ctx: Dictionary, state: Dictionary, data: GameData) -> 
 		var item := data.item_def(str(carried[adventurer.id]))
 		if str(item.get("kind", "")) != KIND or NOT_CHOSEN.has(str(item.get("heals", ""))):
 			continue
-		out.append({"item": str(carried[adventurer.id]), "value": int(item.get("value", 0)), "carrier": adventurer.id,
+		out.append({"item": str(carried[adventurer.id]), "value": int(Market.value_of(item, data.tuning)), "carrier": adventurer.id,
 			"remedy": bool(item.get("remedy", false))})
 	var herbs := herbs_item(data)
 	if int(state.get("herbs", 0)) > 0 and not herbs.is_empty():
-		out.append({"item": herbs, "value": int(data.item_def(herbs).get("value", 0)), "carrier": "", "remedy": false})
+		out.append({"item": herbs, "value": int(Market.value_of(data.item_def(herbs), data.tuning)), "carrier": "", "remedy": false})
 	return out
 
 

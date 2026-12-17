@@ -86,9 +86,10 @@ static func reagent(data: GameData, aspect: String) -> Dictionary:
 
 ## The item a reagent with a price is sold as, or one the alchemy bench makes
 ## is stored as (GameData.from_parts): worth its price, or with none, its
-## value.
+## value, and what it was worth before a switch, as its value_without (K-67:
+## K-11's prices with the bench off).
 static func item_of(record: Dictionary, doc: Dictionary) -> Dictionary:
-	return {
+	var item := {
 		"id": str(record.get("id", "")),
 		"picture": record.get("picture", []),
 		"name": str(record.get("name", "")),
@@ -101,6 +102,9 @@ static func item_of(record: Dictionary, doc: Dictionary) -> Dictionary:
 		"reagent": str(record.get("aspect", "")),
 		"description": str(record.get("description", "")),
 	}
+	if record.get("value_without") is Dictionary:
+		item["value_without"] = (record["value_without"] as Dictionary).duplicate()
+	return item
 
 
 ## The measures in store on day 1, by item id, with reading on.

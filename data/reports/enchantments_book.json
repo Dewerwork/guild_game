@@ -12,7 +12,7 @@
     "curses": {"name": "Curses", "intro": "A mark is either a maker's mark, which is no curse, or one of four curses. A curse works on the whole party that carries the piece."},
     "reading": {"name": "Reading", "intro": "The rules of the glass, as the College sets them down. Every test strains the piece, and a piece strained too far gives up a rune, or breaks."},
     "reagents": {"name": "Reagents", "intro": "Seven reagents, one for each aspect, set round a ring. Each lights its own aspect's rune and flares against two others."},
-    "alchemy": {"name": "Alchemy", "intro": "The bench works a material from the stores into a measure of its aspect, in one of four forms, and a recipe makes a reagent from the measures. Each process has its own tool."},
+    "alchemy": {"name": "Alchemy", "intro": "The bench works a material from the stores into a measure of its aspect, in one of four forms, and a recipe makes a reagent, a remedy or a healing item from the measures. Each process has its own tool."},
     "index": {"name": "Index"}
   },
   "headings": {

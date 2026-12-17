@@ -1,5 +1,5 @@
 {
-  "about": "The alchemy bench's four processes (dispatch puzzle K10; brief 15; redesign 20). Each takes materials from the stores (records in data/items.json with an aspect, of the categories listed here) and makes one measure of its form, of the materials' aspect, into the bench's stocks: takes is how many materials, dry whether each must be a dry one, same_aspect whether they must all share an aspect, and picture the drawing of its tool in the alchemy kit (ui/art/kit_art.gd). Every tool is at the desk from day one, and nothing fails or spoils. Draft: David's to rename.",
+  "about": "The alchemy bench's four processes (dispatch puzzle K10; brief 15; redesign 20). Each takes materials from the stores (records in data/items.json with an aspect: those of the categories listed here, and the herbs picked by the road) and makes one measure of its form, of the materials' aspect, into the bench's stocks: takes is how many materials, dry whether each must be a dry one, same_aspect whether they must all share an aspect, and picture the drawing of its tool in the alchemy kit (ui/art/kit_art.gd). Every tool is at the desk from day one, and nothing fails or spoils. Draft: David's to rename.",
   "draft": true,
   "categories": ["hides", "reagents", "salvage", "herbs"],
   "processes": [

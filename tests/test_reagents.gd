@@ -40,14 +40,21 @@ func test_seven_reagents_one_for_each_aspect() -> void:
 	assert_eq(aspects, expected)
 
 
-func test_prices_and_rarity_are_k11s() -> void:
+## K-11's rarities, at the bench's worth (K-67, which replaces K-11's 2 and 10
+## copper): what the materials for the reagent's recipe cost, and a quarter.
+func test_prices_are_the_benchs_worth_and_a_rare_one_is_sold_by_nobody() -> void:
 	for record: Dictionary in Reading.reagents(_data):
+		var recipe := {}
+		for each: Variant in Alchemy.recipes(_data):
+			if str((each as Dictionary)["makes"]) == str(record["id"]):
+				recipe = each
+		var worth := Alchemy.worth(_data, recipe)
+		assert_gt(worth, 0, str(record["id"]))
 		match str(record["rarity"]):
-			"common":
-				assert_eq(int(record["price"]), 2, str(record["id"]))
-			"uncommon":
-				assert_eq(int(record["price"]), 10, str(record["id"]))
+			"common", "uncommon":
+				assert_eq(int(record["price"]), worth, str(record["id"]))
 			"rare":
+				assert_eq(int(record["value"]), worth, "%s is worth what goes into it" % record["id"])
 				assert_eq(int(record["price"]), 0, "%s comes only from parts" % record["id"])
 				assert_eq(str(record["sold_by"]), "", "%s is sold by nobody" % record["id"])
 

@@ -337,12 +337,15 @@ func test_the_alchemy_section_prints_each_process_and_recipe_from_the_data() -> 
 		assert_false(row.is_empty(), "a block for the recipe %s" % recipe["id"])
 		var cells: Array = row.get("cells", [])
 		assert_eq(str(cells[0]["text"]), sim.data.item_name(str(recipe["makes"])), "the product by name")
-		assert_true(blocks.has(str(cells[0]["link"])), "the product links to its reagent")
+		if not Reading.reagents(sim.data).any(func(each: Variant) -> bool: return str((each as Dictionary)["id"]) == str(recipe["makes"])):
+			assert_eq(str(cells[0].get("link", "")), "", "%s is no reagent, so links nowhere" % recipe["makes"])
+		else:
+			assert_true(blocks.has(str(cells[0]["link"])), "the product links to its reagent")
 		var needs := str(cells[2]["text"]).to_lower()
 		for need: Variant in recipe["needs"]:
 			var aspect := Alchemy.need_aspect(sim.data, recipe, need)
-			assert_string_contains(needs, EnchantmentsBook.aspect_name(sim.data, aspect).to_lower(),
-				"%s needs %s, the opposite worked out" % [recipe["id"], aspect])
+			var said := EnchantmentsBook.aspect_name(sim.data, aspect).to_lower() if not aspect.is_empty() else "any"
+			assert_string_contains(needs, said, "%s needs %s, the opposite worked out" % [recipe["id"], aspect])
 	assert_false(_all_text(book).contains("{"), "every number and name filled in")
 
 

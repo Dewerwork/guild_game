@@ -1,12 +1,13 @@
 class_name Alchemy
 extends RefCounted
 ## The alchemy bench at the desk (dispatch puzzle K10; brief 15; redesign
-## 20). It turns materials into reagents for the glass, and, once redesign
-## 20.3's table is in, into healing and other items, by aspect and form.
+## 20). It turns materials into reagents for the glass and into redesign
+## 20.3's healing and other items, by aspect and form.
 ##
 ## A material is a thing in the stores whose record in data/items.json names
 ## an aspect and whether it is dry: the hides, parts, salvage and herbs a
-## party brings home (data/processes.json's categories). A process
+## party brings home (data/processes.json's categories), and the herbs picked
+## by the road (K-68). A process
 ## (data/processes.json) takes one or two of them from the stores and makes
 ## one measure of its form, of their aspect, into the bench's stocks:
 ##
@@ -21,7 +22,8 @@ extends RefCounted
 ## an aspect: an aspect named, "opposite" for the opposite of the recipe's own
 ## (Soul is its own), or none for any. A recipe never names a material, so
 ## any stocks that answer it will do. What it makes goes into the stores, on
-## the desk, as a thing bought would.
+## the desk, as a thing bought would, and is worth what its materials cost at
+## the least, and a quarter on top (worth(); K-67).
 ##
 ## Every tool is there from day one. Nothing fails and nothing spoils, and the
 ## bench spends no segment and no stamp (K-31): the materials are the limit.
@@ -164,6 +166,55 @@ static func plan(sim: Simulation, record: Dictionary) -> Array:
 	return out
 
 
+# --- Worth ---------------------------------------------------------------------------
+
+
+## The least one measure of a form and aspect costs in materials, by their
+## worth in data/items.json: the cheapest the process that makes the form
+## can take, as many as it takes; -1 if no material makes it.
+static func measure_cost(data: GameData, form: String, aspect: String) -> int:
+	var record := {}
+	for each: Variant in processes(data):
+		if each is Dictionary and str((each as Dictionary).get("form", "")) == form:
+			record = each
+	var cheapest := -1
+	for id: String in data.items:
+		var item: Dictionary = data.items[id]
+		if not is_material(item) or str(item["aspect"]) != aspect or bool(item.get("draft", false)):
+			continue
+		if bool(record.get("dry", false)) and not bool(item.get("dry", false)):
+			continue
+		if cheapest < 0 or int(item.get("value", 0)) < cheapest:
+			cheapest = int(item.get("value", 0))
+	if record.is_empty() or cheapest < 0:
+		return -1
+	return cheapest * int(record.get("takes", 1))
+
+
+## The least a recipe's materials cost: each need at its cheapest measure, a
+## need for any aspect at the cheapest aspect; -1 if a need has none.
+static func cost(data: GameData, record: Dictionary) -> int:
+	var total := 0
+	for need: Variant in record.get("needs", []):
+		var form := str((need as Dictionary).get("form", ""))
+		var aspect := need_aspect(data, record, need)
+		var least := -1
+		for each: String in data.aspects if aspect.is_empty() else [aspect]:
+			var price := measure_cost(data, form, each)
+			if price >= 0 and (least < 0 or price < least):
+				least = price
+		if least < 0:
+			return -1
+		total += least
+	return total
+
+
+## What a recipe's product is worth: the least its materials cost, and
+## items.alchemy_worth_percent of that (K-67).
+static func worth(data: GameData, record: Dictionary) -> int:
+	return SimMath.round_half_up(cost(data, record) * data.tuning.get_float("items.alchemy_worth_percent") / 100.0)
+
+
 # --- The view ------------------------------------------------------------------------
 
 
@@ -294,7 +345,8 @@ static func _make(sim: Simulation, recipe_id: String) -> Dictionary:
 ## materials: each process with a name, a tool and a form of its own, taking
 ## one material or more; each recipe making a known item, with an aspect, and
 ## needing forms the processes make and aspects that are known, "opposite" or
-## none; a recipe for each reagent, at its own aspect; every loot record in
+## none, each made by some material, its product worth what worth() says; a
+## recipe for each reagent, at its own aspect; every loot record in
 ## the materials' categories a material, with a known aspect and dry said,
 ## agreeing with the reagent it serves for and with the books' parts.
 static func validate(data: GameData) -> Array[String]:
@@ -350,6 +402,14 @@ static func validate(data: GameData) -> Array[String]:
 			var wants := str((need as Dictionary).get("aspect", ""))
 			if not wants.is_empty() and wants != OPPOSITE and not data.aspects.has(wants):
 				problems.append("The recipe %s needs %s, which is no aspect." % [id, wants])
+		if item.is_empty() or not data.aspects.has(aspect):
+			continue
+		var least := cost(data, record)
+		if least < 0:
+			problems.append("The recipe %s needs a measure no material makes." % id)
+		elif int(item.get("value", 0)) != worth(data, record):
+			problems.append("The recipe %s makes %s, worth %d; its materials cost %d at the least, so it is worth %d." % [
+				id, item.get("id", ""), int(item.get("value", 0)), least, worth(data, record)])
 	for reagent: Variant in Reading.reagents(data):
 		if reagent is Dictionary and not makes(data, str((reagent as Dictionary).get("id", ""))):
 			problems.append("data/recipes.json makes no %s." % (reagent as Dictionary).get("id", ""))

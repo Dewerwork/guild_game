@@ -53,6 +53,10 @@ const SLOT := Vector2(48, 48)
 const SLOT_STEP := 54.0
 const RACK_AT := ReadingKit.JARS_AT
 const JAR_STEP := ReadingKit.JAR_STEP
+## The rack's shelves: seven jars to a shelf, so the reagents fill the first
+## and what else the bench makes the next, under it, clear of the note.
+const RACK_COLUMNS := 7
+const SHELF_STEP := 90.0
 const TRAY_AT := Vector2(1476, 72)
 ## The tray's width in art pixels, and the places in it: four kinds across,
 ## in as many rows as there are kinds, two at the least.
@@ -266,24 +270,26 @@ func _fill_rack() -> void:
 	var made: Array = _view.get("recipes", [])
 	if made.is_empty():
 		return
-	var board := TextureRect.new()
-	board.name = "RackBoard"
-	board.texture = KitArt.jar_rack(roundi(JAR_STEP * (made.size() - 1) / S) + KitArt.JAR.x + 2)
-	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	board.position = Vector2(-S, (KitArt.JAR.y - 2) * S)
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rack.add_child(board)
-	var x := 0.0
-	for recipe: Dictionary in made:
+	for shelf: int in range(ceili(made.size() / float(RACK_COLUMNS))):
+		var on_shelf := mini(RACK_COLUMNS, made.size() - shelf * RACK_COLUMNS)
+		var board := TextureRect.new()
+		board.name = "RackBoard" if shelf == 0 else "RackBoard%d" % (shelf + 1)
+		board.texture = KitArt.jar_rack(roundi(JAR_STEP * (on_shelf - 1) / S) + KitArt.JAR.x + 2)
+		board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		board.position = Vector2(-S, (KitArt.JAR.y - 2) * S + SHELF_STEP * shelf)
+		board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rack.add_child(board)
+	for i: int in range(made.size()):
+		var recipe: Dictionary = made[i]
 		var id := str(recipe["id"])
 		var colours: Array = ReadingKit.JARS.get(str(recipe["aspect"]), [P.STONE_2, P.STONE_1])
 		var count := int(recipe["in_store"])
-		var jar := plain_button("Recipe_%s" % id, Vector2(x, 0), Vector2(KitArt.JAR) * S,
+		var at := Vector2(JAR_STEP * (i % RACK_COLUMNS), SHELF_STEP * floori(i / float(RACK_COLUMNS)))
+		var jar := plain_button("Recipe_%s" % id, at, Vector2(KitArt.JAR) * S,
 			KitArt.jar(colours[0], colours[1], mini(count, KitArt.JAR_LEVELS)), rack)
 		jar.modulate = Color.WHITE if bool(recipe["ready"]) else Color(0.75, 0.72, 0.7)
 		jar.tooltip_text = UiKit.tip("%s: %d in store" % [recipe["name"], count])
 		jar.pressed.connect(func() -> void: _on_jar(id))
-		x += JAR_STEP
 
 
 ## The tray: each kind of material in the stores, with how many are not
