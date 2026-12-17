@@ -46,7 +46,7 @@ static func on(tuning: Tuning) -> bool:
 
 ## What the walk reads of the desk at dispatch, for the resolver's context:
 ## {"out", "back" (the routes the party takes, cells), "planned_out_days",
-## "planned_back_days" (the clerk's), "site", "known" (the clerk's map today),
+## "planned_back_days" (the clerk's), "site",
 ## "notes" (what the clerk wrote of the job), "depart_day"}. {} with
 ## navigation off, no route taken, or a job of the tutorial week's own.
 static func route_of(sim: Simulation, quest: Quest, party: Party) -> Dictionary:
@@ -61,28 +61,26 @@ static func route_of(sim: Simulation, quest: Quest, party: Party) -> Dictionary:
 		"planned_out_days": float(party.route_days.get(RoutePlans.OUT, 0.0)),
 		"planned_back_days": float(party.route_days.get(RoutePlans.BACK, 0.0)),
 		"site": RoutePlans.site(quest),
-		"known": RoutePlans.known(sim),
 		"notes": quest.notes.size(),
 		"depart_day": sim.calendar.day,
 	}
 
 
 ## A route with no desk behind it, for the balance tool: the shortest there
-## and home on the survey as the file has it, as route_of gives it, for a
+## and home on the clerk's map, as route_of gives it, for a
 ## quest at a place on the map; {} otherwise.
 static func plain_route(quest: Quest, data: GameData) -> Dictionary:
 	var site := RoutePlans.site(quest)
 	var region := Region.map()
 	if not region.in_bounds(site) or site == region.guild:
 		return {}
-	var known := region.survey_states()
-	var costs := RoutePlans.costs(data.tuning, known)
+	var costs := RoutePlans.costs(data.tuning)
 	var out := Routes.shortest(region, region.guild, site, costs)
 	var back := Routes.shortest(region, site, region.guild, costs)
 	if out.is_empty() or back.is_empty():
 		return {}
 	return {"out": out["cells"], "back": back["cells"], "planned_out_days": float(out["days"]),
-		"planned_back_days": float(back["days"]), "site": site, "known": known, "notes": 0, "depart_day": 1}
+		"planned_back_days": float(back["days"]), "site": site, "notes": 0, "depart_day": 1}
 
 
 ## What a party brings to finding its way (NAV-3, DBT-3, ARR-2):
@@ -128,11 +126,10 @@ static func party_terms(members: Array[Adventurer], quest: Quest, data: GameData
 
 ## The chance in percent of taking the Guide's clue into a cell (NAV-3): its
 ## way's or terrain's, the season's change off the ways, the party's points,
-## and the clerk's map for that cell, held between nav.follow_min and
-## nav.follow_max. Before halving for a lost party.
-static func follow_chance(region: Region, cell: Vector2i, known: PackedByteArray, season: String, follow: float,
-		tuning: Tuning) -> int:
-	var at := region.index(cell)
+## and the clerk's map, charted everywhere (nav.follow_by_map; M10, CHT-4),
+## held between nav.follow_min and nav.follow_max. Before halving for a lost
+## party.
+static func follow_chance(region: Region, cell: Vector2i, season: String, follow: float, tuning: Tuning) -> int:
 	var way := region.way(cell)
 	var chance := 0.0
 	if not way.is_empty():
@@ -141,9 +138,7 @@ static func follow_chance(region: Region, cell: Vector2i, known: PackedByteArray
 		var terrain := region.terrain(cell)
 		chance = tuning.get_float("nav.follow_by_terrain.%s" % terrain)
 		chance += float((Routes.season_rules(tuning, season)["follow"] as Dictionary).get(terrain, 0))
-	chance += follow
-	if at >= 0 and at < known.size():
-		chance += tuning.get_float("nav.follow_by_chart.%s" % Region.SURVEY[known[at]])
+	chance += follow + tuning.get_float("nav.follow_by_map")
 	return clampi(SimMath.round_half_up(chance), tuning.get_int("nav.follow_min"), tuning.get_int("nav.follow_max"))
 
 
@@ -205,7 +200,6 @@ class _Walker:
 	var terms: Dictionary
 	var rng: RandomNumberGenerator
 	var depart_day: int
-	var known: PackedByteArray
 	## Where the party is, and where it believes it is: plan[k].
 	var at: Vector2i
 	var plan: Array[Vector2i] = []
@@ -235,9 +229,6 @@ class _Walker:
 		terms = party
 		rng = generator
 		depart_day = set_out
-		known = taken.get("known", PackedByteArray())
-		if known.size() != region.size * region.size:
-			known = region.survey_states()
 
 	func trip() -> Dictionary:
 		var site: Vector2i = route["site"]
@@ -291,8 +282,6 @@ class _Walker:
 				doubt += tuning.get_float("doubt.farther_per_cell") * (after - before)
 			elif after < before:
 				doubt -= tuning.get_float("doubt.closer_per_cell") * (before - after)
-			if _blank(at):
-				doubt += tuning.get_float("doubt.blank_cell")
 			if bool(terms["low_morale"]):
 				doubt += tuning.get_float("doubt.low_morale_step")
 			doubt = maxf(0.0, doubt)
@@ -376,7 +365,7 @@ class _Walker:
 		var clue := _clue(target)
 		if clue == RoutePlans.NO_CELL:
 			return false
-		var chance := Navigation.follow_chance(region, clue, known, _season(), float(terms["follow"]), tuning)
+		var chance := Navigation.follow_chance(region, clue, _season(), float(terms["follow"]), tuning)
 		worst_today = mini(worst_today, chance)
 		if lost:
 			chance = SimMath.round_half_up(float(chance) * tuning.get_float("nav.lost_follow_factor"))
@@ -492,7 +481,7 @@ class _Walker:
 	## A new plan on what the party knows (the clerk's map, its own costs),
 	## from where it really is, keeping out of cells found closed.
 	func _replan(target: Vector2i) -> void:
-		var costs := RoutePlans.costs(tuning, known, terms["route"])
+		var costs := RoutePlans.costs(tuning, terms["route"])
 		var closed: Dictionary = (costs["closed"] as Dictionary).duplicate()
 		closed.merge(blocked, true)
 		costs["closed"] = closed
@@ -527,12 +516,8 @@ class _Walker:
 			_fields[key] = Routes.all_from(region, target, _costs_now())
 		return _fields[key]
 
-	func _blank(cell: Vector2i) -> bool:
-		var cell_at := region.index(cell)
-		return cell_at >= 0 and cell_at < known.size() and known[cell_at] == Region.BLANK
-
 	func _known_here() -> bool:
-		return not _blank(at) and region.is_landmark(at)
+		return region.is_landmark(at)
 
 	static func _octile(from: Vector2i, to: Vector2i) -> float:
 		var dx := absi(to.x - from.x)

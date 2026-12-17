@@ -2,7 +2,7 @@ class_name RoutePlans
 extends RefCounted
 ## The routes at dispatch (regional map M2; regional-map-build-brief.md
 ## section 7). The desk plans the route there and the route home on what the
-## clerk's map shows, the old survey's until M4 fills it in, through any
+## clerk's map shows, charted from the start (M10), through any
 ## waypoints the clerk lays (RTE-1 to RTE-3). The party plans its own on the
 ## same map with what its Survival, its Wilderness and its nerve make of the
 ## ground (RTE-4), argues for it at the counter when it is better for them
@@ -42,28 +42,16 @@ static func site(quest: Quest) -> Vector2i:
 	return region.place_cell(quest.region_place) if region.has_place(quest.region_place) else NO_CELL
 
 
-## What the clerk's map shows of each cell, as Region.SURVEY indexes: the
-## old survey's, filled in by debriefed trips with the map growing (MapNotes).
-static func known(sim: Simulation) -> PackedByteArray:
-	return MapNotes.known(sim)
-
-
 # --- Costs ---------------------------------------------------------------------------
 
 
-## The costs of crossing what the clerk's map shows (MB11): the survey's
-## terrain and ways on charted and sketchy cells, route.blank_days on a blank
-## one, with no ways; no season. terms, a party's own (party_terms), change
-## the ground off the ways for them, and a cautious party pays more off the
-## ways and on blank cells (MB13).
-static func costs(tuning: Tuning, known_cells: PackedByteArray, terms: Dictionary = {}) -> Dictionary:
-	var region := Region.map()
+## The costs of crossing the clerk's map (MB11), charted from the start
+## (M10, CHT-3): its terrain and ways everywhere; no season. terms, a party's
+## own (party_terms), change the ground off the ways for them, and a cautious
+## party pays more off the ways (MB13).
+static func costs(tuning: Tuning, terms: Dictionary = {}) -> Dictionary:
 	var cautious := tuning.get_float("route.cautious_off_way") if bool(terms.get("cautious", false)) else 1.0
-	var out := Routes.table(region, tuning, Routes.NO_SEASON, {"off_way": float(terms.get("off_way", 1.0)) * cautious})
-	out["survey"] = known_cells
-	out["blank"] = tuning.get_float("route.blank_days") * cautious
-	out["least"] = minf(float(out["least"]), float(out["blank"]) * region.cell_days)
-	return out
+	return Routes.table(Region.map(), tuning, Routes.NO_SEASON, {"off_way": float(terms.get("off_way", 1.0)) * cautious})
 
 
 ## What a party makes of the ground off the ways (MB10, MB13): {"off_way":
@@ -120,7 +108,7 @@ static func clerk_plan(sim: Simulation, quest: Quest) -> Dictionary:
 	var to := site(quest)
 	if to == NO_CELL:
 		return {}
-	var desk := costs(sim.tuning, known(sim))
+	var desk := costs(sim.tuning)
 	var kept: Dictionary = sim.route_plans.get(quest.id, {})
 	return {OUT: _planned(desk, Region.map().guild, to, kept.get(OUT, [])),
 		BACK: _planned(desk, to, Region.map().guild, kept.get(BACK, []))}
@@ -134,7 +122,7 @@ static func party_plan(sim: Simulation, quest: Quest, members: Array[Adventurer]
 	if to == NO_CELL or members.is_empty():
 		return {}
 	var terms := party_terms(members, sim.data)
-	var theirs := costs(sim.tuning, known(sim), terms)
+	var theirs := costs(sim.tuning, terms)
 	return {OUT: through(theirs, Region.map().guild, to, []), BACK: through(theirs, to, Region.map().guild, []),
 		"terms": terms}
 
@@ -178,7 +166,7 @@ static func weigh(sim: Simulation, plan: Dictionary, theirs: Dictionary) -> Dict
 		return out
 	var region := Region.map()
 	var terms: Dictionary = theirs["terms"]
-	var their_costs := costs(sim.tuning, known(sim), terms)
+	var their_costs := costs(sim.tuning, terms)
 	var shown := 0.0
 	var own := 0.0
 	var shown_off := 0
@@ -215,7 +203,7 @@ static func argument(sim: Simulation, quest: Quest, members: Array[Adventurer]) 
 	if why.is_empty():
 		return {}
 	var speaker := _guide(members, sim.data)
-	var desk := costs(sim.tuning, known(sim))
+	var desk := costs(sim.tuning)
 	return {
 		"by": speaker.id,
 		"why": why,
@@ -265,7 +253,7 @@ static func plan(sim: Simulation, quest: Quest, out_points: Array, back_points: 
 	if to == NO_CELL:
 		return "That job has no place on the map."
 	var region := Region.map()
-	var desk := costs(sim.tuning, known(sim))
+	var desk := costs(sim.tuning)
 	for points: Array in [out_points, back_points]:
 		if points.size() > MOST_POINTS:
 			return "A route can pass through %d places at most." % MOST_POINTS
@@ -358,7 +346,7 @@ static func note_dispatch(sim: Simulation, quest: Quest, party: Party, members: 
 			or (theirs[BACK] as Dictionary).is_empty():
 		return
 	var region := Region.map()
-	var desk := costs(sim.tuning, known(sim))
+	var desk := costs(sim.tuning)
 	var shown := {OUT: (theirs[OUT] as Dictionary)["cells"], BACK: (theirs[BACK] as Dictionary)["cells"]} if took_theirs \
 		else {OUT: (plan[OUT] as Dictionary)["cells"], BACK: (plan[BACK] as Dictionary)["cells"]}
 	party.route_out = pairs(shown[OUT])
@@ -424,22 +412,16 @@ static func cells_of(points: Array) -> Array[Vector2i]:
 
 
 ## The desk's guess at a route's danger, in words (MB12, MAP-8): from the
-## terrain the survey shows along it, never the true danger, with what the
+## terrain the map shows along it, never the true danger, with what the
 ## desk has heard of any road it follows. "" for no route.
 static func danger_guess(sim: Simulation, cells: Array) -> String:
 	if cells.is_empty():
 		return ""
 	var region := Region.map()
-	var survey := known(sim)
 	var by_terrain: Dictionary = sim.tuning.value("route.estimate_by_terrain")
 	var worst := ""
-	var blank := 0
 	var roads: Array[String] = []
 	for cell: Vector2i in cells:
-		var at := region.index(cell)
-		if survey[at] == Region.BLANK:
-			blank += 1
-			continue
 		var guess := str(by_terrain.get(region.terrain(cell), "F"))
 		if worst.is_empty() or Region.DANGERS.find(guess) > Region.DANGERS.find(worst):
 			worst = guess
@@ -447,8 +429,6 @@ static func danger_guess(sim: Simulation, cells: Array) -> String:
 		if not way_id.is_empty() and not roads.has(way_id) and sim.road_notes.has(way_id):
 			roads.append(way_id)
 	var words := str(GUESS_WORDS.get(worst, "")) if not worst.is_empty() else ""
-	if blank > 0:
-		words = ("%s, and some of it unmapped" % words) if not words.is_empty() else "unmapped country"
 	var heard: Array[String] = []
 	for road_id: String in roads:
 		heard.append(RoadNotes.note_line(road_id, sim))
@@ -482,7 +462,7 @@ static func view(sim: Simulation, quest: Quest, members: Array[Adventurer]) -> D
 		return out
 	var taken := _taken_theirs(sim, quest, members)
 	if taken or bool(weigh(sim, plan, theirs)["prefers"]):
-		var desk := costs(sim.tuning, known(sim))
+		var desk := costs(sim.tuning)
 		out["theirs"] = {OUT: pairs((theirs[OUT] as Dictionary)["cells"]), BACK: pairs((theirs[BACK] as Dictionary)["cells"]),
 			"days_out": snappedf(Routes.walk_days(region, (theirs[OUT] as Dictionary)["cells"], desk), 0.01),
 			"days_back": snappedf(Routes.walk_days(region, (theirs[BACK] as Dictionary)["cells"], desk), 0.01),
@@ -491,29 +471,23 @@ static func view(sim: Simulation, quest: Quest, members: Array[Adventurer]) -> D
 	return out
 
 
-## The clerk's map to draw (MAP-9), as the survey shows it: {"size",
+## The clerk's map to draw (MAP-9), charted from the start (MAP-6): {"size",
 ## "cell_days", "guild": [x, y], "terrain": a string a row, one letter a cell
-## (TERRAIN_LETTERS), a space where the map is blank, "survey": a string a
-## row, "c", "s" or "b", "ways": [{"kind", "cells"}] for each run of a way
-## the map shows, "crossings": [{"kind", "x", "y"}], "places": [{"name",
-## "kind", "x", "y", "text": what the survey says of it}] on charted and
-## sketchy cells, "pencil": the trips debriefed, as MapNotes.lines}. Never
-## the truth of a blank cell, nor a writer's note.
+## (TERRAIN_LETTERS), "ways": [{"kind", "cells"}] for each way,
+## "crossings": [{"kind", "x", "y"}], "places": [{"name", "kind", "x", "y",
+## "text": what the survey says of it}], "town": the home town's name, drawn
+## on the guild's cell, "areas": [{"name", "kind", "x", "y": the middle of
+## its cells}] for the names lettered across them (M10, MAP-12), "pencil":
+## the trips debriefed, as MapNotes.lines}. Never a writer's note, nor what is happening on the true
+## map.
 static func map_view(sim: Simulation) -> Dictionary:
 	var region := Region.map()
-	var survey := known(sim)
 	var terrain: Array[String] = []
-	var states: Array[String] = []
 	for y: int in range(region.size):
 		var row := ""
-		var state := ""
 		for x: int in range(region.size):
-			var at := region.index(Vector2i(x, y))
-			var blank := survey[at] == Region.BLANK
-			row += " " if blank else TERRAIN_LETTERS[region.terrain_index(at)]
-			state += Region.SURVEY[survey[at]].left(1)
+			row += TERRAIN_LETTERS[region.terrain_index(region.index(Vector2i(x, y)))]
 		terrain.append(row)
-		states.append(state)
 	var ways: Array[Dictionary] = []
 	var crossings: Array[Dictionary] = []
 	var way_ids := region.ways.keys()
@@ -522,11 +496,6 @@ static func map_view(sim: Simulation) -> Dictionary:
 		var way: Dictionary = region.ways[way_id]
 		var run: Array = []
 		for cell: Vector2i in way["cells"]:
-			if survey[region.index(cell)] == Region.BLANK:
-				if run.size() > 1:
-					ways.append({"kind": way["kind"], "cells": run})
-				run = []
-				continue
 			run.append([cell.x, cell.y])
 			var crossing := region.crossing(cell)
 			if not crossing.is_empty() and not crossings.any(func(c: Dictionary) -> bool:
@@ -539,10 +508,36 @@ static func map_view(sim: Simulation) -> Dictionary:
 	place_ids.sort()
 	for place_id: String in place_ids:
 		var place: Dictionary = region.places[place_id]
-		if survey[region.index(Vector2i(int(place["x"]), int(place["y"])))] == Region.BLANK:
-			continue
 		places.append({"name": place["name"], "kind": place["kind"], "x": place["x"], "y": place["y"],
 			"text": place["survey"]})
 	return {"size": region.size, "cell_days": region.cell_days, "guild": [region.guild.x, region.guild.y],
-		"terrain": terrain, "survey": states, "ways": ways, "crossings": crossings, "places": places,
+		"town": _home_town(sim), "areas": _area_middles(region), "terrain": terrain, "ways": ways, "crossings": crossings, "places": places,
 		"pencil": MapNotes.lines(sim)}
+
+
+## The home town's name: the town place the guild stands in.
+static func _home_town(sim: Simulation) -> String:
+	for place: Dictionary in sim.data.places:
+		if bool(place.get("home", false)) and str(place.get("kind", "")) == "town":
+			return str(place.get("name", ""))
+	return ""
+
+
+## Each named area's middle, the mean of its cells: [{"name", "kind", "x",
+## "y"}], never its danger or a writer's note.
+static func _area_middles(region: Region) -> Array[Dictionary]:
+	var sums: Dictionary = {}
+	for y: int in range(region.size):
+		for x: int in range(region.size):
+			var area := region.area(Vector2i(x, y))
+			if area.is_empty():
+				continue
+			var sum: Vector3 = sums.get(area["id"], Vector3.ZERO)
+			sums[area["id"]] = sum + Vector3(x, y, 1)
+	var out: Array[Dictionary] = []
+	for area: Dictionary in region.areas:
+		var sum: Vector3 = sums.get(area["id"], Vector3.ZERO)
+		if sum.z > 0.0:
+			out.append({"name": area["name"], "kind": area["kind"], "x": snappedf(sum.x / sum.z, 0.01),
+				"y": snappedf(sum.y / sum.z, 0.01)})
+	return out

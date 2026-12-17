@@ -3,21 +3,22 @@ extends "res://ui/paper/paper.gd"
 ## desk (regional map M4; MAP-4, MAP-9; DR-32 to DR-35). It is laid on the
 ## desk itself, which leans in under it, and lies flat there: it is not
 ## moved about, and a click on the sheet folds it again, as Esc or a click
-## outside it does. It shows the whole map as the
-## clerk knows it, drawn as the dispatch form draws it, with the layers the
-## clerk can tick off in a column beside it to read it: the terrain, the
-## ways, the lie of the land, the trips in pencil, the jobs on the board,
-## the parties away where they should be, and what the clerk has heard of
-## the plot, the desk's guess at the danger, and the clerk's own notes. A
-## click on the map picks a cell; the line under it writes the
-## clerk's note there, or rubs it out (note_written). It shows
-## MapNotes.view and asks the game nothing.
+## outside it does. It shows the whole map, drawn as the dispatch form
+## draws it, with the layers the clerk can tick off in a column beside it
+## to read it: the terrain, the ways, the lie of the land, the trips in
+## pencil, the jobs on the board, the parties away where they should be,
+## what the clerk has heard of the plot, the desk's guess at the danger, and
+## the clerk's own notes. Beside the boxes is the key to the marks (MRK-10).
+## A click on the map picks a cell; the line under it writes the clerk's
+## note there, or rubs it out (note_written). It shows MapNotes.view and
+## asks the game nothing.
 
 signal note_written(cell: Vector2i, text: String)
 ## A marker by the cell picked was raised a level or struck (MRK-4, MRK-5).
 signal marker_marked(marker_id: int, how: String)
 
 const MapView := preload("res://ui/map/map_view.gd")
+const MapMarks := preload("res://ui/map/map_marks.gd")
 const TickBox := preload("res://ui/paper/tick_box.gd")
 
 const Blank := preload("res://ui/paper/blank.gd")
@@ -37,6 +38,11 @@ const NOTE_LENGTH := 60
 ## headed with the sheet's name.
 const MAP_SIDE := 621.0
 const GAP := 18
+## A row of the key to the marks: the sample's width and the row's height.
+const KEY_SAMPLE := 30
+const KEY_ROW := 21
+## The gap between the layer boxes and the key beside them.
+const KEY_GAP := 14
 
 var map_view: MapView
 ## The layer boxes by layer name.
@@ -90,6 +96,14 @@ func open_for(map: Dictionary) -> void:
 	heading.add_child(words)
 	heading.add_child(rule())
 	column.add_child(heading)
+	# The layer boxes and the ages, with the key to the marks beside them.
+	var beside := UiKit.hbox(KEY_GAP)
+	beside.name = "LayersAndKey"
+	column.add_child(beside)
+	var ticks := UiKit.vbox(4)
+	ticks.name = "Boxes"
+	beside.add_child(ticks)
+	beside.add_child(_key())
 	boxes.clear()
 	for entry: Array in LAYERS:
 		var layer: String = entry[0]
@@ -98,8 +112,8 @@ func open_for(map: Dictionary) -> void:
 		box.button_pressed = bool(_shown.get(layer, true))
 		box.toggled.connect(func(on: bool) -> void: show_layer(layer, on))
 		boxes[layer] = box
-		column.add_child(box)
-	column.add_child(_age_boxes())
+		ticks.add_child(box)
+	ticks.add_child(_age_boxes())
 	marker_row = UiKit.vbox(4)
 	marker_row.name = "MarkerRow"
 	var space := Control.new()
@@ -206,6 +220,31 @@ func _age_boxes() -> VBoxContainer:
 		ages[days] = box
 		holder.add_child(box)
 	return holder
+
+
+## The key to the marks (MRK-10): each kind drawn small, with its words.
+func _key() -> VBoxContainer:
+	var key := UiKit.vbox(0)
+	key.name = "Key"
+	var space := Control.new()
+	space.custom_minimum_size = Vector2(0, 6)
+	key.add_child(space)
+	key.add_child(UiKit.label("The marks", UiKit.INK, SMALL_PRINT))
+	for entry: Array in MapMarks.KEY:
+		var row := UiKit.hbox(4)
+		row.name = "Key_%s" % str(entry[2]).get_slice(":", 0).get_slice(",", 0).replace(" ", "")
+		var sample := Control.new()
+		sample.custom_minimum_size = Vector2(KEY_SAMPLE, KEY_ROW)
+		sample.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var kind: String = entry[0]
+		var mark: Dictionary = entry[1]
+		sample.draw.connect(func() -> void: MapMarks.sample(sample, kind, sample.size / 2.0, mark))
+		row.add_child(sample)
+		var words := UiKit.label(str(entry[2]), UiKit.INK, SMALL_PRINT)
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(words)
+		key.add_child(row)
+	return key
 
 
 ## Shows the markers heard of within so many days (0 for all), as ticking

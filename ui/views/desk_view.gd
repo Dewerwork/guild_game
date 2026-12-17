@@ -420,6 +420,7 @@ func _build_desk() -> void:
 	desk_map.pressed.connect(func() -> void: map_pressed.emit())
 	desk_map_view = MapView.new()
 	desk_map_view.whole = true
+	desk_map_view.framed = false
 	for layer: String in MapPaper.OFF_AT_FIRST:
 		desk_map_view.layers[layer] = false
 	desk_map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
