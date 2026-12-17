@@ -1,6 +1,6 @@
 # The Dispatch Puzzle: Redesign after the 11 December playtest
 
-12 December 2026, draft 2. David played The Drive and found the game too long (about 5 minutes a day, 164 days, about 13 hours) and, worse, not worth the time: most of it was filing paperwork. This document records the redesign talked through on 11 and 12 December. It replaces the fit-and-roll at the heart of `docs/design/quest-resolution-requirements.md` with a readable matching puzzle, and it rebuilds items, item identification, the day, the infirmary, staff and "something on their mind" around it. Draft 2 adds the day in three segments, the "on their mind" rules, class skills and the reagent ring (sections 12 to 16), and a list of fine tuning left for later (section 19).
+12 December 2026, draft 3 (14 December). David played The Drive and found the game too long (about 5 minutes a day, 164 days, about 13 hours) and, worse, not worth the time: most of it was filing paperwork. This document records the redesign talked through on 11 and 12 December. It replaces the fit-and-roll at the heart of `docs/design/quest-resolution-requirements.md` with a readable matching puzzle, and it rebuilds items, item identification, the day, the infirmary, staff and "something on their mind" around it. Draft 2 adds the day in three segments, the "on their mind" rules, class skills and the reagent ring (sections 12 to 16), and a list of fine tuning left for later (section 19). Draft 3 adds alchemy (section 20).
 
 Markers: **[D]** decided by David. **[P]** Claude's proposal, open to change.
 
@@ -269,3 +269,52 @@ Reviewed against the playtest feedback on 12 December. These are not covered by 
 1. **The ordinary pool.** It still runs in the plot's gaps. Options: cut it for The Drive and let the 87 plot jobs be the game, shrink it, or give ordinary jobs the same tag design as plot jobs.
 2. **Clerical work by itself.** Posting, filing and stamping as confirmations rather than hand actions (walk to the board, pin, stamp, carry kit). The three segments limit what costs game time; this is about real time per action.
 3. **What staff are for.** A short list of what each staff member tells the player that can't be learned another way, now that rooms run themselves.
+
+## 20. Alchemy
+
+Added 14 December 2026. Materials already come home from quests, reagents need a source, and half the healing items are plant stuff bought from tradespeople. Alchemy ties those together.
+
+- **[D]** The player does alchemy **at the desk**. Everything it makes can also be bought from tradespeople.
+- **[D]** All four tools are there from the start.
+- **[D]** Every process is **always safe**: nothing fails or spoils.
+- **[D]** **Recipes are constraints, not ingredients:** a recipe asks for an aspect in a form ("Essence of Body"), and any material of that aspect, in that form, satisfies it.
+- **[P]** No mini game and no segment. Pick a process and materials, and it is done. The puzzle is which materials to spend on what.
+- **[P]** Recipes are known from the start, in the same book as the bestiary and the rune sheet.
+
+### 20.1 Materials
+
+Every material record gains an **aspect** (one of the seven) and whether it is **dry** (grindable). Examples: troll blood Body, wyvern gall Fire, river amber Earth, deepwood mushrooms Water, ectoplasm Soul, griffin feathers Wind, old lockwork Mind.
+
+### 20.2 Processes and forms
+
+| Process | Tool | Makes | Takes |
+| --- | --- | --- | --- |
+| Grind | Mortar | Powder | One dry material |
+| Steep | Kettle | Tincture | One material and water |
+| Distil | Still | Essence | Two materials of the same aspect |
+| Burn | Crucible | Ash | One material of any kind |
+
+A **stock** is a form plus an aspect ("Powder of Fire"). Stocks are what recipes read.
+
+### 20.3 Recipes [P]
+
+| Product | Constraint |
+| --- | --- |
+| Common reagent (aspect X) | Powder of X |
+| Uncommon reagent (aspect X) | Essence of X |
+| Rare reagent (aspect X) | Essence of X and Ash of X's opposite (Soul: Ash of Soul) |
+| Field dressings | Tincture of Body |
+| Healing draught | Essence of Body and Tincture of Water |
+| Restorative tea | Tincture of Wind |
+| Antivenom | Powder of Water and Powder of the creature's aspect |
+| Purging salts | Powder of Water and Ash of Earth |
+| Holy water | Tincture of Soul |
+| Fire oil | Essence of Fire |
+| Monster remedies | Unchanged: a tradesperson makes them from the named part |
+
+### 20.4 What it changes
+
+- Materials have three real uses: sell, process, or craft with a tradesperson.
+- Rare reagents are made from two aspects, which teaches the opposites the reading uses.
+- Gathering jobs matter, since herbs and the like are stocks.
+- The build brief needs a stage for it (K10, after K3, since it feeds reagents): `data/materials` gain aspects, `data/recipes.json`, `sim/alchemy.gd`, a bench paper beside the reading paper.
