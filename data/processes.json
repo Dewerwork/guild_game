@@ -1,0 +1,11 @@
+{
+  "about": "The alchemy bench's four processes (dispatch puzzle K10; brief 15; redesign 20). Each takes materials from the stores (records in data/items.json with an aspect, of the categories listed here) and makes one measure of its form, of the materials' aspect, into the bench's stocks: takes is how many materials, dry whether each must be a dry one, same_aspect whether they must all share an aspect, and picture the drawing of its tool in the alchemy kit (ui/art/kit_art.gd). Every tool is at the desk from day one, and nothing fails or spoils. Draft: David's to rename.",
+  "draft": true,
+  "categories": ["hides", "reagents", "salvage", "herbs"],
+  "processes": [
+    {"id": "grind", "picture": "mortar", "name": "Grind", "tool": "The mortar", "form": "powder", "form_name": "Powder", "takes": 1, "dry": true, "same_aspect": false},
+    {"id": "steep", "picture": "kettle", "name": "Steep", "tool": "The kettle", "form": "tincture", "form_name": "Tincture", "takes": 1, "dry": false, "same_aspect": false},
+    {"id": "distil", "picture": "still", "name": "Distil", "tool": "The still", "form": "essence", "form_name": "Essence", "takes": 2, "dry": false, "same_aspect": true},
+    {"id": "burn", "picture": "crucible", "name": "Burn", "tool": "The crucible", "form": "ash", "form_name": "Ash", "takes": 1, "dry": false, "same_aspect": false}
+  ]
+}

@@ -30,10 +30,12 @@ extends RefCounted
 ## (books.learning, K5a) each line takes its counting and stake from the
 ## entry; without, as K5 had it, the quest's own line's.
 ##
-## A blank line shows as an empty line, its stake printed. The clerk writes a
-## tag and a level on it (write_line, free); the slip accepts whatever is
-## written, the cover and the gauge count it, and the party still meets the
-## truth. After the debrief the slip shows the true line (Beats.found).
+## A blank line of the facts' shows as an empty line, its stake printed. The
+## clerk writes a tag and a level on it (write_line, free); the slip accepts
+## whatever is written, the cover and the gauge count it, and the party
+## still meets the truth. After the debrief the slip shows the true line
+## (Beats.found). A hidden hazard's blank line and a road's are no line the
+## client told of, and are not on the slip at all (K-61).
 ##
 ## Up to interview.name_creature_until_day a client names the creature
 ## (client_text); after it they only describe it (facts.described). Where
@@ -120,7 +122,12 @@ static func fact_lines(facts: Dictionary, data: GameData) -> Array[Dictionary]:
 	return out
 
 
-## The default lines with the facts laid over them (Puzzle.default_lines).
+## The default lines with the facts laid over them (Puzzle.default_lines):
+## the client's lines first, a visible tag the facts call for made the
+## facts' blank line, then the facts' other lines, then the lines nobody
+## told the clerk of (a hidden hazard's, a road's), blank and not on the
+## slip, so the clerk's lines and their places never hang on those (K-61).
+## A hidden hazard the facts call for gives way to the facts' line.
 static func with_facts(quest: Quest, lines: Array[Dictionary], data: GameData) -> Array[Dictionary]:
 	var facts := of(quest, data)
 	if facts.is_empty():
@@ -138,12 +145,18 @@ static func with_facts(quest: Quest, lines: Array[Dictionary], data: GameData) -
 	var tuning := data.tuning
 	var entry_rules := Books.on(tuning)
 	var out: Array[Dictionary] = []
+	var untold: Array[Dictionary] = []
 	var met := {}
 	for each: Dictionary in lines:
 		var tag := str(each["tag"])
-		if str(each["layer"]) == LayerFit.MAIN and mistaken.has(tag):
+		var main := str(each["layer"]) == LayerFit.MAIN
+		if main and mistaken.has(tag):
 			continue
-		if str(each["layer"]) == LayerFit.MAIN and by_tag.has(tag) and not met.has(tag):
+		if str(each["shown"]) == Puzzle.BLANK:
+			if not (main and by_tag.has(tag)):
+				untold.append(each)
+			continue
+		if main and by_tag.has(tag) and not met.has(tag):
 			var entry: Dictionary = by_tag[tag]
 			each["level"] = int(entry["level"])
 			each["shown"] = Puzzle.BLANK
@@ -157,7 +170,26 @@ static func with_facts(quest: Quest, lines: Array[Dictionary], data: GameData) -
 			var rule := Books.rule_of(str(entry["count"]), tuning) if entry_rules else str(tuning.value("puzzle.rule"))
 			var stake := str(entry["stake"]) if entry_rules else str(tuning.value("puzzle.other_stake"))
 			out.append(Puzzle.line(str(entry["tag"]), int(entry["level"]), rule, stake, LayerFit.MAIN, Puzzle.BLANK))
+	out.append_array(untold)
 	return out
+
+
+## The tags of the slip's lines the clerk is to write (the facts' own, at
+## the work), or none with the switch off or no facts. Every other blank
+## line is one nobody told the clerk of, and is not on the slip.
+static func to_write(quest: Quest, data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	var facts := of(quest, data)
+	if facts.is_empty():
+		return out
+	for entry: Dictionary in fact_lines(facts, data):
+		out.append(str(entry["tag"]))
+	return out
+
+
+## True when a slip line is one the clerk is to write (to_write's tags).
+static func writable(line: Dictionary, tags: Array[String]) -> bool:
+	return str(line["shown"]) == Puzzle.BLANK and str(line["layer"]) == LayerFit.MAIN and tags.has(str(line["tag"]))
 
 
 ## The slip's tags in the tags' own words (slip_tags).
@@ -221,11 +253,12 @@ static func more_signs(quest: Quest, data: GameData) -> String:
 static func written_in(quest: Quest, lines: Array, data: GameData) -> Array:
 	if quest == null or quest.written_lines.is_empty() or not on(data.tuning):
 		return lines
+	var tags := to_write(quest, data)
 	var out: Array = []
 	for i: int in range(lines.size()):
 		var each: Dictionary = lines[i]
 		var written: Variant = quest.written_lines.get(str(i))
-		if str(each["shown"]) == Puzzle.BLANK and written is Dictionary:
+		if writable(each, tags) and written is Dictionary:
 			each = each.duplicate()
 			each["tag"] = str(written["tag"])
 			each["level"] = int(written["level"])
@@ -248,7 +281,7 @@ static func write_line(sim: Simulation, quest_id: String, index: int, tag: Strin
 	if quest == null or not [Quest.Status.IN_TRAY, Quest.Status.POSTED].has(quest.status):
 		return sim._refuse("That slip is not at the desk or on the board.")
 	var lines: Array = Puzzle.of(quest, sim.data)["tags"]
-	if index < 0 or index >= lines.size() or str(lines[index]["shown"]) != Puzzle.BLANK or Beats.found(quest, sim.data):
+	if index < 0 or index >= lines.size() or not writable(lines[index], to_write(quest, sim.data)) or Beats.found(quest, sim.data):
 		return sim._refuse("That line is not an empty one.")
 	if tag.is_empty():
 		quest.written_lines.erase(str(index))

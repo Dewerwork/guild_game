@@ -1,10 +1,11 @@
 extends GutTest
 ## Missing lines, stage K5 (docs/design/dispatch-puzzle-build-brief.md, 10):
-## a blank line is an empty one on the slip, its stake printed and never
-## its tag or level; the clerk writes a tag and a level on it, and the slip
-## takes whatever is written; the cover and the gauge count it; the party
-## still meets the truth; the debrief shows the true line; what was written
-## is saved and replayed. Off, a blank line is not on the slip at all.
+## a blank line of the client's facts is an empty one on the slip, its stake
+## printed and never its tag or level; the clerk writes a tag and a level on
+## it, and the slip takes whatever is written; the cover and the gauge count
+## it; the party still meets the truth; the debrief shows the true line;
+## what was written is saved and replayed. A hidden hazard's blank line is
+## not on the slip at all (K-61). Off, no blank line is on the slip.
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"resolution.puzzle": true, "interview.facts": true, "debrief.beats": true, "stake.gap_death_percent": 0}
@@ -14,8 +15,8 @@ const QUEST := {"true_rank": "E", "claimed_rank": "E", "visible_tags": ["beasts"
 	"facts": {"creature": "rat", "count": "pack", "signs": ["sacks_chewed"], "described": "Sacks chewed through."}}
 
 
-func _sim(overrides: Dictionary = ON) -> Simulation:
-	var sim := H.quiet_sim(QUEST, [
+func _sim(overrides: Dictionary = ON, quest: Dictionary = QUEST) -> Simulation:
+	var sim := H.quiet_sim(quest, [
 		H.adventurer("a1", "Fighter", "D", {"name": "Tamsin Ferrow", "skill_levels": {"hunting": 1}, "skills_proven": {"hunting": "card"}}),
 		H.adventurer("a2", "Ranger", "D", {"name": "Bryn Holt", "skill_levels": {"tracking": 3}, "skills_proven": {"tracking": "card"}}),
 	], overrides, BOOKS.extras())
@@ -57,6 +58,36 @@ func test_off_a_blank_line_is_not_on_the_slip() -> void:
 	assert_false(lines[0].has("empty"))
 	assert_false(sim.quest_view(sim.quests["q1"])["puzzle"].has("write"))
 	assert_false(sim.write_line("q1", 0, "beasts", 2)["ok"])
+
+
+## A hidden hazard is a blank line the client never told of: the slip, the
+## cover and the gauge are as they are without it, it comes after the
+## client's line so their places do not move, and it is not one to write on.
+func test_a_hidden_hazard_is_not_on_the_slip_and_is_not_written_on() -> void:
+	var hidden := QUEST.duplicate(true)
+	hidden["hidden_hazards"] = ["undead", "traps"]
+	var sim := _sim(ON, hidden)
+	var block: Array = Puzzle.of(sim.quests["q1"], sim.data)["tags"]
+	assert_eq(block.map(func(line: Dictionary) -> String: return "%s %s" % [line["tag"], line["shown"]]),
+		["beasts blank", "undead blank", "traps blank"], "the client's line first, the hidden ones after it")
+	var plain := _sim()
+	assert_eq_deep(_slip_lines(sim), _slip_lines(plain))
+	assert_eq_deep(sim.cover_view("q1", ["a1"]), plain.cover_view("q1", ["a1"]))
+	assert_false(sim.write_line("q1", 1, "undead", 2)["ok"], "a hidden hazard's line is not one to write on")
+	assert_true(sim.write_line("q1", 0, "beasts", 2)["ok"])
+	plain.write_line("q1", 0, "beasts", 2)
+	assert_eq_deep(_slip_lines(sim), _slip_lines(plain))
+
+
+## A hidden hazard the facts call for gives way to the creature's own line:
+## one line, on the slip as it would be had the client named the tag.
+func test_a_hidden_hazard_the_facts_call_for_is_the_facts_line() -> void:
+	var told := QUEST.duplicate(true)
+	told["visible_tags"] = []
+	told["hidden_hazards"] = ["beasts"]
+	var sim := _sim(ON, told)
+	assert_eq((Puzzle.of(sim.quests["q1"], sim.data)["tags"] as Array).size(), 1, "one line, the rats'")
+	assert_eq_deep(_slip_lines(sim), _slip_lines(_sim()))
 
 
 func test_the_slip_takes_whatever_the_clerk_writes() -> void:

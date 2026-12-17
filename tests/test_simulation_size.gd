@@ -18,8 +18,9 @@ extends GutTest
 ## as the infirmary's morning round moved out (Infirmary.round) to make
 ## room for the rooms that run themselves (K8), and as the story beats'
 ## conditions moved out (BeatConditions) to make room for what is on their
-## mind (K9).
-const LIMIT := 10100
+## mind (K9), and as the armoury's rows moved out (ItemRows) to make room
+## for the alchemy bench (K10).
+const LIMIT := 10085
 
 
 func test_simulation_gd_is_no_longer_than_its_limit() -> void:

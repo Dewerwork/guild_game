@@ -55,8 +55,9 @@ const RIBBON_SIZE := Vector2(18, 30)
 const TAB_SIZE := Vector2(30, 24)
 const PLATE_HEIGHT := 132.0
 const ENCHANTMENTS := "enchantments"
-## The sections with a tab of their own (requirements 3.1), then the index.
-const SECTION_TABS: Array[String] = ["aspects", "runes", "skills", "curses", "reading", "reagents"]
+## The sections with a tab of their own (requirements 3.1), then the index:
+## the alchemy section's only while the book prints it (the bench on, K10).
+const SECTION_TABS: Array[String] = ["aspects", "runes", "skills", "curses", "reading", "reagents", "alchemy"]
 ## A section tab, standing in the right margin: its word reads down it.
 const SECTION_TAB_SIZE := Vector2(30, 84)
 ## A rune drawn beside its line, and a rune in a table's cell.

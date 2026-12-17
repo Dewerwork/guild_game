@@ -3,7 +3,8 @@ extends RefCounted
 ## (desk build brief DS5; desk redesign DR-26 to DR-30): the brass plate of
 ## the lever and its handle, the hatch in its brass ring, and the reading
 ## kit's felt mat, its glass, its jars of reagents and the empty place of the
-## book of enchantments. Each is painted at art size and shown at
+## book of enchantments; the alchemy kit's four tools, the heaps in their
+## dishes and the materials' tray (K10). Each is painted at art size and shown at
 ## Pixel.SCALE; the same inputs always paint the same picture. Nothing here
 ## carries printed words: the stops are engraved with a letter each (DB-9).
 
@@ -293,3 +294,184 @@ static func _silver_rune(img: Image, rune: String, x: int, y: int, across: int) 
 		Pixel.px(img, x + at.x + 1, y + at.y + 1, P.STEEL_0)
 	for at: Vector2i in Runes.pixels(rune, across):
 		Pixel.px(img, x + at.x, y + at.y, P.STEEL_2)
+
+
+# --- The alchemy kit (K10) ----------------------------------------------------------
+
+## A tool of the alchemy kit, in art pixels.
+const TOOL := Vector2i(48, 48)
+## A heap of one stock in a tool's dish, in art pixels.
+const HEAP := Vector2i(8, 9)
+## The tools the kit can paint, by the name a process's "picture" gives.
+const TOOLS: Array[String] = ["mortar", "kettle", "still", "crucible"]
+
+
+## A tool of the alchemy kit by the drawing a process names (desk redesign
+## section 7): the mortar and its pestle, the kettle over its fire, the still
+## with its pipe and flask, the crucible in its brazier. Any other name is a
+## plain stone slab.
+static func tool(picture: String) -> Texture2D:
+	return _kept("tool_" + picture, func() -> Image:
+		var img := Pixel.blank(TOOL.x, TOOL.y)
+		Pixel.blend_rect(img, 6, 43, 36, 3, Color(0, 0, 0, 0.3))
+		match picture:
+			"mortar":
+				_paint_mortar(img)
+			"kettle":
+				_paint_kettle(img)
+			"still":
+				_paint_still(img)
+			"crucible":
+				_paint_crucible(img)
+			_:
+				Pixel.rect(img, 6, 30, 36, 12, P.STONE_1)
+				Pixel.hline(img, 6, 30, 36, P.STONE_2)
+		Pixel.outline(img, P.OUTLINE)
+		return img)
+
+
+static func _paint_mortar(img: Image) -> void:
+	# The pestle stands in the bowl, leaning to the right.
+	for i: int in range(18):
+		var x := 27 + floori(i * 0.6)
+		var y := 26 - i
+		Pixel.rect(img, x, y, 3, 2, P.WOOD_3)
+		Pixel.px(img, x, y, P.WOOD_5)
+	Pixel.ellipse(img, 38.5, 8.5, 3.0, 3.0, P.WOOD_3)
+	Pixel.ellipse(img, 37.5, 7.5, 1.5, 1.5, P.WOOD_5)
+	Pixel.rect(img, 15, 39, 18, 4, P.STONE_0)
+	Pixel.ellipse(img, 24.0, 29.0, 17.0, 12.0, P.STONE_1)
+	Pixel.ellipse(img, 21.0, 27.0, 13.0, 9.0, P.STONE_2)
+	Pixel.ellipse(img, 24.0, 22.0, 14.0, 4.0, P.STONE_0)
+	Pixel.ellipse(img, 24.0, 22.5, 11.0, 2.5, P.OUTLINE)
+	# The pestle again, over the far rim, where it goes into the bowl.
+	Pixel.rect(img, 27, 19, 3, 4, P.WOOD_3)
+	Pixel.px(img, 27, 19, P.WOOD_5)
+
+
+static func _paint_kettle(img: Image) -> void:
+	# The handle's arc, behind the pot.
+	Pixel.ellipse(img, 24.0, 19.0, 15.0, 13.0, P.IRON_0)
+	Pixel.ellipse(img, 24.0, 19.0, 13.0, 11.0, Color(0, 0, 0, 0))
+	for x: int in [14, 24, 34]:
+		Pixel.vline(img, x, 34, 10, P.IRON_0)
+	for at: Vector2i in [Vector2i(18, 40), Vector2i(20, 38), Vector2i(28, 39), Vector2i(30, 41), Vector2i(23, 41)]:
+		Pixel.rect(img, at.x, at.y, 2, 44 - at.y, P.FIRE_2)
+		Pixel.px(img, at.x, at.y, P.FIRE_3)
+	Pixel.ellipse(img, 24.0, 28.0, 16.0, 11.0, P.IRON_0)
+	Pixel.ellipse(img, 22.0, 26.0, 12.0, 8.0, P.IRON_1)
+	Pixel.rect(img, 11, 18, 26, 3, P.IRON_2)
+	Pixel.hline(img, 11, 18, 26, P.STEEL_2)
+	Pixel.ellipse(img, 24.0, 18.0, 11.0, 2.0, P.OUTLINE)
+	Pixel.hline(img, 16, 18, 16, P.GREEN_0)
+	for at: Vector2i in [Vector2i(20, 12), Vector2i(21, 9), Vector2i(27, 11), Vector2i(26, 7)]:
+		Pixel.blend_px(img, at.x, at.y, Color(P.CREAM_0, 0.7))
+
+
+static func _paint_still(img: Image) -> void:
+	# The pipe from the pot's neck over to the flask, coiling down.
+	Pixel.rect(img, 15, 7, 21, 2, P.ORANGE_0)
+	Pixel.hline(img, 15, 7, 21, P.ORANGE_2)
+	Pixel.rect(img, 34, 9, 2, 18, P.ORANGE_0)
+	for y: int in [12, 16, 20]:
+		Pixel.rect(img, 31, y, 8, 2, P.ORANGE_1)
+	# The fire and the stand under the pot.
+	for x: int in [8, 22]:
+		Pixel.vline(img, x, 38, 6, P.IRON_0)
+	for at: Vector2i in [Vector2i(12, 40), Vector2i(15, 39), Vector2i(18, 41)]:
+		Pixel.rect(img, at.x, at.y, 2, 44 - at.y, P.FIRE_2)
+		Pixel.px(img, at.x, at.y, P.FIRE_3)
+	# The copper pot, its dome and neck.
+	Pixel.rect(img, 13, 8, 4, 10, P.ORANGE_1)
+	Pixel.ellipse(img, 15.0, 19.0, 6.0, 4.0, P.ORANGE_1)
+	Pixel.ellipse(img, 15.0, 30.0, 11.0, 9.0, P.ORANGE_0)
+	Pixel.ellipse(img, 13.5, 28.5, 8.0, 6.5, P.ORANGE_1)
+	Pixel.ellipse(img, 11.0, 26.0, 2.5, 2.0, P.ORANGE_2)
+	# The glass flask the essence drips into.
+	Pixel.rect(img, 33, 27, 4, 5, Color(P.SKY_2, 0.8))
+	Pixel.ellipse(img, 35.0, 37.0, 7.0, 6.5, Color(P.SKY_1, 0.9))
+	Pixel.ellipse(img, 35.0, 39.5, 5.5, 3.5, P.MAGIC_1)
+	Pixel.px(img, 32, 34, Color(1, 1, 1, 0.9))
+
+
+static func _paint_crucible(img: Image) -> void:
+	for x: int in [9, 38]:
+		Pixel.vline(img, x, 36, 8, P.IRON_0)
+	Pixel.ellipse(img, 24.0, 34.0, 18.0, 7.0, P.IRON_0)
+	Pixel.ellipse(img, 24.0, 32.0, 16.0, 4.5, P.RED_0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7307
+	for y: int in range(28, 37):
+		for x: int in range(8, 41):
+			var dx := (x + 0.5 - 24.0) / 16.0
+			var dy := (y + 0.5 - 32.0) / 4.5
+			if dx * dx + dy * dy <= 1.0 and rng.randf() < 0.6:
+				Pixel.px(img, x, y, [P.FIRE_1, P.FIRE_3, P.RED_1][rng.randi_range(0, 2)])
+	# The clay cup, narrowing to its foot among the coals.
+	for y: int in range(14, 31):
+		var half := 10 - floori((y - 14) / 4.0)
+		Pixel.hline(img, 24 - half, y, half * 2, P.RED_0)
+		Pixel.px(img, 24 - half + 1, y, P.ORANGE_0)
+	Pixel.ellipse(img, 24.0, 14.5, 10.0, 2.5, P.OUTLINE)
+	Pixel.ellipse(img, 24.0, 15.0, 7.0, 1.5, P.FIRE_3)
+	for at: Vector2i in [Vector2i(20, 9), Vector2i(26, 7), Vector2i(23, 5)]:
+		Pixel.blend_px(img, at.x, at.y, Color(P.FIRE_4, 0.6))
+
+
+## A heap of a stock in a tool's dish, in the aspect's colours: a saucer,
+## with a mound on it while the bench holds any.
+static func heap(fill: Color, shade: Color, full: bool) -> Texture2D:
+	return _kept("heap_%s_%s_%s" % [fill.to_html(), shade.to_html(), full], func() -> Image:
+		var img := Pixel.blank(HEAP.x, HEAP.y)
+		Pixel.ellipse(img, 4.0, 7.0, 4.0, 1.6, P.STONE_0)
+		Pixel.hline(img, 1, 6, 6, P.STONE_2)
+		if full:
+			Pixel.ellipse(img, 4.0, 5.0, 3.0, 3.0, fill)
+			Pixel.hline(img, 2, 6, 4, shade)
+			Pixel.px(img, 3, 3, Color(1, 1, 1, 0.6))
+		return img)
+
+
+## The shallow wooden tray the materials lie in, `width` by `height` art
+## pixels: a rim, a floor of boards, its shadow on the desk.
+static func material_tray(width: int, height: int) -> Texture2D:
+	return _kept("material_tray_%d_%d" % [width, height], func() -> Image:
+		var img := Pixel.blank(width, height)
+		Pixel.blend_rect(img, 2, 2, width - 2, height - 2, Color(0, 0, 0, 0.3))
+		Pixel.rect(img, 0, 0, width - 2, height - 2, P.WOOD_2)
+		Pixel.rect(img, 3, 3, width - 8, height - 8, P.WOOD_3)
+		for y: int in range(3 + 10, height - 5, 10):
+			Pixel.hline(img, 3, y, width - 8, P.WOOD_2)
+		Pixel.hline(img, 0, 0, width - 2, P.WOOD_5)
+		Pixel.hline(img, 3, height - 6, width - 8, P.WOOD_4)
+		Pixel.frame(img, 0, 0, width - 2, height - 2, P.WOOD_0)
+		return img)
+
+
+## The bench board the alchemy tools stand on, over the hatch, `width` by
+## `height` art pixels: light oak planks in a dark frame, scorched here and
+## there, with its front edge and its shadow on the desk.
+static func bench(width: int, height: int) -> Texture2D:
+	return _kept("bench_%d_%d" % [width, height], func() -> Image:
+		var img := Pixel.blank(width, height)
+		var w := width - 2
+		var h := height - 2
+		Pixel.blend_rect(img, 2, 2, w, h, Color(0, 0, 0, 0.3))
+		Pixel.rect(img, 0, 0, w, h, P.WOOD_1)
+		Pixel.rect(img, 2, 2, w - 4, h - 9, P.WOOD_4)
+		for y: int in range(2 + 12, h - 7, 12):
+			Pixel.hline(img, 2, y, w - 4, P.WOOD_3)
+			Pixel.hline(img, 2, y + 1, w - 4, P.WOOD_5)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = width * 131 + height
+		for i: int in range(maxi(2, floori(w * h / 2400.0))):
+			var cx := rng.randi_range(10, w - 12)
+			var cy := rng.randi_range(8, h - 16)
+			var rx := rng.randi_range(3, 6)
+			Pixel.ellipse(img, cx, cy, rx, 2.5, P.WOOD_3)
+			Pixel.ellipse(img, cx, cy, rx - 2, 1.2, P.WOOD_2)
+		Pixel.hline(img, 2, 2, w - 4, P.WOOD_6)
+		Pixel.rect(img, 2, h - 7, w - 4, 5, P.WOOD_2)
+		Pixel.hline(img, 2, h - 7, w - 4, P.WOOD_5)
+		Pixel.frame(img, 0, 0, w, h, P.WOOD_0)
+		return img)

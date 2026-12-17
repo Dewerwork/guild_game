@@ -168,6 +168,12 @@ var town_activities: Dictionary = {}
 ## (dispatch puzzle K6; SheetKnowledge).
 var appraisal_stones: Dictionary = {}
 var trials: Dictionary = {}
+## The alchemy bench (dispatch puzzle K10; Alchemy): its processes, from
+## data/processes.json ({"categories", "processes": [{"id", "name", "tool",
+## "form", "form_name", "takes", "dry", "same_aspect"}]}), and its recipes,
+## from data/recipes.json ({"recipes": [{"id", "makes", "aspect", "needs"}]}).
+var processes: Dictionary = {}
+var recipes: Dictionary = {}
 ## What the clerk can make up about someone, from data/talk/inventions.json,
 ## in the file's order. See Inventions.
 var inventions: Array[Dictionary] = []
@@ -403,7 +409,8 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 			["lines_generic", "lines/generic.json"], ["lines_exchanges", "lines/exchanges.json"],
 			["talk_promises", "talk/promises.json"], ["town_households", "town/households.json"],
 			["town_names", "town/names.json"], ["town_activities", "town/activities.json"],
-			["appraisal_stones", "stones.json"], ["trials", "trials.json"]]:
+			["appraisal_stones", "stones.json"], ["trials", "trials.json"], ["processes", "processes.json"],
+			["recipes", "recipes.json"]]:
 		var doc: Variant = extras.get(pair[0], read_json(DATA_DIR.path_join(pair[1])))
 		data.set(pair[0], doc if doc is Dictionary else {})
 	data._inventions_doc = extras.get("inventions", read_json(DATA_DIR.path_join("talk/inventions.json")))
@@ -457,8 +464,10 @@ static func from_parts(classes_doc: Dictionary, quest_list: Array, adventurer_li
 	var reagents_doc: Variant = extras.get("reagents", read_json(DATA_DIR.path_join("reagents.json")))
 	data.reagents_doc = reagents_doc if reagents_doc is Dictionary else {}
 	for reagent: Variant in Reading.reagents(data):
-		# A reagent with a price is an item too, unless items.json has the id (Reading.validate says so).
-		if reagent is Dictionary and int(reagent.get("price", 0)) > 0 and not data.items.has(str(reagent.get("id", ""))):
+		# A reagent with a price, or one the bench makes (K10), is an item too,
+		# unless items.json has the id (Reading.validate says so).
+		if reagent is Dictionary and (int(reagent.get("price", 0)) > 0 or Alchemy.makes(data, str(reagent.get("id", "")))) \
+				and not data.items.has(str(reagent.get("id", ""))):
 			data.items[str(reagent["id"])] = Reading.item_of(reagent, data.reagents_doc)
 	var plot_doc: Dictionary = {"villains": PlotContent.freeze(extras.get("villains", [])),
 		"plots": PlotContent.freeze(extras.get("plots", [])), "problems": []} \
@@ -1262,6 +1271,7 @@ func validate() -> Array[String]:
 	problems.append_array(Puzzle.validate(self))
 	problems.append_array(Enchant.validate(self))
 	problems.append_array(Reading.validate(self))
+	problems.append_array(Alchemy.validate(self))
 	problems.append_array(Segments.validate(self))
 	problems.append_array(Beats.validate(self))
 	problems.append_array(Books.validate(self))

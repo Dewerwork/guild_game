@@ -1,0 +1,13 @@
+{
+  "about": "The alchemy bench's recipes (dispatch puzzle K10; brief 15; redesign 20.3). Each makes one of an item (makes) and is met by any stocks that answer its needs: a form, and an aspect, which is \"opposite\" for the opposite of the recipe's own aspect (Soul's is Soul) or left out for any. A recipe never names a material. The seven reagents follow their rarity: a common one from its aspect's powder, an uncommon one from its essence, and a rare one from its essence and its opposite's ash. The healing and consumable items wait for redesign 20.3's table (K-29). Draft: David's to change.",
+  "draft": true,
+  "recipes": [
+    {"id": "ember_salts", "makes": "ember_salts", "aspect": "fire", "needs": [{"form": "powder", "aspect": "fire"}]},
+    {"id": "hawk_down", "makes": "hawk_down", "aspect": "wind", "needs": [{"form": "powder", "aspect": "wind"}]},
+    {"id": "spring_water", "makes": "spring_water", "aspect": "water", "needs": [{"form": "powder", "aspect": "water"}]},
+    {"id": "red_clay", "makes": "red_clay", "aspect": "earth", "needs": [{"form": "powder", "aspect": "earth"}]},
+    {"id": "sage_ink", "makes": "sage_ink", "aspect": "mind", "needs": [{"form": "essence", "aspect": "mind"}]},
+    {"id": "bone_meal", "makes": "bone_meal", "aspect": "body", "needs": [{"form": "essence", "aspect": "body"}]},
+    {"id": "grave_wax", "makes": "grave_wax", "aspect": "soul", "needs": [{"form": "essence", "aspect": "soul"}, {"form": "ash", "aspect": "opposite"}]}
+  ]
+}

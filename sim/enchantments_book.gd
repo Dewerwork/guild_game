@@ -16,8 +16,9 @@ extends RefCounted
 ##     called right.
 ## What is written is kept in books_known under BOOK, as the other books'
 ## learning is: entry id -> key -> {"day", "source", "from": the item's id}.
-## The alchemy section and the materials index wait for alchemy (K10; the
-## requirements' question 1).
+## The alchemy section (the processes, then the recipes) is printed with the
+## bench on (Alchemy.on, K10); the materials index still waits (the
+## requirements' question 1, 5.3).
 ##
 ## view(sim) -> {} with reading off (Reading.on), else {"heading", "title",
 ## "subtitle", "sections": [section], "index_name", "indexes": [index]}. A section is
@@ -29,14 +30,17 @@ extends RefCounted
 ## A cell is {"text", "runes"?: [rune ids], "link"?: an id, "hand"?, "note"?,
 ## "faint"?}. An "id" names a block the book can turn to: "aspect_<aspect>",
 ## "rune_<rune>", "skill_<skill>", "cell_<aspect>_<aspect>", "tag_<tag>",
-## "curse_<kind>" (and "curse_maker"), "reagent_<reagent>", and the
-## headings "grid", "domain", "impact" and "mark". An index is the other
+## "curse_<kind>" (and "curse_maker"), "reagent_<reagent>",
+## "process_<process>", "recipe_<recipe>", and the headings "grid",
+## "domain", "impact", "mark", "processes" and "recipes". An index is the other
 ## books' shape: {"id", "heading", "lines": [{"text", "links", "hand"?,
 ## "note"?}]}.
 
 const BOOK := "enchantments"
 ## The sections in the order a reading goes (requirements 3).
 const SECTIONS: Array[String] = ["aspects", "runes", "skills", "pieces", "curses", "reading", "reagents"]
+## The section after them with the bench on (requirements 3).
+const ALCHEMY := "alchemy"
 ## Where the view is kept on the simulation (as metadata, never saved).
 const KEPT := &"enchantments_book_kept"
 ## Where the clerk's hand came from: the glass at the desk.
@@ -48,6 +52,14 @@ const MAKER_KEY := "mark"
 
 static func on(tuning: Tuning) -> bool:
 	return Reading.on(tuning)
+
+
+## The sections printed, in order: the alchemy section last, with the bench on.
+static func sections_of(tuning: Tuning) -> Array[String]:
+	var out := SECTIONS.duplicate()
+	if Alchemy.on(tuning):
+		out.append(ALCHEMY)
+	return out
 
 
 # --- What the clerk writes in -------------------------------------------------------
@@ -106,7 +118,7 @@ static func view(sim: Simulation) -> Dictionary:
 	var words := words_of(sim.data)
 	var sections: Array[Dictionary] = []
 	var named: Dictionary = words.get("sections", {})
-	for id: String in SECTIONS:
+	for id: String in sections_of(sim.tuning):
 		var said: Dictionary = named.get(id, {})
 		sections.append({"id": id, "name": str(said.get("name", id)), "intro": str(said.get("intro", "")),
 			"rows": Callable(EnchantmentsBook, "_" + id).call(sim)})
@@ -334,6 +346,62 @@ static func _reagents(sim: Simulation) -> Array[Dictionary]:
 	return out
 
 
+## Alchemy (K10): each process with its tool, what goes in and what comes
+## out; then the recipes, each a product and what it needs by form and
+## aspect, the opposite worked out (Alchemy.need_aspect).
+static func _alchemy(sim: Simulation) -> Array[Dictionary]:
+	var data := sim.data
+	var words := words_of(data)
+	var lines: Dictionary = words.get("alchemy_lines", {})
+	var headings: Dictionary = words.get("headings", {})
+	var columns: Dictionary = words.get("columns", {})
+	var forms := {}
+	var out: Array[Dictionary] = [{"kind": "heading", "text": str(headings.get("processes", "")), "id": "processes"}]
+	for record: Variant in Alchemy.processes(data):
+		var process := record as Dictionary
+		var takes := int(process.get("takes", 1))
+		forms[str(process.get("form", ""))] = str(process.get("form_name", ""))
+		var goes_in := str(lines.get("one" if takes == 1 else "many", "")).format({"count": Simulation.NUMBER_WORDS[mini(takes, 8)],
+			"dry": str(lines.get("dry", "")) if bool(process.get("dry", false)) else ""}).strip_edges().replace("  ", " ")
+		if bool(process.get("same_aspect", false)):
+			goes_in += " " + str(lines.get("one_aspect", ""))
+		out.append({"kind": "text", "id": "process_" + str(process.get("id", "")), "text": str(lines.get(
+			"process" if takes == 1 else "process_many", "")).format({"name": str(process.get("name", "")),
+				"tool": str(process.get("tool", "")).to_lower(), "in": _first_up(goes_in),
+				"form": str(process.get("form_name", "")).to_lower()})})
+	out.append({"kind": "text", "text": str(lines.get("materials", ""))})
+	out.append({"kind": "heading", "text": str(headings.get("recipes", "")), "id": "recipes"})
+	var rows: Array[Dictionary] = []
+	for record: Variant in Alchemy.recipes(data):
+		var recipe := record as Dictionary
+		var makes := str(recipe.get("makes", ""))
+		var aspect := str(recipe.get("aspect", ""))
+		var needs := PackedStringArray()
+		for need: Variant in recipe.get("needs", []):
+			var wants := Alchemy.need_aspect(data, recipe, need)
+			needs.append(str(lines.get("stock", "")).format({"aspect": aspect_name(data, wants) if not wants.is_empty()
+				else str(lines.get("any", "")), "form": str(forms.get(str((need as Dictionary).get("form", "")), "")).to_lower()}))
+		var said := str(lines.get("and", " and ")).join(needs).to_lower()
+		rows.append({"id": "recipe_" + str(recipe.get("id", "")), "cells": [
+			{"text": data.item_name(makes), "link": "reagent_" + makes if _is_reagent(data, makes) else ""},
+			{"text": aspect_name(data, aspect), "runes": [aspect], "link": "aspect_" + aspect},
+			{"text": _first_up(said)}]})
+	out.append(_table([columns.get("product"), columns.get("aspect"), columns.get("needs")], rows))
+	out.append({"kind": "text", "text": str(lines.get("keeps", ""))})
+	return out
+
+
+static func _is_reagent(data: GameData, id: String) -> bool:
+	for record: Variant in Reading.reagents(data):
+		if str((record as Dictionary).get("id", "")) == id:
+			return true
+	return false
+
+
+static func _first_up(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
+
+
 ## The names of the parts whose record names an aspect as their reagent.
 static func parts_for(data: GameData, aspect: String) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -373,6 +441,12 @@ static func _names_index(sim: Simulation, sections: Array[Dictionary]) -> Dictio
 		add.call(sim.data.tag_label(tag), "tag_" + tag, "tag")
 	for record: Variant in Reading.reagents(sim.data):
 		add.call(str((record as Dictionary).get("name", "")), "reagent_" + str((record as Dictionary).get("id", "")), "reagent")
+	if Alchemy.on(sim.tuning):
+		for record: Variant in Alchemy.processes(sim.data):
+			add.call(str((record as Dictionary).get("name", "")), "process_" + str((record as Dictionary).get("id", "")), "process")
+		for record: Variant in Alchemy.recipes(sim.data):
+			add.call(sim.data.item_name(str((record as Dictionary).get("makes", ""))),
+				"recipe_" + str((record as Dictionary).get("id", "")), "recipe")
 	var lines: Array[Dictionary] = []
 	for name: String in by_name:
 		var links: Array = by_name[name]
