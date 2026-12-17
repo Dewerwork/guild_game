@@ -1,14 +1,12 @@
 class_name MapNotes
 extends RefCounted
 ## Stage M4 of the regional map (brief section 9): the clerk's map as it
-## grows. It starts as the old survey has it. After a debrief, every cell the
-## party crossed is charted and every cell beside one is at least sketchy
-## (MAP-6, MB40), and the trip is drawn on it in pencil, with the route the
-## clerk planned faint beside it (MAP-7). Places on the cells it shows are
-## known. A search sent after a party looks along the route the clerk
-## planned. Kept in Simulation.map_notes:
-##   "survey": {cell index (a string): Region.SURVEY index}, only where it
-##   shows more than the old survey;
+## grows. It is charted from the start, every place on it (M10, MAP-6): what
+## fills it is what the clerk learns of what is happening. After a debrief
+## the trip is drawn on it in pencil, with the route the clerk planned faint
+## beside it (MAP-7). A search sent after a party looks along the route the
+## clerk planned. Kept in Simulation.map_notes (a save from before M10 may
+## also hold "survey", the cells its trips charted, which nothing reads):
 ##   "trips": [{"party_id", "quest_id", "cells": [[x, y], ...] (the cells
 ##   walked, there and home), "planned": [[x, y], ...] (the route there shown
 ##   at dispatch), "day"}], the last map.pencil_most debriefed, oldest first;
@@ -29,7 +27,6 @@ extends RefCounted
 ## The map is what the clerk knows: what the parties saw, never the true
 ## state of a cell they did not cross or stand beside.
 
-const SURVEY := "survey"
 const TRIPS := "trips"
 const NOTES := "notes"
 const MARKERS := "markers"
@@ -66,22 +63,7 @@ static func on(tuning: Tuning) -> bool:
 	return Navigation.on(tuning) and tuning.has("map.enabled") and bool(tuning.value("map.enabled"))
 
 
-## What the clerk's map shows of each cell, as Region.SURVEY indexes: the old
-## survey's, and more where trips have filled it in.
-static func known(sim: Simulation) -> PackedByteArray:
-	var states := Region.map().survey_states()
-	if not on(sim.tuning):
-		return states
-	var shown: Dictionary = sim.map_notes.get(SURVEY, {})
-	for key: Variant in shown:
-		var at := int(str(key))
-		if at >= 0 and at < states.size():
-			states[at] = mini(states[at], int(shown[key]))
-	return states
-
-
-## After a debrief (MAP-6, MAP-7): the cells the party crossed charted, those
-## beside them at least sketchy, and its trip in pencil; a job done is struck
+## After a debrief (MAP-7): its trip in pencil; a job done is struck
 ## from the map (MRK-5). Nothing with the map off, or for a party that walked
 ## no trip.
 static func after_debrief(sim: Simulation, party: Party, quest: Quest) -> void:
@@ -89,17 +71,11 @@ static func after_debrief(sim: Simulation, party: Party, quest: Quest) -> void:
 		job_done(sim, quest)
 	if not on(sim.tuning) or party.trip.is_empty():
 		return
-	var region := Region.map()
-	var old := region.survey_states()
-	var shown: Dictionary = sim.map_notes.get_or_add(SURVEY, {})
 	var walked: Array = []
 	for entry: Array in party.trip.get("cells", []):
 		var cell := Vector2i(int(entry[0]), int(entry[1]))
 		if walked.is_empty() or (walked[walked.size() - 1] as Array) != [cell.x, cell.y]:
 			walked.append([cell.x, cell.y])
-		_show(shown, old, region.index(cell), 0)
-		for step: Vector2i in Routes.STEPS:
-			_show(shown, old, region.index(cell + step), 1)
 	var trips: Array = sim.map_notes.get_or_add(TRIPS, [])
 	trips.append({"party_id": party.id, "quest_id": quest.id, "cells": walked,
 		"planned": party.route_out.duplicate(true), "day": sim.calendar.day})
@@ -122,7 +98,7 @@ static func lines(sim: Simulation) -> Array[Dictionary]:
 ## RoutePlans.map_view draws, and its layers:
 ##   "lie": a row a string per row of cells, how hard each cell the map shows
 ##   is to cross, "0" (open ground or a way) to "4" (three times open
-##   ground), " " for a blank cell or one nobody can cross (MAP-5);
+##   ground), " " for one nobody can cross (MAP-5);
 ##   "away": [{"name", "x", "y", "where"}], each party away on the road,
 ##   where it should be on the clerk's route (FIX-3);
 ##   "open": [{"title", "x", "y"}], each job posted and not taken (on the
@@ -134,7 +110,7 @@ static func lines(sim: Simulation) -> Array[Dictionary]:
 ##   long ago (MAP-10: the map has them now, not the tracking book); then the
 ##   desk's own markers, as marker_view gives them;
 ##   "danger": a string per row, the desk's guess at each cell's danger
-##   (MAP-8), as Region.DANGERS letters, " " for a blank cell: from its
+##   (MAP-8), as Region.DANGERS letters: from its
 ##   terrain (route.estimate_by_terrain), raised by what the desk has been
 ##   told for certain (danger_from);
 ##   "notes": the clerk's notes, [{"x", "y", "text", "day"}];
@@ -145,15 +121,14 @@ static func view(sim: Simulation) -> Dictionary:
 		return {}
 	var out := RoutePlans.map_view(sim)
 	var region := Region.map()
-	var survey := known(sim)
-	var costs := RoutePlans.costs(sim.tuning, survey)
+	var costs := RoutePlans.costs(sim.tuning)
 	var lie: Array[String] = []
 	for y: int in range(region.size):
 		var row := ""
 		for x: int in range(region.size):
 			var at := region.index(Vector2i(x, y))
 			var days := Routes.cell_days(region, at, costs) / region.cell_days
-			row += " " if survey[at] == Region.BLANK or days <= 0.0 else str(clampi(ceili((days - 1.0) / 0.5 - 0.001), 0, 4))
+			row += " " if days <= 0.0 else str(clampi(ceili((days - 1.0) / 0.5 - 0.001), 0, 4))
 		lie.append(row)
 	out["lie"] = lie
 	var away: Array[Dictionary] = []
@@ -162,7 +137,7 @@ static func view(sim: Simulation) -> Dictionary:
 			continue
 		var quest: Quest = sim.quests[party.quest_id]
 		var cell := spot(party, quest, sim.calendar.day)
-		if cell != RoutePlans.NO_CELL and survey[region.index(cell)] != Region.BLANK:
+		if cell != RoutePlans.NO_CELL:
 			away.append({"name": quest.title, "x": cell.x, "y": cell.y,
 				"where": Journeys.where(party, quest, sim.calendar.day, sim.tuning, sim)})
 	out["away"] = away
@@ -170,7 +145,7 @@ static func view(sim: Simulation) -> Dictionary:
 	for quest_id: String in sim.board + sim.desk_slips:
 		var quest: Quest = sim.quests[quest_id]
 		var at := RoutePlans.site(quest)
-		if at != RoutePlans.NO_CELL and survey[region.index(at)] != Region.BLANK:
+		if at != RoutePlans.NO_CELL:
 			open.append({"title": quest.title, "x": at.x, "y": at.y})
 	out["open"] = open
 	var markers: Array[Dictionary] = []
@@ -205,7 +180,7 @@ static func view(sim: Simulation) -> Dictionary:
 			var cell := Vector2i(x, y)
 			var guess := Region.DANGERS.find(str(by_terrain.get(region.terrain(cell), "F")))
 			guess = maxi(guess, int(raised.get(cell, guess)))
-			row += " " if survey[region.index(cell)] == Region.BLANK else Region.DANGERS[maxi(0, guess)]
+			row += Region.DANGERS[maxi(0, guess)]
 		danger.append(row)
 	out["danger"] = danger
 	out["notes"] = (sim.map_notes.get(NOTES, []) as Array).duplicate(true)
@@ -671,17 +646,16 @@ static func off_route(sim: Simulation, party: Party) -> bool:
 	return least > sim.tuning.get_int("search.off_route_cells")
 
 
-## The name of the place nearest a cell among those the clerk's map shows.
+## The name of the place nearest a cell on the clerk's map.
 static func _nearest_place(sim: Simulation, cell: Vector2i) -> String:
 	var place_id := nearest_place_id(sim, cell)
 	return str(Region.map().places[place_id].get("name", place_id)) if not place_id.is_empty() else ""
 
 
-## The id of the place nearest a cell among those the clerk's map shows, or
-## "" when it shows none.
-static func nearest_place_id(sim: Simulation, cell: Vector2i) -> String:
+## The id of the place nearest a cell on the clerk's map, which shows every
+## place (M10, CHT-2), or "" when the region has none.
+static func nearest_place_id(_sim: Simulation, cell: Vector2i) -> String:
 	var region := Region.map()
-	var survey := known(sim)
 	var best := ""
 	var least := INF
 	var ids := region.places.keys()
@@ -689,8 +663,6 @@ static func nearest_place_id(sim: Simulation, cell: Vector2i) -> String:
 	for place_id: String in ids:
 		var place: Dictionary = region.places[place_id]
 		var at := Vector2i(int(place["x"]), int(place["y"]))
-		if survey[region.index(at)] == Region.BLANK:
-			continue
 		var gap := Vector2(at - cell).length()
 		if gap < least:
 			least = gap
@@ -712,11 +684,3 @@ static func _harm_weight(harm: Dictionary) -> int:
 
 static func _cell(entry: Array) -> Vector2i:
 	return Vector2i(int(entry[0]), int(entry[1]))
-
-
-static func _show(shown: Dictionary, old: PackedByteArray, at: int, state: int) -> void:
-	if at < 0 or at >= old.size():
-		return
-	var now := mini(old[at], int(shown.get(str(at), old[at])))
-	if state < now:
-		shown[str(at)] = state

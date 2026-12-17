@@ -78,14 +78,13 @@ func _cells(trip: Dictionary, from: int, to: int) -> Array[Vector2i]:
 	return out
 
 
-## The first cell on the map with this terrain, survey and no way.
-func _off_way(terrain: String, survey: String) -> Vector2i:
+## The first cell on the map with this terrain and no way.
+func _off_way(terrain: String) -> Vector2i:
 	var region := _region()
 	for y: int in range(region.size):
 		for x: int in range(region.size):
 			var cell := Vector2i(x, y)
-			if region.terrain(cell) == terrain and region.survey(cell) == survey and region.way(cell).is_empty() \
-					and not region.is_landmark(cell):
+			if region.terrain(cell) == terrain and region.way(cell).is_empty() and not region.is_landmark(cell):
 				return cell
 	return RoutePlans.NO_CELL
 
@@ -121,22 +120,21 @@ func test_with_navigation_off_no_trip_is_walked() -> void:
 func test_the_follow_chance_reads_the_ground_the_party_and_the_map() -> void:
 	var region := _region()
 	var tuning := _tuning()
-	var known := region.survey_states()
-	var charted := _off_way("plains", "charted")
-	var blank := _off_way("plains", "blank")
-	assert_ne(charted, RoutePlans.NO_CELL)
-	assert_ne(blank, RoutePlans.NO_CELL)
-	assert_eq(Navigation.follow_chance(region, charted, known, "summer", 0.0, tuning), 95, "plains 85, charted +10")
-	assert_eq(Navigation.follow_chance(region, blank, known, "summer", 0.0, tuning), 70, "plains 85, blank -15")
-	assert_eq(Navigation.follow_chance(region, charted, known, "winter", 0.0, tuning), 85, "snow hides the way: -10")
-	assert_eq(Navigation.follow_chance(region, charted, known, "summer", -30.0, tuning), 65, "the party's points")
-	assert_eq(Navigation.follow_chance(region, blank, known, "summer", -60.0, tuning), 30, "never below nav.follow_min")
+	var plains := _off_way("plains")
+	assert_ne(plains, RoutePlans.NO_CELL)
+	assert_eq(Navigation.follow_chance(region, plains, "summer", 0.0, tuning), 95, "plains 85, the map +10 (CHT-4)")
+	assert_eq(Navigation.follow_chance(region, Vector2i(0, 0), "summer", 0.0, tuning),
+		Navigation.follow_chance(region, _off_way(region.terrain(Vector2i(0, 0))), "summer", 0.0, tuning),
+		"a corner the old survey left blank is as well mapped as any")
+	assert_eq(Navigation.follow_chance(region, plains, "winter", 0.0, tuning), 85, "snow hides the way: -10")
+	assert_eq(Navigation.follow_chance(region, plains, "summer", -30.0, tuning), 65, "the party's points")
+	assert_eq(Navigation.follow_chance(region, plains, "summer", -90.0, tuning), 30, "never below nav.follow_min")
 	var road := RoutePlans.NO_CELL
 	for cell: Vector2i in [region.guild, region.guild + Vector2i(0, -1), region.guild + Vector2i(1, 0)]:
 		if region.way(cell) == "road":
 			road = cell
 	assert_ne(road, RoutePlans.NO_CELL, "a road leaves the guild")
-	assert_eq(Navigation.follow_chance(region, road, known, "winter", 0.0, tuning), 98, "a road, held at nav.follow_max")
+	assert_eq(Navigation.follow_chance(region, road, "winter", 0.0, tuning), 98, "a road, held at nav.follow_max")
 
 
 func test_the_party_terms_count_skill_nerve_and_morale() -> void:
@@ -251,7 +249,7 @@ func test_the_road_is_the_cells_walked() -> void:
 
 func test_terrain_gives_its_tags_where_enough_of_it_was_crossed() -> void:
 	var sim := _sim(PLACE)
-	var forest := _off_way("forest", "charted")
+	var forest := _off_way("forest")
 	var cells: Array = [[_region().guild.x, _region().guild.y, 0.0]]
 	for i: int in range(4):
 		cells.append([forest.x, forest.y, 0.1 * float(i + 1)])

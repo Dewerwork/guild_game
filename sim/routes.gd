@@ -12,9 +12,8 @@ extends RefCounted
 ##
 ## A cost table (table()) is worked out once for a season and a party and
 ## passed to the searches. A plan on the clerk's map (RoutePlans, M2) has no
-## season, and its table holds what the map shows: a blank cell costs the
-## same whatever is really there, with no way through it. Static functions
-## only.
+## season: the map is charted from the start (M10), so it shows the ground as
+## it always is. Static functions only.
 
 ## How much longer a diagonal step is.
 const DIAGONAL := 1.41421356
@@ -55,9 +54,7 @@ static func season_rules(tuning: Tuning, season: String) -> Dictionary:
 ## days per terrain index (0 for none), "way": days per way kind index,
 ## "crossing": factor per crossing kind, "closed": {cell index: true},
 ## "least": the least days a step can take}. party may hold "off_way", a
-## factor on terrain away from the ways (M2). A plan on the clerk's map adds
-## "survey" (what the map shows of each cell, Region.SURVEY indexes) and
-## "blank" (what a blank cell costs, in multiples of open ground).
+## factor on terrain away from the ways (M2).
 static func table(region: Region, tuning: Tuning, season: String = BASELINE, party: Dictionary = {}) -> Dictionary:
 	var rules := season_rules(tuning, season)
 	var factors: Dictionary = rules["days"]
@@ -90,8 +87,6 @@ static func table(region: Region, tuning: Tuning, season: String = BASELINE, par
 static func cell_days(region: Region, at: int, costs: Dictionary) -> float:
 	if (costs["closed"] as Dictionary).has(at):
 		return 0.0
-	if _blank(at, costs):
-		return float(costs["blank"]) * region.cell_days
 	var terrain_days: float = (costs["terrain"] as PackedFloat64Array)[region.terrain_index(at)]
 	var days := terrain_days
 	var way := region.way_at(at)
@@ -118,7 +113,7 @@ static func step_days(region: Region, from: Vector2i, to: Vector2i, costs: Dicti
 			return 0.0
 		days = region.cell_days
 	if from.x != to.x and from.y != to.y:
-		if _squeezed(region, from, to, costs):
+		if _squeezed(region, from, to):
 			return 0.0
 		days *= DIAGONAL
 	return days
@@ -269,7 +264,7 @@ static func _all_from(region: Region, from: Vector2i, costs: Dictionary) -> Pack
 			var days := step_days(region, cell, next, costs)
 			if days <= 0.0:
 				# A place on a cell nobody can cross is still reached: from its edge.
-				if not region.places_at(next).is_empty() and not _squeezed(region, cell, next, costs):
+				if not region.places_at(next).is_empty() and not _squeezed(region, cell, next):
 					days = region.cell_days * (DIAGONAL if step.x != 0 and step.y != 0 else 1.0)
 					if best[at] + days < best[next_at]:
 						best[next_at] = best[at] + days
@@ -282,17 +277,12 @@ static func _all_from(region: Region, from: Vector2i, costs: Dictionary) -> Pack
 
 
 ## True when a diagonal step slips between two water cells, and is not a way
-## running on (both ends on a way). On the clerk's map, only water it shows.
-static func _squeezed(region: Region, from: Vector2i, to: Vector2i, costs: Dictionary = {}) -> bool:
+## running on (both ends on a way).
+static func _squeezed(region: Region, from: Vector2i, to: Vector2i) -> bool:
 	for side: Vector2i in [Vector2i(to.x, from.y), Vector2i(from.x, to.y)]:
-		if not WATER.has(region.terrain(side)) or _blank(region.index(side), costs):
+		if not WATER.has(region.terrain(side)):
 			return false
 	return region.way(from).is_empty() or region.way(to).is_empty()
-
-
-## True when a plan on the clerk's map has a cell blank.
-static func _blank(at: int, costs: Dictionary) -> bool:
-	return costs.has("survey") and at >= 0 and (costs["survey"] as PackedByteArray)[at] == Region.BLANK
 
 
 ## The least days left from a cell to the goal: the octile distance at the

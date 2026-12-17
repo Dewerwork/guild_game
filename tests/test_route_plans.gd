@@ -4,13 +4,14 @@ extends GutTest
 ## clerk's waypoints; a party plans its own with what its Survival,
 ## Wilderness and nerve make of the ground, argues for it when it is better
 ## for them, and one draw at dispatch settles which it takes. The clerk's
-## map never shows what a blank cell really holds.
+## map is charted from the start (M10) and never shows what is happening on
+## the true map.
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"region.enabled": true, "route.enabled": true}
 ## A cautious party's own route keeps to the ways where the desk's leaves
 ## them (worked out on the real map).
-const CAUTIOUS_PLACE := "coldwater"
+const CAUTIOUS_PLACE := "wendle"
 
 
 func _region() -> Region:
@@ -24,7 +25,7 @@ func _tuning(overrides: Dictionary = {}) -> Tuning:
 
 
 func _desk() -> Dictionary:
-	return RoutePlans.costs(_tuning(), _region().survey_states())
+	return RoutePlans.costs(_tuning())
 
 
 ## A sim with one quest at a region place and the people given, quiet.
@@ -51,29 +52,15 @@ func _members(sim: Simulation, ids: Array) -> Array[Adventurer]:
 	return out
 
 
-## A blank cell with a way through it on the true map.
-func _blank_way_cell() -> Vector2i:
+func test_the_desk_plans_on_the_map_charted_from_the_start() -> void:
 	var region := _region()
-	for y: int in range(region.size):
-		for x: int in range(region.size):
-			var cell := Vector2i(x, y)
-			if region.survey(cell) == "blank" and not region.way(cell).is_empty():
-				return cell
-	return RoutePlans.NO_CELL
-
-
-func test_the_desk_plans_on_what_its_map_shows() -> void:
-	var region := _region()
-	var cell := _blank_way_cell()
-	assert_ne(cell, RoutePlans.NO_CELL, "the map has a way across country the survey left blank")
 	var desk := _desk()
-	assert_almost_eq(Routes.cell_days(region, region.index(cell), desk), 1.5 * region.cell_days, 0.0001,
-		"a blank cell costs route.blank_days, whatever is there, with no way through it")
-	var known := Vector2i(region.guild.x + 1, region.guild.y)
-	assert_ne(region.survey(known), "blank")
-	assert_almost_eq(Routes.cell_days(region, region.index(known), desk),
-		Routes.cell_days(region, region.index(known), Routes.table(region, _tuning(), Routes.NO_SEASON)), 0.0001,
-		"a charted cell costs what it costs")
+	var plain := Routes.table(region, _tuning(), Routes.NO_SEASON)
+	# The corners were blank on the old survey; the map shows them as they are (M10, CHT-3).
+	for cell: Vector2i in [Vector2i(0, 0), Vector2i(63, 63), Vector2i(region.guild.x + 1, region.guild.y)]:
+		assert_almost_eq(Routes.cell_days(region, region.index(cell), desk),
+			Routes.cell_days(region, region.index(cell), plain), 0.0001, "%s costs what it costs" % cell)
+	assert_false(desk.has("survey") or desk.has("blank"), "nothing on the map is blank")
 
 
 func test_a_skilled_party_pays_less_off_the_ways_and_a_timid_one_is_cautious() -> void:
@@ -150,8 +137,7 @@ func _known_lake() -> Vector2i:
 	var region := _region()
 	for y: int in range(region.size):
 		for x: int in range(region.size):
-			if region.terrain(Vector2i(x, y)) == "lake" and region.survey(Vector2i(x, y)) != "blank" \
-					and region.places_at(Vector2i(x, y)).is_empty():
+			if region.terrain(Vector2i(x, y)) == "lake" and region.places_at(Vector2i(x, y)).is_empty():
 				return Vector2i(x, y)
 	return RoutePlans.NO_CELL
 
@@ -251,14 +237,14 @@ func test_the_desk_guesses_the_danger_from_the_map_it_has() -> void:
 	var view := sim.route_view("q1", ["a1"])
 	var guess := str(view["out"]["guess"])
 	assert_false(guess.is_empty())
-	assert_string_contains(guess, "unmapped", "the route crosses blank country")
+	assert_false(guess.contains("unmapped"), "no country is unmapped (M10)")
 	var region := _region()
 	var near := RoutePlans.danger_guess(sim, [region.guild])
 	assert_eq(near, "Quiet country", "the guild's own fields")
 	assert_eq(RoutePlans.danger_guess(sim, []), "")
 
 
-func test_the_clerks_map_shows_nothing_of_a_blank_cell() -> void:
+func test_the_clerks_map_shows_every_cell_place_and_way() -> void:
 	var sim := _sim(CAUTIOUS_PLACE, [_bold("a1")])
 	H.post(sim, "q1", "D")
 	var map: Dictionary = sim.route_view("q1", ["a1"])["map"]
@@ -267,15 +253,16 @@ func test_the_clerks_map_shows_nothing_of_a_blank_cell() -> void:
 	assert_eq(map["guild"], [region.guild.x, region.guild.y])
 	for y: int in range(region.size):
 		for x: int in range(region.size):
-			var blank := region.survey(Vector2i(x, y)) == "blank"
-			assert_eq(str(map["terrain"][y])[x] == " ", blank)
-			if not blank:
-				assert_eq(str(map["terrain"][y])[x], RoutePlans.TERRAIN_LETTERS[Region.TERRAINS.find(region.terrain(Vector2i(x, y)))])
-	for place: Dictionary in map["places"]:
-		assert_ne(region.survey(Vector2i(int(place["x"]), int(place["y"]))), "blank")
-	for way: Dictionary in map["ways"]:
-		for cell: Array in way["cells"]:
-			assert_ne(region.survey(Vector2i(int(cell[0]), int(cell[1]))), "blank")
+			assert_eq(str(map["terrain"][y])[x], RoutePlans.TERRAIN_LETTERS[Region.TERRAINS.find(region.terrain(Vector2i(x, y)))])
+	assert_eq(map["places"].size(), region.places.size(), "every place from the start (CHT-2)")
+	assert_eq(map["ways"].size(), region.ways.size(), "every way, whole")
+	assert_false(map.has("survey"), "the old survey is not read (CHT-6)")
+	assert_eq(str(map["town"]), "Thornwick", "the home town, drawn on the guild's cell (MAP-11)")
+	assert_eq(map["areas"].size(), region.areas.size(), "every area named on the map")
+	for area: Dictionary in map["areas"]:
+		assert_eq(area.keys(), ["name", "kind", "x", "y"], "an area's name and middle, never its danger")
+		var cell := Vector2i(roundi(float(area["x"])), roundi(float(area["y"])))
+		assert_true(region.in_bounds(cell), "%s's middle is on the map" % area["name"])
 	# The writers' notes stay in the file.
 	var text := JSON.stringify(map)
 	var file: Dictionary = GameData.read_json(Region.MAP)

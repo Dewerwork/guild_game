@@ -1,15 +1,17 @@
 extends Control
-## The clerk's map, drawn as on paper (regional map M2, MAP-9): blank cells
-## bare, sketchy ones in a faint wash, charted ones in a stronger one, the
-## terrain as hatching, the ways as lines (a road solid, a path dashed, a
-## trail dotted), places as small marks, the guild as a filled square and
-## the job's place ringed in red. On the dispatch form it carries the route
-## there in ink and the route home dashed, with the days of each written
-## beside it, the clerk's waypoints as small rings, and the party's own way
-## in pencil once they have said they would rather take it.
+## The clerk's map, drawn as a regular map (regional map M10, MAP-11,
+## MAP-12): the ground in its colours, woods, hills and mountains drawn as
+## trees and peaks, the rivers winding, the roads as lines, each place as a
+## small picture with its name beside it and the areas named across them;
+## a compass and a scale where there is room (MapDrawing draws all that).
+## The whole map is charted from the start (MAP-6, CHT-1). On the dispatch
+## form it carries the route there in ink and the route home dashed, with
+## the days of each written beside it, the clerk's waypoints as small rings,
+## the job's place ringed in red, and the party's own way in pencil once
+## they have said they would rather take it.
 ##
-## It shows the part of the map that matters: the country the survey shows,
-## the routes and the job's place, with a margin, as a square.
+## It shows the part of the map that matters: the routes and the job's
+## place, with a margin, as a square; or the whole map.
 ##
 ## A click on a cell asks for a waypoint on the route there; with Shift, on
 ## the route home (cell_clicked). It draws only the views it is given
@@ -18,39 +20,30 @@ extends Control
 ##
 ## As the clerk's own map (regional map M4, MAP-4, MAP-5), it draws the
 ## whole map with the layers MapNotes.view adds, each shown unless `layers`
-## says false: "terrain", "ways", "lie" (the lie of the land as a wash, darker
-## for harder ground), "pencil", "open" (the jobs posted, small
-## crosses), "away" (parties where they should be, small rings),
-## "markers" (the plot's facts and the desk's own, a dot ringed as far as it
-## may be off, with where a thing that moves was seen before; only those
-## heard of within `within_days`, MRK-8), "danger" (the desk's guess, a red
-## wash darker for worse) and "notes" (the clerk's own, a short stroke of
-## ink). `picked` rings the cell the clerk is writing a note at.
+## says false: "terrain", "ways", "lie" (the lie of the land as a wash,
+## darker for harder ground), "pencil" (the trips, in graphite), "open" (the
+## jobs posted), "away" (parties where they should be), "markers" (the
+## plot's facts and the desk's own, drawn alike, with where a thing that
+## moves was seen before; only those heard of within `within_days`, MRK-8),
+## "danger" (the desk's guess, a red wash darker for worse) and "notes" (the
+## clerk's own). The marks look as MapMarks draws them (MRK-1, MRK-10),
+## about half size on the small map on the desk. `picked` rings the cell
+## the clerk is writing a note at.
 
 signal cell_clicked(cell: Vector2i, home: bool)
 
 const UiKit := preload("res://ui/ui_kit.gd")
+const MapDrawing := preload("res://ui/map/map_drawing.gd")
+const MapMarks := preload("res://ui/map/map_marks.gd")
 
-const WASH_SKETCHY := Color(0.55, 0.45, 0.30, 0.10)
-const WASH_CHARTED := Color(0.55, 0.45, 0.30, 0.22)
-const WATER := Color(0.36, 0.47, 0.55, 0.55)
 const PENCIL := Color(0.42, 0.42, 0.42, 0.9)
-## The clerk's own ink, for a level raised by hand (MB50): judgement told
-## apart from evidence.
-const CLERK_INK := Color(0.12, 0.30, 0.52)
-## The danger letters from the least, as the game ranks them: a wash for each
-## above the least.
-const DANGER_LETTERS := "FEDCBAS"
-## The lie of the land: a brown wash, darker for harder ground (MAP-5).
-const LIE := Color(0.40, 0.28, 0.16)
+## The least the marks are scaled to, on the small map on the desk.
+const SMALL_MARKS := 0.55
 const LABEL_SIZE := UiKit.SMALLEST_TEXT
 ## How far from a place a click still names it, in cells.
 const NEAR := 1
 ## Cells of margin round what the map shows.
 const MARGIN := 2
-## Kinds of place drawn as a small triangle: what a lost party knows when it
-## reaches it.
-const LANDMARKS: Array[String] = ["landmark", "crag", "cairn", "pass", "bridge", "ford"]
 
 var _map: Dictionary = {}
 var _routes: Dictionary = {}
@@ -62,8 +55,12 @@ var _span := 64
 var layers: Dictionary = {}
 ## The whole map, not the country around what is drawn.
 var whole := false
+## The double border, the compass and the scale, where there is room.
+var framed := true
 ## The cell being written at, ringed, or (-1, -1).
 var picked := Vector2i(-1, -1)
+## The names written on the map when it was last drawn: places' and areas'.
+var named: Array[String] = []
 ## Markers heard of within this many days of the map's day show; 0 shows
 ## them all (MRK-8: a cluster of sightings over four weeks).
 var within_days := 0
@@ -74,6 +71,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	custom_minimum_size = Vector2(320, 320)
+	# The washes are scaled up smoothly from a pixel a cell (MAP-12).
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 ## What to draw: the clerk's map, the routes on it (or {}), and whether the
@@ -91,8 +90,8 @@ func cells() -> int:
 	return int(_map.get("size", 64))
 
 
-## Fits the window to the country the survey shows, the routes and the
-## job's place, with a margin; the whole map when there is none of them.
+## Fits the window to the routes and the job's place, with a margin; the
+## whole map when there are none.
 func _frame() -> void:
 	if whole:
 		_origin = Vector2i.ZERO
@@ -100,13 +99,6 @@ func _frame() -> void:
 		return
 	var low := Vector2i(cells(), cells())
 	var high := Vector2i(-1, -1)
-	var states: Array = _map.get("survey", [])
-	for y: int in range(states.size()):
-		var row := str(states[y])
-		for x: int in range(row.length()):
-			if row[x] != "b":
-				low = Vector2i(mini(low.x, x), mini(low.y, y))
-				high = Vector2i(maxi(high.x, x), maxi(high.y, y))
 	var marks: Array = []
 	if not _routes.is_empty():
 		marks.append(_routes["site"])
@@ -200,77 +192,73 @@ func _get_tooltip(at_position: Vector2) -> String:
 func _draw() -> void:
 	if _map.is_empty():
 		return
-	var side := cell_size()
-	draw_rect(Rect2(Vector2.ZERO, Vector2(_span, _span) * side), UiKit.PAPER_BORDER, false, 1.0)
-	for y: int in range(_origin.y, mini(_origin.y + _span, (_map["survey"] as Array).size())):
-		var states := str(_map["survey"][y])
-		var terrain := str(_map["terrain"][y])
-		for x: int in range(_origin.x, mini(_origin.x + _span, states.length())):
-			if states[x] == "b":
-				continue
-			var rect := Rect2(Vector2(x - _origin.x, y - _origin.y) * side, Vector2(side, side))
-			draw_rect(rect, WASH_CHARTED if states[x] == "c" else WASH_SKETCHY)
-			if shows("lie") and _map.has("lie"):
-				var grade := str(_map["lie"][y])[x]
-				if grade != " " and grade != "0":
-					draw_rect(rect, Color(LIE, 0.09 * float(int(grade))))
-			if shows("danger") and _map.has("danger"):
-				var rank := DANGER_LETTERS.find(str(_map["danger"][y])[x])
-				if rank > 0:
-					draw_rect(rect, Color(UiKit.INK_DANGER, 0.07 * float(rank)))
-			if shows("terrain"):
-				_draw_terrain(terrain[x], rect, 0.7 if states[x] == "c" else 0.35)
-	if shows("ways"):
-		for way: Dictionary in _map.get("ways", []):
-			_draw_way(way)
-		for crossing: Dictionary in _map.get("crossings", []):
-			_draw_crossing(crossing)
+	var drawing := MapDrawing.new(self, _map, _origin, _span, cell_size(), layers)
+	drawing.draw(_keep_clear(), framed)
+	named = drawing.named
 	if shows("pencil"):
 		_draw_pencil()
-	for place: Dictionary in _map.get("places", []):
-		_draw_place(place)
-	var guild: Array = _map["guild"]
-	var at := centre(Vector2i(int(guild[0]), int(guild[1])))
-	draw_rect(Rect2(at - Vector2(side, side) * 0.6, Vector2(side, side) * 1.2), UiKit.INK)
 	_draw_marks()
 	if not _routes.is_empty():
 		_draw_routes()
 
 
-## The wall map's marks (MAP-4): the plot's markers, the jobs on the board and
-## the parties away.
+## Where the marks and routes go over the drawing, which the names keep
+## clear of.
+func _keep_clear() -> Array[Rect2]:
+	var side := cell_size()
+	var out: Array[Rect2] = []
+	for key: String in ["markers", "open", "away", "notes"]:
+		if not shows(key):
+			continue
+		for mark: Dictionary in _map.get(key, []):
+			out.append(Rect2(centre(Vector2i(int(mark["x"]), int(mark["y"]))) - Vector2(side, side) * 0.8, Vector2(side, side) * 1.6))
+	if not _routes.is_empty():
+		for key: String in ["out", "back"]:
+			for cell: Array in (_routes[key] as Dictionary)["cells"]:
+				out.append(Rect2(centre(Vector2i(int(cell[0]), int(cell[1]))) - Vector2(side, side) * 0.4, Vector2(side, side) * 0.8))
+		var site: Array = _routes["site"]
+		out.append(Rect2(centre(Vector2i(int(site[0]), int(site[1]))) - Vector2(side, side) * 1.7, Vector2(side, side) * 3.4))
+	return out
+
+
+## The wall map's marks (MAP-4, MRK-1, MRK-10): the jobs on the board, the
+## parties away, the clerk's notes and the markers, each in the look
+## MapMarks gives it; old markers under, the surer over the less sure.
 func _draw_marks() -> void:
 	var side := cell_size()
+	var scale := mark_scale()
+	var markers: Array = []
 	if shows("markers"):
 		for mark: Dictionary in _map.get("markers", []):
-			if not heard_within(mark):
-				continue
-			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
-			var ink := _marker_ink(mark)
-			_draw_was(mark, at)
-			draw_circle(at, side * (0.35 if str(mark.get("level", "")) == "hearsay" else 0.45), ink)
-			if int(mark.get("spread", 0)) > 0:
-				draw_arc(at, side * (float(mark["spread"]) + 0.5), 0.0, TAU, 24, Color(ink, ink.a * 0.5), 1.0)
-			if str(mark.get("level", "")) == "confirmed":
-				draw_rect(Rect2(at - Vector2(side, side) * 0.8, Vector2(side, side) * 1.6), ink, false, 1.5)
-			if bool(mark.get("struck", false)):
-				draw_line(at - Vector2(side, 0) * 1.2, at + Vector2(side, 0) * 1.2, UiKit.INK, 1.5)
+			if heard_within(mark):
+				markers.append(mark)
+		markers.sort_custom(MapMarks.draw_order)
+		for mark: Dictionary in markers:
+			MapMarks.area(self, _at(mark), mark, side * (float(mark.get("spread", 0)) + 0.5) if int(mark.get("spread", 0)) > 0 else 0.0,
+				scale)
 	if shows("open"):
 		for mark: Dictionary in _map.get("open", []):
-			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
-			var arm := side * 0.6
-			draw_line(at - Vector2(arm, arm), at + Vector2(arm, arm), UiKit.INK, 1.5)
-			draw_line(at - Vector2(arm, -arm), at + Vector2(arm, -arm), UiKit.INK, 1.5)
+			MapMarks.job(self, _at(mark), scale)
+	for mark: Dictionary in markers:
+		MapMarks.marker(self, _at(mark), mark, scale, _was(mark))
 	if shows("away"):
 		for mark: Dictionary in _map.get("away", []):
-			draw_arc(centre(Vector2i(int(mark["x"]), int(mark["y"]))), side * 0.7, 0.0, TAU, 16, UiKit.INK, 1.5)
+			MapMarks.party(self, _at(mark), scale)
 	if shows("notes"):
 		for mark: Dictionary in _map.get("notes", []):
-			var at := centre(Vector2i(int(mark["x"]), int(mark["y"])))
-			draw_line(at + Vector2(-side, side) * 0.5, at + Vector2(side, -side) * 0.5, UiKit.INK, 2.0)
-			draw_line(at + Vector2(side, -side) * 0.5, at + Vector2(side * 0.9, -side * 0.1), UiKit.INK, 2.0)
+			MapMarks.note(self, _at(mark) + Vector2(0.3, -0.3) * side, scale)
 	if picked.x >= 0:
-		draw_arc(centre(picked), side * 1.2, 0.0, TAU, 20, UiKit.INK, 1.0)
+		draw_arc(centre(picked), side * 1.2, 0.0, TAU, 20, UiKit.INK, 1.0, true)
+
+
+## How big the marks are drawn: whole on the opened map and the form, about
+## half on the small map on the desk.
+func mark_scale() -> float:
+	return clampf(cell_size() / 8.0, SMALL_MARKS, 1.0)
+
+
+func _at(mark: Dictionary) -> Vector2:
+	return centre(Vector2i(int(mark["x"]), int(mark["y"])))
 
 
 ## True when a marker was heard of within the days the map shows (MRK-8).
@@ -278,39 +266,12 @@ func heard_within(mark: Dictionary) -> bool:
 	return within_days <= 0 or int(_map.get("day", 0)) - int(mark.get("heard_day", 0)) < within_days
 
 
-## Where a thing that moves was seen before (MRK-7): a small ring at each, in
-## faint pencil, and a dashed pencil line on to where it was seen last.
-func _draw_was(mark: Dictionary, at: Vector2) -> void:
-	var was: Array = mark.get("was", [])
-	if was.is_empty():
-		return
-	var points := PackedVector2Array()
-	for spot: Dictionary in was:
-		var there := centre(Vector2i(int(spot["x"]), int(spot["y"])))
-		draw_arc(there, cell_size() * 0.35, 0.0, TAU, 12, Color(PENCIL, 0.45), 1.0)
-		points.append(there)
-	points.append(at)
-	_dashed(points, Color(PENCIL, 0.45), 1.0, cell_size() * 0.8)
-
-
-## A marker's look (MRK-1): the plot's facts in red; hearsay in faint
-## pencil, likely in heavy pencil, reported and confirmed in ink (confirmed
-## boxed, as stamped); raised by hand in the clerk's own ink (MB50); faint
-## when struck or old (MRK-5, MRK-6).
-static func _marker_ink(mark: Dictionary) -> Color:
-	var ink := UiKit.INK
-	match str(mark.get("level", "")):
-		"hearsay":
-			ink = Color(PENCIL, 0.45)
-		"likely":
-			ink = Color(PENCIL, 0.9)
-	if bool(mark.get("plot", false)):
-		ink = UiKit.INK_DANGER
-	elif bool(mark.get("by_hand", false)):
-		ink = CLERK_INK
-	if bool(mark.get("stale", false)):
-		ink.a *= 0.4
-	return ink
+## Where a thing that moves was seen before (MRK-7), oldest first, on screen.
+func _was(mark: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for spot: Dictionary in mark.get("was", []):
+		out.append(_at(spot))
+	return out
 
 
 ## What a mark says under the pointer.
@@ -328,67 +289,6 @@ static func _mark_words(key: String, mark: Dictionary) -> String:
 				said += ". " + str(mark["level"]).capitalize() + (", by my hand" if bool(mark.get("by_hand", false)) else "") \
 					+ (", struck" if bool(mark.get("struck", false)) else "")
 			return said
-
-
-## A cell's terrain as hatching, in ink as dark as the survey is sure.
-func _draw_terrain(letter: String, rect: Rect2, strength: float) -> void:
-	var ink := Color(UiKit.INK, strength)
-	var mid := rect.get_center()
-	var s := rect.size.x
-	match letter:
-		"a":
-			draw_line(rect.position + Vector2(0.2, 0.8) * s, rect.position + Vector2(0.8, 0.2) * s, Color(ink, strength * 0.6))
-		"f":
-			draw_circle(mid, s * 0.18, Color(ink, strength * 0.8))
-		"d":
-			draw_circle(mid - Vector2(s * 0.2, 0), s * 0.16, ink)
-			draw_circle(mid + Vector2(s * 0.2, 0), s * 0.16, ink)
-		"h":
-			draw_arc(mid + Vector2(0, s * 0.2), s * 0.3, PI, TAU, 6, ink, 1.0)
-		"m":
-			draw_polyline(PackedVector2Array([mid + Vector2(-0.38, 0.3) * s, mid + Vector2(0, -0.35) * s,
-				mid + Vector2(0.38, 0.3) * s]), ink, 1.2)
-		"s":
-			draw_line(mid + Vector2(-0.3, -0.12) * s, mid + Vector2(0.3, -0.12) * s, ink)
-			draw_line(mid + Vector2(-0.2, 0.15) * s, mid + Vector2(0.2, 0.15) * s, ink)
-		"r", "l":
-			draw_rect(rect, Color(WATER, WATER.a * strength / 0.7))
-		"u":
-			draw_rect(Rect2(mid - Vector2(s, s) * 0.2, Vector2(s, s) * 0.4), ink, false, 1.0)
-
-
-func _draw_way(way: Dictionary) -> void:
-	var points := PackedVector2Array()
-	for cell: Array in way["cells"]:
-		points.append(centre(Vector2i(int(cell[0]), int(cell[1]))))
-	match str(way["kind"]):
-		"road":
-			draw_polyline(points, Color(UiKit.INK, 0.85), 2.0)
-		"path":
-			_dashed(points, Color(UiKit.INK, 0.75), 1.5, cell_size() * 0.8)
-		_:
-			_dashed(points, Color(UiKit.INK, 0.65), 1.0, cell_size() * 0.35)
-
-
-func _draw_crossing(crossing: Dictionary) -> void:
-	var at := centre(Vector2i(int(crossing["x"]), int(crossing["y"])))
-	var s := cell_size()
-	if str(crossing["kind"]) == "bridge":
-		for side: float in [-0.35, 0.35]:
-			draw_line(at + Vector2(-0.5, side) * s, at + Vector2(0.5, side) * s, UiKit.INK, 1.5)
-	else:
-		for dot: float in [-0.3, 0.0, 0.3]:
-			draw_circle(at + Vector2(dot * s, 0), s * 0.1, UiKit.INK)
-
-
-func _draw_place(place: Dictionary) -> void:
-	var at := centre(Vector2i(int(place["x"]), int(place["y"])))
-	var s := cell_size()
-	if LANDMARKS.has(str(place["kind"])):
-		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -0.4) * s, at + Vector2(0.35, 0.3) * s,
-			at + Vector2(-0.35, 0.3) * s]), Color(UiKit.INK, 0.8))
-	else:
-		draw_circle(at, s * 0.3, Color(UiKit.INK, 0.8))
 
 
 func _draw_routes() -> void:
@@ -445,14 +345,12 @@ func _points(cells_of: Array) -> PackedVector2Array:
 ## The trips debriefed, in pencil (regional map M4, MAP-7): the way each
 ## party really went, with the route the clerk planned faint beside it.
 func _draw_pencil() -> void:
-	var faint := Color(PENCIL, 0.25)
+	var aside := Vector2(0.12, 0.12) * cell_size()
 	for line: Dictionary in _map.get("pencil", []):
-		var planned := _points(line.get("planned", []))
-		if planned.size() > 1:
-			_dashed(planned, faint, 1.0, cell_size() * 0.6)
 		var walked := _points(line.get("cells", []))
-		if walked.size() > 1:
-			draw_polyline(walked, Color(PENCIL, 0.55), 1.2)
+		for i: int in range(walked.size()):
+			walked[i] += aside
+		MapMarks.pencil(self, walked, _points(line.get("planned", [])), mark_scale())
 
 
 ## A polyline drawn in dashes of about `dash` long.

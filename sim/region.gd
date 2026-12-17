@@ -1,10 +1,12 @@
 class_name Region
 extends RefCounted
 ## The true map (regional map M1; regional-map-build-brief.md 6.1): the 64 by
-## 64 cells round Thornwick, each with its terrain, what the old survey shows
-## of it on day one, its named area, the quickest way through it and any river
-## crossing; and the places, ways and areas on it. Read once from
-## data/region/map.json (docs/content/region-map.md) and kept.
+## 64 cells round Thornwick, each with its terrain, its named area, the
+## quickest way through it and any river crossing; and the places, ways and
+## areas on it. Read once from data/region/map.json
+## (docs/content/region-map.md) and kept. The file's survey rows (draft 2's
+## old survey) are not read: the clerk's map is charted from the start (M10,
+## MAP-6, CHT-6).
 ##
 ## Writers' notes (a place's or area's "notes", a way's "about") and a place's
 ## free tags are dropped as the file is read, so nothing can show them (the
@@ -17,10 +19,6 @@ const VERSION := 2
 ## The terrain a cell can have, as the file's terrain_keys name them.
 const TERRAINS: Array[String] = ["plains", "farmland", "forest", "deep_forest", "hills", "mountains", "marsh",
 	"river", "lake", "ruins"]
-## What the old survey can show of a cell (MAP-6).
-const SURVEY: Array[String] = ["charted", "sketchy", "blank"]
-## A blank cell's index in SURVEY.
-const BLANK := 2
 ## The kinds of way, quickest first.
 const WAY_KINDS: Array[String] = ["road", "path", "trail"]
 ## Where a way crosses a river.
@@ -61,7 +59,6 @@ var problems: Array[String] = []
 
 # One entry per cell, at y * size + x.
 var _terrain := PackedByteArray()
-var _survey := PackedByteArray()
 var _area := PackedInt32Array()
 ## 0 for no way, else 1 + the quickest way kind's index in WAY_KINDS.
 var _way := PackedByteArray()
@@ -121,18 +118,6 @@ func terrain(cell: Vector2i) -> String:
 ## The terrain's index in TERRAINS, for the routes' tables.
 func terrain_index(at: int) -> int:
 	return _terrain[at]
-
-
-## What the old survey shows of a cell on day one: charted, sketchy or blank.
-func survey(cell: Vector2i) -> String:
-	var at := index(cell)
-	return SURVEY[_survey[at]] if at >= 0 else SURVEY[BLANK]
-
-
-## What the old survey shows of every cell, as SURVEY indexes by cell index:
-## a copy, for the clerk's map to fill in (M2, M4).
-func survey_states() -> PackedByteArray:
-	return _survey.duplicate()
 
 
 ## The area a cell is in, or {}.
@@ -241,14 +226,11 @@ func _read(at: String) -> void:
 		cell_days = 0.25
 	var cells := size * size
 	_terrain.resize(cells)
-	_survey.resize(cells)
 	_area.resize(cells)
 	_area.fill(-1)
 	_way.resize(cells)
-	_survey.fill(BLANK)
 	_read_areas(file)
 	_read_letters(file, "rows", "terrain_keys", TERRAINS, _terrain, "terrain")
-	_read_letters(file, "survey_rows", "survey_keys", SURVEY, _survey, "survey")
 	_read_area_rows(file)
 	_read_guild(file)
 	_read_places(file)

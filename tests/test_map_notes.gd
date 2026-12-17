@@ -1,10 +1,9 @@
 extends GutTest
 ## The clerk's map as it grows (regional map M4, first part;
-## regional-map-build-brief.md section 9): a debriefed trip charts the cells
-## crossed and sketches those beside them, and is drawn in pencil with the
-## route planned faint beside it. The tracking book says where a party should
-## be on the clerk's route, and a search looks along it. Nothing shows a cell
-## nobody crossed or stood beside.
+## regional-map-build-brief.md section 9): charted from the start (M10), a
+## debriefed trip is drawn in pencil with the route planned faint beside it.
+## The tracking book says where a party should be on the clerk's route, and a
+## search looks along it. Nothing shows what is happening on the true map.
 
 const H := preload("res://tests/helpers.gd")
 const ON := {"region.enabled": true, "route.enabled": true, "nav.enabled": true, "map.enabled": true,
@@ -26,15 +25,8 @@ func _sim(overrides: Dictionary = {}) -> Simulation:
 	return sim
 
 
-## The first blank cell with a known cell beside it.
-func _blank_cell() -> Vector2i:
-	var region := _region()
-	for y: int in range(1, region.size - 1):
-		for x: int in range(1, region.size - 1):
-			var cell := Vector2i(x, y)
-			if region.survey(cell) == "blank" and region.terrain(cell) != "lake":
-				return cell
-	return RoutePlans.NO_CELL
+## A cell in a corner, far from any trip, which the old survey left blank.
+const FAR := Vector2i(1, 1)
 
 
 ## A party back from a trip through these cells, with a route planned.
@@ -58,33 +50,18 @@ func test_the_map_grows_only_with_its_switch_and_the_walks() -> void:
 	assert_false(MapNotes.on(H.brief_tuning(on)), "only walked trips fill it in")
 
 
-func test_a_debriefed_trip_charts_its_cells_and_sketches_those_beside() -> void:
+func test_the_map_is_charted_from_the_start_and_a_trip_changes_no_ground() -> void:
 	var sim := _sim()
 	var region := _region()
-	var blank := _blank_cell()
-	assert_ne(blank, RoutePlans.NO_CELL)
-	var beside := blank + Vector2i(1, 0)
-	var before := MapNotes.known(sim)
-	assert_eq(before[region.index(blank)], Region.BLANK)
-	MapNotes.after_debrief(sim, _party(1, [blank]), sim.quests["q1"])
-	var after := MapNotes.known(sim)
-	assert_eq(after[region.index(blank)], 0, "crossed: charted")
-	assert_true(after[region.index(beside)] <= 1, "beside: at least sketchy")
-	assert_eq(RoutePlans.known(sim), after, "the routes are planned on it")
-	var view := RoutePlans.map_view(sim)
-	assert_eq(str(view["survey"][blank.y])[blank.x], "c")
-	assert_ne(str(view["terrain"][blank.y])[blank.x], " ", "its terrain is drawn now")
-	var far := blank + Vector2i(3, 3)
-	if region.in_bounds(far):
-		assert_eq(after[region.index(far)], before[region.index(far)], "nothing further off changes")
-
-
-func test_a_charted_cell_is_never_made_sketchy() -> void:
-	var sim := _sim()
-	var guild := _region().guild
-	assert_eq(MapNotes.known(sim)[_region().index(guild)], 0)
-	MapNotes.after_debrief(sim, _party(1, [guild + Vector2i(1, 0)]), sim.quests["q1"])
-	assert_eq(MapNotes.known(sim)[_region().index(guild)], 0)
+	var before := RoutePlans.map_view(sim)
+	assert_eq(str(before["terrain"][FAR.y])[FAR.x],
+		RoutePlans.TERRAIN_LETTERS[Region.TERRAINS.find(region.terrain(FAR))], "far from any trip, drawn on day one (MAP-6)")
+	MapNotes.after_debrief(sim, _party(1, [FAR, FAR + Vector2i(1, 0)]), sim.quests["q1"])
+	var after := RoutePlans.map_view(sim)
+	assert_eq(after["terrain"], before["terrain"], "nothing about the ground is learned (CHT-1)")
+	assert_eq(after["places"], before["places"])
+	assert_false(sim.map_notes.has("survey"), "nothing charted is kept")
+	assert_eq((after["pencil"] as Array).size(), 1, "the pencil line stays (MAP-7)")
 
 
 func test_the_trips_are_kept_in_pencil_the_last_few() -> void:
@@ -101,9 +78,8 @@ func test_the_trips_are_kept_in_pencil_the_last_few() -> void:
 
 func test_with_the_map_off_nothing_is_kept() -> void:
 	var sim := _sim({"map.enabled": false})
-	MapNotes.after_debrief(sim, _party(1, [_blank_cell()]), sim.quests["q1"])
+	MapNotes.after_debrief(sim, _party(1, [FAR]), sim.quests["q1"])
 	assert_eq(sim.map_notes, {})
-	assert_eq(MapNotes.known(sim), _region().survey_states())
 
 
 func test_a_party_home_and_heard_fills_in_the_map() -> void:
@@ -111,7 +87,7 @@ func test_a_party_home_and_heard_fills_in_the_map() -> void:
 	sim.offer("q1", ["a1", "a2"], [])
 	assert_true(sim.dispatch("q1", ["a1", "a2"], [])["ok"])
 	var party: Party = sim.parties[0]
-	assert_false(sim.map_notes.has(MapNotes.TRIPS) or sim.map_notes.has(MapNotes.SURVEY), "nothing until they are heard")
+	assert_false(sim.map_notes.has(MapNotes.TRIPS), "nothing until they are heard")
 	H.end_days_until(sim, party.return_day)
 	if not party.returns:
 		pending("the party did not come home")
@@ -124,7 +100,7 @@ func test_a_party_home_and_heard_fills_in_the_map() -> void:
 		assert_eq(reported.size(), 1, "what they said of the road, marked")
 		assert_eq(MapNotes.level(reported[0]), "reported")
 	var loaded := Simulation.from_save(sim.data, JSON.parse_string(JSON.stringify(sim.snapshot())))
-	assert_eq(MapNotes.known(loaded), MapNotes.known(sim), "saved")
+	assert_eq(RoutePlans.cells_of(MapNotes.lines(loaded)[0]["cells"]), RoutePlans.cells_of(MapNotes.lines(sim)[0]["cells"]), "saved")
 
 
 func test_the_tracking_book_says_where_they_should_be() -> void:
@@ -226,19 +202,18 @@ func test_a_search_for_a_party_home_already_still_says_so() -> void:
 func test_the_wall_map_has_its_layers_and_none_with_the_map_off() -> void:
 	var sim := _sim()
 	var view := MapNotes.view(sim)
-	for key: String in ["survey", "terrain", "ways", "places", "pencil", "lie", "away", "open", "markers"]:
+	for key: String in ["terrain", "ways", "places", "pencil", "lie", "away", "open", "markers"]:
 		assert_true(view.has(key), key)
 	assert_eq(MapNotes.view(_sim({"map.enabled": false})), {})
 	assert_eq((view["open"] as Array).size(), 1, "the job posted, at its place")
 	assert_eq(int(view["open"][0]["x"]), 28)
 
 
-func test_the_lie_of_the_land_shows_only_what_the_map_shows() -> void:
+func test_the_lie_of_the_land_shows_every_cell() -> void:
 	var sim := _sim()
 	var region := _region()
 	var lie: Array = MapNotes.view(sim)["lie"]
-	var blank := _blank_cell()
-	assert_eq(str(lie[blank.y])[blank.x], " ", "a blank cell has no lie")
+	assert_ne(str(lie[FAR.y])[FAR.x], " ", "a corner the old survey left blank has its lie")
 	var guild := region.guild
 	assert_eq(str(lie[guild.y])[guild.x], "0", "the guild's cell: a road")
 	for y: int in range(region.size):
@@ -291,8 +266,8 @@ func test_the_danger_guess_is_from_the_terrain_the_map_shows() -> void:
 	var sim := _sim()
 	var region := _region()
 	var danger: Array = MapNotes.view(sim)["danger"]
-	var blank := _blank_cell()
-	assert_eq(str(danger[blank.y])[blank.x], " ", "nothing guessed of a blank cell")
+	var by_corner := str(sim.tuning.value("route.estimate_by_terrain")[region.terrain(FAR)])
+	assert_eq(str(danger[FAR.y])[FAR.x], by_corner, "guessed in a corner the old survey left blank")
 	var guild := region.guild
 	var by_terrain: Dictionary = sim.tuning.value("route.estimate_by_terrain")
 	assert_eq(str(danger[guild.y])[guild.x], str(by_terrain[region.terrain(guild)]), "never the true danger")
@@ -524,7 +499,6 @@ func test_what_the_desk_was_told_for_certain_raises_the_danger_guess() -> void:
 	var region := _region()
 	var cells: Array = region.ways[road]["cells"]
 	var cell: Vector2i = cells[0]
-	assert_ne(MapNotes.known(sim)[region.index(cell)], Region.BLANK, "the road's first cell is on the map")
 	sim.mark_on_map(int(_job_marker(sim)["id"]), "strike")
 	var before := Region.DANGERS.find(str((MapNotes.view(sim)["danger"] as Array)[cell.y])[cell.x])
 	RoadNotes.hear(sim, road, "wolves in daylight", RoadNotes.CLIENT, "Ma Tull", "client:q7", cell, true)

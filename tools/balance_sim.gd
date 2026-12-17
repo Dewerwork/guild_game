@@ -24,7 +24,7 @@ const SWITCHES: Array[String] = ["resolution.layers", "roll.max_drops_tier", "re
 ## its own name here; "all" is every switch of quest resolution, the game as
 ## its brief left it (Q9 adds words only, so no switch of its own); "map"
 ## is all of that with quests placed on the region map (M1); "nav" is "map"
-## with each trip walked on the shortest route the survey shows (M3);
+## with each trip walked on the shortest route the clerk's map shows (M3);
 ## "puzzle" is "all" with the dispatch puzzle (K1), played by
 ## tools/balance_puzzle.gd's own parties, with "today" beside it.
 const RULE_SETS := {

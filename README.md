@@ -131,9 +131,10 @@ paperwork on the desk below.
 | 112. Desk stage DS5: the lever, the hatch and the reading kit (`docs/design/desk-build-brief.md`) | **Done.** A brass lever at the desk's right end has three stops, Desk, Reading and Alchemy (`ui/desk/lever.gd`), moved by dragging its handle, clicking a stop, or the keys D, R and A, and the player sees it move and hears it clunk into its notch. A stop whose switch is off is pinned: the handle stops short and the hover says why (Alchemy is pinned until K10). To a kit, the map folds, the hatch in the middle of the desk (`ui/desk/hatch.gd`) pushes what lies on it off to the sides and opens, the view leans in, and the kit rises through it; kit to kit, the view stays leaned in and the book's place stays up; to Desk, the kit sinks, the hatch closes and the view levels. The reading kit (`ui/kits/reading_kit.gd`) replaces the reading paper: a mat to lay an unread piece on, a glass that a click swings over it to open the reading (the one step that spends a part of the day), the strip of runes in the lens, a rack of seven jars to drag onto a rune, the condition bar along the mat, a glow, sparks, cracks and a break in two, and the rune sheet with the call. "Read it under the glass" in the armoury ledger moves the lever and lays the piece on the mat. The book of enchantments' place is empty until DS7. The only change in the simulation is a view for the screen, `Simulation.kits_view()`, which says which stops are free, so the screen need not read the switches; it is not part of `view()`, so the golden masters stand. |
 | 113. Desk stage DS6: talking and dispatch (`docs/design/desk-build-brief.md`) | **Done.** In the talk view at the desk, the bestiary and the book of perils lie closed along the bottom edge and open beside the papers, one at a time, and the dispatch form's "Look it up in" row is gone. **Dispatch** now starts at the desk: the job's slip is laid in the middle (`ui/desk/desk_slip.gd`), with the dispatch puzzle's lines, their cover marks, the short form for a line not yet written, which moves here from the form, and the gauge. The player builds the party there: a file's folder let go beside the slip joins the party row, two places each side, and snaps in, while a folder only nudged there by the desk's motion does not; with the party kit on, a piece on the desk or a line of the armoury ledger dragged onto the slip ticks it for the party, a piece each at most. **Call them over** takes the row to the counter with the dispatch form filled in, or with nobody in it to the roster there, and calling someone over or sending them back there changes the row too; a chartered party is one click on the slip. The tutorial's lessons say to click **Call them over** after **Dispatch** (drafts for David). After the seal the folders go back on the shelf and the cards go. A posted slip lands loose in the back band, the slip tray keeps only what is laid in it, and a new file's folder lies on the desk until the day ends. Nothing in the simulation changed. |
 | 114. Desk stage DS7: the book of enchantments (`docs/design/desk-build-brief.md`, `docs/design/enchantments-book-requirements.md`) | **Done, without alchemy.** The clerk's third book lies closed in the reading kit's book place, deep blue cloth with the seven aspect runes in silver down its spine, and stands in the same binding on the kits' shelf. A click lifts it open beside the kit, a little smaller, clear of the rune sheet. It prints the game's own rules, built from the records the game plays by, so it cannot drift from them: the aspects and their opposites, the runes in three kinds with their shapes, the grid of 28 pairs and the skills under each tag, what a piece does, the curses with their numbers from tuning and what Tithe takes, the rules of the glass, and the ring of reagents with their sellers and parts; then the index of names and the makers' marks. Section tabs stand down its edge, every name is a link, and a lit rune clicked in the glass or a pick on the rune sheet turns it to that line in one click. Two kinds of line fill in, in the clerk's hand with the day: a spare cell of the grid, once a piece on it is called right, and a maker's mark, once its piece is. A click on the kit or Esc puts it back, open where it was left. The words are drafts for David. The alchemy section and the materials index wait for alchemy. The book is its own screen view, `Simulation.enchantments_view()` (`sim/enchantments_book.gd`), not part of `view()`; what the clerk writes in is kept with the other books' learning. The golden masters stand, and the campaign at scale, recorded again as the plan's last stage, came out the same. |
+| 115. The regional map, stage M10: the map redrawn (`docs/design/regional-map-requirements.md` section 19, `docs/design/regional-map-build-brief.md` 10.1) | **Done.** The clerk's map is charted from the first day: every cell, place and way shows, the routes and the walks plan on the whole map, and a debrief adds only its pencil line; the blank country's costs and doubt are gone, and the map's term in the follow chance is the same 10 on every cell (CHT-1 to CHT-8). It is drawn as a regular map (`ui/map/map_drawing.gd`): the ground in soft colours with no cell edges, trees, hills and peaks, winding rivers, roads, a small picture and a name for each place, Thornwick on the guild's cell, the areas lettered across, a border, a compass and a scale; less of it the smaller the map, so the small map on the desk has no names. The marks have new looks, each on a halo of paper (`ui/map/map_marks.gd`), with a key beside the layer boxes, about half size on the desk, and the plot's facts drawn like any other, with no red (CHT-9). The golden masters are recorded again; with the balance tool a fair party walking its trip completes 84.7% against M3's 83.4% (`docs/balance/m10-charted.md`). |
 
-3365 tests in 276 scripts run headless, the slow year at scale among them
-(every test run together on 16 December 2026, with desk stages DS1 to DS7),
+3370 tests in 276 scripts run headless, the slow year at scale among them
+(every test run together on 17 December 2026, with regional map stage M10),
 and all pass but one: `test_scramble.gd` finds a hidden truth shown on the
 board, and fails the same way on the default branch. Every phase of `docs/design/full-build-plan.md`
 is now built, and so is quest resolution
@@ -1926,8 +1927,13 @@ against the map alone and today, with `--rules today,map,nav --runs 25
 finish in ten minutes): walking each trip cell by cell on the old
 survey's shortest way, a fair party completes 83.4% against the map's
 83.3%, turns back on the road 5.2% of the time against 5.0%, and is away
-5.8 days against 5.4. The balance tool walks a quest's plain route, with
-no clerk's plan and no argument.
+5.8 days against 5.4. `docs/balance/m10-charted.md` is the same run once
+stage M10 charted the whole map from the start (`--name m10-charted`):
+with no blank country to cost a day or a doubt, a fair party walking its
+trip completes 84.7%, turns back on the road 3.6% of the time and is away
+5.5 days, against M3's 83.4%, 5.2% and 5.8; the map alone is as it was.
+The balance tool walks a quest's plain route, with no clerk's plan and no
+argument.
 
 For each rule set with pooling, the report's "Field skills" section plays
 the brief's checks for stage Q3 (`SKILL_CHECKS` in `tools/balance_sim.gd`):
@@ -2117,18 +2123,18 @@ sim/             The simulation: plain GDScript, no nodes or UI, testable headle
   roads.gd         The road a quest's party takes, what its danger costs, and the checks on
                    data/roads/ and the travel tiers
   region.gd        The true map, read once from data/region/map.json: each cell's terrain,
-                   survey state, area, way and crossing, the places, ways and areas, and
+                   area, way and crossing, the places, ways and areas, and
                    the checks on the file; writers' notes are dropped as it is read
   routes.gd        What crossing a cell costs, in a season and for a party, the shortest
                    way between two cells, and a quest's distance from the map
-  route_plans.gd   The routes planned at dispatch, on what the clerk's map shows: the
+  route_plans.gd   The routes planned at dispatch, on the clerk's map: the
                    clerk's, through waypoints, the party's own and its argument, the draw
                    for which one the party takes, the danger guess, and the map the form draws
   navigation.gd    The trip a party walks at dispatch, cell by cell: the Guide's clue and
                    the follow chance, drift, being lost and setting it right, the day's end,
                    doubt, arriving at the right place or the wrong one, and the walk home
-  map_notes.gd     The clerk's map as debriefs fill it in: the survey each trip charts and
-                   sketches, the trips in pencil, and where a party away should be on it
+  map_notes.gd     What the clerk adds to the map: the trips in pencil, the markers, the
+                   notes, and where a party away should be on it
   road_sights.gd   What the true map holds near a trip, on the day it passed, that a party
                    can notice, who saw it and how clearly, and the marker once it is told
   seeding.gd       The regular jobs' causes on the true map before anyone hears of them:
@@ -2274,11 +2280,13 @@ ui/              The screen, all built in code. Views and papers only read sim.v
                    jars, the condition bar and what a test does) and
                    rune_sheet.gd (the rune sheet: what the piece could still
                    be, and the call)
-  map/             map_view.gd (the clerk's map drawn on paper: the survey's washes,
-                   terrain hatching, ways, places, and routes in ink and pencil;
-                   a click lays a waypoint; the wall map's layers) and
+  map/             map_view.gd (the clerk's map on paper, with its marks and the
+                   routes in ink and pencil; a click lays a waypoint; the layers),
+                   map_drawing.gd (the map drawn as a regular map, less of it the
+                   smaller), map_marks.gd (how each mark looks) and
                    map_paper.gd (the clerk's map unfolded on the leaned-in desk,
-                   with a box to tick for each layer; a click on it folds it)
+                   with a box to tick for each layer and the key to the marks; a
+                   click on it folds it)
   bubbles.gd       Speech bubbles in scenes: over the tables and in the rooms, a
                    column for each speaker
   option_tags.gd   The numbered tags beside a clicked person, and what each is offered
@@ -7127,16 +7135,21 @@ Rules the brief left open, for the clerk's map and field notes:
 ### The regional map
 
 `docs/design/regional-map-build-brief.md` turns the regional map
-requirements into nine stages, M1 to M9. All nine are built, M9 for
-investigate and resolve, scouting and patrol; escort waits.
+requirements into nine stages, M1 to M9, and draft 3 of the requirements
+adds a tenth, M10, the map redrawn. All ten are built, M9 for investigate
+and resolve, scouting and patrol; escort waits. M10 took away the old
+survey that M1 to M4 built on: what follows says what is so now, and where
+M10 changed it.
 
 **M1, the true map.** `Region.map()` reads `data/region/map.json` once.
-Each cell has its terrain (`terrain`), what the old survey shows of it on
-day one (`survey`), its area (`area`, with the area's danger rank), the
+Each cell has its terrain (`terrain`), its area (`area`, with the area's
+danger rank), the
 quickest way through it (`way`, `ways_at`) and any river crossing
 (`crossing`). Places keep their name, kind, cell, area and survey line;
 ways their kind and cells; areas their kind, danger and survey line.
-Writers' notes are dropped as the file is read. `PlotContent.region_map()`
+Writers' notes are dropped as the file is read, and since stage M10 so are
+the survey rows, what the old survey showed of each cell (CHT-6).
+`PlotContent.region_map()`
 reads through it. What the file gets wrong is reported by
 `GameData.validate()`, and so is a data road that is not a way on the map
 or a quest placed somewhere the map does not have.
@@ -7183,17 +7196,16 @@ Rules the brief left open, for M1:
 **M2, routes and dispatch.** With `route.enabled` (on in the game, off in
 the tests' fixture), a job on the map has a page on the dispatch form, "The
 way there and home". `RoutePlans` plans on the clerk's map, never the true
-one: the survey's terrain and ways on charted and sketchy cells, and
-`route.blank_days` of open ground for a blank cell, with no ways on it, in no
-season (`Routes.NO_SEASON`, a costs table with `survey` and `blank`). The
+one: its terrain and ways, charted everywhere since stage M10, in no season
+(`Routes.NO_SEASON`). (Until M10 a blank cell cost `route.blank_days` of
+open ground, with no ways on it.) The
 first plan there and the plan home are the shortest. The clerk can lay
 either through waypoints, up to eight (`plan_route(quest_id, out_points,
 back_points, theirs)`, replayed like every action); each leg is the shortest
 between its points. Below the map, each route's days and the desk's guess at
-its danger, in words: the worst terrain the survey shows on it
-(`route.estimate_by_terrain`, from "quiet country" to "deadly country"),
-whether some of it is unmapped, and the road notes the desk has for a way it
-follows. Never the true danger.
+its danger, in words: the worst terrain on it
+(`route.estimate_by_terrain`, from "quiet country" to "deadly country") and
+the road notes the desk has for a way it follows. Never the true danger.
 
 The party plans on the same map with costs of its own: off the ways a cell
 costs `1 − route.per_survival × Survival − route.per_wilderness ×
@@ -7236,8 +7248,10 @@ shortest true way from where it really is. The party takes it at its
 follow chance (`nav.follow_by_way` or `nav.follow_by_terrain`, the
 season's change off the ways, `nav.follow_per_survival`,
 `follow_per_wilderness`, `follow_per_perception` and `follow_per_wisdom`
-for the party's pooled ratings, and `nav.follow_by_chart` for what the
-clerk's map shows of the cell, held between `nav.follow_min` and
+for the party's pooled ratings, and `nav.follow_by_map` (10) for the
+clerk's map, charted everywhere since stage M10 (it was
+`nav.follow_by_chart`, by what the map showed of the cell), held between
+`nav.follow_min` and
 `nav.follow_max`), halved while lost (`nav.lost_follow_factor`). Missing
 it, it steps ahead toward where it believes the job is, or aside, the
 sides weighted `nav.drift_side_weight`, less for each point of Survival;
@@ -7252,8 +7266,8 @@ spends `nav.bearings_days` getting its bearings, and plans again. Doubt
 (`doubt.*`) adds `farther_per_cell` for each cell a step takes it further
 from the job and takes `closer_per_cell` off for each nearer, adds
 `realize_jump` times the number of times it has had to get its bearings,
-`per_day_over` at each day's end past the days planned, `blank_cell` for a
-cell the map leaves blank and `low_morale_step` each step while the
+`per_day_over` at each day's end past the days planned and
+`low_morale_step` each step while the
 party's mean morale is low. At a day's end it is weighed against
 `doubt.limit_base`, more or less for the party's mean Courage, Ambition and
 Discipline from the middle; past it the party turns for home, unless a
@@ -7291,8 +7305,9 @@ Rules the brief left open, for M3:
   seasons give points, not a factor.
 - The jobs of the tutorial week's own are not walked: they go as the week
   has them.
-- A plan that runs into a cell nobody can cross (a blank cell that is a
-  lake, a pass closed in winter) is planned again around it.
+- A plan that runs into a cell nobody can cross (a pass closed in
+  winter; until stage M10, a blank cell that was a lake) is planned again
+  around it.
 - A trip that never reached the work is home after the days it walked,
   there and back, at least one.
 - Hurts on the way add no doubt in version 1.
@@ -7302,19 +7317,19 @@ Rules the brief left open, for M3:
 
 **M4, the clerk's map.** With `map.enabled` (on in the game,
 off in the tests' fixture; it needs the walks on), `MapNotes` keeps what
-the clerk's map shows beyond the old survey, in `Simulation.map_notes`
-(saved, the clerk's). After a debrief (`MapNotes.after_debrief`, beside the
-road notes), each cell the party crossed, there and home, is charted and
-each cell beside one is at least sketchy (MB40); nothing is ever made less
-known. `RoutePlans.known` reads it, so the dispatch form's map draws those
-cells' terrain, ways, crossings and places, and both routes are planned on
-them. The trip is kept in pencil with the route there the clerk planned
+the clerk adds to the map, in `Simulation.map_notes` (saved, the clerk's).
+Until stage M10 it also kept the survey: after a debrief each cell the
+party crossed was charted and each beside one at least sketchy (MB40), and
+the dispatch form's map and both routes went by it. Since M10 the map is
+charted from the start and a debrief charts nothing (CHT-1). After a
+debrief (`MapNotes.after_debrief`, beside the road notes) the trip is kept
+in pencil with the route there the clerk planned
 (`map.pencil_most`, 20, the newest kept) and the form's map draws each, the
 way walked in pencil and the plan faint and dashed beside it. The tracking
 book's place for a party on the road (`Journeys.where`) adds where it
 should be that day on the clerk's route, there or home, as the place
-nearest that point of the route among those the map shows
-(`MapNotes.near`): from the days the slip gives, never from the trip.
+nearest that point of the route (`MapNotes.near`): from the days the slip
+gives, never from the trip.
 
 A news run or rescue sent after a party looks along the route the clerk
 planned, there and home (`MapNotes.off_route`). The party's trip went
@@ -7330,13 +7345,13 @@ found gone home.
 
 Rules the brief left open, for M4:
 
-- The cells crossed are those walked there and home; a cell the party
-  only stood beside is sketchy, even if the old survey had it blank.
-- A place is known when its cell shows; a place the clerk only heard of
-  waits for the markers of stage M5.
+- Until stage M10: the cells crossed are those walked there and home; a
+  cell the party only stood beside is sketchy, even if the old survey had
+  it blank; a place is known when its cell shows. Since M10 every cell and
+  place is on the map.
 - The tracking book places the party by the fraction of the slip's days
-  gone, on the route planned, and names the nearest known place as the
-  crow flies.
+  gone, on the route planned, and names the nearest place as the crow
+  flies.
 - Three cells off is counted in steps, a diagonal one step, from the
   nearest cell of the route there or home.
 - The map lies small on the desk top and opens out big; the layers are
@@ -7351,24 +7366,24 @@ map grows (`view()["map_kept"]`): the whole map as it now stands
 (`Simulation.region_map_view`, `MapNotes.view`), with no words, drawn
 afresh whenever the desk top is shown. Clicked, it opens out big on a
 sheet of its own (`ui/map/map_paper.gd`, the paper kind `"map"`, 1080 by
-936): the whole map, drawn as the dispatch form draws it, 720 across, with
-a box to tick for each layer in a column beside it (MAP-4). Put down, the
-small map shows the layers as they were ticked.
-The ground (washes and hatching) and the ways; the lie of the land
-(MAP-5), off until ticked, a brown wash over each cell the map shows,
+744): the whole map, drawn as the dispatch form draws it, 621 across, with
+a box to tick for each layer in a column beside it (MAP-4), and beside the
+boxes the key to the marks (stage M10). Put down, the small map shows the
+layers as they were ticked.
+The ground and the ways; the lie of the land
+(MAP-5), off until ticked, a brown wash over each cell,
 darker for harder ground, by its days to cross on the clerk's map in
 half-steps from open ground (`"0"`) to three times it (`"4"`); the pencil
-lines; the jobs posted, on the board or on the desk, as small crosses at
-their places; the parties away, rings where they should be on the clerk's
-route, with "on the road out, near ..." under the pointer; and the plot's
-facts the clerk has heard of (`ClerkMap`), a red dot at each place, ringed
-as far as it may be off, faint when stale; the desk's guess at the danger
-(MAP-8), off until ticked, a red wash over each cell the map shows,
+lines; the jobs posted, on the board or on the desk, at their places; the
+parties away, where they should be on the clerk's route, with "on the road
+out, near ..." under the pointer; and the plot's facts the clerk has heard
+of (`ClerkMap`), at each place, as far as it may be off, faint when stale;
+the desk's guess at the danger (MAP-8), off until ticked, a red wash over
+each cell,
 darker for each rank its terrain suggests above F
 (`route.estimate_by_terrain`, as the dispatch form's guess); and the
-clerk's own notes (MAP-3), a short stroke of ink, the note and its day
-under the pointer. A party away or a job on a blank cell is not drawn.
-The boxes keep their ticks until the game is closed.
+clerk's own notes (MAP-3), the note and its day under the pointer. How
+each is drawn is stage M10's. The boxes keep their ticks until the game is closed.
 
 A click on the map picks a cell, ringed; the line under the boxes then
 takes the clerk's note there, in the clerk's hand, up to sixty letters on
@@ -7415,10 +7430,11 @@ stamped, and the debrief of the job done strikes it (MRK-5). A job in
 town has no place on the map, and a request of the guild's own is no
 client's posting.
 
-The map draws hearsay in faint pencil and small, likely in heavy pencil,
-reported in ink, confirmed in ink boxed as a stamp would, raised by hand
-in the clerk's own blue ink (MB50), each ringed as far as it may be off
-(`ClerkMap.SPREAD`: three cells for hearsay down to none confirmed). A
+The map draws hearsay in pencil, likely in heavy pencil, reported in ink,
+confirmed in ink stamped round, raised by hand in the clerk's own blue ink
+(MB50), each with the area it may be in (`ClerkMap.SPREAD`: three cells for
+hearsay down to none confirmed); stage M10 gave them the looks they have
+now. A
 pick by a marker on the opened map prints two boxes, "Raise a level"
 and "Struck" (`Simulation.mark_on_map`, free): raising goes one level, to
 confirmed at most; striking crosses it through, still readable, and
@@ -7432,7 +7448,7 @@ in `road_notes.json`'s `moving` (beasts, the dead, armed men, something
 in the sky) and bandits after what it carried. Seen again at another
 cell, their marker goes there, with the day it was seen (`seen_day`),
 and keeps the last three places it was seen before (`was`), drawn as
-small rings in faint pencil joined by a dashed line to where it is now.
+small rings joined by a dotted trail to where it is now, with an arrow.
 Nothing says which way it was heading: no source says so yet.
 
 The map's danger guess (MAP-8) is the terrain's, raised by what the desk
@@ -7448,8 +7464,8 @@ the view carries the day (`region_map_view()["day"]`) to count back from.
 It replaced M5's first "Old news" box. The small map on the desk shows
 what was ticked when the sheet was put down.
 
-The plot's facts that land on the map (MAP-10) are drawn on it in red,
-each with how sure the clerk is, who said it and how long ago under the
+The plot's facts that land on the map (MAP-10) are drawn on it as any
+other marker (red until stage M10, CHT-9), each with how sure the clerk is, who said it and how long ago under the
 pointer, and with the map growing the tracking book no longer writes them
 out on a page of their own; its field notes page keeps the request form's
 button. Their levels are the case notes' own, and the clerk marks them
@@ -7766,6 +7782,42 @@ with `{road}`.
   and the troubles near it, and the patrol deals with the troubles.
 - The fee is the request's, by the days out to the far place, so a long
   road costs the desk more.
+
+**M10, the map redrawn.** Draft 3 of the requirements (section 19, CHT-1
+to CHT-9; MAP-6, MAP-10 to MAP-12; MRK-1 and MRK-10). The clerk's map is
+charted from the first day: every cell, place and way shows, the routes
+and the walks plan on the whole map, and a debrief adds only its pencil
+line (CHT-1 to CHT-3). `nav.follow_by_map` (10) is added to every cell's
+follow chance and any landmark sets a lost party right; `route.blank_days`
+and `doubt.blank_cell` are gone (CHT-4). The danger guess, the lie of the
+land, the jobs and the parties away are drawn on every cell (CHT-5). The
+golden masters were recorded again (CHT-7); the balance run is above.
+
+The map is drawn as a regular map (MAP-11, MAP-12) by
+`ui/map/map_drawing.gd`: soft washes of each ground's colour blending with
+no cell edges, trees, pines, hills and peaks drawn back to front, rivers
+that wind, smooth roads with dashed paths and dotted trails, a small
+picture for each kind of place and the town of Thornwick on the guild's
+cell, the places named in the book's serif beside them and the areas in
+spaced capitals across, a double border, and on the opened map and the
+form a compass and a scale of two days on foot. The smaller the map, the
+less is drawn: the small map on the desk has villages and towns, no names
+and no frame. The view gives the town's name and each area's name and
+middle (`RoutePlans.map_view`'s `town` and `areas`), never an area's
+danger.
+
+The marks (MRK-1, MRK-10, `ui/map/map_marks.gd`) each sit on a small halo
+of paper: hearsay a hollow ring with a dashed ring round where it may be;
+likely and reported a dot, with a soft wash over where it may be;
+confirmed a dot in a stamped square set askew; raised by hand in the
+clerk's blue ink; struck with a slanted line; old ones faded and drawn
+under the rest; a thing seen moving with its dotted trail and an arrow; a
+job posted a bold X; a party away a small blue flag on a staff; the
+clerk's note a scrap of paper; a trip in graphite beside the faint plan.
+On the desk's small map they are about half size. The plot's facts are
+drawn like any other (CHT-9). The opened map's key, "The marks", stands
+beside the layer boxes, a line for each kind of mark; under them it would
+push the note line onto a second page.
 
 ### The dispatch puzzle
 

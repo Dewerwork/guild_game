@@ -8,12 +8,15 @@ extends GutTest
 ## The clerk's own map (M4) lies small on the desk and opens out big.
 ## Unfolded, it lies on the desk itself and the view leans in over it,
 ## inside the desk view (desk build brief DS4: DR-21 to DR-23, DR-32 to
-## DR-35, DR-40, DR-41, DB-1, DB-2, DB-6, DB-7).
+## DR-35, DR-40, DR-41, DB-1, DB-2, DB-6, DB-7). It is drawn as a regular
+## map, named where there is room, with the marks' new looks and their key,
+## and the plot's facts drawn like any other (stage M10).
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const MapView := preload("res://ui/map/map_view.gd")
+const MapMarks := preload("res://ui/map/map_marks.gd")
 const DispatchForm := preload("res://ui/desk/dispatch_form.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const Paper := preload("res://ui/paper/paper.gd")
@@ -39,7 +42,8 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func _start(overrides: Dictionary = ON, fields: Dictionary = {"region_place": "coldwater"}) -> Simulation:
+## Wendle: a timid party would rather keep to the roads there.
+func _start(overrides: Dictionary = ON, fields: Dictionary = {"region_place": "wendle"}) -> Simulation:
 	var timid := {"temperament": {"courage": 20}}
 	var quest := {"party_size": 2, "visible_tags": []}
 	quest.merge(fields, true)
@@ -107,7 +111,7 @@ func test_the_form_shows_the_way_there_and_home() -> void:
 	var note := str((_find("RouteNote") as Label).text)
 	assert_string_contains(note, "There: ")
 	assert_string_contains(note, "Home: ")
-	assert_string_contains(note, "unmapped")
+	assert_false(note.contains("unmapped"), "the map is charted from the start (M10)")
 	assert_false((_find("TakeTheirWay") as Control).visible, "nobody has argued yet")
 
 
@@ -260,6 +264,47 @@ func test_with_the_map_the_tracking_book_has_no_roads_page() -> void:
 	for label: Label in main.tracking_book.find_children("*", "Label", true, false):
 		said.append(label.text)
 	assert_false(said.has("Roads"), "the map has what is heard of the roads (CHG-5)")
+
+
+# --- The map redrawn (M10) --------------------------------------------------------------
+
+
+func test_the_map_is_drawn_as_a_map_named_where_there_is_room() -> void:
+	await _on_the_desk(GROWING)
+	await wait_process_frames(1)
+	var small: MapView = main.desk_view.desk_map_view
+	assert_false(small.framed, "no border, compass or scale on the small map on the desk")
+	assert_eq(small.named, [] as Array[String], "too small to name anything (MAP-12)")
+	assert_eq(small.mark_scale(), MapView.SMALL_MARKS, "its marks at about half size (MRK-10)")
+	main.desk_view.desk_map.pressed.emit()
+	await wait_process_frames(3)
+	var view := main.map_paper.map_view
+	var map: Dictionary = main.sim.region_map_view()
+	assert_eq(str(map["town"]), "Thornwick", "the home town, drawn on the guild's cell")
+	assert_has(view.named, "Thornwick", "named on the opened map")
+	assert_gt(view.named.size(), 12, "and the places round it")
+	var areas: Array = (map["areas"] as Array).map(func(area: Dictionary) -> String:
+		return str(area["name"]).trim_prefix("The ").trim_prefix("the ").to_upper())
+	assert_true(view.named.any(func(name: String) -> bool: return areas.has(name)), "areas lettered across the map")
+	assert_eq(view.mark_scale(), 1.0, "the marks at their size")
+	assert_not_null(main.map_paper.find_child("Key", true, false), "the key to the marks beside the layers")
+	assert_eq(main.map_paper.find_child("Key", true, false).find_children("Key_*", "", true, false).size(),
+		MapMarks.KEY.size(), "a line for each kind of mark")
+	assert_eq(main.map_paper.page_count(), 1, "the map, its boxes, its key and the note line on one sheet")
+	assert_eq(main.map_paper.overflowed(), [] as Array[String])
+
+
+func test_the_plots_facts_are_drawn_like_any_other_marker() -> void:
+	var reported := {"level": "reported"}
+	assert_eq(MapMarks.ink({"level": "reported", "plot": true}), MapMarks.ink(reported), "no red for the plot (MAP-10, CHT-9)")
+	assert_eq(MapMarks.ink({"level": "reported", "by_hand": true}), MapMarks.CLERK, "raised by hand in the clerk's ink")
+	assert_lt(MapMarks.ink({"level": "hearsay"}).a, MapMarks.ink({"level": "likely"}).a, "hearsay faint")
+	assert_lt(MapMarks.ink({"level": "reported", "stale": true}).a, MapMarks.ink(reported).a, "old marks faded (MRK-6)")
+	assert_lt(MapMarks.ink({"level": "reported", "struck": true}).a, MapMarks.ink(reported).a, "struck ones fade (MRK-5)")
+	var marks: Array = [{"level": "confirmed"}, {"level": "hearsay", "stale": true}, {"level": "hearsay"}, reported]
+	marks.sort_custom(MapMarks.draw_order)
+	assert_eq(marks, [{"level": "hearsay", "stale": true}, {"level": "hearsay"}, reported, {"level": "confirmed"}],
+		"old marks under, the surer over the less sure")
 
 
 # --- Leaning in over the map (DS4) ----------------------------------------------------
