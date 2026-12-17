@@ -559,6 +559,7 @@ func _rooms(sim: Simulation) -> void:
 	_magic(sim, day)
 	_temple(sim)
 	_read(sim)
+	_bench(sim)
 	_write_lines(sim)
 	_knowledge(sim, day)
 	_automatic_rooms(sim, day)
@@ -683,6 +684,34 @@ func _read(sim: Simulation) -> void:
 	var mark: Dictionary = _any(sheet["marks"])
 	sim.read_item(uid, "call", [{"skill": str(_any(sheet["skills"])), "boost": int(_any(sheet["boost"])),
 		"grants": int(_any(sheet["grants"])), "mark": str(mark["kind"]), "level": int(mark["level"])}])
+
+
+## The alchemy bench (dispatch puzzle K10): with the bench on, on about one
+## day in three, a kind of material in the stores is worked twice over by a
+## process it suits (dry for one that wants it, two of the kind for one that
+## takes two), and each recipe the stocks then answer is made, on a coin.
+## Nothing is drawn with the switch off.
+func _bench(sim: Simulation) -> void:
+	if not Alchemy.on(sim.tuning) or rng.randf() > 0.35:
+		return
+	for i: int in 2:
+		var bench := sim.bench_view()
+		var kinds: Array = bench["materials"]
+		if kinds.is_empty():
+			break
+		var kind: Dictionary = kinds[rng.randi_range(0, kinds.size() - 1)]
+		var uids: Array = kind["uids"]
+		var fits: Array = (bench["processes"] as Array).filter(func(process: Dictionary) -> bool:
+			return (bool(kind["dry"]) or not bool(process["dry"])) and uids.size() >= int(process["takes"]))
+		if fits.is_empty():
+			continue
+		var process: Dictionary = fits[rng.randi_range(0, fits.size() - 1)]
+		sim.use_bench("process", [str(process["id"]), uids.slice(0, int(process["takes"]))])
+	for recipe: Dictionary in sim.bench_view()["recipes"]:
+		var now: Array = (sim.bench_view()["recipes"] as Array).filter(func(each: Dictionary) -> bool:
+			return each["id"] == recipe["id"])
+		if bool(now[0]["ready"]) and rng.randf() < 0.5:
+			sim.use_bench("make", [str(recipe["id"])])
 
 
 ## With the facts on (K5): now and then, a guess on each empty line of a

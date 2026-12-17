@@ -1,5 +1,5 @@
 {
-  "about": "The seven reagents for reading an item at the desk (dispatch puzzle K3; brief 8; redesign 8.2 and 16). Each is aligned to one aspect and opposed to two: its aspect's opposite and the next round the ring Fire, Wind, Water, Earth; the three inner aspects each oppose the other two. A reagent with a price is an item too, under its own id and in the category named, sold by the tradesperson named, who brings stock measures of it (common 2 copper, uncommon 10; K-11); a rare one comes only from parts, the materials whose record names its aspect as their reagent. starting: the measures the guild has in store on day 1 with reading on, by aspect. road: what a member's level in the tag's skills reads on the road after a job (redesign 8): how many unread pieces in the party's kit, and how many runes on each; a level above the table reads as its highest. Draft: David's to rename and reprice.",
+  "about": "The seven reagents for reading an item at the desk (dispatch puzzle K3; brief 8; redesign 8.2 and 16). Each is aligned to one aspect and opposed to two: its aspect's opposite and the next round the ring Fire, Wind, Water, Earth; the three inner aspects each oppose the other two. A reagent with a price is an item too, under its own id and in the category named, sold by the tradesperson named, who brings stock measures of it (common 2 copper, uncommon 10; K-11); a rare one comes only from parts, the materials whose record names its aspect as their reagent, and once the alchemy bench makes it (K10) it is an item too, worth its value in the stores. starting: the measures the guild has in store on day 1 with reading on, by aspect. road: what a member's level in the tag's skills reads on the road after a job (redesign 8): how many unread pieces in the party's kit, and how many runes on each; a level above the table reads as its highest. Draft: David's to rename and reprice.",
   "draft": true,
   "category": "reagents",
   "stock": 3,
@@ -22,7 +22,7 @@
     {"id": "bone_meal", "aspect": "body", "name": "Bone meal", "rarity": "uncommon", "price": 10, "sold_by": "t_enchanter",
       "opposed": ["mind", "soul"], "picture": ["jar", "CREAM_2", "STONE_2"],
       "description": "A spoon of fine white meal, ground from something's bones."},
-    {"id": "grave_wax", "aspect": "soul", "name": "Grave wax", "rarity": "rare", "price": 0, "sold_by": "",
+    {"id": "grave_wax", "aspect": "soul", "name": "Grave wax", "rarity": "rare", "price": 0, "value": 30, "sold_by": "",
       "opposed": ["mind", "body"], "picture": ["chalk", "CREAM_1", "GREY_1"],
       "description": "Wax from a candle that burned at a deathbed. Nobody sells it."}
   ],

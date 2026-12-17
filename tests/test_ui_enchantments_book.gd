@@ -135,6 +135,9 @@ func test_the_section_tabs_turn_to_their_sections() -> void:
 	await _wait_for_pages()
 	assert_null(_find("Tab_A", _book()), "no letter tabs")
 	for section: String in ClerkBook.SECTION_TABS:
+		if section == EnchantmentsBook.ALCHEMY:
+			assert_null(_find("Tab_" + section, _book()), "no alchemy tab with the bench off")
+			continue
 		_press("Tab_" + section, _book())
 		await _wait_for_pages()
 		assert_true(_at("Section_" + section), "the %s tab turns to its section" % section)

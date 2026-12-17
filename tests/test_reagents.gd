@@ -52,14 +52,16 @@ func test_prices_and_rarity_are_k11s() -> void:
 				assert_eq(str(record["sold_by"]), "", "%s is sold by nobody" % record["id"])
 
 
-func test_a_reagent_with_a_price_is_an_item_with_a_picture() -> void:
+## A rare one, with no price, is an item too once the alchemy bench makes it
+## (K10): grave wax.
+func test_a_reagent_with_a_price_or_a_recipe_is_an_item_with_a_picture() -> void:
 	for record: Dictionary in Reading.reagents(_data):
 		var item := _data.item_def(str(record["id"]))
-		if int(record["price"]) <= 0:
+		if int(record["price"]) <= 0 and not Alchemy.makes(_data, str(record["id"])):
 			assert_true(item.is_empty(), "%s is no item" % record["id"])
 			continue
 		assert_eq(str(item["kind"]), Reading.KIND)
-		assert_eq(int(item["value"]), int(record["price"]))
+		assert_eq(int(item["value"]), int(record["price"]) if int(record["price"]) > 0 else int(record["value"]))
 		assert_eq(str(item["reagent"]), str(record["aspect"]))
 		assert_true(ItemArt.has_picture(str(record["id"])), "%s has a picture" % record["id"])
 

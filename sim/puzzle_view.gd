@@ -7,10 +7,11 @@ extends RefCounted
 ##
 ## Only what the clerk can read: each line at the level the slip asks
 ## (Puzzle.as_asked, the client's estimate), never its truth; a blank line
-## (a hidden hazard, a road's own trouble) is not on the slip at all, until
-## the facts are on (K5): then it is an empty line, its stake and rule
+## (a hidden hazard, a road's own trouble) is not on the slip at all, nor is
+## there a sign of how many there are. With the facts on (K5), a blank line
+## of the facts' (FactsToTags.to_write) is an empty line, its stake and rule
 ## printed and never its tag or level, for the clerk to write on, and a line
-## the clerk wrote shows as written; a line whose level the client did not give
+## the clerk wrote shows as written (K-61); a line whose level the client did not give
 ## shows "?" and never its level, nor how short anyone is of it. No chance
 ## and no roll is shown anywhere. Once a party has debriefed the job with
 ## the beats on (K4), the slip shows it as they found it: every line, at its
@@ -33,8 +34,9 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 	var words := _words(data)
 	var lines: Array[Dictionary] = []
 	var known := Beats.as_known(quest, block["tags"], data)
+	var to_write := FactsToTags.to_write(quest, data)
 	for i: int in range(known.size()):
-		var row := _row(known[i], i, data, words)
+		var row := _row(known[i], i, data, words, to_write)
 		if not row.is_empty():
 			lines.append(row)
 	var out := {"lines": lines, "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
@@ -67,8 +69,9 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 	var covered: Array[Dictionary] = []
 	var lines: Array[Dictionary] = []
 	var empty := 0
+	var to_write := FactsToTags.to_write(quest, data)
 	for i: int in range(known.size()):
-		var row := _row(known[i], i, data, words)
+		var row := _row(known[i], i, data, words, to_write)
 		if row.is_empty():
 			continue
 		if bool(row.get("empty", false)):
@@ -161,12 +164,12 @@ static func file(adventurer: Adventurer, data: GameData) -> Dictionary:
 
 
 ## A line's row on the slip: the line in words, with "written" and its
-## "index" where the clerk wrote it; with the facts on (K5) a blank line is
-## an empty one, its rule and stake printed, never its tag or level; with
-## them off a blank line has no row ({}).
-static func _row(line: Dictionary, index: int, data: GameData, words: Dictionary) -> Dictionary:
+## "index" where the clerk wrote it; with the facts on (K5) a blank line of
+## the facts' (to_write, FactsToTags.writable) is an empty one, its rule and
+## stake printed, never its tag or level; any other blank line has no row ({}).
+static func _row(line: Dictionary, index: int, data: GameData, words: Dictionary, to_write: Array[String]) -> Dictionary:
 	if str(line["shown"]) == Puzzle.BLANK:
-		if not FactsToTags.on(data.tuning):
+		if not FactsToTags.writable(line, to_write):
 			return {}
 		var rule := str((words.get("rules", {}) as Dictionary).get(str(line["rule"]), line["rule"]))
 		var stake := str((words.get("stakes", {}) as Dictionary).get(str(line["stake"]), line["stake"]))

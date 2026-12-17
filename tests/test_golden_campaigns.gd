@@ -74,6 +74,14 @@ func test_the_campaigns_use_every_room() -> void:
 	for kind: String in Golden.RUN_KINDS:
 		assert_gt(int(runs.get(kind, 0)), 0, "no campaign ran a %s, so the golden master cannot guard it" % kind)
 	assert_gt(yard_lines, 0, "no campaign trained anyone, so the golden master cannot guard training")
+	# The alchemy bench (K10): a material worked, and a recipe made.
+	var bench := {}
+	for played: Dictionary in _played:
+		for action: Dictionary in (played["sim"] as Simulation).action_log:
+			if str(action["action"]) == "use_bench":
+				bench[str(action["args"][0])] = int(bench.get(str(action["args"][0]), 0)) + 1
+	for step: String in Alchemy.STEPS:
+		assert_gt(int(bench.get(step, 0)), 0, "no campaign used the bench to %s, so the golden master cannot guard it" % step)
 
 
 func test_the_campaigns_go_out_into_town_and_something_comes_of_it() -> void:
