@@ -94,7 +94,7 @@ func test_the_sections_are_the_requirements_in_reading_order() -> void:
 		assert_false(str(section["name"]).is_empty(), "%s has a name" % section["id"])
 		assert_false(str(section["intro"]).is_empty(), "%s has an opening paragraph" % section["id"])
 	assert_eq(ids, EnchantmentsBook.SECTIONS)
-	assert_false(ids.has("alchemy"), "the alchemy section waits for alchemy")
+	assert_false(ids.has("alchemy"), "the alchemy section waits for the bench")
 	assert_eq(book["indexes"].size(), 2, "the names and the makers' marks; no materials index yet")
 
 
@@ -301,3 +301,64 @@ func test_the_view_is_kept_until_the_clerk_writes_something_in() -> void:
 	var uid := _opened(sim, BATON)
 	sim.read_item(uid, "call", [_truth(sim, BATON)])
 	assert_ne(_book(sim)["indexes"][1]["lines"].size(), first["indexes"][1]["lines"].size())
+
+
+# --- Alchemy (K10) ---------------------------------------------------------------------
+
+
+func test_with_the_bench_on_the_alchemy_section_comes_after_the_reagents() -> void:
+	var book := _book(_sim({"items.alchemy": true}))
+	var ids: Array[String] = []
+	for section: Dictionary in book["sections"]:
+		ids.append(str(section["id"]))
+	var want := EnchantmentsBook.SECTIONS.duplicate()
+	want.append(EnchantmentsBook.ALCHEMY)
+	assert_eq(ids, want, "the processes and recipes come last, before the index (requirements 3)")
+	var alchemy := _section(book, EnchantmentsBook.ALCHEMY)
+	assert_false(str(alchemy["name"]).is_empty())
+	assert_false(str(alchemy["intro"]).is_empty(), "with its opening paragraph")
+
+
+func test_the_alchemy_section_prints_each_process_and_recipe_from_the_data() -> void:
+	var sim := _sim({"items.alchemy": true})
+	var book := _book(sim)
+	var blocks := _blocks(book)
+	for record: Variant in Alchemy.processes(sim.data):
+		var process := record as Dictionary
+		var row: Dictionary = blocks.get("process_" + str(process["id"]), {})
+		assert_false(row.is_empty(), "a block for %s, for its tool to turn to" % process["id"])
+		var text := str(row.get("text", ""))
+		for said: String in [str(process["name"]), str(process["tool"]).to_lower(), str(process["form_name"]).to_lower()]:
+			assert_string_contains(text, said, "%s's line names %s" % [process["id"], said])
+		assert_eq(text.contains(" dry "), bool(process["dry"]), "%s says dry only where it wants it" % process["id"])
+	for record: Variant in Alchemy.recipes(sim.data):
+		var recipe := record as Dictionary
+		var row: Dictionary = blocks.get("recipe_" + str(recipe["id"]), {})
+		assert_false(row.is_empty(), "a block for the recipe %s" % recipe["id"])
+		var cells: Array = row.get("cells", [])
+		assert_eq(str(cells[0]["text"]), sim.data.item_name(str(recipe["makes"])), "the product by name")
+		assert_true(blocks.has(str(cells[0]["link"])), "the product links to its reagent")
+		var needs := str(cells[2]["text"]).to_lower()
+		for need: Variant in recipe["needs"]:
+			var aspect := Alchemy.need_aspect(sim.data, recipe, need)
+			assert_string_contains(needs, EnchantmentsBook.aspect_name(sim.data, aspect).to_lower(),
+				"%s needs %s, the opposite worked out" % [recipe["id"], aspect])
+	assert_false(_all_text(book).contains("{"), "every number and name filled in")
+
+
+func test_the_index_names_the_processes_and_the_recipes_with_the_bench_on() -> void:
+	var on := _book(_sim({"items.alchemy": true}))
+	var off := _book(_sim())
+	var links := []
+	for line: Dictionary in on["indexes"][0]["lines"]:
+		for link: Dictionary in line["links"]:
+			links.append(str(link["id"]))
+	var blocks := _blocks(on)
+	for id: Variant in links:
+		assert_true(blocks.has(str(id)), "%s turns to a block" % id)
+	assert_true(links.any(func(id: String) -> bool: return id.begins_with("process_")), "the index names the processes")
+	assert_true(links.any(func(id: String) -> bool: return id.begins_with("recipe_")), "and the recipes")
+	for line: Dictionary in off["indexes"][0]["lines"]:
+		for link: Dictionary in line["links"]:
+			assert_false(str(link["id"]).begins_with("process_") or str(link["id"]).begins_with("recipe_"),
+				"none with the bench off")

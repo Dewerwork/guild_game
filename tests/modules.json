@@ -72,7 +72,7 @@
         "test_medicine.gd", "test_remedies.gd", "test_road_notes.gd",
         "test_misfiled_growth.gd", "test_debrief_layers.gd", "test_skills.gd", "test_cover.gd",
         "test_shortfall.gd", "test_puzzle_defaults.gd", "test_puzzle_switch.gd", "test_puzzle_view.gd",
-        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_enchantments_book.gd", "test_ui_enchantments_book.gd", "test_reagents.gd", "test_alchemy.gd",
+        "test_enchant.gd", "test_armoury_price.gd", "test_segments.gd", "test_beats.gd", "test_reading.gd", "test_enchantments_book.gd", "test_ui_enchantments_book.gd", "test_reagents.gd", "test_alchemy.gd", "test_ui_alchemy.gd",
         "test_missing_lines.gd", "test_knowledge.gd", "test_automatic_rooms.gd"]
     },
     "conversation": {
@@ -239,7 +239,8 @@
       "tests": ["test_desk.gd", "test_board_view.gd", "test_carrying.gd", "test_shelf.gd", "test_store_view.gd",
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
         "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd",
-        "test_item_pictures.gd", "test_desk_motion.gd", "test_lever.gd", "test_desk_dispatch.gd", "test_ui_enchantments_book.gd"]
+        "test_item_pictures.gd", "test_desk_motion.gd", "test_lever.gd", "test_desk_dispatch.gd", "test_ui_enchantments_book.gd",
+        "test_ui_alchemy.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",

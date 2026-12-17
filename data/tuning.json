@@ -268,7 +268,7 @@
   "items": {
     "reading": true,
     "enchant": true,
-    "alchemy": false,
+    "alchemy": true,
     "unlucky": {
       "1": {"per_level": 0, "per_gap": 0},
       "2": {"per_level": 1, "per_gap": 0},

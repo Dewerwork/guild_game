@@ -164,6 +164,62 @@ static func plan(sim: Simulation, record: Dictionary) -> Array:
 	return out
 
 
+# --- The view ------------------------------------------------------------------------
+
+
+## What the alchemy kit shows (Simulation.bench_view; kept out of view(),
+## which the golden masters trace day by day), or {} with the bench off:
+##   "aspects": [{"id", "name"}], in data/aspects.json's order;
+##   "processes": [{"id", "picture", "name", "tool", "form", "form_name", "takes", "dry",
+##     "same_aspect"}];
+##   "materials": [{"item", "name", "aspect", "dry", "uids"}], one for each kind
+##     of material in the stores, in the stores' order, with every one's uid;
+##   "stocks": {form: {aspect: count}}, the measures the bench holds;
+##   "recipes": [{"id", "makes", "name", "aspect", "needs": [{"form", "aspect"}]
+##     ("" for any, the opposite worked out), "ready", "in_store"}], ready
+##     when the stocks answer it, with how many of what it makes the stores
+##     hold.
+static func view(sim: Simulation) -> Dictionary:
+	if not on(sim.tuning):
+		return {}
+	var data := sim.data
+	var aspects: Array[Dictionary] = []
+	for id: String in data.aspects:
+		aspects.append({"id": id, "name": str((data.aspects[id] as Dictionary).get("name", id))})
+	var steps: Array[Dictionary] = []
+	for record: Variant in processes(data):
+		var each: Dictionary = record
+		steps.append({"id": str(each["id"]), "picture": str(each["picture"]), "name": str(each["name"]),
+			"tool": str(each["tool"]), "form": str(each["form"]),
+			"form_name": str(each["form_name"]), "takes": int(each["takes"]), "dry": bool(each["dry"]),
+			"same_aspect": bool(each["same_aspect"])})
+	var kinds: Array[Dictionary] = []
+	var by_item := {}
+	for entry: Dictionary in materials(sim):
+		var item_id := str(entry["item"])
+		if not by_item.has(item_id):
+			var item := data.item_def(item_id)
+			by_item[item_id] = {"item": item_id, "name": str(item.get("name", item_id)), "aspect": str(item["aspect"]),
+				"dry": bool(item.get("dry", false)), "uids": []}
+			kinds.append(by_item[item_id])
+		(by_item[item_id]["uids"] as Array).append(int(entry["uid"]))
+	var made: Array[Dictionary] = []
+	var held := {}
+	for entry: Dictionary in sim.armoury:
+		if int(entry["lent"]) == 0 and not bool(entry["lost"]):
+			held[str(entry["item"])] = int(held.get(str(entry["item"]), 0)) + 1
+	for record: Variant in recipes(data):
+		var each: Dictionary = record
+		var needs: Array[Dictionary] = []
+		for need: Variant in each.get("needs", []):
+			needs.append({"form": str((need as Dictionary).get("form", "")), "aspect": need_aspect(data, each, need)})
+		made.append({"id": str(each["id"]), "makes": str(each["makes"]),
+			"name": str(data.item_def(str(each["makes"])).get("name", each["makes"])), "aspect": str(each["aspect"]),
+			"needs": needs, "ready": not plan(sim, each).is_empty(), "in_store": int(held.get(str(each["makes"]), 0))})
+	return {"aspects": aspects, "processes": steps, "materials": kinds, "stocks": sim.alchemy_stocks.duplicate(true),
+		"recipes": made}
+
+
 # --- The action ----------------------------------------------------------------------
 
 
@@ -253,7 +309,7 @@ static func validate(data: GameData) -> Array[String]:
 		if id.is_empty() or ids.has(id):
 			problems.append("data/processes.json has a process with no id, or %s twice." % id)
 		ids.append(id)
-		for key: String in ["name", "tool", "form", "form_name"]:
+		for key: String in ["name", "tool", "form", "form_name", "picture"]:
 			if str(record.get(key, "")).is_empty():
 				problems.append("The process %s has no %s." % [id, key])
 		if made.has(str(record.get("form", ""))):

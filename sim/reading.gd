@@ -62,11 +62,11 @@ static func on(tuning: Tuning) -> bool:
 
 
 ## The kits the desk's lever can bring up (desk build brief DS5, DB-10),
-## for Simulation.kits_view: {"reading", "alchemy"}, each true while its
-## switch is on. The alchemy kit's switch comes with K10. Not in view(),
-## which the golden masters trace day by day.
+## for Simulation.kits_view: {"reading", "alchemy"}, reading while reading
+## at the desk is on, alchemy while the bench is (Alchemy.on, K10). Not in
+## view(), which the golden masters trace day by day.
 static func kits(tuning: Tuning) -> Dictionary:
-	return {"reading": on(tuning), "alchemy": tuning.has("items.alchemy") and bool(tuning.value("items.alchemy"))}
+	return {"reading": on(tuning), "alchemy": tuning.has("items.alchemy") and Alchemy.on(tuning)}
 
 
 # --- The reagents --------------------------------------------------------------------
@@ -745,8 +745,12 @@ static func test_shape(enchant: Dictionary) -> String:
 ## The cheapest item that serves as a measure of an aspect's reagent, or "".
 static func _cheapest_measure(sim: Simulation, aspect: String) -> String:
 	var best := ""
+	var bench := Alchemy.on(sim.tuning)
 	for item_id: String in sim.data.items:
 		var item := sim.data.item_def(item_id)
+		# With the bench on, a material is no measure (K-56): it is worked first.
+		if bench and Alchemy.is_material(item):
+			continue
 		if str(item.get("reagent", "")) == aspect and (best.is_empty()
 				or Market.value_of(item, sim.tuning) < Market.value_of(sim.data.item_def(best), sim.tuning)):
 			best = item_id

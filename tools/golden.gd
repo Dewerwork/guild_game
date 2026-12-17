@@ -82,6 +82,9 @@ const SETTINGS := {
 	# A found piece comes home unread, and is read under the glass at the
 	# desk with reagents (dispatch puzzle K3).
 	"items.reading": true,
+	# Materials in the stores are worked at the alchemy bench into stocks,
+	# and the stocks into reagents (dispatch puzzle K10).
+	"items.alchemy": true,
 	# Clients give facts; the creature's lines come from the bestiary, blank,
 	# for the clerk to write (dispatch puzzle K5).
 	"interview.facts": true,
@@ -241,6 +244,7 @@ static func old_save_settings() -> Dictionary:
 	settings.erase("calendar.slots_per_day")
 	settings.erase("debrief.beats")
 	settings.erase("items.reading")
+	settings.erase("items.alchemy")
 	settings.erase("interview.facts")
 	settings.erase("sheet.knowledge")
 	settings.erase("books.learning")

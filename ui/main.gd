@@ -45,6 +45,7 @@ const TradeDialog := preload("res://ui/trade_dialog.gd")
 const ArmouryDialog := preload("res://ui/armoury_dialog.gd")
 const Kit := preload("res://ui/kits/kit.gd")
 const ReadingKit := preload("res://ui/kits/reading_kit.gd")
+const AlchemyKit := preload("res://ui/kits/alchemy_kit.gd")
 const KitArt := preload("res://ui/art/kit_art.gd")
 const InfirmaryPaper := preload("res://ui/views/rooms/infirmary_paper.gd")
 const InfirmaryView := preload("res://ui/views/rooms/infirmary_view.gd")
@@ -215,10 +216,10 @@ var trade_dialog: TradeDialog
 var armoury_dialog: ArmouryDialog
 ## The kits under the desk that the lever brings up through the hatch
 ## (DS5; DR-24 to DR-30), by its stop: a found piece is read in the reading
-## kit (K3); the alchemy kit is empty until K10. The book's place is up with
-## either, and stays up between them (DR-30a, DR-30b).
+## kit (K3), materials are worked into reagents in the alchemy kit (K10). The
+## book's place is up with either, and stays up between them (DR-30a, DR-30b).
 var reading_kit: ReadingKit
-var alchemy_kit: Kit
+var alchemy_kit: AlchemyKit
 var book_kit: Kit
 ## The book of enchantments lying closed in the book's place.
 var kit_book: Button
@@ -944,7 +945,16 @@ func _build() -> void:
 	reading_kit.glass_swung.connect(_on_glass_swung)
 	reading_kit.mat_pressed.connect(_on_mat_pressed)
 	reading_kit.book_turned.connect(func(block: String) -> void: open_enchantments_book(block))
-	alchemy_kit = Kit.new("AlchemyKit")
+	alchemy_kit = AlchemyKit.new()
+	alchemy_kit.work_requested.connect(func(process_id: String, uids: Array) -> void:
+		var result := sim.use_bench("process", [process_id, uids])
+		_report(result)
+		alchemy_kit.worked(process_id, result))
+	alchemy_kit.make_requested.connect(func(recipe_id: String) -> void:
+		var result := sim.use_bench("make", [recipe_id])
+		_report(result)
+		alchemy_kit.made(recipe_id, result))
+	alchemy_kit.book_turned.connect(func(block: String) -> void: open_enchantments_book(block))
 	kits = {"reading": reading_kit, "alchemy": alchemy_kit}
 	for kit: Kit in [book_kit, reading_kit, alchemy_kit]:
 		kit.skip_moves = skip_moves
@@ -1086,6 +1096,8 @@ func refresh() -> void:
 		_show_calling(view)
 	desk_view.lever.set_pins(_lever_pins())
 	_check_mat()
+	if alchemy_kit.is_up:
+		alchemy_kit.show_bench(sim.bench_view())
 	# A piece on the reading kit's mat is not also lying on the desk.
 	desk_view.show_things(_thing_rows(view).filter(func(row: Dictionary) -> bool: return int(row["uid"]) != reading_kit.uid),
 		hands.held_uids())
@@ -2704,7 +2716,7 @@ func _after_reading(uid: int, result: Dictionary, logged: int, position: int = -
 # --- The lever and the kits (DS5) ------------------------------------------------------
 
 ## The stops whose switch is off, each with why (DB-10), as the
-## simulation's kits_view says. The alchemy kit comes with K10.
+## simulation's kits_view says: the alchemy kit with the bench (K10).
 func _lever_pins() -> Dictionary:
 	var ready := sim.kits_view()
 	var out := {}
@@ -2771,6 +2783,8 @@ func _lever_step(to: String) -> void:
 	if to == "reading":
 		_check_mat()
 		reading_kit.show_row(_ledger_row(reading_kit.uid) if reading_kit.uid >= 0 else {})
+	if to == "alchemy":
+		alchemy_kit.show_bench(sim.bench_view())
 	if not book_kit.is_up:
 		book_kit.rise()
 	await (kits[to] as Kit).rise()

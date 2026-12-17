@@ -249,3 +249,38 @@ func test_a_broken_bench_names_its_problems() -> void:
 			"venom_sac is mind but serves for body", "old_lockwork has no aspect",
 			"venom_sac is body in the book and mind as a material"]:
 		assert_string_contains(problems, expected)
+
+
+## The kit's view (Simulation.bench_view): the materials in store by kind,
+## each with its uids, the stocks, the processes and each recipe with
+## whether the stocks answer it; nothing with the bench off, and nothing of
+## it in view(), which the golden masters trace.
+func test_the_bench_view_shows_the_materials_the_stocks_and_what_can_be_made() -> void:
+	assert_eq_deep(_sim({"items.alchemy": false}).bench_view(), {})
+	var sim := _sim()
+	var first := H.stock(sim, "boar_tusks")
+	var second := H.stock(sim, "boar_tusks")
+	H.stock(sim, "troll_blood")
+	var bench := sim.bench_view()
+	assert_false(sim.view().has("bench"), "not part of view()")
+	var tusks: Dictionary = (bench["materials"] as Array).filter(func(row: Dictionary) -> bool:
+		return str(row["item"]) == "boar_tusks")[0]
+	assert_eq_deep(tusks["uids"], [first, second])
+	assert_eq([str(tusks["aspect"]), bool(tusks["dry"])], ["earth", true])
+	assert_eq((bench["processes"] as Array).map(func(row: Dictionary) -> String: return str(row["id"])),
+		["grind", "steep", "distil", "burn"])
+	assert_eq((bench["aspects"] as Array).size(), sim.data.aspects.size())
+	var clay: Dictionary = (bench["recipes"] as Array).filter(func(row: Dictionary) -> bool:
+		return str(row["makes"]) == "red_clay")[0]
+	assert_false(bool(clay["ready"]), "no powder yet")
+	_ok(sim.use_bench("process", ["grind", [first]]))
+	bench = sim.bench_view()
+	assert_eq_deep(bench["stocks"], {"powder": {"earth": 1}})
+	clay = (bench["recipes"] as Array).filter(func(row: Dictionary) -> bool: return str(row["makes"]) == "red_clay")[0]
+	assert_true(bool(clay["ready"]), "a powder of Earth answers it")
+	assert_eq_deep(clay["needs"], [{"form": "powder", "aspect": "earth"}])
+	var wax: Dictionary = (bench["recipes"] as Array).filter(func(row: Dictionary) -> bool:
+		return str(row["makes"]) == "grave_wax")[0]
+	assert_eq(str(wax["needs"][1]["aspect"]), "soul", "the opposite worked out: Soul is its own")
+	assert_true(bool(sim.kits_view()["alchemy"]), "the lever's Alchemy stop is free")
+	assert_false(bool(_sim({"items.alchemy": false}).kits_view()["alchemy"]))

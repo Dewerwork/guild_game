@@ -1,5 +1,5 @@
 {
-  "about": "The words of the book of enchantments, the clerk's third book (docs/design/enchantments-book-requirements.md; desk build brief DS7; EnchantmentsBook, sim/enchantments_book.gd): its title, each section's name and opening paragraph, the headings of its tables, and the lines it prints about the runes, the curses and the glass. Every number in it is filled in from tuning or the data ({name}). Drafts for David.",
+  "about": "The words of the book of enchantments, the clerk's third book (docs/design/enchantments-book-requirements.md; desk build brief DS7; EnchantmentsBook, sim/enchantments_book.gd): its title, each section's name and opening paragraph, the headings of its tables, and the lines it prints about the runes, the curses, the glass and alchemy. Every number in it is filled in from tuning or the data ({name}). Drafts for David.",
   "draft": true,
   "heading": "Enchantments",
   "title": "The Book of Enchantments",
@@ -12,6 +12,7 @@
     "curses": {"name": "Curses", "intro": "A mark is either a maker's mark, which is no curse, or one of four curses. A curse works on the whole party that carries the piece."},
     "reading": {"name": "Reading", "intro": "The rules of the glass, as the College sets them down. Every test strains the piece, and a piece strained too far gives up a rune, or breaks."},
     "reagents": {"name": "Reagents", "intro": "Seven reagents, one for each aspect, set round a ring. Each lights its own aspect's rune and flares against two others."},
+    "alchemy": {"name": "Alchemy", "intro": "The bench works a material from the stores into a measure of its aspect, in one of four forms, and a recipe makes a reagent from the measures. Each process has its own tool."},
     "index": {"name": "Index"}
   },
   "headings": {
@@ -22,7 +23,9 @@
     "under_tags": "Under each tag",
     "mirror": "What Tithe takes from",
     "road": "On the road",
-    "ring": "The ring"
+    "ring": "The ring",
+    "processes": "The processes",
+    "recipes": "The recipes"
   },
   "columns": {
     "rune": "Rune",
@@ -35,7 +38,9 @@
     "flares": "Flares against",
     "level": "Level",
     "pieces": "Pieces",
-    "runes": "Runes"
+    "runes": "Runes",
+    "product": "Product",
+    "needs": "Needs"
   },
   "pair": "{one} and {other}",
   "own_opposite": "Itself",
@@ -89,12 +94,27 @@
   "index_makers": "Makers' marks",
   "maker_line": "{text}",
   "maker_note": "On the {item}. Read at the desk, day {day}.",
+  "alchemy_lines": {
+    "process": "{name} in {tool}. {in} goes in, and one measure of {form} of its aspect comes out.",
+    "process_many": "{name} in {tool}. {in} go in, and one measure of {form} of that aspect comes out.",
+    "one": "one {dry} material",
+    "many": "{count} {dry} materials",
+    "dry": "dry",
+    "one_aspect": "of one aspect",
+    "materials": "A material is anything in the stores with an aspect of its own, and some materials are dry.",
+    "stock": "{aspect} {form}",
+    "any": "any",
+    "and": " and ",
+    "keeps": "Every tool is in the kit from the first day. Nothing worked fails, and the measures keep until a recipe uses them."
+  },
   "index_kinds": {
     "aspect": "the aspect",
     "rune": "the rune",
     "skill": "the skill",
     "curse": "the curse",
     "reagent": "the reagent",
-    "tag": "the tag"
+    "tag": "the tag",
+    "process": "the process",
+    "recipe": "the recipe"
   }
 }

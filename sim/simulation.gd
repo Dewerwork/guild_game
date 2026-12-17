@@ -131,7 +131,7 @@ const SAVE_OBJECTS := {
 const SCREEN_VIEWS: Array[String] = ["view", "conversation_view", "files_view", "file_view", "staff_view", "tests_for",
 	"training_options", "training_rooms", "drill_options", "reading_options", "promise_warnings", "charter_split_cost",
 	"take_notices", "recall", "onboarding_view", "take_guide_lines", "noticed", "route_view",
-	"region_map_view", "cover_view", "trial_options", "train_options", "kits_view", "enchantments_view"]
+	"region_map_view", "cover_view", "trial_options", "train_options", "kits_view", "enchantments_view", "bench_view"]
 ## the keys it may build for a conversation,
 const SCREEN_KEYS: Array[String] = ["intake_key", "sign_up_key", "debrief_key", "trade_key", "story_key", "request_key",
 	"staff_key", "kin_key"]
@@ -967,6 +967,7 @@ func lift_curse(item_uid: int) -> Dictionary:
 
 func kits_view() -> Dictionary: return Reading.kits(tuning)  # The desk lever's free stops (Reading.kits).
 func enchantments_view() -> Dictionary: return EnchantmentsBook.view(self)  # The book of enchantments (DS7).
+func bench_view() -> Dictionary: return Alchemy.view(self)  # The alchemy kit's bench (K10; Alchemy.view).
 
 
 ## A step in reading a piece at the desk: open, test or call (Reading.act).
