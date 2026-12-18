@@ -6,11 +6,15 @@ extends GutTest
 ## board matches; someone asking for a quest takes its slip and pins it back;
 ## the examiner's notices are pinned; a dispatched slip is clipped in the
 ## tracking book, and a filed one goes on the spike until the week is out.
+## The small slip (quest slip brief QS6) says its fee in full, when it is
+## due in words, and "debriefed" by its stamp.
 
 const MainScene := preload("res://ui/main.tscn")
 const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const Layout := preload("res://ui/layout.gd")
+const QuestSlip := preload("res://ui/desk/quest_slip.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
 
 var main: Main
 
@@ -45,6 +49,15 @@ func _three_posted() -> Simulation:
 func _pin(id: String, at: Vector2) -> void:
 	main.take_slip(id)
 	main._on_pin_requested(at)
+
+
+func _small_text(small: Node, part: String) -> String:
+	var label := small.find_child(part, true, false) as Label
+	return label.text if label != null else "(no %s)" % part
+
+
+func _small_ink(small: Node, part: String) -> Color:
+	return (small.find_child(part, true, false) as Label).get_theme_color("font_color")
 
 
 func test_a_slip_in_hand_is_pinned_where_the_cork_is_clicked() -> void:
@@ -170,13 +183,81 @@ func test_a_lapsed_slip_goes_grey_and_into_the_basket() -> void:
 	H.end_days_until(sim, 4)
 	main.refresh()
 	assert_eq(str(main.layout.slip("q1")["state"]), "lapsed", "it lapsed on the board")
+	var day := int(sim.view()["day"])
+	assert_eq(int(main.layout.slip("q1")["lapsed_day"]), day, "the day it went is kept (QB-21)")
 	await main.go_to_board()
 	assert_not_null(main.board_view.slip_on_cork("q1"), "still on the cork, grey")
 	assert_not_null(main.board_view.slip_on_cork("q1").find_child("Slip_q1", true, false))
+	assert_eq(_small_text(main.board_view.slip_on_cork("q1"), "Due"), "lapsed day %d" % day, "and says so")
 	main.open_slip_tags("q1", Rect2(300, 300, 10, 10))
 	(main.option_tags.find_child("Bin_q1", true, false) as BaseButton).pressed.emit()
 	assert_null(main.board_view.slip_on_cork("q1"), "into the basket")
 	assert_string_contains((main.board_view.find_child("Basket", true, false) as Label).text, "1")
+
+
+## The small slip (quest slip brief QS6): the fee in full, when it is due
+## in words, red at three days or fewer, "debriefed" by the stamp.
+func test_the_small_slip_says_its_fee_and_when_it_is_due_in_words() -> void:
+	var slip := {"id": "q1", "title": "Wisps on the Marsh Path", "reward": 210, "rating": "E", "deadline_day": null}
+	var small := autofree(QuestSlip.make(slip, 10)) as Control
+	assert_eq(_small_text(small, "Fee"), "210 copper", "the fee in full")
+	assert_eq(_small_text(small, "Due"), "no deadline")
+	assert_eq(_small_ink(small, "Due"), UiKit.INK_FAINT)
+	assert_null(small.find_child("Known", true, false), "nothing debriefed")
+	for case: Array in [[30, "20 days left", UiKit.INK], [13, "3 days left", UiKit.INK_DANGER], [11, "1 day left", UiKit.INK_DANGER],
+			[10, "due today", UiKit.INK_DANGER]]:
+		slip["deadline_day"] = case[0]
+		small = autofree(QuestSlip.make(slip, 10)) as Control
+		assert_eq(_small_text(small, "Due"), case[1])
+		assert_eq(_small_ink(small, "Due"), case[2], "%s, in its ink" % case[1])
+	small = autofree(QuestSlip.make(slip, 30, true)) as Control
+	assert_eq(_small_text(small, "Due"), "lapsed", "a slip that lapsed before its day was kept")
+
+
+func test_a_debriefed_slip_says_so_by_its_stamp() -> void:
+	var slip := {"id": "q1", "title": "Wisps on the Marsh Path", "reward": 210, "rating": "E", "deadline_day": 20, "true_rank": "C"}
+	var small := autofree(QuestSlip.make(slip, 10)) as Control
+	assert_eq(_small_text(small, "Known"), "debriefed", "a word, not a lone !")
+	assert_eq(_small_ink(small, "Known"), UiKit.INK_WARN)
+	var stamp := small.find_child("RatingStamp", true, false) as Control
+	var known := small.find_child("Known", true, false) as Control
+	assert_gt(known.position.x, stamp.position.x + stamp.custom_minimum_size.x, "at the stamp's right")
+	assert_true(known.position.y >= stamp.position.y and known.position.y < stamp.position.y + 30.0, "beside it")
+	slip.erase("true_rank")
+	slip["hidden_hazards"] = ["Undead"]
+	assert_eq(_small_text(autofree(QuestSlip.make(slip, 10)) as Control, "Known"), "debriefed")
+
+
+## The fee, the due words and the stamp sit under the title, inside the slip,
+## clear of each other, with the longest words beside the longest title.
+func test_the_small_slip_s_foot_fits_under_its_title() -> void:
+	var data := H.content_data()
+	var longest := ""
+	for def: Dictionary in data.quests:
+		if str(def["title"]).length() > longest.length():
+			longest = str(def["title"])
+	var small := QuestSlip.make({"id": "q1", "title": longest, "reward": 12450, "rating": "C", "deadline_day": null,
+		"true_rank": "B"}, 10)
+	add_child_autofree(small)
+	await wait_process_frames(2)
+	var title := small.find_child("Title", true, false) as Label
+	var shown := mini(title.get_line_count(), title.max_lines_visible)
+	var title_foot := title.position.y + shown * title.get_line_height()
+	var slip_rect := Rect2(Vector2.ZERO, QuestSlip.SIZE)
+	var rects: Array[Rect2] = []
+	for part: String in ["Fee", "Due", "RatingStamp", "Known"]:
+		var node := small.find_child(part, true, false) as Control
+		var rect := Rect2(node.position, node.size)
+		assert_true(slip_rect.encloses(rect), "%s inside the slip: %s" % [part, rect])
+		assert_gte(rect.position.y, title_foot, "%s under the title" % part)
+		rects.append(rect)
+	var fee: Rect2 = rects[0]
+	var due: Rect2 = rects[1]
+	var stamp: Rect2 = rects[2]
+	assert_lte(fee.position.y + 0.8 * fee.size.y, due.position.y + 0.2 * due.size.y, "the due words under the fee")
+	assert_lte(due.position.y + 0.8 * due.size.y, stamp.position.y, "the stamp under them")
+	var known: Rect2 = rects[3]
+	assert_lte(known.end.x, QuestSlip.SIZE.x, "debriefed fits beside the stamp")
 
 
 func test_the_small_board_in_the_hall_matches_the_board() -> void:
@@ -230,6 +311,9 @@ func test_the_examiners_notices_are_pinned_in_the_corner() -> void:
 	assert_not_null(notice)
 	var corner := Rect2(main.board_view.NOTICES.position, main.board_view.NOTICES.size)
 	assert_true(corner.has_point(notice.position), "in the notices corner")
+	for part: String in ["Fee", "Due", "RatingStamp"]:
+		var hidden := notice.find_child(part, true, false) as Control
+		assert_true(hidden == null or not hidden.visible, "a notice has no %s" % part)
 	main.board_view.drag_slip("notice:examiner_visit", Vector2(-300, 100))
 	assert_ne(main.board_view.slip_on_cork("notice:examiner_visit").position, notice.position, "it moves like a slip")
 

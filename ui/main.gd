@@ -3709,6 +3709,8 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 			layout.slips[id]["state"] = "clipped"
 		elif state in ["live", "taken"]:
 			layout.slips[id]["state"] = "lapsed"
+			# The day it went, for its small slip (quest slip brief QB-21).
+			layout.slips[id]["lapsed_day"] = int(view["day"])
 		elif state == "desk":
 			layout.slips.erase(id)
 	var still: Array = on_desk.keys()

@@ -14,7 +14,8 @@ extends RefCounted
 ##   pile, and its state: "desk" (posted, not pinned), "live" (pinned),
 ##   "taken" (an adventurer has it, its place kept), "lapsed" (grey, left on
 ##   the board), "clipped" (dispatched, clipped in the tracking book) or
-##   "spiked" (debriefed this week, on the spike).
+##   "spiked" (debriefed this week, on the spike). A lapsed slip keeps
+##   `lapsed_day`, the day it went, for its small slip (quest slip QB-21).
 ## - `items`: an armoury uid (as text) to {spot, slot}: where the thing is
 ##   kept in a store, the spot named "<store>:<spot>" ("armoury:rack"). A
 ##   thing lent out or carried off keeps its entry, so its place shows as a

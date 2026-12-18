@@ -15,7 +15,7 @@ const SIZE := Vector2(135, 180)
 
 
 ## The slip shown small, SIZE big. `grey` draws a lapsed slip (BRD-11).
-static func make(slip: Dictionary, today: int, grey: bool = false) -> Control:
+static func make(slip: Dictionary, today: int, grey: bool = false, lapsed_day: int = -1) -> Control:
 	var note := Control.new()
 	note.name = "Slip_%s" % slip["id"]
 	note.custom_minimum_size = SIZE
@@ -40,23 +40,46 @@ static func make(slip: Dictionary, today: int, grey: bool = false) -> Control:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note.add_child(title)
-	var fee := UiKit.label("%d c" % int(slip["reward"]), UiKit.INK_FAINT, 12)
-	fee.name = "Fee"
-	fee.position = Vector2(9, SIZE.y - 66)
-	fee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	note.add_child(fee)
+	# Under the title, from the foot up (quest slip brief QS6): the stamp,
+	# when it is due over it, and the fee in full over that.
 	var stamp := rating_stamp(str(slip["rating"]))
 	stamp.position = Vector2(9, SIZE.y - 39)
 	note.add_child(stamp)
-	# A debrief has shown something about the quest: a mark, in amber.
+	var due := UiKit.label(_due_words(slip, today, grey, lapsed_day), _due_ink(slip, today, grey), 11)
+	due.name = "Due"
+	due.position = Vector2(9, SIZE.y - 62)
+	due.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_child(due)
+	var fee := UiKit.label("%d copper" % int(slip["reward"]), UiKit.INK_FAINT, 12)
+	fee.name = "Fee"
+	fee.position = Vector2(9, SIZE.y - 84)
+	fee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_child(fee)
+	# A debrief has shown something about the quest: the word, in amber, at
+	# the stamp's right (QB-23).
 	if slip.has("true_rank") or not (slip.get("hidden_hazards", []) as Array).is_empty():
-		var known := UiKit.label("!", UiKit.INK_WARN, 14)
+		var known := UiKit.label("debriefed", UiKit.INK_WARN, 11)
 		known.name = "Known"
-		known.add_theme_font_override("font", UiKit.bold_font())
-		known.position = Vector2(SIZE.x - 27, SIZE.y - 42)
+		known.position = Vector2(46, SIZE.y - 33)
 		known.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		note.add_child(known)
 	return note
+
+
+## The small slip's due words: "12 days left" and the rest (due_short), or
+## on a lapsed slip "lapsed day 9", "lapsed" when no day was kept.
+static func _due_words(slip: Dictionary, today: int, grey: bool, lapsed_day: int) -> String:
+	if grey:
+		return "lapsed day %d" % lapsed_day if lapsed_day >= 0 else "lapsed"
+	return due_short(slip, today)
+
+
+## Red with three days or fewer left, due today included (QB-22); faint on
+## a lapsed slip or one with no deadline.
+static func _due_ink(slip: Dictionary, today: int, grey: bool) -> Color:
+	if grey or slip.get("deadline_day") == null:
+		return UiKit.INK_FAINT
+	return UiKit.INK_DANGER if int(slip["deadline_day"]) - today <= 3 else UiKit.INK
 
 
 ## Fills a slip paper with the whole slip, to be read in full (quest slip
@@ -361,7 +384,7 @@ static func rating_stamp(rating: String) -> Control:
 ## When a slip is due, in a few words: "12 days left", "1 day left", "due
 ## today" or "no deadline".
 static func due_short(slip: Dictionary, today: int) -> String:
-	if slip["deadline_day"] == null:
+	if slip.get("deadline_day") == null:
 		return "no deadline"
 	var left := int(slip["deadline_day"]) - today
 	if left <= 0:

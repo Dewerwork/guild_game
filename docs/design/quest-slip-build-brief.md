@@ -255,6 +255,14 @@ Numbered QS6 so the stages already named keep their names. It needs nothing from
 - **A notice pinned on the board** (`board_view.gd:263`) is drawn by `make()` with no fee and no rating. It hides `Due` as it hides `Fee` and `RatingStamp`, and `make()` reads the deadline with `get()`, since a notice has none.
 - **Tests**, in `test_board_view.gd`: the fee in full; the due words with no deadline, with plenty of days, with 3 days left (red) and due today (red); "debriefed" after a debrief, and no "!"; a lapsed slip grey and reading "lapsed day N" (:157 lapses one); a notice with no fee, due words or stamp. `test_layout.gd`'s shuffle moves `lapsed_day` too, and nothing in the game changes.
 
+### 10.1 As built
+
+- **The foot of the slip**, from the bottom up: the stamp where it was (30 by 30, 39 pixels from the foot), the due words 62 pixels from the foot at size 11, and the fee 84 pixels from the foot at size 12, as the canvas's "Board" drew them. "debriefed" is at size 11, 46 pixels in, level with the stamp.
+- **The title shows three lines**, as it did before this stage: its label is as tall as three, so a fourth is cut with "…", and so is a word wider than the slip ("Musclewoo…" in the longest title in the data). The fit test has always allowed for it. The foot sits clear of three lines.
+- **Inks.** The fee is faint, as before. The due words are in ink, red (`UiKit.INK_DANGER`) with three days or fewer, faint with no deadline and on a lapsed slip.
+- **`make()`** takes the lapsed day as a fourth argument, which the board passes from the layout entry; "lapsed" alone without one. `lapsed_day` is the day of the view in which the slip was first seen gone from the board.
+- **Tests**, in `test_board_view.gd`: the fee in full, the due words and their inks, "debriefed" at the stamp's right, the foot under the longest title in the data, a lapsed slip's day, a notice's hidden fee, due words and stamp. `test_layout.gd`'s shuffle sets `lapsed_day` on every slip each day.
+
 ## 11. The README and the documents
 
 - **The README**, with each stage: "How to play" (dispatching leaned in, the gauge), the status rows, "Project layout" for the new files, and the data files' row for `puzzle.json`'s new words.
