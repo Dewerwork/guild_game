@@ -8,7 +8,7 @@
       "lines": [
         {
           "speaker": "self",
-          "text": "Don't send me out with {other} for a while."
+          "text": "I'd sooner not go out with {other} for a while."
         },
         {
           "speaker": "clerk",
@@ -39,7 +39,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "We'll see how that goes."
+              "text": "Then I'll be watching {other} instead of the road."
             }
           ],
           "effects": {
@@ -52,7 +52,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "A few days, then."
+              "text": "If it settles, I'll not need to."
             }
           ]
         }

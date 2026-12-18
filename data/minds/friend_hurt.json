@@ -8,25 +8,25 @@
       "lines": [
         {
           "speaker": "self",
-          "text": "{other}'s been hurt."
+          "text": "It's {other} I've come about."
         },
         {
           "speaker": "clerk",
-          "text": "I know."
+          "text": "Go on."
         },
         {
           "speaker": "self",
-          "text": "When {other} goes out again, I'd like to go too. I know how {other} works, and I'd sooner be there than hear about it after."
+          "text": "When {other} goes out again, I'd like to go too. I'd sooner be there than hear about it after."
         }
       ],
       "choices": [
         {
           "answer": "accept",
-          "text": "The next time either of you goes out, you go together.",
+          "text": "Next time {other} goes out, you go too.",
           "reply": [
             {
               "speaker": "self",
-              "text": "Thank you. That's all I wanted."
+              "text": "Thank you. I'll be ready when {other} is."
             }
           ],
           "effects": {
@@ -39,7 +39,7 @@
           "reply": [
             {
               "speaker": "self",
-              "text": "Fair enough. I had to ask."
+              "text": "Then I'll hear about it after."
             }
           ],
           "effects": {
@@ -48,11 +48,11 @@
         },
         {
           "answer": "later",
-          "text": "Ask me again in a few days.",
+          "text": "Let's see how {other} mends first.",
           "reply": [
             {
               "speaker": "self",
-              "text": "I will."
+              "text": "I'll ask again, then."
             }
           ]
         }

@@ -12,15 +12,15 @@
         },
         {
           "speaker": "self",
-          "text": "{other}'s things are still on the hook by the door. Somebody has to take them to {other}'s people."
+          "text": "{other}'s things are still on the hook by the door. Somebody has to take them to whoever's left at home."
         },
         {
           "speaker": "clerk",
-          "text": "Is that you?"
+          "text": "You'd take them?"
         },
         {
           "speaker": "self",
-          "text": "It ought to be. It's a long walk, and I'd not want to be sent out while I'm about it."
+          "text": "It ought to be me. I'd not want to be sent out before it's done."
         }
       ],
       "choices": [
@@ -53,11 +53,11 @@
         },
         {
           "answer": "later",
-          "text": "Ask me again in a few days.",
+          "text": "Give me a few days, then ask again.",
           "reply": [
             {
               "speaker": "self",
-              "text": "A few days. They'll keep on the hook."
+              "text": "They'll keep on the hook."
             }
           ],
           "effects": {
