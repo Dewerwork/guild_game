@@ -1,8 +1,10 @@
 # Quest Slip Build Brief: the Two-Sided Slip, Dispatch Leaned In and the Gauge
 
-Draft 1, 17 December 2026. For the Claude Code sessions that build the quest slip's redesign, and for David.
+Draft 2, 18 December 2026; David answered draft 1's first question (section 15). For the Claude Code sessions that build the quest slip's redesign, and for David.
 
-This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6 (section 4), and they are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 11 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS5, so they are not confused with the desk stages DS1 to DS7.
+This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6, and David's answer to draft 1's first question is QD-7 (section 4). They are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 11 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS5, so they are not confused with the desk stages DS1 to DS7.
+
+Draft 2 takes in David's answer to draft 1's first question: the counter's dispatch form drops its cover words and its gauge line too. It is QD-7, built with QS5. The other two questions are still open.
 
 Line numbers below are as of 4866baf and will drift; the function names will not.
 
@@ -17,7 +19,7 @@ When it is done:
 - **Each line carries its tag's mark**, a small picture painted in code and printed beside it.
 - **Dispatch happens leaned in.** The job's slip is 130 by 240: the read sheet's front, with the party and the kit written in the clerk's hand as folders go down and pieces are dropped, and the buttons at its foot. Four files lie beside it, two each side, overlapping a little to clear the lever.
 - **The gauge** is a brass instrument that slides up out of a slot in the desk's back edge, directly above the job's slip and centred on it, covering the middle of the hall's strip while it is up. Its needle swings left to right over a band from red through yellow to green; every line met puts it at the right. Under the dial, a window for each line shows what is lacking: green met, yellow short with a pip for each level, red when nobody has it.
-- **Nothing printed changes by itself.** The cover words and the gauge line leave the job's slip.
+- **Nothing printed changes by itself.** The cover words and the gauge line leave the job's slip and the counter's dispatch form.
 
 The game's rules do not change. The only work under `sim/` is in `PuzzleView`: what it shows, in new fields and new words.
 
@@ -38,7 +40,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
 - **In `ui/`:**
   - `desk/quest_slip.gd`: `fill()` (:63), which fills the read slip, and `words()` (:106). `make()` (:18), the small slip on the board, is not changed (question 2).
   - `desk/desk_slip.gd`: `show_job()` (:57), the lines as `PuzzleLine%d` (:85), the `Gauge` label (:91), `_line_form()` (:141).
-  - `desk/dispatch_form.gd`: its lines (`PuzzleLine%d`, :183) and its `Gauge` (:187). It prints the new words and is otherwise not changed (question 1).
+  - `desk/dispatch_form.gd`: its lines (`PuzzleLine%d`, :183), its `Gauge` (:187), `refresh_lines()` (:700) and `_show_cover()` (:817), which reads `cover_for` (:77, set at `main.gd:404`). It prints the new words from QS1, and QS5 takes its cover and its gauge off it (QD-7).
   - `views/desk_view.gd`: the places (`RACK` :145 to `HATCH_AT` :187, with `FOLDER_SLOTS` :159, `WORK_AT` :165, `ROW_PLACES` :166, `STRIP` :178, `SPREAD` :180, `LEAN_SECONDS` :181, `LEVER_AT` :186); `leaning` (:223); the strip's catcher (:307); the job's slip (`_job_holder`, :441 to :448); the lean (`lean_in` :754, `lean_out` :772, `_lean_to` :796, `on_desk` :811, `_lay_lean` :819, where `_job_holder.visible` is set at :830); `job_rect()` (:1005) and `on_job_slip()` (:1023).
   - `main.gd`: the slip reader (`slip_reader`, :990, filled at :3642), the job's wiring (:730 to :734), `_on_stamp_dispatch` (:1312), `_open_dispatch` (:1401), `job_row` (:1482), `job_kit` (:1491), `_show_job` (:1568, the cover at :1609), `_end_job` (:1623), `call_row_over` (:1638), `_on_dispatch_requested` (:2599), `_lever_step` (:2758), `level_view` (:4641), `_step_back` (:5012).
   - `paper/paper.gd`: `SIZES` (:33), `SMALL_KINDS`, `start_page()` (:295), and the page count, "1 of 2" (:436).
@@ -59,7 +61,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
 
 Breaking any of them is a bug.
 
-1. **No change to the game's rules.** Under `sim/`, only `puzzle_view.gd` changes, and only in what it shows: new fields and new words. The cover, the shortfall, the resolution and the risks stay as they are. If anything else seems to need a change, stop and ask David.
+1. **No change to the game's rules.** Under `sim/`, only `puzzle_view.gd` changes, and only in what it shows: new fields and new words, and, with QS5, the sentences nothing prints any more (QB-20). The cover, the shortfall, the resolution and the risks stay as they are. If anything else seems to need a change, stop and ask David.
 2. The screen reads only the view functions, as now: the slip from `quest_view`, the cover and the gauge from `Simulation.cover_view(quest_id, member_ids, kit_uids)`. The screen does no sums of its own on the cover.
 3. **Only what the clerk knows** (CON-3). The gauge shows only what `cover_view` shows: a blank line has no window and leaves no sign of how many there are, and a line whose level was not given shows no shortfall.
 4. **Nothing printed changes by itself** (QD-5). Print is set when a paper is filled. What changes while the clerk works is shown by the gauge, or written in the clerk's hand by the clerk's own act: a folder put down, a piece dropped, a line written.
@@ -73,7 +75,7 @@ Breaking any of them is a bug.
 
 ## 4. The decisions it builds
 
-David's, on the canvas. They are fixed.
+David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
 
 | # | Decision |
 | --- | --- |
@@ -83,6 +85,7 @@ David's, on the canvas. They are fixed.
 | QD-4 | Dispatch leans the view in. The job's slip is 130 by 240. The four files overlap a little to clear the lever |
 | QD-5 | The gauge is a thing on the desk, not print; nothing printed changes by itself. It slides up from the back of the desk and stands directly above the slip, in the middle. While it is up it covers the middle of the hall, and that is fine. Its needle runs left to right, red to yellow to green, every line met at the right |
 | QD-6 | Under the dial, a window for each line shows what is lacking: green met, yellow short with a pip for each level, red when nobody has it. Each line's tag mark is printed beside it on the slip, and shown in its window |
+| QD-7 | The counter's dispatch form drops each line's cover and its gauge line too, by QD-5 (draft 1's question 1, answered 18 December 2026) |
 
 ## 5. Stage QS1: the words and the view (QD-2, QD-3)
 
@@ -101,8 +104,8 @@ David's, on the canvas. They are fixed.
   - Every row, written or not and empty or not, gains `tag_id` (the tag's id; "" on an empty line), `rule_id` and `stake_id` (the ids, beside the words already there), `head` (the first row, `line` or `line_hidden` filled in) and `risk` (the second row). An empty line's `head` is `facts.empty_line`. The row's `text` is `head` and `risk` put into the `text` words.
   - A row found by the debrief that `Puzzle.as_asked` had blank gains `was_hidden: true`, and its `risk` is `was_hidden`'s words.
   - `slip()`'s `puzzle` gains `key`: the key's words for the rules the slip's rows use, in the order each rule first appears, each once.
-  - `cover()`'s gauge gains `levels` and `covered` (QB-1) and `hurt` (the short names of the members on file as hurt, QB-7). Its `text` stays for the counter form.
-- **What prints a line** prints `text` until its own stage changes it: the read slip (QS3), the job's slip (QS4), the counter form (left as it is, question 1). The bestiary and the book of perils may print rule words from the same file; `test_books.gd` says which, and they follow.
+  - `cover()`'s gauge gains `levels` and `covered` (QB-1) and `hurt` (the short names of the members on file as hurt, QB-7). Its `text`, and each row's `cover`, stay until QS5, while the job's slip and the counter form still print them.
+- **What prints a line** prints `text` until its own stage changes it: the read slip (QS3), the job's slip (QS4), the counter form (from QS1 on, QB-19). The bestiary and the book of perils may print rule words from the same file; `test_books.gd` says which, and they follow.
 - **Worked example** for `levels` and `covered`, from the canvas's mockup (a made-up slip with Arcane 3, one member, and Negotiation 3, one member; Bryn Ashdown with neither skill, Corvin Ashby with Negotiation 2 and Arcane 1, Isaura Vell with Arcane 3). Two judged lines, so `levels` is 6.
   - Nobody called: both lines nobody, 3 each, `covered` 0. The needle at the left.
   - Bryn and Corvin: Arcane 2 short, Negotiation 1 short, `covered` 3. Half way.
@@ -187,7 +190,11 @@ David's, on the canvas. They are fixed.
   - A change turns the window: the new plate slides down over the old in 0.12 seconds with a small click. The windows turn first and the needle swings as they finish. With moves skipped, a cut.
 - **Hovers** (QB-6), from `puzzle.json`'s `window` and `dial`, at most 40 characters: each window its line's words ("Arcane 3, 2 short", "Negotiation 3, met, on their word"); the dial "5 of 6 levels met". A click on the gauge does nothing, and is not passed to the strip behind it.
 - **The cover it shows** is the one `_show_job` already takes from `cover_view` (`main.gd:1609`), passed to `DeskGauge.show_cover()`, and redrawn only when it changes.
-- **Off the job's slip**: each line's cover words and the `Gauge` label. `DeskSlip.show_job()` no longer prints the cover. The counter form keeps its own (question 1).
+- **Off the job's slip and the counter form** (QD-7): each line's cover words and the `Gauge` label.
+  - `DeskSlip.show_job()` no longer prints the cover.
+  - `DispatchForm` loses `_gauge`, `_show_cover()` and `cover_for` (and `main.gd:404`, which sets it). Its lines print each line's `text` when the form is filled and stay as printed while people are ticked and crossed at the counter. When the clerk writes a line on the job's slip, the clerk's own act, `refresh_lines()` prints the lines again from the slip as it now reads (`quest_view`).
+  - The clerk who wants the reading at the counter goes back to the desk (Esc, as now), where the gauge rises with the row as it stands.
+- **The sentences nothing prints any more** (QB-20). `PuzzleView.cover()` drops each row's `cover` and the gauge's `text`; `puzzle.json` drops `cover` and `gauge`; `automatic_rooms.json` drops `hurt_gauge`, whose place `hurt_mark` takes (QB-7). The view keeps each row's `state`, `short`, `unproven` and `items`, and the gauge's numbers and `hurt`.
 - **With the puzzle off** no gauge rises, since there is nothing to measure.
 - **Tests**, new `tests/test_desk_gauge.gd`:
   - It rises on Dispatch once the lean has settled, sinks before the view levels, sinks for the map and a kit and rises after; with moves skipped it cuts.
@@ -199,6 +206,8 @@ David's, on the canvas. They are fixed.
   - The same cover paints the same picture.
   - Nothing in the simulation changes while the gauge moves (rule 5).
   - `test_desk_dispatch.gd`'s gauge test reads the gauge, not the label.
+  - The counter form: its lines stay as printed while someone is called over, ticked, crossed and sent back, and it has no `Gauge`; a line written on the job's slip is printed on it again (`test_ui_missing_lines.gd`, :72, which today finds "short 1" on the form).
+  - `test_automatic_rooms.gd` (:251) finds the hurt in the gauge's `hurt`, not its `text`; `test_puzzle_view.gd` loses the gauge's sentences; `test_enchant.gd` (:361) still finds a row's `items`.
 - **The screenshot** `desk_dispatch` shows the gauge up with two in the row.
 
 ## 10. The README and the documents
@@ -220,8 +229,8 @@ David's, on the canvas. They are fixed.
 | QB-4 | More than four lines | Five or six windows, narrower (24 or 19 art pixels). A test counts the most lines any slip in the data can show at the desk, before and after a debrief. If that can pass six, stop and ask David |
 | QB-5 | The same tag on two lines | The same mark on both; the windows keep the slip's order |
 | QB-6 | The gauge's words | Hovers only, at most 40 characters: a window's line and its state; the dial "{covered} of {levels} levels met". The pieces a line uses are not named on the gauge; the window turning shows what a piece did |
-| QB-7 | Members on file as hurt, whom the gauge's words named | The gauge counts them a level lower, as the cover does. The job's slip names them in the party list as "Bryn Ashdown, hurt" (new words, `hurt_mark`, beside `hurt_gauge`) |
-| QB-8 | The kit's pieces per line ("with the shield") | Off the job's slip, with the cover words. The counter form keeps them (question 1) |
+| QB-7 | Members on file as hurt, whom the gauge's words named | The gauge counts them a level lower, as the cover does. The job's slip names them in the party list as "Bryn Ashdown, hurt" (new words, `hurt_mark`, in place of `hurt_gauge`) |
+| QB-8 | The kit's pieces per line ("with the shield") | Off the job's slip and the counter form, with the cover words (QD-7). The view keeps `items` |
 | QB-9 | The party and the kit on the job's slip, which change as files go down | Written in the clerk's hand as each folder goes down or piece is dropped: the clerk's own act, so QD-5 holds |
 | QB-10 | The read sheet's paper kind | A new kind, `quest`, 130 by 180, not `order`, so the two can change apart |
 | QB-11 | After a debrief (the canvas's "States", not "Wording"'s list of what was found) | The heading "As the party found it"; each truth beside what it corrects, in amber: "really D-rank" by the stamp, "a job for 3" under the Party box, and a line the slip did not show reading "was hidden, risks injury" |
@@ -232,12 +241,12 @@ David's, on the canvas. They are fixed.
 | QB-16 | Where the gauge stands and comes from | Art columns 229 to 387, centred on the slip; its foot on the desk's back edge. The slot is columns 231 to 385 of the desk's top 2 rows, painted with the boards |
 | QB-17 | The gauge's motion | Rise 0.35 seconds with a 2 pixel overshoot, once the lean has settled; sink 0.25 seconds, before the view levels; the needle 0.3 seconds with 3 degrees past; a window 0.12 seconds with a click. Cuts with moves skipped or Shift held |
 | QB-18 | The tags field on the read slip | Off with the puzzle on, since the lines carry the marks; with it off, the tags as marks with their names |
-| QB-19 | The counter form's lines | It prints each line's `text` in the new words. Nothing else on it changes here (question 1) |
+| QB-19 | The counter form's lines | It prints each line's `text`, in the new words from QS1, when the form is filled. From QS5 they stay as printed while people are ticked and crossed (QD-7), and are printed again only when the clerk writes a line |
+| QB-20 | The cover words and the gauge's sentences, once nothing prints them | Taken out of the view and the words with QS5, so no word is kept that nothing shows. The view keeps the states and the numbers |
 
 ## 12. Not in this brief
 
 - **The board's small slip** (`QuestSlip.make()`) stays as it is (question 2).
-- **The counter's dispatch form** keeps its per-line cover words and its gauge line (question 1).
 - **The tracking book** clips the slip as now.
 
 ## 13. Pull requests, in order
@@ -245,7 +254,7 @@ David's, on the canvas. They are fixed.
 1. **QS1 and QS2:** the words, the view's new fields and the tag marks. On screen only the words change. The golden master is recorded again, words only (section 5).
 2. **QS3:** the read sheet, front and back.
 3. **QS4:** dispatch leaned in. The job's slip still shows its cover words and the gauge line.
-4. **QS5:** the gauge, and the cover words and the gauge line off the job's slip. The last pull request: it runs everything with `--slow` and records the campaign at scale again, as `CLAUDE.md` says.
+4. **QS5:** the gauge, and the cover words and the gauge line off the job's slip and the counter form. The last pull request: it runs everything with `--slow` and records the campaign at scale again, as `CLAUDE.md` says.
 
 Each pull request runs the tests it touches, as `CLAUDE.md` says. Since nothing here changes the game's rules, the outcomes in the golden masters should stand; if anything but the words moves, find out why before recording them again.
 
@@ -261,10 +270,18 @@ Played by hand at 1920 by 1080 and 1920 by 1200:
 - The names in the party and the kit appear in the clerk's hand as they are added. Nothing printed on the slip changes by itself.
 - The map, or the lever to Reading, during dispatch puts the gauge down; coming back raises it again, with the view leaned in throughout.
 - Put it back, or the seal, sinks the gauge and levels the view.
+- At the counter, the form's lines stay as printed while people are ticked, crossed and sent back, and it has no gauge line. Esc back to the desk shows the gauge for the row as it now stands.
 
 ## 15. Questions for David
 
-1. **The counter's dispatch form** still prints each line's cover and a gauge line, which change as people are ticked and crossed: by QD-5 a page should not do that. Drop them from the form too, with QS5? Recommended: yes. Esc goes back from the counter to the slip on the desk, where the gauge stands, so the clerk loses nothing.
+The numbers are draft 1's, so the references above still hold.
+
+### 15.1 Answered
+
+1. **The counter's dispatch form** printed each line's cover and a gauge line, which change as people are ticked and crossed. David answered on 18 December 2026: drop them from the form too. It is QD-7, built with QS5 (section 9, QB-19 and QB-20).
+
+### 15.2 Open
+
 2. **The board's small slip.** The canvas's "Board" drew it with the fee as "210 copper", the due day in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9". Build those as a small fifth stage after QS3? Recommended: yes; they are words and colour only.
 3. **The words** in section 5 are drafts, in particular "party total", "if short, risks delay", the key's three sentences, and the gauge's hovers.
 
