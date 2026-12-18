@@ -1,10 +1,10 @@
 # Quest Slip Build Brief: the Two-Sided Slip, Dispatch Leaned In and the Gauge
 
-Draft 2, 18 December 2026; David answered draft 1's first question (section 15). For the Claude Code sessions that build the quest slip's redesign, and for David.
+Draft 3, 18 December 2026; David answered draft 1's first two questions (section 16). For the Claude Code sessions that build the quest slip's redesign, and for David.
 
-This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6, and David's answer to draft 1's first question is QD-7 (section 4). They are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 11 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS5, so they are not confused with the desk stages DS1 to DS7.
+This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6, and David's answers to draft 1's first two questions are QD-7 and QD-8 (section 4). They are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 12 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS6, so they are not confused with the desk stages DS1 to DS7.
 
-Draft 2 takes in David's answer to draft 1's first question: the counter's dispatch form drops its cover words and its gauge line too. It is QD-7, built with QS5. The other two questions are still open.
+Drafts 2 and 3 take in David's answers to draft 1's first two questions. The counter's dispatch form drops its cover words and its gauge line too (QD-7, built with QS5). The board's small slip takes the canvas's changes, in a stage of its own (QD-8, stage QS6). The third question, the words, is still open.
 
 Line numbers below are as of 4866baf and will drift; the function names will not.
 
@@ -20,6 +20,7 @@ When it is done:
 - **Dispatch happens leaned in.** The job's slip is 130 by 240: the read sheet's front, with the party and the kit written in the clerk's hand as folders go down and pieces are dropped, and the buttons at its foot. Four files lie beside it, two each side, overlapping a little to clear the lever.
 - **The gauge** is a brass instrument that slides up out of a slot in the desk's back edge, directly above the job's slip and centred on it, covering the middle of the hall's strip while it is up. Its needle swings left to right over a band from red through yellow to green; every line met puts it at the right. Under the dial, a window for each line shows what is lacking: green met, yellow short with a pip for each level, red when nobody has it.
 - **Nothing printed changes by itself.** The cover words and the gauge line leave the job's slip and the counter's dispatch form.
+- **The small slip on the board** shows its fee in full ("210 copper") and when it is due in words, in red with 3 days or fewer left, so a slip running out shows from across the room. "debriefed" takes the place of the lone "!", and a lapsed slip says "lapsed day 9" as well as going grey.
 
 The game's rules do not change. The only work under `sim/` is in `PuzzleView`: what it shows, in new fields and new words.
 
@@ -38,7 +39,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
   - `simulation.gd`: `cover_view()` (:959) and `quest_view()` (:2954).
 - **In `data/`:** `reports/puzzle.json` (every word on the slip's lines and the gauge, a draft), and `reports/automatic_rooms.json` (`hurt_gauge`).
 - **In `ui/`:**
-  - `desk/quest_slip.gd`: `fill()` (:63), which fills the read slip, and `words()` (:106). `make()` (:18), the small slip on the board, is not changed (question 2).
+  - `desk/quest_slip.gd`: `fill()` (:63), which fills the read slip, and `words()` (:106). `make()` (:18), the small slip on the board, is QS6's, and `due_short()` (:136), which nothing calls today, becomes its due words.
   - `desk/desk_slip.gd`: `show_job()` (:57), the lines as `PuzzleLine%d` (:85), the `Gauge` label (:91), `_line_form()` (:141).
   - `desk/dispatch_form.gd`: its lines (`PuzzleLine%d`, :183), its `Gauge` (:187), `refresh_lines()` (:700) and `_show_cover()` (:817), which reads `cover_for` (:77, set at `main.gd:404`). It prints the new words from QS1, and QS5 takes its cover and its gauge off it (QD-7).
   - `views/desk_view.gd`: the places (`RACK` :145 to `HATCH_AT` :187, with `FOLDER_SLOTS` :159, `WORK_AT` :165, `ROW_PLACES` :166, `STRIP` :178, `SPREAD` :180, `LEAN_SECONDS` :181, `LEVER_AT` :186); `leaning` (:223); the strip's catcher (:307); the job's slip (`_job_holder`, :441 to :448); the lean (`lean_in` :754, `lean_out` :772, `_lean_to` :796, `on_desk` :811, `_lay_lean` :819, where `_job_holder.visible` is set at :830); `job_rect()` (:1005) and `on_job_slip()` (:1023).
@@ -46,6 +47,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
   - `paper/paper.gd`: `SIZES` (:33), `SMALL_KINDS`, `start_page()` (:295), and the page count, "1 of 2" (:436).
   - `desk/hatch.gd` and `desk/lever.gd`: how a thing rises through the desk, and the lever's clunk, a short sound made in code.
   - `art/kit_art.gd`, `art/pixel.gd`, `art/palette.gd`: how a fixture is painted at art size.
+  - For QS6: `views/board_view.gd` (`make()` for a slip at :170, and for a notice at :263, which hides its `Fee` and `RatingStamp`); `layout.gd` (the slips' states, :10 to :18, and `slip()`, :119); `main.gd:3711`, where a slip still on the board goes `"lapsed"`.
   - `ui_kit.gd`: `HAND_FONT` and `HAND_INK` (:53, :55), `deadline_text()` (:521), `known_truth()` (:533), and the hover's cut at 40 characters (:436).
 - **Tests that pin today's slip**, and will change:
   - The words: `test_puzzle_view.gd` (a line as "%s 3, best, for the job"; the gauge's sentences) and `test_missing_lines.gd` (:41, :99, :160).
@@ -54,6 +56,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
   - `cover_view` and the gauge's words: `test_automatic_rooms.gd` (someone hurt), `test_enchant.gd` and `test_missing_lines.gd`.
   - The rule and line words, to check: `test_books.gd`, `tests/helpers.gd` and `tests/book_fixtures.gd`.
   - The hatch and the lever: `test_lever.gd` and `test_repute.gd`.
+  - The small slip: `test_board_view.gd` (a lapsed slip, :157) and `test_layout.gd` (the layout's shuffle, :52).
   - The golden master digests `sim.view()` at the end of every day (`tools/golden.gd:302`), and a slip's lines are in it.
 - **Other work in flight:** none on these files when this brief was written.
 
@@ -72,10 +75,11 @@ Breaking any of them is a bug.
 9. Node names that tests find stay where the thing still exists: `SlipReader`, `JobSlip`, `PuzzleLine%d`, `PutBack`, `CallThemOver`, `Charter_<id>`.
 10. Tests are GUT tests, run as `CLAUDE.md` says. A new source or test file goes in `tests/modules.json`. Read the summary, not the exit code.
 11. The README is kept current. Design documents and the game's words use no em or en dashes, and no colon in place of one. Every new word is a draft for David.
+12. The layout record (`ui/layout.gd`) stays looks only, and nothing under `sim/` reads it. A new key joins the shuffle in `tests/test_layout.gd`.
 
 ## 4. The decisions it builds
 
-David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
+David's: QD-1 to QD-6 on the canvas, QD-7 and QD-8 in answer to draft 1. They are fixed.
 
 | # | Decision |
 | --- | --- |
@@ -86,6 +90,7 @@ David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
 | QD-5 | The gauge is a thing on the desk, not print; nothing printed changes by itself. It slides up from the back of the desk and stands directly above the slip, in the middle. While it is up it covers the middle of the hall, and that is fine. Its needle runs left to right, red to yellow to green, every line met at the right |
 | QD-6 | Under the dial, a window for each line shows what is lacking: green met, yellow short with a pip for each level, red when nobody has it. Each line's tag mark is printed beside it on the slip, and shown in its window |
 | QD-7 | The counter's dispatch form drops each line's cover and its gauge line too, by QD-5 (draft 1's question 1, answered 18 December 2026) |
+| QD-8 | The board's small slip shows the fee in full ("210 copper"), when it is due in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9" on a lapsed slip, as the canvas's "Board" drew it (draft 1's question 2, answered 18 December 2026) |
 
 ## 5. Stage QS1: the words and the view (QD-2, QD-3)
 
@@ -112,7 +117,7 @@ David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
   - All three: Arcane met, Negotiation 1 short, `covered` 5. Five sixths.
   - Someone with Negotiation 3 added: `covered` 6. The right end.
 - **Tests:** `test_puzzle_view.gd` for every field, the key holding only the rules used, `was_hidden` after a debrief, and the worked example; `test_missing_lines.gd` for the new `text`; a test that every row has a `tag_id`, an empty line's being "".
-- **The golden master.** The words are in `sim.view()`, so `test_golden_campaigns.gd` will fail on them. Check that only the words moved (each campaign ends as before: the same days, the same alive, the same money), then record it again with `tools/record_golden.gd` in this stage's pull request and say why. The campaign at scale is recorded again with the last pull request (section 13).
+- **The golden master.** The words are in `sim.view()`, so `test_golden_campaigns.gd` will fail on them. Check that only the words moved (each campaign ends as before: the same days, the same alive, the same money), then record it again with `tools/record_golden.gd` in this stage's pull request and say why. The campaign at scale is recorded again with the last pull request (section 14).
 
 ## 6. Stage QS2: the tag marks (QD-6)
 
@@ -210,7 +215,22 @@ David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
   - `test_automatic_rooms.gd` (:251) finds the hurt in the gauge's `hurt`, not its `text`; `test_puzzle_view.gd` loses the gauge's sentences; `test_enchant.gd` (:361) still finds a row's `items`.
 - **The screenshot** `desk_dispatch` shows the gauge up with two in the row.
 
-## 10. The README and the documents
+## 10. Stage QS6: the small slip on the board (QD-8)
+
+Numbered QS6 so the stages already named keep their names. It needs nothing from the other stages; it goes in after QS3 (section 14).
+
+- **`QuestSlip.make()`**, the small slip (45 by 60 art pixels, 135 by 180 on screen) wherever it is drawn small (the board, the slip tray, loose on the desk), keeps its size, its title and its stamp, and changes as the canvas's "Board" drew it:
+  - **The fee in full**: "210 copper" in place of "210 c" (`Fee`).
+  - **When it is due, in words** (`Due`, new), under the fee: "12 days left", "1 day left", "due today" or "no deadline" (QB-22). With 3 days or fewer left, "due today" included, it is in red (`UiKit.INK_DANGER`). `due_short()` gives these words.
+  - **"debriefed"**, small, in amber (`UiKit.INK_WARN`), at the stamp's right, in place of the lone "!" and on the same condition (QB-23). The node keeps its name, `Known`.
+  - **A lapsed slip** says "lapsed day 9" in place of when it is due, in faint ink, as well as going grey; "lapsed" alone when no day was kept (QB-21).
+  - Nothing a hidden value could give away: the fee agreed, the deadline the clerk was told, and what a debrief has said.
+  - The title keeps at most four lines. The fee, the due words and the stamp fit under it, with "no deadline" and "debriefed" beside the longest title in the data.
+- **The day a slip lapsed** (QB-21). Where a slip still on the board goes `"lapsed"` (`main.gd:3711`), the day is kept in its layout entry as `lapsed_day` (rule 12).
+- **A notice pinned on the board** (`board_view.gd:263`) is drawn by `make()` with no fee and no rating. It hides `Due` as it hides `Fee` and `RatingStamp`, and `make()` reads the deadline with `get()`, since a notice has none.
+- **Tests**, in `test_board_view.gd`: the fee in full; the due words with no deadline, with plenty of days, with 3 days left (red) and due today (red); "debriefed" after a debrief, and no "!"; a lapsed slip grey and reading "lapsed day N" (:157 lapses one); a notice with no fee, due words or stamp. `test_layout.gd`'s shuffle moves `lapsed_day` too, and nothing in the game changes.
+
+## 11. The README and the documents
 
 - **The README**, with each stage: "How to play" (dispatching leaned in, the gauge), the status rows, "Project layout" for the new files, and the data files' row for `puzzle.json`'s new words.
 - **Documents**, with the last stage:
@@ -219,7 +239,7 @@ David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
   - This brief's stages each gain an "As built" subsection, as the desk brief's did.
 - **The tutorial.** No lesson speaks of the gauge's words. Check that the lessons around dispatch (`d3_party` and those that say to click **Call them over**) still find what they point at with the view leaned in, and that the guide's rings stand on the leaned-in slip.
 
-## 11. Decisions this brief takes
+## 12. Decisions this brief takes
 
 | # | Question | Decision |
 | --- | --- | --- |
@@ -243,26 +263,30 @@ David's: QD-1 to QD-6 on the canvas, QD-7 in answer to draft 1. They are fixed.
 | QB-18 | The tags field on the read slip | Off with the puzzle on, since the lines carry the marks; with it off, the tags as marks with their names |
 | QB-19 | The counter form's lines | It prints each line's `text`, in the new words from QS1, when the form is filled. From QS5 they stay as printed while people are ticked and crossed (QD-7), and are printed again only when the clerk writes a line |
 | QB-20 | The cover words and the gauge's sentences, once nothing prints them | Taken out of the view and the words with QS5, so no word is kept that nothing shows. The view keeps the states and the numbers |
+| QB-21 | "lapsed day 9", when nothing keeps the day a slip lapsed | The slip's layout entry keeps it (`lapsed_day`) when the slip goes grey: looks only, like the rest of the layout record. A slip that lapsed before then reads "lapsed" |
+| QB-22 | The small slip's due words | "{n} days left", "1 day left", "due today" or "no deadline", as the read sheet's "12 days left"; red at 3 days or fewer, due today included |
+| QB-23 | Where "debriefed" goes, and when | At the stamp's right, in amber, on the same condition as today's "!". The node keeps the name `Known` |
 
-## 12. Not in this brief
+## 13. Not in this brief
 
-- **The board's small slip** (`QuestSlip.make()`) stays as it is (question 2).
 - **The tracking book** clips the slip as now.
 
-## 13. Pull requests, in order
+## 14. Pull requests, in order
 
 1. **QS1 and QS2:** the words, the view's new fields and the tag marks. On screen only the words change. The golden master is recorded again, words only (section 5).
 2. **QS3:** the read sheet, front and back.
-3. **QS4:** dispatch leaned in. The job's slip still shows its cover words and the gauge line.
-4. **QS5:** the gauge, and the cover words and the gauge line off the job's slip and the counter form. The last pull request: it runs everything with `--slow` and records the campaign at scale again, as `CLAUDE.md` says.
+3. **QS6:** the board's small slip.
+4. **QS4:** dispatch leaned in. The job's slip still shows its cover words and the gauge line.
+5. **QS5:** the gauge, and the cover words and the gauge line off the job's slip and the counter form. The last pull request: it runs everything with `--slow` and records the campaign at scale again, as `CLAUDE.md` says.
 
 Each pull request runs the tests it touches, as `CLAUDE.md` says. Since nothing here changes the game's rules, the outcomes in the golden masters should stand; if anything but the words moves, find out why before recording them again.
 
-## 14. Done when
+## 15. Done when
 
 Played by hand at 1920 by 1080 and 1920 by 1200:
 
 - A slip picked up from the board is one sheet of 130 by 180. Its front has the title and stamp, the fee, the due day, the party, the lines with their marks, a key with only the rules it uses, and the trip. Turned over, it has the client's own words, the notes, and both ratings.
+- On the board, every slip shows its fee in full and when it is due in words. One with 3 days or fewer left is red from across the room, a debriefed slip says so, and a lapsed slip is grey and says the day it lapsed.
 - Every line reads like "Arcane 3, one member" over "if short, risks the job". A level the client did not give reads "Arcane, level not given, one member".
 - After a debrief the slip is headed "As the party found it", with "really D-rank", "a job for 3" and any hidden line in amber where they belong.
 - **Dispatch** leans the view in. The job's slip lies in the middle, with four files beside it; none covers another's name or skills, and none touches the lever.
@@ -272,17 +296,18 @@ Played by hand at 1920 by 1080 and 1920 by 1200:
 - Put it back, or the seal, sinks the gauge and levels the view.
 - At the counter, the form's lines stay as printed while people are ticked, crossed and sent back, and it has no gauge line. Esc back to the desk shows the gauge for the row as it now stands.
 
-## 15. Questions for David
+## 16. Questions for David
 
 The numbers are draft 1's, so the references above still hold.
 
-### 15.1 Answered
+### 16.1 Answered
 
 1. **The counter's dispatch form** printed each line's cover and a gauge line, which change as people are ticked and crossed. David answered on 18 December 2026: drop them from the form too. It is QD-7, built with QS5 (section 9, QB-19 and QB-20).
 
-### 15.2 Open
+2. **The board's small slip.** The canvas's "Board" drew it with the fee as "210 copper", the due day in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9". David answered on 18 December 2026: build them, as a stage after QS3. It is QD-8, stage QS6 (section 10).
 
-2. **The board's small slip.** The canvas's "Board" drew it with the fee as "210 copper", the due day in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9". Build those as a small fifth stage after QS3? Recommended: yes; they are words and colour only.
+### 16.2 Open
+
 3. **The words** in section 5 are drafts, in particular "party total", "if short, risks delay", the key's three sentences, and the gauge's hovers.
 
 ---
