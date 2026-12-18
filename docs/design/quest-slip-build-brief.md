@@ -1,10 +1,10 @@
 # Quest Slip Build Brief: the Two-Sided Slip, Dispatch Leaned In and the Gauge
 
-Draft 3, 18 December 2026; David answered draft 1's first two questions (section 16). For the Claude Code sessions that build the quest slip's redesign, and for David.
+Draft 4, 18 December 2026; David answered all three of draft 1's questions (section 16). For the Claude Code sessions that build the quest slip's redesign, and for David.
 
-This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6, and David's answers to draft 1's first two questions are QD-7 and QD-8 (section 4). They are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 12 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS6, so they are not confused with the desk stages DS1 to DS7.
+This brief turns David's choices on the quest slip mockups into work. It was checked against the code at 4866baf. The mockups are on the Design canvas "Quest slip redesign mockups"; the six decisions taken there are QD-1 to QD-6, and David's answers to draft 1's three questions are QD-7 to QD-9 (section 4). They are fixed. Where they leave a detail open, this brief decides it and lists the decision in section 12 (QB-1 onward), so David can overrule it before or during the build. Stages are QS1 to QS6, so they are not confused with the desk stages DS1 to DS7.
 
-Drafts 2 and 3 take in David's answers to draft 1's first two questions. The counter's dispatch form drops its cover words and its gauge line too (QD-7, built with QS5). The board's small slip takes the canvas's changes, in a stage of its own (QD-8, stage QS6). The third question, the words, is still open.
+Drafts 2 to 4 take in David's answers to draft 1's three questions. The counter's dispatch form drops its cover words and its gauge line too (QD-7, built with QS5). The board's small slip takes the canvas's changes, in a stage of its own (QD-8, stage QS6). The words stand as written (QD-9). No questions are open.
 
 Line numbers below are as of 4866baf and will drift; the function names will not.
 
@@ -37,7 +37,7 @@ The game's rules do not change. The only work under `sim/` is in `PuzzleView`: w
   - `puzzle_view.gd`: `slip()` (:30), `cover()` (:62), `_row()` (:170), `_line_view()` (:188).
   - `cover.gd`: `line_cover()` and `gauge()` (:176), read and not changed.
   - `simulation.gd`: `cover_view()` (:959) and `quest_view()` (:2954).
-- **In `data/`:** `reports/puzzle.json` (every word on the slip's lines and the gauge, a draft), and `reports/automatic_rooms.json` (`hurt_gauge`).
+- **In `data/`:** `reports/puzzle.json` (every word on the slip's lines and the gauge), and `reports/automatic_rooms.json` (`hurt_gauge`).
 - **In `ui/`:**
   - `desk/quest_slip.gd`: `fill()` (:63), which fills the read slip, and `words()` (:106). `make()` (:18), the small slip on the board, is QS6's, and `due_short()` (:136), which nothing calls today, becomes its due words.
   - `desk/desk_slip.gd`: `show_job()` (:57), the lines as `PuzzleLine%d` (:85), the `Gauge` label (:91), `_line_form()` (:141).
@@ -74,12 +74,12 @@ Breaking any of them is a bug.
 8. **Click shortcuts stay** (desk brief, rule 6): clicking a person still brings their file, and every drop has a click that does the same.
 9. Node names that tests find stay where the thing still exists: `SlipReader`, `JobSlip`, `PuzzleLine%d`, `PutBack`, `CallThemOver`, `Charter_<id>`.
 10. Tests are GUT tests, run as `CLAUDE.md` says. A new source or test file goes in `tests/modules.json`. Read the summary, not the exit code.
-11. The README is kept current. Design documents and the game's words use no em or en dashes, and no colon in place of one. Every new word is a draft for David.
+11. The README is kept current. Design documents and the game's words use no em or en dashes, and no colon in place of one. The words this brief gives are David's, approved as written (QD-9); a word a builder must add beyond them is a draft for David.
 12. The layout record (`ui/layout.gd`) stays looks only, and nothing under `sim/` reads it. A new key joins the shuffle in `tests/test_layout.gd`.
 
 ## 4. The decisions it builds
 
-David's: QD-1 to QD-6 on the canvas, QD-7 and QD-8 in answer to draft 1. They are fixed.
+David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are fixed.
 
 | # | Decision |
 | --- | --- |
@@ -91,10 +91,11 @@ David's: QD-1 to QD-6 on the canvas, QD-7 and QD-8 in answer to draft 1. They ar
 | QD-6 | Under the dial, a window for each line shows what is lacking: green met, yellow short with a pip for each level, red when nobody has it. Each line's tag mark is printed beside it on the slip, and shown in its window |
 | QD-7 | The counter's dispatch form drops each line's cover and its gauge line too, by QD-5 (draft 1's question 1, answered 18 December 2026) |
 | QD-8 | The board's small slip shows the fee in full ("210 copper"), when it is due in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9" on a lapsed slip, as the canvas's "Board" drew it (draft 1's question 2, answered 18 December 2026) |
+| QD-9 | The words this brief gives, in section 5 and in its stages, stand as written (draft 1's question 3, answered 18 December 2026) |
 
 ## 5. Stage QS1: the words and the view (QD-2, QD-3)
 
-- **`data/reports/puzzle.json`** takes the new words. All are drafts for David, and `draft` stays true.
+- **`data/reports/puzzle.json`** takes the new words, approved as written (QD-9). The file's `draft` stays true for the words in it this brief does not touch (`party`, `skills`, and the Bestiary's rules under `facts`), and its `about` says which words David approved, and when.
   - `line`: "{tag} {level}, {rule}"; `line_hidden`: "{tag}, level not given, {rule}", in place of the "?" a line has now, so `level_hidden` goes.
   - `rules`: `best` "one member", `everyone` "every member", `sum` "party total".
   - `risk`: "if short, {stake}", with `stakes`: `job` "risks the job", `blood` "risks injury", `time` "risks delay", `reward` "risks the fee".
@@ -163,7 +164,7 @@ David's: QD-1 to QD-6 on the canvas, QD-7 and QD-8 in answer to draft 1. They ar
   - In the foot: **Put it back**, the page count and **Call them over**. The back page is the read sheet's back.
   - In this stage each line still shows its cover words and the foot still holds the `Gauge` label, so dispatch is never without its reading. QS5 takes them off.
 - **The map and the lever during dispatch** (QB-13). Opening the map or moving the lever to a kit hides the job's slip and the folders of the row stay where they lie; `leaning` becomes `"map"` or the kit's, and the view stays leaned in. Folding the map, or the lever back to Desk, with dispatch still open, sets `leaning` back to `"dispatch"` and shows the slip again; the view does not level in between. The hatch (876 to 1044 level) lies under the slip's place, not under a file, so `clear_hatch()` moves nothing of the row.
-- **The strip during dispatch** (QB-14). A click on a person in the strip calls them to the row: their folder takes the first free place, as calling them over from their tags does, and the view does not level. If they cannot join (the row is full, they are out, the job is not for them), the clerk's line says why, as their tags would. A click on anything else in the hall waits until the slip is put back or sealed, with the clerk's line "Put the slip back first." (a draft).
+- **The strip during dispatch** (QB-14). A click on a person in the strip calls them to the row: their folder takes the first free place, as calling them over from their tags does, and the view does not level. If they cannot join (the row is full, they are out, the job is not for them), the clerk's line says why, as their tags would. A click on anything else in the hall waits until the slip is put back or sealed, with the clerk's line "Put the slip back first.".
 - **Leaving the desk** (QB-15). Going under the desk, to the counter (**Call them over**) or to any other view with dispatch open levels the view at once, as leaving with the map open does. Coming back to the desk with dispatch still open leans in again (at the lean's own pace, so the player sees it).
 - **Esc** while leaned in steps back in this order: the map or the kit (as now), then the slip (**Put it back**, as now).
 - **Tests:** `test_desk_dispatch.gd`: Dispatch leans in and Put it back and the seal level the view; the slip at its place and inside the leaned-in desk; the four places, their overlaps, and the lever clear; a folder snapped to each place; a person clicked in the strip joins the row with the view still leaned in; the map and a kit during dispatch and back again; leaving the desk and coming back. `test_paper_fit.gd` fits the busiest job's slip at 130 by 240 with four in the row and four pieces. `test_ui_missing_lines.gd` writes a line on the leaned-in slip. The other tests that go through `job_slip` keep their node names.
@@ -306,9 +307,11 @@ The numbers are draft 1's, so the references above still hold.
 
 2. **The board's small slip.** The canvas's "Board" drew it with the fee as "210 copper", the due day in words and in red at 3 days or fewer, "debriefed" in place of the "!", and "lapsed day 9". David answered on 18 December 2026: build them, as a stage after QS3. It is QD-8, stage QS6 (section 10).
 
+3. **The words** in section 5 and in the stages, among them "party total", "if short, risks delay", the key's three sentences and the gauge's hovers. David answered on 18 December 2026: they are fine as written. It is QD-9.
+
 ### 16.2 Open
 
-3. **The words** in section 5 are drafts, in particular "party total", "if short, risks delay", the key's three sentences, and the gauge's hovers.
+No questions are open.
 
 ---
 
