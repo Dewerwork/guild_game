@@ -214,6 +214,40 @@ func test_an_offer_writes_a_tick_or_a_cross_and_the_words_come_in_bubbles() -> v
 	assert_eq(slots, sim.calendar.slots_left, "asking is free")
 
 
+## The form's lines are printed when it is filled and stay as printed while
+## the counter changes (quest slip brief QS5, rule 4): how the row covers
+## them is the gauge's, at the desk.
+func test_the_form_s_lines_stay_as_printed_while_the_counter_changes() -> void:
+	var list: Array = []
+	for i: int in range(3):
+		list.append(H.adventurer("a%d" % (i + 1), ["Fighter", "Cleric", "Rogue"][i], "D",
+			{"morale": 15, "voice": {"wont_go": ["Not today, clerk."]}} if i == 1 else {}))
+	var sim := H.quiet_sim({}, list, REFUSALS.merged({"resolution.puzzle": true}))
+	H.post(sim, "q1", "D", 2)
+	main.use_simulation(sim)
+	await _lay_out_form()
+	var form := main.dispatch_form
+	var printed := func() -> Array[String]:
+		var out: Array[String] = []
+		for label: Node in form.find_children("PuzzleLine*", "Label", true, false):
+			out.append((label as Label).text)
+		return out
+	var lines: Array[String] = printed.call()
+	assert_false(lines.is_empty(), "the job's lines are on the form")
+	var slip_lines: Array = sim.quest_view(sim.quests["q1"])["puzzle"]["lines"]
+	assert_eq(lines[0], str(slip_lines[0]["text"]), "as the slip reads them")
+	assert_null(form.find_child("Gauge", true, false), "no gauge on the form")
+	assert_null(form.find_child("PuzzleCover0", true, false), "nor cover words by its lines")
+	_call("a1")
+	assert_eq(printed.call(), lines, "someone called over")
+	_call("a2")
+	_press("Offer", form)
+	assert_eq(form.mark_of("a2"), "no")
+	assert_eq(printed.call(), lines, "ticked and crossed")
+	_send_back("a2")
+	assert_eq(printed.call(), lines, "sent back")
+
+
 func test_a_changed_counter_clears_the_marks_and_all_yes_lets_the_seal_send_them() -> void:
 	var sim := _start()
 	await _lay_out_form()

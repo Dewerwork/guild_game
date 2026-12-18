@@ -8,12 +8,13 @@ extends "res://ui/paper/paper.gd"
 ##
 ## Its front is the read sheet's (QuestSlip.front): the title and the
 ## rating, the fee, when it is due and the party, then each line with its
-## mark, with how the row covers it (Simulation.cover_view) and, under a
-## line the client did not give, the short form to write it in (K5;
-## line_written); the key and the trip. Then, in the clerk's hand, the
-## party as their folders go down in the row ("Bryn Ashdown, hurt" for
-## someone on file as hurt, QB-7) and the kit, one piece each. Its back is
-## the read sheet's. At its foot, on every page, the gauge, and in black ink
+## mark and, under a line the client did not give, the short form to write
+## it in (K5; line_written); the key and the trip. How the row covers each
+## line is the gauge's, standing behind the slip (DeskGauge, QS5), not
+## printed. Then, in the clerk's hand, the party as their folders go down
+## in the row ("Bryn Ashdown, hurt" for someone on file as hurt, QB-7) and
+## the kit, one piece each. Its back is the read sheet's. At its foot, on
+## every page, in black ink
 ## "Put it back", which puts the slip back in the tray and ends the job, and
 ## "Call them over", which sends the row to the counter, where the dispatch
 ## form is filled from it (with nobody in the row, the clerk goes to the
@@ -58,7 +59,8 @@ func quest_id() -> String:
 ## Lays the slip out for a job, or draws it again: the slip's row of the
 ## view, the row's names in order ({"id", "name"}), the kit's rows ({"uid",
 ## "name", "card"}), the cover the row gives (Simulation.cover_view, {} with
-## the puzzle off), whether the party takes kit, the guild's charters
+## the puzzle off; only who is on file as hurt is read from it), whether
+## the party takes kit, the guild's charters
 ## (view()["charters"]) and the day. The page the clerk is on is kept.
 func show_job(slip: Dictionary, names: Array, kit: Array, cover: Dictionary, party_kit: bool, charters: Array = [],
 		today: int = 0) -> void:
@@ -67,18 +69,10 @@ func show_job(slip: Dictionary, names: Array, kit: Array, cover: Dictionary, par
 	_quest_id = str(slip.get("id", ""))
 	clear()
 	var puzzle: Dictionary = slip.get("puzzle", {})
-	var lines: Array = cover.get("lines", [])
 	QuestSlip.front(self, slip, today, false, func(line: Dictionary, i: int) -> void:
 		add_block(QuestSlip.line_row(line, i))
-		if not names.is_empty() and i < lines.size():
-			add_block(_cover_words(lines[i], i))
 		if puzzle.has("write") and (bool(line.get("empty", false)) or bool(line.get("written", false))):
 			add_block(_beside_mark(_line_form(line, puzzle["write"]))))
-	if not puzzle.is_empty():
-		# The gauge at the slip's foot, on every page, as the row changes.
-		var gauge := UiKit.wrapped(str((cover.get("gauge", {}) as Dictionary).get("text", "")), UiKit.INK, SMALL_PRINT)
-		gauge.name = "Gauge"
-		foot.add_child(gauge)
 	# The party, in the clerk's hand, as their folders go down in the row.
 	add_section("The party")
 	var hurt: Dictionary = (cover.get("gauge", {}) as Dictionary).get("hurt", {})
@@ -121,17 +115,6 @@ func show_job(slip: Dictionary, names: Array, kit: Array, cover: Dictionary, par
 	if fresh:
 		turn_to(0)
 	open()
-
-
-## How the row covers a line, in words, under it beside the mark: in ink
-## when covered, amber when short, red when nobody has it. QS5 takes these
-## off for the gauge's windows.
-func _cover_words(covered: Dictionary, i: int) -> Control:
-	var state := str(covered["state"])
-	var colour := UiKit.INK if state == "covered" else UiKit.INK_WARN if state != "nobody" else UiKit.INK_DANGER
-	var label := UiKit.wrapped(str(covered["cover"]), colour, SMALL_PRINT)
-	label.name = "PuzzleCover%d" % i
-	return _beside_mark(label)
 
 
 ## Something that goes with a line, set in under its words, clear of the mark.

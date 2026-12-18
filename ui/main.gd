@@ -401,7 +401,6 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
 	dispatch_form.route_for = sim.route_view
-	dispatch_form.cover_for = sim.cover_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -1400,7 +1399,10 @@ func _on_line_written(quest_id: String, index: int, tag: String, level: int) -> 
 	var result := sim.write_line(quest_id, index, tag, level)
 	if not result["ok"]:
 		say(str(result["error"]))
-	dispatch_form.refresh_lines()
+	var view := sim.view()
+	for row: Dictionary in view["board"] + view["desk_slips"]:
+		if str(row["id"]) == quest_id:
+			dispatch_form.refresh_lines(row)
 	refresh()
 
 
@@ -1634,6 +1636,8 @@ func _show_job(view: Dictionary) -> void:
 	if drawn != _job_drawn or not desk_view.job_slip.visible:
 		_job_drawn = drawn
 		desk_view.job_slip.show_job(slip, names, kit_rows, cover, party_kit, charters, today)
+		# The gauge behind the slip reads the row's cover (QS5).
+		desk_view.gauge.show_cover(cover, skip_moves)
 	desk_view.show_cards(card_rows)
 
 

@@ -1,5 +1,5 @@
 {
-  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5; quest slip brief QS1). A line is two rows: line ({tag} {level}, {rule}; line_hidden where the client did not give the level) over risk (if short, {risk}, the stake in risks' words; was_hidden for a line the debrief found that the slip did not show). text is the two in one row, for what reads a line without the paper. key explains each rule the slip uses. stakes are the stakes as the books and the beats name them. window and dial are the gauge's hovers. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the rules the Bestiary prints after its entries (K5a). David approved the line, rule, risk, key, window and dial words on 18 December 2026 (quest slip brief QD-9); the rest is a draft, David's to reword.",
+  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5; quest slip brief QS1). A line is two rows: line ({tag} {level}, {rule}; line_hidden where the client did not give the level) over risk (if short, {risk}, the stake in risks' words; was_hidden for a line the debrief found that the slip did not show). text is the two in one row, for what reads a line without the paper. key explains each rule the slip uses. stakes are the stakes as the books and the beats name them. window and dial are the gauge's hovers at the desk (quest slip brief QS5): a window's line and its state, nobody_hidden for a line whose level was not given, and the dial's levels met; the slip, the form and the view print no cover words or gauge sentences of their own any more. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the rules the Bestiary prints after its entries (K5a). David approved the line, rule, risk, key, window and dial words on 18 December 2026 (quest slip brief QD-9); the rest is a draft, David's to reword.",
   "draft": true,
   "line": "{tag} {level}, {rule}",
   "line_hidden": "{tag}, level not given, {rule}",
@@ -28,27 +28,11 @@
     "time": "risks delay",
     "reward": "risks the fee"
   },
-  "cover": {
-    "covered": "covered",
-    "short": "short {short}",
-    "nobody": "nobody",
-    "unknown": "?",
-    "unproven": "?",
-    "with": ", with the {items}",
-    "empty": "not written"
-  },
-  "gauge": {
-    "nobody": "Call a party over to see what they cover.",
-    "covered": "Every line covered.",
-    "short": "{short} short in all.",
-    "unproven": "{unproven} on their word alone.",
-    "empty_one": "One line not written.",
-    "empty": "{empty} lines not written."
-  },
   "window": {
     "covered": "{tag} {level}, met",
     "short": "{tag} {level}, {short} short",
     "nobody": "{tag} {level}, nobody has it",
+    "nobody_hidden": "{tag}, nobody has it",
     "unknown": "{tag}, level not given",
     "empty": "A line not yet written",
     "unproven": ", on their word"

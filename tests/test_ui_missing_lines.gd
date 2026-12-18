@@ -3,8 +3,9 @@ extends GutTest
 ## (docs/design/dispatch-puzzle-build-brief.md, 10): with the switch on, the
 ## job's slip on the desk (desk build brief DS6, DR-9; the dispatch form
 ## until then) shows an empty line with a short form under it, a tag and a
-## level to ring; ringing both writes the line on the slip, and the cover,
-## on the slip and on the form, reads it; "none" rubs it out. The Bestiary,
+## level to ring; ringing both writes the line on the slip and on the form,
+## and the gauge at the desk (quest slip brief QS5) reads it; "none" rubs it
+## out. The Bestiary,
 ## a book of its own since K5b (test_ui_books.gd), has the creature's page.
 ## Like test_ui.gd, these press the real buttons.
 
@@ -50,7 +51,7 @@ func _ring(form: Node, choices: String, option: String) -> void:
 		button.pressed.emit()
 
 
-func test_an_empty_line_is_written_on_the_jobs_slip_and_the_cover_reads_it() -> void:
+func test_an_empty_line_is_written_on_the_jobs_slip_and_the_gauge_reads_it() -> void:
 	_use()
 	main._open_dispatch("q1", ["a1"])
 	await wait_process_frames(2)
@@ -68,10 +69,10 @@ func test_an_empty_line_is_written_on_the_jobs_slip_and_the_cover_reads_it() -> 
 	await wait_process_frames(1)
 	line = slip.find_child("PuzzleLine0", true, false) as Label
 	assert_string_contains(line.text, "%s 3" % main.sim.data.tag_label("beasts"))
-	var cover := slip.find_child("PuzzleCover0", true, false) as Label
-	assert_string_contains(cover.text, "short 1", "the ranger's Tracking 2 against the Beasts 3 written")
+	assert_string_contains(main.desk_view.gauge.window_key(0), ":beasts:short:1:",
+		"the gauge's window reads it: the ranger's Tracking 2 against the Beasts 3 written, one short")
 	var on_form := main.dispatch_form.find_child("PuzzleLine0", true, false) as Label
-	assert_string_contains(on_form.text, "short 1", "the form at the counter reads it too")
+	assert_string_contains(on_form.text, "%s 3" % main.sim.data.tag_label("beasts"), "the form at the counter has the line as written")
 	_ring(slip, "LineTag0", "Tag_none")
 	assert_true(main.sim.quests["q1"].written_lines.is_empty(), "rubbed out")
 

@@ -22,11 +22,14 @@ extends "res://ui/paper/paper.gd"
 ## party that would rather go its own way says so when the job is offered:
 ## their way is drawn in pencil, and "Take their way" takes it.
 ##
-## With the facts on (K5), a line the client did not give is an empty one.
-## It is written on the job's slip on the desk (desk build brief DS6, DR-9;
-## ui/desk/desk_slip.gd), and the cover and the gauge here count it as
-## written. The clerk's two books lie along the talk view's edge (DR-9b),
-## not named on the form.
+## The slip's lines are printed as the slip reads when the form is filled,
+## and stay so while people are ticked and crossed (quest slip QD-7): how
+## the party covers them is the gauge's, at the desk (QS5). With the facts
+## on (K5), a line the client did not give is an empty one. It is written
+## on the job's slip on the desk (desk build brief DS6, DR-9;
+## ui/desk/desk_slip.gd), the clerk's own act, and the lines here are
+## printed again (refresh_lines). The clerk's two books lie along the talk
+## view's edge (DR-9b), not named on the form.
 ##
 ## Who is called over and sent back is Main's business: the party row laid
 ## beside the job's slip on the desk, and the tags on people in the hall;
@@ -72,9 +75,6 @@ var split_cost: Callable
 ## Returns the routes for the quest and the people at the counter
 ## (Simulation.route_view).
 var route_for: Callable
-## Returns the slip's lines as the people at the counter cover them, by
-## their files (Simulation.cover_view). Empty with the dispatch puzzle off.
-var cover_for: Callable
 var debug_enabled: bool = false
 
 var _quest_id: String = ""
@@ -98,9 +98,8 @@ var _kit_boxes: Array[TickBox] = []
 var _answers: Dictionary = {}
 
 var _row_blocks: Array[Control] = []
-## The slip's lines, one label each, and the gauge at the foot (K1).
+## The slip's lines, one label each (K1).
 var _line_labels: Array[Label] = []
-var _gauge: Label
 var _empty_note: Label
 var _warning: Label
 var _state: Label
@@ -172,9 +171,8 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 	var truth := UiKit.known_truth(slip)
 	if not truth.is_empty():
 		add_block(UiKit.wrapped(truth, UiKit.INK_WARN, SMALL_PRINT))
-	# What the job asks, and how the people at the counter cover it (K1).
+	# What the job asks (K1), as the slip reads now.
 	_line_labels.clear()
-	_gauge = null
 	if not puzzle.is_empty():
 		add_section(str(puzzle.get("heading", "The job asks")))
 		for i: int in (puzzle["lines"] as Array).size():
@@ -183,9 +181,6 @@ func open_for(slip: Dictionary, view: Dictionary) -> void:
 			line_label.name = "PuzzleLine%d" % i
 			add_block(line_label)
 			_line_labels.append(line_label)
-		_gauge = UiKit.wrapped("", UiKit.INK, SMALL_PRINT)
-		_gauge.name = "Gauge"
-		add_block(_gauge)
 
 	add_section("At the counter")
 	_empty_note = UiKit.wrapped("Nobody yet. Tick a name on the roster to call them over: up to %d." % _party_max,
@@ -697,8 +692,15 @@ func _person_row(id: String, row: Dictionary) -> Control:
 	return block
 
 
-## After a line is written on the slip: each line's cover, read again.
-func refresh_lines() -> void:
+## After a line is written on the job's slip, the clerk's own act: the
+## lines printed again from the slip's row of the view as it now reads.
+## Another job's slip changes nothing here.
+func refresh_lines(slip: Dictionary) -> void:
+	if str(slip.get("id", "")) != _quest_id:
+		return
+	var lines: Array = (slip.get("puzzle", {}) as Dictionary).get("lines", [])
+	for i: int in mini(lines.size(), _line_labels.size()):
+		_line_labels[i].text = str((lines[i] as Dictionary)["text"])
 	_update()
 
 
@@ -802,7 +804,6 @@ func _update() -> void:
 			absi(int(split["morale"]))])
 	_split_note.text = " ".join(split_words)
 	_split_note.visible = not split_words.is_empty()
-	_show_cover(ids, kit)
 	_debug.visible = debug_enabled
 	if not debug_enabled or not fit_preview.is_valid():
 		return
@@ -810,22 +811,6 @@ func _update() -> void:
 		_debug.text = "DEBUG  call adventurers over to see the fit"
 	else:
 		_debug.text = "DEBUG  " + DebugText.fit_line(fit_preview.call(_quest_id, ids, kit))
-
-
-## Each line of the slip with how the people at the counter cover it, and
-## the gauge: levels short and lines on their word alone. No chances.
-func _show_cover(ids: Array[String], kit: Array[int] = []) -> void:
-	if _gauge == null or not cover_for.is_valid():
-		return
-	var covered: Dictionary = cover_for.call(_quest_id, ids, kit)
-	var lines: Array = covered.get("lines", [])
-	for i: int in mini(lines.size(), _line_labels.size()):
-		var line: Dictionary = lines[i]
-		var shown := str(line["text"]) if ids.is_empty() else "%s: %s" % [line["text"], line["cover"]]
-		_line_labels[i].text = shown
-		_line_labels[i].add_theme_color_override("font_color", UiKit.INK if ids.is_empty() or str(line["state"]) == "covered"
-			else UiKit.INK_WARN if str(line["state"]) != "nobody" else UiKit.INK_DANGER)
-	_gauge.text = str((covered.get("gauge", {}) as Dictionary).get("text", ""))
 
 
 func _names(ids: Array) -> String:

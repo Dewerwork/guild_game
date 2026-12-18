@@ -867,9 +867,9 @@ func test_the_busiest_quest_sheet_has_one_page_a_side() -> void:
 
 ## The job's slip leaned in over at dispatch (quest slip brief QS4), 130 by
 ## 240: the busiest sheet above with each of its three lines written by the
-## clerk (the short form under each, and the cover words QS5 takes off),
-## four in the row, all on file as hurt, four pieces with their cards, and
-## two charters to call.
+## clerk (the short form under each; how the row covers them is on the
+## gauge, QS5, not the slip), four in the row, all on file as hurt, four
+## pieces with their cards, and two charters to call.
 func test_the_busiest_job_slip_with_four_in_the_row_and_four_pieces() -> void:
 	var data := H.content_data({"resolution.puzzle": true, "interview.facts": true})
 	var sim := Simulation.new(data, 11)
@@ -890,10 +890,9 @@ func test_the_busiest_job_slip_with_four_in_the_row_and_four_pieces() -> void:
 		lines[i].merge({"written": true, "index": i}, true)
 	var items: Array = data.items.values().map(func(item: Dictionary) -> String: return str(item.get("name", "")))
 	items.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
-	var cover := {"lines": [], "gauge": {"text": "3 short in all. 3 on their word alone. 3 lines not written. "
-		+ "Bartholomew, Bartholomew, Bartholomew and Bartholomew hurt, so a level lower in every skill.", "hurt": {}}}
+	var cover := {"lines": [], "gauge": {"hurt": {}}}
 	for i: int in lines.size():
-		cover["lines"].append({"state": "short", "cover": "short 3?, with the %s, %s" % [items[0].to_lower(), items[1].to_lower()]})
+		cover["lines"].append({"state": "short", "short": 3, "unproven": true})
 	var names: Array = []
 	var kit: Array = []
 	for i: int in range(4):

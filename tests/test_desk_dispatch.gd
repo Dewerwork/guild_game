@@ -16,6 +16,8 @@ const Main := preload("res://ui/main.gd")
 const H := preload("res://tests/helpers.gd")
 const DeskView := preload("res://ui/views/desk_view.gd")
 const C := preload("res://tests/test_conditions.gd")
+const GaugeArt := preload("res://ui/art/gauge_art.gd")
+const UiKit := preload("res://ui/ui_kit.gd")
 const ON := {"resolution.puzzle": true, "items.enchant": true}
 ## With the clerk's map to unfold and the reading kit to raise.
 const MAP_AND_KIT := {"resolution.puzzle": true, "items.enchant": true, "items.reading": true, "region.enabled": true,
@@ -391,23 +393,28 @@ func test_a_piece_and_a_ledger_card_on_the_slip_tick_the_kit_a_piece_each_at_mos
 	assert_not_null(main.desk_view.piece_for("item:%d" % draught), "and it lies where it was left")
 
 
-func test_the_gauge_on_the_slip_follows_cover_view() -> void:
+func test_the_gauge_at_the_desk_follows_cover_view() -> void:
 	var sim := await _start()
-	var gauge := func() -> String:
-		var label := main.desk_view.job_slip.find_child("Gauge", true, false) as Label
-		return label.text if label != null else "(no gauge)"
+	var gauge = main.desk_view.gauge
 	var shield := H.stored_uid(sim, "guild_shield")
-	assert_eq(gauge.call(), str(sim.cover_view("q1", [], [])["gauge"]["text"]), "nobody yet")
+	var needle_for := func(cover: Dictionary) -> float:
+		var levels := int(cover["gauge"]["levels"])
+		return GaugeArt.REST if levels <= 0 else GaugeArt.angle_for(float(cover["gauge"]["covered"]) / levels)
+	assert_true(gauge.is_up(), "the gauge stands up over the slip")
+	assert_eq(gauge.angle(), needle_for.call(sim.cover_view("q1", [], [])), "nobody yet")
 	await _lay_in_row("a1", 1)
-	assert_eq(gauge.call(), str(sim.cover_view("q1", ["a1"], [])["gauge"]["text"]), "one in the row")
+	assert_eq(gauge.angle(), needle_for.call(sim.cover_view("q1", ["a1"], [])), "one in the row")
 	await _lay_in_row("a2", 2)
-	assert_eq(gauge.call(), str(sim.cover_view("q1", ["a1", "a2"], [])["gauge"]["text"]), "two")
+	assert_eq(gauge.angle(), needle_for.call(sim.cover_view("q1", ["a1", "a2"], [])), "two")
 	main._on_card_dropped(shield, main.desk_view.job_slip.get_global_rect().get_center())
 	await wait_process_frames(1)
-	assert_eq(gauge.call(), str(sim.cover_view("q1", ["a1", "a2"], [shield])["gauge"]["text"]), "and the kit")
-	var line := main.desk_view.job_slip.find_child("PuzzleCover0", true, false) as Label
-	var covered: Dictionary = sim.cover_view("q1", ["a1", "a2"], [shield])["lines"][0]
-	assert_string_contains(line.text, str(covered["cover"]), "each line's cover mark")
+	var cover := sim.cover_view("q1", ["a1", "a2"], [shield])
+	assert_eq(gauge.angle(), needle_for.call(cover), "and the kit")
+	var first: Dictionary = cover["lines"][0]
+	assert_string_contains(gauge.window_key(0), ":%s:%s:" % [first["tag_id"], first["state"]], "each line's window")
+	assert_eq(gauge.windows()[0].tooltip_text, UiKit.tip(str(first["window"])), "and its hover")
+	assert_null(main.desk_view.job_slip.find_child("Gauge", true, false), "no gauge words on the slip")
+	assert_null(main.desk_view.job_slip.find_child("PuzzleCover0", true, false), "nor cover words by its lines")
 
 
 func test_call_them_over_brings_the_row_to_the_counter_with_the_form_filled() -> void:

@@ -247,6 +247,11 @@ func _on_handle_input(event: InputEvent) -> void:
 	handle.position.y = roundf(clampf(y, handle_y("alchemy"), handle_y("desk")) / S) * S
 
 
+## The clunk, for whatever else seats with one (the gauge, QS5).
+static func clunk_sound() -> AudioStreamWAV:
+	return _clunk_sound()
+
+
 ## A clunk into the notch and a small bell after it, made in code.
 static func _clunk_sound() -> AudioStreamWAV:
 	var rate := 22050

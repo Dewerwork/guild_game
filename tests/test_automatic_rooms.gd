@@ -239,14 +239,13 @@ func test_the_form_counts_a_hurt_on_file_and_the_job_counts_the_truth() -> void:
 	assert_eq(Infirmary.hurt_ids(members, null, sim.tuning), ["a1", "a2"] as Array[String], "the truth")
 
 
-func test_the_dispatch_form_names_who_is_hurt_and_counts_them_lower() -> void:
+func test_the_job_s_slip_names_who_is_hurt_and_the_gauge_counts_them_lower() -> void:
 	var sim := _sim()
 	H.post(sim, "q1", "D", 1)
 	var well := sim.cover_view("q1", ["a1"])
 	C.give(sim, "a1", "hurt")
 	var hurt := sim.cover_view("q1", ["a1"])
-	assert_eq(int(hurt["gauge"]["short"]), int(well["gauge"]["short"]) + 1)
-	assert_string_contains(str(hurt["gauge"]["text"]), "a level lower")
+	assert_eq(int(hurt["gauge"]["short"]), int(well["gauge"]["short"]) + 1, "a level lower")
 	var name := str(sim.find_adventurer("a1").name)
 	# The job's slip writes them so (quest slip QB-7).
 	assert_eq_deep(hurt["gauge"]["hurt"], {"a1": "%s, hurt" % name})

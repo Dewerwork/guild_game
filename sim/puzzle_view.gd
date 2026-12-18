@@ -54,28 +54,30 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 	return {"puzzle": out}
 
 
-## The cover of a slip's lines by the people at the counter, as the clerk's
-## files have them (Cover.of, known), for the dispatch form: {"lines": [the
-## slip's line with "state" ("covered", "short", "nobody" or "unknown"),
-## "short", "unproven", "cover" (the state in words) and, with a kit (K2),
-## "items" (the names of the pieces the line uses)], "gauge": {"short",
-## "unproven", "empty", "text", "levels", "covered", "hurt"}}. The gauge's
-## levels and covered are its needle (quest slip brief QB-1): each line it
-## can judge (covered, short or nobody) is worth shortfall.gap_levels, the
-## levels at which a shortfall's cost stops rising, less its shortfall up to
-## that, a line nobody has counting the whole; hurt is each member on file
-## as hurt, by id, to what the job's slip writes in its party list ("Bryn
-## Ashdown, hurt"; automatic_rooms' hurt_mark, QB-7). An empty line (K5) is
-## the slip's, with state "empty", and is not counted; a line the clerk
-## wrote is covered as written. The argument hurt: the members on file as
-## hurt, who count a level lower (K8, Infirmary.hurt_ids); the gauge's words
-## name them. Empty with the puzzle off or for a quest not posted.
+## The cover of a slip's lines by the party row, as the clerk's files have
+## them (Cover.of, known), for the gauge at the desk (quest slip brief QS5):
+## {"lines": [the slip's line with "state" ("covered", "short", "nobody",
+## "unknown" or "empty"), "short", "unproven", "window" (its window's hover,
+## in puzzle.json's window words) and, with a kit (K2), "items" (the names
+## of the pieces the line uses)], "gauge": {"short", "unproven", "empty",
+## "levels", "covered", "dial" (the dial's hover), "hurt", "cap"}}. The gauge's
+## levels and covered are its needle (QB-1): each line it can judge
+## (covered, short or nobody) is worth shortfall.gap_levels, the levels at
+## which a shortfall's cost stops rising, less its shortfall up to that, a
+## line nobody has counting the whole, and cap is that many levels, the
+## most pips a window shows; hurt is each member on file as hurt,
+## by id, to what the job's slip writes in its party list ("Bryn Ashdown,
+## hurt"; automatic_rooms' hurt_mark, QB-7). An empty line (K5) is the
+## slip's, with state "empty", and is not counted; a line the clerk wrote is
+## covered as written. The argument hurt: the members on file as hurt, who
+## count a level lower (K8, Infirmary.hurt_ids). Empty with the puzzle off
+## or for a quest not posted.
 static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit: Array[Dictionary] = [],
 		hurt: Array = []) -> Dictionary:
 	if quest == null or not Puzzle.on(data.tuning):
 		return {}
 	var words := _words(data)
-	var cover_words: Dictionary = words.get("cover", {})
+	var window_words: Dictionary = words.get("window", {})
 	var tags: Array = Puzzle.of(quest, data)["tags"]
 	var known := Beats.as_known(quest, tags, data)
 	var covered: Array[Dictionary] = []
@@ -91,7 +93,7 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 		if row.is_empty():
 			continue
 		if bool(row.get("empty", false)):
-			row.merge({"state": "empty", "short": 0, "unproven": false, "cover": str(cover_words.get("empty", ""))})
+			row.merge({"state": "empty", "short": 0, "unproven": false, "window": str(window_words.get("empty", ""))})
 			lines.append(row)
 			empty += 1
 			continue
@@ -111,36 +113,23 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 			levels += cap
 			met += cap - (cap if state == "nobody" else mini(int(row["short"]), cap))
 		row["unproven"] = bool(each["unproven"]) and state != "nobody"
-		row["cover"] = str(cover_words.get(state, state)).format({"short": row["short"]}) \
-			+ (str(cover_words.get("unproven", "?")) if bool(row["unproven"]) else "")
+		# Nobody has a line whose level was not given: its tag alone.
+		var said := "nobody_hidden" if state == "nobody" and int(row["level"]) < 0 else state
+		row["window"] = str(window_words.get(said, state)).format({"tag": row["tag"], "level": row["level"],
+			"short": row["short"]}) + (str(window_words.get("unproven", "")) if bool(row["unproven"]) else "")
 		if each.has("items"):
 			row["items"] = (each["items"] as Array).map(func(item_id: Variant) -> String:
 				return str(data.item_def(str(item_id)).get("name", item_id)))
-			row["cover"] += str(cover_words.get("with", " with {items}")).format(
-				{"items": ", ".join(PackedStringArray(row["items"])).to_lower()})
 		lines.append(row)
 	var gauge := Cover.gauge(covered)
-	gauge["empty"] = empty
-	var gauge_words: Dictionary = words.get("gauge", {})
-	var parts: Array[String] = []
-	if members.is_empty():
-		parts.append(str(gauge_words.get("nobody", "")))
-	else:
-		parts.append(str(gauge_words.get("covered" if int(gauge["short"]) == 0 else "short", "")).format(gauge))
-		if int(gauge["unproven"]) > 0:
-			parts.append(str(gauge_words.get("unproven", "")).format(gauge))
-	if empty > 0:
-		parts.append(str(gauge_words.get("empty_one" if empty == 1 else "empty", "")).format(gauge))
-	var names: Array[String] = []
+	var dial: Dictionary = words.get("dial", {})
 	var marks := {}
 	for adventurer: Adventurer in members:
 		if hurt.has(adventurer.id):
-			names.append(HallTalk.short_name(adventurer.name))
 			marks[adventurer.id] = str(Infirmary.words_of(data).get("hurt_mark", "")).format({"name": adventurer.name})
-	if not names.is_empty():
-		parts.append(str(Infirmary.words_of(data).get("hurt_gauge", "")).format({"names": " and ".join(PackedStringArray(names))}))
 	return {"lines": lines, "gauge": {"short": int(gauge["short"]), "unproven": int(gauge["unproven"]), "empty": empty,
-		"text": " ".join(parts), "levels": levels, "covered": met, "hurt": marks}}
+		"levels": levels, "covered": met, "hurt": marks, "cap": cap,
+		"dial": str(dial.get("levels" if levels > 0 else "none", "")).format({"covered": met, "levels": levels})}}
 
 
 ## cover() for the people at the counter, by id, with the armoury's pieces

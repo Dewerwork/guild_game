@@ -29,7 +29,7 @@ func _texts(lines: Array) -> Array[String]:
 func _states(view: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for line: Dictionary in view["lines"]:
-		out.append("%s %s %d %s" % [line["tag"], line["state"], int(line["short"]), line["cover"]])
+		out.append("%s %s %d %s" % [line["tag"], line["state"], int(line["short"]), line["window"]])
 	return out
 
 
@@ -72,7 +72,8 @@ func test_a_level_the_client_did_not_give_is_a_question_mark_everywhere() -> voi
 	assert_false(str(line["text"]).contains("5"), "the level is never shown")
 	assert_eq(str(sim.quest_view(sim.quests["q1"])["puzzle"]["party_text"]), "A party of 1 to 2.")
 	var cover := sim.cover_view("q1", ["a1"])
-	assert_eq(_states(cover), ["%s unknown 0 ?" % sim.data.tag_label("heavy_combat")] as Array[String],
+	assert_eq(_states(cover), ["%s unknown 0 %s, level not given" % [sim.data.tag_label("heavy_combat"),
+		sim.data.tag_label("heavy_combat")]] as Array[String],
 		"two short of a level nobody was told is not shown as short")
 	assert_eq(int(cover["gauge"]["short"]), 0)
 
@@ -84,13 +85,16 @@ func test_the_cover_shows_each_line_covered_short_or_nobody() -> void:
 	var sim := _sim(true)
 	var heavy := sim.data.tag_label("heavy_combat")
 	var undead := sim.data.tag_label("undead")
-	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 covered" % heavy, "%s nobody 0 nobody" % undead] as Array[String])
+	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 %s 3, met" % [heavy, heavy],
+		"%s nobody 0 %s 3, nobody has it" % [undead, undead]] as Array[String], "each window's hover (QB-6)")
 	var both := sim.cover_view("q1", ["a1", "a2"])
-	assert_eq(_states(both), ["%s covered 0 covered" % heavy, "%s short 1 short 1?" % undead] as Array[String],
+	assert_eq(_states(both), ["%s covered 0 %s 3, met" % [heavy, heavy], "%s short 1 %s 3, 1 short, on their word" % [undead, undead]] as Array[String],
 		"a2's holy rites are only claimed")
 	assert_eq(int(both["gauge"]["short"]), 1)
 	assert_eq(int(both["gauge"]["unproven"]), 1)
-	assert_eq(str(both["gauge"]["text"]), "1 short in all. 1 on their word alone.")
+	assert_eq(str(both["gauge"]["dial"]), "5 of 6 levels met", "the dial's hover")
+	assert_false(both["gauge"].has("text"), "no sentence: nothing prints one (QB-20)")
+	assert_false(both["lines"][0].has("cover"))
 
 
 func test_the_cover_reads_the_clerk_s_files_never_the_truth() -> void:
@@ -109,7 +113,7 @@ func test_the_slip_and_the_cover_ask_at_the_client_s_estimate_never_the_true_ran
 	assert_eq(int(line["level"]), 3, "a D estimate; the truth is B, 5")
 	assert_eq(str(line["text"]), "%s 3, one member; if short, risks the job" % heavy)
 	assert_false(JSON.stringify(sim.quest_view(sim.quests["q1"])).contains("\"asked\""))
-	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 covered" % heavy] as Array[String],
+	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 %s 3, met" % [heavy, heavy]] as Array[String],
 		"weapons 3 covers what the slip asks, though not the truth")
 
 
@@ -125,10 +129,10 @@ func test_what_the_clerk_saw_at_dispatch_is_the_slip_s_ask_and_the_party_meets_t
 	assert_eq(int(party.puzzle["rolled"][0]["short"]), 2)
 
 
-func test_with_nobody_at_the_counter_the_gauge_asks_for_a_party() -> void:
+func test_with_nobody_in_the_row_every_line_is_nobody_s() -> void:
 	var sim := _sim(true)
 	var cover := sim.cover_view("q1", [])
-	assert_eq(str(cover["gauge"]["text"]), "Call a party over to see what they cover.")
+	assert_eq(str(cover["gauge"]["dial"]), "0 of 6 levels met")
 	for line: Dictionary in cover["lines"]:
 		assert_eq(str(line["state"]), "nobody")
 
@@ -218,3 +222,6 @@ func test_a_level_not_given_is_not_measured() -> void:
 	var sim := _sim(true, fields)
 	var gauge: Dictionary = sim.cover_view("q1", ["a1", "a2"])["gauge"]
 	assert_eq([int(gauge["covered"]), int(gauge["levels"])], [2, 3], "only the undead line is judged")
+	var lines: Array = sim.cover_view("q1", [])["lines"]
+	assert_eq(str(lines[0]["window"]), "%s, nobody has it" % sim.data.tag_label("heavy_combat"),
+		"nobody has a line whose level was not given: its tag alone")

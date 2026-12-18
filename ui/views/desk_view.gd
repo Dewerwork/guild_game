@@ -109,6 +109,8 @@ const KitArt := preload("res://ui/art/kit_art.gd")
 const Lever := preload("res://ui/desk/lever.gd")
 const Hatch := preload("res://ui/desk/hatch.gd")
 const DeskSlip := preload("res://ui/desk/desk_slip.gd")
+const DeskGauge := preload("res://ui/desk/desk_gauge.gd")
+const GaugeArt := preload("res://ui/art/gauge_art.gd")
 
 const S := Pixel.SCALE
 ## Where the desk starts on screen: the counter's near edge, three fifths
@@ -192,6 +194,9 @@ const LEVER_AT := Vector2(1830, 96)
 const HATCH_AT := Vector2(876, 147)
 ## How far past the hatch's rim a thing pushed off it comes to rest.
 const HATCH_CLEAR := 9.0
+## Where the gauge stands (quest slip QB-16): art columns 229 to 387, its
+## middle over the job's slip's, its foot on the desk's back edge.
+const GAUGE_AT_X := 229.0 * S
 
 var hall: HallScene
 var board: SmallBoard
@@ -242,6 +247,8 @@ var skip_moves: bool = false:
 			lever.skip_moves = value
 		if hatch != null:
 			hatch.skip_moves = value
+		if gauge != null:
+			gauge.skip_moves = value
 ## The lever (DS5; DR-26, DR-27) and the hatch (DR-28).
 var lever: Lever
 var hatch: Hatch
@@ -251,6 +258,10 @@ var rack: Control = null
 ## The slip of the job being dispatched, laid in the workspace (DS6). Main
 ## fills it and opens or closes it.
 var job_slip: DeskSlip
+## The gauge behind the job's slip (quest slip QS5): Main gives it the
+## row's cover; it rises once the view has leaned in over the slip and
+## sinks before it levels or the slip is put by.
+var gauge: DeskGauge
 
 var _days: Control
 var _tally: Control
@@ -272,6 +283,11 @@ var _lean: Tween
 ## hall, and a cover over the desk under what was leaned in for.
 var _strip: Control
 var _cover: Control
+## The gauge's holder, clipped at the desk's back edge so the gauge comes
+## up out of it; and whether the view waits for the gauge to sink before it
+## levels.
+var _gauge_holder: Control
+var _gauge_first: bool = false
 ## Whether the desk keeps a map, to lie small on it when nothing is leaned
 ## over it.
 var _map_kept: bool = false
@@ -324,6 +340,17 @@ func _init() -> void:
 	_evening_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_evening_light)
 	_build_desk()
+	# Over the hall's strip and anyone in it, under any paper lifted over
+	# the screen, the tags and the dialogs, which are Main's (QS5).
+	_gauge_holder = Control.new()
+	_gauge_holder.name = "GaugeHolder"
+	_gauge_holder.clip_contents = true
+	_gauge_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauge_holder.size = Vector2(DeskGauge.SIZE.x, DeskGauge.SIZE.y + DeskGauge.OVERSHOOT)
+	_gauge_holder.position = Vector2(GAUGE_AT_X, DESK_TOP - _gauge_holder.size.y)
+	add_child(_gauge_holder)
+	gauge = DeskGauge.new()
+	_gauge_holder.add_child(gauge)
 	motion.fell.connect(_on_fell)
 
 
@@ -370,7 +397,10 @@ func _build_desk() -> void:
 	_boards = TextureRect.new()
 	_boards.name = "DeskBoards"
 	# Painted as deep as the leaned-in desk: level, its top 144 rows show.
-	_boards.texture = Pixel.texture(HallArt.desk(ceili(DESK.size.x / S), ceili(LEANED_DESK / S)))
+	# The gauge's slot is in its back edge (QB-16).
+	var boards := HallArt.desk(ceili(DESK.size.x / S), ceili(LEANED_DESK / S))
+	GaugeArt.paint_slot(boards)
+	_boards.texture = Pixel.texture(boards)
 	_boards.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_boards.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_boards.stretch_mode = TextureRect.STRETCH_TILE
@@ -773,10 +803,16 @@ func lean_in(what: String) -> void:
 	# it lies hidden by it. Over the job's slip it still lies there, its
 	# left edge clear of the slip, to be unfolded (QB-13).
 	desk_map.visible = _map_kept and what == "dispatch"
+	# The slip is put by for the map or a kit: the gauge sinks (QS5).
+	if what != "dispatch":
+		gauge.sink(skip_moves)
 	if was != what:
 		leaning_changed.emit(what)
 	_lean_to(1.0)
 	await lean_settled()
+	# Once leaned in over the slip, the gauge rises behind it (QB-17).
+	if leaning == "dispatch" and is_equal_approx(lean_amount, 1.0) and job_slip.visible:
+		gauge.rise(skip_moves)
 
 
 ## Levels the view again, the same way back (DR-21); `cut` at once. Returns
@@ -787,14 +823,22 @@ func lean_out(cut: bool = false) -> void:
 	desk_map.visible = _map_kept
 	if not was.is_empty():
 		leaning_changed.emit("")
+	# The gauge sinks before the view levels (QB-17).
+	if gauge.is_up() or gauge.is_moving():
+		_gauge_first = true
+		await gauge.sink(cut or skip_moves)
+		_gauge_first = false
+		if not leaning.is_empty():
+			return
 	if not was.is_empty() or cut:
 		_lean_to(0.0, cut)
 	await lean_settled()
 
 
-## Whether the view is on its way in or out.
+## Whether the view is on its way in or out, the gauge sinking first
+## included.
 func is_leaning_moving() -> bool:
-	return _lean != null and _lean.is_valid() and _lean.is_running()
+	return _gauge_first or (_lean != null and _lean.is_valid() and _lean.is_running())
 
 
 ## Returns once the view has stopped leaning in or out.
@@ -843,6 +887,8 @@ func _lay_lean() -> void:
 	_boards.size.y = surface.size.y
 	_pieces.size.y = surface.size.y
 	_cover.size.y = surface.size.y
+	if _gauge_holder != null:
+		_gauge_holder.position.y = surface.position.y - _gauge_holder.size.y
 	# The job's slip is out only leaned in for it, riding the lean like
 	# everything on the desk (QS4); the map or a kit puts it out of the way.
 	_job_holder.visible = leaning == "dispatch"
