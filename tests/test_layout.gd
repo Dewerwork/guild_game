@@ -54,6 +54,8 @@ func _play(shuffle: bool) -> Dictionary:
 				entry["y"] = rng.randf_range(0.0, 400.0)
 				entry["order"] = rng.randi_range(-50, 50)
 				entry["pin"] = rng.randi_range(0, 4)
+				# The day a slip lapsed, for its small slip (quest slip QB-21).
+				entry["lapsed_day"] = rng.randi_range(-1, 60)
 			# Every thing the guild owns, kept in some other store's slot, and
 			# every plate labelled afresh; then a walk into each store.
 			for entry: Dictionary in main.sim.armoury:

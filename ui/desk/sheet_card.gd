@@ -16,6 +16,10 @@ const P := preload("res://ui/art/palette.gd")
 const ART := Vector2i(120, 136)
 const SIZE := Vector2(ART) * Pixel.SCALE
 const MARGIN := 18.0
+## In the party row each file lies over the right 13 art pixels of the file
+## to its left (quest slip QB-12): the words keep 5 art pixels further in on
+## the right, out from under it.
+const UNDER := 5.0 * Pixel.SCALE
 const PRINT := 15
 ## The red rule under the name, in art rows: below the name's line, never
 ## through it.
@@ -40,7 +44,7 @@ func _init() -> void:
 	_lines = VBoxContainer.new()
 	_lines.name = "Lines"
 	_lines.position = Vector2(MARGIN, MARGIN)
-	_lines.size = SIZE - Vector2(MARGIN, MARGIN) * 2.0
+	_lines.size = SIZE - Vector2(MARGIN, MARGIN) * 2.0 - Vector2(UNDER, 0)
 	_lines.add_theme_constant_override("separation", 3)
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_lines)

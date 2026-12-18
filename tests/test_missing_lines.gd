@@ -38,7 +38,7 @@ func test_a_blank_line_is_an_empty_line_with_its_stake_and_nothing_else() -> voi
 	assert_eq(str(line["tag"]), "")
 	assert_eq(int(line["level"]), -1)
 	assert_eq(str(line["stake"]), "the job")
-	assert_eq(str(line["text"]), "________, best, for the job")
+	assert_eq(str(line["text"]), "________, one member; if short, risks the job")
 	var view := sim.quest_view(sim.quests["q1"])
 	assert_eq(view["visible_tags"], [], "the slip lists no tag the clerk is to write")
 	var write: Dictionary = view["puzzle"]["write"]
@@ -96,7 +96,7 @@ func test_the_slip_takes_whatever_the_clerk_writes() -> void:
 	var line: Dictionary = _slip_lines(sim)[0]
 	assert_true(bool(line["written"]))
 	assert_eq(str(line["tag_id"]), "flying")
-	assert_eq(str(line["text"]), "%s 1, best, for the job" % sim.data.tag_label("flying"))
+	assert_eq(str(line["text"]), "%s 1, one member; if short, risks the job" % sim.data.tag_label("flying"))
 	var truth: Dictionary = Puzzle.of(sim.quests["q1"], sim.data)["tags"][0]
 	assert_eq([str(truth["tag"]), int(truth["level"]), str(truth["shown"])], ["beasts", 2, "blank"], "the truth is unchanged")
 
@@ -115,7 +115,7 @@ func test_the_cover_and_the_gauge_count_what_is_written_and_not_an_empty_line() 
 	assert_eq(str(before["lines"][0]["state"]), "empty")
 	assert_eq(int(before["gauge"]["empty"]), 1)
 	assert_eq(int(before["gauge"]["short"]), 0, "a line not written is not counted short")
-	assert_string_contains(str(before["gauge"]["text"]), "One line not written.")
+	assert_eq(str(before["lines"][0]["window"]), "A line not yet written", "its window's hover")
 	sim.write_line("q1", 0, "beasts", 3)
 	var after := sim.cover_view("q1", ["a1"])
 	assert_eq(str(after["lines"][0]["state"]), "short")
@@ -157,7 +157,7 @@ func test_the_debrief_shows_the_true_line() -> void:
 	assert_true(bool(sim.debrief(party.id)["ok"]))
 	var puzzle: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]
 	assert_eq(str(puzzle["heading"]), str(sim.data.reports["puzzle"]["found"]))
-	assert_eq(str(puzzle["lines"][0]["text"]), "%s 2, best, for the job" % sim.data.tag_label("beasts"))
+	assert_eq(str(puzzle["lines"][0]["text"]), "%s 2, one member; if short, risks the job" % sim.data.tag_label("beasts"))
 	assert_false(puzzle["lines"][0].has("written"))
 	assert_false(puzzle.has("write"), "nothing left to write")
 	assert_false(sim.write_line("q1", 0, "beasts", 2)["ok"])

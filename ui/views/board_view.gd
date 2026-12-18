@@ -167,7 +167,8 @@ func redraw() -> void:
 				continue
 			paper = _notice_paper(id)
 		elif slip_rows.has(id):
-			paper = QuestSlip.make(slip_rows[id], _today, str(layout.slip(id)["state"]) == "lapsed")
+			var entry := layout.slip(id)
+			paper = QuestSlip.make(slip_rows[id], _today, str(entry["state"]) == "lapsed", int(entry.get("lapsed_day", -1)))
 		if paper == null:
 			continue
 		_pinned.add_child(_pinned_slip(id, paper))
@@ -262,7 +263,7 @@ func _notice_paper(key: String) -> Control:
 	var notice: Dictionary = _notices[key]
 	var paper := QuestSlip.make({"id": key.trim_prefix("notice:"), "title": notice["title"], "reward": 0, "rating": ""}, _today)
 	paper.name = "Notice_%s" % key.trim_prefix("notice:")
-	for part: String in ["Fee", "RatingStamp"]:
+	for part: String in ["Fee", "Due", "RatingStamp"]:
 		var gone := paper.find_child(part, true, false)
 		if gone != null:
 			gone.visible = false

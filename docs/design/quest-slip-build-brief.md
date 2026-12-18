@@ -120,12 +120,23 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
 - **Tests:** `test_puzzle_view.gd` for every field, the key holding only the rules used, `was_hidden` after a debrief, and the worked example; `test_missing_lines.gd` for the new `text`; a test that every row has a `tag_id`, an empty line's being "".
 - **The golden master.** The words are in `sim.view()`, so `test_golden_campaigns.gd` will fail on them. Check that only the words moved (each campaign ends as before: the same days, the same alive, the same money), then record it again with `tools/record_golden.gd` in this stage's pull request and say why. The campaign at scale is recorded again with the last pull request (section 14).
 
+### 5.1 As built
+
+Where QS1's code differs from the text above, or fills in what it leaves open:
+
+- **`stakes` stay** as the books and the beats name them ("time", "the fee", "blood", "the job"): the bestiary prints "for {stake}" with them. The new words are a map of their own, `risks` (`job` "risks the job", `blood` "risks injury", `time` "risks delay", `reward` "risks the fee"), and `risk` reads "if short, {risk}", `was_hidden` "was hidden, {risk}".
+- **The golden master** was recorded again: only the daily digests moved, and each everyday campaign ends as before (seeds 1234/99 with 19 alive, 7/3 with 18, 2026/1 with 19, all at day 56).
+
 ## 6. Stage QS2: the tag marks (QD-6)
 
 - **New `ui/art/tag_marks.gd`**: the eight marks, 9 by 9 art pixels each, painted from the grids in appendix A, one for each tag in `data/skills.json`. `TagMarks.mark(tag_id, ink: Color) -> Texture2D` paints one in any ink; the slip prints them in `UiKit.INK`, the windows in their own inks (appendix B).
 - A tag with no grid (one added to the data later) paints an empty ring, so nothing breaks, and a test fails until it has a mark.
 - **On paper** a mark is shown at `Pixel.SCALE`, 27 by 27 screen pixels, at the left of its line and centred on the line's two rows. The mark has a hover with the tag's name.
 - **Tests** (new `tests/test_tag_marks.gd`): every tag in the data has a mark; the same tag and ink paint the same picture; no two marks are alike.
+
+### 6.1 As built
+
+- Besides `mark()`, `TagMarks.image(tag_id, ink)` gives the mark at art size and `paint(image, tag_id, x, y, ink)` paints it into another picture, for the gauge's windows (QS5). `picture(tag_id, ink, label)` gives the mark on paper: a `TextureRect` named `Mark`, 27 by 27, with the tag's name as its hover.
 
 ## 7. Stage QS3: the read sheet, front and back (QD-1, QD-2, QD-3)
 
@@ -148,6 +159,19 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
 - **`UiKit.known_truth()`** stays for `words()`; a new `UiKit.truth_parts(slip) -> Dictionary` gives each part on its own (`rank`, `party`, `hazards`) so each is printed beside what it corrects.
 - **Tests:** `test_paper_fit.gd` fits the front and the back of the busiest slips in the data (the most lines, the longest request, the most notes) in one page each, at 130 by 180; a slip with the puzzle off; a slip after a debrief (the amber words where QB-11 puts them, a hidden line's `was_hidden`); the key holds only the rules used; turning the page. `test_map_view.gd`, `test_board_view.gd` and `test_ui.gd` read the new sheet.
 
+### 7.1 As built
+
+Where QS3's code differs from the text above, or fills in what it leaves open:
+
+- **The sheet is 130 by 250**, not 130 by 180. The busiest front the data gives (q048's three lines found by a debrief, every amber word beside them, a title over three lines, a road, sent out before) needs about 210 art rows. The busiest back, the longest request a quest's own file gives (q044's) with four of the longest note a client gives at the counter (the most notes a campaign wrote on one slip), needs about 245. At 250 rows each is one page. A plot slip's request runs to 592 letters, and with four notes its back runs on to a third page. That is rare, and the page count says so. The sheet still lies on the board's picture, from row 90 to row 840.
+- **The view gains `tag_ids`**, the slip's tags by id in the order of `visible_tags`, so with the puzzle off each tag prints its mark. The everyday golden campaigns were recorded again for it; only the daily digests moved.
+- **The strip's words are in small letters**, as "copper" and "day 20" are: "due today", "lapsed". `QuestSlip.due_short()` gives the word under Due ("12 days left", "1 day left", "due today", or "no deadline"), and the board's small slip (QS6) uses it too.
+- **`QuestSlip.front()` and `back()`** fill one side each; `fill()` is the two with `start_page()` between. The job's slip at the desk (QS4) prints `front()`.
+- **With the puzzle off**, the tags sit two to a row under a faint "Tags", each its mark and its name.
+- **`words()`** reads `truth_parts()`, like the sheet. `known_truth()` stays for the counter form until QS5.
+- **Names the tests find:** `Heading` (`HeadingText`, the `RatingStamp`, `ReallyRank`); `Strip` with `FeeBox`, `DueBox` and `PartyBox` (values `Fee`, `Due`, `Party`; the words under them `FeeUnder`, `DueUnder`, `PartyUnder`; `JobFor`); `PuzzleLines` with `Line%d` (its `Mark`, `PuzzleLine%d`, `PuzzleRisk%d`); `Key`; `Tags`; `KnownHazards`; `Trip`; `SentBefore`. Overleaf: `Asks`, `Request`, `Noted`, and `Ratings` with `ClientRating` and `YourRating`.
+- **Tests:** new `tests/test_quest_sheet.gd` (the two sides, the strip, the due words, the key, the amber after a debrief, the puzzle off, a written line and an empty one, the words in order); `test_paper_fit.gd` fits the busiest sheet, and the longest plot request; `test_board_view.gd` reads the new sheet.
+
 ## 8. Stage QS4: dispatch leaned in (QD-4)
 
 - **The job's paper**, kind `job`, becomes 130 by 240 art pixels (390 by 720 on screen). The leaned-in desk is 252 rows, so it fits with 6 art rows above it and 6 below.
@@ -169,6 +193,24 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
 - **Esc** while leaned in steps back in this order: the map or the kit (as now), then the slip (**Put it back**, as now).
 - **Tests:** `test_desk_dispatch.gd`: Dispatch leans in and Put it back and the seal level the view; the slip at its place and inside the leaned-in desk; the four places, their overlaps, and the lever clear; a folder snapped to each place; a person clicked in the strip joins the row with the view still leaned in; the map and a kit during dispatch and back again; leaving the desk and coming back. `test_paper_fit.gd` fits the busiest job's slip at 130 by 240 with four in the row and four pieces. `test_ui_missing_lines.gd` writes a line on the leaned-in slip. The other tests that go through `job_slip` keep their node names.
 - **The screenshot** `desk_dispatch` (`tools/screenshot.gd`) is taken leaned in.
+
+### 8.1 As built
+
+Where QS4's code differs from the text above, or fills in what it leaves open:
+
+- **The job's paper is 130 by 240**, as above: 390 by 720 on screen, from row 342 to row 1062 leaned in, 6 art rows clear of each edge. `job_rect()` gives it in the desk's own space, as tall as it is drawn divided by the spread.
+- **The places** are as above, and a test holds each overlap (36 and 39 pixels), the slip clear of both inner files, and the last file an art pixel short of the lever. The sheet card's words reached 5 art pixels into the strip the next file covers, so its text column is 5 art pixels narrower on the right (`SheetCard.UNDER`); a test lays two files and checks that the words end where the file over them begins.
+- **Dragging leaned in.** A piece is dragged in drawn pixels, so its corner goes to the motion divided by the spread (`DeskView.spread()`, public now), and a card let go on the slip lies with its middle where it was let go (`_on_card_dropped` takes off half the card's height in the desk's space). Before, a card let go leaned in lay about 30 pixels higher.
+- **The lines.** The whole head of a line the clerk wrote is in the clerk's hand, not only its tag and level, because the head is one label. The cover words sit under each line as `PuzzleCover%d`, beside the mark, until QS5.
+- **The party** is the `PartyNames` label in the clerk's hand, one name a line in the row's order, each "{name}, hurt" for someone on file as hurt. The view's gauge gives those marks by id: `hurt` is now `{adventurer_id: "Bryn Ashdown, hurt"}` (`hurt_mark` in `data/reports/automatic_rooms.json`), and `hurt_gauge`'s sentence stays in the gauge text until QS5. **The kit** is the `Kit` label under "Kit, one piece each".
+- **Charter picks** no longer cut their names: the slip is wide enough for "Call" and the longest charter name in the data.
+- **The leaning.** `_settle_lean()` in `Main` is where the view rests at the desk with nothing else leaned in for: over the slip while a job is out, level otherwise. Folding the map, the lever back to Desk and `level_view()` all go through it, so none of them levels in between. `_lean_for_job()` leans in when the view comes back to the desk (`_on_moved`) or a job starts with nobody called. `_end_job()` levels it. The small map stays on the desk while leaned in over the slip, so it can still be unfolded.
+- **The strip.** A click on a person in the hall goes to `_on_strip_click_for_job()`, which puts them in the row's first free place (`_place_row` says why when it cannot: the row full, or they are not in the hall). The board's button, a click on the strip's empty part and any other person in the hall (the guide included) say "Put the slip back first.".
+- **Esc** at the desk with the map or a kit up levels to the slip first; with only the slip, Esc puts the job away as before.
+- **Unchanged:** opening the hatch for a kit still pushes the pieces and cards lying on it off to the sides, as before this stage; the hatch lies under the slip's place, so it moves no file of the row.
+- **Two things to look at in play.** The small map lies under the slip's left side (columns 224 to 288; the slip starts at 243), and a file in the left inner place covers what is left of it, so with that place taken the map cannot be clicked during dispatch. The map is also a fixture under the slip, so a piece let go over it (the slip's left third, below its head) slides right, off the map, though still on the slip and still ticked. Both were so before this stage over a narrower strip. The stock ledger, opened to drag out a card, lies over most of the taller slip, so a card is let go on what shows below it.
+- **The busiest job's slip**, three lines each written by the clerk with the short form under it and the cover words, four in the row all hurt, four pieces with cards and two charters, fits at 130 by 240 on 8 pages, its front on 6. QS5 takes the cover words and the gauge text off. An everyday job with two lines and two in the row has its front on two pages, the party and the kit on the second (the `desk_dispatch` picture).
+- **Tests**, in `test_desk_dispatch.gd`: dispatch leans in, the slip at its place inside the leaned-in desk, and Put it back levels the view; the seal and the counter leave the desk level, and Esc back to the desk leans in again; the places, the overlaps and the card's words clear of the file over them; a person clicked in the strip joins the row with the view still leaned in, and anything else waits; the map and the reading kit during dispatch and back again, the view never levelling in between; leaving the desk and coming back; Esc folds the map before it puts the job away; someone hurt written so in the party. The drag helper aims at the drawn point, and a piece let go lies within a pixel of its corner. `test_paper_fit.gd` fits the busiest job's slip. `test_automatic_rooms.gd` and `test_puzzle_view.gd` read the gauge's `hurt` marks. Leaned in, a click on a person in the strip lays their file in the row rather than calling them over, so `test_dispatch_counter.gd` calls people over from the roster at the counter (Call them over first), and `test_ui.gd`'s month of button presses clicks people in the strip and then **Call them over**.
 
 ## 9. Stage QS5: the gauge (QD-5, QD-6)
 
@@ -216,6 +258,24 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
   - `test_automatic_rooms.gd` (:251) finds the hurt in the gauge's `hurt`, not its `text`; `test_puzzle_view.gd` loses the gauge's sentences; `test_enchant.gd` (:361) still finds a row's `items`.
 - **The screenshot** `desk_dispatch` shows the gauge up with two in the row.
 
+### 9.1 As built
+
+Where QS5's code differs from the text above, or fills in what it leaves open:
+
+- **The view.** Each row of `cover()` carries `window`, its hover filled in, and the gauge carries `dial`, its hover filled in, and `cap`, the most pips a window shows (`shortfall.gap_levels`), so the screen does no sums of its own. A row's `cover`, the gauge's `text` and `puzzle.json`'s `cover` and `gauge` are gone, and `automatic_rooms.json`'s `hurt_gauge` with them. A row keeps `items`, the kit that helped, which `test_enchant.gd` reads.
+- **One word the brief did not give.** A line nobody has whose level was not given would read "Arcane -1, nobody has it", so it reads `window.nobody_hidden`, "{tag}, nobody has it". It is a draft for David.
+- **The art** (`GaugeArt`) paints the body (plinth, housing, face, band, ticks, the cross and the tick, the pin and the glint) and the panel once, and each needle angle and each window once, kept by a key (`texture()`), so the same cover gives the same textures. The windows' places come from `window_rects()`: four, five or six windows 29, 24 or 19 wide, spread evenly from column 12 over 134 columns.
+- **A window turns as a whole.** Its picture is its brass rim and its plate together, so the rim comes down with the new plate inside the window's clip; at 0.12 seconds the eye reads it as the plate turning.
+- **Where it lives.** `GaugeHolder` in the desk view is 474 by 306 (the gauge and its overshoot), clips, ignores the mouse, and stands with its foot on the desk's back edge, moved with the desk as the view leans. It is added after the desk is built, so it is over the strip and the people in it and under the papers, the tags and the dialogs. The slot is painted into the boards by `GaugeArt.paint_slot()`.
+- **Rising and sinking.** `DeskView.lean_in()` sinks the gauge as soon as anything other than the slip takes the view (the map, a kit), without waiting, since the view stays leaned in; it rises once the lean to `"dispatch"` has settled with the slip showing and a cover to measure. `lean_out()` waits for it to sink before it levels, and `is_leaning_moving()` counts that wait, so `lean_settled()` waits for it too.
+- **What a click finds.** The gauge stops a click on its own picture (`_has_point()` takes only the opaque art); the clear corners beside the dial pass a click to the strip behind.
+- **The cover it shows** comes from `_show_job()`, as above; `show_cover()` keeps the cover's hash and draws nothing when it is the same. A change of the window count (a slip of five lines after one of four) lays new windows at once, a cut.
+- **The counter form.** `_on_line_written()` finds the slip as `view()` now has it (on the board or among the desk's slips) and gives it to `DispatchForm.refresh_lines()`, which prints every line's `text` again.
+- **The sounds.** The clunk is the lever's (`Lever.clunk_sound()`, public now) at 0.7 of its pitch; the window's click is made in code.
+- **Most lines in the data:** three, before and after a debrief, across the 48 quests and the 87 plot slips (QB-4 holds; a test counts them).
+- **The busiest job's slip** fits at 130 by 240 on 6 pages, against 8 while it had the cover words.
+- **Tests**, new `tests/test_desk_gauge.gd`: it rises once the lean has settled and sinks before the view levels (with moves, frame by frame), and cuts with moves skipped; it stands over the middle of the job's slip with its foot on the back edge; it sinks for the map and the reading kit and rises after; with the puzzle off nothing rises; nothing in `snapshot()` changes while it rises, sinks, swings and turns; a click on its face goes to the gauge and a click in a clear corner does not; the needle at 165, 90, 40 and 15 degrees for the worked example, on the pin with nothing to measure, and past its new angle and back; each state's window and fill, the shutters, five and six windows, the pips capped, the hatching, a blank line leaving no sign, a written line turning its window; every hover the view's words, and every hover the words can make at most 40 characters; the same cover the same textures; and no slip in the data over six lines. `test_dispatch_counter.gd` holds the form's lines as printed while someone is called over, ticked, crossed and sent back. `test_desk_dispatch.gd`'s gauge test reads the gauge's needle and windows; `test_ui_missing_lines.gd` reads the written line in the gauge's window and on the form.
+
 ## 10. Stage QS6: the small slip on the board (QD-8)
 
 Numbered QS6 so the stages already named keep their names. It needs nothing from the other stages; it goes in after QS3 (section 14).
@@ -230,6 +290,14 @@ Numbered QS6 so the stages already named keep their names. It needs nothing from
 - **The day a slip lapsed** (QB-21). Where a slip still on the board goes `"lapsed"` (`main.gd:3711`), the day is kept in its layout entry as `lapsed_day` (rule 12).
 - **A notice pinned on the board** (`board_view.gd:263`) is drawn by `make()` with no fee and no rating. It hides `Due` as it hides `Fee` and `RatingStamp`, and `make()` reads the deadline with `get()`, since a notice has none.
 - **Tests**, in `test_board_view.gd`: the fee in full; the due words with no deadline, with plenty of days, with 3 days left (red) and due today (red); "debriefed" after a debrief, and no "!"; a lapsed slip grey and reading "lapsed day N" (:157 lapses one); a notice with no fee, due words or stamp. `test_layout.gd`'s shuffle moves `lapsed_day` too, and nothing in the game changes.
+
+### 10.1 As built
+
+- **The foot of the slip**, from the bottom up: the stamp where it was (30 by 30, 39 pixels from the foot), the due words 62 pixels from the foot at size 11, and the fee 84 pixels from the foot at size 12, as the canvas's "Board" drew them. "debriefed" is at size 11, 46 pixels in, level with the stamp.
+- **The title shows three lines**, as it did before this stage: its label is as tall as three, so a fourth is cut with "…", and so is a word wider than the slip ("Musclewoo…" in the longest title in the data). The fit test has always allowed for it. The foot sits clear of three lines.
+- **Inks.** The fee is faint, as before. The due words are in ink, red (`UiKit.INK_DANGER`) with three days or fewer, faint with no deadline and on a lapsed slip.
+- **`make()`** takes the lapsed day as a fourth argument, which the board passes from the layout entry; "lapsed" alone without one. `lapsed_day` is the day of the view in which the slip was first seen gone from the board.
+- **Tests**, in `test_board_view.gd`: the fee in full, the due words and their inks, "debriefed" at the stamp's right, the foot under the longest title in the data, a lapsed slip's day, a notice's hidden fee, due words and stamp. `test_layout.gd`'s shuffle sets `lapsed_day` on every slip each day.
 
 ## 11. The README and the documents
 
@@ -311,7 +379,7 @@ The numbers are draft 1's, so the references above still hold.
 
 ### 16.2 Open
 
-No questions are open.
+1. **One hover the brief did not give** (QS5, rule 11). A line nobody has whose level the client did not give reads "{tag}, nobody has it" (`window.nobody_hidden` in `puzzle.json`), so the hover never shows a level the slip does not. Keep it, or reword it?
 
 ---
 

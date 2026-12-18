@@ -401,7 +401,6 @@ func use_simulation(new_sim: Simulation) -> void:
 	dispatch_form.warnings_for = sim.promise_warnings
 	dispatch_form.split_cost = sim.charter_split_cost
 	dispatch_form.route_for = sim.route_view
-	dispatch_form.cover_for = sim.cover_view
 	for room: RoomView in rooms.values():
 		room.simulation = sim
 	_at_counter.clear()
@@ -709,9 +708,15 @@ func _build() -> void:
 	# Whatever is clicked in the hall, leaned in, is done once the view has
 	# levelled: someone in the strip has their tags opened (DB-6).
 	hall.person_clicked.connect(func(kind: String, id: String, at: Vector2) -> void:
+		if desk_view.leaning == "dispatch":
+			_on_strip_click_for_job(kind, id)
+			return
 		await level_view()
 		_on_person_clicked(kind, id, at))
 	desk_view.board_pressed.connect(func() -> void:
+		if desk_view.leaning == "dispatch":
+			say("Put the slip back first.")
+			return
 		await level_view()
 		go_to_board())
 	desk_view.calendar_pressed.connect(func() -> void:
@@ -772,7 +777,12 @@ func _build() -> void:
 	desk_view.desk_edge_pressed.connect(put_down_on_desk)
 	desk_view.map_for = func() -> Dictionary: return sim.region_map_view()
 	desk_view.map_pressed.connect(open_map)
-	desk_view.level_pressed.connect(level_view)
+	desk_view.level_pressed.connect(func() -> void:
+		# Leaned in over the job's slip, the hall waits for it (QB-14).
+		if desk_view.leaning == "dispatch":
+			say("Put the slip back first.")
+		else:
+			level_view())
 	desk_view.clerk_book_pressed.connect(func(which: String) -> void: _open_book(which))
 	desk_view.folder_pressed.connect(_on_open_file)
 	desk_view.thing_fell.connect(func(_uid: int) -> void: shelf_view.show_things(_thing_rows(sim.view())))
@@ -922,9 +932,10 @@ func _build() -> void:
 	# Folded, it lies small on the desk again, as now written and ticked, and
 	# the view levels (DR-33).
 	map_paper.put_down.connect(func() -> void:
-		# Folded for a kit, the view stays leaned in for it (DR-34).
+		# Folded for a kit, the view stays leaned in for it (DR-34); with a
+		# job out, it leans over the job's slip again (QB-13).
 		if not _folding_for_kit:
-			desk_view.lean_out()
+			_settle_lean()
 		desk_view.show_map(sim.region_map_view(), map_paper.shown(), map_paper.within()))
 	# It is opened out on the desk itself, over everything there (DR-35).
 	desk_view.surface.add_child(map_paper)
@@ -987,7 +998,7 @@ func _build() -> void:
 	add_child(notice_dialog)
 
 	# A slip taken up to read in full (UX-F1).
-	slip_reader = Paper.new("slip")
+	slip_reader = Paper.new("quest")
 	slip_reader.name = "SlipReader"
 	add_child(slip_reader)
 
@@ -1156,7 +1167,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		enchantments_book.put_away()
 	elif key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and not desk_view.leaning.is_empty() \
-			and view_manager.current() == "desk" and not option_tags.is_open() and not _typing():
+			and desk_view.leaning != "dispatch" and view_manager.current() == "desk" and not option_tags.is_open() \
+			and not _typing():
 		# Leaned in, Esc steps back first: the map is folded, or the lever
 		# goes to Desk, and the view levels, before anything else is put down.
 		get_viewport().set_input_as_handled()
@@ -1387,7 +1399,10 @@ func _on_line_written(quest_id: String, index: int, tag: String, level: int) -> 
 	var result := sim.write_line(quest_id, index, tag, level)
 	if not result["ok"]:
 		say(str(result["error"]))
-	dispatch_form.refresh_lines()
+	var view := sim.view()
+	for row: Dictionary in view["board"] + view["desk_slips"]:
+		if str(row["id"]) == quest_id:
+			dispatch_form.refresh_lines(row)
 	refresh()
 
 
@@ -1423,6 +1438,9 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	if view_manager.current() != "desk":
 		await view_manager.go("desk", "pull_out" if view_manager.current() == "board" else "cut")
 	_put_away_calling()
+	# Only one thing is leaned into at a time (DR-23): the job takes the view.
+	if not desk_view.leaning.is_empty() and desk_view.leaning != "dispatch":
+		await level_view()
 	_calling = {"kind": "dispatch", "quest": quest_id, "called": [] as Array[String]}
 	dispatch_form.lay_at(TalkView.PAPER_AT)
 	dispatch_form.open_for(slip, view)
@@ -1436,6 +1454,9 @@ func _open_dispatch(quest_id: String, call: Array = []) -> void:
 	refresh()
 	if not call.is_empty():
 		_enter_calling()
+	else:
+		# The view leans in over the job's slip (quest slip brief QS4).
+		_lean_for_job()
 
 
 ## Calls someone in the hall over to the counter for the job on the form
@@ -1610,10 +1631,13 @@ func _show_job(view: Dictionary) -> void:
 		else sim.cover_view(quest_id, ids, kit)
 	var party_kit := bool(view.get("party_kit", false))
 	var charters: Array = view.get("charters", [])
-	var drawn := [slip, names, kit_rows, cover, party_kit, charters].hash()
+	var today := int(view["day"])
+	var drawn := [slip, names, kit_rows, cover, party_kit, charters, today].hash()
 	if drawn != _job_drawn or not desk_view.job_slip.visible:
 		_job_drawn = drawn
-		desk_view.job_slip.show_job(slip, names, kit_rows, cover, party_kit, charters)
+		desk_view.job_slip.show_job(slip, names, kit_rows, cover, party_kit, charters, today)
+		# The gauge behind the slip reads the row's cover (QS5).
+		desk_view.gauge.show_cover(cover, skip_moves)
 	desk_view.show_cards(card_rows)
 
 
@@ -1629,6 +1653,9 @@ func _end_job(sent: bool) -> void:
 	_job = {}
 	_show_job({})
 	desk_view.show_folders(_desk_folders())
+	# The slip is away: the view levels (QS4).
+	if desk_view.leaning == "dispatch":
+		desk_view.lean_out()
 
 
 ## "Call them over" on the job's slip (DR-8): everyone in the party row
@@ -1697,10 +1724,13 @@ func _on_card_dropped(uid: int, at: Vector2) -> void:
 	var cards: Array = _job["cards"]
 	if not cards.has(uid):
 		cards.append(uid)
-	# It lies where it was let go, kept on the slip.
+	# It lies where it was let go, kept on the slip. Leaned in, the desk's
+	# places are spread down it as drawn: in its space the card's middle is
+	# that much less far below its corner.
 	var card := Vector2(DeskView.CARD_ART) * DeskView.S
+	var deep := Vector2(card.x, card.y / desk_view.spread())
 	var slip := desk_view.job_rect()
-	var corner := (desk_view.desk_point(at) - card / 2.0).clamp(slip.position, slip.end - card)
+	var corner := (desk_view.desk_point(at) - deep / 2.0).clamp(slip.position, slip.end - deep)
 	layout.put_at_desk("card:%d" % uid, corner.x, corner.y, layout.top_desk_layer() + 1)
 	desk_view.snap("card:%d" % uid, corner)
 	refresh()
@@ -2763,7 +2793,7 @@ func _lever_step(to: String) -> void:
 		book_kit.sink()
 		await down.sink()
 		await desk_view.close_hatch()
-		await desk_view.lean_out()
+		await _settle_lean()
 		return
 	# A kit folds the map (DR-34); the view stays leaned in for the kit.
 	if map_paper.visible:
@@ -3709,6 +3739,8 @@ func _keep_slips_in_step(view: Dictionary) -> void:
 			layout.slips[id]["state"] = "clipped"
 		elif state in ["live", "taken"]:
 			layout.slips[id]["state"] = "lapsed"
+			# The day it went, for its small slip (quest slip brief QB-21).
+			layout.slips[id]["lapsed_day"] = int(view["day"])
 		elif state == "desk":
 			layout.slips.erase(id)
 	var still: Array = on_desk.keys()
@@ -3795,6 +3827,10 @@ func _on_moved(_from: String, to: String) -> void:
 		if map_paper.visible:
 			map_paper.put_away()
 		desk_view.lean_out(true)
+	# Back at the desk with a job out, the view leans in over its slip again,
+	# and the player sees it (QB-15).
+	if to == "desk":
+		_lean_for_job()
 	guide.moved()
 	if to in GUIDE_NOTICES:
 		guide.noticed(str(GUIDE_NOTICES[to]))
@@ -4648,7 +4684,37 @@ func level_view() -> void:
 		return
 	if map_paper.visible:
 		map_paper.put_away()
-	await desk_view.lean_out()
+	await _settle_lean()
+
+
+## Where the view rests at the desk with nothing else leaned in for: level,
+## or, while a job is out, leaned in over its slip (quest slip QB-13).
+## Returns once there.
+func _settle_lean() -> void:
+	if not _job.is_empty() and view_manager.current() == "desk":
+		await desk_view.lean_in("dispatch")
+	else:
+		await desk_view.lean_out()
+
+
+## Leans in over the job's slip, at the lean's own pace, when a job is out
+## at the desk and nothing else has the view (QS4, QB-15).
+func _lean_for_job() -> void:
+	if _job.is_empty() or view_manager.current() != "desk" or not desk_view.leaning.is_empty():
+		return
+	await desk_view.lean_in("dispatch")
+
+
+## A click in the hall's strip while leaned in over the job's slip (quest
+## slip QB-14): someone there joins the party row in its first free place,
+## as Call over does, and the view stays leaned in. Anything else in the
+## hall waits until the slip is put back or sealed.
+func _on_strip_click_for_job(kind: String, id: String) -> void:
+	if kind != "adventurer":
+		say("Put the slip back first.")
+		return
+	if not job_row().has(id):
+		_place_row(id, _free_row_place())
 
 
 ## A book taken from the drawer under the desk, or from the bookends: the

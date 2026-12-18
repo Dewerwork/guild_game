@@ -22,6 +22,7 @@ const OptionTags := preload("res://ui/option_tags.gd")
 const Paper := preload("res://ui/paper/paper.gd")
 const Page := preload("res://ui/paper/page.gd")
 const Picture := preload("res://ui/picture.gd")
+const QuestSlip := preload("res://ui/desk/quest_slip.gd")
 
 ## Nothing that can be clicked sits this close to the picture's edge.
 const EDGE := 16.0
@@ -822,6 +823,116 @@ func test_a_quest_slip_read_in_full_at_its_longest() -> void:
 	main.read_slip(quest_id)
 	await _check_paper(main.slip_reader, "a slip read in full")
 	assert_gt(longest.length(), 0)
+
+
+## The read sheet (quest slip brief QS3): the busiest slip the data and play
+## give, each side on a page of its own. The most lines any slip has (q048's
+## three, found by a debrief with every amber word beside them), the longest
+## request a quest's own file gives, and the most notes a campaign wrote on
+## one slip (four, 348 letters in all: four of the longest note the client
+## can give). A plot slip's request can be three times as long: its back runs
+## on overleaf, and its front is still one page.
+func test_the_busiest_quest_sheet_has_one_page_a_side() -> void:
+	var data := H.content_data({"resolution.puzzle": true})
+	main.use_simulation(Simulation.new(data, 11))
+	var busiest := {}
+	var request := ""
+	for def: Dictionary in data.quests:
+		var view := main.sim.quest_view(Quest.from_def(def, data, 1))
+		if (view["puzzle"]["lines"] as Array).size() > (busiest.get("puzzle", {"lines": []})["lines"] as Array).size():
+			busiest = view
+		if str(view["client_text"]).length() > request.length():
+			request = str(view["client_text"])
+	assert_gte((busiest["puzzle"]["lines"] as Array).size(), 3, "a slip with three lines")
+	busiest = busiest.duplicate(true)
+	busiest.merge({"title": "The Toll Bridge at Carrow, and What Waits Under It", "reward": 12450, "rating": "B",
+		"deadline_day": 40, "attempts": 3, "true_rank": "A", "true_party_size": 5, "hidden_hazards": [],
+		"hazards_reported": true, "client_text": request, "client_name": "Bartholomew Ashdown-Pell",
+		"road": "By the Old Toll Road and the high pass", "notes": [NOTE, NOTE, NOTE, NOTE]}, true)
+	assert_eq(await _read_sheet(busiest, "the busiest quest sheet"), 2, "one page a side")
+	assert_eq(_first_page(main.slip_reader, "Asks"), 1, "the back begins overleaf")
+	main.slip_reader.put_away()
+	await wait_process_frames(2)
+	for plot: Dictionary in GameData.load_default().plots:
+		for beat: Dictionary in plot.get("beats", []):
+			for slip: Dictionary in beat.get("slips", []):
+				if str(slip.get("client_text", "")).length() > request.length():
+					request = str(slip["client_text"])
+	assert_gte(request.length(), 590, "the longest request, a plot slip's")
+	busiest["client_text"] = request
+	assert_gte(await _read_sheet(busiest, "the sheet with the longest request"), 2)
+	assert_eq(_first_page(main.slip_reader, "Asks"), 1, "its front is still one page")
+	main.slip_reader.put_away()
+
+
+## The job's slip leaned in over at dispatch (quest slip brief QS4), 130 by
+## 240: the busiest sheet above with each of its three lines written by the
+## clerk (the short form under each; how the row covers them is on the
+## gauge, QS5, not the slip), four in the row, all on file as hurt, four
+## pieces with their cards, and two charters to call.
+func test_the_busiest_job_slip_with_four_in_the_row_and_four_pieces() -> void:
+	var data := H.content_data({"resolution.puzzle": true, "interview.facts": true})
+	var sim := Simulation.new(data, 11)
+	main.use_simulation(sim)
+	var busiest := {}
+	for def: Dictionary in data.quests:
+		var view := sim.quest_view(Quest.from_def(def, data, 1))
+		if (view["puzzle"]["lines"] as Array).size() > (busiest.get("puzzle", {"lines": []})["lines"] as Array).size():
+			busiest = view
+	busiest = busiest.duplicate(true)
+	busiest.merge({"id": "busiest", "title": "The Toll Bridge at Carrow, and What Waits Under It", "reward": 12450,
+		"rating": "B", "deadline_day": 40, "client_name": "Bartholomew Ashdown-Pell",
+		"road": "By the Old Toll Road and the high pass", "notes": [NOTE, NOTE, NOTE, NOTE]}, true)
+	var lines: Array = busiest["puzzle"]["lines"]
+	assert_gte(lines.size(), 3, "a slip with three lines")
+	assert_true((busiest["puzzle"] as Dictionary).has("write"), "lines the clerk can write")
+	for i: int in lines.size():
+		lines[i].merge({"written": true, "index": i}, true)
+	var items: Array = data.items.values().map(func(item: Dictionary) -> String: return str(item.get("name", "")))
+	items.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var cover := {"lines": [], "gauge": {"hurt": {}}}
+	for i: int in lines.size():
+		cover["lines"].append({"state": "short", "short": 3, "unproven": true})
+	var names: Array = []
+	var kit: Array = []
+	for i: int in range(4):
+		var id := "a%d" % i
+		var name := "Bartholomew Ashdown-Pell the %dth" % (i + 13)
+		names.append({"id": id, "name": name})
+		cover["gauge"]["hurt"][id] = "%s, hurt" % name
+		kit.append({"uid": i + 1, "name": items[i], "card": "Warding of the Old Toll Road"})
+	var charter_names := data.charter_names.duplicate()
+	charter_names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var charters: Array = []
+	for i: int in range(2):
+		charters.append({"id": i + 1, "name": charter_names[i], "members": [], "all_free": true})
+	var slip := main.desk_view.job_slip
+	slip.show_job(busiest, names, kit, cover, true, charters, 10)
+	await main.desk_view.lean_in("dispatch")
+	assert_eq(slip.sheet_size(), Vector2(390, 720), "130 by 240 art pixels")
+	await _check_paper(slip, "the busiest job's slip")
+	assert_gt(_first_page(slip, "Asks"), _first_page(slip, "CharterPicks"), "its back begins on a page of its own")
+	main.desk_view.lean_out()
+
+
+## The longest note a client gives at the counter (data/dialog/quest_intake.json).
+const NOTE := "My neighbour's boy went out to see to it. He came back white as milk and won't say why."
+
+
+## Lays a slip out to be read in full, as main.read_slip does, and checks it.
+func _read_sheet(slip: Dictionary, what: String) -> int:
+	QuestSlip.fill(main.slip_reader, slip, 10)
+	main.slip_reader.lay_at(Vector2(Picture.BASE.x - main.slip_reader.sheet_size().x - 60.0, 90.0))
+	main.slip_reader.open()
+	return await _check_paper(main.slip_reader, what)
+
+
+## The page a paper's block of this name is on, or -1.
+func _first_page(paper: Paper, block_name: String) -> int:
+	for block: Control in _blocks(paper):
+		if block.name == block_name:
+			return paper.body.page_of(block)
+	return -1
 
 
 func test_the_cash_box_ledger_with_many_lines() -> void:

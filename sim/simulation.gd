@@ -2958,6 +2958,7 @@ func quest_view(quest: Quest) -> Dictionary:
 		"client_text": quest.client_text,
 		"claimed_rank": data.rank_letter(quest.claimed_rank),
 		"visible_tags": FactsToTags.slip_labels(quest, data),
+		"tag_ids": FactsToTags.slip_tags(quest, data),
 		"client_name": quest.client_name,
 		"recommended_party_size": quest.recommended_party_size,
 		"distance_days": quest.distance_days,

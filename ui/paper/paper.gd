@@ -30,11 +30,18 @@ const S := 3
 ## Page sizes, in art pixels.
 const SIZES := {
 	"slip": Vector2i(90, 120),
-	# A job's slip laid out on the desk to dispatch (desk build brief DS6): a
-	# slip as tall as the desk's 144 rows allow, for its lines, the short
-	# forms and the gauge at its foot.
-	"job": Vector2i(90, 140),
+	# A job's slip laid out on the desk to dispatch (desk build brief DS6),
+	# with the view leaned in over it (quest slip brief QS4): the read
+	# sheet's width, as tall as the leaned-in desk's 252 rows allow with 6
+	# to spare above and below.
+	"job": Vector2i(130, 240),
 	"order": Vector2i(130, 180),
+	# A quest's slip read in full (quest slip brief QS3): one sheet of two
+	# sides, the front for dispatch, the back the client's own words. Tall
+	# enough that the busiest front (three lines found by a debrief) and the
+	# busiest back (the longest request, four of the longest notes) are a
+	# page each.
+	"quest": Vector2i(130, 250),
 	"form": Vector2i(180, 250),
 	"file": Vector2i(180, 250),
 	"ledger": Vector2i(180, 250),
@@ -57,7 +64,7 @@ const SIZES := {
 	"stub": Vector2i(130, 102),
 }
 ## The kinds with narrow margins: the small sheets.
-const SMALL_KINDS := ["slip", "job", "order", "sheet", "runes", "tally", "bill", "wares", "stub"]
+const SMALL_KINDS := ["slip", "job", "order", "quest", "sheet", "runes", "tally", "bill", "wares", "stub"]
 ## The strip along the bottom of the picture where the stamp rack lies (L3).
 const FRONT_STRIP := 96.0
 ## Text on paper: print, and small print.

@@ -210,6 +210,7 @@ The default:
 ### 6.5 Screen
 
 - **The slip and the dispatch form:** the tag lines, each with its level, rule word ("best", "all", "together"), stake word and cover state (a tick, "short 1", "nobody", with "?" where unproven). The gauge at the foot. No percentages.
+- **Later.** The cover state and the gauge left the slip and the form with the quest slip brief's QS5 (`docs/design/quest-slip-build-brief.md`): a gauge at the desk, behind the job's slip, shows them, its words as hovers.
 - **The character sheet** shows skills with their state: proven in ink, claimed in pencil, blank as an empty box.
 
 ### 6.6 Balance tool
