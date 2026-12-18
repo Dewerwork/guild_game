@@ -231,7 +231,7 @@
       "about": "The desk and its papers, the shelf, the store, the board, the counter",
       "sources": ["ui/desk/*", "ui/map/*", "ui/views/desk_view.gd", "ui/views/shelf_view.gd",
         "ui/views/store_view.gd", "ui/views/board_view.gd", "ui/small_board.gd", "ui/art/desk_art.gd",
-        "ui/art/kit_art.gd", "ui/art/runes.gd", "ui/kits/*",
+        "ui/art/kit_art.gd", "ui/art/runes.gd", "ui/kits/*", "ui/art/tag_marks.gd",
         "ui/art/shelf_art.gd", "ui/art/item_art.gd", "ui/art/item_pictures.json", "ui/armoury_dialog.gd", "ui/trade_dialog.gd",
         "ui/debrief_dialog.gd"],
       "tuning": ["party", "fit", "money", "trade", "loot", "coin", "search", "overdue", "desks", "resolution", "items", "reading", "interview", "books"],
@@ -240,7 +240,7 @@
         "test_stamping.gd", "test_dispatch_counter.gd", "test_fix_d.gd", "test_counter.gd", "test_ui_counter.gd", "test_map_view.gd",
         "test_ui_party_kit.gd", "test_ui_reading.gd", "test_ui_missing_lines.gd", "test_ui_books.gd", "test_ui_automatic_rooms.gd",
         "test_item_pictures.gd", "test_desk_motion.gd", "test_lever.gd", "test_desk_dispatch.gd", "test_ui_enchantments_book.gd",
-        "test_ui_alchemy.gd"]
+        "test_ui_alchemy.gd", "test_tag_marks.gd"]
     },
     "ui_talk": {
       "about": "The talk view: portraits, speech bubbles, questions, the tone dial, haggling at the counter",
