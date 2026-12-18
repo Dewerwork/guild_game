@@ -53,7 +53,7 @@ func test_a_slip_shows_its_lines_and_never_a_blank_one() -> void:
 	var puzzle: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]
 	var heavy := sim.data.tag_label("heavy_combat")
 	var undead := sim.data.tag_label("undead")
-	assert_eq(_texts(puzzle["lines"]), ["%s 3, best, for the job" % heavy, "%s 3, best, for blood" % undead] as Array[String])
+	assert_eq(_texts(puzzle["lines"]), ["%s 3, one member; if short, risks the job" % heavy, "%s 3, one member; if short, risks injury" % undead] as Array[String])
 	for line: Dictionary in puzzle["lines"]:
 		assert_ne(str(line["tag"]), sim.data.tag_label("traps"), "a hidden hazard is not on the slip")
 	assert_eq(int(puzzle["party_min"]), sim.tuning.get_int("party.min_size"))
@@ -68,7 +68,7 @@ func test_a_level_the_client_did_not_give_is_a_question_mark_everywhere() -> voi
 	var sim := _sim(true, fields)
 	var line: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]["lines"][0]
 	assert_eq(int(line["level"]), -1)
-	assert_string_contains(str(line["text"]), "?")
+	assert_eq(str(line["head"]), "%s, level not given, one member" % sim.data.tag_label("heavy_combat"))
 	assert_false(str(line["text"]).contains("5"), "the level is never shown")
 	assert_eq(str(sim.quest_view(sim.quests["q1"])["puzzle"]["party_text"]), "A party of 1 to 2.")
 	var cover := sim.cover_view("q1", ["a1"])
@@ -107,7 +107,7 @@ func test_the_slip_and_the_cover_ask_at_the_client_s_estimate_never_the_true_ran
 	var heavy := sim.data.tag_label("heavy_combat")
 	var line: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]["lines"][0]
 	assert_eq(int(line["level"]), 3, "a D estimate; the truth is B, 5")
-	assert_eq(str(line["text"]), "%s 3, best, for the job" % heavy)
+	assert_eq(str(line["text"]), "%s 3, one member; if short, risks the job" % heavy)
 	assert_false(JSON.stringify(sim.quest_view(sim.quests["q1"])).contains("\"asked\""))
 	assert_eq(_states(sim.cover_view("q1", ["a1"])), ["%s covered 0 covered" % heavy] as Array[String],
 		"weapons 3 covers what the slip asks, though not the truth")
@@ -153,3 +153,68 @@ func test_a_file_shows_every_tag_and_its_three_skills_as_the_clerk_knows_them() 
 	assert_eq_deep(heavy["skills"][1], {"name": "Shield work", "state": "blank", "level": -1})
 	var proven: Dictionary = sim.adventurer_view(sim.find_adventurer("a1"))["skills"][0]["skills"][0]
 	assert_eq_deep(proven, {"name": "Weapons", "state": "proven", "level": 3})
+
+
+# --- The slip's words, two rows to a line (quest slip brief QS1) --------------------------
+
+
+func test_every_row_has_its_ids_and_its_two_rows() -> void:
+	var sim := _sim(true)
+	var lines: Array = sim.quest_view(sim.quests["q1"])["puzzle"]["lines"]
+	var first: Dictionary = lines[0]
+	assert_eq(str(first["tag_id"]), "heavy_combat")
+	assert_eq(str(first["rule_id"]), "best")
+	assert_eq(str(first["stake_id"]), "job")
+	assert_eq(str(first["head"]), "%s 3, one member" % sim.data.tag_label("heavy_combat"))
+	assert_eq(str(first["risk"]), "if short, risks the job")
+	assert_eq(str(lines[1]["risk"]), "if short, risks injury", "blood, in the slip's words")
+	assert_eq(str(first["stake"]), "the job", "the stake as the books and the beats name it is kept")
+	for line: Dictionary in lines:
+		assert_false(line.has("was_hidden"), "nothing is found before a debrief")
+
+
+func test_the_key_holds_only_the_rules_the_slip_uses_each_once() -> void:
+	var fields := QUEST.duplicate()
+	fields["puzzle"] = {"tags": [{"tag": "heavy_combat", "level": 3, "rule": "sum", "stake": "job"},
+		{"tag": "undead", "level": 2, "rule": "best", "stake": "blood"},
+		{"tag": "arcane", "level": 2, "rule": "sum", "stake": "time"}], "party_min": 1, "party_max": 4}
+	var sim := _sim(true, fields)
+	var puzzle: Dictionary = sim.quest_view(sim.quests["q1"])["puzzle"]
+	assert_eq(puzzle["key"], ["Party total: all levels added up.", "One member: the highest level counts."] as Array[String],
+		"in the order each rule first appears, and never every member's, which the slip does not use")
+	assert_eq(str(puzzle["lines"][2]["risk"]), "if short, risks delay")
+
+
+func test_a_line_the_debrief_found_says_it_was_hidden() -> void:
+	var data := H.content_data({"resolution.puzzle": true, "debrief.beats": true})
+	var quest := Quest.from_def(H.quest("q1", {"visible_tags": ["heavy_combat"], "hidden_hazards": ["undead"],
+		"true_rank": "D"}), data, 1)
+	quest.debriefed = true
+	var lines: Array = PuzzleView.slip(quest, data)["puzzle"]["lines"]
+	assert_eq(lines.size(), 2)
+	assert_false(lines[0].has("was_hidden"), "the slip showed it")
+	assert_true(bool(lines[1]["was_hidden"]))
+	assert_eq(str(lines[1]["risk"]), "was hidden, risks injury")
+
+
+func test_the_gauge_measures_levels_as_the_brief_s_worked_example() -> void:
+	var fields := QUEST.duplicate()
+	fields["puzzle"] = {"tags": [{"tag": "heavy_combat", "level": 3, "stake": "job"},
+		{"tag": "undead", "level": 3, "stake": "blood"}], "party_min": 1, "party_max": 4}
+	var sim := _sim(true, fields)
+	var nobody: Dictionary = sim.cover_view("q1", [])["gauge"]
+	assert_eq([int(nobody["covered"]), int(nobody["levels"])], [0, 6], "two lines, three levels each")
+	var one: Dictionary = sim.cover_view("q1", ["a1"])["gauge"]
+	assert_eq([int(one["covered"]), int(one["levels"])], [3, 6], "weapons 3 meets the first; nobody has the second")
+	var two: Dictionary = sim.cover_view("q1", ["a1", "a2"])["gauge"]
+	assert_eq([int(two["covered"]), int(two["levels"])], [5, 6], "holy rites 2, a level short of the second")
+	assert_eq_deep(two["hurt"], [])
+
+
+func test_a_level_not_given_is_not_measured() -> void:
+	var fields := QUEST.duplicate()
+	fields["puzzle"] = {"tags": [{"tag": "heavy_combat", "level": 5, "stake": "job", "shown": "level_hidden"},
+		{"tag": "undead", "level": 3, "stake": "blood"}], "party_min": 1, "party_max": 4}
+	var sim := _sim(true, fields)
+	var gauge: Dictionary = sim.cover_view("q1", ["a1", "a2"])["gauge"]
+	assert_eq([int(gauge["covered"]), int(gauge["levels"])], [2, 3], "only the undead line is judged")

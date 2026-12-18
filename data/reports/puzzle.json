@@ -1,12 +1,42 @@
 {
-  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5). A line reads {tag} {level}, {rule}, for {stake}. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the rules the Bestiary prints after its entries (K5a). Draft: David's to reword.",
+  "about": "The dispatch puzzle's words on a slip, the dispatch form and the file (stage K1, brief 6.5; quest slip brief QS1). A line is two rows: line ({tag} {level}, {rule}; line_hidden where the client did not give the level) over risk (if short, {risk}, the stake in risks' words; was_hidden for a line the debrief found that the slip did not show). text is the two in one row, for what reads a line without the paper. key explains each rule the slip uses. stakes are the stakes as the books and the beats name them. window and dial are the gauge's hovers. Once a party has debriefed the job (K4), the slip's lines are headed found. With the facts on (K5), a line the client did not give is an empty one (facts.empty_line) for the clerk to write on, and facts holds the rules the Bestiary prints after its entries (K5a). David approved the line, rule, risk, key, window and dial words on 18 December 2026 (quest slip brief QD-9); the rest is a draft, David's to reword.",
   "draft": true,
-  "line": "{tag} {level}, {rule}, for {stake}",
-  "level_hidden": "?",
-  "rules": {"best": "best", "sum": "together", "everyone": "all"},
-  "stakes": {"time": "time", "reward": "the fee", "blood": "blood", "job": "the job"},
-  "cover": {"covered": "covered", "short": "short {short}", "nobody": "nobody", "unknown": "?", "unproven": "?", "with": ", with the {items}",
-    "empty": "not written"},
+  "line": "{tag} {level}, {rule}",
+  "line_hidden": "{tag}, level not given, {rule}",
+  "risk": "if short, {risk}",
+  "was_hidden": "was hidden, {risk}",
+  "text": "{head}; {risk}",
+  "rules": {
+    "best": "one member",
+    "everyone": "every member",
+    "sum": "party total"
+  },
+  "key": {
+    "best": "One member: the highest level counts.",
+    "everyone": "Every member: the lowest level counts.",
+    "sum": "Party total: all levels added up."
+  },
+  "stakes": {
+    "time": "time",
+    "reward": "the fee",
+    "blood": "blood",
+    "job": "the job"
+  },
+  "risks": {
+    "job": "risks the job",
+    "blood": "risks injury",
+    "time": "risks delay",
+    "reward": "risks the fee"
+  },
+  "cover": {
+    "covered": "covered",
+    "short": "short {short}",
+    "nobody": "nobody",
+    "unknown": "?",
+    "unproven": "?",
+    "with": ", with the {items}",
+    "empty": "not written"
+  },
   "gauge": {
     "nobody": "Call a party over to see what they cover.",
     "covered": "Every line covered.",
@@ -15,15 +45,33 @@
     "empty_one": "One line not written.",
     "empty": "{empty} lines not written."
   },
+  "window": {
+    "covered": "{tag} {level}, met",
+    "short": "{tag} {level}, {short} short",
+    "nobody": "{tag} {level}, nobody has it",
+    "unknown": "{tag}, level not given",
+    "empty": "A line not yet written",
+    "unproven": ", on their word"
+  },
+  "dial": {
+    "levels": "{covered} of {levels} levels met",
+    "none": "No line it can measure yet"
+  },
   "party": "A party of {least} to {most}.",
   "skills": "Skills",
   "found": "As the party found it",
   "facts": {
-    "empty_line": "________, {rule}, for {stake}",
+    "empty_line": "________, {rule}",
     "count_rule": "How many: one, a pair or a few (two or three) take the entry's lines as they are. A pack (four or more) raises each line by {pack} and many by {many}, less what the creature's usual number already brings; the entry says what more of them adds.",
     "terrain_rule": "The road: {cells} squares or more of {terrains}, off the made roads, give a {tag} line.",
     "danger_rule": "A road's line is at the map's danger for it: {levels}.",
-    "terrains": {"forest": "forest", "deep_forest": "deep forest", "hills": "hills", "mountains": "mountains", "marsh": "marsh",
-      "ruins": "ruins"}
+    "terrains": {
+      "forest": "forest",
+      "deep_forest": "deep forest",
+      "hills": "hills",
+      "mountains": "mountains",
+      "marsh": "marsh",
+      "ruins": "ruins"
+    }
   }
 }

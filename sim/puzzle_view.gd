@@ -20,13 +20,17 @@ extends RefCounted
 
 
 ## The slip's lines and party limits, for Simulation.quest_view to merge:
-## {"puzzle": {"lines": [{"tag", "level" (-1 when not given), "rule",
-## "stake", "text"}], "party_min", "party_max", "party_text", "heading" (only
-## as the party found it)}}. With the facts on (K5), an empty line is {"empty":
-## true, "index", "tag": "", "level": -1, "rule", "stake", "text"}, a line
-## the clerk wrote has "written", its "index" and "tag_id", for write_line,
-## and "write" holds the short form's choices: {"tags": [{"id", "label"}],
-## "top"} (none once the party has found it).
+## {"puzzle": {"lines": [row], "key": [the key's words for each rule the
+## rows use, in the order each first appears], "party_min", "party_max",
+## "party_text", "heading" (only as the party found it)}}. A row (quest slip
+## brief QS1) is {"tag", "tag_id", "level" (-1 when not given), "rule",
+## "rule_id", "stake", "stake_id", "head" and "risk" (its two rows in words),
+## "text" (the two in one row)}, with "was_hidden" once the party found a
+## line the slip did not show. With the facts on (K5), an empty line is
+## {"empty": true, "index", "tag": "", "tag_id": "", "level": -1, ...}, a line
+## the clerk wrote has "written" and its "index", for write_line, and "write"
+## holds the short form's choices: {"tags": [{"id", "label"}], "top"} (none
+## once the party has found it).
 static func slip(quest: Quest, data: GameData) -> Dictionary:
 	if not Puzzle.on(data.tuning):
 		return {}
@@ -35,11 +39,12 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 	var lines: Array[Dictionary] = []
 	var known := Beats.as_known(quest, block["tags"], data)
 	var to_write := FactsToTags.to_write(quest, data)
+	var found_hidden := _was_hidden(quest, block["tags"], data, to_write)
 	for i: int in range(known.size()):
-		var row := _row(known[i], i, data, words, to_write)
+		var row := _row(known[i], i, data, words, to_write, found_hidden.has(i))
 		if not row.is_empty():
 			lines.append(row)
-	var out := {"lines": lines, "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
+	var out := {"lines": lines, "key": _key(lines, words), "party_min": int(block["party_min"]), "party_max": int(block["party_max"]),
 		"party_text": str(words.get("party", "")).format({"least": block["party_min"], "most": block["party_max"]})}
 	if Beats.found(quest, data):
 		out["heading"] = str(words.get("found", ""))
@@ -54,7 +59,12 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 ## slip's line with "state" ("covered", "short", "nobody" or "unknown"),
 ## "short", "unproven", "cover" (the state in words) and, with a kit (K2),
 ## "items" (the names of the pieces the line uses)], "gauge": {"short",
-## "unproven", "empty", "text"}}. An empty line (K5) is the slip's, with
+## "unproven", "empty", "text", "levels", "covered", "hurt"}}. The gauge's
+## levels and covered are its needle (quest slip brief QB-1): each line it
+## can judge (covered, short or nobody) is worth shortfall.gap_levels, the
+## levels at which a shortfall's cost stops rising, less its shortfall up to
+## that, a line nobody has counting the whole; hurt is the short names of
+## the members on file as hurt. An empty line (K5) is the slip's, with
 ## state "empty", and is not counted; a line the clerk wrote is covered as
 ## written. hurt: the members on file as hurt, who count a level lower
 ## (K8, Infirmary.hurt_ids); the gauge's words name them. Empty with the
@@ -65,13 +75,18 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 		return {}
 	var words := _words(data)
 	var cover_words: Dictionary = words.get("cover", {})
-	var known := Beats.as_known(quest, Puzzle.of(quest, data)["tags"], data)
+	var tags: Array = Puzzle.of(quest, data)["tags"]
+	var known := Beats.as_known(quest, tags, data)
 	var covered: Array[Dictionary] = []
 	var lines: Array[Dictionary] = []
 	var empty := 0
 	var to_write := FactsToTags.to_write(quest, data)
+	var found_hidden := _was_hidden(quest, tags, data, to_write)
+	var cap := data.tuning.get_int("shortfall.gap_levels")
+	var levels := 0
+	var met := 0
 	for i: int in range(known.size()):
-		var row := _row(known[i], i, data, words, to_write)
+		var row := _row(known[i], i, data, words, to_write, found_hidden.has(i))
 		if row.is_empty():
 			continue
 		if bool(row.get("empty", false)):
@@ -91,6 +106,9 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 			state = "short"
 		row["state"] = state
 		row["short"] = int(each["short"]) if state == "short" else 0
+		if state != "unknown":
+			levels += cap
+			met += cap - (cap if state == "nobody" else mini(int(row["short"]), cap))
 		row["unproven"] = bool(each["unproven"]) and state != "nobody"
 		row["cover"] = str(cover_words.get(state, state)).format({"short": row["short"]}) \
 			+ (str(cover_words.get("unproven", "?")) if bool(row["unproven"]) else "")
@@ -112,14 +130,14 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 			parts.append(str(gauge_words.get("unproven", "")).format(gauge))
 	if empty > 0:
 		parts.append(str(gauge_words.get("empty_one" if empty == 1 else "empty", "")).format(gauge))
-	if not hurt.is_empty():
-		var names: Array[String] = []
-		for adventurer: Adventurer in members:
-			if hurt.has(adventurer.id):
-				names.append(HallTalk.short_name(adventurer.name))
+	var names: Array[String] = []
+	for adventurer: Adventurer in members:
+		if hurt.has(adventurer.id):
+			names.append(HallTalk.short_name(adventurer.name))
+	if not names.is_empty():
 		parts.append(str(Infirmary.words_of(data).get("hurt_gauge", "")).format({"names": " and ".join(PackedStringArray(names))}))
 	return {"lines": lines, "gauge": {"short": int(gauge["short"]), "unproven": int(gauge["unproven"]), "empty": empty,
-		"text": " ".join(parts)}}
+		"text": " ".join(parts), "levels": levels, "covered": met, "hurt": names}}
 
 
 ## cover() for the people at the counter, by id, with the armoury's pieces
@@ -167,33 +185,82 @@ static func file(adventurer: Adventurer, data: GameData) -> Dictionary:
 ## "index" where the clerk wrote it; with the facts on (K5) a blank line of
 ## the facts' (to_write, FactsToTags.writable) is an empty one, its rule and
 ## stake printed, never its tag or level; any other blank line has no row ({}).
-static func _row(line: Dictionary, index: int, data: GameData, words: Dictionary, to_write: Array[String]) -> Dictionary:
+## was_hidden: the party found the line, and the slip did not show it.
+static func _row(line: Dictionary, index: int, data: GameData, words: Dictionary, to_write: Array[String],
+		was_hidden: bool = false) -> Dictionary:
 	if str(line["shown"]) == Puzzle.BLANK:
 		if not FactsToTags.writable(line, to_write):
 			return {}
-		var rule := str((words.get("rules", {}) as Dictionary).get(str(line["rule"]), line["rule"]))
-		var stake := str((words.get("stakes", {}) as Dictionary).get(str(line["stake"]), line["stake"]))
-		return {"empty": true, "index": index, "tag": "", "level": -1, "rule": rule, "stake": stake,
-			"text": str((words.get("facts", {}) as Dictionary).get("empty_line", "")).format({"rule": rule, "stake": stake})}
+		var empty := _rule_and_stake(line, words)
+		empty.merge({"empty": true, "index": index, "tag": "", "tag_id": "", "level": -1,
+			"head": str((words.get("facts", {}) as Dictionary).get("empty_line", "")).format({"rule": empty["rule"]})})
+		return _with_risk(empty, words, false)
 	var row := _line_view(line, data, words)
+	if was_hidden:
+		row = _with_risk(row, words, true)
 	if bool(line.get(FactsToTags.WRITTEN, false)):
 		row["written"] = true
 		row["index"] = index
-		row["tag_id"] = str(line["tag"])
 	return row
 
 
-## One line in words, from the clerk's side: its tag's name, its level (-1
-## and "?" when the client did not give it), its rule and its stake.
+## One line in words, from the clerk's side: its tag's name and id, its
+## level (-1 when the client did not give it, and then never in words), its
+## rule and its stake, and its two rows.
 static func _line_view(line: Dictionary, data: GameData, words: Dictionary) -> Dictionary:
 	var hidden := str(line["shown"]) == Puzzle.LEVEL_HIDDEN
 	var tag := data.tag_label(str(line["tag"]))
-	var rule := str((words.get("rules", {}) as Dictionary).get(str(line["rule"]), line["rule"]))
-	var stake := str((words.get("stakes", {}) as Dictionary).get(str(line["stake"]), line["stake"]))
-	var level := str(words.get("level_hidden", "?")) if hidden else str(line["level"])
-	return {"tag": tag, "level": -1 if hidden else int(line["level"]), "rule": rule, "stake": stake,
-		"text": str(words.get("line", "{tag} {level}, {rule}, for {stake}")).format(
-			{"tag": tag, "level": level, "rule": rule, "stake": stake})}
+	var row := _rule_and_stake(line, words)
+	row.merge({"tag": tag, "tag_id": str(line["tag"]), "level": -1 if hidden else int(line["level"]),
+		"head": str(words.get("line_hidden" if hidden else "line", "")).format(
+			{"tag": tag, "level": str(line["level"]), "rule": row["rule"]})})
+	return _with_risk(row, words, false)
+
+
+## A line's rule and stake, as ids and in words.
+static func _rule_and_stake(line: Dictionary, data_words: Dictionary) -> Dictionary:
+	var rule_id := str(line["rule"])
+	var stake_id := str(line["stake"])
+	return {"rule": str((data_words.get("rules", {}) as Dictionary).get(rule_id, rule_id)), "rule_id": rule_id,
+		"stake": str((data_words.get("stakes", {}) as Dictionary).get(stake_id, stake_id)), "stake_id": stake_id}
+
+
+## A row's second row, what a shortfall risks (or that the line was hidden),
+## and the two in one ("text").
+static func _with_risk(row: Dictionary, words: Dictionary, was_hidden: bool) -> Dictionary:
+	var risk_words := str((words.get("risks", {}) as Dictionary).get(str(row["stake_id"]), row["stake"]))
+	row["risk"] = str(words.get("was_hidden" if was_hidden else "risk", "{risk}")).format({"risk": risk_words})
+	if was_hidden:
+		row["was_hidden"] = true
+	row["text"] = str(words.get("text", "{head}; {risk}")).format({"head": row["head"], "risk": row["risk"]})
+	return row
+
+
+## The indexes of the lines a debrief found that the slip did not show:
+## blank before, and not an empty line the clerk was to write.
+static func _was_hidden(quest: Quest, lines: Array, data: GameData, to_write: Array[String]) -> Array[int]:
+	var out: Array[int] = []
+	if not Beats.found(quest, data):
+		return out
+	for i: int in range(lines.size()):
+		var line: Dictionary = lines[i]
+		if str(line["shown"]) == Puzzle.BLANK and not FactsToTags.writable(line, to_write):
+			out.append(i)
+	return out
+
+
+## The key's words for the rules the rows use, each once, in the order each
+## rule first appears.
+static func _key(rows: Array[Dictionary], words: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var seen: Array[String] = []
+	for row: Dictionary in rows:
+		var rule := str(row["rule_id"])
+		if seen.has(rule):
+			continue
+		seen.append(rule)
+		out.append(str((words.get("key", {}) as Dictionary).get(rule, rule)))
+	return out
 
 
 static func _words(data: GameData) -> Dictionary:
