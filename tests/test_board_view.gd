@@ -104,12 +104,19 @@ func test_hovering_lifts_a_slip_and_shows_the_whole_of_it() -> void:
 	assert_true(main.slip_reader.visible, "a click lays it out to be read in full")
 	var words: Array = main.slip_reader.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
 	assert_true(words.any(func(text: String) -> bool: return text.contains(str(main._slip_rows[id]["title"]))), "its title")
-	# The whole slip: the clerk's rating as its stamp, the fee, the client's estimate.
-	assert_has(words, "Rated")
-	assert_not_null(main.slip_reader.find_child("RatingStamp", true, false), "the rating, as its stamp")
+	# The whole slip, one sheet of two sides (quest slip brief QS3): the
+	# clerk's rating as its stamp at the title, the fee, and overleaf the
+	# client's words and estimate.
+	assert_eq(main.slip_reader.kind, "quest")
+	await wait_process_frames(3)
+	assert_eq(main.slip_reader.page_count(), 2, "front and back")
+	assert_not_null(main.slip_reader.find_child("Heading", true, false).find_child("RatingStamp", true, false),
+		"the rating, as its stamp")
 	assert_eq(str(main._slip_rows[id]["rating"]), "D")
-	assert_has(words, "%d copper" % int(main._slip_rows[id]["reward"]))
-	assert_has(words, "%s-rank" % main._slip_rows[id]["claimed_rank"])
+	assert_eq((main.slip_reader.find_child("Fee", true, false) as Label).text, str(int(main._slip_rows[id]["reward"])))
+	assert_has(words, "copper")
+	assert_has(words, "%s asks" % main._slip_rows[id]["client_name"])
+	assert_not_null(main.slip_reader.find_child("ClientRating", true, false), "the client's estimate, overleaf")
 
 
 func test_slips_stay_wholly_on_the_cork() -> void:

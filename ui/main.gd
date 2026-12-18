@@ -987,7 +987,7 @@ func _build() -> void:
 	add_child(notice_dialog)
 
 	# A slip taken up to read in full (UX-F1).
-	slip_reader = Paper.new("slip")
+	slip_reader = Paper.new("quest")
 	slip_reader.name = "SlipReader"
 	add_child(slip_reader)
 

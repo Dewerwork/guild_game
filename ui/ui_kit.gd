@@ -528,6 +528,29 @@ static func deadline_text(slip: Dictionary, today: int) -> String:
 	return "Due by day %d (%s left)" % [deadline, days(left)]
 
 
+## What a debrief has taught you about a quest, each part on its own so the
+## read slip prints it beside what it corrects (quest slip brief QS3,
+## QB-11): "rank" ("really D-rank"), "party" ("a job for 3") and "hazards"
+## (what was said of hidden hazards, a sentence), each "" until known;
+## "hazard_list", the hidden hazards found.
+static func truth_parts(slip: Dictionary) -> Dictionary:
+	var out := {"rank": "", "party": "", "hazards": "", "hazard_list": []}
+	if slip.has("true_rank"):
+		out["rank"] = "really %s-rank" % slip["true_rank"]
+	if slip.has("hidden_hazards"):
+		var hazards: Array = slip["hidden_hazards"]
+		out["hazard_list"] = hazards
+		if not slip.get("hazards_reported", true):
+			out["hazards"] = "Nothing said about any hazard."
+		elif hazards.is_empty():
+			out["hazards"] = "No hidden hazard."
+		else:
+			out["hazards"] = "Hidden hazard: %s." % ", ".join(PackedStringArray(hazards))
+	if slip.has("true_party_size"):
+		out["party"] = "a job for %d" % slip["true_party_size"]
+	return out
+
+
 ## What a debrief has taught you about a quest, or "" if it has told you
 ## nothing yet. Each fact shows once the party was asked about it.
 static func known_truth(slip: Dictionary) -> String:

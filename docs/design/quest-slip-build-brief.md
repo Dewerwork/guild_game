@@ -120,12 +120,23 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
 - **Tests:** `test_puzzle_view.gd` for every field, the key holding only the rules used, `was_hidden` after a debrief, and the worked example; `test_missing_lines.gd` for the new `text`; a test that every row has a `tag_id`, an empty line's being "".
 - **The golden master.** The words are in `sim.view()`, so `test_golden_campaigns.gd` will fail on them. Check that only the words moved (each campaign ends as before: the same days, the same alive, the same money), then record it again with `tools/record_golden.gd` in this stage's pull request and say why. The campaign at scale is recorded again with the last pull request (section 14).
 
+### 5.1 As built
+
+Where QS1's code differs from the text above, or fills in what it leaves open:
+
+- **`stakes` stay** as the books and the beats name them ("time", "the fee", "blood", "the job"): the bestiary prints "for {stake}" with them. The new words are a map of their own, `risks` (`job` "risks the job", `blood` "risks injury", `time` "risks delay", `reward` "risks the fee"), and `risk` reads "if short, {risk}", `was_hidden` "was hidden, {risk}".
+- **The golden master** was recorded again: only the daily digests moved, and each everyday campaign ends as before (seeds 1234/99 with 19 alive, 7/3 with 18, 2026/1 with 19, all at day 56).
+
 ## 6. Stage QS2: the tag marks (QD-6)
 
 - **New `ui/art/tag_marks.gd`**: the eight marks, 9 by 9 art pixels each, painted from the grids in appendix A, one for each tag in `data/skills.json`. `TagMarks.mark(tag_id, ink: Color) -> Texture2D` paints one in any ink; the slip prints them in `UiKit.INK`, the windows in their own inks (appendix B).
 - A tag with no grid (one added to the data later) paints an empty ring, so nothing breaks, and a test fails until it has a mark.
 - **On paper** a mark is shown at `Pixel.SCALE`, 27 by 27 screen pixels, at the left of its line and centred on the line's two rows. The mark has a hover with the tag's name.
 - **Tests** (new `tests/test_tag_marks.gd`): every tag in the data has a mark; the same tag and ink paint the same picture; no two marks are alike.
+
+### 6.1 As built
+
+- Besides `mark()`, `TagMarks.image(tag_id, ink)` gives the mark at art size and `paint(image, tag_id, x, y, ink)` paints it into another picture, for the gauge's windows (QS5). `picture(tag_id, ink, label)` gives the mark on paper: a `TextureRect` named `Mark`, 27 by 27, with the tag's name as its hover.
 
 ## 7. Stage QS3: the read sheet, front and back (QD-1, QD-2, QD-3)
 
@@ -147,6 +158,19 @@ David's: QD-1 to QD-6 on the canvas, QD-7 to QD-9 in answer to draft 1. They are
 - **`QuestSlip.words()`** gives the same, in the order printed, with each line's `text`.
 - **`UiKit.known_truth()`** stays for `words()`; a new `UiKit.truth_parts(slip) -> Dictionary` gives each part on its own (`rank`, `party`, `hazards`) so each is printed beside what it corrects.
 - **Tests:** `test_paper_fit.gd` fits the front and the back of the busiest slips in the data (the most lines, the longest request, the most notes) in one page each, at 130 by 180; a slip with the puzzle off; a slip after a debrief (the amber words where QB-11 puts them, a hidden line's `was_hidden`); the key holds only the rules used; turning the page. `test_map_view.gd`, `test_board_view.gd` and `test_ui.gd` read the new sheet.
+
+### 7.1 As built
+
+Where QS3's code differs from the text above, or fills in what it leaves open:
+
+- **The sheet is 130 by 250**, not 130 by 180. The busiest front the data gives (q048's three lines found by a debrief, every amber word beside them, a title over three lines, a road, sent out before) needs about 210 art rows. The busiest back, the longest request a quest's own file gives (q044's) with four of the longest note a client gives at the counter (the most notes a campaign wrote on one slip), needs about 245. At 250 rows each is one page. A plot slip's request runs to 592 letters, and with four notes its back runs on to a third page. That is rare, and the page count says so. The sheet still lies on the board's picture, from row 90 to row 840.
+- **The view gains `tag_ids`**, the slip's tags by id in the order of `visible_tags`, so with the puzzle off each tag prints its mark. The everyday golden campaigns were recorded again for it; only the daily digests moved.
+- **The strip's words are in small letters**, as "copper" and "day 20" are: "due today", "lapsed". `QuestSlip.due_short()` gives the word under Due ("12 days left", "1 day left", "due today", or "no deadline"), and the board's small slip (QS6) uses it too.
+- **`QuestSlip.front()` and `back()`** fill one side each; `fill()` is the two with `start_page()` between. The job's slip at the desk (QS4) prints `front()`.
+- **With the puzzle off**, the tags sit two to a row under a faint "Tags", each its mark and its name.
+- **`words()`** reads `truth_parts()`, like the sheet. `known_truth()` stays for the counter form until QS5.
+- **Names the tests find:** `Heading` (`HeadingText`, the `RatingStamp`, `ReallyRank`); `Strip` with `FeeBox`, `DueBox` and `PartyBox` (values `Fee`, `Due`, `Party`; the words under them `FeeUnder`, `DueUnder`, `PartyUnder`; `JobFor`); `PuzzleLines` with `Line%d` (its `Mark`, `PuzzleLine%d`, `PuzzleRisk%d`); `Key`; `Tags`; `KnownHazards`; `Trip`; `SentBefore`. Overleaf: `Asks`, `Request`, `Noted`, and `Ratings` with `ClientRating` and `YourRating`.
+- **Tests:** new `tests/test_quest_sheet.gd` (the two sides, the strip, the due words, the key, the amber after a debrief, the puzzle off, a written line and an empty one, the words in order); `test_paper_fit.gd` fits the busiest sheet, and the longest plot request; `test_board_view.gd` reads the new sheet.
 
 ## 8. Stage QS4: dispatch leaned in (QD-4)
 
