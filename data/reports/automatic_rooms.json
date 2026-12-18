@@ -9,6 +9,7 @@
   "temple_words": "the temple's prayers",
   "temple_done": "The temple's priest saw {name}, for {cost} copper from the desk. The {conditions} will heal in half the time.",
   "hurt_gauge": "{names} hurt, so a level lower in every skill.",
+  "hurt_mark": "{name}, hurt",
   "train_title": "Training: {skill}",
   "train_sent": "Sent {name} to {room} to train at {skill}, {days}.",
   "train_days": {"one": "for a day", "more": "for {days} days"},

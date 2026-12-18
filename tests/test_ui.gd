@@ -378,8 +378,10 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 			_back_to_the_hall()
 			assert_true(main.dispatch_form.visible, "the dispatch form is out")
 			assert_true(main.desk_view.job_slip.is_visible_in_tree(), "and the job's slip lies on the desk")
-			# Call people over from the hall. Anyone Sister Thole has not
-			# cleared would need signing fit first; leave them.
+			# Choose people in the hall's strip: leaned in over the job's
+			# slip, a click lays their file in the row (quest slip QB-14).
+			# Anyone Sister Thole has not cleared would need signing fit
+			# first; leave them.
 			var free: Array[String] = []
 			for row: Dictionary in main.sim.view()["hall"]:
 				if row["available"] and not (row["held"] and not row["signed_fit"]):
@@ -390,10 +392,11 @@ func test_a_full_month_can_be_played_by_pressing_buttons() -> void:
 				assert_false(main.dispatch_form.visible, "the form is put away")
 				break
 			for i: int in range(rng.randi_range(1, mini(3, free.size()))):
-				# Esc steps back from those at the counter to call another.
-				_back_to_the_hall()
-				_tag("File_%s" % free[i], "CallOver_%s" % free[i])
-				assert_eq(_where(), "talk", "face to face with those called over")
+				_press("File_%s" % free[i])
+				assert_eq(_where(), "desk", "the view stays on the slip")
+				assert_true(main.job_row().has(free[i]), "their file goes beside the slip")
+			_press("CallThemOver", main.desk_view)
+			assert_eq(_where(), "talk", "face to face with those called over")
 			assert_true(main.dispatch_form.is_visible_in_tree(), "the form lies beside them")
 			assert_true(_find("Stamp", main.dispatch_form).disabled, "the seal waits for their answers")
 			_press("Offer", main.dispatch_form)

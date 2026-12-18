@@ -385,21 +385,25 @@ func _desk_dispatch() -> void:
 			pieces.append(row)
 	for row: Dictionary in pieces:
 		if str(row["room"]) == "desk" and desk.motion.has("item:%d" % int(row["uid"])):
-			desk.snap("item:%d" % int(row["uid"]), DeskView.WORK_AT + Vector2(195, 150))
+			# Under the trip, right of the map that lies under the slip.
+			desk.snap("item:%d" % int(row["uid"]), DeskView.WORK_AT + Vector2(170, 312))
 			main._tick_kit(int(row["uid"]))
 			break
 	for row: Dictionary in pieces:
 		if not main.job_kit().has(int(row["uid"])):
-			main._on_card_dropped(int(row["uid"]), desk.job_slip.get_global_transform() * Vector2(54, 190))
+			main._on_card_dropped(int(row["uid"]), desk.job_slip.get_global_transform() * Vector2(80, 560))
 			break
 	# Only the row's folders lie by the slip.
 	for key: String in main.layout.desk.keys():
 		if key.begins_with("file:") and not main.job_row().has(key.trim_prefix("file:")):
 			main.layout.forget_at_desk(key)
 	main.refresh()
+	# Leaned in over the slip (quest slip QS4), once the lean has settled.
+	await main.desk_view.lean_settled()
 	await _settle(4)
 	await _shot("desk_dispatch")
 	main.put_away_form()
+	await main.desk_view.lean_settled()
 	await _settle(2)
 
 

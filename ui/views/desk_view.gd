@@ -20,7 +20,9 @@ extends "res://ui/views/view.gd"
 ##     folder with the sheet card on its front (DB-5);
 ##   - a job being dispatched (DS6; DR-8): its slip laid readable in the
 ##     middle (`job_slip`), the party row's four places beside it, two each
-##     side (ROW_PLACES), and the pieces' cards lying on it (DB-12).
+##     side (ROW_PLACES), and the pieces' cards lying on it (DB-12). The
+##     view leans in over it (quest slip brief QS4): the slip is as tall as
+##     the leaned-in desk allows, and is shown only while leaned in for it.
 ##
 ## Things lying on the desk slide, bump and can be thrown, and a piece pushed
 ## off the front edge falls under the desk (ui/desk/desk_motion.gd). That is
@@ -156,14 +158,17 @@ const EDGE_MARGIN := 18.0
 ## go when put down: the workspace from the right, short of the lever. At
 ## most FOLDERS_KEPT lie on the desk; the oldest goes back to the shelf.
 const FOLDER_ART := Vector2i(124, 142)
-const FOLDER_SLOTS := [Vector2(1440, 3), Vector2(1062, 3), Vector2(408, 3), Vector2(30, 3)]
+const FOLDER_SLOTS := [Vector2(1455, 3), Vector2(1122, 3), Vector2(354, 3), Vector2(18, 3)]
 const FOLDERS_KEPT := 4
 ## A job being dispatched (DS6; DR-8): its slip's corner in the middle of
 ## the workspace, and the party row's places, left to right, two each side
 ## of it, the folders' own places (FOLDER_SLOTS). A folder let go with its
-## corner within ROW_SNAP of a place goes into it.
-const WORK_AT := Vector2(786, 6)
-const ROW_PLACES := [Vector2(30, 3), Vector2(408, 3), Vector2(1062, 3), Vector2(1440, 3)]
+## corner within ROW_SNAP of a place goes into it. Leaned in for the job
+## (quest slip QB-12) the slip lies 6 art rows below the back edge, each
+## file over the one to its left by 12 or 13 art pixels, and the right
+## outer file ends an art pixel short of the lever.
+const WORK_AT := Vector2(729, 10)
+const ROW_PLACES := [Vector2(18, 3), Vector2(354, 3), Vector2(1122, 3), Vector2(1455, 3)]
 const ROW_SNAP := 90.0
 ## A piece's card (DB-12), lifted from the stock ledger onto the job's slip,
 ## with the piece's picture on it at CARD_PICTURE.
@@ -218,8 +223,10 @@ var layout: Layout = Layout.new()
 var motion := DeskMotion.new()
 ## Whether the evening's candlelight is on (DR-20).
 var evening: bool = false
-## What the view is leaned in for: "", "map", or a kit ("reading" or
-## "alchemy"); one at a time (DR-23).
+## What the view is leaned in for: "", "map", a kit ("reading" or
+## "alchemy"), or "dispatch", the job's slip (quest slip QB-13); one at a
+## time (DR-23). The map or a kit takes the job's place for a while and
+## gives it back (Main leans in for it again).
 var leaning: String = ""
 ## How far leaned in the view is drawn, from 0 (level) to 1 (leaned in).
 var lean_amount: float = 0.0:
@@ -442,6 +449,8 @@ func _build_desk() -> void:
 	_job_holder.name = "JobSlip"
 	_job_holder.size = DESK.size
 	_job_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Shown leaned in for the job (QS4).
+	_job_holder.visible = false
 	surface.add_child(_job_holder)
 	job_slip = DeskSlip.new()
 	_job_holder.add_child(job_slip)
@@ -552,7 +561,9 @@ func _handle(piece: DeskPiece, kind: String) -> void:
 	piece.dragged.connect(func(_p: Button, corner: Vector2, seconds: float) -> void:
 		if not motion.has(piece.key):
 			return
-		motion.drag(piece.key, corner, seconds)
+		# Leaned in (over the job's slip), the corner drawn is spread down
+		# the deeper desk: the motion has it in the desk's own space.
+		motion.drag(piece.key, Vector2(corner.x, corner.y / spread()), seconds)
 		piece.position = _snapped(corner))
 	piece.dropped.connect(func(_p: Button, seconds: float) -> void:
 		if not motion.has(piece.key):
@@ -759,8 +770,9 @@ func lean_in(what: String) -> void:
 	leaning = what
 	fan_spike(false)
 	# The map unfolded is not also lying small (DR-33); folded under a kit,
-	# it lies hidden by it.
-	desk_map.visible = false
+	# it lies hidden by it. Over the job's slip it still lies there, its
+	# left edge clear of the slip, to be unfolded (QB-13).
+	desk_map.visible = _map_kept and what == "dispatch"
 	if was != what:
 		leaning_changed.emit(what)
 	_lean_to(1.0)
@@ -801,7 +813,8 @@ func _lean_to(amount: float, cut: bool = false) -> void:
 		lean_amount = amount
 		return
 	_strip.visible = true
-	_cover.visible = true
+	# Leaned in over the job's slip, the desk is worked on: nothing covers it.
+	_cover.visible = leaning != "dispatch"
 	_lean = create_tween()
 	_lean.tween_property(self, "lean_amount", amount, LEAN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
@@ -809,8 +822,12 @@ func _lean_to(amount: float, cut: bool = false) -> void:
 ## Where a place in the desk's space is drawn on the desk as it is leaned
 ## now: spread down the taller desk, on the art grid (DB-2).
 func on_desk(at: Vector2) -> Vector2:
-	var spread := 1.0 + (SPREAD - 1.0) * lean_amount
-	return _snapped(Vector2(at.x, at.y * spread))
+	return _snapped(Vector2(at.x, at.y * spread()))
+
+
+## How far the desk's places are spread down it as it is leaned now.
+func spread() -> float:
+	return 1.0 + (SPREAD - 1.0) * lean_amount
 
 
 ## Lays the hall, the desk and everything on it for the lean drawn now: the
@@ -826,8 +843,10 @@ func _lay_lean() -> void:
 	_boards.size.y = surface.size.y
 	_pieces.size.y = surface.size.y
 	_cover.size.y = surface.size.y
-	# Leaned in for close work, the job's slip is out of the way.
-	_job_holder.visible = is_zero_approx(lean_amount)
+	# The job's slip is out only leaned in for it, riding the lean like
+	# everything on the desk (QS4); the map or a kit puts it out of the way.
+	_job_holder.visible = leaning == "dispatch"
+	job_slip.lay_at(on_desk(WORK_AT))
 	for fixture: Array in [[_bookends, BOOKENDS_AT], [tray, TRAY_AT], [slip_tray, SLIP_TRAY_AT], [spike, SPIKE_AT],
 			[desk_map, MAP_AT], [end_day, SNUFFER_AT], [candles, CANDLES_AT], [_spike_fan, SPIKE_AT + SPIKE_FAN],
 			[lever, LEVER_AT], [hatch, HATCH_AT]]:
@@ -839,7 +858,7 @@ func _lay_lean() -> void:
 	_lay_pieces()
 	var leaned := not leaning.is_empty() or lean_amount > 0.0
 	_strip.visible = leaned
-	_cover.visible = leaned
+	_cover.visible = leaned and leaning != "dispatch"
 
 
 # --- The hatch ----------------------------------------------------------------------
@@ -1001,9 +1020,11 @@ func piece_for(key: String) -> Control:
 
 # --- A job at the desk (DS6) ---------------------------------------------------------
 
-## The job's slip, where it lies in the desk's space.
+## The job's slip, where it lies in the desk's space: as tall there as it is
+## drawn on the desk as now leaned.
 func job_rect() -> Rect2:
-	return Rect2(WORK_AT, job_slip.sheet_size())
+	var sheet := job_slip.sheet_size()
+	return Rect2(WORK_AT, Vector2(sheet.x, sheet.y / spread()))
 
 
 ## The party row's place a folder let go with this footprint goes into, or
@@ -1042,7 +1063,7 @@ func snap(key: String, corner: Vector2) -> void:
 ## A point on screen, in the desk's space as it lies level.
 func desk_point(on_screen: Vector2) -> Vector2:
 	var local := _pieces.get_global_transform().affine_inverse() * on_screen
-	return Vector2(local.x, local.y / (1.0 + (SPREAD - 1.0) * lean_amount))
+	return Vector2(local.x, local.y / spread())
 
 
 ## The pieces' cards lying on the job's slip (DB-12): {uid, name, item}, each
@@ -1127,7 +1148,7 @@ func show_lying_slips(rows: Array) -> void:
 func show_map(map: Dictionary, layers: Dictionary = {}, within: int = -1) -> void:
 	# Unfolded, or under a kit, it is not also lying small on the desk.
 	_map_kept = not map.is_empty()
-	desk_map.visible = _map_kept and leaning.is_empty()
+	desk_map.visible = _map_kept and leaning in ["", "dispatch"]
 	if not layers.is_empty():
 		desk_map_view.layers = layers.duplicate()
 	if within >= 0:

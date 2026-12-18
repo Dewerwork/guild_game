@@ -95,8 +95,9 @@ static func fill(paper: Paper, slip: Dictionary, today: int, grey: bool = false)
 
 ## The sheet's front: the title and the rating, the fee, when it is due and
 ## the party, the lines with their marks and the key, and the trip. The
-## job's slip at the desk prints the same.
-static func front(paper: Paper, slip: Dictionary, today: int, grey: bool = false) -> void:
+## job's slip at the desk prints the same (QS4), with `add_line(line, i)`
+## adding each line itself, and what goes with it, as a block of its own.
+static func front(paper: Paper, slip: Dictionary, today: int, grey: bool = false, add_line: Callable = Callable()) -> void:
 	var truth := UiKit.truth_parts(slip)
 	paper.add_block(head_block(slip, str(truth["rank"])))
 	paper.add_block(strip_block(slip, today, grey, str(truth["party"])))
@@ -105,7 +106,11 @@ static func front(paper: Paper, slip: Dictionary, today: int, grey: bool = false
 		paper.add_block(tags_block(slip))
 	else:
 		paper.add_section(str(puzzle.get("heading", "The job needs")))
-		paper.add_block(lines_block(puzzle["lines"]))
+		if add_line.is_valid():
+			for i: int in (puzzle["lines"] as Array).size():
+				add_line.call(puzzle["lines"][i], i)
+		else:
+			paper.add_block(lines_block(puzzle["lines"]))
 		var key: Array = puzzle.get("key", [])
 		if not key.is_empty():
 			paper.add_block(key_block(key))

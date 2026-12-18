@@ -865,6 +865,57 @@ func test_the_busiest_quest_sheet_has_one_page_a_side() -> void:
 	main.slip_reader.put_away()
 
 
+## The job's slip leaned in over at dispatch (quest slip brief QS4), 130 by
+## 240: the busiest sheet above with each of its three lines written by the
+## clerk (the short form under each, and the cover words QS5 takes off),
+## four in the row, all on file as hurt, four pieces with their cards, and
+## two charters to call.
+func test_the_busiest_job_slip_with_four_in_the_row_and_four_pieces() -> void:
+	var data := H.content_data({"resolution.puzzle": true, "interview.facts": true})
+	var sim := Simulation.new(data, 11)
+	main.use_simulation(sim)
+	var busiest := {}
+	for def: Dictionary in data.quests:
+		var view := sim.quest_view(Quest.from_def(def, data, 1))
+		if (view["puzzle"]["lines"] as Array).size() > (busiest.get("puzzle", {"lines": []})["lines"] as Array).size():
+			busiest = view
+	busiest = busiest.duplicate(true)
+	busiest.merge({"id": "busiest", "title": "The Toll Bridge at Carrow, and What Waits Under It", "reward": 12450,
+		"rating": "B", "deadline_day": 40, "client_name": "Bartholomew Ashdown-Pell",
+		"road": "By the Old Toll Road and the high pass", "notes": [NOTE, NOTE, NOTE, NOTE]}, true)
+	var lines: Array = busiest["puzzle"]["lines"]
+	assert_gte(lines.size(), 3, "a slip with three lines")
+	assert_true((busiest["puzzle"] as Dictionary).has("write"), "lines the clerk can write")
+	for i: int in lines.size():
+		lines[i].merge({"written": true, "index": i}, true)
+	var items: Array = data.items.values().map(func(item: Dictionary) -> String: return str(item.get("name", "")))
+	items.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var cover := {"lines": [], "gauge": {"text": "3 short in all. 3 on their word alone. 3 lines not written. "
+		+ "Bartholomew, Bartholomew, Bartholomew and Bartholomew hurt, so a level lower in every skill.", "hurt": {}}}
+	for i: int in lines.size():
+		cover["lines"].append({"state": "short", "cover": "short 3?, with the %s, %s" % [items[0].to_lower(), items[1].to_lower()]})
+	var names: Array = []
+	var kit: Array = []
+	for i: int in range(4):
+		var id := "a%d" % i
+		var name := "Bartholomew Ashdown-Pell the %dth" % (i + 13)
+		names.append({"id": id, "name": name})
+		cover["gauge"]["hurt"][id] = "%s, hurt" % name
+		kit.append({"uid": i + 1, "name": items[i], "card": "Warding of the Old Toll Road"})
+	var charter_names := data.charter_names.duplicate()
+	charter_names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var charters: Array = []
+	for i: int in range(2):
+		charters.append({"id": i + 1, "name": charter_names[i], "members": [], "all_free": true})
+	var slip := main.desk_view.job_slip
+	slip.show_job(busiest, names, kit, cover, true, charters, 10)
+	await main.desk_view.lean_in("dispatch")
+	assert_eq(slip.sheet_size(), Vector2(390, 720), "130 by 240 art pixels")
+	await _check_paper(slip, "the busiest job's slip")
+	assert_gt(_first_page(slip, "Asks"), _first_page(slip, "CharterPicks"), "its back begins on a page of its own")
+	main.desk_view.lean_out()
+
+
 ## The longest note a client gives at the counter (data/dialog/quest_intake.json).
 const NOTE := "My neighbour's boy went out to see to it. He came back white as milk and won't say why."
 

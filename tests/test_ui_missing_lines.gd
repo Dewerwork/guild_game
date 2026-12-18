@@ -68,7 +68,8 @@ func test_an_empty_line_is_written_on_the_jobs_slip_and_the_cover_reads_it() -> 
 	await wait_process_frames(1)
 	line = slip.find_child("PuzzleLine0", true, false) as Label
 	assert_string_contains(line.text, "%s 3" % main.sim.data.tag_label("beasts"))
-	assert_string_contains(line.text, "short 1", "the ranger's Tracking 2 against the Beasts 3 written")
+	var cover := slip.find_child("PuzzleCover0", true, false) as Label
+	assert_string_contains(cover.text, "short 1", "the ranger's Tracking 2 against the Beasts 3 written")
 	var on_form := main.dispatch_form.find_child("PuzzleLine0", true, false) as Label
 	assert_string_contains(on_form.text, "short 1", "the form at the counter reads it too")
 	_ring(slip, "LineTag0", "Tag_none")

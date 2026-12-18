@@ -247,6 +247,9 @@ func test_the_dispatch_form_names_who_is_hurt_and_counts_them_lower() -> void:
 	var hurt := sim.cover_view("q1", ["a1"])
 	assert_eq(int(hurt["gauge"]["short"]), int(well["gauge"]["short"]) + 1)
 	assert_string_contains(str(hurt["gauge"]["text"]), "a level lower")
+	var name := str(sim.find_adventurer("a1").name)
+	# The job's slip writes them so (quest slip QB-7).
+	assert_eq_deep(hurt["gauge"]["hurt"], {"a1": "%s, hurt" % name})
 
 
 func test_a_party_sent_out_hurt_meets_its_lines_a_level_lower() -> void:

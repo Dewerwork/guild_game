@@ -208,7 +208,7 @@ func test_the_gauge_measures_levels_as_the_brief_s_worked_example() -> void:
 	assert_eq([int(one["covered"]), int(one["levels"])], [3, 6], "weapons 3 meets the first; nobody has the second")
 	var two: Dictionary = sim.cover_view("q1", ["a1", "a2"])["gauge"]
 	assert_eq([int(two["covered"]), int(two["levels"])], [5, 6], "holy rites 2, a level short of the second")
-	assert_eq_deep(two["hurt"], [])
+	assert_eq_deep(two["hurt"], {})
 
 
 func test_a_level_not_given_is_not_measured() -> void:

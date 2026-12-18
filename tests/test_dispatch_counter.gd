@@ -1,11 +1,12 @@
 extends GutTest
 ## Dispatch in person (L5; DSP-1 to DSP-7; UX brief 7.8; desk build brief
-## DS6): Dispatch lays the job's slip on the desk, where the party is built;
-## calling someone over from their tags adds their file to the party row
-## beside the slip and turns to the counter, where the dispatch form lies
-## with the roster on a clipboard beside it. Esc steps back to the desk,
-## where the slip still lies and others can be called over from their tags,
-## and people are sent back from their tags at the counter; the form and the
+## DS6; quest slip QS4): Dispatch lays the job's slip on the desk, leaned in
+## over, where the party is built; Call them over turns to the counter,
+## where the dispatch form lies with the roster on a clipboard beside it,
+## and ticking someone there calls them over and adds their file to the
+## party row beside the slip. Esc steps back to the desk, where the slip
+## still lies and a click on someone in the strip lays their file in the
+## row, and people are sent back from their tags at the counter; the form and the
 ## row follow who stands there; "Offer the job" brings a
 ## tick or a cross by each name, and the words in bubbles; the seal takes
 ## only once everyone has a tick; someone Sister Thole kept back is signed
@@ -111,10 +112,15 @@ func _lay_out_form() -> void:
 	main.slip_reader.put_away()
 
 
-## Call over, from their tags in the hall: the screen turns to the counter.
+## Call over, from the roster at the counter: from the desk, Call them over
+## on the job's slip turns there first. (Leaned in over the slip, a click
+## on someone in the strip lays their file in the row instead, QB-14.)
 func _call(id: String) -> void:
-	_to_hall()
-	_tag("File_%s" % id, "CallOver_%s" % id)
+	_to_form()
+	var tick := _find("Roster_%s" % id, main.roster) as BaseButton
+	assert_true(_enabled(tick), "%s can be ticked on the roster" % id)
+	if _enabled(tick):
+		tick.button_pressed = true
 	assert_eq(main.view_manager.current(), "talk", "calling someone over turns to the counter")
 
 
@@ -162,9 +168,10 @@ func test_people_are_called_over_and_sent_back_from_their_tags() -> void:
 	assert_true(main.desk_view.job_slip.is_visible_in_tree(), "Esc steps back to the desk: the slip still lies there")
 	assert_true(form.visible, "and the form is still out")
 	_press("File_a1")
-	assert_not_null(_find("CallOver_a1", main.option_tags), "a1 can be called over again")
-	assert_null(_find("SendBack_a1", main.option_tags))
-	main.option_tags.close()
+	assert_false(main.option_tags.is_open(), "leaned in over the slip, a click in the strip opens no tags")
+	assert_eq(main.job_row(), ["a1", "a3"] as Array[String], "it lays a1's file in the row again")
+	assert_eq(main.called_over(), ["a3"] as Array[String], "without calling them over")
+	assert_eq(main.view_manager.current(), "desk")
 
 
 func test_the_counter_takes_a_party_at_most() -> void:
@@ -172,11 +179,14 @@ func test_the_counter_takes_a_party_at_most() -> void:
 	await _lay_out_form()
 	for id: String in ["a1", "a2", "a3", "a4"]:
 		_call(id)
+	var tick := _find("Roster_a5", main.roster) as BaseButton
+	assert_not_null(tick)
+	assert_true(tick.disabled, "four is the most")
 	_to_hall()
 	_press("File_a5")
-	var over := _find("CallOver_a5", main.option_tags) as BaseButton
-	assert_not_null(over)
-	assert_true(over.disabled, "four is the most")
+	assert_eq(main.job_row().size(), 4, "the row is full")
+	assert_false(main.job_row().has("a5"))
+	assert_string_contains(main._message_text.text, "all four are taken", "and the clerk says so")
 
 
 func test_an_offer_writes_a_tick_or_a_cross_and_the_words_come_in_bubbles() -> void:
@@ -276,7 +286,11 @@ func test_someone_who_cannot_go_is_greyed_with_the_reason() -> void:
 	main.refresh()
 	await _lay_out_form()
 	var form := main.dispatch_form
-	_call("a1")
+	# The roster greys them; clicked in the strip, their file goes in the row
+	# all the same, and Call them over brings them to the counter.
+	_press("File_a1")
+	_to_form()
+	assert_eq(main.called_over(), ["a1"] as Array[String])
 	assert_string_contains(str((_find("Note_a1", form) as Label).text), "broken leg")
 	assert_false(_enabled(_find("Offer", form)), "they are not asked")
 	assert_string_contains(_form_text(), "Send back")

@@ -63,12 +63,13 @@ static func slip(quest: Quest, data: GameData) -> Dictionary:
 ## levels and covered are its needle (quest slip brief QB-1): each line it
 ## can judge (covered, short or nobody) is worth shortfall.gap_levels, the
 ## levels at which a shortfall's cost stops rising, less its shortfall up to
-## that, a line nobody has counting the whole; hurt is the short names of
-## the members on file as hurt. An empty line (K5) is the slip's, with
-## state "empty", and is not counted; a line the clerk wrote is covered as
-## written. hurt: the members on file as hurt, who count a level lower
-## (K8, Infirmary.hurt_ids); the gauge's words name them. Empty with the
-## puzzle off or for a quest not posted.
+## that, a line nobody has counting the whole; hurt is each member on file
+## as hurt, by id, to what the job's slip writes in its party list ("Bryn
+## Ashdown, hurt"; automatic_rooms' hurt_mark, QB-7). An empty line (K5) is
+## the slip's, with state "empty", and is not counted; a line the clerk
+## wrote is covered as written. The argument hurt: the members on file as
+## hurt, who count a level lower (K8, Infirmary.hurt_ids); the gauge's words
+## name them. Empty with the puzzle off or for a quest not posted.
 static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit: Array[Dictionary] = [],
 		hurt: Array = []) -> Dictionary:
 	if quest == null or not Puzzle.on(data.tuning):
@@ -131,13 +132,15 @@ static func cover(quest: Quest, members: Array[Adventurer], data: GameData, kit:
 	if empty > 0:
 		parts.append(str(gauge_words.get("empty_one" if empty == 1 else "empty", "")).format(gauge))
 	var names: Array[String] = []
+	var marks := {}
 	for adventurer: Adventurer in members:
 		if hurt.has(adventurer.id):
 			names.append(HallTalk.short_name(adventurer.name))
+			marks[adventurer.id] = str(Infirmary.words_of(data).get("hurt_mark", "")).format({"name": adventurer.name})
 	if not names.is_empty():
 		parts.append(str(Infirmary.words_of(data).get("hurt_gauge", "")).format({"names": " and ".join(PackedStringArray(names))}))
 	return {"lines": lines, "gauge": {"short": int(gauge["short"]), "unproven": int(gauge["unproven"]), "empty": empty,
-		"text": " ".join(parts), "levels": levels, "covered": met, "hurt": names}}
+		"text": " ".join(parts), "levels": levels, "covered": met, "hurt": marks}}
 
 
 ## cover() for the people at the counter, by id, with the armoury's pieces
